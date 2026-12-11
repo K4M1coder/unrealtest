@@ -1,0 +1,18 @@
+# Unreal generated and local-only data
+.vs/
+.vscode/
+.idea/
+**/Intermediate/
+**/Saved/
+**/DerivedDataCache/
+**/Binaries/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
