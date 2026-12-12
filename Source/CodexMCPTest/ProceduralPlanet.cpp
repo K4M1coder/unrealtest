@@ -1,0 +1,828 @@
+#include "ProceduralPlanet.h"
+#include "PlanetCharacterComponent.h"
+#include "PlanetCraft.h"
+#include "ChaosWheeledVehicleMovementComponent.h"
+#include "Components/ChildActorComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "ProceduralMeshComponent.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
+#include "Async/Async.h"
+#include "Engine/World.h"
+#include "Engine/DirectionalLight.h"
+#include "Components/SkyAtmosphereComponent.h"
+#include "EngineUtils.h"
+#include "Engine/StaticMesh.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/PlayerController.h"
+#include "Materials/MaterialInterface.h"
+
+namespace
+{
+	constexpr int32 LandQuads = 32;
+	constexpr int32 WaterQuads = 16;
+	constexpr int32 MaxInFlight = 24;
+	constexpr int32 MaxUploadsPerFrame = 12;
+	const int32 TierLevel[3] = { 7, 6, 5 };
+
+	const FVector FaceN[6] = { {1,0,0}, {-1,0,0}, {0,1,0}, {0,-1,0}, {0,0,1}, {0,0,-1} };
+	const FVector FaceU[6] = { {0,1,0}, {0,-1,0}, {-1,0,0}, {1,0,0}, {0,1,0}, {0,1,0} };
+	const FVector FaceV[6] = { {0,0,1}, {0,0,1}, {0,0,1}, {0,0,1}, {-1,0,0}, {1,0,0} };
+
+	/** U,V in [-1,1]. The tangent warp keeps squares close to equal size. */
+	FVector FaceDir(int32 Face, double U, double V)
+	{
+		const double A = FMath::Tan(U * PI / 4.0), B = FMath::Tan(V * PI / 4.0);
+		return (FaceN[Face] + FaceU[Face] * A + FaceV[Face] * B).GetSafeNormal();
+	}
+
+	FVector KeyDir(const FPlanetKey& K, double S, double T)
+	{
+		const double Size = 2.0 / double(1 << K.Level);
+		return FaceDir(K.Face, -1.0 + (K.X + S) * Size, -1.0 + (K.Y + T) * Size);
+	}
+
+	double KeySize(const FPlanetKey& K, double Radius) { return Radius * (PI / 2.0) / double(1 << K.Level); }
+
+	/** Adds a grid plus a skirt that hides the cracks between levels of detail. */
+	void BuildGrid(FPlanetSection& S, int32 Quads, double SkirtDepth, const FVector& Center,
+		TFunctionRef<void(int32, int32, FVector&, FVector&, FLinearColor&)> Vertex)
+	{
+		const int32 N = Quads + 1;
+		for (int32 j = 0; j < N; ++j)
+		{
+			for (int32 i = 0; i < N; ++i)
+			{
+				FVector P, Nm;
+				FLinearColor C;
+				Vertex(i, j, P, Nm, C);
+				S.Vertices.Add(P - Center);
+				S.Normals.Add(Nm);
+				S.Colors.Add(C);
+			}
+		}
+
+		// Unreal's front face normal is (V1-V2)x(V0-V2).
+		auto AddTri = [&S](int32 A, int32 B, int32 C, const FVector& Outward)
+		{
+			const FVector Face = FVector::CrossProduct(S.Vertices[B] - S.Vertices[C], S.Vertices[A] - S.Vertices[C]);
+			if (FVector::DotProduct(Face, Outward) < 0.0) Swap(B, C);
+			S.Triangles.Add(A);
+			S.Triangles.Add(B);
+			S.Triangles.Add(C);
+		};
+
+		for (int32 j = 0; j < Quads; ++j)
+		{
+			for (int32 i = 0; i < Quads; ++i)
+			{
+				const int32 A = j * N + i;
+				const FVector Up = (S.Vertices[A] + Center).GetSafeNormal();
+				AddTri(A, A + 1, A + N, Up);
+				AddTri(A + 1, A + N + 1, A + N, Up);
+			}
+		}
+
+		// Skirt, one edge at a time, facing away from the square.
+		const FVector Middle = S.Vertices[(Quads / 2) * N + Quads / 2];
+		for (int32 Edge = 0; Edge < 4; ++Edge)
+		{
+			auto Index = [N, Quads, Edge](int32 k)
+			{
+				switch (Edge)
+				{
+				case 0: return k;
+				case 1: return Quads * N + k;
+				case 2: return k * N;
+				default: return k * N + Quads;
+				}
+			};
+			const int32 First = S.Vertices.Num();
+			for (int32 k = 0; k < N; ++k)
+			{
+				const int32 Src = Index(k);
+				const FVector P = S.Vertices[Src];
+				const FVector Down = -(P + Center).GetSafeNormal();
+				const FVector Nm = S.Normals[Src];
+				const FLinearColor C = S.Colors[Src];
+				S.Vertices.Add(P + Down * SkirtDepth);
+				S.Normals.Add(Nm);
+				S.Colors.Add(C);
+			}
+			for (int32 k = 0; k < Quads; ++k)
+			{
+				const int32 A = Index(k), B = Index(k + 1);
+				const FVector Out = (S.Vertices[A] + S.Vertices[B]) * 0.5 - Middle;
+				AddTri(A, B, First + k, Out);
+				AddTri(B, First + k + 1, First + k, Out);
+			}
+		}
+	}
+
+	TSharedPtr<FPlanetChunkData> BuildChunk(const FPlanetShape& Shape, const FPlanetKey Key)
+	{
+		TSharedPtr<FPlanetChunkData> Data = MakeShared<FPlanetChunkData>();
+		Data->Center = KeyDir(Key, 0.5, 0.5) * Shape.Radius;
+		const double Size = KeySize(Key, Shape.Radius);
+
+		// One extra ring so normals agree across neighbouring squares.
+		const int32 N = LandQuads + 3;
+		TArray<FVector> Dirs, Pos;
+		TArray<double> Heights;
+		Dirs.SetNumUninitialized(N * N);
+		Pos.SetNumUninitialized(N * N);
+		Heights.SetNumUninitialized(N * N);
+		double MinHeight = TNumericLimits<double>::Max();
+		for (int32 j = 0; j < N; ++j)
+		{
+			for (int32 i = 0; i < N; ++i)
+			{
+				const int32 I = j * N + i;
+				Dirs[I] = KeyDir(Key, double(i - 1) / LandQuads, double(j - 1) / LandQuads);
+				Heights[I] = Shape.Height(Dirs[I]);
+				Pos[I] = Dirs[I] * (Shape.Radius + Heights[I]);
+				MinHeight = FMath::Min(MinHeight, Heights[I]);
+			}
+		}
+
+		BuildGrid(Data->Land, LandQuads, Size * 0.04 + 200.0, Data->Center,
+			[&](int32 i, int32 j, FVector& P, FVector& Nm, FLinearColor& C)
+			{
+				const int32 I = (j + 1) * N + i + 1;
+				P = Pos[I];
+				Nm = FVector::CrossProduct(Pos[I + 1] - Pos[I - 1], Pos[I + N] - Pos[I - N]).GetSafeNormal();
+				if (FVector::DotProduct(Nm, Dirs[I]) < 0.0) Nm = -Nm;
+				C = Shape.Weights(Dirs[I], Heights[I], FVector::DotProduct(Nm, Dirs[I]));
+			});
+
+		if (MinHeight < 60.0)
+		{
+			BuildGrid(Data->Water, WaterQuads, Size * 0.02 + 100.0, Data->Center,
+				[&](int32 i, int32 j, FVector& P, FVector& Nm, FLinearColor& C)
+				{
+					const FVector Dir = KeyDir(Key, double(i) / WaterQuads, double(j) / WaterQuads);
+					P = Dir * Shape.Radius;
+					Nm = Dir;
+					const double Depth = FMath::Clamp(-Shape.Height(Dir) / 1500.0, 0.0, 1.0);
+					C = FLinearColor(float(Depth), 0.f, 0.f, 1.f);
+				});
+		}
+		return Data;
+	}
+
+	TSharedPtr<FPlanetScatterData> BuildCell(const FPlanetShape& Shape, const FPlanetKey Key, const TArray<FPlanetSpecies>& Species)
+	{
+		TSharedPtr<FPlanetScatterData> Data = MakeShared<FPlanetScatterData>();
+		Data->Center = Shape.Surface(KeyDir(Key, 0.5, 0.5));
+		Data->Instances.SetNum(Species.Num());
+
+		int32 Tier = 0;
+		for (int32 t = 0; t < 3; ++t)
+		{
+			if (TierLevel[t] == Key.Level) Tier = t;
+		}
+
+		// Highest summed density over the biomes decides how many candidates to draw.
+		float BiomeDensity[7] = { 0.f };
+		for (const FPlanetSpecies& S : Species)
+		{
+			if (S.Tier != Tier || !S.Mesh) continue;
+			for (int32 b = 0; b < 7; ++b)
+			{
+				if (S.BiomeMask & (1u << b)) BiomeDensity[b] += S.Density;
+			}
+		}
+		float MaxDensity = 0.f;
+		for (float D : BiomeDensity) MaxDensity = FMath::Max(MaxDensity, D);
+		if (MaxDensity <= 0.f) return Data;
+
+		const double Size = KeySize(Key, Shape.Radius) / 100.0;
+		const int32 Candidates = FMath::Min(6000, FMath::RoundToInt32(Size * Size / 100.0 * MaxDensity));
+		FRandomStream Rng(int32(HashCombineFast(GetTypeHash(Key), ::GetTypeHash(Shape.Seed))));
+
+		for (int32 c = 0; c < Candidates; ++c)
+		{
+			// Draw every random number first so one rejection never shifts the next plants.
+			const double S01 = Rng.FRand(), T01 = Rng.FRand();
+			const float Pick = Rng.FRand() * MaxDensity, ScaleT = Rng.FRand(), Yaw = Rng.FRand() * 360.f;
+
+			const FVector Dir = KeyDir(Key, S01, T01);
+			const double H = Shape.Height(Dir);
+			if (H < 40.0) continue;
+			const FVector Nm = Shape.Normal(Dir, 150.0);
+			const double Slope = FVector::DotProduct(Nm, Dir);
+			const int32 Biome = int32(FPlanetShape::Biome(Shape.Weights(Dir, H, Slope), H));
+			if (Pick >= BiomeDensity[Biome]) continue;
+
+			float Sum = 0.f;
+			for (int32 k = 0; k < Species.Num(); ++k)
+			{
+				const FPlanetSpecies& Sp = Species[k];
+				if (Sp.Tier != Tier || !Sp.Mesh || !(Sp.BiomeMask & (1u << Biome))) continue;
+				Sum += Sp.Density;
+				if (Pick < Sum)
+				{
+					const float Scale = FMath::Lerp(Sp.MinScale, Sp.MaxScale, ScaleT);
+					const FVector Up = FMath::Lerp(Dir, Nm, double(Sp.NormalAlign)).GetSafeNormal();
+					const FQuat Rot = FQuat::FindBetweenNormals(FVector::UpVector, Up) * FQuat(FVector::UpVector, FMath::DegreesToRadians(Yaw));
+					const FVector P = Dir * (Shape.Radius + H) - Up * (Sp.Sink * Scale);
+					Data->Instances[k].Emplace(Rot, P - Data->Center, FVector(Scale));
+					break;
+				}
+			}
+		}
+		return Data;
+	}
+}
+
+AProceduralPlanet::AProceduralPlanet()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	USceneComponent* Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	Root->SetMobility(EComponentMobility::Movable);
+	SetRootComponent(Root);
+}
+
+void AProceduralPlanet::Initialise()
+{
+	Shape.Init(Seed, Radius, MountainHeight, OceanDepth);
+	static const TCHAR* Names[] = { TEXT("Underwater"), TEXT("Beach"), TEXT("Desert"), TEXT("Grassland"), TEXT("Forest"), TEXT("Rock"), TEXT("Snow") };
+	for (FPlanetSpecies& S : Species)
+	{
+		S.BiomeMask = 0;
+		for (int32 b = 0; b < 7; ++b)
+		{
+			if (S.Biomes.Contains(Names[b])) S.BiomeMask |= 1u << b;
+		}
+	}
+	bInitialised = true;
+}
+
+void AProceduralPlanet::Clear()
+{
+	for (auto& Pair : Chunks)
+	{
+		if (Pair.Value.Pending.IsValid()) Pair.Value.Pending.Wait();
+		if (UProceduralMeshComponent* M = Pair.Value.Mesh.Get()) M->DestroyComponent();
+	}
+	for (auto& Pair : Cells)
+	{
+		DestroyCell(Pair.Value);
+	}
+	Chunks.Empty();
+	Cells.Empty();
+	InFlight = 0;
+	bInitialised = false;
+}
+
+void AProceduralPlanet::Regenerate()
+{
+	Clear();
+	Initialise();
+}
+
+void AProceduralPlanet::PostRegisterAllComponents()
+{
+	Super::PostRegisterAllComponents();
+	if (!IsTemplate() && !bInitialised) Initialise();
+}
+
+#if WITH_EDITOR
+void AProceduralPlanet::PostEditChangeProperty(FPropertyChangedEvent& Event)
+{
+	Super::PostEditChangeProperty(Event);
+	Regenerate();
+}
+#endif
+
+void AProceduralPlanet::BeginPlay()
+{
+	Super::BeginPlay();
+	Regenerate();
+}
+
+void AProceduralPlanet::EndPlay(const EEndPlayReason::Type Reason)
+{
+	Clear();
+	Super::EndPlay(Reason);
+}
+
+FVector AProceduralPlanet::GetSpawnLocation(float AboveGround) const
+{
+	return SurfacePoint(Shape.FindSpawnDirection(), AboveGround);
+}
+
+FVector AProceduralPlanet::SurfacePoint(const FVector& Direction, float Above) const
+{
+	const FVector Dir = Direction.GetSafeNormal();
+	const double Height = FMath::Max(0.0, Shape.Height(Dir));
+	return GetActorTransform().TransformPositionNoScale(Dir * (Shape.Radius + Height + Above));
+}
+
+void AProceduralPlanet::Recenter(const FVector& Pivot)
+{
+	const FVector Up = UpAt(Pivot);
+	const FQuat Turn = FQuat::FindBetweenNormals(Up, FVector::UpVector);
+	if (Turn.IsIdentity(1.e-6f)) return;
+
+	// Rigid rotation of the whole world about the pivot: nothing moves relative to anything else.
+	auto Carry = [&Turn, &Pivot](const FVector& P) { return Pivot + Turn.RotateVector(P - Pivot); };
+	SetActorLocationAndRotation(Carry(GetActorLocation()), Turn * GetActorQuat(), false, nullptr, ETeleportType::TeleportPhysics);
+
+	for (int32 i = Riders.Num() - 1; i >= 0; --i)
+	{
+		AActor* Actor = Riders[i].Get();
+		if (!Actor)
+		{
+			Riders.RemoveAtSwap(i);
+			continue;
+		}
+		UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Actor->GetRootComponent());
+		const bool bSimulating = Body && Body->IsSimulatingPhysics();
+		const FVector Velocity = bSimulating ? Body->GetPhysicsLinearVelocity() : FVector::ZeroVector;
+		const FVector Spin = bSimulating ? Body->GetPhysicsAngularVelocityInDegrees() : FVector::ZeroVector;
+		Actor->SetActorLocationAndRotation(Carry(Actor->GetActorLocation()), Turn * Actor->GetActorQuat(),
+			false, nullptr, ETeleportType::TeleportPhysics);
+		if (bSimulating)
+		{
+			Body->SetPhysicsLinearVelocity(Turn.RotateVector(Velocity));
+			Body->SetPhysicsAngularVelocityInDegrees(Turn.RotateVector(Spin));
+		}
+	}
+
+	// The sun and the sky belong to the planet, so day and night stay attached to the ground.
+	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+	{
+		AActor* Actor = *It;
+		if (Actor->IsA<ADirectionalLight>())
+		{
+			Actor->SetActorRotation(Turn * Actor->GetActorQuat());
+		}
+		else if (Actor->IsA<ASkyAtmosphere>())
+		{
+			Actor->SetActorLocation(GetActorLocation());
+		}
+	}
+}
+
+void AProceduralPlanet::RecenterOnPlayer()
+{
+	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+	if (!Pawn) return;
+	const FVector Location = Pawn->GetActorLocation();
+	const double Cos = FVector::DotProduct(UpAt(Location), FVector::UpVector);
+	if (Cos < FMath::Cos(FMath::DegreesToRadians(double(RecenterDegrees))))
+	{
+		Recenter(Location);
+	}
+}
+
+int32 AProceduralPlanet::GetInstanceCount() const
+{
+	int32 Total = 0;
+	for (const auto& Pair : Cells)
+	{
+		for (const auto& C : Pair.Value.Components)
+		{
+			if (C.IsValid()) Total += C->GetInstanceCount();
+		}
+	}
+	return Total;
+}
+
+bool AProceduralPlanet::GetViewLocation(FVector& Out) const
+{
+	const UWorld* World = GetWorld();
+	if (const APlayerController* PC = World->GetFirstPlayerController())
+	{
+		FRotator Unused;
+		PC->GetPlayerViewPoint(Out, Unused);
+		return true;
+	}
+	if (World->ViewLocationsRenderedLastFrame.Num() > 0)
+	{
+		Out = World->ViewLocationsRenderedLastFrame[0];
+		return true;
+	}
+	return false;
+}
+
+void AProceduralPlanet::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!bInitialised) Initialise();
+	++Frame;
+
+	if (GetWorld()->IsGameWorld())
+	{
+		AttachExplorer();
+		RecenterOnPlayer();
+		if (const APlayerController* PC = GetWorld()->GetFirstPlayerController())
+		{
+			if (const APawn* Pawn = PC->GetPawn()) UpdateVehicles(Pawn->GetActorLocation());
+		}
+	}
+
+	FVector View;
+	if (!GetViewLocation(View)) return;
+	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(View);
+	UpdateTerrain(Local);
+	UpdateScatter(Local);
+}
+
+void AProceduralPlanet::AttachExplorer()
+{
+	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	ACharacter* Character = PC ? Cast<ACharacter>(PC->GetPawn()) : nullptr;
+	if (!Character || Character->FindComponentByClass<UPlanetCharacterComponent>()) return;
+	UPlanetCharacterComponent* Explorer = NewObject<UPlanetCharacterComponent>(Character, TEXT("PlanetCharacter"));
+	Explorer->Planet = this;
+	Explorer->RegisterComponent();
+
+	if (CharacterVisual)
+	{
+		for (UActorComponent* Component : Character->GetComponents())
+		{
+			UChildActorComponent* Visual = Cast<UChildActorComponent>(Component);
+			if (Visual && Visual->GetName().Contains(TEXT("VisualOverride")))
+			{
+				Visual->SetChildActorClass(CharacterVisual);
+				// The source skeleton stays hidden but keeps animating.
+				Character->GetMesh()->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+				Character->GetMesh()->SetVisibility(false, false);
+			}
+		}
+	}
+	SpawnVehicles();
+}
+
+TArray<APawn*> AProceduralPlanet::GetVehiclePawns() const
+{
+	TArray<APawn*> Out;
+	for (const TWeakObjectPtr<APawn>& V : Vehicles)
+	{
+		if (V.IsValid()) Out.Add(V.Get());
+	}
+	return Out;
+}
+
+/** Rings around Dir until a flat dry spot (or open water) is found. */
+FVector AProceduralPlanet::FindSiteNear(const FVector& Dir, double MinDistance, bool bWater) const
+{
+	FVector T, B;
+	Dir.FindBestAxisVectors(T, B);
+	for (double Distance = MinDistance; Distance < MinDistance + 600000.0; Distance += Distance < 6000.0 ? 300.0 : 2000.0)
+	{
+		const int32 Steps = FMath::Clamp(int32(Distance / 200.0), 8, 72);
+		for (int32 i = 0; i < Steps; ++i)
+		{
+			const double A = 2.0 * PI * i / Steps;
+			const FVector D = (Dir + (T * FMath::Cos(A) + B * FMath::Sin(A)) * (Distance / Shape.Radius)).GetSafeNormal();
+			const double H = Shape.Height(D);
+			if (bWater ? H < -250.0 : (H > 100.0 && FVector::DotProduct(Shape.Normal(D, 400.0), D) > 0.975))
+			{
+				return D;
+			}
+		}
+	}
+	return Dir;
+}
+
+void AProceduralPlanet::SpawnVehicles()
+{
+	for (const TWeakObjectPtr<APawn>& V : Vehicles)
+	{
+		if (V.IsValid()) V->Destroy();
+	}
+	Vehicles.Empty();
+	if (!GetWorld()->IsGameWorld()) return;
+
+	const FVector Home = Shape.FindSpawnDirection();
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+	auto Place = [this](const FVector& Dir, double Above)
+	{
+		const FVector Location = SurfacePoint(Dir, float(Above));
+		const FVector Up = UpAt(Location);
+		FVector Forward = FVector::VectorPlaneProject(FVector::ForwardVector, Up).GetSafeNormal();
+		return FTransform(FRotationMatrix::MakeFromZX(Up, Forward).ToQuat(), Location);
+	};
+
+	double Offset = 500.0;
+	for (TSubclassOf<APawn> Class : { CarClass, SecondCarClass })
+	{
+		if (!Class) continue;
+		const FVector Site = FindSiteNear(Home, Offset, false);
+		if (APawn* Car = GetWorld()->SpawnActor<APawn>(Class, Place(Site, 90.0), Params))
+		{
+			Vehicles.Add(Car);
+			AddRider(Car);
+			SetVehicleActive(Car, false);
+		}
+		Offset += 500.0;
+	}
+
+	struct FCraftSpec { EPlanetCraftKind Kind; UStaticMesh* Mesh; double Distance; bool bWater; UNiagaraSystem* Effect; };
+	const FCraftSpec Specs[] = {
+		{ EPlanetCraftKind::Hybrid, HybridMesh, 1500.0, false, ThrusterEffect },
+		{ EPlanetCraftKind::Plane, PlaneMesh, 2500.0, false, ThrusterEffect },
+		{ EPlanetCraftKind::Boat, BoatMesh, 600.0, true, WakeEffect },
+	};
+	for (const FCraftSpec& Spec : Specs)
+	{
+		if (!Spec.Mesh) continue;
+		const FVector Site = FindSiteNear(Home, Spec.Distance, Spec.bWater);
+		APlanetCraft* Craft = GetWorld()->SpawnActor<APlanetCraft>(APlanetCraft::StaticClass(), Place(Site, 200.0), Params);
+		if (!Craft) continue;
+		Craft->Setup(this, Spec.Kind, Spec.Mesh, 1.f, Spec.Effect);
+		Craft->Park();
+		Vehicles.Add(Craft);
+	}
+}
+
+void AProceduralPlanet::SetVehicleActive(APawn* Vehicle, bool bDriven)
+{
+	if (bDriven) DrivenVehicle = Vehicle;
+	else if (DrivenVehicle == Vehicle) DrivenVehicle = nullptr;
+	if (!Vehicle || Vehicle->IsA<APlanetCraft>()) return;
+	if (UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Vehicle->GetRootComponent()))
+	{
+		if (bDriven && !Body->IsSimulatingPhysics()) Body->SetSimulatePhysics(true);
+		if (UChaosWheeledVehicleMovementComponent* Move = Vehicle->FindComponentByClass<UChaosWheeledVehicleMovementComponent>())
+		{
+			// A parked car holds its brake.
+			Move->SetThrottleInput(0.f);
+			Move->SetHandbrakeInput(!bDriven);
+		}
+	}
+}
+
+void AProceduralPlanet::UpdateVehicles(const FVector& PlayerLocation)
+{
+	for (const TWeakObjectPtr<APawn>& V : Vehicles)
+	{
+		APawn* Car = V.Get();
+		if (!Car || Car->IsA<APlanetCraft>()) continue;
+		UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Car->GetRootComponent());
+		if (!Body) continue;
+		const bool bNear = Car == DrivenVehicle.Get() || FVector::DistSquared(PlayerLocation, Car->GetActorLocation()) < FMath::Square(7000.0);
+		if (bNear != Body->IsSimulatingPhysics()) Body->SetSimulatePhysics(bNear);
+
+		// Same safety net as the character for the car being driven.
+		const double Under = GroundAt(Car->GetActorLocation()) - AltitudeAt(Car->GetActorLocation());
+		if (Under > 150.0)
+		{
+			Car->SetActorLocation(Car->GetActorLocation() + UpAt(Car->GetActorLocation()) * (Under + 120.0), false, nullptr, ETeleportType::TeleportPhysics);
+		}
+	}
+}
+
+void AProceduralPlanet::Request(const FPlanetKey& Key)
+{
+	FChunk& Chunk = Chunks.FindOrAdd(Key);
+	Chunk.LastUsed = Frame;
+	if (!Chunk.bBuilt && !Chunk.Pending.IsValid() && InFlight < MaxInFlight)
+	{
+		++InFlight;
+		Chunk.Pending = Async(EAsyncExecution::ThreadPool, [S = Shape, Key]() { return BuildChunk(S, Key); });
+	}
+}
+
+/** Fills Visible with the squares covering Key. Returns false while something is missing. */
+bool AProceduralPlanet::Resolve(const FPlanetKey& Key, const FVector& LocalView, TArray<FPlanetKey>& Visible)
+{
+	const double Size = KeySize(Key, Shape.Radius);
+	const FVector Center = KeyDir(Key, 0.5, 0.5) * Shape.Radius;
+	const double Distance = FMath::Max(0.0, FVector::Dist(LocalView, Center) - Size * 0.75);
+
+	if (Key.Level < MaxLevel && Distance < Size * SplitDistance)
+	{
+		const int32 Start = Visible.Num();
+		bool bAll = true;
+		for (int32 i = 0; i < 4; ++i)
+		{
+			bAll &= Resolve(Key.Child(i), LocalView, Visible);
+		}
+		if (bAll) return true;
+		// Keep showing the coarser square until all four children exist.
+		Visible.SetNum(Start);
+	}
+
+	Request(Key);
+	if (!Chunks[Key].bBuilt) return false;
+	Visible.Add(Key);
+	return true;
+}
+
+void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
+{
+	int32 Uploads = 0;
+	for (auto& Pair : Chunks)
+	{
+		FChunk& Chunk = Pair.Value;
+		if (Uploads < MaxUploadsPerFrame && Chunk.Pending.IsValid() && Chunk.Pending.IsReady())
+		{
+			Upload(Pair.Key, Chunk, *Chunk.Pending.Get());
+			Chunk.Pending.Reset();
+			--InFlight;
+			++Uploads;
+		}
+	}
+
+	TArray<FPlanetKey> Visible;
+	const int32 Count = 1 << RootLevel;
+	for (int32 Face = 0; Face < 6; ++Face)
+	{
+		for (int32 y = 0; y < Count; ++y)
+		{
+			for (int32 x = 0; x < Count; ++x)
+			{
+				Resolve({ uint8(Face), uint8(RootLevel), x, y }, LocalView, Visible);
+			}
+		}
+	}
+
+	const TSet<FPlanetKey> Shown(Visible);
+	TArray<FPlanetKey> Dead;
+	for (auto& Pair : Chunks)
+	{
+		FChunk& Chunk = Pair.Value;
+		const bool bShow = Shown.Contains(Pair.Key);
+		UProceduralMeshComponent* Mesh = Chunk.Mesh.Get();
+		if (Mesh && bShow != Chunk.bVisible)
+		{
+			Mesh->SetVisibility(bShow);
+			Mesh->SetCollisionEnabled(bShow && Pair.Key.Level >= MaxLevel - 1 ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+			Chunk.bVisible = bShow;
+		}
+		if (bShow) Chunk.LastUsed = Frame;
+		else if (Pair.Key.Level > RootLevel && !Chunk.Pending.IsValid() && Frame - Chunk.LastUsed > 180)
+		{
+			Dead.Add(Pair.Key);
+		}
+	}
+	for (const FPlanetKey& Key : Dead)
+	{
+		if (UProceduralMeshComponent* M = Chunks[Key].Mesh.Get()) M->DestroyComponent();
+		Chunks.Remove(Key);
+	}
+}
+
+void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const FPlanetChunkData& Data)
+{
+	const bool bCollide = Key.Level >= MaxLevel - 1;
+	UProceduralMeshComponent* Mesh = NewObject<UProceduralMeshComponent>(this, NAME_None, RF_Transient);
+	Mesh->SetMobility(EComponentMobility::Movable);
+	Mesh->bUseAsyncCooking = true;
+	Mesh->SetupAttachment(GetRootComponent());
+	Mesh->SetRelativeLocation(Data.Center);
+	Mesh->SetRelativeRotation(FQuat::Identity);
+	// Materials texture in planet space: local position plus this offset.
+	Mesh->SetCustomPrimitiveDataVector3(0, Data.Center);
+	Mesh->SetCollisionProfileName(TEXT("BlockAll"));
+	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Mesh->SetCanEverAffectNavigation(false);
+	Mesh->SetVisibility(false);
+	Mesh->RegisterComponent();
+
+	Mesh->CreateMeshSection_LinearColor(0, Data.Land.Vertices, Data.Land.Triangles, Data.Land.Normals,
+		TArray<FVector2D>(), Data.Land.Colors, TArray<FProcMeshTangent>(), bCollide, false);
+	Mesh->SetMaterial(0, TerrainMaterial);
+	if (Data.Water.Vertices.Num() > 0)
+	{
+		Mesh->CreateMeshSection_LinearColor(1, Data.Water.Vertices, Data.Water.Triangles, Data.Water.Normals,
+			TArray<FVector2D>(), Data.Water.Colors, TArray<FProcMeshTangent>(), false, false);
+		Mesh->SetMaterial(1, OceanMaterial);
+	}
+	Chunk.Mesh = Mesh;
+	Chunk.bBuilt = true;
+	Chunk.bVisible = false;
+}
+
+void AProceduralPlanet::BuildNow(const FVector& Dir)
+{
+	if (!bInitialised) Initialise();
+
+	const FVector View = Dir * (Shape.Radius + Shape.Height(Dir) + 200.0);
+	for (int32 Pass = 0; Pass < 256; ++Pass)
+	{
+		++Frame;
+		UpdateTerrain(View);
+		bool bWaiting = false;
+		for (auto& Pair : Chunks)
+		{
+			if (Pair.Value.Pending.IsValid())
+			{
+				Pair.Value.Pending.Wait();
+				bWaiting = true;
+			}
+		}
+		if (!bWaiting) break;
+	}
+}
+
+void AProceduralPlanet::DestroyCell(FCell& Cell)
+{
+	if (Cell.Pending.IsValid()) Cell.Pending.Wait();
+	for (auto& C : Cell.Components)
+	{
+		if (C.IsValid()) C->DestroyComponent();
+	}
+	Cell.Components.Empty();
+}
+
+void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
+{
+	const double Altitude = LocalView.Size() - Shape.Radius;
+	const FVector ViewDir = LocalView.GetSafeNormal();
+	const double Ground = FMath::Max(0.0, Shape.Height(ViewDir));
+	const FVector Anchor = ViewDir * (Shape.Radius + Ground);
+
+	TSet<FPlanetKey> Wanted;
+	TArray<TPair<double, FPlanetKey>> Ordered;
+	for (int32 Tier = 0; Tier < 3 && Tier < TierRadius.Num() && Species.Num() > 0; ++Tier)
+	{
+		const double Range = TierRadius[Tier];
+		if (Altitude - Ground > Range) continue;
+
+		// Walk the quadtree, keeping only squares within range of the ground below the viewer.
+		TArray<FPlanetKey> Stack;
+		for (int32 Face = 0; Face < 6; ++Face) Stack.Add({ uint8(Face), 0, 0, 0 });
+		while (Stack.Num() > 0)
+		{
+			const FPlanetKey Key = Stack.Pop(EAllowShrinking::No);
+			const double Size = KeySize(Key, Shape.Radius);
+			const double Distance = FVector::Dist(Anchor, KeyDir(Key, 0.5, 0.5) * (Shape.Radius + Ground));
+			const double Reach = Key.Level == 0 ? Shape.Radius * 1.2 : Size * 0.75;
+			if (Distance - Reach > Range) continue;
+			if (Key.Level < TierLevel[Tier])
+			{
+				for (int32 i = 0; i < 4; ++i) Stack.Add(Key.Child(i));
+			}
+			else
+			{
+				Wanted.Add(Key);
+				if (!Cells.Contains(Key)) Ordered.Emplace(Distance, Key);
+			}
+		}
+	}
+
+	Ordered.Sort([](const TPair<double, FPlanetKey>& A, const TPair<double, FPlanetKey>& B) { return A.Key < B.Key; });
+	int32 Busy = 0;
+	for (auto& Pair : Cells)
+	{
+		if (Pair.Value.Pending.IsValid()) ++Busy;
+	}
+	for (const auto& Item : Ordered)
+	{
+		if (Busy++ >= 8) break;
+		FCell& Cell = Cells.Add(Item.Value);
+		Cell.Pending = Async(EAsyncExecution::ThreadPool, [S = Shape, Key = Item.Value, Sp = Species]() { return BuildCell(S, Key, Sp); });
+	}
+
+	int32 Uploads = 0;
+	TArray<FPlanetKey> Dead;
+	for (auto& Pair : Cells)
+	{
+		FCell& Cell = Pair.Value;
+		if (!Wanted.Contains(Pair.Key))
+		{
+			if (!Cell.Pending.IsValid() || Cell.Pending.IsReady()) Dead.Add(Pair.Key);
+		}
+		else if (Uploads < 3 && Cell.Pending.IsValid() && Cell.Pending.IsReady())
+		{
+			UploadCell(Cell, *Cell.Pending.Get());
+			Cell.Pending.Reset();
+			Cell.bBuilt = true;
+			++Uploads;
+		}
+	}
+	for (const FPlanetKey& Key : Dead)
+	{
+		DestroyCell(Cells[Key]);
+		Cells.Remove(Key);
+	}
+}
+
+void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
+{
+	for (int32 k = 0; k < Data.Instances.Num() && k < Species.Num(); ++k)
+	{
+		if (Data.Instances[k].Num() == 0) continue;
+		const FPlanetSpecies& Sp = Species[k];
+		UHierarchicalInstancedStaticMeshComponent* C = NewObject<UHierarchicalInstancedStaticMeshComponent>(this, NAME_None, RF_Transient);
+		C->SetMobility(EComponentMobility::Movable);
+		C->SetStaticMesh(Sp.Mesh);
+		C->SetupAttachment(GetRootComponent());
+		C->SetRelativeLocation(Data.Center);
+		C->SetCollisionProfileName(Sp.bCollision ? TEXT("BlockAll") : TEXT("NoCollision"));
+		C->SetCanEverAffectNavigation(false);
+		if (Sp.Tier == 0) C->SetCastShadow(false);
+		const float End = TierRadius.IsValidIndex(Sp.Tier) ? TierRadius[Sp.Tier] : 10000.f;
+		C->SetCullDistances(int32(End * 0.75f), int32(End));
+		C->RegisterComponent();
+		C->AddInstances(Data.Instances[k], false, false);
+		Cell.Components.Add(C);
+	}
+}

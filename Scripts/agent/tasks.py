@@ -1,0 +1,199 @@
+# Suivi du projet. Source unique : docs/tracking.json ; docs/TASKS.md et docs/CRITERIA.md sont générés.
+# Ne jamais modifier les deux fichiers générés à la main.
+"""
+python Scripts/agent/tasks.py next                         prochaine tâche à prendre
+python Scripts/agent/tasks.py list [--status todo|doing|done|blocked] [--milestone M1]
+python Scripts/agent/tasks.py show T010
+python Scripts/agent/tasks.py start T010 --agent Claude
+python Scripts/agent/tasks.py done T010 --proof "PIE : ..."
+python Scripts/agent/tasks.py block T010 --why "..."
+python Scripts/agent/tasks.py add --milestone M1 --title "..." [--criteria C3,C4] [--depends T001]
+python Scripts/agent/tasks.py score C3 2 --proof "..."     note un critère (0 à 3)
+python Scripts/agent/tasks.py render                       régénère les fichiers
+python Scripts/agent/tasks.py check                        contrôle la cohérence
+"""
+import argparse
+import datetime
+import json
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+DATA = ROOT / 'docs' / 'tracking.json'
+MARKS = {'todo': '[ ]', 'doing': '[~]', 'done': '[x]', 'blocked': '[!]'}
+GENERATED = '<!-- Fichier généré par Scripts/agent/tasks.py depuis docs/tracking.json : ne pas modifier. -->'
+
+
+def load():
+    return json.loads(DATA.read_text(encoding='utf-8'))
+
+
+def save(db):
+    DATA.write_text(json.dumps(db, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
+    render(db)
+
+
+def find(items, ident):
+    for item in items:
+        if item['id'] == ident.upper():
+            return item
+    sys.exit('identifiant inconnu : ' + ident)
+
+
+def ready(db, task):
+    return all(find(db['tasks'], d)['status'] == 'done' for d in task['depends'])
+
+
+def line(task):
+    text = '%s %s · %s' % (MARKS[task['status']], task['id'], task['title'])
+    if task['criteria']:
+        text += ' — ' + ', '.join(task['criteria'])
+    if task['depends']:
+        text += ' (après ' + ', '.join(task['depends']) + ')'
+    if task['status'] == 'doing' and task['agent']:
+        text += ' **[%s]**' % task['agent']
+    if task['note']:
+        text += ' — ' + task['note']
+    return text
+
+
+def tasks_md(db):
+    tasks = db['tasks']
+    done = sum(t['status'] == 'done' for t in tasks)
+    out = [GENERATED, '', '# Tâches', '', 'Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué',
+           '', '**%d / %d tâches vérifiées.**' % (done, len(tasks)), '',
+           '| Jalon | Objectif | Fait |', '|---|---|---|']
+    for key, name in db['milestones'].items():
+        mine = [t for t in tasks if t['milestone'] == key]
+        out.append('| %s | %s | %d / %d |' % (key, name, sum(t['status'] == 'done' for t in mine), len(mine)))
+    for key, name in db['milestones'].items():
+        out += ['', '## %s — %s' % (key, name), '']
+        out += ['- ' + line(t) for t in tasks if t['milestone'] == key]
+    return '\n'.join(out) + '\n'
+
+
+def criteria_md(db):
+    crit = db['criteria']
+    got = sum(c['score'] >= 2 for c in crit)
+    out = [GENERATED, '', '# Critères de succès', '',
+           '**Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.',
+           'Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).', '',
+           '**%d / %d critères acquis.**' % (got, len(crit))]
+    for key, name in db['areas'].items():
+        out += ['', '## %s. %s' % (key, name), '', '| ID | Critère vérifiable | Note | Preuve ou état |', '|---|---|---|---|']
+        out += ['| %s | %s | %d | %s |' % (c['id'], c['text'], c['score'], c['proof'])
+                for c in crit if c['id'].startswith(key)]
+    out += ['', '## Historique', '', '| Date | Acquis | Total |', '|---|---|---|']
+    out += ['| %s | %d | %d |' % (h['date'], h['got'], h['total']) for h in db['history']]
+    return '\n'.join(out) + '\n'
+
+
+def render(db):
+    for name, text in (('TASKS.md', tasks_md(db)), ('CRITERIA.md', criteria_md(db))):
+        (ROOT / 'docs' / name).write_text(text, encoding='utf-8', newline='\n')
+
+
+def check(db):
+    problems = []
+    ids = {t['id'] for t in db['tasks']}
+    crit = {c['id'] for c in db['criteria']}
+    for t in db['tasks']:
+        problems += ['%s : dépendance inconnue %s' % (t['id'], d) for d in t['depends'] if d not in ids]
+        problems += ['%s : critère inconnu %s' % (t['id'], c) for c in t['criteria'] if c not in crit]
+        if t['status'] == 'done' and not t['proof']:
+            problems.append(t['id'] + ' : terminée sans preuve')
+        if t['status'] == 'doing' and not t['agent']:
+            problems.append(t['id'] + ' : en cours sans agent')
+    covered = {c for t in db['tasks'] for c in t['criteria']}
+    problems += [c + " : aucun travail ne le couvre" for c in sorted(crit - covered)]
+    problems += [c['id'] + ' : acquis sans preuve' for c in db['criteria'] if c['score'] >= 2 and not c['proof']]
+    for name, text in (('TASKS.md', tasks_md(db)), ('CRITERIA.md', criteria_md(db))):
+        path = ROOT / 'docs' / name
+        if not path.exists() or path.read_text(encoding='utf-8') != text:
+            problems.append(name + ' : différent des données, lancer « render »')
+    version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
+    if 'ProjectVersion=%s\n' % version not in (ROOT / 'Config/DefaultGame.ini').read_text(encoding='utf-8'):
+        problems.append('DefaultGame.ini : ProjectVersion différent de VERSION')
+    if '## [%s]' % version not in (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8'):
+        problems.append('CHANGELOG.md : pas de section pour la version ' + version)
+    print('\n'.join(problems) if problems else 'suivi cohérent')
+    return 1 if problems else 0
+
+
+def main():
+    sys.stdout.reconfigure(encoding='utf-8')
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('command', choices=['next', 'list', 'show', 'start', 'done', 'block', 'add', 'score', 'render', 'check'])
+    parser.add_argument('ident', nargs='?')
+    parser.add_argument('value', nargs='?', type=int, choices=range(4))
+    for option in ('status', 'milestone', 'agent', 'proof', 'why', 'title', 'criteria', 'depends'):
+        parser.add_argument('--' + option)
+    args = parser.parse_args()
+    db = load()
+
+    if args.command == 'next':
+        doing = [t for t in db['tasks'] if t['status'] == 'doing']
+        order = list(db['milestones'])
+        todo = sorted((t for t in db['tasks'] if t['status'] == 'todo' and ready(db, t)),
+                      key=lambda t: order.index(t['milestone']))
+        print('\n'.join(line(t) for t in doing + todo[:3]))
+    elif args.command == 'list':
+        for t in db['tasks']:
+            if args.status in (None, t['status']) and args.milestone in (None, t['milestone']):
+                print(line(t))
+    elif args.command == 'show':
+        task = find(db['tasks'], args.ident)
+        print(json.dumps(task, ensure_ascii=False, indent=1))
+        for c in task['criteria']:
+            item = find(db['criteria'], c)
+            print(c, '(note %d)' % item['score'], item['text'])
+    elif args.command in ('start', 'done', 'block'):
+        task = find(db['tasks'], args.ident)
+        if args.command == 'start':
+            if not args.agent:
+                sys.exit('--agent obligatoire')
+            task.update(status='doing', agent=args.agent)
+        elif args.command == 'done':
+            if not args.proof:
+                sys.exit('--proof obligatoire : dire ce qui a été vérifié')
+            task.update(status='done', proof=args.proof, note='')
+        else:
+            if not args.why:
+                sys.exit('--why obligatoire')
+            task.update(status='blocked', note=args.why)
+        task['updated'] = datetime.date.today().isoformat()
+        save(db)
+        print(line(task))
+    elif args.command == 'add':
+        if not args.title or args.milestone not in db['milestones']:
+            sys.exit('--title et --milestone (%s) obligatoires' % ', '.join(db['milestones']))
+        number = 1 + max((int(t['id'][1:]) for t in db['tasks']), default=0)
+        task = dict(id='T%03d' % number, milestone=args.milestone, title=args.title, status='todo', agent='',
+                    criteria=args.criteria.split(',') if args.criteria else [],
+                    depends=args.depends.split(',') if args.depends else [], proof='', note='',
+                    updated=datetime.date.today().isoformat())
+        db['tasks'].append(task)
+        save(db)
+        print(line(task))
+    elif args.command == 'score':
+        item = find(db['criteria'], args.ident)
+        if args.value is None or (args.value >= 2 and not args.proof):
+            sys.exit('note de 0 à 3 ; --proof obligatoire à partir de 2')
+        item['score'] = args.value
+        item['proof'] = args.proof or item['proof']
+        today = datetime.date.today().isoformat()
+        entry = dict(date=today, got=sum(c['score'] >= 2 for c in db['criteria']), total=len(db['criteria']))
+        if db['history'] and db['history'][-1]['date'] == today:
+            db['history'][-1] = entry
+        else:
+            db['history'].append(entry)
+        save(db)
+        print(item['id'], item['score'], item['proof'])
+    elif args.command == 'render':
+        render(db)
+    else:
+        sys.exit(check(db))
+
+
+if __name__ == '__main__':
+    main()

@@ -1,5 +1,7 @@
 # Planète procédurale : état du projet
 
+> Historique du prototype `Planet_3km`. Pour l'état actuel et la reprise du travail, voir `AGENTS.md`.
+
 Projet Unreal Engine 5.8. La carte de travail est `/Game/ProceduralPlanet/Planet_3km`.
 
 Les ressources dans `Content/ProceduralPlanet/Prototype` sont expérimentales. Les scripts de `Scripts/ProceduralPlanet` reconstruisent des essais de relief à partir de la sortie Terrain Designer `Intermediate/NewTerrainDesignerGraphAsset_Height.r16`, qui doit être régénérée dans le projet et n'est pas versionnée. Ils ne constituent pas encore une génération entièrement intégrée au jeu.

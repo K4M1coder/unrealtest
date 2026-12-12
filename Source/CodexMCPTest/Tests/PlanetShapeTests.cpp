@@ -1,0 +1,94 @@
+// Acceptance tests of docs/specs/planete.md
+#include "Misc/AutomationTest.h"
+#include "PlanetShape.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+namespace
+{
+	constexpr auto PlanetTestFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter;
+
+	FPlanetShape MakeShape(int32 Seed)
+	{
+		FPlanetShape Shape;
+		Shape.Init(Seed, 300000.0, 20000.0, 6000.0);
+		return Shape;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetDeterminismTest, "CodexMCPTest.Planet.Determinism", PlanetTestFlags)
+bool FPlanetDeterminismTest::RunTest(const FString&)
+{
+	const FPlanetShape A = MakeShape(1337), B = MakeShape(1337), Other = MakeShape(7);
+	FRandomStream Rng(1);
+	int32 Differences = 0;
+	for (int32 i = 0; i < 500; ++i)
+	{
+		const FVector Dir = Rng.GetUnitVector();
+		if (!TestEqual(TEXT("same seed, same height"), A.Height(Dir), B.Height(Dir))) return false;
+		Differences += FMath::IsNearlyEqual(A.Height(Dir), Other.Height(Dir), 1.0) ? 0 : 1;
+	}
+	TestTrue(TEXT("another seed gives another relief"), Differences > 400);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetBoundsTest, "CodexMCPTest.Planet.Bounds", PlanetTestFlags)
+bool FPlanetBoundsTest::RunTest(const FString&)
+{
+	const FPlanetShape Shape = MakeShape(1337);
+	FRandomStream Rng(2);
+	for (int32 i = 0; i < 5000; ++i)
+	{
+		const FVector Dir = Rng.GetUnitVector();
+		const double Height = Shape.Height(Dir);
+		if (!TestTrue(TEXT("height within bounds"), Height >= -Shape.OceanDepth && Height <= Shape.MountainHeight)) return false;
+		const FLinearColor W = Shape.Weights(Dir, Height, FVector::DotProduct(Shape.Normal(Dir, 200.0), Dir));
+		for (const float Value : { W.R, W.G, W.B, W.A })
+		{
+			if (!TestTrue(TEXT("weight within 0..1"), Value >= 0.f && Value <= 1.f)) return false;
+		}
+		if (Height < 0.0 && !TestTrue(TEXT("below sea level is underwater"),
+			FPlanetShape::Biome(W, Height) == EPlanetBiome::Underwater)) return false;
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSpawnTest, "CodexMCPTest.Planet.SpawnIsDry", PlanetTestFlags)
+bool FPlanetSpawnTest::RunTest(const FString&)
+{
+	for (const int32 Seed : { 1, 7, 42, 1337, 999999 })
+	{
+		const FPlanetShape Shape = MakeShape(Seed);
+		const FVector Dir = Shape.FindSpawnDirection();
+		const double Height = Shape.Height(Dir);
+		TestTrue(FString::Printf(TEXT("seed %d spawns above the sea"), Seed), Height > 0.0);
+		const FLinearColor W = Shape.Weights(Dir, Height, FVector::DotProduct(Shape.Normal(Dir, 300.0), Dir));
+		TestTrue(FString::Printf(TEXT("seed %d spawns away from snow (%.2f)"), Seed, W.A), W.A < 0.05f);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSnowTest, "CodexMCPTest.Planet.SnowStaysAtPolesAndPeaks", PlanetTestFlags)
+bool FPlanetSnowTest::RunTest(const FString&)
+{
+	for (const int32 Seed : { 1, 42, 1337 })
+	{
+		const FPlanetShape Shape = MakeShape(Seed);
+		FRandomStream Rng(3);
+		int32 Land = 0, Snowy = 0;
+		for (int32 i = 0; i < 4000; ++i)
+		{
+			const FVector Dir = Rng.GetUnitVector();
+			const double Height = Shape.Height(Dir);
+			if (Height <= 0.0) continue;
+			++Land;
+			Snowy += Shape.Weights(Dir, Height, 1.0).A > 0.5f ? 1 : 0;
+		}
+		const float Share = float(Snowy) / FMath::Max(1, Land);
+		TestTrue(FString::Printf(TEXT("seed %d: snow covers %.0f %% of the land, expected 2 to 20"), Seed, Share * 100.f),
+			Share > 0.02f && Share < 0.20f);
+	}
+	return true;
+}
+
+#endif

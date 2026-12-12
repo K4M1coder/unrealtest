@@ -1,0 +1,60 @@
+# Guide pour les agents
+
+Projet Unreal Engine 5.8 : planète procédurale réaliste et explorable (`CodexMCPTest.uproject`).
+
+## Reprendre le travail (dans cet ordre)
+
+1. Lire `docs/PROGRESS.md`, section **Reprendre ici**.
+2. `python Scripts/agent/tasks.py next` (tâche en cours, sinon les suivantes).
+3. Lire `docs/CAHIER_DES_CHARGES.md` (demandes, fonctionnalités) et `docs/CRITERIA.md` (succès).
+4. Vérifier l'état réel (`git status`, compilation) avant de se fier au journal.
+
+Avant de coder : lire `docs/INGENIERIE.md` (spec, domaine, test, branches, versions).
+
+## Règles de suivi (obligatoires)
+
+- Source unique : `docs/tracking.json`, modifiée par `Scripts/agent/tasks.py` (aide : `--help`).
+  `docs/TASKS.md` et `docs/CRITERIA.md` sont générés : ne pas les éditer.
+- `start` avant de travailler ; `done --proof` seulement après une vérification réelle (compilation, PIE, capture).
+- `score <critère> <0-3> --proof` dès qu'un critère change ; `block --why` si bloqué.
+- Nouvelle demande : un numéro dans le cahier des charges, puis critères et tâches.
+- Après chaque étape significative : entrée datée au journal, **Reprendre ici** réécrit, `tasks.py check`.
+- Les sous-agents ne modifient pas ces fichiers : l'agent principal consigne leur résultat.
+
+## Exigences de l'utilisateur
+
+Voir `docs/CRITERIA.md`. Ajouts du 2026-12-12 : rendu type Unrecord ; environnements riches type The Forest,
+GTA 6, Star Citizen « Genesis » ; déplacements type Apex plus escalade, nage sous-marine et EVA en orbite.
+
+Planète procédurale réaliste, état de l'art (Nanite, Lumen, Niagara, PCG, MetaHuman) et performante.
+Exploration à pied et en véhicules terrestre, marin, volant et hybride. Personnage : marcher, courir,
+grimper, sauter, nager, s'accroupir, glisser en courant, animations et transitions procédurales, ragdoll.
+HUD minimaliste. **Un seul système de déplacement** (CharacterMovementComponent + `SandboxCharacter_CMC`).
+Sous-agents Haiku autorisés pour les petites tâches répétitives.
+
+## Outils
+
+- Éditeur : serveur MCP `unreal-mcp` (`.mcp.json`, port 8000).
+- Python dans l'éditeur : `sh Scripts/agent/ue.sh script.py` (exécution distante activée dans `DefaultEngine.ini`).
+- Capture d'écran : `python Scripts/agent/shot.py sortie.jpg [x y z pitch yaw]` (ou `sortie.jpg editor`).
+- Compilation : `sh Scripts/agent/build.sh` (journal : `Intermediate/agent_build.log`).
+- Tests : `sh Scripts/agent/test.sh` ; tout vérifier avant fusion : `sh Scripts/agent/verify.sh`.
+- Lancement : `UnrealEditor.exe CodexMCPTest.uproject -unattended` (moteur : `C:\Program Files\Epic Games\UE_5.8`).
+- 32 Go de RAM : ne pas compiler l'éditeur ouvert (le processus est tué).
+
+## Architecture
+
+| Élément | Rôle |
+|---|---|
+| `Source/CodexMCPTest/PlanetShape` | Relief, océan, biomes : fonctions déterministes de la graine |
+| `ProceduralPlanet` | Maillage quadtree cube-sphère, collision, végétation, véhicules |
+| `PlanetCharacterComponent` | Glissade, nage, escalade, ragdoll, véhicules, orbite, HUD |
+| `PlanetCraft` | Bateau, avion, hybride (pilotage arcade) |
+| Voitures | Blueprints Chaos du modèle Véhicule d'Epic (`Content/VehicleTemplate`) |
+
+Principe clé : **la planète tourne sous le joueur** (`Recenter`) pour que la verticale reste l'axe Z.
+La gravité, les animations, le ragdoll et les véhicules Chaos fonctionnent donc sans modification.
+Ne pas réintroduire de gravité radiale.
+
+`Planet_3km` est l'ancienne carte prototype : ne pas la modifier. `PROJECT_STATUS.md` en est l'historique.
+La carte cible est `/Game/ProceduralPlanet/PlanetExplorer`.

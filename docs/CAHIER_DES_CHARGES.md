@@ -1,0 +1,110 @@
+# Planète explorable — cahier des charges
+
+Prototype Unreal Engine 5.8 d'une planète procédurale réaliste, explorable à pied, en véhicule et en apesanteur.
+Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) (travail) et
+[CRITERIA.md](CRITERIA.md) (succès) ; le journal est dans [PROGRESS.md](PROGRESS.md).
+
+## 1. Demandes
+
+| N° | Demande | Traduite en |
+|---|---|---|
+| R1 | Plugins et skills Anthropic pour Unreal et Unity (Unity désactivé ensuite) | T001 |
+| R2 | Prendre le contrôle d'Unreal (MCP et terminal) et terminer la planète explorable | tout le projet |
+| R3 | Planète procédurale réaliste, état de l'art, visuel riche et performant | A, B, E |
+| R4 | Nanite, Lumen, Niagara, PCG, MetaHuman et plugins utiles | E7, A2 |
+| R5 | Explorer à pied et en véhicules terrestre, marin, volant, hybride | D |
+| R6 | Marcher, courir, grimper, sauter, nager, s'accroupir, glisser en courant | C |
+| R7 | Animations et transitions procédurales, ragdoll | C7-C12 |
+| R8 | HUD simple et minimaliste | E1 |
+| R9 | Un seul système de déplacement | C1 |
+| R10 | Sous-agents Haiku permis pour les petites tâches répétitives | méthode |
+| R11 | Trace écrite des progrès, cadre commun pour reprendre après interruption | T002 |
+| R12 | Qualité graphique comme Unrecord | A |
+| R13 | Environnements riches comme The Forest, GTA 6, Star Citizen « Genesis » | B |
+| R14 | Déplacements à la Apex, plus escalade, nage sous-marine et EVA en orbite | C3-C10 |
+| R15 | Critères de succès listés et suivis tout au long du prototype | CRITERIA.md |
+| R16 | Document complet, listes de fonctionnalités et de tâches, suivi systématique | ce document |
+| R17 | Spec, domain et test-driven, KISS, DRY, SMART, sécurité, performance, changelog, README, SemVer, une branche par agent, rebase et fusion | F, [INGENIERIE.md](INGENIERIE.md) |
+
+Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
+
+## 2. Vision
+
+Le joueur arrive sur une petite planète vivante. Il la traverse à pied avec des mouvements rapides et fluides,
+grimpe les falaises, plonge dans l'océan, prend un véhicule, décolle, sort de l'atmosphère, flotte en EVA
+puis redescend, sans écran de chargement.
+
+## 3. Cadre réaliste
+
+- Les références (Unrecord, GTA 6, Star Citizen) sont des productions de grandes équipes. Le prototype vise
+  leur direction : le succès se juge sur les critères mesurables, pas sur une parité.
+- Unrecord montre des décors compacts et très travaillés (photogrammétrie, caméra « réelle »). Sur une planète
+  entière, ce niveau se vise d'abord près du joueur.
+- Les contenus viennent de ce que le projet possède (MWBroadleafForest, NordicForest, Meadow, Brushify, GASP,
+  modèle Véhicule d'Epic). Bateau, avion, combinaison et animations de nage ou d'escalade sont à produire.
+- Machine : Windows 11, Intel Arc Pro B60, 32 Go de RAM. Cible proposée (ajustable) : 60 images/s en 1080p.
+
+## 4. Fonctionnalités
+
+### 4.1 Planète
+- Sphère cubique à niveaux de détail, rayon 3 km, générée à partir d'une graine (touche N : nouvelle planète).
+- Relief à montagnes, falaises en terrasses, plaines, plages et fonds marins ; océan.
+- Biomes : plage, désert, prairie, forêt, roche, neige.
+- La planète tourne sous le joueur : la verticale reste l'axe Z, la gravité et les animations sont standards.
+
+### 4.2 Environnements
+- Végétation en trois strates, rochers, troncs, fleurs, instanciés et déterministes.
+- Vent, sons par biome, particules d'ambiance, points d'intérêt (PCG), fonds marins, horizon lointain.
+
+### 4.3 Rendu
+- Nanite, Lumen, ombres virtuelles, ciel physique, nuages volumétriques, exposition et étalonnage réalistes,
+  matériaux PBR multi-échelle, eau, rendu sous-marin.
+
+### 4.4 Déplacements (CharacterMovement + `SandboxCharacter_CMC`)
+
+| État | Contenu |
+|---|---|
+| Au sol | marche, course, sprint, accroupi, saut, franchissement, rétablissement |
+| Style Apex | glissade à élan et en pente, slide-hop, contrôle aérien, rebond mural |
+| Paroi | escalade, lâcher, rétablissement au sommet |
+| Eau | nage en surface, plongée 3D, remontée, souffle |
+| Espace | EVA : apesanteur, propulsion 6 axes, rentrée et atterrissage |
+| Corps | ragdoll et relevé |
+
+### 4.5 Véhicules
+- Terrestre : deux voitures Chaos.
+- Marin : bateau. Volant : avion. Hybride : sustentation au sol et vol vertical.
+
+### 4.6 Interface
+- HUD : vitesse, altitude, action contextuelle, oxygène et propulsion quand utiles. Aide (H), vue orbite (O).
+
+## 5. Hors périmètre (tant qu'il n'est pas demandé)
+
+Multijoueur, combat, ennemis, inventaire, artisanat, missions, plusieurs planètes, grottes.
+
+## 6. Risques
+
+| Risque | Effet | Parade |
+|---|---|---|
+| Parité AAA impossible | attentes déçues | critères mesurables, priorité au proche du joueur |
+| Forêt dense sur l'Arc B60 | sous 60 images/s | Nanite, rayons par strate, mesures tôt (T037) |
+| 32 Go de RAM | compilation tuée si l'éditeur est ouvert | compiler éditeur fermé |
+| Animations générées | mouvements raides | itérer, ou importer des animations dédiées si fournies |
+| Rotation de la planète | à-coups physiques ou de lumière | vérifier le recentrage tôt (T011) |
+
+## 7. Ordre de réalisation
+
+M1 voir et parcourir la planète → M2 déplacements → M3 véhicules, orbite, EVA → M4 richesse →
+M5 rendu → M6 performance et finition. La performance se mesure dès que M1 est jouable.
+
+## 8. Terminé quand
+
+Tous les critères de [CRITERIA.md](CRITERIA.md) sont à 2 au moins, avec preuve, et `tasks.py check` passe.
+
+## 9. Méthode de suivi
+
+1. Source unique : `docs/tracking.json`. `TASKS.md` et `CRITERIA.md` sont générés.
+2. `python Scripts/agent/tasks.py next` pour choisir ; `start` avant de travailler.
+3. `done` exige une preuve ; `score` exige une preuve à partir de 2.
+4. Après chaque étape : entrée au journal et mise à jour de « Reprendre ici ».
+5. Les sous-agents rapportent ; l'agent principal consigne.

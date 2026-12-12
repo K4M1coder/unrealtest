@@ -1,0 +1,294 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "Async/Future.h"
+#include "PlanetShape.h"
+#include "ProceduralPlanet.generated.h"
+
+class UProceduralMeshComponent;
+class UHierarchicalInstancedStaticMeshComponent;
+class UMaterialInterface;
+class UStaticMesh;
+class UAnimSequenceBase;
+class UInputMappingContext;
+class UNiagaraSystem;
+
+USTRUCT(BlueprintType)
+struct FPlanetSpecies
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Species")
+	TObjectPtr<UStaticMesh> Mesh;
+
+	/** 0 = ground cover, 1 = shrubs and stones, 2 = trees and boulders. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Species", meta = (ClampMin = 0, ClampMax = 2))
+	int32 Tier = 0;
+
+	/** Comma separated: Beach, Desert, Grassland, Forest, Rock, Snow. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Species")
+	FString Biomes = TEXT("Grassland");
+
+	/** Instances per 100 square metres inside a matching biome. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Species")
+	float Density = 1.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Species")
+	float MinScale = 0.8f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Species")
+	float MaxScale = 1.2f;
+
+	/** How far the pivot is pushed into the ground, cm at scale 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Species")
+	float Sink = 3.f;
+
+	/** 0 keeps the plant radial (trees), 1 follows the ground normal (rocks, grass). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Species", meta = (ClampMin = 0, ClampMax = 1))
+	float NormalAlign = 0.5f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Species")
+	bool bCollision = false;
+
+	uint32 BiomeMask = 0;
+};
+
+/** Address of a square on one face of the cube sphere. */
+struct FPlanetKey
+{
+	uint8 Face = 0;
+	uint8 Level = 0;
+	int32 X = 0;
+	int32 Y = 0;
+
+	bool operator==(const FPlanetKey& O) const { return Face == O.Face && Level == O.Level && X == O.X && Y == O.Y; }
+	friend uint32 GetTypeHash(const FPlanetKey& K)
+	{
+		return HashCombineFast(HashCombineFast(::GetTypeHash(uint32(K.Face) << 8 | K.Level), ::GetTypeHash(K.X)), ::GetTypeHash(K.Y));
+	}
+	FPlanetKey Child(int32 i) const { return { Face, uint8(Level + 1), X * 2 + (i & 1), Y * 2 + (i >> 1) }; }
+};
+
+struct FPlanetSection
+{
+	TArray<FVector> Vertices;
+	TArray<int32> Triangles;
+	TArray<FVector> Normals;
+	TArray<FLinearColor> Colors;
+};
+
+struct FPlanetChunkData
+{
+	FVector Center = FVector::ZeroVector;
+	FPlanetSection Land;
+	FPlanetSection Water;
+};
+
+struct FPlanetScatterData
+{
+	FVector Center = FVector::ZeroVector;
+	/** One array per species index, relative to Center. */
+	TArray<TArray<FTransform>> Instances;
+};
+
+/**
+ * Explorable procedural planet: quadtree cube sphere with level of detail, matching
+ * collision, ocean, biomes and streamed vegetation. Centred on the actor location.
+ */
+UCLASS()
+class CODEXMCPTEST_API AProceduralPlanet : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	AProceduralPlanet();
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet")
+	int32 Seed = 1337;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet", meta = (ClampMin = 50000))
+	float Radius = 300000.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet")
+	float MountainHeight = 20000.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet")
+	float OceanDepth = 6000.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Detail", meta = (ClampMin = 2, ClampMax = 4))
+	int32 RootLevel = 3;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Detail", meta = (ClampMin = 3, ClampMax = 9))
+	int32 MaxLevel = 6;
+
+	/** A square splits when the viewer is closer than this many times its size. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Detail")
+	float SplitDistance = 1.4f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Materials")
+	TObjectPtr<UMaterialInterface> TerrainMaterial;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Materials")
+	TObjectPtr<UMaterialInterface> OceanMaterial;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vegetation")
+	TArray<FPlanetSpecies> Species;
+
+	/** Streaming distance of each vegetation tier, cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vegetation")
+	TArray<float> TierRadius = { 6500.f, 17000.f, 70000.f };
+
+	/** Degrees of drift from the world vertical before the planet is turned back under the player. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|World")
+	float RecenterDegrees = 0.6f;
+
+	/** Land vehicle (a Chaos wheeled vehicle). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")
+	TSubclassOf<APawn> CarClass;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")
+	TSubclassOf<APawn> SecondCarClass;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")
+	TObjectPtr<UStaticMesh> BoatMesh;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")
+	TObjectPtr<UStaticMesh> PlaneMesh;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")
+	TObjectPtr<UStaticMesh> HybridMesh;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")
+	TObjectPtr<UNiagaraSystem> ThrusterEffect;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")
+	TObjectPtr<UNiagaraSystem> WakeEffect;
+
+	/** Mapping contexts added while driving a Chaos vehicle. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")
+	TArray<TObjectPtr<UInputMappingContext>> VehicleInput;
+
+	/** MetaHuman (or any retargeted visual) worn by the player character. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Character")
+	TSubclassOf<AActor> CharacterVisual;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Character")
+	TObjectPtr<UAnimSequenceBase> SlideAnimation;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Character")
+	TObjectPtr<UAnimSequenceBase> SwimAnimation;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Character")
+	TObjectPtr<UAnimSequenceBase> SwimIdleAnimation;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Character")
+	TObjectPtr<UAnimSequenceBase> ClimbAnimation;
+
+	/** (Re)creates the vehicles around the spawn point. */
+	UFUNCTION(BlueprintCallable, Category = "Planet|Vehicles")
+	void SpawnVehicles();
+
+	const TArray<TWeakObjectPtr<APawn>>& GetVehicles() const { return Vehicles; }
+
+	UFUNCTION(BlueprintPure, Category = "Planet|Vehicles")
+	TArray<APawn*> GetVehiclePawns() const;
+
+	/** Freezes or wakes a parked vehicle; terrain collision only exists near the player. */
+	void SetVehicleActive(APawn* Vehicle, bool bDriven);
+
+	UFUNCTION(BlueprintCallable, CallInEditor, Category = "Planet")
+	void Regenerate();
+
+	/** Turns the planet around Pivot so that "up" at Pivot becomes the world Z axis. Gravity can then stay default. */
+	UFUNCTION(BlueprintCallable, Category = "Planet|World")
+	void Recenter(const FVector& Pivot);
+
+	/** Actors resting or flying on the planet: they are carried along when it turns. */
+	UFUNCTION(BlueprintCallable, Category = "Planet|World")
+	void AddRider(AActor* Actor) { Riders.AddUnique(Actor); }
+
+	/** Unit direction in planet space of a world position. */
+	UFUNCTION(BlueprintPure, Category = "Planet|World")
+	FVector DirectionAt(const FVector& World) const { return GetActorTransform().InverseTransformPositionNoScale(World).GetSafeNormal(); }
+
+	UFUNCTION(BlueprintPure, Category = "Planet|World")
+	FVector UpAt(const FVector& World) const { return (World - GetActorLocation()).GetSafeNormal(); }
+
+	/** Height of a world position above sea level, cm. */
+	UFUNCTION(BlueprintPure, Category = "Planet|World")
+	float AltitudeAt(const FVector& World) const { return float((World - GetActorLocation()).Size() - Radius); }
+
+	/** Terrain height (cm above sea level) under a world position. */
+	UFUNCTION(BlueprintPure, Category = "Planet|World")
+	float GroundAt(const FVector& World) const { return float(Shape.Height(DirectionAt(World))); }
+
+	/** World position on the ground (or sea) for a planet space direction. */
+	UFUNCTION(BlueprintPure, Category = "Planet|World")
+	FVector SurfacePoint(const FVector& Direction, float Above = 0.f) const;
+
+	/** Builds, immediately, the finest terrain around a direction (spawn and teleport). */
+	void BuildNow(const FVector& Dir);
+
+	const FPlanetShape& GetShape() const { return Shape; }
+
+	UFUNCTION(BlueprintCallable, Category = "Planet")
+	FVector GetSpawnLocation(float AboveGround = 120.f) const;
+
+	UFUNCTION(BlueprintCallable, Category = "Planet")
+	float GetHeightAt(FVector Direction) const { return float(Shape.Height(Direction.GetSafeNormal())); }
+
+	UFUNCTION(BlueprintPure, Category = "Planet")
+	int32 GetInstanceCount() const;
+
+	virtual void Tick(float DeltaSeconds) override;
+	virtual bool ShouldTickIfViewportsOnly() const override { return true; }
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+	virtual void PostRegisterAllComponents() override;
+#if WITH_EDITOR
+	virtual void PostEditChangeProperty(FPropertyChangedEvent& Event) override;
+#endif
+
+private:
+	struct FChunk
+	{
+		TFuture<TSharedPtr<FPlanetChunkData>> Pending;
+		TWeakObjectPtr<UProceduralMeshComponent> Mesh;
+		bool bBuilt = false;
+		bool bVisible = false;
+		uint64 LastUsed = 0;
+	};
+	struct FCell
+	{
+		TFuture<TSharedPtr<FPlanetScatterData>> Pending;
+		TArray<TWeakObjectPtr<UHierarchicalInstancedStaticMeshComponent>> Components;
+		bool bBuilt = false;
+	};
+
+	TArray<TWeakObjectPtr<AActor>> Riders;
+	TArray<TWeakObjectPtr<APawn>> Vehicles;
+	TWeakObjectPtr<APawn> DrivenVehicle;
+
+	FPlanetShape Shape;
+	TMap<FPlanetKey, FChunk> Chunks;
+	TMap<FPlanetKey, FCell> Cells;
+	uint64 Frame = 0;
+	int32 InFlight = 0;
+	bool bInitialised = false;
+
+	void Initialise();
+	void Clear();
+	bool GetViewLocation(FVector& Out) const;
+	void UpdateTerrain(const FVector& LocalView);
+	bool Resolve(const FPlanetKey& Key, const FVector& LocalView, TArray<FPlanetKey>& Visible);
+	void Request(const FPlanetKey& Key);
+	void Upload(const FPlanetKey& Key, FChunk& Chunk, const FPlanetChunkData& Data);
+	void UpdateScatter(const FVector& LocalView);
+	void UploadCell(FCell& Cell, const FPlanetScatterData& Data);
+	void DestroyCell(FCell& Cell);
+	void AttachExplorer();
+	void RecenterOnPlayer();
+	void UpdateVehicles(const FVector& PlayerLocation);
+	FVector FindSiteNear(const FVector& Dir, double MinDistance, bool bWater) const;
+};
