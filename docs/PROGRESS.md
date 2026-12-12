@@ -16,6 +16,12 @@ Essai complet : éditeur ouvert, PIE, `sh Scripts/agent/ue.sh Scripts/agent/play
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-13 — Claude (barre sombre en mer : diagnostic)
+- La barre disparaît quand on masque la section mer : c’est bien l’eau. Caméra à la ligne d’eau (altitude -1 cm),
+  matériau à double face ; la barre dépasse l’horizon, donc probablement une crête de houle vue par la tranche.
+- Essai rejeté : jupe de mer repliée sous la cellule voisine, sans effet démontré. Ne pas recommencer sans
+  une prise à houle figée.
+
 ### 2026-12-13 — Claude (allures à pied, T010)
 - Scénario `gait` ajouté à `playtest.py` : il injecte les actions Enhanced Input de GASP (les touches simulées
   de `PlanetInput` ne les atteignent pas). Course 500, sprint 700, accroupi 225, saut, rebord de 2 m : vus.
