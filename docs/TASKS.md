@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**19 / 82 tâches vérifiées.**
+**20 / 82 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 4 / 7 |
 | M2 | Déplacements (Apex, escalade, plongée) | 0 / 8 |
 | M3 | Véhicules, orbite et EVA | 1 / 8 |
-| M4 | Richesse des environnements | 1 / 16 |
+| M4 | Richesse des environnements | 2 / 16 |
 | M5 | Rendu photoréaliste | 0 / 12 |
 | M6 | Performance et finition | 2 / 7 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 3 / 9 |
@@ -78,7 +78,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T068 · Grottes : entrées dans les falaises et volumes intérieurs — B12
 - [ ] T069 · Déserts, dunes et canyons identifiables — B13
 - [ ] T070 · Tenues et accessoires du personnage — C13
-- [ ] T076 · Tapis d’herbe dense autour du joueur — B14
+- [x] T076 · Tapis d’herbe dense autour du joueur — B14
 - [ ] T079 · Étude de la démo Unity et des tutoriels, compétence de veille — B15, F8
 
 ## M5 — Rendu photoréaliste

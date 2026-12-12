@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**28 / 78 critères acquis.**
+**29 / 78 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -38,7 +38,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | B11 | Rivières et cascades | 0 |  |
 | B12 | Grottes explorables | 0 |  |
 | B13 | Déserts et falaises marqués, identifiables comme des lieux distincts | 0 |  |
-| B14 | Tapis d’herbe dense autour du joueur, dans le budget d’image | 0 |  |
+| B14 | Tapis d’herbe dense autour du joueur, dans le budget d’image | 2 | Prairie dense à +0,7 ms (capture PIE, CSV) ; non mesuré en déplacement |
 | B15 | Forêt dense et structures rocheuses au niveau des démos de référence | 0 |  |
 
 ## C. Déplacements (Apex, The Forest, Star Citizen)
@@ -124,4 +124,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 
 | Date | Acquis | Total |
 |---|---|---|
-| 2026-12-12 | 28 | 78 |
+| 2026-12-12 | 29 | 78 |

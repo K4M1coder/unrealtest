@@ -1198,13 +1198,13 @@
    "id": "T076",
    "milestone": "M4",
    "title": "Tapis d’herbe dense autour du joueur",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "Claude",
    "criteria": [
     "B14"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "Capture PIE : 36 000 touffes ; jeu seul 19,2 ms contre 18,5",
    "note": "",
    "updated": "2026-12-12"
   },
@@ -1431,8 +1431,8 @@
   {
    "id": "B14",
    "text": "Tapis d’herbe dense autour du joueur, dans le budget d’image",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "Prairie dense à +0,7 ms (capture PIE, CSV) ; non mesuré en déplacement"
   },
   {
    "id": "B15",
@@ -1768,7 +1768,7 @@
  "history": [
   {
    "date": "2026-12-12",
-   "got": 28,
+   "got": 29,
    "total": 78
   }
  ]

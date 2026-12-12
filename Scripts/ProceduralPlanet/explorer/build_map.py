@@ -43,6 +43,10 @@ def vegetation():
     for i in (1, 2):
         out.append(species(MEADOW + 'dead_grass_0%d' % i, 0, 'Desert,Beach', 1.5, (0.6, 1.0)))
     out.append(species(NORDIC + 'Grass_A', 0, 'Rock', 3.0, (0.6, 1.0)))
+    # Dense carpet (tier 3): small light tufts, about 8 per square metre.
+    for i, density in ((1, 380.0), (3, 380.0), (2, 60.0)):
+        out.append(species(MEADOW + 'grass_meadow_0%d' % i, 3, 'Grassland', density, (0.35, 0.6), 2.0, 0.8))
+    out.append(species(BROAD + 'Plants/SM_BF_PlantsGrassA1', 3, 'Forest', 450.0, (0.4, 0.7), 2.0, 0.8))
 
     # Shrubs and stones (tier 1).
     for name in ('Fern_A', 'Fern_B'):
@@ -121,6 +125,7 @@ planet.set_editor_property('terrain_material', unreal.load_asset(FOLDER + '/M_Pl
 planet.set_editor_property('ocean_material', unreal.load_asset(FOLDER + '/M_PlanetOcean'))
 planet.set_editor_property('mark_material', unreal.load_asset(FOLDER + '/M_PlanetMark'))
 planet.set_editor_property('species', vegetation())
+planet.set_editor_property('tier_radius', [6500.0, 17000.0, 70000.0, 3500.0])
 planet.set_editor_property('car_class', EAL.load_blueprint_class('/Game/VehicleTemplate/Blueprints/OffroadCar/BP_VehicleAdvOffroadCar'))
 planet.set_editor_property('second_car_class', EAL.load_blueprint_class('/Game/VehicleTemplate/Blueprints/SportsCar/BP_VehicleAdvSportsCar'))
 planet.set_editor_property('vehicle_input', [unreal.load_asset('/Game/VehicleTemplate/Input/IMC_Vehicle_Default'),

@@ -24,7 +24,10 @@ namespace
 	constexpr int32 WaterQuads = 32;   // waves down to 10 m need vertices every 2-3 m
 	constexpr int32 MaxInFlight = 24;
 	constexpr int32 MaxUploadsPerFrame = 12;
-	const int32 TierLevel[3] = { 7, 6, 5 };
+	// Ground cover, bushes, trees, then the dense grass carpet around the viewer (small cells).
+	constexpr int32 TierCount = 4;
+	constexpr int32 CarpetTier = 3;
+	const int32 TierLevel[TierCount] = { 7, 6, 5, 8 };
 
 	const FVector FaceN[6] = { {1,0,0}, {-1,0,0}, {0,1,0}, {0,-1,0}, {0,0,1}, {0,0,-1} };
 	const FVector FaceU[6] = { {0,1,0}, {0,-1,0}, {-1,0,0}, {1,0,0}, {0,1,0}, {0,1,0} };
@@ -178,7 +181,7 @@ namespace
 		Data->Instances.SetNum(Species.Num());
 
 		int32 Tier = 0;
-		for (int32 t = 0; t < 3; ++t)
+		for (int32 t = 0; t < TierCount; ++t)
 		{
 			if (TierLevel[t] == Key.Level) Tier = t;
 		}
@@ -856,9 +859,10 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 
 	TSet<FPlanetKey> Wanted;
 	TArray<TPair<double, FPlanetKey>> Ordered;
-	for (int32 Tier = 0; Tier < 3 && Tier < TierRadius.Num() && Species.Num() > 0; ++Tier)
+	for (int32 Tier = 0; Tier < TierCount && Tier < TierRadius.Num() && Species.Num() > 0; ++Tier)
 	{
-		const double Range = TierRadius[Tier] * Governor.Factor;
+		// A carpet that shrinks to a few metres reads as a bug: the governor may only trim it.
+		const double Range = TierRadius[Tier] * (Tier == CarpetTier ? FMath::Max(Governor.Factor, 0.7) : Governor.Factor);
 		if (Altitude - Ground > Range) continue;
 
 		// Walk the quadtree, keeping only squares within range of the ground below the viewer.
@@ -944,7 +948,14 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		C->ComponentTags.Add(Sp.bCollision ? TEXT("Solid") : TEXT("Soft"));
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->SetCanEverAffectNavigation(false);
-		if (Sp.Tier == 0) C->SetCastShadow(false);
+		if (Sp.Tier == 0 || Sp.Tier == CarpetTier) C->SetCastShadow(false);
+		if (Sp.Tier == CarpetTier)
+		{
+			// Thousands of blades: keep them out of the lighting structures.
+			C->SetVisibleInRayTracing(false);
+			C->bAffectDynamicIndirectLighting = false;
+			C->bAffectDistanceFieldLighting = false;
+		}
 
 		// Wind sways only the near plants: still ones keep their cached virtual shadow.
 		C->SetWorldPositionOffsetDisableDistance(Sp.Tier == 2 ? 5000 : 2500);

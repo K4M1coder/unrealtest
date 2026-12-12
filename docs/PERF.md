@@ -22,8 +22,9 @@ python Scripts/agent/perf.py
 | 2026-12-12 | TSR à 100 %, ombres virtuelles allégées, sans cheveux | 16,7 à 16,9 ms | 14,3 à 15,9 ms | ombres 2,9 à 3,4 ms |
 
 | 2026-12-12 | cheveux longs simulés et vent commun, solveur 4 sous-pas × 5 itérations | 18,3 à 18,7 ms | 17,0 à 17,4 ms | ombres 2,5 ms, TSR 2,0 ms |
+| 2026-12-12 | tapis d’herbe, 8 touffes/m² (36 000) | 19,2 ms | 17,9 ms | ombres 2,2 ms, Nanite 2,1 ms |
 
-**Au-dessus du budget d’environ 1,7 ms** (55 images/s). Les cheveux pèsent environ 2,7 ms (simulation 1,3,
+**Au-dessus du budget d’environ 2,5 ms** (52 images/s). Les cheveux pèsent environ 2,7 ms (simulation 1,3,
 interpolation 0,8, visibilité 0,65) et restent actifs à la demande du titulaire. Essayés sans gain :
 moins de mèches (aucun effet), rendu interne à 85 % (plus lent : 20,3 ms). La carte graphique limite ;
 le processeur de jeu reste à 9,7 ms.

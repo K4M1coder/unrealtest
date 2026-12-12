@@ -24,8 +24,8 @@ struct FPlanetSpecies
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Species")
 	TObjectPtr<UStaticMesh> Mesh;
 
-	/** 0 = ground cover, 1 = shrubs and stones, 2 = trees and boulders. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Species", meta = (ClampMin = 0, ClampMax = 2))
+	/** 0 = ground cover, 1 = shrubs and stones, 2 = trees and boulders, 3 = dense grass carpet. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Species", meta = (ClampMin = 0, ClampMax = 3))
 	int32 Tier = 0;
 
 	/** Comma separated: Beach, Desert, Grassland, Forest, Rock, Snow. */
@@ -143,7 +143,7 @@ public:
 
 	/** Streaming distance of each vegetation tier, cm. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vegetation")
-	TArray<float> TierRadius = { 6500.f, 17000.f, 70000.f };
+	TArray<float> TierRadius = { 6500.f, 17000.f, 70000.f, 3500.f };
 
 	/** Degrees of drift from the world vertical before the planet is turned back under the player. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|World")
