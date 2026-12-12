@@ -41,3 +41,7 @@ En PIE, la sphère de relief `SM_GlobalRelief_WideClearing`, le matériau de bio
 ## Relief global stratifié expérimental
 
 `Scripts/ProceduralPlanet/build_global_relief_stratified.py` produit un globe avec déformation spatiale 3D des côtes, collines et crêtes régionales à plusieurs échelles, tout en conservant le raccord vers la zone de départ Terrain Designer. L’OBJ généré contient 163 842 sommets et 327 680 triangles ; ses 491 520 arêtes appartiennent chacune à deux faces. Il a été importé comme `SM_GlobalRelief_Stratified` et affiché en PIE avec la sphère d’eau : les contours des côtes sont plus découpés, mais la surface reste lisse et éloignée de la référence. La géométrie n’est pas appliquée au niveau jouable ; les ressources de végétation et la surface parcourue doivent encore être coordonnées avec elle. Le script dépend toujours du heightmap Terrain Designer local non versionné.
+
+## Végétation mondiale
+
+L’instance `PCG_Global_Undergrowth` utilise huit modèles de plantes, graminées et fleurs ; son plafond est de 100 000 points avec un rayon d’échantillonnage de 1 300 cm. La génération n’a renvoyé aucun message et une session PIE contenait 100 000 instances des huit modèles. La couverture reste clairsemée à l’échelle de toute la sphère, non différenciée par biome aride, et le coût mémoire et GPU n’a pas été mesuré. Une génération partitionnée autour du joueur reste nécessaire pour densifier localement sans multiplier uniformément les instances sur toute la planète.
