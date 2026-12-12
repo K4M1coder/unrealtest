@@ -37,3 +37,7 @@ En PIE, la sphère de relief `SM_GlobalRelief_WideClearing`, le matériau de bio
 ## Essai de variation du matériau à grande échelle
 
 `M_PlanetBiomes_Macro_Test` est une variante du matériau de biomes qui multiplie sa couleur par un bruit 3D évalué en position monde. L’essai orbital sur le relief expérimental montre des variations à grande échelle, mais aussi un motif répétitif et un aspect trop clair, encore loin du photoréalisme ; au sol, la répétition des textures et le décalage entre relief visible et sol parcouru restent manifestes. Le coût GPU du bruit n’a pas été mesuré. Ce matériau est conservé comme prototype et n’est pas appliqué à la carte jouable.
+
+## Relief global stratifié expérimental
+
+`Scripts/ProceduralPlanet/build_global_relief_stratified.py` produit un globe avec déformation spatiale 3D des côtes, collines et crêtes régionales à plusieurs échelles, tout en conservant le raccord vers la zone de départ Terrain Designer. L’OBJ généré contient 163 842 sommets et 327 680 triangles ; ses 491 520 arêtes appartiennent chacune à deux faces. Il a été importé comme `SM_GlobalRelief_Stratified` et affiché en PIE avec la sphère d’eau : les contours des côtes sont plus découpés, mais la surface reste lisse et éloignée de la référence. La géométrie n’est pas appliquée au niveau jouable ; les ressources de végétation et la surface parcourue doivent encore être coordonnées avec elle. Le script dépend toujours du heightmap Terrain Designer local non versionné.
