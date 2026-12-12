@@ -5,10 +5,12 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Ajouté
+- Empreintes de pas et traces de pneus dans la neige et le sable (décalques, 192 au plus).
 - Conducteur assis et visible dans les voitures (pose générée) ; un pied dépasse sous le buggy.
 - Océan à houle géométrique, écume irrégulière et moutons par vent fort ; bateau et nageur suivent les vagues.
 
 ### Corrigé
+- Neige constellée de taches sombres.
 - Motif d’écume en damier près des rivages.
 
 ## [0.2.0] - 2026-12-12
