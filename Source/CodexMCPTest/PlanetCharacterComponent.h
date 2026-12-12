@@ -7,6 +7,7 @@
 #include "PlanetCharacterComponent.generated.h"
 
 class AProceduralPlanet;
+namespace PlanetHair { enum class EMedium : uint8; }
 class ACharacter;
 class APawn;
 class APlayerController;
@@ -103,6 +104,11 @@ private:
 
 	/** Long simulated hair on the visible character, blown by the wind and the run. */
 	void UpdateHair();
+	/** Air, water, vacuum or cabin around the character. */
+	PlanetHair::EMedium Medium() const;
+	void UpdateAmbience(const FVector& Eye, bool bEyeUnder, const APlayerController* PC);
+	UPROPERTY()
+	TObjectPtr<class UPlanetAmbience> Ambience;
 	TWeakObjectPtr<class UGroomComponent> Hair;
 
 	/** Feeds the vegetation materials: wind, gust fronts and who is pushing through the plants. */

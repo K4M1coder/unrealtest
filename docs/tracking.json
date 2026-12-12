@@ -1307,6 +1307,20 @@
    "proof": "Captures PIE au sol et depuis 25 m ; 19,5 ms en jeu seul (+0,3 ms) ; 15 tests",
    "note": "",
    "updated": "2026-12-12"
+  },
+  {
+   "id": "T084",
+   "milestone": "M7",
+   "title": "Ambiance sonore synthétisée : vent, ressac, grondement sous-marin",
+   "status": "done",
+   "agent": "",
+   "criteria": [
+    "B8"
+   ],
+   "depends": [],
+   "proof": "test Ambience.Mix ; enregistrement en jeu autonome : efficace 0,014, crête 0,13",
+   "note": "",
+   "updated": "2026-12-13"
   }
  ],
  "criteria": [
@@ -1409,8 +1423,8 @@
   {
    "id": "B8",
    "text": "Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière)",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "Vent, ressac et grondement sous-marin synthétisés (non écoutés par le titulaire) ; pas de sons propres aux biomes ni d'effets Niagara"
   },
   {
    "id": "B9",

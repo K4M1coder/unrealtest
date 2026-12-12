@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**24 / 83 tâches vérifiées.**
+**25 / 84 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 3 / 17 |
 | M5 | Rendu photoréaliste | 1 / 12 |
 | M6 | Performance et finition | 2 / 7 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 3 / 9 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 4 / 10 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -118,6 +118,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T074 · Cheveux longs simulés et vent commun sur la végétation — C14, G4
 - [ ] T075 · Vêtements réagissant au vent (Chaos Cloth) — C15
 - [ ] T077 · Courants marins : houle, rivages, écume — G7
+- [x] T084 · Ambiance sonore synthétisée : vent, ressac, grondement sous-marin — B8
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 
