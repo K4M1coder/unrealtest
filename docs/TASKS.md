@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**16 / 73 tâches vérifiées.**
+**17 / 73 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -14,7 +14,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M3 | Véhicules, orbite et EVA | 1 / 8 |
 | M4 | Richesse des environnements | 1 / 14 |
 | M5 | Rendu photoréaliste | 0 / 11 |
-| M6 | Performance et finition | 0 / 6 |
+| M6 | Performance et finition | 1 / 6 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 2 / 6 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
@@ -96,7 +96,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T008 · Aperçu éditeur : aucune tuile générée fenêtre en arrière-plan — B1 (après T007) — en jeu : 546 tuiles ; non bloquant
 - [ ] T036 · HUD minimaliste vérifié (action, oxygène, propulsion) et aide des touches — E1, E6 (après T010)
 - [ ] T037 · Mesures images/s et à-coups : forêt, vol, orbite ; réglages — E2, E3, E4 (après T009)
-- [ ] T038 · Retirer les autres systèmes de déplacement après contrôle des références — C1 (après T010)
+- [x] T038 · Retirer les autres systèmes de déplacement après contrôle des références — C1 (après T010)
 - [ ] T039 · Essai d’endurance de 15 minutes sans erreur — E5 (après T037)
 - [ ] T040 · Documentation finale et bilan des critères — E5 (après T039)
 
