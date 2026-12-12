@@ -49,3 +49,7 @@ L’instance `PCG_Global_Undergrowth` utilise huit modèles de plantes, graminé
 ## PCG Biome Core
 
 Les plugins expérimentaux fournis avec Unreal 5.8 `PCGBiomeCore` et `PCGBiomeSample` sont activés dans le projet. Après redémarrage, le graphe `/PCGBiomeCore/BiomeCore`, le graphe `/PCGBiomeCore/Runtime/BiomeCoreRuntime_Graph` et la carte d’exemple sont accessibles. Aucune génération Biome Core n’est encore configurée dans la carte de la planète ; les règles basées sur la hauteur verticale devront être adaptées à la gravité radiale.
+
+## Prototype PCG de couche radiale
+
+`PCG_RadialShell_Runtime_Test` échantillonne une grille volumique espacée de 500 cm puis filtre les points dont la distance à l’origine est comprise entre 299 750 et 300 250 cm. La génération hiérarchique du graphe est configurée en grille 3D de 64 m. Dans deux volumes d’essai séparés, un au pôle et un à l’équateur, 625 points ont été retenus sur 15 625 échantillons ; les coordonnées inspectées variaient selon l’orientation du globe. Ce test n’établit pas le fonctionnement de la génération partitionnée à l’exécution. Les points doivent encore être projetés sur le relief, orientés selon la normale et reliés à des modèles de végétation ; le rayon et le centre restent fixes. Le graphe n’est pas utilisé dans la carte jouable.
