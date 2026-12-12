@@ -4,6 +4,12 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 
 ## [Non publié]
 
+### Ajouté
+- Océan à houle géométrique, écume irrégulière et moutons par vent fort ; bateau et nageur suivent les vagues.
+
+### Corrigé
+- Motif d’écume en damier près des rivages.
+
 ## [0.2.0] - 2026-12-12
 
 Déplacements et véhicules vérifiés en jeu par un essai scripté ; 12 tests passent.

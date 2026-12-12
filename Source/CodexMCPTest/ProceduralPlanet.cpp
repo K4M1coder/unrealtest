@@ -1,4 +1,5 @@
 #include "ProceduralPlanet.h"
+#include "PlanetWaves.h"
 #include "PlanetCharacterComponent.h"
 #include "PlanetCraft.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
@@ -19,7 +20,7 @@
 namespace
 {
 	constexpr int32 LandQuads = 32;
-	constexpr int32 WaterQuads = 16;
+	constexpr int32 WaterQuads = 32;   // waves down to 10 m need vertices every 2-3 m
 	constexpr int32 MaxInFlight = 24;
 	constexpr int32 MaxUploadsPerFrame = 12;
 	const int32 TierLevel[3] = { 7, 6, 5 };
@@ -497,6 +498,12 @@ FVector AProceduralPlanet::FindSiteNear(const FVector& Dir, double MinDistance, 
 		}
 	}
 	return Dir;
+}
+
+float AProceduralPlanet::SeaHeightAt(const FVector& World) const
+{
+	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(World);
+	return float(PlanetWaves::Height(Local, GetWorld()->GetTimeSeconds(), -Shape.Height(Local.GetSafeNormal())));
 }
 
 void AProceduralPlanet::SpawnVehicles()

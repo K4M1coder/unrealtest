@@ -193,17 +193,63 @@ for (int i = 0; i < 12; ++i)
 slope -= up * dot(slope, up);
 NormalOut = normalize(up - slope);
 
+// The geometric swell (same table as PlanetWaves.cpp) tilts the normal too.
+float3 swellDirs[4] = { float3(0.82,0.33,0.47), float3(-0.41,0.79,0.45), float3(0.21,-0.55,0.81), float3(-0.76,-0.28,-0.59) };
+float lengths[4] = { 5200.0, 3100.0, 1900.0, 1100.0 };
+float amps[4] = { 38.0, 22.0, 12.0, 7.0 };
 float depth = saturate(Depth);
+float gain = (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(depth * 1500.0 / 400.0);
+float height = 0;
+float3 tilt = 0;
+for (int j = 0; j < 4; ++j)
+{
+    float k = 6.28318530718 / lengths[j];
+    float phase = dot(P, swellDirs[j]) * k + t * sqrt(980.0 * k) + j * 1.7;
+    height += amps[j] * gain * sin(phase);
+    tilt += swellDirs[j] * (amps[j] * gain * k * cos(phase));
+}
+NormalOut = normalize(NormalOut - (tilt - up * dot(tilt, up)));
+
 float3 shallow = float3(0.020, 0.200, 0.190);
 float3 deep = float3(0.003, 0.022, 0.050);
 float3 color = lerp(shallow, deep, saturate(pow(depth, 0.55)));
 
 float surf = sin(depth * 160.0 - t * 1.8 + sin(dot(P, float3(0.011, 0.013, 0.009))) * 2.0);
-float breakup = sin(dot(P, float3(0.031, -0.027, 0.044)) + t) * sin(dot(P, float3(-0.052, 0.038, 0.021)) - t * 0.7);
+// Two octaves of drifting value noise: irregular foam, never a grid.
+float breakup = 0;
+for (int o = 0; o < 2; ++o)
+{
+    float3 q = P / (o ? 47.0 : 190.0) + t * float3(0.21, -0.17, 0.13) * (o + 1.0);
+    float3 c = floor(q), f = frac(q);
+    f = f * f * (3.0 - 2.0 * f);
+    #define H3(v) frac(sin(dot(v, float3(12.9898, 78.233, 37.719))) * 43758.5453)
+    float n = lerp(lerp(lerp(H3(c), H3(c + float3(1,0,0)), f.x), lerp(H3(c + float3(0,1,0)), H3(c + float3(1,1,0)), f.x), f.y),
+                   lerp(lerp(H3(c + float3(0,0,1)), H3(c + float3(1,0,1)), f.x), lerp(H3(c + float3(0,1,1)), H3(c + float3(1,1,1)), f.x), f.y), f.z);
+    #undef H3
+    breakup += (n - 0.5) * (o ? 0.8 : 1.4);
+}
 float foam = saturate((0.07 - depth) * 20.0) * saturate(surf * 0.5 + breakup * 0.8 + 0.35);
+// Whitecaps on the highest crests when the wind picks up.
+foam = max(foam, saturate((height - 42.0) / 22.0) * saturate(breakup * 1.6) * saturate(1.0 - dist / 40000.0));
 color = lerp(color, float3(0.75, 0.78, 0.80), foam);
 Roughness = lerp(0.07, 0.6, foam) + saturate(dist / 200000.0) * 0.18;
 return color;
+'''
+
+SWELL = r'''
+float3 up = normalize(P);
+float3 dirs[4] = { float3(0.82,0.33,0.47), float3(-0.41,0.79,0.45), float3(0.21,-0.55,0.81), float3(-0.76,-0.28,-0.59) };
+float lengths[4] = { 5200.0, 3100.0, 1900.0, 1100.0 };
+float amps[4] = { 38.0, 22.0, 12.0, 7.0 };
+float t = Time;
+float height = 0;
+for (int i = 0; i < 4; ++i)
+{
+    float k = 6.28318530718 / lengths[i];
+    height += amps[i] * sin(dot(P, dirs[i]) * k + t * sqrt(980.0 * k) + i * 1.7);
+}
+height *= (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(saturate(Depth) * 1500.0 / 400.0);
+return up * height;
 '''
 
 ocean = new_material('M_PlanetOcean')
@@ -226,6 +272,15 @@ MEL.connect_material_expressions(time, '', shader, 'Time')
 MEL.connect_material_property(shader, '', unreal.MaterialProperty.MP_BASE_COLOR)
 MEL.connect_material_property(shader, 'Roughness', unreal.MaterialProperty.MP_ROUGHNESS)
 to_world_normal(ocean, shader, 'NormalOut', -200, 250)
+swell = custom(ocean, SWELL, ['P', 'Depth', 'Time'], [], -600, 500)
+MEL.connect_material_expressions(position, '', swell, 'P')
+MEL.connect_material_expressions(vertex, 'R', swell, 'Depth')
+MEL.connect_material_expressions(time, '', swell, 'Time')
+offset = node(ocean, unreal.MaterialExpressionTransform, -200, 500,
+              transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL,
+              transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
+MEL.connect_material_expressions(swell, '', offset, '')
+MEL.connect_material_property(offset, '', unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET)
 MEL.recompile_material(ocean)
 
 for material in (terrain, ocean):

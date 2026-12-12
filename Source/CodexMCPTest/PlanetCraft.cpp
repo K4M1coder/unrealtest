@@ -151,7 +151,7 @@ void APlanetCraft::Tick(float DeltaSeconds)
 		TurnRate = 40.0 * FMath::Clamp(FMath::Abs(Speed) / 500.0, 0.15, 1.0);
 		if (bAfloat)
 		{
-			const double Swell = FMath::Sin(GetWorld()->GetTimeSeconds() * 1.3) * 6.0;
+			const double Swell = Planet->SeaHeightAt(GetActorLocation());
 			Vertical = FMath::FInterpTo(Vertical, (-30.0 + Swell - (Altitude - Keel)) * 3.0, Dt, 6.f);
 			Pitch = FMath::Clamp(Speed / 1500.0, -1.0, 1.0) * 4.0;
 			Roll = Steer * FMath::Clamp(Speed / 1500.0, 0.0, 1.0) * 8.0;
