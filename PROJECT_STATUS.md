@@ -21,3 +21,7 @@ Essai isolé sur le relief expérimental : 5 000 points échantillonnés, 2 603 
 ## Atmosphère et aperçu en jeu
 
 L’atmosphère a été ramenée de 2 km à 150 m pour une planète de 3 km de rayon ; les coefficients de diffusion Rayleigh et Mie ont été ajustés à 0,40 et 0,04. En PIE, l’anneau orbital est devenu plus fin et le ciel restait bleu au sol. Le HUD était visible et une caméra orbitale a été sélectionnée par script ; cela ne vérifie pas le raccourci clavier. La planète vue en orbite reste très éloignée des références : relief, océans, nuages et matériaux adaptés restent à intégrer et à valider.
+
+## Nuages volumétriques
+
+Le composant de nuages de la carte est activé ; sa couche commence à 35 m et mesure 100 m de hauteur. L’instance `MI_Clouds_Planet_Test` ajuste la taille et la couverture au globe de 3 km. Des nuages ont été observés en PIE au sol et en orbite ; les réglages ont été retrouvés dans une nouvelle session PIE. Le rendu au sol reste granuleux et le coût GPU de la couche, avec un facteur de 2 pour les échantillons de vue, n’a pas été mesuré.
