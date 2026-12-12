@@ -34,6 +34,8 @@ APlayerController* UPlanetCharacterComponent::GetPlayer() const { return GetWorl
 void UPlanetCharacterComponent::BeginPlay()
 {
 	Super::BeginPlay();
+	// Footprint decals are meant for the ground, not for the walker.
+	if (ACharacter* Owner = GetCharacter()) Owner->GetMesh()->SetReceivesDecals(false);
 	FootInput = LoadObject<UInputMappingContext>(nullptr, TEXT("/Game/Input/IMC_Sandbox.IMC_Sandbox"));
 	ACharacter* Character = GetCharacter();
 	if (!Character || !Planet) return;
@@ -678,6 +680,52 @@ void UPlanetCharacterComponent::UpdateDrift(bool bHandbrake, float Dt)
 	}
 }
 
+void UPlanetCharacterComponent::LeaveMarks()
+{
+	if (Action == EPlanetAction::Driving)
+	{
+		const UChaosWheeledVehicleMovementComponent* Wheeled = Vehicle ? Vehicle->FindComponentByClass<UChaosWheeledVehicleMovementComponent>() : nullptr;
+		const USkeletalMeshComponent* Body = Vehicle ? Vehicle->FindComponentByClass<USkeletalMeshComponent>() : nullptr;
+		if (!Wheeled || !Body) return;
+		for (int32 i = 0; i < Wheeled->Wheels.Num() && i < Wheeled->WheelSetups.Num(); ++i)
+		{
+			const UChaosVehicleWheel* Wheel = Wheeled->Wheels[i];
+			// The rear tyres press the two ruts.
+			if (!Wheel || !Wheel->bAffectedByHandbrake || Wheel->IsInAir()) continue;
+			const FVector Hub = Body->GetBoneLocation(Wheeled->WheelSetups[i].BoneName);
+			Planet->LeaveMark(10 + i, Hub - Vehicle->GetActorUpVector() * Wheel->WheelRadius, Vehicle->GetActorForwardVector(), 30.f, 28.f);
+		}
+		return;
+	}
+
+	ACharacter* Character = GetCharacter();
+	if (!Character->GetCharacterMovement()->IsMovingOnGround()) return;
+	const FVector Feet = Character->GetActorLocation() - Character->GetActorUpVector() * Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	if (Action == EPlanetAction::Slide)
+	{
+		Planet->LeaveMark(1, Feet, Character->GetActorForwardVector(), 34.f, 22.f);
+		return;
+	}
+	// One print where and when each animated foot comes down, like the GASP footstep sounds.
+	static const FName Bones[2] = { TEXT("foot_l"), TEXT("foot_r") };
+	for (int32 i = 0; i < 2; ++i)
+	{
+		const FVector Foot = Character->GetMesh()->GetSocketLocation(Bones[i]);
+		// Ankle height above the soles: planted near 10 cm, swinging well above.
+		const double Height = FVector::DotProduct(Foot - Feet, Character->GetActorUpVector());
+		if (!bFootDown[i] && Height < 14.0)
+		{
+			bFootDown[i] = true;
+			Planet->LeaveMark(i == 0 ? 0 : 2, Foot - Character->GetActorUpVector() * Height,
+				Character->GetActorForwardVector(), 16.f, 25.f);
+		}
+		else if (bFootDown[i] && Height > 19.0)
+		{
+			bFootDown[i] = false;
+		}
+	}
+}
+
 void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -693,6 +741,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	}
 
 	AdaptInputToKeyboard(PC);
+	LeaveMarks();
 	const FPlanetIntent In = UPlanetInput::Read(PC);
 	const bool bInteract = In.bInteractPressed;
 	if (PC->WasInputKeyJustPressed(EKeys::BackSpace)) Respawn();

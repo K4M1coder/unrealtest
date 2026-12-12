@@ -119,6 +119,7 @@ print('spawn check (should be ~0):', planet.get_spawn_location(0.0))
 
 planet.set_editor_property('terrain_material', unreal.load_asset(FOLDER + '/M_PlanetTerrain'))
 planet.set_editor_property('ocean_material', unreal.load_asset(FOLDER + '/M_PlanetOcean'))
+planet.set_editor_property('mark_material', unreal.load_asset(FOLDER + '/M_PlanetMark'))
 planet.set_editor_property('species', vegetation())
 planet.set_editor_property('car_class', EAL.load_blueprint_class('/Game/VehicleTemplate/Blueprints/OffroadCar/BP_VehicleAdvOffroadCar'))
 planet.set_editor_property('second_car_class', EAL.load_blueprint_class('/Game/VehicleTemplate/Blueprints/SportsCar/BP_VehicleAdvSportsCar'))

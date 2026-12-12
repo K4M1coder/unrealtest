@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**20 / 67 critères acquis.**
+**21 / 67 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -104,7 +104,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 |---|---|---|---|
 | G1 | Océan à vagues et écume, reflets et lumière changeante | 2 | PIE 2026-12-12 : houle géométrique, écume, reflets (captures sea_*) ; lumière du jour fixe |
 | G2 | Eau réactive au personnage, aux objets et au vent | 1 | PIE : bateau -67 à +51 cm et nageur suivent la houle ; pas d'ondes autour des corps |
-| G3 | Traces persistantes dans la neige (personnage et véhicules) | 0 |  |
+| G3 | Traces persistantes dans la neige (personnage et véhicules) | 2 | PIE 2026-12-12 : empreintes posées par les pieds animés et ornières du buggy visibles sur neige (captures) ; 192 marques, les plus anciennes s'effacent |
 | G4 | Végétation qui s’écarte au passage du joueur et des véhicules | 0 |  |
 | G5 | Plantes fauchées par les véhicules, arbres abîmés ou abattus | 0 |  |
 | G6 | Certains rochers et falaises destructibles (Chaos) | 0 |  |
@@ -113,4 +113,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 
 | Date | Acquis | Total |
 |---|---|---|
-| 2026-12-12 | 20 | 67 |
+| 2026-12-12 | 21 | 67 |

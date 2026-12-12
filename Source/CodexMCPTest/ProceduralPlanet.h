@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "Async/Future.h"
 #include "PlanetShape.h"
+#include "PlanetTrails.h"
 #include "PlanetDetail.h"
 #include "ProceduralPlanet.generated.h"
 
@@ -133,6 +134,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Materials")
 	TObjectPtr<UMaterialInterface> OceanMaterial;
 
+	/** Deferred decal for footprints and ruts. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Terrain")
+	TObjectPtr<UMaterialInterface> MarkMaterial;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vegetation")
 	TArray<FPlanetSpecies> Species;
 
@@ -223,6 +228,13 @@ public:
 	void AddRider(AActor* Actor) { Riders.AddUnique(Actor); }
 
 	/** Unit direction in planet space of a world position. */
+	/** Presses a mark into the snow or sand under World (a footprint, a tyre), long along Heading. */
+	UFUNCTION(BlueprintCallable, Category = "Planet|World")
+	bool LeaveMark(int32 Source, const FVector& World, const FVector& Heading, float Size, float Spacing);
+
+	UFUNCTION(BlueprintPure, Category = "Planet|World")
+	int32 GetMarkCount() const;
+
 	UFUNCTION(BlueprintPure, Category = "Planet|World")
 	FVector DirectionAt(const FVector& World) const { return GetActorTransform().InverseTransformPositionNoScale(World).GetSafeNormal(); }
 
@@ -333,4 +345,9 @@ private:
 	void UpdateVehicles(const FVector& PlayerLocation);
 	APawn* SpawnCar(FParkedCar& Car);
 	FVector FindSiteNear(const FVector& Dir, double MinDistance, bool bWater, const TArray<FVector>& Taken) const;
+
+	FPlanetTrails Trails;
+	/** One decal per trail slot, created on demand. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<class UDecalComponent>> MarkDecals;
 };

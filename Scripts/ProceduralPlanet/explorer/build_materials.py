@@ -114,6 +114,8 @@ float rockAmount = saturate(max(Weights.r * 1.2, steep));
 ground = lerp(ground, rock * strata * float3(1.02, 0.94, 0.85), rockAmount);
 
 float snowAmount = saturate(Snow * 1.5 - steep * 0.8);
+// Fresh snow is nearly uniform: keep only a hint of the texture's dark pebbles.
+snow = lerp(float3(0.74, 0.76, 0.80), snow, 0.4);
 ground = lerp(ground, snow * 1.15, snowAmount);
 
 // Wet darkening at the waterline.
@@ -283,7 +285,31 @@ MEL.connect_material_expressions(swell, '', offset, '')
 MEL.connect_material_property(offset, '', unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET)
 MEL.recompile_material(ocean)
 
-for material in (terrain, ocean):
+# ---------------------------------------------------------------- footprints and ruts (deferred decal)
+mark = new_material('M_PlanetMark')
+mark.set_editor_property('material_domain', unreal.MaterialDomain.MD_DEFERRED_DECAL)
+mark.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
+mark.set_editor_property('tangent_space_normal', True)
+MARK = r'''
+float2 d = UV * 2.0 - 1.0;
+// A ragged edge: a sole never leaves a perfect oval.
+float r2 = dot(d, d) * (1.0 + 0.22 * sin(d.x * 9.0 + d.y * 4.0) * sin(d.y * 11.0));
+float hollow = saturate(1.0 - r2);
+Opacity = smoothstep(0.0, 0.5, hollow) * 0.72;
+// The rim of the hollow leans toward its centre.
+NormalOut = normalize(float3(-d * smoothstep(0.1, 0.9, r2) * hollow * 4.0, 1.0));
+return float3(0.33, 0.39, 0.52);
+'''
+uv = node(mark, unreal.MaterialExpressionTextureCoordinate, -800, 0)
+shape = custom(mark, MARK, ['UV'], [('Opacity', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
+                                   ('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3)], -500, 0)
+MEL.connect_material_expressions(uv, '', shape, 'UV')
+MEL.connect_material_property(shape, '', unreal.MaterialProperty.MP_BASE_COLOR)
+MEL.connect_material_property(shape, 'Opacity', unreal.MaterialProperty.MP_OPACITY)
+MEL.connect_material_property(shape, 'NormalOut', unreal.MaterialProperty.MP_NORMAL)
+MEL.recompile_material(mark)
+
+for material in (terrain, ocean, mark):
     unreal.EditorAssetLibrary.save_loaded_asset(material)
     stats = MEL.get_statistics(material)
     print(material.get_name(), 'ps instructions', stats.num_pixel_shader_instructions, 'samplers', stats.num_samplers)

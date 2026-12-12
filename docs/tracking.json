@@ -1014,13 +1014,13 @@
    "id": "T063",
    "milestone": "M7",
    "title": "Traces dans la neige et le sable (cible de rendu locale)",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "Claude",
    "criteria": [
     "G3"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "captures PIE trail et tyres ; test Trails.Ring ; 14/14",
    "note": "",
    "updated": "2026-12-12"
   },
@@ -1548,8 +1548,8 @@
   {
    "id": "G3",
    "text": "Traces persistantes dans la neige (personnage et véhicules)",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "PIE 2026-12-12 : empreintes posées par les pieds animés et ornières du buggy visibles sur neige (captures) ; 192 marques, les plus anciennes s'effacent"
   },
   {
    "id": "G4",
@@ -1573,7 +1573,7 @@
  "history": [
   {
    "date": "2026-12-12",
-   "got": 20,
+   "got": 21,
    "total": 67
   }
  ]

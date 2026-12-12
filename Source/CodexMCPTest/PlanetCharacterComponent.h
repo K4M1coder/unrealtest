@@ -97,6 +97,10 @@ private:
 	void UpdateDrift(bool bHandbrake, float Dt);
 	double RearGrip = 1.0;
 
+	/** Footprints, slide and tyre marks. */
+	void LeaveMarks();
+	bool bFootDown[2] = { false, false };
+
 	UPROPERTY()
 	TObjectPtr<APawn> Vehicle;
 

@@ -1,5 +1,6 @@
 #include "ProceduralPlanet.h"
 #include "PlanetWaves.h"
+#include "Components/DecalComponent.h"
 #include "PlanetCharacterComponent.h"
 #include "PlanetCraft.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
@@ -514,6 +515,43 @@ bool AProceduralPlanet::FindSeat(const APawn* Vehicle, FVector& Seat) const
 	return true;
 }
 
+bool AProceduralPlanet::LeaveMark(int32 Source, const FVector& World, const FVector& Heading, float Size, float Spacing)
+{
+	if (!MarkMaterial) return false;
+	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(World);
+	const FVector Dir = Local.GetSafeNormal();
+	// Only soft ground keeps a print: snow (A) and sand (B).
+	const FLinearColor Ground = Shape.Weights(Dir, Shape.Height(Dir), 1.0);
+	if (Ground.A < 0.3f && Ground.B < 0.3f) return false;
+	const int32 Slot = Trails.Add(Source, Local, Size, Spacing);
+	if (Slot == INDEX_NONE) return false;
+
+	if (MarkDecals.Num() < FPlanetTrails::Count) MarkDecals.SetNum(FPlanetTrails::Count);
+	UDecalComponent* Decal = MarkDecals[Slot];
+	if (!Decal)
+	{
+		Decal = NewObject<UDecalComponent>(this);
+		Decal->SetupAttachment(GetRootComponent());   // turns with the planet
+		Decal->SetDecalMaterial(MarkMaterial);
+		Decal->SetFadeScreenSize(0.002f);
+		Decal->RegisterComponent();
+		MarkDecals[Slot] = Decal;
+	}
+	Decal->DecalSize = FVector(26.0, Size * 0.62, Size * 1.15);   // depth, half width, half length
+	// A decal projects along its X axis: straight down.
+	Decal->SetWorldLocationAndRotation(World, FRotationMatrix::MakeFromXZ(-UpAt(World), Heading).ToQuat());
+	Decal->SetVisibility(true);
+	Decal->MarkRenderStateDirty();
+	return true;
+}
+
+int32 AProceduralPlanet::GetMarkCount() const
+{
+	int32 Used = 0;
+	for (const FVector4f& Mark : Trails.Marks) Used += Mark.W > 0.f ? 1 : 0;
+	return Used;
+}
+
 void AProceduralPlanet::SpawnVehicles()
 {
 	for (const TWeakObjectPtr<APawn>& V : Vehicles)
@@ -522,6 +560,11 @@ void AProceduralPlanet::SpawnVehicles()
 	}
 	Vehicles.Empty();
 	Cars.Empty();
+	Trails.Clear();   // marks belong to the previous planet
+	for (UDecalComponent* Decal : MarkDecals)
+	{
+		if (Decal) Decal->SetVisibility(false);
+	}
 	if (!GetWorld()->IsGameWorld()) return;
 
 	const FVector Home = Shape.FindSpawnDirection();
