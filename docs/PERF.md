@@ -23,6 +23,7 @@ python Scripts/agent/perf.py
 
 | 2026-12-12 | cheveux longs simulés et vent commun, solveur 4 sous-pas × 5 itérations | 18,3 à 18,7 ms | 17,0 à 17,4 ms | ombres 2,5 ms, TSR 2,0 ms |
 | 2026-12-12 | tapis d’herbe, 8 touffes/m² (36 000) | 19,2 ms | 17,9 ms | ombres 2,2 ms, Nanite 2,1 ms |
+| 2026-12-12 | herbe jusqu’à 150 m (cinquième strate) | 19,5 ms | 18,2 ms | Nanite 2,3 ms, ombres 2,2 ms |
 
 **Au-dessus du budget d’environ 2,5 ms** (52 images/s). Les cheveux pèsent environ 2,7 ms (simulation 1,3,
 interpolation 0,8, visibilité 0,65) et restent actifs à la demande du titulaire. Essayés sans gain :

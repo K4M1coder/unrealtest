@@ -24,10 +24,14 @@ namespace
 	constexpr int32 WaterQuads = 32;   // waves down to 10 m need vertices every 2-3 m
 	constexpr int32 MaxInFlight = 24;
 	constexpr int32 MaxUploadsPerFrame = 12;
-	// Ground cover, bushes, trees, then the dense grass carpet around the viewer (small cells).
-	constexpr int32 TierCount = 4;
+	// Ground cover, bushes, trees, then grass in rings: a dense carpet around the viewer (small cells)
+	// and broad sparse clumps to the horizon (same cells as the ground cover).
+	constexpr int32 TierCount = 5;
 	constexpr int32 CarpetTier = 3;
-	const int32 TierLevel[TierCount] = { 7, 6, 5, 8 };
+	constexpr int32 FarGrassTier = 4;
+	const int32 TierLevel[TierCount] = { 7, 6, 5, 8, 7 };
+
+	bool IsGrassTier(int32 Tier) { return Tier == 0 || Tier == CarpetTier || Tier == FarGrassTier; }
 
 	const FVector FaceN[6] = { {1,0,0}, {-1,0,0}, {0,1,0}, {0,-1,0}, {0,0,1}, {0,0,-1} };
 	const FVector FaceU[6] = { {0,1,0}, {0,-1,0}, {-1,0,0}, {1,0,0}, {0,1,0}, {0,1,0} };
@@ -182,17 +186,14 @@ namespace
 		Data->Center = Shape.Surface(KeyDir(Key, 0.5, 0.5));
 		Data->Instances.SetNum(Species.Num());
 
-		int32 Tier = 0;
-		for (int32 t = 0; t < TierCount; ++t)
-		{
-			if (TierLevel[t] == Key.Level) Tier = t;
-		}
+		// Several tiers may share a cell size: the cell then holds all of them.
+		auto Here = [&Key](const FPlanetSpecies& S) { return S.Mesh && S.Tier >= 0 && S.Tier < TierCount && TierLevel[S.Tier] == Key.Level; };
 
 		// Highest summed density over the biomes decides how many candidates to draw.
 		float BiomeDensity[7] = { 0.f };
 		for (const FPlanetSpecies& S : Species)
 		{
-			if (S.Tier != Tier || !S.Mesh) continue;
+			if (!Here(S)) continue;
 			for (int32 b = 0; b < 7; ++b)
 			{
 				if (S.BiomeMask & (1u << b)) BiomeDensity[b] += S.Density;
@@ -217,17 +218,21 @@ namespace
 			if (H < 40.0) continue;
 			const FVector Nm = Shape.Normal(Dir, 150.0);
 			const double Slope = FVector::DotProduct(Nm, Dir);
-			const int32 Biome = int32(FPlanetShape::Biome(Shape.Weights(Dir, H, Slope), H));
+			const FLinearColor Ground = Shape.Weights(Dir, H, Slope);
+			const int32 Biome = int32(FPlanetShape::Biome(Ground, H));
 			if (Pick >= BiomeDensity[Biome]) continue;
 
 			float Sum = 0.f;
 			for (int32 k = 0; k < Species.Num(); ++k)
 			{
 				const FPlanetSpecies& Sp = Species[k];
-				if (Sp.Tier != Tier || !Sp.Mesh || !(Sp.BiomeMask & (1u << Biome))) continue;
+				if (!Here(Sp) || !(Sp.BiomeMask & (1u << Biome))) continue;
 				Sum += Sp.Density;
 				if (Pick < Sum)
 				{
+					// The ground turns white well before the snow biome: no grass there, with a ragged edge.
+					if (IsGrassTier(Sp.Tier) && Ground.A > 0.1f + 0.22f * Yaw / 360.f) break;
+
 					const float Scale = FMath::Lerp(Sp.MinScale, Sp.MaxScale, ScaleT);
 					const FVector Up = FMath::Lerp(Dir, Nm, double(Sp.NormalAlign)).GetSafeNormal();
 					const FQuat Rot = FQuat::FindBetweenNormals(FVector::UpVector, Up) * FQuat(FVector::UpVector, FMath::DegreesToRadians(Yaw));
@@ -869,8 +874,8 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 	TArray<TPair<double, FPlanetKey>> Ordered;
 	for (int32 Tier = 0; Tier < TierCount && Tier < TierRadius.Num() && Species.Num() > 0; ++Tier)
 	{
-		// A carpet that shrinks to a few metres reads as a bug: the governor may only trim it.
-		const double Range = TierRadius[Tier] * (Tier == CarpetTier ? FMath::Max(Governor.Factor, 0.7) : Governor.Factor);
+		// Grass that stops a few metres away reads as a bug: the governor may only trim it.
+		const double Range = TierRadius[Tier] * (IsGrassTier(Tier) ? FMath::Max(Governor.Factor, 0.8) : Governor.Factor);
 		if (Altitude - Ground > Range) continue;
 
 		// Walk the quadtree, keeping only squares within range of the ground below the viewer.
@@ -889,8 +894,9 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 			}
 			else
 			{
-				Wanted.Add(Key);
-				if (!Cells.Contains(Key)) Ordered.Emplace(Distance, Key);
+				bool bAlready = false;
+				Wanted.Add(Key, &bAlready);
+				if (!bAlready && !Cells.Contains(Key)) Ordered.Emplace(Distance, Key);
 			}
 		}
 	}
@@ -956,8 +962,8 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		C->ComponentTags.Add(Sp.bCollision ? TEXT("Solid") : TEXT("Soft"));
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->SetCanEverAffectNavigation(false);
-		if (Sp.Tier == 0 || Sp.Tier == CarpetTier) C->SetCastShadow(false);
-		if (Sp.Tier == CarpetTier)
+		if (IsGrassTier(Sp.Tier)) C->SetCastShadow(false);
+		if (Sp.Tier == CarpetTier || Sp.Tier == FarGrassTier)
 		{
 			// Thousands of blades: keep them out of the lighting structures.
 			C->SetVisibleInRayTracing(false);
