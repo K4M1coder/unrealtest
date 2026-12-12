@@ -205,6 +205,76 @@ def tour(c):
     unreal.log('PLAYTEST tour_result metres=%.0f worst_up=%.4f instances=%d' % (travelled, lowest, c.planet.get_instance_count()))
 
 
+def hold(c, seconds, **actions):
+    """Feeds GASP's own input actions (keys never reach Enhanced Input in a scripted run)."""
+    # Python has no accessor for local player subsystems: take the live instance.
+    subsystem = next(s for s in unreal.ObjectIterator(unreal.EnhancedInputLocalPlayerSubsystem)
+                     if not s.get_name().startswith('Default__'))
+    spent = 0.0
+    while spent < seconds:
+        for name, value in actions.items():
+            action = unreal.load_asset('/Game/Input/IA_%s' % name)
+            subsystem.inject_input_vector_for_action(action, unreal.Vector(*value), [], [])
+        yield 0.0
+        spent += unreal.GameplayStatics.get_world_delta_seconds(c.world)
+
+
+def gait(c):
+    """On foot: run, sprint, crouch, jump, then a low and a high obstacle."""
+    def state(label, extra=''):
+        capsule = c.pawn.get_component_by_class(unreal.CapsuleComponent)
+        c.log(label, 'capsule=%.0f %s' % (capsule.get_scaled_capsule_half_height(), extra))
+
+    c.comp.respawn()
+    yield 4
+    forward = {'Move': (0.0, 1.0, 0.0)}
+    yield from hold(c, 1.5, **forward)
+    state('gait_run_1.5s')
+    yield from hold(c, 1.5, **forward)
+    state('gait_run_3s')
+    c.shot('run')
+    yield from hold(c, 3.0, Sprint=(1.0, 0.0, 0.0), **forward)
+    state('gait_sprint')
+    yield 1
+    yield from hold(c, 0.1, Crouch=(1.0, 0.0, 0.0))
+    yield 0.5
+    yield from hold(c, 2.0, **forward)
+    state('gait_crouch')
+    c.shot('crouch')
+    yield 0.3
+    yield from hold(c, 0.1, Crouch=(1.0, 0.0, 0.0))
+    yield 1
+    start = c.altitude()
+    yield from hold(c, 0.1, Jump=(1.0, 0.0, 0.0))
+    yield 0.3
+    state('gait_jump', 'gained=%.0f' % (c.altitude() - start))
+    yield 2
+    for label, height in (('vault', 100.0), ('mantle', 200.0)):
+        c.comp.respawn()
+        yield 4
+        base = c.pawn.get_actor_location()
+        yaw = c.pawn.get_actor_rotation().yaw
+        c.pc.set_control_rotation(unreal.Rotator(yaw=yaw))
+        ahead = c.pawn.get_actor_forward_vector()
+        thick = 0.3 if label == 'vault' else 2.0
+        centre = base + ahead * (250.0 + thick * 50.0) + unreal.Vector(0, 0, height / 2 - 90.0)
+        wall = unreal.PlanetInput.spawn_test_wall(c.world, centre, unreal.Rotator(yaw=yaw - 90),
+                                                  unreal.Vector(3, thick, height / 100.0))
+        yield 0.5
+        start = c.altitude()
+        for _ in range(3):
+            yield from hold(c, 0.4, **forward)
+        c.input(x=1, jump=True)  # the same key also drives our climb
+        yield from hold(c, 0.1, Jump=(1.0, 0.0, 0.0), **forward)
+        yield from hold(c, 0.4, **forward)
+        c.shot(label)
+        yield from hold(c, 1.6, **forward)
+        c.input()
+        state('gait_%s' % label, 'gained=%.0f travelled=%.0f' % (
+            c.altitude() - start, (c.pawn.get_actor_location() - base).length()))
+        wall.destroy_actor()
+
+
 def find_vehicle(c, wanted):
     for vehicle in c.planet.get_vehicle_pawns():
         if isinstance(vehicle, unreal.PlanetCraft):
@@ -341,5 +411,5 @@ def run(names):
     handle = unreal.register_slate_post_tick_callback(tick)
 
 
-globals_ = {f.__name__: f for f in (slide, swim, climb, space, tour, vehicles, drift)}
-run(getattr(builtins, 'playtest_only', None) or ['slide', 'tour', 'swim', 'climb', 'vehicles', 'drift', 'space'])
+globals_ = {f.__name__: f for f in (slide, swim, climb, space, tour, vehicles, drift, gait)}
+run(getattr(builtins, 'playtest_only', None) or ['gait', 'slide', 'tour', 'swim', 'climb', 'vehicles', 'drift', 'space'])
