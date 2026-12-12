@@ -1,0 +1,192 @@
+// Copyright 2026 Anjo. All Rights Reserved.
+
+// Terrain Designer: droplet hydraulic erosion. One thread per droplet; height
+// changes of a batch are accumulated with fixed-point atomics and applied after.
+#include "/Engine/Public/Platform.ush"
+
+#define HEIGHT_SCALE 65536.0
+#define FLOW_SCALE 256.0
+
+uint Size;
+uint NumDroplets;
+uint DropletOffset;
+uint Seed;
+uint MaxLifetime;
+uint NumBrush;
+float Inertia;
+float CapacityFactor;
+float MinCapacity;
+float ErodeSpeed;
+float DepositSpeed;
+float Evaporation;
+float Gravity;
+float MaxSpeed;
+float InvCellSize;
+
+StructuredBuffer<float> Height;
+StructuredBuffer<int2> BrushOffsets;
+StructuredBuffer<float> BrushWeights;
+RWStructuredBuffer<int> DeltaHeight;
+RWStructuredBuffer<int> DeltaWear;
+RWStructuredBuffer<int> DeltaDeposit;
+RWStructuredBuffer<int> DeltaFlow;
+
+RWStructuredBuffer<float> HeightRW;
+RWStructuredBuffer<float> WearSum;
+RWStructuredBuffer<float> DepositSum;
+RWStructuredBuffer<float> FlowSum;
+
+uint Pcg(uint V)
+{
+    const uint State = V * 747796405u + 2891336453u;
+    const uint Word = ((State >> ((State >> 28u) + 4u)) ^ State) * 277803737u;
+    return (Word >> 22u) ^ Word;
+}
+
+float Rand01(inout uint S)
+{
+    S = Pcg(S);
+    return float(S & 0xFFFFFFu) / 16777216.0;
+}
+
+float3 HeightAndGradient(float PX, float PY)
+{
+    const int X0 = (int)PX;
+    const int Y0 = (int)PY;
+    const float FX = PX - X0;
+    const float FY = PY - Y0;
+    const uint I = Y0 * Size + X0;
+    const float NW = Height[I];
+    const float NE = Height[I + 1];
+    const float SW = Height[I + Size];
+    const float SE = Height[I + Size + 1];
+    return float3(
+        NW * (1 - FX) * (1 - FY) + NE * FX * (1 - FY) + SW * (1 - FX) * FY + SE * FX * FY,
+        (NE - NW) * (1 - FY) + (SE - SW) * FY,
+        (SW - NW) * (1 - FX) + (SE - NE) * FX);
+}
+
+int ToFixed(float V, float Scale)
+{
+    return (int)round(V * Scale);
+}
+
+// Adds Amount (meters; negative = erode) with the brush around a cell and
+// returns the amount actually applied (erosion never goes below zero).
+float ApplyBrush(int CX, int CY, float Amount, bool bErode)
+{
+    float Applied = 0.0;
+    for (uint B = 0; B < NumBrush; ++B)
+    {
+        const int X = CX + BrushOffsets[B].x;
+        const int Y = CY + BrushOffsets[B].y;
+        if (X < 0 || Y < 0 || X >= (int)Size || Y >= (int)Size)
+        {
+            continue;
+        }
+        const uint I = Y * Size + X;
+        float D = Amount * BrushWeights[B];
+        if (D < 0.0)
+        {
+            D = -min(Height[I], -D);
+        }
+        const int Fixed = ToFixed(D, HEIGHT_SCALE);
+        InterlockedAdd(DeltaHeight[I], Fixed);
+        if (bErode)
+        {
+            InterlockedAdd(DeltaWear[I], -Fixed);
+        }
+        else
+        {
+            InterlockedAdd(DeltaDeposit[I], Fixed);
+        }
+        Applied += D;
+    }
+    return Applied;
+}
+
+// Same algorithm as the CPU Erosion node: heights in meters on the
+// world-space simulation grid, one step = one cell.
+[numthreads(64, 1, 1)]
+void DropletCS(uint3 Id : SV_DispatchThreadID)
+{
+    if (Id.x >= NumDroplets)
+    {
+        return;
+    }
+    uint Rng = Pcg(Seed * 9781u + 1u) ^ Pcg(DropletOffset + Id.x + 1u);
+    const float MaxPos = float(Size - 1) - 0.001;
+    float PX = Rand01(Rng) * MaxPos;
+    float PY = Rand01(Rng) * MaxPos;
+    float DirX = 0.0;
+    float DirY = 0.0;
+    float Speed = 1.0;
+    float Water = 1.0;
+    float Sediment = 0.0;
+
+    for (uint Life = 0; Life < MaxLifetime; ++Life)
+    {
+        const uint Cell = (uint)PY * Size + (uint)PX;
+        const int BX = (int)round(PX);
+        const int BY = (int)round(PY);
+
+        const float3 Here = HeightAndGradient(PX, PY);
+        DirX = DirX * Inertia - Here.y * (1.0 - Inertia);
+        DirY = DirY * Inertia - Here.z * (1.0 - Inertia);
+        const float Len = sqrt(DirX * DirX + DirY * DirY);
+        if (Len < 1e-6)
+        {
+            break;
+        }
+        DirX /= Len;
+        DirY /= Len;
+        PX += DirX;
+        PY += DirY;
+        if (PX < 0.0 || PY < 0.0 || PX >= MaxPos || PY >= MaxPos)
+        {
+            break;
+        }
+
+        InterlockedAdd(DeltaFlow[Cell], ToFixed(Water, FLOW_SCALE));
+
+        const float NewHeight = HeightAndGradient(PX, PY).x;
+        const float DeltaH = NewHeight - Here.x;
+        const float Slope = -DeltaH * InvCellSize;
+        const float Capacity = max(max(Slope, 0.0) * min(Speed, MaxSpeed) * Water * CapacityFactor, MinCapacity);
+
+        if (DeltaH > 0.0 || Sediment > Capacity)
+        {
+            // Deposit: fill the pit when moving uphill, else settle the excess.
+            const float Amount = DeltaH > 0.0 ? min(DeltaH, Sediment) : (Sediment - Capacity) * DepositSpeed;
+            Sediment -= ApplyBrush(BX, BY, Amount, false);
+        }
+        else
+        {
+            // Erode, never below the next cell.
+            const float Amount = min((Capacity - Sediment) * ErodeSpeed, -DeltaH * 0.5);
+            Sediment -= ApplyBrush(BX, BY, -Amount, true);
+        }
+
+        Speed = min(MaxSpeed, sqrt(max(0.0, Speed * Speed + Slope * Gravity)));
+        Water *= (1.0 - Evaporation);
+    }
+}
+
+// Applies one batch: heights += deltas, accumulates the masks, clears the deltas.
+[numthreads(8, 8, 1)]
+void ApplyCS(uint3 Id : SV_DispatchThreadID)
+{
+    if (Id.x >= Size || Id.y >= Size)
+    {
+        return;
+    }
+    const uint I = Id.y * Size + Id.x;
+    HeightRW[I] = max(0.0, HeightRW[I] + DeltaHeight[I] / HEIGHT_SCALE);
+    WearSum[I] += DeltaWear[I] / HEIGHT_SCALE;
+    DepositSum[I] += DeltaDeposit[I] / HEIGHT_SCALE;
+    FlowSum[I] += DeltaFlow[I] / FLOW_SCALE;
+    DeltaHeight[I] = 0;
+    DeltaWear[I] = 0;
+    DeltaDeposit[I] = 0;
+    DeltaFlow[I] = 0;
+}

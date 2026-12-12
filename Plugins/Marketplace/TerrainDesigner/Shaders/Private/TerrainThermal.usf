@@ -1,0 +1,87 @@
+// Copyright 2026 Anjo. All Rights Reserved.
+
+// Terrain Designer: thermal weathering (talus angle), two passes per iteration.
+#include "/Engine/Public/Platform.ush"
+
+uint Size;
+float Talus;
+float Rate;
+
+StructuredBuffer<float> InHeight;
+StructuredBuffer<float> InAmount;
+RWStructuredBuffer<float> OutAmount;
+RWStructuredBuffer<float> OutHeight;
+
+static const int2 Offsets[8] = { int2(1, 0), int2(-1, 0), int2(0, 1), int2(0, -1), int2(1, 1), int2(-1, -1), int2(1, -1), int2(-1, 1) };
+static const float Dist[8] = { 1.0, 1.0, 1.0, 1.0, 1.41421356, 1.41421356, 1.41421356, 1.41421356 };
+
+bool InBounds(int2 P)
+{
+    return P.x >= 0 && P.y >= 0 && P.x < (int)Size && P.y < (int)Size;
+}
+
+// Pass 1: share of the excess each cell sends downhill.
+[numthreads(8, 8, 1)]
+void AmountCS(uint3 Id : SV_DispatchThreadID)
+{
+    if (Id.x >= Size || Id.y >= Size)
+    {
+        return;
+    }
+    const int2 P = int2(Id.xy);
+    const uint I = Id.y * Size + Id.x;
+    const float Here = InHeight[I];
+    float Sum = 0.0;
+    float MaxExcess = 0.0;
+    [unroll]
+    for (int K = 0; K < 8; ++K)
+    {
+        const int2 N = P + Offsets[K];
+        if (InBounds(N))
+        {
+            const float Diff = Here - InHeight[N.y * Size + N.x] - Talus * Dist[K];
+            if (Diff > 0.0)
+            {
+                Sum += Diff;
+                MaxExcess = max(MaxExcess, Diff);
+            }
+        }
+    }
+    OutAmount[I] = Sum > 0.0 ? Rate * MaxExcess / Sum : 0.0;
+}
+
+// Pass 2: outflow to lower neighbours, inflow from higher ones.
+[numthreads(8, 8, 1)]
+void ApplyCS(uint3 Id : SV_DispatchThreadID)
+{
+    if (Id.x >= Size || Id.y >= Size)
+    {
+        return;
+    }
+    const int2 P = int2(Id.xy);
+    const uint I = Id.y * Size + Id.x;
+    const float Here = InHeight[I];
+    const float MyAmount = InAmount[I];
+    float Value = Here;
+    [unroll]
+    for (int K = 0; K < 8; ++K)
+    {
+        const int2 N = P + Offsets[K];
+        if (InBounds(N))
+        {
+            const uint NI = N.y * Size + N.x;
+            const float There = InHeight[NI];
+            const float OutDiff = Here - There - Talus * Dist[K];
+            if (OutDiff > 0.0)
+            {
+                Value -= OutDiff * MyAmount;
+            }
+            const float InDiff = There - Here - Talus * Dist[K];
+            if (InDiff > 0.0)
+            {
+                Value += InDiff * InAmount[NI];
+            }
+        }
+    }
+    OutHeight[I] = Value;
+}
