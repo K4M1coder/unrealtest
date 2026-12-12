@@ -1,0 +1,37 @@
+# Performance
+
+**Budget :** 16,7 ms par image (60 images/s) en 1920×1080, Intel Arc Pro B60, Ryzen 9 3950X.
+
+## Mesurer
+
+Jeu seul (sans l’éditeur), depuis Git Bash à la racine du projet :
+
+```sh
+export MSYS_NO_PATHCONV=1   # sinon Git Bash réécrit le chemin de la carte
+"/c/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe" "$(pwd -W)/CodexMCPTest.uproject" \
+  /Game/ProceduralPlanet/PlanetExplorer -game -windowed -ResX=1920 -ResY=1080 -unattended \
+  -csvCaptureFrames=2400 -ExecCmds="t.MaxFPS 0,r.VSync 0,r.GPUCsvStatsEnabled 1" -ExitAfterCsvProfiling
+python Scripts/agent/perf.py
+```
+
+## Mesures au point de départ, vue fixe
+
+| Date | Réglages | Image | GPU | Poste principal |
+|---|---|---|---|---|
+| 2026-12-12 | d’origine | 20,5 ms | 19,2 ms | ombres 5,3 ms, TSR 2,6 ms |
+| 2026-12-12 | TSR à 100 %, ombres virtuelles allégées, sans cheveux | 16,7 à 16,9 ms | 14,3 à 15,9 ms | ombres 2,9 à 3,4 ms |
+
+| 2026-12-12 | cheveux longs simulés et vent commun, solveur 4 sous-pas × 5 itérations | 18,3 à 18,7 ms | 17,0 à 17,4 ms | ombres 2,5 ms, TSR 2,0 ms |
+
+**Au-dessus du budget d’environ 1,7 ms** (55 images/s). Les cheveux pèsent environ 2,7 ms (simulation 1,3,
+interpolation 0,8, visibilité 0,65) et restent actifs à la demande du titulaire. Essayés sans gain :
+moins de mèches (aucun effet), rendu interne à 85 % (plus lent : 20,3 ms). La carte graphique limite ;
+le processeur de jeu reste à 9,7 ms.
+
+## Détail par fonction
+
+Ajouter à la commande ci-dessus `-trace=cpu,gpu,frame,bookmark -statnamedevents
+-tracefile="$(pwd -W)/Saved/Profiling/insights.utrace"`, puis `pwsh Scripts/agent/insights.ps1`.
+Les totaux couvrent toute la capture, chargement compris.
+
+**Pas encore mesuré :** en vol, en orbite, en forêt dense, à-coups en déplacement.

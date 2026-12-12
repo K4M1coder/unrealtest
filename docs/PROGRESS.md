@@ -2,7 +2,10 @@
 
 ## Reprendre ici
 
-Version 0.2.0 (déplacements et véhicules vérifiés). Suite, dans cet ordre :
+Version 0.2.0 ; cheveux longs et vent commun ajoutés depuis. Suite, dans cet ordre (demandes récentes) :
+0. Herbe dense (T076), courants, vagues et écume (T077), eau transparente (T078), étude de la démo Unity
+   et des tutoriels (T079), vent sur les vêtements (T075). Performance à 18,3 ms pour 16,7 visés.
+Puis :
 1. Parc de véhicules et assets (M8) : rien en local pour moto, vélo, hélicoptère, vaisseau, sous-marin ;
    Cargo est installé mais sans kit téléchargé (téléchargement par le titulaire du compte). Voir `ASSETS.md`.
 2. Océan dynamique (T061), traces, végétation réactive, destruction (M7).
@@ -11,6 +14,13 @@ Version 0.2.0 (déplacements et véhicules vérifiés). Suite, dans cet ordre :
 Essai complet : éditeur ouvert, PIE, `sh Scripts/agent/ue.sh Scripts/agent/playtest.py` (environ 6 min).
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-12 — Claude (cheveux longs, vent commun, profilage, R31 à R37)
+- Coupe longue (copie de la coupe MetaHuman) liée au visage, simulée. Piège : surcharger les réglages d’un groom
+  désactive la simulation sans `SolverSettings.bEnableSimulation`.
+- Vent commun branché dans six matériaux maîtres tiers (inactif hors jeu : `MPC_PlanetWind.Enabled` = 0).
+  Piège : en mode Jeu, l’enregistrement d’assets échoue en silence ; `build_wind.py` l’exige arrêté.
+- Tests 15/15. Image 18,3 ms (voir `PERF.md`). Nouvelles demandes R31 à R37 inscrites.
 
 ### 2026-12-12 — Claude (essai complet, clavier, dérapage, nouvelles demandes)
 - Essai scripté : tous les scénarios passent. La voiture « immobile » butait sur le véhicule voisin : sites de

@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**22 / 67 critères acquis.**
+**25 / 75 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -38,6 +38,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | B11 | Rivières et cascades | 0 |  |
 | B12 | Grottes explorables | 0 |  |
 | B13 | Déserts et falaises marqués, identifiables comme des lieux distincts | 0 |  |
+| B14 | Tapis d’herbe dense autour du joueur, dans le budget d’image | 0 |  |
+| B15 | Forêt dense et structures rocheuses au niveau des démos de référence | 0 |  |
 
 ## C. Déplacements (Apex, The Forest, Star Citizen)
 
@@ -56,6 +58,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | C11 | Ragdoll et relevé | 1 | PIE : ragdoll puis relevé changent d'état ; visuel non contrôlé |
 | C12 | Transitions sans à-coups entre tous les états | 0 |  |
 | C13 | Tenues et accessoires visibles sur le personnage (plusieurs au choix) | 0 |  |
+| C14 | Cheveux longs simulés : inertie, collisions, vent | 2 | PIE : coupe longue simulée (captures repos, course, arrêt), vent commun, collisions avec le corps ; 75 000 mèches |
+| C15 | Vêtements qui réagissent au vent et au mouvement | 0 |  |
 
 ## D. Véhicules et échelle planétaire
 
@@ -85,6 +89,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E7 | Nanite pour les maillages denses, Niagara et PCG utilisés ; MetaHuman en personnage | 1 | Nanite (végétation) seul |
 | E8 | Budgets de tuiles, d’instances, de mémoire et de temps respectés par délestage automatique | 0 |  |
 | E9 | Commandes adaptées automatiquement aux claviers QWERTY et AZERTY (pied et véhicules) | 1 | règle testée (Keys.Layout) ; pas encore essayé sur clavier AZERTY réel |
+| E10 | Coûts identifiés par Unreal Insights, fonction par fonction | 2 | Trace Insights exportée et triée par Scripts/agent/insights.ps1 |
 
 ## F. Ingénierie
 
@@ -97,6 +102,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | F5 | Sécurité : accès éditeur local seulement, aucun secret dans le dépôt | 2 | liaison 127.0.0.1 et TTL 0 (source UE) ; contrôle des secrets avant commit |
 | F6 | Budget de performance défini et mesuré à chaque version | 1 | budget écrit, rien de mesuré |
 | F7 | Chaque asset intégré est consigné : source, licence, contrôle visuel | 0 |  |
+| F8 | Veille outillée : transcriptions et documentation, compétence réutilisable | 0 |  |
 
 ## G. Monde vivant : eau, traces, destruction
 
@@ -105,12 +111,14 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G1 | Océan à vagues et écume, reflets et lumière changeante | 2 | PIE 2026-12-12 : houle géométrique, écume, reflets (captures sea_*) ; lumière du jour fixe |
 | G2 | Eau réactive au personnage, aux objets et au vent | 1 | PIE : bateau -67 à +51 cm et nageur suivent la houle ; pas d'ondes autour des corps |
 | G3 | Traces persistantes dans la neige (personnage et véhicules) | 2 | PIE 2026-12-12 : empreintes posées par les pieds animés et ornières du buggy visibles sur neige (captures) ; 192 marques, les plus anciennes s'effacent |
-| G4 | Végétation qui s’écarte au passage du joueur et des véhicules | 0 |  |
+| G4 | Végétation qui s’écarte au passage du joueur et des véhicules | 2 | PIE : touffe couchée sous le joueur et champ entier plié par vent forcé ; arbres non observés séparément |
 | G5 | Plantes fauchées par les véhicules, arbres abîmés ou abattus | 0 |  |
 | G6 | Certains rochers et falaises destructibles (Chaos) | 0 |  |
+| G7 | Courants marins : houle, vagues de rivage et écume cohérentes | 0 |  |
+| G8 | Eau transparente à turbidité variable | 0 |  |
 
 ## Historique
 
 | Date | Acquis | Total |
 |---|---|---|
-| 2026-12-12 | 22 | 67 |
+| 2026-12-12 | 25 | 75 |

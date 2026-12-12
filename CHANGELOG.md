@@ -9,12 +9,17 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   notifications d’animation et la zone zéro-G de démonstration, anciennes sauvegardes du prototype.
 
 ### Ajouté
+- Cheveux longs simulés (inertie, collisions avec le corps, vent, flottement sous l’eau).
+- Un seul vent pour la mer, les cheveux et la végétation : rafales en fronts, flexion selon la hauteur,
+  feuilles frémissantes, plantes écartées par le joueur et les véhicules (`build_wind.py`).
+- Profilage par Unreal Insights (`Scripts/agent/insights.ps1`) et CSV (`perf.py`).
 - Empreintes de pas et traces de pneus dans la neige et le sable (décalques, 192 au plus).
 - Conducteur assis et visible dans les voitures (pose générée) ; un pied dépasse sous le buggy.
 - Océan à houle géométrique, écume irrégulière et moutons par vent fort ; bateau et nageur suivent les vagues.
 
 ### Corrigé
 - Neige constellée de taches sombres.
+- Rochers affichés avec le matériau gris par défaut en jeu.
 - Motif d’écume en damier près des rivages.
 
 ## [0.2.0] - 2026-12-12

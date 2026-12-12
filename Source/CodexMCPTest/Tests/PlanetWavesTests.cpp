@@ -20,6 +20,11 @@ bool FPlanetWavesTest::RunTest(const FString&)
 	TestTrue(TEXT("visible swell"), Highest > 40.0);
 	TestTrue(TEXT("bounded"), Highest <= PlanetWaves::MaxHeight);
 	TestTrue(TEXT("it moves"), Spread > 20.0);
+	for (double T = 0.0; T < 300.0; T += 7.0)
+	{
+		const FVector W = PlanetWaves::Wind(T);
+		TestTrue(TEXT("wind stays a breeze along the ground"), W.Z == 0.0 && W.Size() > 20.0 && W.Size() < 400.0);
+	}
 	return true;
 }
 

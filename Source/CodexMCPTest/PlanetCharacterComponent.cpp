@@ -1,4 +1,11 @@
 #include "PlanetCharacterComponent.h"
+#include "GroomAsset.h"
+#include "GroomBindingAsset.h"
+#include "GroomComponent.h"
+#include "PlanetHair.h"
+#include "PlanetWaves.h"
+#include "Kismet/KismetMaterialLibrary.h"
+#include "Materials/MaterialParameterCollection.h"
 #include "ProceduralPlanet.h"
 #include "PlanetCraft.h"
 #include "PlanetKeys.h"
@@ -742,6 +749,8 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 
 	AdaptInputToKeyboard(PC);
 	LeaveMarks();
+	UpdateHair();
+	UpdateWind(DeltaTime);
 	const FPlanetIntent In = UPlanetInput::Read(PC);
 	const bool bInteract = In.bInteractPressed;
 	if (PC->WasInputKeyJustPressed(EKeys::BackSpace)) Respawn();
@@ -809,6 +818,96 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	if (Underwater) Underwater->BlendWeight = Planet->AltitudeAt(Eye) < Planet->SeaHeightAt(Eye) && Planet->GroundAt(Eye) < 0.0 ? 1.f : 0.f;
 
 	UpdateHud(PC);
+}
+
+void UPlanetCharacterComponent::UpdateHair()
+{
+	ACharacter* Character = GetCharacter();
+	if (!Hair.IsValid())
+	{
+		// The visible character (a MetaHuman) is a child actor spawned after play starts.
+		TArray<AActor*> Visuals;
+		Character->GetAttachedActors(Visuals, true, true);
+		Visuals.Add(Character);
+		for (AActor* Visual : Visuals)
+		{
+			TInlineComponentArray<UGroomComponent*> Grooms(Visual);
+			for (UGroomComponent* Groom : Grooms)
+			{
+				if (Groom->GetName() != TEXT("Hair")) continue;
+				UGroomAsset* Asset = LoadObject<UGroomAsset>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/Hair/Hair_Long.Hair_Long"));
+				UGroomBindingAsset* Binding = LoadObject<UGroomBindingAsset>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/Hair/Hair_Long_Binding.Hair_Long_Binding"));
+				if (!Asset || !Binding) return;
+				// Overriding the air flow overrides the whole material: start from the asset's own.
+				if (Asset->GetHairGroupsPhysics().Num() > 0)
+				{
+					const FHairGroupsPhysics& Physics = Asset->GetHairGroupsPhysics()[0];
+					FHairSimulationConstraints& To = Groom->SimulationSettings.MaterialConstraints;
+					const auto& From = Physics.MaterialConstraints;
+					To.BendDamping = From.BendConstraint.BendDamping;
+					To.BendStiffness = From.BendConstraint.BendStiffness;
+					To.StretchDamping = From.StretchConstraint.StretchDamping;
+					To.StretchStiffness = From.StretchConstraint.StretchStiffness;
+					To.StaticFriction = From.CollisionConstraint.StaticFriction;
+					To.KineticFriction = From.CollisionConstraint.KineticFriction;
+					To.StrandsViscosity = From.CollisionConstraint.StrandsViscosity;
+					To.CollisionRadius = From.CollisionConstraint.CollisionRadius;
+				}
+				// Overridden settings only simulate with this flag, and it must be set before the asset.
+				Groom->SimulationSettings.bOverrideSettings = true;
+				Groom->SimulationSettings.SolverSettings.bEnableSimulation = true;
+				Groom->SimulationSettings.SimulationSetup.LocalBone = TEXT("head");
+				Groom->SimulationSettings.SimulationSetup.TeleportDistance = 300.f;
+				Groom->SetGroomAsset(Asset, Binding);
+				// The strands rest on the shoulders and back, not only on the skull.
+				TInlineComponentArray<USkeletalMeshComponent*> Meshes(Visual);
+				for (USkeletalMeshComponent* Mesh : Meshes)
+				{
+					if (Mesh->GetPhysicsAsset()) Groom->AddCollisionComponent(Mesh);
+				}
+				Groom->AddCollisionComponent(Character->GetMesh());
+				Groom->ResetSimulation();
+				Hair = Groom;
+			}
+		}
+		if (!Hair.IsValid()) return;
+	}
+
+	using namespace PlanetHair;
+	const EMedium Medium = Action == EPlanetAction::Driving ? EMedium::Cabin
+		: Action == EPlanetAction::Space ? EMedium::Vacuum
+		: bUnderwater ? EMedium::Water : EMedium::Air;
+	const FForces Flow = Forces(Medium, PlanetWaves::Wind(GetWorld()->GetTimeSeconds()), Character->GetVelocity());
+	FHairSimulationSettings& Settings = Hair->SimulationSettings;
+	Settings.ExternalForces.GravityVector = Flow.Gravity;
+	Settings.ExternalForces.AirDrag = Flow.AirDrag;
+	Settings.ExternalForces.AirVelocity = Flow.AirVelocity;
+}
+
+void UPlanetCharacterComponent::UpdateWind(float Dt)
+{
+	if (!WindParameters)
+	{
+		WindParameters = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/MPC_PlanetWind.MPC_PlanetWind"));
+		if (!WindParameters) return;
+	}
+	const FVector Wind = PlanetWaves::Wind(GetWorld()->GetTimeSeconds());
+	// Integrated, so that gust fronts never jump when the strength changes.
+	GustTravel += Wind.Size() * 3.0 * Dt;
+
+	const ACharacter* Character = GetCharacter();
+	const bool bDriving = Action == EPlanetAction::Driving && Vehicle;
+	const FVector Walker = bDriving ? Vehicle->GetActorLocation()
+		: Character->GetActorLocation() - FVector(0.0, 0.0, Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+
+	auto Scalar = [this](const TCHAR* Name, double Value) { UKismetMaterialLibrary::SetScalarParameterValue(this, WindParameters, Name, float(Value)); };
+	auto Vector = [this](const TCHAR* Name, const FVector& Value) { UKismetMaterialLibrary::SetVectorParameterValue(this, WindParameters, Name, FLinearColor(Value)); };
+	Scalar(TEXT("Enabled"), 1.0);
+	Scalar(TEXT("Strength"), Wind.Size() / 130.0);
+	Scalar(TEXT("Travel"), GustTravel);
+	Scalar(TEXT("Radius"), bDriving ? 320.0 : 90.0);
+	Vector(TEXT("Direction"), Wind.GetSafeNormal());
+	Vector(TEXT("Walker"), Walker);
 }
 
 void UPlanetCharacterComponent::LiftTo(float Altitude)

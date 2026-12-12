@@ -1164,6 +1164,106 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-12"
+  },
+  {
+   "id": "T074",
+   "milestone": "M7",
+   "title": "Cheveux longs simulés et vent commun sur la végétation",
+   "status": "done",
+   "agent": "Claude",
+   "criteria": [
+    "C14",
+    "G4"
+   ],
+   "depends": [],
+   "proof": "Captures PIE des cheveux et du champ ; 15/15 tests",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T075",
+   "milestone": "M7",
+   "title": "Vêtements réagissant au vent (Chaos Cloth)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C15"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T076",
+   "milestone": "M4",
+   "title": "Tapis d’herbe dense autour du joueur",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B14"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T077",
+   "milestone": "M7",
+   "title": "Courants marins : houle, rivages, écume",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T078",
+   "milestone": "M5",
+   "title": "Eau transparente à turbidité variable",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G8"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T079",
+   "milestone": "M4",
+   "title": "Étude de la démo Unity et des tutoriels, compétence de veille",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B15",
+    "F8"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T080",
+   "milestone": "M6",
+   "title": "Profilage Unreal Insights outillé",
+   "status": "done",
+   "agent": "Claude",
+   "criteria": [
+    "E10"
+   ],
+   "depends": [],
+   "proof": "Scripts/agent/insights.ps1 exécuté sur une trace de 2400 images",
+   "note": "",
+   "updated": "2026-12-12"
   }
  ],
  "criteria": [
@@ -1300,6 +1400,18 @@
    "proof": ""
   },
   {
+   "id": "B14",
+   "text": "Tapis d’herbe dense autour du joueur, dans le budget d’image",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "B15",
+   "text": "Forêt dense et structures rocheuses au niveau des démos de référence",
+   "score": 0,
+   "proof": ""
+  },
+  {
    "id": "C1",
    "text": "Un seul système de déplacement (CharacterMovement + `SandboxCharacter_CMC`)",
    "score": 2,
@@ -1374,6 +1486,18 @@
   {
    "id": "C13",
    "text": "Tenues et accessoires visibles sur le personnage (plusieurs au choix)",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "C14",
+   "text": "Cheveux longs simulés : inertie, collisions, vent",
+   "score": 2,
+   "proof": "PIE : coupe longue simulée (captures repos, course, arrêt), vent commun, collisions avec le corps ; 75 000 mèches"
+  },
+  {
+   "id": "C15",
+   "text": "Vêtements qui réagissent au vent et au mouvement",
    "score": 0,
    "proof": ""
   },
@@ -1492,6 +1616,12 @@
    "proof": "règle testée (Keys.Layout) ; pas encore essayé sur clavier AZERTY réel"
   },
   {
+   "id": "E10",
+   "text": "Coûts identifiés par Unreal Insights, fonction par fonction",
+   "score": 2,
+   "proof": "Trace Insights exportée et triée par Scripts/agent/insights.ps1"
+  },
+  {
    "id": "F1",
    "text": "Chaque fonctionnalité a une spec avec critères d’acceptation avant son code",
    "score": 1,
@@ -1534,6 +1664,12 @@
    "proof": ""
   },
   {
+   "id": "F8",
+   "text": "Veille outillée : transcriptions et documentation, compétence réutilisable",
+   "score": 0,
+   "proof": ""
+  },
+  {
    "id": "G1",
    "text": "Océan à vagues et écume, reflets et lumière changeante",
    "score": 2,
@@ -1554,8 +1690,8 @@
   {
    "id": "G4",
    "text": "Végétation qui s’écarte au passage du joueur et des véhicules",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "PIE : touffe couchée sous le joueur et champ entier plié par vent forcé ; arbres non observés séparément"
   },
   {
    "id": "G5",
@@ -1568,13 +1704,25 @@
    "text": "Certains rochers et falaises destructibles (Chaos)",
    "score": 0,
    "proof": ""
+  },
+  {
+   "id": "G7",
+   "text": "Courants marins : houle, vagues de rivage et écume cohérentes",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G8",
+   "text": "Eau transparente à turbidité variable",
+   "score": 0,
+   "proof": ""
   }
  ],
  "history": [
   {
    "date": "2026-12-12",
-   "got": 22,
-   "total": 67
+   "got": 25,
+   "total": 75
   }
  ]
 }
