@@ -1293,6 +1293,20 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-12"
+  },
+  {
+   "id": "T083",
+   "milestone": "M4",
+   "title": "Herbe à perte de vue : anneaux lointains",
+   "status": "done",
+   "agent": "",
+   "criteria": [
+    "B14"
+   ],
+   "depends": [],
+   "proof": "Captures PIE au sol et depuis 25 m ; 19,5 ms en jeu seul (+0,3 ms) ; 15 tests",
+   "note": "",
+   "updated": "2026-12-12"
   }
  ],
  "criteria": [
@@ -1432,7 +1446,7 @@
    "id": "B14",
    "text": "Tapis d’herbe dense autour du joueur, dans le budget d’image",
    "score": 2,
-   "proof": "Prairie dense à +0,7 ms (capture PIE, CSV) ; non mesuré en déplacement"
+   "proof": "Prairie dense jusqu'à 150 m puis couleur du sol (captures PIE) ; 19,5 ms pour 16,7 visés ; non mesuré en déplacement"
   },
   {
    "id": "B15",

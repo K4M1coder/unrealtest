@@ -21,3 +21,29 @@
 ## Pas trouvé
 
 La démo Unity évoquée par le titulaire (forêt dense et rochers) n'a pas été identifiée : il faut son lien.
+
+## Pistes fournies par l'utilisateur (2026-12-12, non vérifiées)
+
+Résumé compilé hors du projet. Plusieurs liens y semblent croisés (le libellé ne correspond pas à
+l'adresse) : retrouver la source avant de s'appuyer dessus.
+
+| Piste | Ce qu'elle apporte | Pour ce projet |
+|---|---|---|
+| Nanite Foliage (documentation Epic, annoncée pour 5.9) | Assemblages, voxels, skinning pour les grands mondes | Projet en 5.8 : à vérifier, pas à présumer |
+| Analyse de Landscape Grass (spacerad.io) | HISM diffusés selon la distance de fin de chaque variété | Même principe que nos anneaux par distance |
+| Budgets indicatifs (blog StraySpark) | Herbe 50–80 m, arbustes 100–150 m | Repère pour l'anneau lointain, à mesurer |
+| Rendu piloté par GPU, « Virtual Grass » (traceyang.com) | Élagage par instance sur GPU, herbe générée depuis les tuiles Landscape | Piste si le CPU limite ; suppose des tuiles de terrain |
+| PCG « Runtime Grass GPU » (tutoriel 5.7) | Génération à l'exécution, partitionnée | Modèle Landscape : orientation planétaire à vérifier |
+| Plugins Fab (renderer GPU instancié, Dynamic Grass System) | Herbe GPU, herbe interactive | Bancs d'essai des auteurs seulement : comparer au natif avant adoption |
+
+## Audit fourni par l'utilisateur (2026-12-12, non revérifié ici)
+
+Rédigé hors du projet, pour UE 5.9 ; ce projet est en 5.8 et n'a pas de Landscape.
+
+- Nanite Foliage (assemblages, voxels, skinning) : encore expérimental en 5.9 selon la documentation citée.
+- « GPU Instanced Foliage & Grass Renderer » : produit Unity, à écarter (corrige le tableau ci-dessus).
+- Dynamic Grass System : interaction (feu, coupe, déformation), pas un rendu à longue distance.
+- Bancs d'essai Reddit et « Virtual Grass » : comparaisons non équivalentes, ne pas généraliser les gains.
+- Principe retenu : plusieurs représentations selon la taille à l'écran, le matériau du sol en dernier.
+  Une touffe de 30 cm fait environ 2 pixels à 150 m en 1080p (FOV vertical 60°).
+- Piste pour plus loin ou moins cher : PCG GPU avec HLSL (tutoriel UE 5.8 cité), à essayer sans Landscape.

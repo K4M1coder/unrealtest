@@ -4,7 +4,7 @@
 
 Version 0.2.0 ; cheveux longs et vent commun ajoutés depuis. Suite, dans cet ordre (demandes récentes) :
 0. Courants, vagues et écume (T077), eau transparente (T078), vent sur les vêtements (T075).
-   Performance à 19,2 ms pour 16,7 visés : le gouverneur réduit le détail à 0,40, donc arbres et buissons
+   Performance à 19,5 ms pour 16,7 visés : le gouverneur réduit le détail à 0,40, donc arbres et buissons
    s’arrêtent trop près. À traiter avant d’ajouter du contenu.
 Puis :
 1. Parc de véhicules et assets (M8) : rien en local pour moto, vélo, hélicoptère, vaisseau, sous-marin ;
@@ -15,6 +15,12 @@ Puis :
 Essai complet : éditeur ouvert, PIE, `sh Scripts/agent/ue.sh Scripts/agent/playtest.py` (environ 6 min).
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-12 — Claude (herbe au loin, T083)
+- Cinquième strate (touffes larges, 150 m, sans ombre) sur les mêmes cellules que la couverture du sol ; le
+  gouverneur ne réduit plus les strates d’herbe sous 0,8. L’herbe suit la neige peinte par le sol.
+- Vu en PIE : prairie dense au sol et depuis 25 m de haut. 19,5 ms en jeu seul (+0,3 ms). Non mesuré en
+  déplacement ni en vol ; pas de vue sur une très grande plaine (le point de départ est surtout enneigé).
 
 ### 2026-12-12 — Claude (eau transparente et courants, T077, T078)
 - `PlanetWaves::Current` (testée) et même formule dans le shader. En Single Layer Water, l’entrée Opacité

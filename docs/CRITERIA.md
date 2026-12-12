@@ -38,7 +38,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | B11 | Rivières et cascades | 0 |  |
 | B12 | Grottes explorables | 0 |  |
 | B13 | Déserts et falaises marqués, identifiables comme des lieux distincts | 0 |  |
-| B14 | Tapis d’herbe dense autour du joueur, dans le budget d’image | 2 | Prairie dense à +0,7 ms (capture PIE, CSV) ; non mesuré en déplacement |
+| B14 | Tapis d’herbe dense autour du joueur, dans le budget d’image | 2 | Prairie dense jusqu'à 150 m puis couleur du sol (captures PIE) ; 19,5 ms pour 16,7 visés ; non mesuré en déplacement |
 | B15 | Forêt dense et structures rocheuses au niveau des démos de référence | 0 |  |
 
 ## C. Déplacements (Apex, The Forest, Star Citizen)
