@@ -1,0 +1,71 @@
+// Acceptance tests of docs/specs/deplacements.md
+#include "Misc/AutomationTest.h"
+#include "PlanetMoves.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+namespace
+{
+	constexpr auto MoveTestFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSlideTest, "CodexMCPTest.Moves.Slide", MoveTestFlags)
+bool FPlanetSlideTest::RunTest(const FString&)
+{
+	const FVector Run(800.0, 0.0, 0.0);
+	const FVector Downhill = FVector(0.3, 0.0, 1.0).GetSafeNormal();   // ground drops toward +X
+	TestTrue(TEXT("downhill speeds up"), PlanetMoves::SlideStep(Run, Downhill, FVector::ZeroVector, 0.1).Size2D() > 800.0);
+
+	const FVector Turned = PlanetMoves::SlideStep(Run, FVector::UpVector, FVector::RightVector, 0.5);
+	TestTrue(TEXT("steering keeps the speed"), FMath::IsNearlyEqual(Turned.Size(), 800.0, 1.0));
+	TestTrue(TEXT("steering turns toward the wish"), Turned.Y > 300.0 && Turned.X > 0.0);
+
+	FVector Fast(2150.0, 0.0, 0.0);
+	for (int32 i = 0; i < 100; ++i) Fast = PlanetMoves::SlideStep(Fast, Downhill, FVector::ZeroVector, 0.1);
+	TestTrue(TEXT("speed is capped"), Fast.Size() <= PlanetMoves::SlideMaxSpeed + 1.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetBounceTest, "CodexMCPTest.Moves.WallBounce", MoveTestFlags)
+bool FPlanetBounceTest::RunTest(const FString&)
+{
+	const FVector Away(-1.0, 0.0, 0.0);
+	const FVector Out = PlanetMoves::WallBounce(FVector(600.0, 200.0, -300.0), Away);
+	TestTrue(TEXT("leaves the wall"), Out.X <= -450.0);
+	TestTrue(TEXT("keeps the slide along the wall"), FMath::IsNearlyEqual(Out.Y, 200.0, 1.0));
+	TestTrue(TEXT("goes up"), Out.Z >= 520.0);
+	TestTrue(TEXT("a slow touch still pushes off"), PlanetMoves::WallBounce(FVector::ZeroVector, Away).X <= -450.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetBreathTest, "CodexMCPTest.Moves.BreathAndGravity", MoveTestFlags)
+bool FPlanetBreathTest::RunTest(const FString&)
+{
+	double Breath = 1.0;
+	for (int32 i = 0; i < 150; ++i) Breath = PlanetMoves::Breathe(Breath, true, 0.1);
+	TestTrue(TEXT("half the air after 15 s"), FMath::IsNearlyEqual(Breath, 0.5, 0.01));
+	for (int32 i = 0; i < 300; ++i) Breath = PlanetMoves::Breathe(Breath, true, 0.1);
+	TestEqual(TEXT("never below zero"), Breath, 0.0);
+	for (int32 i = 0; i < 61; ++i) Breath = PlanetMoves::Breathe(Breath, false, 0.1);
+	TestEqual(TEXT("full again after 6 s"), Breath, 1.0);
+
+	TestEqual(TEXT("full gravity at 500 m"), PlanetMoves::GravityShare(50000.0), 1.0);
+	TestEqual(TEXT("half at 700 m"), PlanetMoves::GravityShare(70000.0), 0.5);
+	TestEqual(TEXT("none at 900 m"), PlanetMoves::GravityShare(90000.0), 0.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetMovesDriftTest, "CodexMCPTest.Moves.Drift",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FPlanetMovesDriftTest::RunTest(const FString&)
+{
+	double Grip = PlanetMoves::DriftGrip(1.0, true, 0.016);
+	TestTrue(TEXT("handbrake frees the rear"), Grip < 0.5);
+	Grip = PlanetMoves::DriftGrip(Grip, false, 0.1);
+	TestTrue(TEXT("grip comes back progressively"), Grip > PlanetMoves::DriftGripShare && Grip < 1.0);
+	TestEqual(TEXT("and fully"), PlanetMoves::DriftGrip(Grip, false, 2.0), 1.0);
+	return true;
+}
+
+#endif

@@ -1,13 +1,17 @@
 #include "PlanetCharacterComponent.h"
 #include "ProceduralPlanet.h"
 #include "PlanetCraft.h"
+#include "PlanetKeys.h"
+#include "PlanetMoves.h"
+#include "Components/PostProcessComponent.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
 #include "Animation/AnimSequenceBase.h"
 #include "Camera/CameraComponent.h"
+#include "ChaosVehicleWheel.h"
+#include "ChaosWheeledVehicleMovementComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
-#include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "EnhancedInputSubsystems.h"
@@ -16,24 +20,6 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
-#include "Styling/CoreStyle.h"
-#include "Widgets/SOverlay.h"
-#include "Widgets/Text/STextBlock.h"
-
-namespace
-{
-	constexpr double SwimDraft = 100.0;   // depth of the feet below the surface when floating
-
-	bool MoveKeys(const APlayerController* PC, double& X, double& Y)
-	{
-		auto Down = [PC](const FKey& K) { return PC->IsInputKeyDown(K); };
-		X = (Down(EKeys::W) || Down(EKeys::Z) || Down(EKeys::Up) ? 1.0 : 0.0) - (Down(EKeys::S) || Down(EKeys::Down) ? 1.0 : 0.0);
-		Y = (Down(EKeys::D) || Down(EKeys::Right) ? 1.0 : 0.0) - (Down(EKeys::A) || Down(EKeys::Q) || Down(EKeys::Left) ? 1.0 : 0.0);
-		X = FMath::Clamp(X + PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftY), -1.0, 1.0);
-		Y = FMath::Clamp(Y + PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftX), -1.0, 1.0);
-		return X != 0.0 || Y != 0.0;
-	}
-}
 
 UPlanetCharacterComponent::UPlanetCharacterComponent()
 {
@@ -48,6 +34,7 @@ APlayerController* UPlanetCharacterComponent::GetPlayer() const { return GetWorl
 void UPlanetCharacterComponent::BeginPlay()
 {
 	Super::BeginPlay();
+	FootInput = LoadObject<UInputMappingContext>(nullptr, TEXT("/Game/Input/IMC_Sandbox.IMC_Sandbox"));
 	ACharacter* Character = GetCharacter();
 	if (!Character || !Planet) return;
 
@@ -63,19 +50,34 @@ void UPlanetCharacterComponent::BeginPlay()
 	OrbitCamera->bAutoActivate = false;
 	OrbitCamera->RegisterComponent();
 
-	CreateHud();
+	// Enough air control to steer a jump without losing its momentum.
+	Move->AirControl = 0.35f;
+	DefaultGravity = Move->GravityScale;
+
+	Underwater = NewObject<UPostProcessComponent>(Character, TEXT("PlanetUnderwater"));
+	Underwater->SetupAttachment(Character->GetRootComponent());
+	Underwater->bUnbound = true;
+	Underwater->BlendWeight = 0.f;
+	Underwater->Priority = 10.f;
+	FPostProcessSettings& Look = Underwater->Settings;
+	Look.bOverride_SceneColorTint = true;
+	Look.SceneColorTint = FLinearColor(0.22f, 0.55f, 0.68f);
+	Look.bOverride_AutoExposureBias = true;   // water absorbs light: open the iris
+	Look.AutoExposureBias = 0.8f;
+	Look.bOverride_VignetteIntensity = true;
+	Look.VignetteIntensity = 0.9f;
+	Look.bOverride_DepthOfFieldFocalDistance = true;
+	Look.DepthOfFieldFocalDistance = 450.f;
+	Look.bOverride_DepthOfFieldFstop = true;
+	Look.DepthOfFieldFstop = 1.2f;
+	Underwater->RegisterComponent();
+
+	Hud.Create(GetWorld());
 }
 
 void UPlanetCharacterComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
-	if (Hud.IsValid() && GetWorld() && GetWorld()->GetGameViewport())
-	{
-		GetWorld()->GetGameViewport()->RemoveViewportWidgetContent(Hud.ToSharedRef());
-	}
-	Hud.Reset();
-	Status.Reset();
-	Prompt.Reset();
-	Help.Reset();
+	Hud.Destroy(GetWorld());
 	Super::EndPlay(Reason);
 }
 
@@ -105,6 +107,7 @@ void UPlanetCharacterComponent::TeleportToDirection(FVector Direction)
 	Move->StopMovementImmediately();
 	Character->SetActorLocation(Location, false, nullptr, ETeleportType::TeleportPhysics);
 	Move->SetMovementMode(MOVE_Falling);
+	FallSpeed = 0.0;
 }
 
 void UPlanetCharacterComponent::CallEvent(FName Name) const
@@ -178,7 +181,7 @@ void UPlanetCharacterComponent::EndSlide()
 	Action = EPlanetAction::None;
 }
 
-void UPlanetCharacterComponent::UpdateSlide(APlayerController* PC, float Dt)
+void UPlanetCharacterComponent::UpdateSlide(const FPlanetIntent& In, float Dt)
 {
 	ACharacter* Character = GetCharacter();
 	UCharacterMovementComponent* Move = Character->GetCharacterMovement();
@@ -188,22 +191,29 @@ void UPlanetCharacterComponent::UpdateSlide(APlayerController* PC, float Dt)
 	Move->BrakingDecelerationWalking = 220.f;
 	Character->ConsumeMovementInputVector();
 
-	// Gravity along the slope speeds the slide up downhill.
-	if (Move->CurrentFloor.bBlockingHit)
+	const FRotationMatrix Heading(FRotator(0.0, Character->GetControlRotation().Yaw, 0.0));
+	const FVector Wish = Heading.GetUnitAxis(EAxis::X) * In.Move.X + Heading.GetUnitAxis(EAxis::Y) * In.Move.Y;
+	const FVector Floor = Move->CurrentFloor.bBlockingHit ? FVector(Move->CurrentFloor.HitResult.ImpactNormal) : FVector::UpVector;
+	if (Move->IsMovingOnGround()) Move->Velocity = PlanetMoves::SlideStep(Move->Velocity, Floor, Wish, Dt);
+
+	if (In.bJumpPressed && ActionTime > 0.1)
 	{
-		const FVector Normal = Move->CurrentFloor.HitResult.ImpactNormal;
-		Move->Velocity += FVector::VectorPlaneProject(FVector(0, 0, -980.0), Normal) * Dt * 0.8;
+		// Slide-hop: the horizontal momentum survives the jump.
+		const FVector Momentum = Move->Velocity;
+		EndSlide();
+		Character->UnCrouch();
+		Move->Velocity = FVector(Momentum.X, Momentum.Y, Move->JumpZVelocity);
+		Move->SetMovementMode(MOVE_Falling);
+		return;
 	}
-	const bool bDone = ActionTime > 0.35 && (Move->Velocity.Size2D() < 250.0 || !Move->IsMovingOnGround()
-		|| PC->WasInputKeyJustPressed(EKeys::SpaceBar) || ActionTime > 4.0);
-	if (bDone)
+	if (ActionTime > 0.35 && (Move->Velocity.Size2D() < PlanetMoves::SlideExitSpeed || !Move->IsMovingOnGround() || ActionTime > 6.0))
 	{
 		EndSlide();
 		Character->UnCrouch();
 	}
 }
 
-void UPlanetCharacterComponent::UpdateSwim(APlayerController* PC, float Dt)
+void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlayerController* PC, float Dt)
 {
 	ACharacter* Character = GetCharacter();
 	UCharacterMovementComponent* Move = Character->GetCharacterMovement();
@@ -211,10 +221,13 @@ void UPlanetCharacterComponent::UpdateSwim(APlayerController* PC, float Dt)
 	const double HalfHeight = Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 	const double Feet = Planet->AltitudeAt(Location) - HalfHeight;
 	const double Ground = Planet->GroundAt(Location);
+	constexpr double Draft = PlanetMoves::SwimDraft;
 
 	if (Action != EPlanetAction::Swim)
 	{
-		if (Action == EPlanetAction::Ragdoll || Ground > -SwimDraft - 20.0 || Feet > -SwimDraft) return;
+		Breath = PlanetMoves::Breathe(Breath, false, Dt);
+		bUnderwater = false;
+		if (Action == EPlanetAction::Ragdoll || Ground > -Draft - 20.0 || Feet > -Draft) return;
 		if (Action == EPlanetAction::Slide) EndSlide();
 		StopAction();
 		Action = EPlanetAction::Swim;
@@ -225,34 +238,54 @@ void UPlanetCharacterComponent::UpdateSwim(APlayerController* PC, float Dt)
 		return;
 	}
 
-	if (Ground > -SwimDraft + 10.0 || Feet > 30.0)
+	const bool bHeadUnder = Feet < -Draft - 60.0;
+	if ((Ground > -Draft + 10.0 && !bHeadUnder) || Feet > 30.0)
 	{
 		StopAction(0.4f);
 		Action = EPlanetAction::None;
+		bUnderwater = false;
 		Move->SetMovementMode(MOVE_Falling);
 		return;
 	}
 
 	const FVector Up = Planet->UpAt(Location);
-	double X, Y;
-	MoveKeys(PC, X, Y);
 	const FRotator View = PC->GetControlRotation();
-	const FVector Forward = FVector::VectorPlaneProject(View.Vector(), Up).GetSafeNormal();
+	const FVector Look = View.Vector();
+	const FVector Forward = FVector::VectorPlaneProject(Look, Up).GetSafeNormal();
 	const FVector Right = FVector::CrossProduct(Up, Forward);
-	const FVector Wish = (Forward * X + Right * Y).GetClampedToMaxSize(1.0);
-	const double Speed = PC->IsInputKeyDown(EKeys::LeftShift) ? 420.0 : 260.0;
-	const FVector Planar = FMath::VInterpTo(FVector::VectorPlaneProject(Move->Velocity, Up), Wish * Speed, Dt, 2.5f);
-	const double Bob = FMath::Sin(GetWorld()->GetTimeSeconds() * 2.2) * 4.0;
-	const double Rise = FMath::Clamp((-SwimDraft + Bob - Feet) * 4.0, -250.0, 300.0);
+	const double Speed = In.bBoost ? 420.0 : 260.0;
+	// Just below the surface the body floats back up; only a real dive stays under.
+	const bool bDiving = Feet < -Draft - 150.0 || In.Lift < 0.0 || (In.Move.X > 0.0 && FVector::DotProduct(Look, Up) < -0.5);
+	Breath = PlanetMoves::Breathe(Breath, bHeadUnder, Dt);
+	bUnderwater = bHeadUnder;
+
+	FVector Wish;
+	if (bDiving)
+	{
+		// Three dimensional: forward follows the view. Out of air, the body rises on its own.
+		const double Lift = Breath <= 0.0 ? 1.0 : In.Lift;
+		Wish = (Look * In.Move.X + Right * In.Move.Y + Up * Lift).GetClampedToMaxSize(1.0) * Speed;
+		if (Breath <= 0.0) Wish += Up * 200.0;
+		else if (Wish.IsNearlyZero()) Wish = Up * 25.0;
+		// Do not dive into the sea bed.
+		if (Feet < Ground + 20.0) Wish += Up * FMath::Max(0.0, -FVector::DotProduct(Wish, Up) + 60.0);
+	}
+	else
+	{
+		const double Bob = FMath::Sin(GetWorld()->GetTimeSeconds() * 2.2) * 4.0;
+		Wish = (Forward * In.Move.X + Right * In.Move.Y).GetClampedToMaxSize(1.0) * Speed
+			+ Up * FMath::Clamp((-Draft + Bob - Feet) * 4.0, -250.0, 300.0);
+	}
 
 	Character->ConsumeMovementInputVector();
 	Move->SetMovementMode(MOVE_Flying);
-	Move->MaxFlySpeed = 450.f;
+	Move->MaxFlySpeed = 600.f;
 	Move->BrakingDecelerationFlying = 0.f;
-	Move->Velocity = Planar + Up * Rise;
+	Move->Velocity = FMath::VInterpTo(Move->Velocity, Wish, Dt, 3.f);
 
-	const bool bStroking = Planar.Size() > 60.0;
-	if (bStroking)
+	const FVector Planar = FVector::VectorPlaneProject(Move->Velocity, Up);
+	const bool bStroking = Planar.Size() > 60.0 || (bHeadUnder && Move->Velocity.Size() > 80.0);
+	if (Planar.Size() > 60.0)
 	{
 		Character->SetActorRotation(FMath::RInterpTo(Character->GetActorRotation(), Planar.Rotation(), Dt, 5.f));
 	}
@@ -264,6 +297,81 @@ void UPlanetCharacterComponent::UpdateSwim(APlayerController* PC, float Dt)
 		StopAction(0.4f);
 		PlayAction(bStroking ? Planet->SwimAnimation : Planet->SwimIdleAnimation, 1.f, 0.4f);
 	}
+}
+
+void UPlanetCharacterComponent::UpdateSpace(const FPlanetIntent& In, const APlayerController* PC, float Dt)
+{
+	ACharacter* Character = GetCharacter();
+	UCharacterMovementComponent* Move = Character->GetCharacterMovement();
+	const FVector Location = Character->GetActorLocation();
+	const double Altitude = Planet->AltitudeAt(Location);
+
+	if (Action != EPlanetAction::Space)
+	{
+		if (Action != EPlanetAction::None || Altitude < PlanetMoves::SpaceAltitude) return;
+		Action = EPlanetAction::Space;
+		Character->UnCrouch();
+		StopAction();
+		PlayAction(Planet->SwimIdleAnimation, 0.4f, 0.6f);
+		Move->SetMovementMode(MOVE_Flying);
+		return;
+	}
+
+	const FVector Up = Planet->UpAt(Location);
+	const double Gravity = PlanetMoves::GravityShare(Altitude);
+	const FRotator View = PC->GetControlRotation();
+	const FVector Look = View.Vector();
+	const FVector Right = FRotationMatrix(View).GetUnitAxis(EAxis::Y);
+
+	FVector Velocity = Move->Velocity - Up * (980.0 * Gravity * Dt);
+	// Inertial thrusters; in full gravity they can only brake the fall.
+	const double Thrust = In.bBoost ? 1800.0 : 600.0;
+	Velocity += (Look * In.Move.X + Right * In.Move.Y + Up * In.Lift).GetClampedToMaxSize(1.0) * Thrust * (1.0 - Gravity) * Dt;
+	const double Falling = -FVector::DotProduct(Velocity, Up);
+	if (In.bJump && Gravity > 0.0 && Falling > 600.0) Velocity += Up * FMath::Min(Falling - 600.0, 2600.0 * Dt);
+	// Thin air limits the fall.
+	Velocity = Velocity.GetClampedToMaxSize(6000.0);
+
+	Character->ConsumeMovementInputVector();
+	Move->SetMovementMode(MOVE_Flying);
+	Move->MaxFlySpeed = 6000.f;
+	Move->BrakingDecelerationFlying = 0.f;
+	Move->Velocity = Velocity;
+	Character->SetActorRotation(FRotator(0.0, View.Yaw, 0.0));
+
+	const double Feet = Altitude - Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	if (Feet - FMath::Max(0.0, Planet->GroundAt(Location)) < 60.0)
+	{
+		// Landed: hard arrivals knock the suit down.
+		const double Impact = -FVector::DotProduct(Velocity, Up);
+		StopAction(0.3f);
+		Action = EPlanetAction::None;
+		Move->SetMovementMode(MOVE_Falling);
+		if (Impact > 1700.0) ToggleRagdoll();
+	}
+}
+
+bool UPlanetCharacterComponent::TryWallBounce(const FPlanetIntent& In)
+{
+	ACharacter* Character = GetCharacter();
+	UCharacterMovementComponent* Move = Character->GetCharacterMovement();
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (!In.bJumpPressed || Action != EPlanetAction::None || !Move->IsFalling() || Now - LastBounce < 0.4) return false;
+
+	const FVector Heading = Move->Velocity.GetSafeNormal2D();
+	if (Heading.IsNearlyZero()) return false;
+	FHitResult Hit;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(PlanetBounce), false, Character);
+	const FVector Start = Character->GetActorLocation();
+	if (!GetWorld()->SweepSingleByChannel(Hit, Start, Start + Heading * 90.0, FQuat::Identity, ECC_WorldStatic, FCollisionShape::MakeSphere(22.f), Params)
+		|| FMath::Abs(Hit.ImpactNormal.Z) > 0.62 || FVector::DotProduct(Move->Velocity, Hit.ImpactNormal) > -200.0)
+	{
+		return false;
+	}
+	LastBounce = Now;
+	Move->Velocity = PlanetMoves::WallBounce(Move->Velocity, Hit.ImpactNormal);
+	Character->SetActorRotation(Move->Velocity.GetSafeNormal2D().Rotation());
+	return true;
 }
 
 bool UPlanetCharacterComponent::FindWall(FHitResult& Hit, double HeightOffset) const
@@ -282,17 +390,17 @@ bool UPlanetCharacterComponent::FindWall(FHitResult& Hit, double HeightOffset) c
 	return FVector::DotProduct(Hit.ImpactNormal, Up) < 0.62;
 }
 
-void UPlanetCharacterComponent::UpdateClimb(APlayerController* PC, float Dt)
+void UPlanetCharacterComponent::UpdateClimb(const FPlanetIntent& In, float Dt)
 {
 	ACharacter* Character = GetCharacter();
 	UCharacterMovementComponent* Move = Character->GetCharacterMovement();
 
 	if (Action != EPlanetAction::Climb)
 	{
-		const bool bWants = PC->IsInputKeyDown(EKeys::SpaceBar) || PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom);
+		// Holding jump climbs; a fresh press bounces (TryWallBounce), so require a short hold.
+		JumpHeld = In.bJump ? JumpHeld + Dt : 0.0;
 		FHitResult Hit;
-		// Falling against a wall with jump held, or jumping at one too tall to vault.
-		if (Action != EPlanetAction::None || !bWants || !Move->IsFalling() || !FindWall(Hit, 0.0) || !FindWall(Hit, 110.0)) return;
+		if (Action != EPlanetAction::None || JumpHeld < 0.18 || !Move->IsFalling() || !FindWall(Hit, 0.0) || !FindWall(Hit, 110.0)) return;
 		Action = EPlanetAction::Climb;
 		ActionTime = 0.0;
 		WallNormal = Hit.ImpactNormal;
@@ -317,20 +425,19 @@ void UPlanetCharacterComponent::UpdateClimb(APlayerController* PC, float Dt)
 		Move->Velocity = Velocity;
 	};
 
-	if (PC->IsInputKeyDown(EKeys::LeftControl) || PC->IsInputKeyDown(EKeys::C) || PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Right))
+	if (In.bCrouch)
 	{
 		Leave(WallNormal * 150.0);
 		return;
 	}
-	double X, Y;
-	MoveKeys(PC, X, Y);
+	const double X = In.Move.X, Y = In.Move.Y;
 	if (!bChest || (!bHead && X > 0.0))
 	{
 		// Over the edge: hop up and forward onto the top.
 		Leave(Up * 620.0 - FVector::VectorPlaneProject(WallNormal, Up).GetSafeNormal() * 260.0);
 		return;
 	}
-	if (ActionTime > 0.5 && PC->WasInputKeyJustPressed(EKeys::SpaceBar) && X <= 0.0 && Y == 0.0)
+	if (ActionTime > 0.3 && In.bJumpPressed && X <= 0.0)
 	{
 		Leave(WallNormal * 450.0 + Up * 350.0);
 		return;
@@ -416,6 +523,8 @@ void UPlanetCharacterComponent::ExitVehicle()
 	APlayerController* PC = GetPlayer();
 	if (Action != EPlanetAction::Driving || !PC || !Character) return;
 	APawn* Left = Vehicle;
+	RearGrip = 1.0;
+	UpdateDrift(false, 0.f);   // park it with its tyres gripping
 
 	if (const ULocalPlayer* Player = PC->GetLocalPlayer())
 	{
@@ -423,7 +532,9 @@ void UPlanetCharacterComponent::ExitVehicle()
 		{
 			for (const TObjectPtr<UInputMappingContext>& Context : Planet->VehicleInput)
 			{
-				if (Context) Input->RemoveMappingContext(Context);
+				if (!Context) continue;
+				Input->RemoveMappingContext(Context);
+				if (const TObjectPtr<UInputMappingContext>* Local = LocalInput.Find(Context)) Input->RemoveMappingContext(*Local);
 			}
 		}
 	}
@@ -446,6 +557,7 @@ void UPlanetCharacterComponent::ExitVehicle()
 	Character->SetActorHiddenInGame(false);
 	Character->SetActorEnableCollision(true);
 	Character->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
+	FallSpeed = 0.0;
 	PC->Possess(Character);
 
 	if (APlanetCraft* Craft = Cast<APlanetCraft>(Left)) Craft->SetDriven(false);
@@ -500,6 +612,60 @@ void UPlanetCharacterComponent::UpdateOrbit(APlayerController* PC, float Dt)
 		FRotationMatrix::MakeFromXZ(-OrbitDir, FVector::UpVector).ToQuat());
 }
 
+void UPlanetCharacterComponent::AdaptInputToKeyboard(APlayerController* PC)
+{
+	const ULocalPlayer* Player = PC->GetLocalPlayer();
+	UEnhancedInputLocalPlayerSubsystem* Input = Player ? Player->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>() : nullptr;
+	if (!Input) return;
+
+	int32 Priority = 0;
+	if (PlanetKeys::LayoutId() != KeyboardLayout)
+	{
+		// The player switched layout: back to the originals, then remap again.
+		for (const auto& Pair : LocalInput)
+		{
+			if (Input->HasMappingContext(Pair.Value, Priority))
+			{
+				Input->RemoveMappingContext(Pair.Value);
+				Input->AddMappingContext(Pair.Key, Priority);
+			}
+		}
+		LocalInput.Empty();
+		KeyboardLayout = PlanetKeys::LayoutId();
+	}
+	if (PlanetKeys::Localize(EKeys::W) == EKeys::W && PlanetKeys::Localize(EKeys::A) == EKeys::A) return;
+
+	TArray<UInputMappingContext*> Sources = { FootInput.Get() };
+	for (const TObjectPtr<UInputMappingContext>& Context : Planet->VehicleInput) Sources.Add(Context.Get());
+	for (UInputMappingContext* Source : Sources)
+	{
+		if (!Source || !Input->HasMappingContext(Source, Priority)) continue;
+		TObjectPtr<UInputMappingContext>& Local = LocalInput.FindOrAdd(Source);
+		if (!Local)
+		{
+			Local = DuplicateObject<UInputMappingContext>(Source, this);
+			for (int32 i = 0; i < Local->GetMappings().Num(); ++i)
+			{
+				Local->GetMapping(i).Key = PlanetKeys::Localize(Source->GetMappings()[i].Key);
+			}
+		}
+		Input->RemoveMappingContext(Source);
+		Input->AddMappingContext(Local, Priority);
+	}
+}
+
+void UPlanetCharacterComponent::UpdateDrift(bool bHandbrake, float Dt)
+{
+	UChaosWheeledVehicleMovementComponent* Wheeled = Vehicle ? Vehicle->FindComponentByClass<UChaosWheeledVehicleMovementComponent>() : nullptr;
+	if (!Wheeled) return;
+	RearGrip = PlanetMoves::DriftGrip(RearGrip, bHandbrake, Dt);
+	for (int32 i = 0; i < Wheeled->Wheels.Num(); ++i)
+	{
+		const UChaosVehicleWheel* Wheel = Wheeled->Wheels[i];
+		if (Wheel && Wheel->bAffectedByHandbrake) Wheeled->SetWheelFrictionMultiplier(i, Wheel->FrictionForceMultiplier * RearGrip);
+	}
+}
+
 void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -514,7 +680,9 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		return;
 	}
 
-	const bool bInteract = PC->WasInputKeyJustPressed(EKeys::E) || PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Top);
+	AdaptInputToKeyboard(PC);
+	const FPlanetIntent In = UPlanetInput::Read(PC);
+	const bool bInteract = In.bInteractPressed;
 	if (PC->WasInputKeyJustPressed(EKeys::BackSpace)) Respawn();
 	if (PC->WasInputKeyJustPressed(EKeys::N))
 	{
@@ -526,14 +694,12 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		Planet->SpawnVehicles();
 	}
 	if (PC->WasInputKeyJustPressed(EKeys::O)) SetOrbitView(!bOrbit);
-	if (PC->WasInputKeyJustPressed(EKeys::H) && Help.IsValid())
-	{
-		Help->SetVisibility(Help->GetVisibility() == EVisibility::Collapsed ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
-	}
+	if (PC->WasInputKeyJustPressed(EKeys::H)) Hud.ToggleHelp();
 
 	if (Action == EPlanetAction::Driving)
 	{
 		if (!Vehicle || bInteract) ExitVehicle();
+		else UpdateDrift(In.bJump, DeltaTime);
 	}
 	else if (bOrbit)
 	{
@@ -552,14 +718,14 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 			if (Falling == 0.0 && FallSpeed > 1700.0 && Action == EPlanetAction::None) ToggleRagdoll();
 			FallSpeed = Falling;
 
-			if (Action == EPlanetAction::None
-				&& (PC->WasInputKeyJustPressed(EKeys::C) || PC->WasInputKeyJustPressed(EKeys::LeftControl) || PC->WasInputKeyJustPressed(EKeys::Gamepad_FaceButton_Right)))
+			UpdateSpace(In, PC, DeltaTime);
+			if (Action != EPlanetAction::Space)
 			{
-				StartSlide();
+				if (Action == EPlanetAction::None && In.bCrouchPressed) StartSlide();
+				if (Action == EPlanetAction::Slide) UpdateSlide(In, DeltaTime);
+				UpdateSwim(In, PC, DeltaTime);
+				if (!TryWallBounce(In) && (Action == EPlanetAction::None || Action == EPlanetAction::Climb)) UpdateClimb(In, DeltaTime);
 			}
-			if (Action == EPlanetAction::Slide) UpdateSlide(PC, DeltaTime);
-			UpdateSwim(PC, DeltaTime);
-			if (Action == EPlanetAction::None || Action == EPlanetAction::Climb) UpdateClimb(PC, DeltaTime);
 		}
 		else if (Action == EPlanetAction::Ragdoll)
 		{
@@ -576,52 +742,39 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 			Character->SetActorLocation(Character->GetActorLocation() + Up * (Ground - Feet + 40.0), false, nullptr, ETeleportType::TeleportPhysics);
 		}
 	}
+	FVector Eye;
+	FRotator Unused;
+	PC->GetPlayerViewPoint(Eye, Unused);
+	if (Underwater) Underwater->BlendWeight = Planet->AltitudeAt(Eye) < 0.0 && Planet->GroundAt(Eye) < 0.0 ? 1.f : 0.f;
+
 	UpdateHud(PC);
 }
 
-void UPlanetCharacterComponent::CreateHud()
+void UPlanetCharacterComponent::LiftTo(float Altitude)
 {
-	if (!GetWorld()->GetGameViewport()) return;
-	const FSlateFontInfo Small = FCoreStyle::GetDefaultFontStyle("Regular", 11);
-	const FSlateColor White(FLinearColor(1.f, 1.f, 1.f, 0.9f));
-	const FLinearColor Shadow(0.f, 0.f, 0.f, 0.7f);
-
-	SAssignNew(Hud, SOverlay)
-		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(32.f)
-		[
-			SAssignNew(Status, STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Light", 16)).ColorAndOpacity(White)
-			.ShadowOffset(FVector2D(1.0, 1.0)).ShadowColorAndOpacity(Shadow)
-		]
-		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, 96.f)
-		[
-			SAssignNew(Prompt, STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular", 13)).ColorAndOpacity(White)
-			.ShadowOffset(FVector2D(1.0, 1.0)).ShadowColorAndOpacity(Shadow)
-		]
-		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(32.f)
-		[
-			SAssignNew(Help, STextBlock).Font(Small).ColorAndOpacity(White)
-			.ShadowOffset(FVector2D(1.0, 1.0)).ShadowColorAndOpacity(Shadow)
-			.Text(FText::FromString(TEXT("Maj  courir     Espace  sauter / grimper     C  s’accroupir / glisser\n")
-				TEXT("E  monter ou descendre     F  décoller (hybride)     R  ragdoll\n")
-				TEXT("O  orbite     N  nouvelle planète     Retour  départ     H  masquer")))
-		];
-	Hud->SetVisibility(EVisibility::HitTestInvisible);
-	GetWorld()->GetGameViewport()->AddViewportWidgetContent(Hud.ToSharedRef(), 10);
+	ACharacter* Character = GetCharacter();
+	if (!Character || !Planet) return;
+	const FVector Up = Planet->UpAt(Character->GetActorLocation());
+	Character->SetActorLocation(Planet->GetActorLocation() + Up * (Planet->Radius + Altitude), false, nullptr, ETeleportType::TeleportPhysics);
+	Character->GetCharacterMovement()->StopMovementImmediately();
+	Character->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
 }
 
 void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 {
-	if (!Status.IsValid()) return;
 	const APawn* Pawn = PC->GetPawn();
 	if (!Pawn) Pawn = Cast<APawn>(GetOwner());
 	const double Altitude = Planet->AltitudeAt(Pawn->GetActorLocation()) / 100.0;
 	const double Speed = Pawn->GetVelocity().Size() * 0.036;
-	Status->SetText(FText::FromString(FString::Printf(TEXT("%.0f km/h   %.0f m"), Speed, Altitude)));
+	FString Status = FString::Printf(TEXT("%.0f km/h   %.0f m"), Speed, Altitude);
+	if (Breath < 1.0) Status += FString::Printf(TEXT("   air %.0f %%"), Breath * 100.0);
 
 	FString Hint;
 	if (Action == EPlanetAction::Driving) Hint = TEXT("E  descendre");
 	else if (Action == EPlanetAction::Ragdoll) Hint = TEXT("R  se relever");
 	else if (Action == EPlanetAction::Climb) Hint = TEXT("C  lâcher");
 	else if (!bOrbit && NearestVehicle()) Hint = TEXT("E  monter");
-	Prompt->SetText(FText::FromString(Hint));
+	else if (Action == EPlanetAction::Space) Hint = Altitude * 100.0 > PlanetMoves::ZeroGAltitude
+		? TEXT("Apesanteur — Espace monter, C descendre, Maj pousser") : TEXT("Rentrée — Espace freiner");
+	Hud.Update(Status, Hint);
 }

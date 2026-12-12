@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**6 / 48 critères acquis.**
+**19 / 67 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -18,6 +18,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | A5 | Eau crédible vue de dessus (vagues, profondeur, écume) | 1 | matériau créé |
 | A6 | Rendu sous-marin (teinte, atténuation, lumière, particules) | 0 |  |
 | A7 | Aucun défaut flagrant : fissures de LOD, apparition brutale, flottement d'objets, scintillement | 0 |  |
+| A8 | Grain de sable et sable mouillé par les vagues crédibles à 1 m (matériau) | 0 |  |
+| A9 | Assets au standard visé (photoréaliste, PBR, LOD ou Nanite) ; aucun placeholder sans remplaçant prévu | 0 |  |
 
 ## B. Environnements (The Forest, GTA 6, Star Citizen Genesis)
 
@@ -32,6 +34,10 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | B7 | Points d'intérêt générés (PCG) : camp, quai, piste, ruines | 0 |  |
 | B8 | Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière) | 0 |  |
 | B9 | Végétation et terrain lointains visibles (pas de « calvitie » au-delà de 700 m) | 0 |  |
+| B10 | Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers | 0 |  |
+| B11 | Rivières et cascades | 0 |  |
+| B12 | Grottes explorables | 0 |  |
+| B13 | Déserts et falaises marqués, identifiables comme des lieux distincts | 0 |  |
 
 ## C. Déplacements (Apex, The Forest, Star Citizen)
 
@@ -39,28 +45,32 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 |---|---|---|---|
 | C1 | Un seul système de déplacement (CharacterMovement + `SandboxCharacter_CMC`) | 1 | autres systèmes pas encore retirés |
 | C2 | Marcher, courir, sprinter, s'accroupir, sauter avec animations fluides (motion matching) | 1 | PIE : marche 350 cm/s et saut vérifiés ; sprint et accroupi non testés |
-| C3 | Glissade Apex : élan conservé, accélération en descente, direction contrôlable | 1 | glissade simple codée |
-| C4 | Saut glissé et enchaînements conservant l'élan (slide-hop), contrôle aérien | 0 |  |
-| C5 | Rebond mural (wall bounce) | 0 |  |
+| C3 | Glissade Apex : élan conservé, accélération en descente, direction contrôlable | 2 | playtest PIE 2026-12-12 : glissade à élan conservé, 823 puis 667 cm/s ; règle testée (Moves.Slide) |
+| C4 | Saut glissé et enchaînements conservant l'élan (slide-hop), contrôle aérien | 2 | playtest PIE 2026-12-12 : saut glissé conservant 749 cm/s |
+| C5 | Rebond mural (wall bounce) | 2 | playtest PIE 2026-12-12 : rebond mural, 650 cm/s à l'opposé, vz 431 |
 | C6 | Franchissement et rétablissement automatiques (mantle, vault) | 1 | traversée GASP |
-| C7 | Escalade de parois avec animation dédiée | 1 | code écrit, animation absente |
-| C8 | Nage en surface avec animation | 1 | code écrit, animation absente |
-| C9 | Nage sous-marine : plonger, remonter, direction 3D, animation, souffle | 0 |  |
-| C10 | EVA en orbite : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage | 0 |  |
+| C7 | Escalade de parois avec animation dédiée | 2 | playtest PIE 2026-12-12 : +392 cm sur paroi, animation vérifiée sur capture |
+| C8 | Nage en surface avec animation | 2 | playtest PIE 2026-12-12 : nage en surface 248 cm/s, capture swim |
+| C9 | Nage sous-marine : plonger, remonter, direction 3D, animation, souffle | 2 | playtest PIE 2026-12-12 : plongée à -6,5 m, souffle 0,92, remontée ; image sous-marine trop sombre |
+| C10 | EVA en orbite : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage | 1 | playtest PIE 2026-12-12 : apesanteur, poussée, rentrée et atterrissage ; pas de combinaison |
 | C11 | Ragdoll et relevé | 1 | PIE : ragdoll puis relevé changent d'état ; visuel non contrôlé |
 | C12 | Transitions sans à-coups entre tous les états | 0 |  |
+| C13 | Tenues et accessoires visibles sur le personnage (plusieurs au choix) | 0 |  |
 
 ## D. Véhicules et échelle planétaire
 
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
-| D1 | Véhicule terrestre pilotable (Chaos) | 1 | PIE : deux voitures apparaissent ; conduite non testée |
-| D2 | Véhicule marin | 1 | code écrit, maillage absent |
-| D3 | Véhicule volant | 1 | code écrit, maillage absent |
-| D4 | Véhicule hybride (sustentation et vol) | 1 | code écrit |
-| D5 | Monter et descendre de chaque véhicule sans blocage | 1 | code écrit |
-| D6 | Tour complet de la planète sans perte de gravité ni chute sous le sol | 1 | recentrage codé |
+| D1 | Véhicule terrestre pilotable (Chaos) | 2 | playtest PIE 2026-12-12 : deux voitures Chaos, 20 m/s |
+| D2 | Véhicule marin | 2 | playtest PIE 2026-12-12 : bateau 1600 cm/s (modèle provisoire) |
+| D3 | Véhicule volant | 2 | playtest PIE 2026-12-12 : avion en vol à 250 m (modèle provisoire) |
+| D4 | Véhicule hybride (sustentation et vol) | 2 | playtest PIE 2026-12-12 : hybride 32 m/s puis vol à 94 m (modèle provisoire) |
+| D5 | Monter et descendre de chaque véhicule sans blocage | 2 | playtest PIE 2026-12-12 : montée et descente des cinq véhicules |
+| D6 | Tour complet de la planète sans perte de gravité ni chute sous le sol | 2 | playtest PIE 2026-12-12 : tour de 4,8 km, verticale 1,0000, aucun arrêt |
 | D7 | Passage continu sol → orbite → sol, sans chargement | 0 |  |
+| D8 | Dérapage contrôlable au frein à main sur les véhicules terrestres | 2 | playtest PIE 2026-12-12 : même virage, dérive 6 degrés sans frein à main, 35 avec |
+| D9 | Personnage assis et visible dans chaque véhicule, entrée et sortie animées | 0 |  |
+| D10 | Vélo, moto, voiture, course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin, avec intérieur | 0 |  |
 
 ## E. Interface, performance, qualité
 
@@ -73,6 +83,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E5 | 15 minutes de jeu sans crash ni erreur répétée dans le journal | 0 |  |
 | E6 | Aide des touches en jeu, clavier/souris et manette | 1 | touche H |
 | E7 | Nanite pour les maillages denses, Niagara et PCG utilisés ; MetaHuman en personnage | 1 | Nanite (végétation) seul |
+| E8 | Budgets de tuiles, d’instances, de mémoire et de temps respectés par délestage automatique | 0 |  |
+| E9 | Commandes adaptées automatiquement aux claviers QWERTY et AZERTY (pied et véhicules) | 1 | règle testée (Keys.Layout) ; pas encore essayé sur clavier AZERTY réel |
 
 ## F. Ingénierie
 
@@ -84,9 +96,21 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | F4 | README, changelog et version sémantique tenus et cohérents | 2 | tasks.py check |
 | F5 | Sécurité : accès éditeur local seulement, aucun secret dans le dépôt | 2 | liaison 127.0.0.1 et TTL 0 (source UE) ; contrôle des secrets avant commit |
 | F6 | Budget de performance défini et mesuré à chaque version | 1 | budget écrit, rien de mesuré |
+| F7 | Chaque asset intégré est consigné : source, licence, contrôle visuel | 0 |  |
+
+## G. Monde vivant : eau, traces, destruction
+
+| ID | Critère vérifiable | Note | Preuve ou état |
+|---|---|---|---|
+| G1 | Océan à vagues et écume, reflets et lumière changeante | 0 |  |
+| G2 | Eau réactive au personnage, aux objets et au vent | 0 |  |
+| G3 | Traces persistantes dans la neige (personnage et véhicules) | 0 |  |
+| G4 | Végétation qui s’écarte au passage du joueur et des véhicules | 0 |  |
+| G5 | Plantes fauchées par les véhicules, arbres abîmés ou abattus | 0 |  |
+| G6 | Certains rochers et falaises destructibles (Chaos) | 0 |  |
 
 ## Historique
 
 | Date | Acquis | Total |
 |---|---|---|
-| 2026-12-12 | 6 | 48 |
+| 2026-12-12 | 19 | 67 |

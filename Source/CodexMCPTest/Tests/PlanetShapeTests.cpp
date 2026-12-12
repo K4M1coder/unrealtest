@@ -91,4 +91,23 @@ bool FPlanetSnowTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetCliffTest, "CodexMCPTest.Planet.HasCliffsToClimb", PlanetTestFlags)
+bool FPlanetCliffTest::RunTest(const FString&)
+{
+	// Some of the land must be too steep to walk (beyond 52 degrees) over a couple of metres.
+	const FPlanetShape Shape = MakeShape(1337);
+	FRandomStream Rng(4);
+	int32 Land = 0, Steep = 0;
+	for (int32 i = 0; i < 20000; ++i)
+	{
+		const FVector Dir = Rng.GetUnitVector();
+		if (Shape.Height(Dir) <= 100.0) continue;
+		++Land;
+		Steep += FVector::DotProduct(Shape.Normal(Dir, 230.0), Dir) < 0.62 ? 1 : 0;
+	}
+	const float Share = float(Steep) / FMath::Max(1, Land);
+	TestTrue(FString::Printf(TEXT("cliffs cover %.2f %% of the land, expected at least 1"), Share * 100.f), Share > 0.01f);
+	return true;
+}
+
 #endif

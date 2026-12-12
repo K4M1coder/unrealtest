@@ -1,0 +1,86 @@
+#include "PlanetInput.h"
+#include "PlanetKeys.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "InputCoreTypes.h"
+
+namespace
+{
+	TOptional<FPlanetIntent> Simulated;
+	uint64 PressFrame = 0;
+}
+
+void UPlanetInput::Simulate(FVector2D Move, bool bJump, bool bCrouch, bool bBoost, bool bInteract, bool bMode)
+{
+	const FPlanetIntent Before = Simulated.Get(FPlanetIntent());
+	FPlanetIntent Next;
+	Next.Move = Move;
+	Next.bJump = bJump;
+	Next.bCrouch = bCrouch;
+	Next.bBoost = bBoost;
+	Next.Lift = (bJump ? 1.0 : 0.0) - (bCrouch ? 1.0 : 0.0);
+	Next.bJumpPressed = bJump && !Before.bJump;
+	Next.bCrouchPressed = bCrouch && !Before.bCrouch;
+	Next.bInteractPressed = bInteract;
+	Next.bModePressed = bMode;
+	Simulated = Next;
+	PressFrame = GFrameCounter + 1;
+}
+
+AActor* UPlanetInput::SpawnTestWall(const UObject* Context, FVector Location, FRotator Rotation, FVector Size)
+{
+	UWorld* World = Context ? Context->GetWorld() : nullptr;
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	if (!World || !Cube) return nullptr;
+	AStaticMeshActor* Wall = World->SpawnActor<AStaticMeshActor>(Location, Rotation);
+	if (!Wall) return nullptr;
+	Wall->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
+	Wall->GetStaticMeshComponent()->SetStaticMesh(Cube);
+	Wall->SetActorScale3D(Size);   // the engine cube is 1 m wide
+	return Wall;
+}
+
+void UPlanetInput::ClearSimulation()
+{
+	Simulated.Reset();
+}
+
+FPlanetIntent UPlanetInput::Read(const APlayerController* PC)
+{
+	if (Simulated.IsSet())
+	{
+		FPlanetIntent Out = Simulated.GetValue();
+		if (GFrameCounter != PressFrame)
+		{
+			Out.bJumpPressed = Out.bCrouchPressed = Out.bInteractPressed = Out.bModePressed = false;
+		}
+		return Out;
+	}
+
+	FPlanetIntent Out;
+	if (!PC) return Out;
+	auto Down = [PC](const FKey& K) { return PC->IsInputKeyDown(K); };
+	auto Pressed = [PC](const FKey& K) { return PC->WasInputKeyJustPressed(K); };
+
+	const FKey Forward = PlanetKeys::Localize(EKeys::W), Back = PlanetKeys::Localize(EKeys::S);
+	const FKey Left = PlanetKeys::Localize(EKeys::A), Right = PlanetKeys::Localize(EKeys::D);
+
+	Out.Move.X = (Down(Forward) || Down(EKeys::Up) ? 1.0 : 0.0) - (Down(Back) || Down(EKeys::Down) ? 1.0 : 0.0);
+	Out.Move.Y = (Down(Right) || Down(EKeys::Right) ? 1.0 : 0.0) - (Down(Left) || Down(EKeys::Left) ? 1.0 : 0.0);
+	Out.Move.X = FMath::Clamp(Out.Move.X + PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftY), -1.0, 1.0);
+	Out.Move.Y = FMath::Clamp(Out.Move.Y + PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftX), -1.0, 1.0);
+
+	Out.bJump = Down(EKeys::SpaceBar) || Down(EKeys::Gamepad_FaceButton_Bottom);
+	Out.bJumpPressed = Pressed(EKeys::SpaceBar) || Pressed(EKeys::Gamepad_FaceButton_Bottom);
+	Out.bCrouch = Down(EKeys::C) || Down(EKeys::LeftControl) || Down(EKeys::Gamepad_FaceButton_Right);
+	Out.bCrouchPressed = Pressed(EKeys::C) || Pressed(EKeys::LeftControl) || Pressed(EKeys::Gamepad_FaceButton_Right);
+	Out.bBoost = Down(EKeys::LeftShift) || Down(EKeys::Gamepad_LeftThumbstick) || Down(EKeys::Gamepad_FaceButton_Left);
+	Out.bInteractPressed = Pressed(EKeys::E) || Pressed(EKeys::Gamepad_FaceButton_Top);
+	Out.bModePressed = Pressed(EKeys::F);
+	Out.Lift = FMath::Clamp((Out.bJump ? 1.0 : 0.0) - (Out.bCrouch ? 1.0 : 0.0)
+		+ PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis) - PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis), -1.0, 1.0);
+	return Out;
+}

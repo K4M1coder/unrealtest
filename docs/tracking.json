@@ -5,7 +5,8 @@
   "C": "Déplacements (Apex, The Forest, Star Citizen)",
   "D": "Véhicules et échelle planétaire",
   "E": "Interface, performance, qualité",
-  "F": "Ingénierie"
+  "F": "Ingénierie",
+  "G": "Monde vivant : eau, traces, destruction"
  },
  "milestones": {
   "M0": "Socle technique et suivi",
@@ -14,7 +15,9 @@
   "M3": "Véhicules, orbite et EVA",
   "M4": "Richesse des environnements",
   "M5": "Rendu photoréaliste",
-  "M6": "Performance et finition"
+  "M6": "Performance et finition",
+  "M7": "Monde vivant : eau, traces, végétation réactive, destruction",
+  "M8": "Assets et parc de véhicules (sélection, qualité, intérieurs)"
  },
  "tasks": [
   {
@@ -762,6 +765,363 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-12"
+  },
+  {
+   "id": "T047",
+   "milestone": "M4",
+   "title": "`PlanetDetail` : horizon, paliers et délestage (tests d’abord)",
+   "status": "done",
+   "agent": "",
+   "criteria": [
+    "E4",
+    "E8"
+   ],
+   "depends": [],
+   "proof": "tests Detail.Horizon et Detail.Governor passent",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T048",
+   "milestone": "M4",
+   "title": "Brancher horizon, budgets et cache sur le monde ; compteurs à l’écran",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E2",
+    "E8"
+   ],
+   "depends": [
+    "T047"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T049",
+   "milestone": "M4",
+   "title": "Paliers P4-P5 : sol à 30 cm près du joueur, galets, coquillages",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B4",
+    "B10"
+   ],
+   "depends": [
+    "T047"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T050",
+   "milestone": "M5",
+   "title": "Vagues partagées mer/sable et sable mouillé, grain dans le matériau",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A5",
+    "A8"
+   ],
+   "depends": [
+    "T049"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T051",
+   "milestone": "M5",
+   "title": "Champ de vent unique : herbe, arbres, rafales sur les pentes",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B5",
+    "B10"
+   ],
+   "depends": [
+    "T049"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T052",
+   "milestone": "M8",
+   "title": "Inventaire des assets locaux, Cargo, Fab et moteur (agent explorateur)",
+   "status": "done",
+   "agent": "Claude",
+   "criteria": [
+    "A9",
+    "F7"
+   ],
+   "depends": [],
+   "proof": "inventaire par agent Explore, consigné dans docs/ASSETS.md",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T053",
+   "milestone": "M8",
+   "title": "Registre des assets (source, licence, note qualité) et règle d’admission",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A9",
+    "F7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T054",
+   "milestone": "M8",
+   "title": "Critique visuelle : captures comparées à des références, garder ou écarter",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A9"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T055",
+   "milestone": "M8",
+   "title": "Importer les kits KitBash3D via Cargo et les convertir (Nanite, matériaux)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A9",
+    "B7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T056",
+   "milestone": "M8",
+   "title": "Véhicules terrestres finis avec intérieur : vélo, moto, voiture, course, buggy",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D10"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T057",
+   "milestone": "M8",
+   "title": "Hélicoptère, avion, vaisseau, bateau, sous-marin finis avec intérieur",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D10",
+    "D2",
+    "D3"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T058",
+   "milestone": "M3",
+   "title": "Disposition clavier détectée (QWERTY/AZERTY) à pied et en véhicule",
+   "status": "doing",
+   "agent": "Claude",
+   "criteria": [
+    "E9"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T059",
+   "milestone": "M3",
+   "title": "Dérapage au frein à main (pneus arrière, couple, aide au contre-braquage)",
+   "status": "done",
+   "agent": "Claude",
+   "criteria": [
+    "D8"
+   ],
+   "depends": [],
+   "proof": "playtest PIE 2026-12-12 : dérive 6 -> 35 degrés ; test Moves.Drift",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T060",
+   "milestone": "M3",
+   "title": "Personnage au volant : sièges, pose assise, entrée et sortie",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D9"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T061",
+   "milestone": "M7",
+   "title": "Océan Gerstner : vagues, écume, reflets, vent ; même fonction pour la flottaison",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G1",
+    "A5"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T062",
+   "milestone": "M7",
+   "title": "Sillages, éclaboussures et ondes autour du personnage et des objets",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G2",
+    "B8"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T063",
+   "milestone": "M7",
+   "title": "Traces dans la neige et le sable (cible de rendu locale)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G3"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T064",
+   "milestone": "M7",
+   "title": "Végétation écartée par le joueur et les véhicules (WPO)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G4",
+    "B5"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T065",
+   "milestone": "M7",
+   "title": "Fauchage des plantes et dégâts aux arbres",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G5"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T066",
+   "milestone": "M7",
+   "title": "Rochers et falaises destructibles en Geometry Collections",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G6"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T067",
+   "milestone": "M4",
+   "title": "Rivières, lacs et cascades déterministes (tests d’abord)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B11"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T068",
+   "milestone": "M4",
+   "title": "Grottes : entrées dans les falaises et volumes intérieurs",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B12"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T069",
+   "milestone": "M4",
+   "title": "Déserts, dunes et canyons identifiables",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B13"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T070",
+   "milestone": "M4",
+   "title": "Tenues et accessoires du personnage",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C13"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
   }
  ],
  "criteria": [
@@ -804,6 +1164,18 @@
   {
    "id": "A7",
    "text": "Aucun défaut flagrant : fissures de LOD, apparition brutale, flottement d'objets, scintillement",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "A8",
+   "text": "Grain de sable et sable mouillé par les vagues crédibles à 1 m (matériau)",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "A9",
+   "text": "Assets au standard visé (photoréaliste, PBR, LOD ou Nanite) ; aucun placeholder sans remplaçant prévu",
    "score": 0,
    "proof": ""
   },
@@ -862,6 +1234,30 @@
    "proof": ""
   },
   {
+   "id": "B10",
+   "text": "Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "B11",
+   "text": "Rivières et cascades",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "B12",
+   "text": "Grottes explorables",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "B13",
+   "text": "Déserts et falaises marqués, identifiables comme des lieux distincts",
+   "score": 0,
+   "proof": ""
+  },
+  {
    "id": "C1",
    "text": "Un seul système de déplacement (CharacterMovement + `SandboxCharacter_CMC`)",
    "score": 1,
@@ -876,20 +1272,20 @@
   {
    "id": "C3",
    "text": "Glissade Apex : élan conservé, accélération en descente, direction contrôlable",
-   "score": 1,
-   "proof": "glissade simple codée"
+   "score": 2,
+   "proof": "playtest PIE 2026-12-12 : glissade à élan conservé, 823 puis 667 cm/s ; règle testée (Moves.Slide)"
   },
   {
    "id": "C4",
    "text": "Saut glissé et enchaînements conservant l'élan (slide-hop), contrôle aérien",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "playtest PIE 2026-12-12 : saut glissé conservant 749 cm/s"
   },
   {
    "id": "C5",
    "text": "Rebond mural (wall bounce)",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "playtest PIE 2026-12-12 : rebond mural, 650 cm/s à l'opposé, vz 431"
   },
   {
    "id": "C6",
@@ -900,26 +1296,26 @@
   {
    "id": "C7",
    "text": "Escalade de parois avec animation dédiée",
-   "score": 1,
-   "proof": "code écrit, animation absente"
+   "score": 2,
+   "proof": "playtest PIE 2026-12-12 : +392 cm sur paroi, animation vérifiée sur capture"
   },
   {
    "id": "C8",
    "text": "Nage en surface avec animation",
-   "score": 1,
-   "proof": "code écrit, animation absente"
+   "score": 2,
+   "proof": "playtest PIE 2026-12-12 : nage en surface 248 cm/s, capture swim"
   },
   {
    "id": "C9",
    "text": "Nage sous-marine : plonger, remonter, direction 3D, animation, souffle",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "playtest PIE 2026-12-12 : plongée à -6,5 m, souffle 0,92, remontée ; image sous-marine trop sombre"
   },
   {
    "id": "C10",
    "text": "EVA en orbite : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "playtest PIE 2026-12-12 : apesanteur, poussée, rentrée et atterrissage ; pas de combinaison"
   },
   {
    "id": "C11",
@@ -934,44 +1330,68 @@
    "proof": ""
   },
   {
+   "id": "C13",
+   "text": "Tenues et accessoires visibles sur le personnage (plusieurs au choix)",
+   "score": 0,
+   "proof": ""
+  },
+  {
    "id": "D1",
    "text": "Véhicule terrestre pilotable (Chaos)",
-   "score": 1,
-   "proof": "PIE : deux voitures apparaissent ; conduite non testée"
+   "score": 2,
+   "proof": "playtest PIE 2026-12-12 : deux voitures Chaos, 20 m/s"
   },
   {
    "id": "D2",
    "text": "Véhicule marin",
-   "score": 1,
-   "proof": "code écrit, maillage absent"
+   "score": 2,
+   "proof": "playtest PIE 2026-12-12 : bateau 1600 cm/s (modèle provisoire)"
   },
   {
    "id": "D3",
    "text": "Véhicule volant",
-   "score": 1,
-   "proof": "code écrit, maillage absent"
+   "score": 2,
+   "proof": "playtest PIE 2026-12-12 : avion en vol à 250 m (modèle provisoire)"
   },
   {
    "id": "D4",
    "text": "Véhicule hybride (sustentation et vol)",
-   "score": 1,
-   "proof": "code écrit"
+   "score": 2,
+   "proof": "playtest PIE 2026-12-12 : hybride 32 m/s puis vol à 94 m (modèle provisoire)"
   },
   {
    "id": "D5",
    "text": "Monter et descendre de chaque véhicule sans blocage",
-   "score": 1,
-   "proof": "code écrit"
+   "score": 2,
+   "proof": "playtest PIE 2026-12-12 : montée et descente des cinq véhicules"
   },
   {
    "id": "D6",
    "text": "Tour complet de la planète sans perte de gravité ni chute sous le sol",
-   "score": 1,
-   "proof": "recentrage codé"
+   "score": 2,
+   "proof": "playtest PIE 2026-12-12 : tour de 4,8 km, verticale 1,0000, aucun arrêt"
   },
   {
    "id": "D7",
    "text": "Passage continu sol → orbite → sol, sans chargement",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "D8",
+   "text": "Dérapage contrôlable au frein à main sur les véhicules terrestres",
+   "score": 2,
+   "proof": "playtest PIE 2026-12-12 : même virage, dérive 6 degrés sans frein à main, 35 avec"
+  },
+  {
+   "id": "D9",
+   "text": "Personnage assis et visible dans chaque véhicule, entrée et sortie animées",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "D10",
+   "text": "Vélo, moto, voiture, course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin, avec intérieur",
    "score": 0,
    "proof": ""
   },
@@ -1018,6 +1438,18 @@
    "proof": "Nanite (végétation) seul"
   },
   {
+   "id": "E8",
+   "text": "Budgets de tuiles, d’instances, de mémoire et de temps respectés par délestage automatique",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "E9",
+   "text": "Commandes adaptées automatiquement aux claviers QWERTY et AZERTY (pied et véhicules)",
+   "score": 1,
+   "proof": "règle testée (Keys.Layout) ; pas encore essayé sur clavier AZERTY réel"
+  },
+  {
    "id": "F1",
    "text": "Chaque fonctionnalité a une spec avec critères d’acceptation avant son code",
    "score": 1,
@@ -1052,13 +1484,55 @@
    "text": "Budget de performance défini et mesuré à chaque version",
    "score": 1,
    "proof": "budget écrit, rien de mesuré"
+  },
+  {
+   "id": "F7",
+   "text": "Chaque asset intégré est consigné : source, licence, contrôle visuel",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G1",
+   "text": "Océan à vagues et écume, reflets et lumière changeante",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G2",
+   "text": "Eau réactive au personnage, aux objets et au vent",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G3",
+   "text": "Traces persistantes dans la neige (personnage et véhicules)",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G4",
+   "text": "Végétation qui s’écarte au passage du joueur et des véhicules",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G5",
+   "text": "Plantes fauchées par les véhicules, arbres abîmés ou abattus",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G6",
+   "text": "Certains rochers et falaises destructibles (Chaos)",
+   "score": 0,
+   "proof": ""
   }
  ],
  "history": [
   {
    "date": "2026-12-12",
-   "got": 6,
-   "total": 48
+   "got": 19,
+   "total": 67
   }
  ]
 }

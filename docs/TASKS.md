@@ -4,17 +4,19 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**11 / 46 tâches vérifiées.**
+**14 / 70 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 7 / 7 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 4 / 7 |
 | M2 | Déplacements (Apex, escalade, plongée) | 0 / 8 |
-| M3 | Véhicules, orbite et EVA | 0 / 5 |
-| M4 | Richesse des environnements | 0 / 7 |
-| M5 | Rendu photoréaliste | 0 / 6 |
+| M3 | Véhicules, orbite et EVA | 1 / 8 |
+| M4 | Richesse des environnements | 1 / 14 |
+| M5 | Rendu photoréaliste | 0 / 8 |
 | M6 | Performance et finition | 0 / 6 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 0 / 6 |
+| M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
 
@@ -54,6 +56,9 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T021 · Vérifier bateau, avion, hybride en jeu — D2, D3, D4, D5 (après T020, T010)
 - [ ] T022 · Sortie d’atmosphère et retour au sol sans chargement — D7, A4 (après T021)
 - [ ] T023 · EVA : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage — C10 (après T022)
+- [~] T058 · Disposition clavier détectée (QWERTY/AZERTY) à pied et en véhicule — E9 **[Claude]**
+- [x] T059 · Dérapage au frein à main (pneus arrière, couple, aide au contre-braquage) — D8
+- [ ] T060 · Personnage au volant : sièges, pose assise, entrée et sortie — D9
 
 ## M4 — Richesse des environnements
 
@@ -64,6 +69,13 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T028 · Points d’intérêt PCG : camp, quai, piste, ruines — B7, E7 (après T009)
 - [ ] T029 · Sons par biome et effets Niagara (pollen, feuilles, embruns, poussière, propulseurs) — B8, E7 (après T009)
 - [ ] T030 · Personnage MetaHuman (Kellan) — E7 (après T010)
+- [x] T047 · `PlanetDetail` : horizon, paliers et délestage (tests d’abord) — E4, E8
+- [ ] T048 · Brancher horizon, budgets et cache sur le monde ; compteurs à l’écran — E2, E8 (après T047)
+- [ ] T049 · Paliers P4-P5 : sol à 30 cm près du joueur, galets, coquillages — B4, B10 (après T047)
+- [ ] T067 · Rivières, lacs et cascades déterministes (tests d’abord) — B11
+- [ ] T068 · Grottes : entrées dans les falaises et volumes intérieurs — B12
+- [ ] T069 · Déserts, dunes et canyons identifiables — B13
+- [ ] T070 · Tenues et accessoires du personnage — C13
 
 ## M5 — Rendu photoréaliste
 
@@ -73,6 +85,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T034 · Rendu sous-marin — A6 (après T016)
 - [ ] T035 · Chasse aux défauts : LOD, apparitions, objets flottants, scintillement — A7 (après T009)
 - [ ] T046 · Neige trop brûlée et nuages granuleux — A2, A3, A4
+- [ ] T050 · Vagues partagées mer/sable et sable mouillé, grain dans le matériau — A5, A8 (après T049)
+- [ ] T051 · Champ de vent unique : herbe, arbres, rafales sur les pentes — B5, B10 (après T049)
 
 ## M6 — Performance et finition
 
@@ -82,3 +96,21 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T038 · Retirer les autres systèmes de déplacement après contrôle des références — C1 (après T010)
 - [ ] T039 · Essai d’endurance de 15 minutes sans erreur — E5 (après T037)
 - [ ] T040 · Documentation finale et bilan des critères — E5 (après T039)
+
+## M7 — Monde vivant : eau, traces, végétation réactive, destruction
+
+- [ ] T061 · Océan Gerstner : vagues, écume, reflets, vent ; même fonction pour la flottaison — G1, A5
+- [ ] T062 · Sillages, éclaboussures et ondes autour du personnage et des objets — G2, B8
+- [ ] T063 · Traces dans la neige et le sable (cible de rendu locale) — G3
+- [ ] T064 · Végétation écartée par le joueur et les véhicules (WPO) — G4, B5
+- [ ] T065 · Fauchage des plantes et dégâts aux arbres — G5
+- [ ] T066 · Rochers et falaises destructibles en Geometry Collections — G6
+
+## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
+
+- [x] T052 · Inventaire des assets locaux, Cargo, Fab et moteur (agent explorateur) — A9, F7
+- [ ] T053 · Registre des assets (source, licence, note qualité) et règle d’admission — A9, F7
+- [ ] T054 · Critique visuelle : captures comparées à des références, garder ou écarter — A9
+- [ ] T055 · Importer les kits KitBash3D via Cargo et les convertir (Nanite, matériaux) — A9, B7
+- [ ] T056 · Véhicules terrestres finis avec intérieur : vélo, moto, voiture, course, buggy — D10
+- [ ] T057 · Hélicoptère, avion, vaisseau, bateau, sous-marin finis avec intérieur — D10, D2, D3

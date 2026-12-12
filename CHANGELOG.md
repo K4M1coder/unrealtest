@@ -4,6 +4,26 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 
 ## [Non publié]
 
+## [0.2.0] - 2026-12-12
+
+Déplacements et véhicules vérifiés en jeu par un essai scripté ; 12 tests passent.
+
+### Ajouté
+- Glissade à élan, slide-hop, rebond mural, plongée avec souffle, escalade animée, EVA et rentrée.
+- Animations de nage et d'escalade, bateau, avion, hybride (maillages provisoires), embruns.
+- Dérapage au frein à main ; commandes adaptées aux claviers QWERTY et AZERTY (non essayé sur AZERTY réel).
+- Horizon et gouverneur de détail (`PlanetDetail`), HUD séparé, essai scripté `playtest.py`.
+- Exigences R19 à R30 (monde vivant, parc de véhicules) et registre des assets.
+
+### Corrigé
+- Plantage après environ 80 m (physique des voitures lointaines).
+- Véhicules garés les uns contre les autres au départ, voitures immobiles.
+- Nuit presque noire (exposition).
+
+### Limites connues
+- Bateau, avion et hybride sous le standard visuel ; eau sans vagues ; caméra parfois dans la carrosserie
+  de l'hybride ; sous l'eau encore très sombre.
+
 ## [0.1.0] - 2026-12-12
 
 Première base. Compile, 4 tests passent ; en jeu seuls le terrain, la végétation, la marche, le saut et la

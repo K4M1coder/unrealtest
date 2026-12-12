@@ -324,6 +324,13 @@ void AProceduralPlanet::Recenter(const FVector& Pivot)
 	const FQuat Turn = FQuat::FindBetweenNormals(Up, FVector::UpVector);
 	if (Turn.IsIdentity(1.e-6f)) return;
 
+	// A long jump: unload terrain and vegetation, the destination streams in afterwards.
+	if (Turn.GetAngle() > FMath::DegreesToRadians(5.0))
+	{
+		Clear();
+		Initialise();
+	}
+
 	// Rigid rotation of the whole world about the pivot: nothing moves relative to anything else.
 	auto Carry = [&Turn, &Pivot](const FVector& P) { return Pivot + Turn.RotateVector(P - Pivot); };
 	SetActorLocationAndRotation(Carry(GetActorLocation()), Turn * GetActorQuat(), false, nullptr, ETeleportType::TeleportPhysics);
@@ -415,6 +422,8 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 
 	if (GetWorld()->IsGameWorld())
 	{
+		// Ignore the loading hitches of the first seconds.
+		if (GetWorld()->GetTimeSeconds() > 20.f) Governor.Update(DeltaSeconds * 1000.0, FMath::Min(DeltaSeconds, 0.1f));
 		AttachExplorer();
 		RecenterOnPlayer();
 		if (const APlayerController* PC = GetWorld()->GetFirstPlayerController())
@@ -466,8 +475,8 @@ TArray<APawn*> AProceduralPlanet::GetVehiclePawns() const
 	return Out;
 }
 
-/** Rings around Dir until a flat dry spot (or open water) is found. */
-FVector AProceduralPlanet::FindSiteNear(const FVector& Dir, double MinDistance, bool bWater) const
+/** Rings around Dir until a flat dry spot (or open water) away from the Taken ones is found. */
+FVector AProceduralPlanet::FindSiteNear(const FVector& Dir, double MinDistance, bool bWater, const TArray<FVector>& Taken) const
 {
 	FVector T, B;
 	Dir.FindBestAxisVectors(T, B);
@@ -478,6 +487,8 @@ FVector AProceduralPlanet::FindSiteNear(const FVector& Dir, double MinDistance, 
 		{
 			const double A = 2.0 * PI * i / Steps;
 			const FVector D = (Dir + (T * FMath::Cos(A) + B * FMath::Sin(A)) * (Distance / Shape.Radius)).GetSafeNormal();
+			// 12 m apart, so that no vehicle drives off into its neighbour.
+			if (Taken.ContainsByPredicate([&](const FVector& Other) { return FVector::Dist(D, Other) * Shape.Radius < 1200.0; })) continue;
 			const double H = Shape.Height(D);
 			if (bWater ? H < -250.0 : (H > 100.0 && FVector::DotProduct(Shape.Normal(D, 400.0), D) > 0.975))
 			{
@@ -495,9 +506,11 @@ void AProceduralPlanet::SpawnVehicles()
 		if (V.IsValid()) V->Destroy();
 	}
 	Vehicles.Empty();
+	Cars.Empty();
 	if (!GetWorld()->IsGameWorld()) return;
 
 	const FVector Home = Shape.FindSpawnDirection();
+	TArray<FVector> Taken = { Home };   // the player spawns here
 	FActorSpawnParameters Params;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
@@ -513,13 +526,12 @@ void AProceduralPlanet::SpawnVehicles()
 	for (TSubclassOf<APawn> Class : { CarClass, SecondCarClass })
 	{
 		if (!Class) continue;
-		const FVector Site = FindSiteNear(Home, Offset, false);
-		if (APawn* Car = GetWorld()->SpawnActor<APawn>(Class, Place(Site, 90.0), Params))
-		{
-			Vehicles.Add(Car);
-			AddRider(Car);
-			SetVehicleActive(Car, false);
-		}
+		const FVector Site = Taken.Add_GetRef(FindSiteNear(Home, Offset, false, Taken));
+		const FTransform World = Place(Site, 90.0);
+		FParkedCar& Car = Cars.AddDefaulted_GetRef();
+		Car.Class = Class;
+		Car.Local = World.GetRelativeTransform(FTransform(GetActorQuat(), GetActorLocation()));
+		if (APawn* Pawn = SpawnCar(Car)) Vehicles.Add(Pawn);
 		Offset += 500.0;
 	}
 
@@ -532,7 +544,7 @@ void AProceduralPlanet::SpawnVehicles()
 	for (const FCraftSpec& Spec : Specs)
 	{
 		if (!Spec.Mesh) continue;
-		const FVector Site = FindSiteNear(Home, Spec.Distance, Spec.bWater);
+		const FVector Site = Taken.Add_GetRef(FindSiteNear(Home, Spec.Distance, Spec.bWater, Taken));
 		APlanetCraft* Craft = GetWorld()->SpawnActor<APlanetCraft>(APlanetCraft::StaticClass(), Place(Site, 200.0), Params);
 		if (!Craft) continue;
 		Craft->Setup(this, Spec.Kind, Spec.Mesh, 1.f, Spec.Effect);
@@ -541,39 +553,61 @@ void AProceduralPlanet::SpawnVehicles()
 	}
 }
 
+APawn* AProceduralPlanet::SpawnCar(FParkedCar& Car)
+{
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	const FTransform World = Car.Local * FTransform(GetActorQuat(), GetActorLocation());
+	APawn* Pawn = GetWorld()->SpawnActor<APawn>(Car.Class, World, Params);
+	Car.Actor = Pawn;
+	if (Pawn)
+	{
+		AddRider(Pawn);
+		SetVehicleActive(Pawn, false);
+	}
+	return Pawn;
+}
+
 void AProceduralPlanet::SetVehicleActive(APawn* Vehicle, bool bDriven)
 {
 	if (bDriven) DrivenVehicle = Vehicle;
 	else if (DrivenVehicle == Vehicle) DrivenVehicle = nullptr;
 	if (!Vehicle || Vehicle->IsA<APlanetCraft>()) return;
-	if (UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Vehicle->GetRootComponent()))
+	if (UChaosWheeledVehicleMovementComponent* Move = Vehicle->FindComponentByClass<UChaosWheeledVehicleMovementComponent>())
 	{
-		if (bDriven && !Body->IsSimulatingPhysics()) Body->SetSimulatePhysics(true);
-		if (UChaosWheeledVehicleMovementComponent* Move = Vehicle->FindComponentByClass<UChaosWheeledVehicleMovementComponent>())
-		{
-			// A parked car holds its brake.
-			Move->SetThrottleInput(0.f);
-			Move->SetHandbrakeInput(!bDriven);
-		}
+		// A parked car holds its brake.
+		Move->SetThrottleInput(0.f);
+		Move->SetHandbrakeInput(!bDriven);
 	}
 }
 
 void AProceduralPlanet::UpdateVehicles(const FVector& PlayerLocation)
 {
-	for (const TWeakObjectPtr<APawn>& V : Vehicles)
+	// Terrain collision only exists near the player: distant cars are unloaded and brought back.
+	// (Switching the simulation of a wheeled vehicle off crashes the physics scene.)
+	const FTransform Planet(GetActorQuat(), GetActorLocation());
+	for (FParkedCar& Car : Cars)
 	{
-		APawn* Car = V.Get();
-		if (!Car || Car->IsA<APlanetCraft>()) continue;
-		UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Car->GetRootComponent());
-		if (!Body) continue;
-		const bool bNear = Car == DrivenVehicle.Get() || FVector::DistSquared(PlayerLocation, Car->GetActorLocation()) < FMath::Square(7000.0);
-		if (bNear != Body->IsSimulatingPhysics()) Body->SetSimulatePhysics(bNear);
-
-		// Same safety net as the character for the car being driven.
-		const double Under = GroundAt(Car->GetActorLocation()) - AltitudeAt(Car->GetActorLocation());
-		if (Under > 150.0)
+		APawn* Pawn = Car.Actor.Get();
+		if (Pawn && Pawn != DrivenVehicle.Get() && FVector::DistSquared(PlayerLocation, Pawn->GetActorLocation()) > FMath::Square(9000.0))
 		{
-			Car->SetActorLocation(Car->GetActorLocation() + UpAt(Car->GetActorLocation()) * (Under + 120.0), false, nullptr, ETeleportType::TeleportPhysics);
+			Car.Local = Pawn->GetActorTransform().GetRelativeTransform(Planet);
+			Vehicles.Remove(Pawn);
+			Pawn->Destroy();
+			Car.Actor = nullptr;
+		}
+		else if (!Pawn && FVector::DistSquared(PlayerLocation, (Car.Local * Planet).GetLocation()) < FMath::Square(6000.0))
+		{
+			if (APawn* Spawned = SpawnCar(Car)) Vehicles.Add(Spawned);
+		}
+		else if (Pawn)
+		{
+			// Same safety net as the character.
+			const double Under = GroundAt(Pawn->GetActorLocation()) - AltitudeAt(Pawn->GetActorLocation());
+			if (Under > 150.0)
+			{
+				Pawn->SetActorLocation(Pawn->GetActorLocation() + UpAt(Pawn->GetActorLocation()) * (Under + 120.0), false, nullptr, ETeleportType::TeleportPhysics);
+			}
 		}
 	}
 }
@@ -596,7 +630,16 @@ bool AProceduralPlanet::Resolve(const FPlanetKey& Key, const FVector& LocalView,
 	const FVector Center = KeyDir(Key, 0.5, 0.5) * Shape.Radius;
 	const double Distance = FMath::Max(0.0, FVector::Dist(LocalView, Center) - Size * 0.75);
 
-	if (Key.Level < MaxLevel && Distance < Size * SplitDistance)
+	// Nothing is generated or shown beyond the horizon, mountains included.
+	const double ViewHeight = LocalView.Size() - Shape.Radius;
+	if (PlanetDetail::IsBelowHorizon(KeyDir(Key, 0.5, 0.5), Size * 0.75 / Shape.Radius, LocalView.GetSafeNormal(),
+		ViewHeight, Shape.MountainHeight, Shape.Radius))
+	{
+		++HorizonCulled;
+		return true;
+	}
+
+	if (Key.Level < MaxLevel && Distance < Size * SplitDistance * Governor.Factor)
 	{
 		const int32 Start = Visible.Num();
 		bool bAll = true;
@@ -631,6 +674,7 @@ void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
 	}
 
 	TArray<FPlanetKey> Visible;
+	HorizonCulled = 0;
 	const int32 Count = 1 << RootLevel;
 	for (int32 Face = 0; Face < 6; ++Face)
 	{
@@ -732,6 +776,19 @@ void AProceduralPlanet::DestroyCell(FCell& Cell)
 	Cell.Components.Empty();
 }
 
+void AProceduralPlanet::SetCellSolid(FCell& Cell, bool bSolid)
+{
+	if (Cell.bSolid == bSolid) return;
+	Cell.bSolid = bSolid;
+	for (auto& C : Cell.Components)
+	{
+		if (C.IsValid() && C->ComponentHasTag(TEXT("Solid")))
+		{
+			C->SetCollisionEnabled(bSolid ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+		}
+	}
+}
+
 void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 {
 	const double Altitude = LocalView.Size() - Shape.Radius;
@@ -743,7 +800,7 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 	TArray<TPair<double, FPlanetKey>> Ordered;
 	for (int32 Tier = 0; Tier < 3 && Tier < TierRadius.Num() && Species.Num() > 0; ++Tier)
 	{
-		const double Range = TierRadius[Tier];
+		const double Range = TierRadius[Tier] * Governor.Factor;
 		if (Altitude - Ground > Range) continue;
 
 		// Walk the quadtree, keeping only squares within range of the ground below the viewer.
@@ -803,10 +860,19 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 		DestroyCell(Cells[Key]);
 		Cells.Remove(Key);
 	}
+
+	for (auto& Pair : Cells)
+	{
+		FCell& Cell = Pair.Value;
+		if (!Cell.bBuilt) continue;
+		const double Reach = 6000.0 + KeySize(Pair.Key, Shape.Radius);
+		SetCellSolid(Cell, FVector::DistSquared(Cell.Center, Anchor) < Reach * Reach);
+	}
 }
 
 void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 {
+	Cell.Center = Data.Center;
 	for (int32 k = 0; k < Data.Instances.Num() && k < Species.Num(); ++k)
 	{
 		if (Data.Instances[k].Num() == 0) continue;
@@ -817,6 +883,8 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		C->SetupAttachment(GetRootComponent());
 		C->SetRelativeLocation(Data.Center);
 		C->SetCollisionProfileName(Sp.bCollision ? TEXT("BlockAll") : TEXT("NoCollision"));
+		C->ComponentTags.Add(Sp.bCollision ? TEXT("Solid") : TEXT("Soft"));
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->SetCanEverAffectNavigation(false);
 		if (Sp.Tier == 0) C->SetCastShadow(false);
 		const float End = TierRadius.IsValidIndex(Sp.Tier) ? TierRadius[Sp.Tier] : 10000.f;

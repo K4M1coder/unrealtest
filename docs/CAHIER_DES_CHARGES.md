@@ -25,6 +25,19 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R15 | Critères de succès listés et suivis tout au long du prototype | CRITERIA.md |
 | R16 | Document complet, listes de fonctionnalités et de tâches, suivi systématique | ce document |
 | R17 | Spec, domain et test-driven, KISS, DRY, SMART, sécurité, performance, changelog, README, SemVer, une branche par agent, rebase et fusion | F, [INGENIERIE.md](INGENIERIE.md) |
+| R18 | Niveaux de détail de l’orbite au grain de sable mouillé et au brin d’herbe dans le vent ; calculer le nécessaire, décharger le reste | A8, B10, E8, [spec](specs/niveaux-de-detail.md) |
+| R19 | Commandes QWERTY et AZERTY, disposition détectée automatiquement | E9 |
+| R20 | Véhicules terrestres qui dérapent au frein à main | D8 |
+| R21 | Le personnage s’installe et reste visible à l’intérieur du véhicule qu’il pilote | D9 |
+| R22 | Parc de véhicules finis avec intérieur : vélo, moto, voiture, course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin | D10 |
+| R23 | Océan dynamique : vagues, écume, reflets, lumière changeante ; l’eau réagit au personnage, aux objets et au vent | G1, G2 |
+| R24 | Rivières, océans, cascades, grottes, falaises, déserts et milieux variés | B11, B12, B13 |
+| R25 | Kits KitBash3D (Cargo, abonnement) et kits « game ready » Unreal pour des systèmes efficaces et des véhicules de qualité | A9 |
+| R26 | Traces dans la neige | G3 |
+| R27 | Végétation qui bouge avec le vent et au passage du joueur | B5, G4 |
+| R28 | Dégâts : plantes fauchées par les véhicules, arbres abîmés, rochers et falaises destructibles | G5, G6 |
+| R29 | Plus de vêtements et d’accessoires sur le personnage | C13 |
+| R30 | Aucun asset sous le standard visé, sauf s’il peut être mis à niveau facilement ; choix validé par agents explorateurs et critiques avec images comparées | A9, F7 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 
@@ -78,9 +91,24 @@ puis redescend, sans écran de chargement.
 ### 4.6 Interface
 - HUD : vitesse, altitude, action contextuelle, oxygène et propulsion quand utiles. Aide (H), vue orbite (O).
 
+### 4.7 Monde vivant et parc de véhicules (R19 à R30)
+
+| Domaine | Contenu |
+|---|---|
+| Commandes | QWERTY et AZERTY détectés par la position physique des touches |
+| Véhicules | vélo, moto, voiture, voiture de course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin ; intérieur, conducteur visible, dérapage au frein à main |
+| Eau | vagues, écume, reflets ; sillages et éclaboussures ; vent ; rivières, lacs, cascades |
+| Relief | grottes, falaises, déserts, canyons |
+| Interaction | traces dans la neige, végétation écartée ou fauchée, arbres abîmés, rochers et falaises destructibles |
+| Personnage | tenues et accessoires |
+
+**Règle d’admission des assets** : un asset n’entre dans le projet que s’il atteint le standard visé
+(PBR, proportions réalistes, LOD ou Nanite, intérieur pour un véhicule piloté) ou s’il est certain qu’on peut
+le mettre à niveau facilement. Il est consigné (source, licence, capture de contrôle).
+
 ## 5. Hors périmètre (tant qu'il n'est pas demandé)
 
-Multijoueur, combat, ennemis, inventaire, artisanat, missions, plusieurs planètes, grottes.
+Multijoueur, combat, ennemis, inventaire, artisanat, missions, plusieurs planètes.
 
 ## 6. Risques
 

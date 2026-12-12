@@ -2,6 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "PlanetHud.h"
+#include "PlanetInput.h"
 #include "PlanetCharacterComponent.generated.h"
 
 class AProceduralPlanet;
@@ -12,8 +14,7 @@ class UAnimMontage;
 class UAnimSequenceBase;
 class UCameraComponent;
 class UInputMappingContext;
-class STextBlock;
-class SWidget;
+class UPostProcessComponent;
 
 UENUM(BlueprintType)
 enum class EPlanetAction : uint8
@@ -23,12 +24,14 @@ enum class EPlanetAction : uint8
 	Swim,
 	Climb,
 	Ragdoll,
-	Driving
+	Driving,
+	/** Weightless or falling from space in the suit. */
+	Space
 };
 
 /**
- * Adds to the single player character everything a planet needs: slide, swim, climb,
- * ragdoll, boarding vehicles, orbit view and the HUD. Walking, running, crouching,
+ * Adds to the single player character everything a planet needs: slide, swim and dive, climb,
+ * wall bounce, space walk, ragdoll, boarding vehicles, orbit view and the HUD. Walking, running, crouching,
  * jumping and traversal stay in the character itself.
  */
 UCLASS()
@@ -66,11 +69,34 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	void SetOrbitView(bool bOrbit);
 
+	/** Puts the character at an altitude above where it stands (tests and fast travel). */
+	UFUNCTION(BlueprintCallable, Category = "Planet")
+	void LiftTo(float Altitude);
+
+	UFUNCTION(BlueprintPure, Category = "Planet")
+	float GetBreath() const { return float(Breath); }
+
+	UFUNCTION(BlueprintPure, Category = "Planet")
+	bool IsUnderwater() const { return bUnderwater; }
+
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
+	/** On non QWERTY keyboards, swaps the mapping contexts for copies bound to the same key places. */
+	void AdaptInputToKeyboard(APlayerController* PC);
+
+	UPROPERTY()
+	TObjectPtr<UInputMappingContext> FootInput;
+	UPROPERTY()
+	TMap<TObjectPtr<UInputMappingContext>, TObjectPtr<UInputMappingContext>> LocalInput;
+	uint64 KeyboardLayout = 0;
+
+	/** Handbrake drift: the handbraked wheels lose grip so the rear steps out. */
+	void UpdateDrift(bool bHandbrake, float Dt);
+	double RearGrip = 1.0;
+
 	UPROPERTY()
 	TObjectPtr<APawn> Vehicle;
 
@@ -90,10 +116,15 @@ private:
 	float DefaultBraking = 2000.f;
 	FVector WallNormal = FVector::ZeroVector;
 
-	TSharedPtr<SWidget> Hud;
-	TSharedPtr<STextBlock> Status;
-	TSharedPtr<STextBlock> Prompt;
-	TSharedPtr<STextBlock> Help;
+	UPROPERTY()
+	TObjectPtr<UPostProcessComponent> Underwater;
+
+	FPlanetHud Hud;
+	bool bUnderwater = false;
+	double Breath = 1.0;
+	double LastBounce = -10.0;
+	double JumpHeld = 0.0;
+	float DefaultGravity = 1.f;
 
 	ACharacter* GetCharacter() const;
 	APlayerController* GetPlayer() const;
@@ -102,11 +133,12 @@ private:
 	void StopAction(float BlendOut = 0.25f);
 	void CallEvent(FName Name) const;
 	void EndSlide();
-	void UpdateSlide(APlayerController* PC, float Dt);
-	void UpdateSwim(APlayerController* PC, float Dt);
+	void UpdateSlide(const FPlanetIntent& In, float Dt);
+	void UpdateSwim(const FPlanetIntent& In, const APlayerController* PC, float Dt);
+	void UpdateSpace(const FPlanetIntent& In, const APlayerController* PC, float Dt);
+	bool TryWallBounce(const FPlanetIntent& In);
 	bool FindWall(FHitResult& Hit, double HeightOffset) const;
-	void UpdateClimb(APlayerController* PC, float Dt);
+	void UpdateClimb(const FPlanetIntent& In, float Dt);
 	void UpdateOrbit(APlayerController* PC, float Dt);
-	void CreateHud();
 	void UpdateHud(APlayerController* PC);
 };

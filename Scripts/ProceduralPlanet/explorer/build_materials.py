@@ -207,6 +207,7 @@ return color;
 '''
 
 ocean = new_material('M_PlanetOcean')
+ocean.set_editor_property('two_sided', True)   # the surface is also seen from below
 position, _ = planet_space(ocean)
 vertex = node(ocean, unreal.MaterialExpressionVertexColor, -1250, 200)
 camera = node(ocean, unreal.MaterialExpressionSubtract, -1000, 350)

@@ -1,4 +1,6 @@
 #include "PlanetCraft.h"
+#include "PlanetInput.h"
+#include "PlanetMoves.h"
 #include "ProceduralPlanet.h"
 #include "Camera/CameraComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -90,8 +92,16 @@ void APlanetCraft::SetDriven(bool bNewDriven)
 	else
 	{
 		Body->SetSimulatePhysics(false);
-		// Simulation detaches the root; put the camera back on it.
-		Park();
+		// Left high up, the craft stays there (space walk); lower, it settles on the surface.
+		// Simulation detaches the root; moving the actor puts the camera back on it.
+		if (Planet && Planet->AltitudeAt(GetActorLocation()) > PlanetMoves::SpaceAltitude)
+		{
+			SetActorLocation(GetActorLocation(), false, nullptr, ETeleportType::TeleportPhysics);
+		}
+		else
+		{
+			Park();
+		}
 	}
 	if (Exhaust) Exhaust->Deactivate();
 }
@@ -108,14 +118,9 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	if (!bDriven || !PC || !Planet || !Body->IsSimulatingPhysics()) return;
 	const float Dt = FMath::Min(DeltaSeconds, 0.05f);
 
-	auto Down = [PC](const FKey& K) { return PC->IsInputKeyDown(K); };
-	double Throttle = (Down(EKeys::W) || Down(EKeys::Z) || Down(EKeys::Up) ? 1.0 : 0.0) - (Down(EKeys::S) || Down(EKeys::Down) ? 1.0 : 0.0);
-	double Steer = (Down(EKeys::D) || Down(EKeys::Right) ? 1.0 : 0.0) - (Down(EKeys::A) || Down(EKeys::Q) || Down(EKeys::Left) ? 1.0 : 0.0);
-	double Lift = (Down(EKeys::SpaceBar) ? 1.0 : 0.0) - (Down(EKeys::LeftControl) || Down(EKeys::C) ? 1.0 : 0.0);
-	Throttle = FMath::Clamp(Throttle + PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftY), -1.0, 1.0);
-	Steer = FMath::Clamp(Steer + PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftX), -1.0, 1.0);
-	Lift = FMath::Clamp(Lift + PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis) - PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis), -1.0, 1.0);
-	const bool bBoost = Down(EKeys::LeftShift) || Down(EKeys::Gamepad_FaceButton_Left);
+	const FPlanetIntent In = UPlanetInput::Read(PC);
+	const double Throttle = In.Move.X, Steer = In.Move.Y, Lift = In.Lift;
+	const bool bBoost = In.bBoost;
 
 	const FVector Up = Planet->UpAt(GetActorLocation());
 	const double Altitude = Planet->AltitudeAt(GetActorLocation());
@@ -131,7 +136,7 @@ void APlanetCraft::Tick(float DeltaSeconds)
 
 	double TargetSpeed = 0.0, Accel = 600.0, TurnRate = 45.0, Pitch = 0.0, Roll = 0.0;
 
-	if (Kind == EPlanetCraftKind::Hybrid && PC->WasInputKeyJustPressed(EKeys::F))
+	if (Kind == EPlanetCraftKind::Hybrid && In.bModePressed)
 	{
 		bFlying = !bFlying;
 	}
