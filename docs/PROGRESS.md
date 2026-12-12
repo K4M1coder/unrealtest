@@ -16,6 +16,10 @@ Essai complet : éditeur ouvert, PIE, `sh Scripts/agent/ue.sh Scripts/agent/play
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-13 — Claude (mesures en mer et en vol)
+- `perf_scenes.py` : mer 17,0 ms (95e centile 18,8), vol 16,7 ms (18,6). Pires images 55 et 38 ms : à-coups
+  à analyser avec Insights.
+
 ### 2026-12-13 — Claude (ambiance sonore, réglage des cheveux)
 - `PlanetAmbience` : niveaux (règles testées) et synthèse par bruit filtré dans un `USynthComponent`.
 - Vérifié en jeu autonome par enregistrement de la sortie. En PIE, l’enregistrement reste muet (même avec un
