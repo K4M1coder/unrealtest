@@ -984,14 +984,14 @@
    "id": "T061",
    "milestone": "M7",
    "title": "Océan Gerstner : vagues, écume, reflets, vent ; même fonction pour la flottaison",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "Claude",
    "criteria": [
     "G1",
     "A5"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "captures PIE sea_boat/sea_swim ; test Waves.Surface ; 13/13",
    "note": "",
    "updated": "2026-12-12"
   },
@@ -1494,14 +1494,14 @@
   {
    "id": "G1",
    "text": "Océan à vagues et écume, reflets et lumière changeante",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "PIE 2026-12-12 : houle géométrique, écume, reflets (captures sea_*) ; lumière du jour fixe"
   },
   {
    "id": "G2",
    "text": "Eau réactive au personnage, aux objets et au vent",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "PIE : bateau -67 à +51 cm et nageur suivent la houle ; pas d'ondes autour des corps"
   },
   {
    "id": "G3",
@@ -1531,7 +1531,7 @@
  "history": [
   {
    "date": "2026-12-12",
-   "got": 19,
+   "got": 20,
    "total": 67
   }
  ]

@@ -219,7 +219,8 @@ void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlaye
 	UCharacterMovementComponent* Move = Character->GetCharacterMovement();
 	const FVector Location = Character->GetActorLocation();
 	const double HalfHeight = Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-	const double Feet = Planet->AltitudeAt(Location) - HalfHeight;
+	// Heights are relative to the moving sea surface, so the swimmer rides the swell.
+	const double Feet = Planet->AltitudeAt(Location) - HalfHeight - Planet->SeaHeightAt(Location);
 	const double Ground = Planet->GroundAt(Location);
 	constexpr double Draft = PlanetMoves::SwimDraft;
 
@@ -745,7 +746,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	FVector Eye;
 	FRotator Unused;
 	PC->GetPlayerViewPoint(Eye, Unused);
-	if (Underwater) Underwater->BlendWeight = Planet->AltitudeAt(Eye) < 0.0 && Planet->GroundAt(Eye) < 0.0 ? 1.f : 0.f;
+	if (Underwater) Underwater->BlendWeight = Planet->AltitudeAt(Eye) < Planet->SeaHeightAt(Eye) && Planet->GroundAt(Eye) < 0.0 ? 1.f : 0.f;
 
 	UpdateHud(PC);
 }

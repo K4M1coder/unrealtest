@@ -1,0 +1,16 @@
+#pragma once
+
+#include "CoreMinimal.h"
+
+/** The sea surface. M_PlanetOcean displaces its vertices with the same formula (build_materials.py). */
+namespace PlanetWaves
+{
+	/** Highest crest above sea level, cm. */
+	constexpr double MaxHeight = 130.0;
+
+	/** How hard the wind blows on the sea, about 1; gusts last tens of seconds. */
+	CODEXMCPTEST_API double WindGain(double Time);
+
+	/** Wave height above sea level at a planet space position. Waves die out in shallow water. */
+	CODEXMCPTEST_API double Height(const FVector& Local, double Time, double DepthCm);
+}

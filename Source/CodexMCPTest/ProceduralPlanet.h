@@ -220,6 +220,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet|World")
 	float AltitudeAt(const FVector& World) const { return float((World - GetActorLocation()).Size() - Radius); }
 
+	/** Wave height above sea level over a world position, right now. */
+	UFUNCTION(BlueprintPure, Category = "Planet|World")
+	float SeaHeightAt(const FVector& World) const;
+
 	/** Terrain height (cm above sea level) under a world position. */
 	UFUNCTION(BlueprintPure, Category = "Planet|World")
 	float GroundAt(const FVector& World) const { return float(Shape.Height(DirectionAt(World))); }

@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**14 / 70 tâches vérifiées.**
+**15 / 70 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 1 / 14 |
 | M5 | Rendu photoréaliste | 0 / 8 |
 | M6 | Performance et finition | 0 / 6 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 0 / 6 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 1 / 6 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -99,7 +99,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
 ## M7 — Monde vivant : eau, traces, végétation réactive, destruction
 
-- [ ] T061 · Océan Gerstner : vagues, écume, reflets, vent ; même fonction pour la flottaison — G1, A5
+- [x] T061 · Océan Gerstner : vagues, écume, reflets, vent ; même fonction pour la flottaison — G1, A5
 - [ ] T062 · Sillages, éclaboussures et ondes autour du personnage et des objets — G2, B8
 - [ ] T063 · Traces dans la neige et le sable (cible de rendu locale) — G3
 - [ ] T064 · Végétation écartée par le joueur et les véhicules (WPO) — G4, B5

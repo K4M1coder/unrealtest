@@ -1,0 +1,26 @@
+#include "PlanetWaves.h"
+
+namespace
+{
+	// Same table as the OCEAN shaders.
+	const FVector Directions[4] = { FVector(0.82, 0.33, 0.47), FVector(-0.41, 0.79, 0.45), FVector(0.21, -0.55, 0.81), FVector(-0.76, -0.28, -0.59) };
+	const double Lengths[4] = { 5200.0, 3100.0, 1900.0, 1100.0 };
+	const double Amplitudes[4] = { 38.0, 22.0, 12.0, 7.0 };
+	constexpr double ShoreFade = 400.0;
+}
+
+double PlanetWaves::WindGain(double Time)
+{
+	return 1.0 + 0.35 * FMath::Sin(Time * 0.061) + 0.15 * FMath::Sin(Time * 0.17);
+}
+
+double PlanetWaves::Height(const FVector& Local, double Time, double DepthCm)
+{
+	double Sum = 0.0;
+	for (int32 i = 0; i < 4; ++i)
+	{
+		const double K = 2.0 * UE_DOUBLE_PI / Lengths[i];
+		Sum += Amplitudes[i] * FMath::Sin(FVector::DotProduct(Local, Directions[i]) * K + Time * FMath::Sqrt(980.0 * K) + i * 1.7);
+	}
+	return Sum * WindGain(Time) * FMath::Clamp(DepthCm / ShoreFade, 0.0, 1.0);
+}
