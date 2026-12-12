@@ -1284,15 +1284,15 @@
    "id": "T082",
    "milestone": "M0",
    "title": "Extensions du marketplace Anthropic",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "F9"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "claude plugin list : extensions installées et activées (unity désactivée à la demande)",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-13"
   },
   {
    "id": "T083",
