@@ -25,3 +25,7 @@ L’atmosphère a été ramenée de 2 km à 150 m pour une planète de 3 km de r
 ## Nuages volumétriques
 
 Le composant de nuages de la carte est activé ; sa couche commence à 35 m et mesure 100 m de hauteur. L’instance `MI_Clouds_Planet_Test` ajuste la taille et la couverture au globe de 3 km. Des nuages ont été observés en PIE au sol et en orbite ; les réglages ont été retrouvés dans une nouvelle session PIE. Le rendu au sol reste granuleux et le coût GPU de la couche, avec un facteur de 2 pour les échantillons de vue, n’a pas été mesuré.
+
+## Déplacement relatif au personnage
+
+Dans `SandboxCharacter_CMC`, l’action `IA_Move` utilise les vecteurs avant et droite de l’acteur pour les directions de déplacement, au lieu de vecteurs calculés uniquement à partir du lacet dans le plan mondial. Le Blueprint compile. En PIE, l’injection d’une action avant a donné un vecteur de déplacement aligné avec l’avant de l’acteur ; la marche autonome étant également active pendant cet essai, il faut encore vérifier séparément les touches physiques, les déplacements latéraux et plusieurs positions autour du globe. L’action distincte `IA_Move_WorldSpace` conserve ses axes mondiaux.
