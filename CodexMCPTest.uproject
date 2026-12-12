@@ -28,6 +28,8 @@
 		{ "Name": "MotionWarping", "Enabled": true },
 		{ "Name": "PoseSearch", "Enabled": true },
 		{ "Name": "PCGPrimitives", "Enabled": true },
+		{ "Name": "PCGBiomeCore", "Enabled": true },
+		{ "Name": "PCGBiomeSample", "Enabled": true },
 		{ "Name": "AnimationWarping", "Enabled": true },
 		{ "Name": "RigLogic", "Enabled": true },
 		{ "Name": "LiveLink", "Enabled": true },

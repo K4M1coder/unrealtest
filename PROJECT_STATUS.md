@@ -45,3 +45,7 @@ En PIE, la sphère de relief `SM_GlobalRelief_WideClearing`, le matériau de bio
 ## Végétation mondiale
 
 L’instance `PCG_Global_Undergrowth` utilise huit modèles de plantes, graminées et fleurs ; son plafond est de 100 000 points avec un rayon d’échantillonnage de 1 300 cm. La génération n’a renvoyé aucun message et une session PIE contenait 100 000 instances des huit modèles. La couverture reste clairsemée à l’échelle de toute la sphère, non différenciée par biome aride, et le coût mémoire et GPU n’a pas été mesuré. Une génération partitionnée autour du joueur reste nécessaire pour densifier localement sans multiplier uniformément les instances sur toute la planète.
+
+## PCG Biome Core
+
+Les plugins expérimentaux fournis avec Unreal 5.8 `PCGBiomeCore` et `PCGBiomeSample` sont activés dans le projet. Après redémarrage, le graphe `/PCGBiomeCore/BiomeCore`, le graphe `/PCGBiomeCore/Runtime/BiomeCoreRuntime_Graph` et la carte d’exemple sont accessibles. Aucune génération Biome Core n’est encore configurée dans la carte de la planète ; les règles basées sur la hauteur verticale devront être adaptées à la gravité radiale.
