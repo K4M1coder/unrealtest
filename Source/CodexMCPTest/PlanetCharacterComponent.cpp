@@ -3,6 +3,8 @@
 #include "GroomBindingAsset.h"
 #include "GroomComponent.h"
 #include "PlanetHair.h"
+#include "PlanetAmbience.h"
+#include "HAL/IConsoleManager.h"
 #include "PlanetWaves.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Materials/MaterialParameterCollection.h"
@@ -37,6 +39,9 @@ UPlanetCharacterComponent::UPlanetCharacterComponent()
 ACharacter* UPlanetCharacterComponent::GetCharacter() const { return Cast<ACharacter>(GetOwner()); }
 
 APlayerController* UPlanetCharacterComponent::GetPlayer() const { return GetWorld()->GetFirstPlayerController(); }
+
+static TAutoConsoleVariable<int32> CVarHairSimulation(TEXT("planet.HairSimulation"), 1,
+	TEXT("1: the long hair is simulated (about 2 ms a frame). 0: it keeps its rest shape."));
 
 void UPlanetCharacterComponent::BeginPlay()
 {
@@ -817,7 +822,9 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	FVector Eye;
 	FRotator Unused;
 	PC->GetPlayerViewPoint(Eye, Unused);
-	if (Underwater) Underwater->BlendWeight = Planet->AltitudeAt(Eye) < Planet->SeaHeightAt(Eye) && Planet->GroundAt(Eye) < 0.0 ? 1.f : 0.f;
+	const bool bEyeUnder = Planet->AltitudeAt(Eye) < Planet->SeaHeightAt(Eye) && Planet->GroundAt(Eye) < 0.0;
+	if (Underwater) Underwater->BlendWeight = bEyeUnder ? 1.f : 0.f;
+	UpdateAmbience(Eye, bEyeUnder, PC);
 
 	UpdateHud(PC);
 }
@@ -875,15 +882,42 @@ void UPlanetCharacterComponent::UpdateHair()
 		if (!Hair.IsValid()) return;
 	}
 
+	const bool bSimulate = CVarHairSimulation.GetValueOnGameThread() != 0;
+	if (Hair->SimulationSettings.SolverSettings.bEnableSimulation != bSimulate) Hair->SetEnableSimulation(bSimulate);
 	using namespace PlanetHair;
-	const EMedium Medium = Action == EPlanetAction::Driving ? EMedium::Cabin
-		: Action == EPlanetAction::Space ? EMedium::Vacuum
-		: bUnderwater ? EMedium::Water : EMedium::Air;
-	const FForces Flow = Forces(Medium, PlanetWaves::Wind(GetWorld()->GetTimeSeconds()), Character->GetVelocity());
+	const FForces Flow = Forces(Medium(), PlanetWaves::Wind(GetWorld()->GetTimeSeconds()), Character->GetVelocity());
 	FHairSimulationSettings& Settings = Hair->SimulationSettings;
 	Settings.ExternalForces.GravityVector = Flow.Gravity;
 	Settings.ExternalForces.AirDrag = Flow.AirDrag;
 	Settings.ExternalForces.AirVelocity = Flow.AirVelocity;
+}
+
+PlanetHair::EMedium UPlanetCharacterComponent::Medium() const
+{
+	using PlanetHair::EMedium;
+	return Action == EPlanetAction::Driving ? EMedium::Cabin
+		: Action == EPlanetAction::Space ? EMedium::Vacuum
+		: bUnderwater ? EMedium::Water : EMedium::Air;
+}
+
+void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnder, const APlayerController* PC)
+{
+	if (!Ambience)
+	{
+		Ambience = NewObject<UPlanetAmbience>(GetOwner());
+		Ambience->bAllowSpatialization = false;
+		Ambience->RegisterComponent();
+		Ambience->Start();
+	}
+	PlanetAmbience::FSurroundings Around;
+	// The ears are where the camera is: under water as soon as it dips, whatever the body does.
+	Around.Medium = bEyeUnder ? PlanetHair::EMedium::Water
+		: Medium() == PlanetHair::EMedium::Water ? PlanetHair::EMedium::Air : Medium();
+	Around.WindSpeed = float(PlanetWaves::Wind(GetWorld()->GetTimeSeconds()).Size());
+	Around.ListenerSpeed = PC->GetPawn() ? float(PC->GetPawn()->GetVelocity().Size()) : 0.f;
+	Around.Altitude = Planet->AltitudeAt(Eye);
+	Around.GroundHeight = Planet->GroundAt(Eye);
+	Ambience->SetLevels(PlanetAmbience::Levels(Around));
 }
 
 void UPlanetCharacterComponent::UpdateWind(float Dt)

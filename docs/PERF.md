@@ -50,4 +50,7 @@ Les totaux couvrent toute la capture, chargement compris.
 | `r.AllowOcclusionQueries 0` | 19,1 ms | 17,9 ms | gain faible |
 | Lancer de rayons matériel coupé | 19,3 ms | 18,1 ms | gain faible |
 
+Décision (2026-12-13) : cheveux simulés par défaut ; `planet.HairSimulation 0` les fige et donne 18,1 ms
+(GPU 16,8 ms), mèches toujours dessinées.
+
 Tenir 16,7 ms demande un arbitrage visuel (cheveux simulés, résolution ou ombres).

@@ -16,6 +16,12 @@ Essai complet : éditeur ouvert, PIE, `sh Scripts/agent/ue.sh Scripts/agent/play
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-13 — Claude (ambiance sonore, réglage des cheveux)
+- `PlanetAmbience` : niveaux (règles testées) et synthèse par bruit filtré dans un `USynthComponent`.
+- Vérifié en jeu autonome par enregistrement de la sortie. En PIE, l’enregistrement reste muet (même avec un
+  son du projet) : ne pas s’y fier. Personne n’a encore écouté le mixage.
+- `planet.HairSimulation 0` : 18,1 ms au lieu de 19,5.
+
 ### 2026-12-13 — Claude (barre sombre en mer : diagnostic)
 - La barre disparaît quand on masque la section mer : c’est bien l’eau. Caméra à la ligne d’eau (altitude -1 cm),
   matériau à double face ; la barre dépasse l’horizon, donc probablement une crête de houle vue par la tranche.

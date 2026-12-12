@@ -32,7 +32,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | B5 | Végétation animée par le vent | 0 |  |
 | B6 | Fonds marins peuplés (rochers, végétation aquatique) | 0 |  |
 | B7 | Points d'intérêt générés (PCG) : camp, quai, piste, ruines | 0 |  |
-| B8 | Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière) | 0 |  |
+| B8 | Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière) | 1 | Vent, ressac et grondement sous-marin synthétisés (non écoutés par le titulaire) ; pas de sons propres aux biomes ni d'effets Niagara |
 | B9 | Végétation et terrain lointains visibles (pas de « calvitie » au-delà de 700 m) | 0 |  |
 | B10 | Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers | 0 |  |
 | B11 | Rivières et cascades | 0 |  |
