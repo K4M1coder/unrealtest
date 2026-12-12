@@ -9,6 +9,9 @@ Projet Unreal Engine 5.8 : planète procédurale réaliste et explorable (`Codex
 3. Lire `docs/CAHIER_DES_CHARGES.md` (demandes, fonctionnalités) et `docs/CRITERIA.md` (succès).
 4. Vérifier l'état réel (`git status`, compilation) avant de se fier au journal.
 
+**Plusieurs agents ou reprise d’un travail interrompu** : `python Scripts/agent/coord.py status` avant tout,
+puis `coord.py handoff <tâche>` ; réserver tâche et éditeur (voir `docs/INGENIERIE.md`, section 6).
+
 Avant de coder : lire `docs/INGENIERIE.md` (spec, domaine, test, branches, versions).
 
 ## Règles de suivi (obligatoires)
@@ -20,6 +23,11 @@ Avant de coder : lire `docs/INGENIERIE.md` (spec, domaine, test, branches, versi
 - Nouvelle demande : un numéro dans le cahier des charges, puis critères et tâches.
 - Après chaque étape significative : entrée datée au journal, **Reprendre ici** réécrit, `tasks.py check`.
 - Les sous-agents ne modifient pas ces fichiers : l'agent principal consigne leur résultat.
+- Cadre indépendant du fournisseur (Anthropic, OpenAI, Google, Qwen ou autre) et de l'outil : tout passe par
+  des fichiers du dépôt et des scripts en ligne de commande. Rien d'indispensable ne vit dans la mémoire,
+  les compétences ou les réglages d'un seul outil ; ceux-ci ne font que renvoyer vers `docs/`.
+- Procédures réutilisables : `docs/procedures/`. Points d'entrée : `AGENTS.md` (lu aussi via `CLAUDE.md`,
+  `GEMINI.md`, `QWEN.md`).
 
 ## Exigences de l'utilisateur
 
@@ -30,7 +38,7 @@ Planète procédurale réaliste, état de l'art (Nanite, Lumen, Niagara, PCG, Me
 Exploration à pied et en véhicules terrestre, marin, volant et hybride. Personnage : marcher, courir,
 grimper, sauter, nager, s'accroupir, glisser en courant, animations et transitions procédurales, ragdoll.
 HUD minimaliste. **Un seul système de déplacement** (CharacterMovementComponent + `SandboxCharacter_CMC`).
-Sous-agents Haiku autorisés pour les petites tâches répétitives.
+Sous-agents à petit modèle (ex. Haiku) autorisés pour les petites tâches répétitives.
 
 ## Outils
 

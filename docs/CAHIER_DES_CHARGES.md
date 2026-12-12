@@ -45,6 +45,9 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R35 | Eau transparente, plus ou moins trouble selon la profondeur, le courant et les mouvements | G8 |
 | R36 | Trouver les coûts avec les données de profilage d’Unreal (images, scripts, Blueprints) | E10 |
 | R37 | Étudier la démo de terrain procédural d’Unity (forêt dense, rochers) et les tutoriels (transcriptions, docs) ; se créer des compétences au besoin | B15, F8 |
+| R38 | Installer les extensions utiles du marketplace Anthropic (jeu, Unreal, automatisation, agents) | F9 |
+| R39 | Plusieurs agents en parallèle sans se gêner ; reprise d’un agent arrêté (panne, crédits épuisés) | F10 |
+| R40 | Cadre de travail indépendant du modèle et de l’outil (Anthropic, OpenAI, Google, Qwen) | F11 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 
