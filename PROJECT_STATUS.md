@@ -29,3 +29,7 @@ Le composant de nuages de la carte est activé ; sa couche commence à 35 m et m
 ## Déplacement relatif au personnage
 
 Dans `SandboxCharacter_CMC`, l’action `IA_Move` utilise les vecteurs avant et droite de l’acteur pour les directions de déplacement, au lieu de vecteurs calculés uniquement à partir du lacet dans le plan mondial. Le Blueprint compile. En PIE, l’injection d’une action avant a donné un vecteur de déplacement aligné avec l’avant de l’acteur ; la marche autonome étant également active pendant cet essai, il faut encore vérifier séparément les touches physiques, les déplacements latéraux et plusieurs positions autour du globe. L’action distincte `IA_Move_WorldSpace` conserve ses axes mondiaux.
+
+## Essai combiné du relief et de l’océan
+
+En PIE, la sphère de relief `SM_GlobalRelief_WideClearing`, le matériau de biomes et la sphère d’eau `SM_OceanSphere_Test` ont été affichés ensemble avec l’atmosphère et les nuages. Les côtes apparaissent là où les deux sphères se croisent, mais la vue orbitale reste très lisse, claire et peu réaliste ; la végétation existante ne suit pas ce relief. Cet essai n’a pas été conservé dans la carte : le relief visible ne correspond pas encore à la surface parcourue. Les deux acteurs de la carte utilisés pour la démonstration ont été restaurés après l’essai.
