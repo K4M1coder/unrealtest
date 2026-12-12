@@ -54,3 +54,17 @@ Décision (2026-12-13) : cheveux simulés par défaut ; `planet.HairSimulation 0
 (GPU 16,8 ms), mèches toujours dessinées.
 
 Tenir 16,7 ms demande un arbitrage visuel (cheveux simulés, résolution ou ombres).
+
+## En mer et en vol (2026-12-13, jeu seul 1080p, 15 s par scène)
+
+`Scripts/agent/perf_scenes.py` : lancer le jeu comme ci-dessus avec
+`-ExecCmds="t.MaxFPS 0,r.VSync 0,r.GPUCsvStatsEnabled 1,py <chemin>/perf_scenes.py"` (sans `-csvCaptureFrames`) ;
+il écrit un CSV par scène puis quitte.
+
+| Scène | Image moyenne | 95e centile | Pire | GPU | Jeu |
+|---|---|---|---|---|---|
+| Nage en mer profonde | 17,0 ms | 18,8 ms | 55,4 ms | 15,4 ms | 9,4 ms |
+| Avion en montée (250 à 300 m) | 16,7 ms | 18,6 ms | 37,6 ms | 10,6 ms | 6,6 ms |
+
+La moyenne en vol (16,7 ms avec un GPU à 10,6 ms) suggère un plafond à 60 images/s sur cet écran : la marge
+réelle n'est pas mesurée. Les à-coups n'ont pas été analysés.
