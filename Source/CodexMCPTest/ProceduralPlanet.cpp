@@ -945,6 +945,9 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->SetCanEverAffectNavigation(false);
 		if (Sp.Tier == 0) C->SetCastShadow(false);
+
+		// Wind sways only the near plants: still ones keep their cached virtual shadow.
+		C->SetWorldPositionOffsetDisableDistance(Sp.Tier == 2 ? 5000 : 2500);
 		const float End = TierRadius.IsValidIndex(Sp.Tier) ? TierRadius[Sp.Tier] : 10000.f;
 		C->SetCullDistances(int32(End * 0.75f), int32(End));
 		C->RegisterComponent();
