@@ -25,6 +25,16 @@ bool FPlanetWavesTest::RunTest(const FString&)
 		const FVector W = PlanetWaves::Wind(T);
 		TestTrue(TEXT("wind stays a breeze along the ground"), W.Z == 0.0 && W.Size() > 20.0 && W.Size() < 400.0);
 	}
+	double Fastest = 0.0;
+	for (int32 i = 0; i < 200; ++i)
+	{
+		const FVector P = FVector(FMath::Sin(i * 1.3), FMath::Cos(i * 0.7), FMath::Sin(i * 0.29 + 1.0)).GetSafeNormal() * 300000.0;
+		const FVector V = PlanetWaves::Current(P);
+		TestTrue(TEXT("currents run along the sea"), FMath::Abs(FVector::DotProduct(V, P.GetSafeNormal())) < 0.01);
+		TestTrue(TEXT("currents stay swimmable"), V.Size() <= PlanetWaves::MaxCurrent + 0.01);
+		Fastest = FMath::Max(Fastest, V.Size());
+	}
+	TestTrue(TEXT("some water actually moves"), Fastest > 60.0);
 	return true;
 }
 

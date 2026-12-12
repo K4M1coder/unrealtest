@@ -212,30 +212,48 @@ for (int j = 0; j < 4; ++j)
 }
 NormalOut = normalize(NormalOut - (tilt - up * dot(tilt, up)));
 
-float3 shallow = float3(0.020, 0.200, 0.190);
-float3 deep = float3(0.003, 0.022, 0.050);
-float3 color = lerp(shallow, deep, saturate(pow(depth, 0.55)));
+// Sea current (same table as PlanetWaves::Current).
+float3 gyreA = float3(0.62,-0.35,0.70), gyreB = float3(-0.48,0.80,0.36);
+float3 current = cross(up, gyreA) * 90.0 * cos(dot(P, gyreA) * 6.28318530718 / 90000.0)
+               + cross(up, gyreB) * 60.0 * cos(dot(P, gyreB) * 6.28318530718 / 37000.0 + 1.3);
+float speed = saturate(length(current) / 150.0);
 
 float surf = sin(depth * 160.0 - t * 1.8 + sin(dot(P, float3(0.011, 0.013, 0.009))) * 2.0);
 // Two octaves of drifting value noise: irregular foam, never a grid.
 float breakup = 0;
-for (int o = 0; o < 2; ++o)
+// Foam rides the current: two half-cycle copies, cross-faded, so the pattern never stretches.
+float cycle = frac(t / 8.0);
+float blend = abs(cycle * 2.0 - 1.0);
+for (int o = 0; o < 4; ++o)
 {
-    float3 q = P / (o ? 47.0 : 190.0) + t * float3(0.21, -0.17, 0.13) * (o + 1.0);
+    float drift = (frac(cycle + (o < 2 ? 0.0 : 0.5)) - 0.5) * 8.0;
+    float fine = o % 2;
+    float3 q = (P - current * drift) / (fine ? 47.0 : 190.0) + t * float3(0.04, -0.03, 0.02) * (fine + 1.0) + (o < 2 ? 0.0 : 7.3);
     float3 c = floor(q), f = frac(q);
     f = f * f * (3.0 - 2.0 * f);
     #define H3(v) frac(sin(dot(v, float3(12.9898, 78.233, 37.719))) * 43758.5453)
     float n = lerp(lerp(lerp(H3(c), H3(c + float3(1,0,0)), f.x), lerp(H3(c + float3(0,1,0)), H3(c + float3(1,1,0)), f.x), f.y),
                    lerp(lerp(H3(c + float3(0,0,1)), H3(c + float3(1,0,1)), f.x), lerp(H3(c + float3(0,1,1)), H3(c + float3(1,1,1)), f.x), f.y), f.z);
     #undef H3
-    breakup += (n - 0.5) * (o ? 0.8 : 1.4);
+    breakup += (n - 0.5) * (fine ? 0.8 : 1.4) * (o < 2 ? 1.0 - blend : blend);
 }
 float foam = saturate((0.07 - depth) * 20.0) * saturate(surf * 0.5 + breakup * 0.8 + 0.35);
 // Whitecaps on the highest crests when the wind picks up.
 foam = max(foam, saturate((height - 42.0) / 22.0) * saturate(breakup * 1.6) * saturate(1.0 - dist / 40000.0));
-color = lerp(color, float3(0.75, 0.78, 0.80), foam);
+// Streaks of foam where the current runs fast.
+foam = max(foam, saturate((speed - 0.55) * 2.0) * saturate(breakup * 1.3 - 0.25) * saturate(1.0 - dist / 30000.0));
 Roughness = lerp(0.07, 0.6, foam) + saturate(dist / 200000.0) * 0.18;
-return color;
+
+// Murk: sand lifted by the surf, the current over shallows, and whatever moves through the water.
+float wake = saturate(1.0 - length(World - Walker.xyz) / 160.0);
+float murk = saturate(saturate((0.12 - depth) * 9.0) * 0.55 + speed * saturate(1.0 - depth * 2.0) * 0.45
+                      + wake * wake * (0.45 + breakup * 0.6));
+// Per centimetre. Red dies first, so depth alone turns clear water from turquoise to deep blue.
+Absorption = float3(0.0045, 0.0009, 0.0006) * (1.0 + murk * 0.6);
+Scattering = lerp(float3(0.00006, 0.00016, 0.00020), float3(0.0042, 0.0050, 0.0036), murk);
+// Only the foam covers the surface; elsewhere one looks through it.
+Coverage = foam;
+return float3(0.75, 0.78, 0.80);
 '''
 
 SWELL = r'''
@@ -264,9 +282,22 @@ eye = node(ocean, unreal.MaterialExpressionCameraPositionWS, -1250, 520)
 MEL.connect_material_expressions(world, '', camera, 'A')
 MEL.connect_material_expressions(eye, '', camera, 'B')
 time = node(ocean, unreal.MaterialExpressionTime, -1000, 500)
-shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time'],
+# See-through water: the seabed shows, tinted by absorption and scattering along the path.
+ocean.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_SINGLE_LAYER_WATER)
+walker = node(ocean, unreal.MaterialExpressionCollectionParameter, -1000, 650,
+              collection=unreal.load_asset(FOLDER + '/MPC_PlanetWind'), parameter_name='Walker')
+shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker'],
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
-                 ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1)], -600, 0)
+                 ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
+                 ('Scattering', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
+                 ('Absorption', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
+                 ('Coverage', unreal.CustomMaterialOutputType.CMOT_FLOAT1)], -600, 0)
+MEL.connect_material_property(shader, 'Coverage', unreal.MaterialProperty.MP_OPACITY)
+MEL.connect_material_expressions(world, '', shader, 'World')
+MEL.connect_material_expressions(walker, '', shader, 'Walker')
+water = node(ocean, unreal.MaterialExpressionSingleLayerWaterMaterialOutput, -100, 100)
+assert MEL.connect_material_expressions(shader, 'Scattering', water, 'ScatteringCoefficients')
+assert MEL.connect_material_expressions(shader, 'Absorption', water, 'AbsorptionCoefficients')
 MEL.connect_material_expressions(position, '', shader, 'P')
 MEL.connect_material_expressions(vertex, 'R', shader, 'Depth')
 MEL.connect_material_expressions(camera, '', shader, 'Camera')

@@ -1226,13 +1226,13 @@
    "id": "T078",
    "milestone": "M5",
    "title": "Eau transparente à turbidité variable",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "Claude",
    "criteria": [
     "G8"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "Captures PIE : fond visible, jambes du nageur, trouble autour du joueur",
    "note": "",
    "updated": "2026-12-12"
   },
@@ -1755,20 +1755,20 @@
   {
    "id": "G7",
    "text": "Courants marins : houle, vagues de rivage et écume cohérentes",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "Courants testés, écume et dérive ; vagues de rivage inchangées, rivières absentes"
   },
   {
    "id": "G8",
    "text": "Eau transparente à turbidité variable",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "PIE bateau et nage ; barre sombre visible sous l'eau"
   }
  ],
  "history": [
   {
    "date": "2026-12-12",
-   "got": 29,
+   "got": 30,
    "total": 78
   }
  ]

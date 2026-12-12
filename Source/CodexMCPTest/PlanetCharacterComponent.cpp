@@ -264,6 +264,8 @@ void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlaye
 	const FVector Forward = FVector::VectorPlaneProject(Look, Up).GetSafeNormal();
 	const FVector Right = FVector::CrossProduct(Up, Forward);
 	const double Speed = In.bBoost ? 420.0 : 260.0;
+	// The sea carries the swimmer along.
+	Character->AddActorWorldOffset(Planet->CurrentAt(Location) * Dt, true);
 	// Just below the surface the body floats back up; only a real dive stays under.
 	const bool bDiving = Feet < -Draft - 150.0 || In.Lift < 0.0 || (In.Move.X > 0.0 && FVector::DotProduct(Look, Up) < -0.5);
 	Breath = PlanetMoves::Breathe(Breath, bHeadUnder, Dt);

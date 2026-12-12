@@ -14,6 +14,12 @@ namespace PlanetWaves
 	/** The one wind of the planet (hair, vegetation), along the ground, cm/s. Same gusts as the sea. */
 	CODEXMCPTEST_API FVector Wind(double Time);
 
+	/** Fastest sea current, cm/s. */
+	constexpr double MaxCurrent = 150.0;
+
+	/** Surface current at a planet space position: large gyres along the sphere. Same formula as the ocean shader. */
+	CODEXMCPTEST_API FVector Current(const FVector& Local);
+
 	/** Wave height above sea level at a planet space position. Waves die out in shallow water. */
 	CODEXMCPTEST_API double Height(const FVector& Local, double Time, double DepthCm);
 }

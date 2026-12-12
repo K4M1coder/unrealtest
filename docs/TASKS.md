@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**20 / 82 tâches vérifiées.**
+**21 / 82 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -13,7 +13,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M2 | Déplacements (Apex, escalade, plongée) | 0 / 8 |
 | M3 | Véhicules, orbite et EVA | 1 / 8 |
 | M4 | Richesse des environnements | 2 / 16 |
-| M5 | Rendu photoréaliste | 0 / 12 |
+| M5 | Rendu photoréaliste | 1 / 12 |
 | M6 | Performance et finition | 2 / 7 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 3 / 9 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
@@ -94,7 +94,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T071 · Revoir l’ombrage de l’eau (Single Layer Water, profondeur, écume de rivage) — A5
 - [ ] T072 · Sous l’eau : brouillard, teinte, collision de caméra — A5
 - [ ] T073 · Orbite : planète lisible et atmosphère en EVA — A5
-- [ ] T078 · Eau transparente à turbidité variable — G8
+- [x] T078 · Eau transparente à turbidité variable — G8
 
 ## M6 — Performance et finition
 
