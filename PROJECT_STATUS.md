@@ -11,3 +11,9 @@ La qualité visuelle, la vue orbitale, les biomes, la navigation et les performa
 ## Diagnostic des règles de biomes
 
 `/Game/ProceduralPlanet/Prototype/M_BiomeRulesDiagnostic` visualise les masques calculés du matériau procédural : rouge pour la pente rocheuse, vert pour l'altitude enneigée et bleu pour l'aridité. Un aperçu dans l'éditeur a montré le masque de neige sur un sommet, le masque de roche sur une pente et leur absence à proximité du point de départ. Ces observations ponctuelles ne remplacent pas une validation complète des biomes ni des performances en jeu.
+
+## Prototype PCG : limites de végétation
+
+`PCG_GlobalUndergrowth_BiomeAware` filtre les points selon leur distance au centre de la planète (actuellement origine du monde) : rayon de 299 700 à 310 000 cm, puis produit scalaire entre la verticale radiale et la normale de surface supérieur ou égal à 0,85. Ces seuils correspondent au niveau de mer d'essai et au début du masque de neige du matériau. Les paramètres doivent être généralisés si la planète change de centre ou de rayon. Le biome aride du shader n'est pas encore partagé avec le PCG.
+
+Essai isolé sur le relief expérimental : 5 000 points échantillonnés, 2 603 retenus après altitude et 2 578 après pente. La variante n'est pas encore appliquée au niveau jouable ; les performances et la cohérence du placement sur la planète complète restent à valider.
