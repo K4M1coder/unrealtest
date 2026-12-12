@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**17 / 73 tâches vérifiées.**
+**19 / 80 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,10 +12,10 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 4 / 7 |
 | M2 | Déplacements (Apex, escalade, plongée) | 0 / 8 |
 | M3 | Véhicules, orbite et EVA | 1 / 8 |
-| M4 | Richesse des environnements | 1 / 14 |
-| M5 | Rendu photoréaliste | 0 / 11 |
-| M6 | Performance et finition | 1 / 6 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 2 / 6 |
+| M4 | Richesse des environnements | 1 / 16 |
+| M5 | Rendu photoréaliste | 0 / 12 |
+| M6 | Performance et finition | 2 / 7 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 3 / 9 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -76,6 +76,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T068 · Grottes : entrées dans les falaises et volumes intérieurs — B12
 - [ ] T069 · Déserts, dunes et canyons identifiables — B13
 - [ ] T070 · Tenues et accessoires du personnage — C13
+- [ ] T076 · Tapis d’herbe dense autour du joueur — B14
+- [ ] T079 · Étude de la démo Unity et des tutoriels, compétence de veille — B15, F8
 
 ## M5 — Rendu photoréaliste
 
@@ -90,6 +92,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T071 · Revoir l’ombrage de l’eau (Single Layer Water, profondeur, écume de rivage) — A5
 - [ ] T072 · Sous l’eau : brouillard, teinte, collision de caméra — A5
 - [ ] T073 · Orbite : planète lisible et atmosphère en EVA — A5
+- [ ] T078 · Eau transparente à turbidité variable — G8
 
 ## M6 — Performance et finition
 
@@ -99,6 +102,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T038 · Retirer les autres systèmes de déplacement après contrôle des références — C1 (après T010)
 - [ ] T039 · Essai d’endurance de 15 minutes sans erreur — E5 (après T037)
 - [ ] T040 · Documentation finale et bilan des critères — E5 (après T039)
+- [x] T080 · Profilage Unreal Insights outillé — E10
 
 ## M7 — Monde vivant : eau, traces, végétation réactive, destruction
 
@@ -108,6 +112,9 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T064 · Végétation écartée par le joueur et les véhicules (WPO) — G4, B5
 - [ ] T065 · Fauchage des plantes et dégâts aux arbres — G5
 - [ ] T066 · Rochers et falaises destructibles en Geometry Collections — G6
+- [x] T074 · Cheveux longs simulés et vent commun sur la végétation — C14, G4
+- [ ] T075 · Vêtements réagissant au vent (Chaos Cloth) — C15
+- [ ] T077 · Courants marins : houle, rivages, écume — G7
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 

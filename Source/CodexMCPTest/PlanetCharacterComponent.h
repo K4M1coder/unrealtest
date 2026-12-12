@@ -101,6 +101,16 @@ private:
 	void LeaveMarks();
 	bool bFootDown[2] = { false, false };
 
+	/** Long simulated hair on the visible character, blown by the wind and the run. */
+	void UpdateHair();
+	TWeakObjectPtr<class UGroomComponent> Hair;
+
+	/** Feeds the vegetation materials: wind, gust fronts and who is pushing through the plants. */
+	void UpdateWind(float Dt);
+	UPROPERTY()
+	TObjectPtr<class UMaterialParameterCollection> WindParameters;
+	double GustTravel = 0.0;
+
 	UPROPERTY()
 	TObjectPtr<APawn> Vehicle;
 

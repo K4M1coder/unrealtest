@@ -7,11 +7,20 @@ namespace
 	const double Lengths[4] = { 5200.0, 3100.0, 1900.0, 1100.0 };
 	const double Amplitudes[4] = { 38.0, 22.0, 12.0, 7.0 };
 	constexpr double ShoreFade = 400.0;
+	constexpr double BreezeSpeed = 130.0;
 }
 
 double PlanetWaves::WindGain(double Time)
 {
 	return 1.0 + 0.35 * FMath::Sin(Time * 0.061) + 0.15 * FMath::Sin(Time * 0.17);
+}
+
+FVector PlanetWaves::Wind(double Time)
+{
+	// The direction swings slowly, the strength follows the gusts that raise the swell.
+	const double Heading = 0.6 * FMath::Sin(Time * 0.043) + 0.25 * FMath::Sin(Time * 0.71);
+	const double Gust = WindGain(Time);
+	return FVector(FMath::Cos(Heading), FMath::Sin(Heading), 0.0) * (BreezeSpeed * Gust * Gust);
 }
 
 double PlanetWaves::Height(const FVector& Local, double Time, double DepthCm)

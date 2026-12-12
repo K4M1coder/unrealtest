@@ -11,6 +11,9 @@ namespace PlanetWaves
 	/** How hard the wind blows on the sea, about 1; gusts last tens of seconds. */
 	CODEXMCPTEST_API double WindGain(double Time);
 
+	/** The one wind of the planet (hair, vegetation), along the ground, cm/s. Same gusts as the sea. */
+	CODEXMCPTEST_API FVector Wind(double Time);
+
 	/** Wave height above sea level at a planet space position. Waves die out in shallow water. */
 	CODEXMCPTEST_API double Height(const FVector& Local, double Time, double DepthCm);
 }

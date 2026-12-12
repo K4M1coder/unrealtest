@@ -38,6 +38,13 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R28 | Dégâts : plantes fauchées par les véhicules, arbres abîmés, rochers et falaises destructibles | G5, G6 |
 | R29 | Plus de vêtements et d’accessoires sur le personnage | C13 |
 | R30 | Aucun asset sous le standard visé, sauf s’il peut être mis à niveau facilement ; choix validé par agents explorateurs et critiques avec images comparées | A9, F7 |
+| R31 | Cheveux longs avec inertie, déformés par les mouvements, les collisions et le vent | C14 |
+| R32 | Le même vent agit sur les cheveux, la végétation et les tissus | G4, C15 |
+| R33 | Herbe en très grande quantité, réaliste, sans perte de performance | B14 |
+| R34 | Les courants marins pilotent la houle au large, les vagues de rivage et l’écume (océans et rivières) | G7 |
+| R35 | Eau transparente, plus ou moins trouble selon la profondeur, le courant et les mouvements | G8 |
+| R36 | Trouver les coûts avec les données de profilage d’Unreal (images, scripts, Blueprints) | E10 |
+| R37 | Étudier la démo de terrain procédural d’Unity (forêt dense, rochers) et les tutoriels (transcriptions, docs) ; se créer des compétences au besoin | B15, F8 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 
