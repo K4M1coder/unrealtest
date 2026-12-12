@@ -3,8 +3,9 @@
 ## Reprendre ici
 
 Version 0.2.0 ; cheveux longs et vent commun ajoutés depuis. Suite, dans cet ordre (demandes récentes) :
-0. Herbe dense (T076), courants, vagues et écume (T077), eau transparente (T078), étude de la démo Unity
-   et des tutoriels (T079), vent sur les vêtements (T075). Performance à 18,3 ms pour 16,7 visés.
+0. Courants, vagues et écume (T077), eau transparente (T078), vent sur les vêtements (T075).
+   Performance à 19,2 ms pour 16,7 visés : le gouverneur réduit le détail à 0,40, donc arbres et buissons
+   s’arrêtent trop près. À traiter avant d’ajouter du contenu.
 Puis :
 1. Parc de véhicules et assets (M8) : rien en local pour moto, vélo, hélicoptère, vaisseau, sous-marin ;
    Cargo est installé mais sans kit téléchargé (téléchargement par le titulaire du compte). Voir `ASSETS.md`.
@@ -14,6 +15,10 @@ Puis :
 Essai complet : éditeur ouvert, PIE, `sh Scripts/agent/ue.sh Scripts/agent/playtest.py` (environ 6 min).
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-12 — Claude (tapis d’herbe, T076)
+- Strate 3 : cellules de 18 m dans 35 m, petites touffes Nanite sans ombres ni présence dans le tracé de rayons.
+- Capture en jeu : prairie dense ; +0,7 ms. Essai seulement à l’arrêt : pas encore mesuré en déplacement.
 
 ### 2026-12-12 — Claude (veille, extensions, travail à plusieurs, R38 à R40)
 - `Scripts/agent/coord.py` (réservations, notes, reprise ; 8 tests) et garde dans `ue.sh`, `build.sh`,
