@@ -37,3 +37,17 @@ Ajouter à la commande ci-dessus `-trace=cpu,gpu,frame,bookmark -statnamedevents
 Les totaux couvrent toute la capture, chargement compris.
 
 **Pas encore mesuré :** en vol, en orbite, en forêt dense, à-coups en déplacement.
+
+## Où est la limite (2026-12-13, vue fixe, jeu seul, herbe au loin comprise : 19,5 ms)
+
+| Essai | Image | GPU | Conclusion |
+|---|---|---|---|
+| `r.HairStrands.Simulation 0` (les mèches ne sont plus dessinées non plus) | 17,3 ms | 15,2 ms | cheveux ≈ 2,2 ms : principal levier |
+| `r.ScreenPercentage 50` | 16,7 ms | 15,1 ms | coût surtout indépendant des pixels |
+| Solveur des cheveux 3 sous-pas × 3 itérations | 19,5 ms | 18,2 ms | gain nul et mèches étirées en courant : rejeté |
+| Calcul asynchrone (TSR, Lumen, ombres Nanite) | 19,5 ms | 18,1 ms | aucun gain |
+| `r.HairStrands.Visibility.MSAA.SamplePerPixel 2` | 19,5 ms | 18,2 ms | aucun gain |
+| `r.AllowOcclusionQueries 0` | 19,1 ms | 17,9 ms | gain faible |
+| Lancer de rayons matériel coupé | 19,3 ms | 18,1 ms | gain faible |
+
+Tenir 16,7 ms demande un arbitrage visuel (cheveux simulés, résolution ou ombres).
