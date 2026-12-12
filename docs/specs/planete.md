@@ -18,6 +18,7 @@ Une planète variée, toujours identique pour une même graine.
 - Étant donné une direction quelconque, alors la hauteur reste entre les bornes et les poids entre 0 et 1.
 - Étant donné une graine, quand on cherche le point de départ, alors il est au-dessus de l'eau.
 - Étant donné une hauteur négative, alors le biome est « sous l'eau ».
+- Au moins 1 % des terres est trop raide pour marcher (falaises à escalader).
 
 ## Tests
 `Source/CodexMCPTest/Tests/PlanetShapeTests.cpp`. Aspect des biomes : en jeu.

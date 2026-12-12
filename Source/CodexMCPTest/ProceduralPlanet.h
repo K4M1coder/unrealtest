@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "Async/Future.h"
 #include "PlanetShape.h"
+#include "PlanetDetail.h"
 #include "ProceduralPlanet.generated.h"
 
 class UProceduralMeshComponent;
@@ -241,6 +242,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet")
 	int32 GetInstanceCount() const;
 
+	/** 1 = full detail; lower when the frame budget is exceeded. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
+	float GetDetailFactor() const { return float(Governor.Factor); }
+
+	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
+	int32 GetHiddenByHorizon() const { return HorizonCulled; }
+
 	virtual void Tick(float DeltaSeconds) override;
 	virtual bool ShouldTickIfViewportsOnly() const override { return true; }
 	virtual void BeginPlay() override;
@@ -264,17 +272,32 @@ private:
 		TFuture<TSharedPtr<FPlanetScatterData>> Pending;
 		TArray<TWeakObjectPtr<UHierarchicalInstancedStaticMeshComponent>> Components;
 		bool bBuilt = false;
+		/** Middle of the cell, planet space. */
+		FVector Center = FVector::ZeroVector;
+		/** Instance collision bodies exist only next to the player. */
+		bool bSolid = false;
 	};
 
 	TArray<TWeakObjectPtr<AActor>> Riders;
 	TArray<TWeakObjectPtr<APawn>> Vehicles;
+	/** A car left far behind is unloaded; this remembers where it stood (planet space). */
+	struct FParkedCar
+	{
+		TSubclassOf<APawn> Class;
+		FTransform Local;
+		TWeakObjectPtr<APawn> Actor;
+	};
+	TArray<FParkedCar> Cars;
 	TWeakObjectPtr<APawn> DrivenVehicle;
 
 	FPlanetShape Shape;
 	TMap<FPlanetKey, FChunk> Chunks;
 	TMap<FPlanetKey, FCell> Cells;
 	uint64 Frame = 0;
+	/** Sheds detail when frames are too slow (game only). */
+	PlanetDetail::FGovernor Governor;
 	int32 InFlight = 0;
+	int32 HorizonCulled = 0;
 	bool bInitialised = false;
 
 	void Initialise();
@@ -287,8 +310,10 @@ private:
 	void UpdateScatter(const FVector& LocalView);
 	void UploadCell(FCell& Cell, const FPlanetScatterData& Data);
 	void DestroyCell(FCell& Cell);
+	void SetCellSolid(FCell& Cell, bool bSolid);
 	void AttachExplorer();
 	void RecenterOnPlayer();
 	void UpdateVehicles(const FVector& PlayerLocation);
-	FVector FindSiteNear(const FVector& Dir, double MinDistance, bool bWater) const;
+	APawn* SpawnCar(FParkedCar& Car);
+	FVector FindSiteNear(const FVector& Dir, double MinDistance, bool bWater, const TArray<FVector>& Taken) const;
 };

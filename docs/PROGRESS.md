@@ -2,11 +2,30 @@
 
 ## Reprendre ici
 
-0.1.0 jouable : carte `PlanetExplorer`, terrain, végétation, voitures, marche, saut, orbite (captures dans
-`docs/captures/`). Tests 4/4. Restent non vérifiés : glissade, nage, escalade, conduite, tour de planète.
-Prochaine tâche : `python Scripts/agent/tasks.py next` (T010 puis découpage du composant personnage).
+Version 0.2.0 (déplacements et véhicules vérifiés). Suite, dans cet ordre :
+1. Parc de véhicules et assets (M8) : rien en local pour moto, vélo, hélicoptère, vaisseau, sous-marin ;
+   Cargo est installé mais sans kit téléchargé (téléchargement par le titulaire du compte). Voir `ASSETS.md`.
+2. Océan dynamique (T061), traces, végétation réactive, destruction (M7).
+3. Défauts visibles : caméra dans l'hybride, sous-marin sombre, motif en damier de l'eau au rivage,
+   nuages granuleux, rochers à facettes.
+Essai complet : éditeur ouvert, PIE, `sh Scripts/agent/ue.sh Scripts/agent/playtest.py` (environ 6 min).
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-12 — Claude (essai complet, clavier, dérapage, nouvelles demandes)
+- Essai scripté : tous les scénarios passent. La voiture « immobile » butait sur le véhicule voisin : sites de
+  départ espacés de 12 m. Rebond mural : l'essai appuyait trop tard ou trop tôt.
+- QWERTY/AZERTY par position physique (`PlanetKeys`), dérapage (6° sans frein à main, 35° avec). Tests 12/12.
+- R19 à R30, critères G, B11-B13, C13, D8-D10, E9, A9, F7 ; inventaire des assets (`ASSETS.md`).
+
+### 2026-12-12 — Claude (déplacements, contenus, crash)
+- Règles pures `PlanetMoves`, entrées simulables `PlanetInput`, HUD séparé, plongée, rebond mural, EVA. Tests 7/7.
+- Animations nage / surplace / escalade générées, glissade sans root motion, bateau, avion, hybride
+  (`build_assets.py`) ; MetaHuman Kellan affiché en jeu.
+- **Crash** dès ~80 m de marche : couper la simulation physique d'une voiture Chaos lointaine. Un premier
+  diagnostic (corps d'instances au recentrage) était faux. Les voitures lointaines sont maintenant détruites
+  puis recréées. La collision des instances reste limitée aux cellules proches (mémoire).
+- R18 (niveaux de détail de l'orbite au grain) : spec, critères A8, B10, E8, tâches.
 
 ### 2026-12-12 — Claude (ingénierie et premier essai en jeu)
 - Règles d'ingénierie, domaine, specs, README, changelog, version 0.1.0, critères F.

@@ -1,0 +1,80 @@
+# Spec : niveaux de détail, de l'orbite au grain de sable
+
+Demandes : R18 · Critères : A8, B10, E4, E8 · Tâches : voir `tasks.py list`
+
+## But
+Passer de la planète entière au grain de sable mouillé par les vagues, ou au brin d'herbe couché par le vent
+sur une colline au fond d'une vallée enneigée, sans chargement : ne calculer que ce qui se voit ou se touche,
+et se débarrasser du reste avant que la mémoire ou les images par seconde n'en souffrent.
+
+Inspiration demandée : un plugin de scènes de système solaire. Il n'est pas dans le projet et n'a pas été
+identifié (le plus proche trouvé : WorldScape) ; cette spec suit les techniques courantes de terrain planétaire.
+
+## Règles
+
+### Paliers (distance au regard)
+
+| Palier | Distance | Géométrie | Objets | Matière et mouvement | Collision |
+|---|---|---|---|---|---|
+| P0 orbite | > 3 km | tuiles racines, ~23 m par sommet | aucun | couleur des biomes, océan en shader, nuages | non |
+| P1 région | 700 m – 3 km | niveaux 4-5 | imposteurs de forêt | relief par normales | non |
+| P2 paysage | 170 – 700 m | niveaux 5-6 | arbres, gros rochers | vent d'ensemble (rafales visibles sur les pentes) | non |
+| P3 local | 65 – 170 m | niveau 6, ~2,3 m | arbustes, troncs, pierres | vent par plante | oui |
+| P4 proche | 10 – 65 m | niveaux 7-8, 0,6 – 1,2 m | herbe, fleurs | herbe courbée par le vent | oui |
+| P5 contact | 1,5 – 10 m | niveau 9, ~30 cm, déplacement Nanite | galets, brindilles, coquillages | herbe écartée par le joueur | oui |
+| P6 grain | < 1,5 m | aucune géométrie en plus | aucun | grain dans le matériau (normales, parallaxe), sable mouillé | — |
+
+Un grain de sable n'est jamais un objet : au-delà de P5, le détail est dans le matériau.
+
+### Une seule source pour chaque phénomène
+- **Vagues** : la même fonction (temps, position) anime la mer et mouille le sable ; le sable sèche en quelques
+  secondes après le retrait.
+- **Vent** : un champ unique (direction, force, rafales) pour l'herbe, les arbres, les particules et les vagues.
+- **Neige** : poids de biome existant, identique au sol et sur les sommets lointains.
+
+### Calculer, garder, décharger
+Chaque tuile ou cellule est dans un état :
+
+1. **Affichée** : dans le palier, devant l'horizon.
+2. **En cache** : générée mais cachée (derrière, hors champ, parent ou enfant d'une tuile affichée).
+3. **Détruite** : composant et données libérés ; la graine suffit à la recréer à l'identique.
+
+- **Horizon** : ce qui est sous l'horizon, relief compris, n'est ni généré ni affiché. Au sol, cela couvre la
+  grande majorité de la sphère.
+- **Champ de vision** : le rendu écarte déjà le hors-champ ; la génération le traite en dernier, sans le
+  supprimer (on se retourne vite, et la collision doit exister tout autour).
+- **Vitesse** : en vol, les paliers P4 à P6 ne sont pas générés (on ne les verrait pas).
+- **Saut long** (téléportation) : tout décharger, puis régénérer à l'arrivée.
+
+### Budgets et délestage
+
+| Ressource | Budget |
+|---|---|
+| Temps par image | 16,7 ms |
+| Tuiles vivantes (affichées + cache) | 700 |
+| Instances de végétation | 60 000 |
+| Mémoire du processus en jeu | 12 Go |
+| Envoi au moteur | 2 ms par image |
+
+Quand un budget est dépassé pendant une seconde, un facteur de détail baisse par crans ; il remonte après
+cinq secondes sous 80 % du budget (pour ne pas osciller). Ordre du délestage : galets et brindilles, densité de
+l'herbe, rayon des arbustes, rayon des arbres, finesse du terrain. Si la mémoire reste critique, le cache est
+détruit en premier.
+
+## Critères d'acceptation
+- Étant donné un joueur au sol, quand on compte les tuiles au-delà de l'horizon, alors aucune n'est affichée.
+- Étant donné des images de 25 ms pendant 1 s, alors le facteur de détail baisse d'un cran.
+- Étant donné des images de 12 ms pendant 5 s, alors il remonte d'un cran, jamais au-dessus de 1.
+- Étant donné la mémoire au-delà du budget, alors le cache est vidé.
+- Étant donné le joueur au bord de l'eau, alors le sable atteint par une vague est mouillé puis sèche.
+
+## Tests
+Horizon, délestage et choix du palier : fonctions pures (`PlanetDetail`), tests d'abord. Vent, vagues, grain :
+en jeu, avec captures.
+
+## État mesuré au 2026-12-12 (avant cette spec)
+546 tuiles (528 affichées), jusqu'à 18 761 instances, 44 à 55 images/s en PIE éditeur. Finesse maximale du sol :
+2,3 m par sommet (P3) : les paliers P4 à P6 restent à faire. Pas de vent, pas de sable mouillé.
+
+## Hors périmètre
+Simulation de grains, simulation de fluide, érosion en temps réel.

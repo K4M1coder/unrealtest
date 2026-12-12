@@ -1,0 +1,28 @@
+#include "PlanetDetail.h"
+
+bool PlanetDetail::IsBelowHorizon(const FVector& PatchDir, double PatchHalfAngle, const FVector& ViewerDir,
+	double ViewerHeight, double MaxRelief, double Radius)
+{
+	// Sea level is the occluder: the eye sees to its own horizon, plus what rises above the far one.
+	const double Reach = FMath::Acos(Radius / (Radius + FMath::Max(0.0, ViewerHeight)))
+		+ FMath::Acos(Radius / (Radius + MaxRelief));
+	const double Angle = FMath::Acos(FMath::Clamp(FVector::DotProduct(PatchDir, ViewerDir), -1.0, 1.0));
+	return Angle - PatchHalfAngle > Reach;
+}
+
+void PlanetDetail::FGovernor::Update(double FrameMs, double Dt)
+{
+	// Between the two thresholds nothing accumulates, which prevents oscillation.
+	Over = FrameMs > BudgetMs ? Over + Dt : 0.0;
+	Under = FrameMs < BudgetMs * 0.8 ? Under + Dt : 0.0;
+	if (Over >= 1.0)
+	{
+		Factor = FMath::Max(MinFactor, Factor - Step);
+		Over = 0.0;
+	}
+	else if (Under >= 5.0)
+	{
+		Factor = FMath::Min(1.0, Factor + Step);
+		Under = 0.0;
+	}
+}

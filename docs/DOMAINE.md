@@ -24,6 +24,8 @@ Le domaine Planète reste pur (ni acteur ni rendu) : c'est lui qu'on teste en pr
 | Cellule | zone de végétation chargée autour du joueur |
 | Strate | 0 herbe, 1 sous-bois et pierres, 2 arbres et rochers |
 | Recentrage | rotation de la planète pour que la verticale du joueur reste Z |
+| Palier (P0-P6) | niveau de détail selon la distance au regard (spec `niveaux-de-detail`) |
+| Délestage | baisse du détail pour tenir un budget |
 | Passager (rider) | acteur emporté par le recentrage |
 | Action | état de déplacement hors marche standard : glissade, nage, escalade, ragdoll, conduite |
 

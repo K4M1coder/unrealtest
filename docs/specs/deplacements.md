@@ -1,0 +1,32 @@
+# Spec : déplacements
+
+Demandes : R6, R7, R14 · Critères : C3, C4, C5, C7, C8, C9, C10, E1 · Tâches : T012 à T018, T021 à T023, T044
+
+## But
+Se déplacer vite et sans rupture : courir, glisser, rebondir, grimper, nager, plonger, flotter en apesanteur.
+
+## Règles
+- **Glissade** : à partir de 420 cm/s au sol, touche s'accroupir. La pente accélère ou freine ; la direction se
+  corrige (60°/s) sans gagner de vitesse ; vitesse maximale 2200 cm/s ; fin sous 250 cm/s.
+- **Slide-hop** : sauter pendant la glissade conserve l'élan horizontal.
+- **Rebond mural** : en l'air, nouvel appui sur saut contre une paroi abordée à plus de 200 cm/s :
+  renvoi d'au moins 450 cm/s à l'opposé et de 520 cm/s vers le haut.
+- **Escalade** : saut maintenu contre une paroi de plus de 52° ; s'accroupir pour lâcher ; rétablissement au sommet.
+- **Surface** : flotte les pieds à 100 cm sous l'eau.
+- **Plongée** : s'accroupir, ou avancer en regardant vers le bas. Sous l'eau, déplacement en 3D
+  (saut monte, s'accroupir descend). Souffle 30 s, remontée forcée à zéro, retour en 6 s à la surface.
+- **EVA** : au-dessus de 600 m. Apesanteur au-delà de 800 m, gravité progressive entre les deux. Propulsion
+  6 axes avec inertie (600 cm/s², ×3 avec course). En retombant, saut maintenu freine à 600 cm/s jusqu'au sol.
+
+## Critères d'acceptation
+- Étant donné une glissade en descente, quand le temps passe, alors la vitesse augmente.
+- Étant donné une glissade à plat avec une direction latérale, alors la vitesse est inchangée et le cap tourne.
+- Étant donné un rebond, alors la vitesse s'éloigne de la paroi et monte.
+- Étant donné le joueur sans air, alors il remonte.
+- Étant donné une altitude de 900 m, alors la gravité est nulle ; à 500 m elle est totale.
+
+## Tests
+Règles pures : `Tests/PlanetMovesTests.cpp`. Enchaînements : PIE avec entrées simulées (`PlanetInput`).
+
+## Hors périmètre
+Tyroliennes, tap-strafe, combat.
