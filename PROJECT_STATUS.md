@@ -33,3 +33,7 @@ Dans `SandboxCharacter_CMC`, l’action `IA_Move` utilise les vecteurs avant et 
 ## Essai combiné du relief et de l’océan
 
 En PIE, la sphère de relief `SM_GlobalRelief_WideClearing`, le matériau de biomes et la sphère d’eau `SM_OceanSphere_Test` ont été affichés ensemble avec l’atmosphère et les nuages. Les côtes apparaissent là où les deux sphères se croisent, mais la vue orbitale reste très lisse, claire et peu réaliste ; la végétation existante ne suit pas ce relief. Cet essai n’a pas été conservé dans la carte : le relief visible ne correspond pas encore à la surface parcourue. Les deux acteurs de la carte utilisés pour la démonstration ont été restaurés après l’essai.
+
+## Essai de variation du matériau à grande échelle
+
+`M_PlanetBiomes_Macro_Test` est une variante du matériau de biomes qui multiplie sa couleur par un bruit 3D évalué en position monde. L’essai orbital sur le relief expérimental montre des variations à grande échelle, mais aussi un motif répétitif et un aspect trop clair, encore loin du photoréalisme ; au sol, la répétition des textures et le décalage entre relief visible et sol parcouru restent manifestes. Le coût GPU du bruit n’a pas été mesuré. Ce matériau est conservé comme prototype et n’est pas appliqué à la carte jouable.
