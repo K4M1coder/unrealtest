@@ -4,11 +4,11 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**19 / 80 tâches vérifiées.**
+**19 / 82 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 7 / 7 |
+| M0 | Socle technique et suivi | 7 / 9 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 4 / 7 |
 | M2 | Déplacements (Apex, escalade, plongée) | 0 / 8 |
 | M3 | Véhicules, orbite et EVA | 1 / 8 |
@@ -27,6 +27,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T041 · Documents d’ingénierie : README, changelog, SemVer, domaine, specs, sécurité, performance — F1, F4, F5, F6
 - [x] T042 · Tests d’automatisation de `PlanetShape` — F2
 - [x] T043 · Flux Git : commit sur branche d’agent, rebase, fusion dans `master` — F3 (après T042)
+- [ ] T081 · Coordination multi-agents, reprise et neutralité fournisseur — F10, F11
+- [ ] T082 · Extensions du marketplace Anthropic — F9
 
 ## M1 — Premier jouable : la planète se voit et se parcourt
 

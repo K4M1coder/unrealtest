@@ -15,6 +15,13 @@ Essai complet : éditeur ouvert, PIE, `sh Scripts/agent/ue.sh Scripts/agent/play
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-12 — Claude (veille, extensions, travail à plusieurs, R38 à R40)
+- `Scripts/agent/coord.py` (réservations, notes, reprise ; 8 tests) et garde dans `ue.sh`, `build.sh`,
+  `start_editor.sh`. Procédures communes dans `docs/procedures/` ; `GEMINI.md` et `QWEN.md` renvoient à `AGENTS.md`.
+  Essayé avec ce seul agent : aucun essai réel avec un autre fournisseur.
+- Veille herbe dans `docs/veille/herbe.md` (`Scripts/agent/yt.py`). Démo Unity non identifiée.
+- 14 extensions du marketplace officiel installées (actives à la prochaine session) ; `clangd` manque.
+
 ### 2026-12-12 — Claude (cheveux longs, vent commun, profilage, R31 à R37)
 - Coupe longue (copie de la coupe MetaHuman) liée au visage, simulée. Piège : surcharger les réglages d’un groom
   désactive la simulation sans `SolverSettings.bEnableSimulation`.

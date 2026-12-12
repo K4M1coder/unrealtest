@@ -1264,6 +1264,35 @@
    "proof": "Scripts/agent/insights.ps1 exécuté sur une trace de 2400 images",
    "note": "",
    "updated": "2026-12-12"
+  },
+  {
+   "id": "T081",
+   "milestone": "M0",
+   "title": "Coordination multi-agents, reprise et neutralité fournisseur",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F10",
+    "F11"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T082",
+   "milestone": "M0",
+   "title": "Extensions du marketplace Anthropic",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F9"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
   }
  ],
  "criteria": [
@@ -1666,8 +1695,26 @@
   {
    "id": "F8",
    "text": "Veille outillée : transcriptions et documentation, compétence réutilisable",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "yt.py : 6 transcriptions extraites ; docs/veille/herbe.md"
+  },
+  {
+   "id": "F9",
+   "text": "Extensions utiles installées",
+   "score": 2,
+   "proof": "claude plugin list : 14 extensions installées et activées"
+  },
+  {
+   "id": "F10",
+   "text": "Travail parallèle et reprise sans conflit",
+   "score": 2,
+   "proof": "test_coord.py 8/8 ; second agent refusé sur l'éditeur par ue.sh"
+  },
+  {
+   "id": "F11",
+   "text": "Cadre utilisable par tout fournisseur et outil d’agent",
+   "score": 1,
+   "proof": "Fichiers et scripts neutres ; aucun essai avec un autre fournisseur"
   },
   {
    "id": "G1",
@@ -1721,8 +1768,8 @@
  "history": [
   {
    "date": "2026-12-12",
-   "got": 25,
-   "total": 75
+   "got": 28,
+   "total": 78
   }
  ]
 }

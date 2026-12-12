@@ -1,5 +1,7 @@
 #!/bin/sh
 # Start the editor and wait until the MCP server and Python remote execution answer.
+# Refuse when another agent holds the editor (Scripts/agent/coord.py).
+python "$(dirname "$0")/coord.py" guard editor || exit 1
 root=$(cd "$(dirname "$0")/../.." && pwd -W)
 powershell -NoProfile -Command "Start-Process 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' -ArgumentList ('\"' + '$root/CodexMCPTest.uproject' + '\"'),'-unattended'"
 echo "print(1)" > "$root/Intermediate/ping.py"

@@ -1,5 +1,9 @@
 #!/bin/sh
 # Compile the editor target. Close the editor first when headers or modules changed.
+# Refuse when another agent holds the build (Scripts/agent/coord.py).
+python "$(dirname "$0")/coord.py" guard build || exit 1
+# Refuse when another agent holds the editor (Scripts/agent/coord.py).
+python "$(dirname "$0")/coord.py" guard editor || exit 1
 root=$(cd "$(dirname "$0")/../.." && pwd -W 2>/dev/null || pwd)
 "/c/Program Files/Epic Games/UE_5.8/Engine/Build/BatchFiles/Build.bat" CodexMCPTestEditor Win64 Development -Project="$root/CodexMCPTest.uproject" -WaitMutex > "$root/Intermediate/agent_build.log" 2>&1
 code=$?

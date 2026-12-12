@@ -77,6 +77,23 @@ version. Calculs lourds hors du fil de jeu ; instances et Nanite pour le répét
 - Ne jamais réécrire `master`, ne jamais committer les fichiers d'autrui sans l'avoir demandé, pas de `push`
   sans demande.
 
+### Plusieurs agents à la fois, et reprise
+
+`Scripts/agent/coord.py` (`--help`) tient des réservations partagées par toutes les copies de travail, qui
+expirent sans signe de vie (45 min). Donner à chaque agent un nom `<modèle>-<rôle>` : `export AGENT_NAME=codex-herbe`, `gemini-ocean`,
+`qwen-docs`, `claude-integration`. Seuls Git, Python 3 et un terminal `sh` sont nécessaires ; le serveur MCP
+de l’éditeur est un confort, les scripts `ue.sh`, `build.sh` et `test.sh` suffisent sans lui.
+
+1. Avant de commencer : `coord.py claim task:T076`, puis un `git worktree` sur sa branche.
+2. Avant d’utiliser l’éditeur ou de compiler : `coord.py claim editor` (les scripts refusent si un autre le tient),
+   et `coord.py release editor` dès que possible. Un asset binaire modifié : `claim asset:/Game/...`.
+3. À chaque étape : `coord.py note T076 "fait / reste / piège"` (renouvelle les réservations).
+4. Fin : commit, `tasks.py done`, `release`.
+5. Reprise d’un agent arrêté (crash, crédits épuisés) : `coord.py status`, `coord.py handoff T076`, puis
+   `claim`. Vérifier l’état réel (diff, compilation) avant de se fier aux notes.
+
+`docs/tracking.json` et le journal ne sont modifiés que par l’agent qui intègre dans `master`.
+
 ## 7. Versions
 
 [SemVer](https://semver.org/lang/fr/) `MAJEUR.MINEUR.CORRECTIF`. Avant 1.0.0, un jalon terminé augmente

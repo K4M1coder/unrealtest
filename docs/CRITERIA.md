@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**25 / 75 critères acquis.**
+**28 / 78 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -102,7 +102,10 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | F5 | Sécurité : accès éditeur local seulement, aucun secret dans le dépôt | 2 | liaison 127.0.0.1 et TTL 0 (source UE) ; contrôle des secrets avant commit |
 | F6 | Budget de performance défini et mesuré à chaque version | 1 | budget écrit, rien de mesuré |
 | F7 | Chaque asset intégré est consigné : source, licence, contrôle visuel | 0 |  |
-| F8 | Veille outillée : transcriptions et documentation, compétence réutilisable | 0 |  |
+| F8 | Veille outillée : transcriptions et documentation, compétence réutilisable | 2 | yt.py : 6 transcriptions extraites ; docs/veille/herbe.md |
+| F9 | Extensions utiles installées | 2 | claude plugin list : 14 extensions installées et activées |
+| F10 | Travail parallèle et reprise sans conflit | 2 | test_coord.py 8/8 ; second agent refusé sur l'éditeur par ue.sh |
+| F11 | Cadre utilisable par tout fournisseur et outil d’agent | 1 | Fichiers et scripts neutres ; aucun essai avec un autre fournisseur |
 
 ## G. Monde vivant : eau, traces, destruction
 
@@ -121,4 +124,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 
 | Date | Acquis | Total |
 |---|---|---|
-| 2026-12-12 | 25 | 75 |
+| 2026-12-12 | 28 | 78 |
