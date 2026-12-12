@@ -506,6 +506,14 @@ float AProceduralPlanet::SeaHeightAt(const FVector& World) const
 	return float(PlanetWaves::Height(Local, GetWorld()->GetTimeSeconds(), -Shape.Height(Local.GetSafeNormal())));
 }
 
+bool AProceduralPlanet::FindSeat(const APawn* Vehicle, FVector& Seat) const
+{
+	if (CarClass && Vehicle && Vehicle->IsA(CarClass)) Seat = CarSeat;
+	else if (SecondCarClass && Vehicle && Vehicle->IsA(SecondCarClass)) Seat = SecondCarSeat;
+	else return false;
+	return true;
+}
+
 void AProceduralPlanet::SpawnVehicles()
 {
 	for (const TWeakObjectPtr<APawn>& V : Vehicles)

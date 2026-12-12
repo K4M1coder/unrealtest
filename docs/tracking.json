@@ -970,8 +970,8 @@
    "id": "T060",
    "milestone": "M3",
    "title": "Personnage au volant : sièges, pose assise, entrée et sortie",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "Claude",
    "criteria": [
     "D9"
    ],
@@ -1117,6 +1117,48 @@
    "agent": "",
    "criteria": [
     "C13"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T071",
+   "milestone": "M5",
+   "title": "Revoir l’ombrage de l’eau (Single Layer Water, profondeur, écume de rivage)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A5"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T072",
+   "milestone": "M5",
+   "title": "Sous l’eau : brouillard, teinte, collision de caméra",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A5"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-12"
+  },
+  {
+   "id": "T073",
+   "milestone": "M5",
+   "title": "Orbite : planète lisible et atmosphère en EVA",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A5"
    ],
    "depends": [],
    "proof": "",
@@ -1386,8 +1428,8 @@
   {
    "id": "D9",
    "text": "Personnage assis et visible dans chaque véhicule, entrée et sortie animées",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "PIE 2026-12-12 : conducteur assis visible dans le buggy (capture), voiture de sport vitres opaques ; un pied dépasse ; bateau, avion, hybride sans cockpit ; entrée/sortie non animées"
   },
   {
    "id": "D10",

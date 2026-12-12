@@ -5,6 +5,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Ajouté
+- Conducteur assis et visible dans les voitures (pose générée) ; un pied dépasse sous le buggy.
 - Océan à houle géométrique, écume irrégulière et moutons par vent fort ; bateau et nageur suivent les vagues.
 
 ### Corrigé

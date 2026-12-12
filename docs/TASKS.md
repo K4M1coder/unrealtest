@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**15 / 70 tâches vérifiées.**
+**15 / 73 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -13,7 +13,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M2 | Déplacements (Apex, escalade, plongée) | 0 / 8 |
 | M3 | Véhicules, orbite et EVA | 1 / 8 |
 | M4 | Richesse des environnements | 1 / 14 |
-| M5 | Rendu photoréaliste | 0 / 8 |
+| M5 | Rendu photoréaliste | 0 / 11 |
 | M6 | Performance et finition | 0 / 6 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 1 / 6 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
@@ -58,7 +58,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T023 · EVA : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage — C10 (après T022)
 - [~] T058 · Disposition clavier détectée (QWERTY/AZERTY) à pied et en véhicule — E9 **[Claude]**
 - [x] T059 · Dérapage au frein à main (pneus arrière, couple, aide au contre-braquage) — D8
-- [ ] T060 · Personnage au volant : sièges, pose assise, entrée et sortie — D9
+- [~] T060 · Personnage au volant : sièges, pose assise, entrée et sortie — D9 **[Claude]**
 
 ## M4 — Richesse des environnements
 
@@ -87,6 +87,9 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T046 · Neige trop brûlée et nuages granuleux — A2, A3, A4
 - [ ] T050 · Vagues partagées mer/sable et sable mouillé, grain dans le matériau — A5, A8 (après T049)
 - [ ] T051 · Champ de vent unique : herbe, arbres, rafales sur les pentes — B5, B10 (après T049)
+- [ ] T071 · Revoir l’ombrage de l’eau (Single Layer Water, profondeur, écume de rivage) — A5
+- [ ] T072 · Sous l’eau : brouillard, teinte, collision de caméra — A5
+- [ ] T073 · Orbite : planète lisible et atmosphère en EVA — A5
 
 ## M6 — Performance et finition
 
