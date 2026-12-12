@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**21 / 67 critères acquis.**
+**22 / 67 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -43,7 +43,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
-| C1 | Un seul système de déplacement (CharacterMovement + `SandboxCharacter_CMC`) | 1 | autres systèmes pas encore retirés |
+| C1 | Un seul système de déplacement (CharacterMovement + `SandboxCharacter_CMC`) | 2 | 2026-12-12 : personnages Mover, modes de déplacement et niveaux de démonstration supprimés ; la carte charge 610 assets de moins ; essai scripté complet sans erreur ; restent des données d'animation inertes |
 | C2 | Marcher, courir, sprinter, s'accroupir, sauter avec animations fluides (motion matching) | 1 | PIE : marche 350 cm/s et saut vérifiés ; sprint et accroupi non testés |
 | C3 | Glissade Apex : élan conservé, accélération en descente, direction contrôlable | 2 | playtest PIE 2026-12-12 : glissade à élan conservé, 823 puis 667 cm/s ; règle testée (Moves.Slide) |
 | C4 | Saut glissé et enchaînements conservant l'élan (slide-hop), contrôle aérien | 2 | playtest PIE 2026-12-12 : saut glissé conservant 749 cm/s |
@@ -113,4 +113,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 
 | Date | Acquis | Total |
 |---|---|---|
-| 2026-12-12 | 21 | 67 |
+| 2026-12-12 | 22 | 67 |

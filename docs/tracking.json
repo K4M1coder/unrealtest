@@ -627,15 +627,15 @@
    "id": "T038",
    "milestone": "M6",
    "title": "Retirer les autres systèmes de déplacement après contrôle des références",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "Claude",
    "criteria": [
     "C1"
    ],
    "depends": [
     "T010"
    ],
-   "proof": "",
+   "proof": "référenceurs contrôlés, essai PIE slide/swim/climb/véhicules PASS",
    "note": "",
    "updated": "2026-12-12"
   },
@@ -1302,8 +1302,8 @@
   {
    "id": "C1",
    "text": "Un seul système de déplacement (CharacterMovement + `SandboxCharacter_CMC`)",
-   "score": 1,
-   "proof": "autres systèmes pas encore retirés"
+   "score": 2,
+   "proof": "2026-12-12 : personnages Mover, modes de déplacement et niveaux de démonstration supprimés ; la carte charge 610 assets de moins ; essai scripté complet sans erreur ; restent des données d'animation inertes"
   },
   {
    "id": "C2",
@@ -1573,7 +1573,7 @@
  "history": [
   {
    "date": "2026-12-12",
-   "got": 21,
+   "got": 22,
    "total": 67
   }
  ]

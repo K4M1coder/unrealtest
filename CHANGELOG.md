@@ -4,6 +4,10 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 
 ## [Non publié]
 
+### Supprimé
+- Personnages Mover (et ragdoll Mover), leurs modes de déplacement, les niveaux RagdollLevel et NPCLevel, deux
+  notifications d’animation et la zone zéro-G de démonstration, anciennes sauvegardes du prototype.
+
 ### Ajouté
 - Empreintes de pas et traces de pneus dans la neige et le sable (décalques, 192 au plus).
 - Conducteur assis et visible dans les voitures (pose générée) ; un pied dépasse sous le buggy.
