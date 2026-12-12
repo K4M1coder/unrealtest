@@ -4,12 +4,12 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**22 / 83 tâches vérifiées.**
+**23 / 83 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 7 / 9 |
-| M1 | Premier jouable : la planète se voit et se parcourt | 4 / 7 |
+| M1 | Premier jouable : la planète se voit et se parcourt | 5 / 7 |
 | M2 | Déplacements (Apex, escalade, plongée) | 0 / 8 |
 | M3 | Véhicules, orbite et EVA | 1 / 8 |
 | M4 | Richesse des environnements | 3 / 17 |
@@ -36,7 +36,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T006 · Liste des espèces de végétation Nanite — B3, E7
 - [x] T007 · Carte `PlanetExplorer` : ciel, nuages, lumière, Lumen, mode de jeu, carte par défaut — A2, A3, A4
 - [x] T009 · Vérifier en jeu relief, océan, biomes, végétation ; captures sol et orbite — A1, A4, A5, B1, B2, B3 (après T005)
-- [ ] T010 · Vérifier en jeu marcher, courir, sauter, s’accroupir, traversée — C2, C6 (après T005)
+- [x] T010 · Vérifier en jeu marcher, courir, sauter, s’accroupir, traversée — C2, C6 (après T005)
 - [ ] T011 · Vérifier le tour de planète (recentrage, gravité, filet de sécurité) — D6 (après T010)
 - [ ] T045 · Point de départ tempéré (loin de la limite des neiges) — B2
 

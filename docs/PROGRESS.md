@@ -16,6 +16,12 @@ Essai complet : éditeur ouvert, PIE, `sh Scripts/agent/ue.sh Scripts/agent/play
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-13 — Claude (allures à pied, T010)
+- Scénario `gait` ajouté à `playtest.py` : il injecte les actions Enhanced Input de GASP (les touches simulées
+  de `PlanetInput` ne les atteignent pas). Course 500, sprint 700, accroupi 225, saut, rebord de 2 m : vus.
+- Non jugé : fluidité des transitions, animation de saut d’obstacle sur un mur bas.
+- Performance : leviers mesurés dans `PERF.md` ; 16,7 ms demande un arbitrage visuel du titulaire.
+
 ### 2026-12-12 — Claude (herbe au loin, T083)
 - Cinquième strate (touffes larges, 150 m, sans ombre) sur les mêmes cellules que la couverture du sol ; le
   gouverneur ne réduit plus les strates d’herbe sous 0,8. L’herbe suit la neige peinte par le sol.

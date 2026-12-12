@@ -157,8 +157,8 @@
    "id": "T010",
    "milestone": "M1",
    "title": "Vérifier en jeu marcher, courir, sauter, s’accroupir, traversée",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "Claude",
    "criteria": [
     "C2",
     "C6"
@@ -166,9 +166,9 @@
    "depends": [
     "T005"
    ],
-   "proof": "",
+   "proof": "playtest gait : course 500, sprint 700, accroupi 225 (capsule 60), saut +123 cm, mur 1 m passé, rebord 2 m gravi (+197 cm)",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-13"
   },
   {
    "id": "T011",
@@ -1463,8 +1463,8 @@
   {
    "id": "C2",
    "text": "Marcher, courir, sprinter, s'accroupir, sauter avec animations fluides (motion matching)",
-   "score": 1,
-   "proof": "PIE : marche 350 cm/s et saut vérifiés ; sprint et accroupi non testés"
+   "score": 2,
+   "proof": "PIE scripté : course, sprint, accroupi, saut (captures) ; fluidité non jugée en mouvement"
   },
   {
    "id": "C3",
@@ -1487,8 +1487,8 @@
   {
    "id": "C6",
    "text": "Franchissement et rétablissement automatiques (mantle, vault)",
-   "score": 1,
-   "proof": "traversée GASP"
+   "score": 2,
+   "proof": "PIE : rebord de 2 m gravi ; mur de 1 m passé, animation de saut d'obstacle non vérifiée"
   },
   {
    "id": "C7",
@@ -1783,6 +1783,11 @@
   {
    "date": "2026-12-12",
    "got": 30,
+   "total": 78
+  },
+  {
+   "date": "2026-12-13",
+   "got": 32,
    "total": 78
   }
  ]

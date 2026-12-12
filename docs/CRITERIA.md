@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**30 / 78 critères acquis.**
+**32 / 78 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -46,11 +46,11 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
 | C1 | Un seul système de déplacement (CharacterMovement + `SandboxCharacter_CMC`) | 2 | 2026-12-12 : personnages Mover, modes de déplacement et niveaux de démonstration supprimés ; la carte charge 610 assets de moins ; essai scripté complet sans erreur ; restent des données d'animation inertes |
-| C2 | Marcher, courir, sprinter, s'accroupir, sauter avec animations fluides (motion matching) | 1 | PIE : marche 350 cm/s et saut vérifiés ; sprint et accroupi non testés |
+| C2 | Marcher, courir, sprinter, s'accroupir, sauter avec animations fluides (motion matching) | 2 | PIE scripté : course, sprint, accroupi, saut (captures) ; fluidité non jugée en mouvement |
 | C3 | Glissade Apex : élan conservé, accélération en descente, direction contrôlable | 2 | playtest PIE 2026-12-12 : glissade à élan conservé, 823 puis 667 cm/s ; règle testée (Moves.Slide) |
 | C4 | Saut glissé et enchaînements conservant l'élan (slide-hop), contrôle aérien | 2 | playtest PIE 2026-12-12 : saut glissé conservant 749 cm/s |
 | C5 | Rebond mural (wall bounce) | 2 | playtest PIE 2026-12-12 : rebond mural, 650 cm/s à l'opposé, vz 431 |
-| C6 | Franchissement et rétablissement automatiques (mantle, vault) | 1 | traversée GASP |
+| C6 | Franchissement et rétablissement automatiques (mantle, vault) | 2 | PIE : rebord de 2 m gravi ; mur de 1 m passé, animation de saut d'obstacle non vérifiée |
 | C7 | Escalade de parois avec animation dédiée | 2 | playtest PIE 2026-12-12 : +392 cm sur paroi, animation vérifiée sur capture |
 | C8 | Nage en surface avec animation | 2 | playtest PIE 2026-12-12 : nage en surface 248 cm/s, capture swim |
 | C9 | Nage sous-marine : plonger, remonter, direction 3D, animation, souffle | 2 | playtest PIE 2026-12-12 : plongée à -6,5 m, souffle 0,92, remontée ; image sous-marine trop sombre |
@@ -125,3 +125,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | Date | Acquis | Total |
 |---|---|---|
 | 2026-12-12 | 30 | 78 |
+| 2026-12-13 | 32 | 78 |
