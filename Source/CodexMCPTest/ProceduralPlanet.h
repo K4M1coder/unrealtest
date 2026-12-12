@@ -249,6 +249,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet|World")
 	float SeaHeightAt(const FVector& World) const;
 
+	/** Sea current at a world position, world space, cm/s. */
+	UFUNCTION(BlueprintPure, Category = "Planet|World")
+	FVector CurrentAt(const FVector& World) const;
+
 	/** Terrain height (cm above sea level) under a world position. */
 	UFUNCTION(BlueprintPure, Category = "Planet|World")
 	float GroundAt(const FVector& World) const { return float(Shape.Height(DirectionAt(World))); }

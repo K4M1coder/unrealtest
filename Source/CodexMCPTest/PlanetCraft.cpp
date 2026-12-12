@@ -135,6 +135,7 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	double Vertical = FVector::DotProduct(Velocity, Up);
 
 	double TargetSpeed = 0.0, Accel = 600.0, TurnRate = 45.0, Pitch = 0.0, Roll = 0.0;
+	FVector Drift = FVector::ZeroVector;
 
 	if (Kind == EPlanetCraftKind::Hybrid && In.bModePressed)
 	{
@@ -152,6 +153,7 @@ void APlanetCraft::Tick(float DeltaSeconds)
 		if (bAfloat)
 		{
 			const double Swell = Planet->SeaHeightAt(GetActorLocation());
+			Drift = Planet->CurrentAt(GetActorLocation());
 			Vertical = FMath::FInterpTo(Vertical, (-30.0 + Swell - (Altitude - Keel)) * 3.0, Dt, 6.f);
 			Pitch = FMath::Clamp(Speed / 1500.0, -1.0, 1.0) * 4.0;
 			Roll = Steer * FMath::Clamp(Speed / 1500.0, 0.0, 1.0) * 8.0;
@@ -220,7 +222,7 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	}
 	if (Altitude > 120000.0) Vertical = FMath::Min(Vertical, 0.0);
 
-	Body->SetPhysicsLinearVelocity(Heading * Speed + Up * Vertical);
+	Body->SetPhysicsLinearVelocity(Heading * Speed + Drift + Up * Vertical);
 
 	// Attitude: heading turned by the rudder, then pitched and banked.
 	const FVector NewHeading = Heading.RotateAngleAxis(Steer * TurnRate * Dt * (Speed < -10.0 ? -1.0 : 1.0), Up);

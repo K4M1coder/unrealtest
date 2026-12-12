@@ -161,7 +161,9 @@ namespace
 
 		if (MinHeight < 60.0)
 		{
-			BuildGrid(Data->Water, WaterQuads, Size * 0.02 + 100.0, Data->Center,
+			// The sea is see-through: its skirts only cover the gap between two levels of detail (the sag of
+			// one quad) plus the swell, or they show as walls from below.
+			BuildGrid(Data->Water, WaterQuads, FMath::Square(Size / WaterQuads) / (8.0 * Shape.Radius) + PlanetWaves::MaxHeight, Data->Center,
 				[&](int32 i, int32 j, FVector& P, FVector& Nm, FLinearColor& C)
 				{
 					const FVector Dir = KeyDir(Key, double(i) / WaterQuads, double(j) / WaterQuads);
@@ -508,6 +510,12 @@ float AProceduralPlanet::SeaHeightAt(const FVector& World) const
 {
 	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(World);
 	return float(PlanetWaves::Height(Local, GetWorld()->GetTimeSeconds(), -Shape.Height(Local.GetSafeNormal())));
+}
+
+FVector AProceduralPlanet::CurrentAt(const FVector& World) const
+{
+	const FTransform& Here = GetActorTransform();
+	return Here.TransformVectorNoScale(PlanetWaves::Current(Here.InverseTransformPositionNoScale(World)));
 }
 
 bool AProceduralPlanet::FindSeat(const APawn* Vehicle, FVector& Seat) const

@@ -9,6 +9,9 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   notifications d’animation et la zone zéro-G de démonstration, anciennes sauvegardes du prototype.
 
 ### Ajouté
+- Mer transparente (Single Layer Water) : fond visible, trouble près du rivage, dans les forts courants et
+  autour de ce qui la traverse.
+- Courants marins en tourbillons : écume emportée, dérive du bateau et du nageur.
 - Tapis d’herbe dense autour du joueur (quatrième strate, environ 8 touffes par m², 36 000 au point de départ).
 - Cheveux longs simulés (inertie, collisions avec le corps, vent, flottement sous l’eau).
 - Un seul vent pour la mer, les cheveux et la végétation : rafales en fronts, flexion selon la hauteur,

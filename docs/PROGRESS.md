@@ -16,6 +16,12 @@ Essai complet : éditeur ouvert, PIE, `sh Scripts/agent/ue.sh Scripts/agent/play
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-12 — Claude (eau transparente et courants, T077, T078)
+- `PlanetWaves::Current` (testée) et même formule dans le shader. En Single Layer Water, l’entrée Opacité
+  couvre la surface : la laisser à l’écume, sinon l’eau reste opaque.
+- Vu en jeu : bateau, nage, plongée. Défaut restant : sous l’eau, une barre sombre à l’horizon (jointure de
+  morceaux de mer). Vagues de rivage non refaites ; pas de rivières. Performance en mer non mesurée.
+
 ### 2026-12-12 — Claude (tapis d’herbe, T076)
 - Strate 3 : cellules de 18 m dans 35 m, petites touffes Nanite sans ombres ni présence dans le tracé de rayons.
 - Capture en jeu : prairie dense ; +0,7 ms. Essai seulement à l’arrêt : pas encore mesuré en déplacement.

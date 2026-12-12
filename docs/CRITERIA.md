@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**29 / 78 critères acquis.**
+**30 / 78 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -117,11 +117,11 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G4 | Végétation qui s’écarte au passage du joueur et des véhicules | 2 | PIE : touffe couchée sous le joueur et champ entier plié par vent forcé ; arbres non observés séparément |
 | G5 | Plantes fauchées par les véhicules, arbres abîmés ou abattus | 0 |  |
 | G6 | Certains rochers et falaises destructibles (Chaos) | 0 |  |
-| G7 | Courants marins : houle, vagues de rivage et écume cohérentes | 0 |  |
-| G8 | Eau transparente à turbidité variable | 0 |  |
+| G7 | Courants marins : houle, vagues de rivage et écume cohérentes | 1 | Courants testés, écume et dérive ; vagues de rivage inchangées, rivières absentes |
+| G8 | Eau transparente à turbidité variable | 2 | PIE bateau et nage ; barre sombre visible sous l'eau |
 
 ## Historique
 
 | Date | Acquis | Total |
 |---|---|---|
-| 2026-12-12 | 29 | 78 |
+| 2026-12-12 | 30 | 78 |
