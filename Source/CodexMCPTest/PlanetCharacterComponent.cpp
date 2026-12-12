@@ -498,7 +498,17 @@ bool UPlanetCharacterComponent::EnterVehicle(APawn* Target)
 	Character->GetCharacterMovement()->StopMovementImmediately();
 	Character->GetCharacterMovement()->DisableMovement();
 	Character->SetActorEnableCollision(false);
-	Character->SetActorHiddenInGame(true);
+	// Cars have a seat: the driver stays visible in it. The placeholder craft have no cockpit yet.
+	FVector Seat;
+	const bool bSeated = Planet->FindSeat(Target, Seat);
+	Character->SetActorHiddenInGame(!bSeated);
+	if (bSeated)
+	{
+		// The sit pose puts the pelvis 42 cm under the capsule centre.
+		Character->SetActorLocationAndRotation(Target->GetActorTransform().TransformPosition(Seat + FVector(0.0, 0.0, 42.0)),
+			Target->GetActorQuat(), false, nullptr, ETeleportType::TeleportPhysics);
+		PlayAction(Planet->SitAnimation, 1.f, 0.15f);
+	}
 	Character->AttachToActor(Target, FAttachmentTransformRules::KeepWorldTransform);
 	Planet->SetVehicleActive(Target, true);
 	PC->Possess(Target);
@@ -553,6 +563,7 @@ void UPlanetCharacterComponent::ExitVehicle()
 		Location = Planet->GetActorLocation() + Planet->UpAt(Location) * (Planet->Radius + Altitude);
 	}
 
+	StopAction(0.15f);
 	Character->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 	Character->SetActorLocationAndRotation(Location, FRotator(0.0, PC->GetControlRotation().Yaw, 0.0), false, nullptr, ETeleportType::TeleportPhysics);
 	Character->SetActorHiddenInGame(false);

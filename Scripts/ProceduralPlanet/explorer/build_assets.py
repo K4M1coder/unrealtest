@@ -137,6 +137,17 @@ def climb(phase):
     return targets, {'pelvis': about_x(-6), 'head': about_x(22)}, (0.0, 0.0, 4.0 * math.sin(2 * phase))
 
 
+def sit(phase):
+    """At the wheel: thighs forward, shins down, hands reaching ahead. The pelvis drops to the seat."""
+    targets = {}
+    for side, sign in (('l', LEFT), ('r', -LEFT)):
+        targets['upperarm_' + side] = (0.22 * sign, 0.6, -0.75)
+        targets['lowerarm_' + side] = (-0.18 * sign, 1.0, 0.12)
+        targets['thigh_' + side] = (0.14 * sign, 1.0, 0.04)
+        targets['calf_' + side] = (0.03 * sign, 0.95, -0.75)
+    return targets, {'pelvis': about_x(8), 'head': about_x(-6)}, (0.0, 0.0, -50.0 + 0.4 * math.sin(phase))
+
+
 def animation(name, motion, seconds):
     path = FOLDER + '/' + name
     if EAL.does_asset_exist(path):
@@ -161,6 +172,7 @@ def animation(name, motion, seconds):
     controller.open_bracket(unreal.Text('generate'), False)
     controller.set_frame_rate(unreal.FrameRate(30, 1), False)
     controller.set_number_of_frames(unreal.FrameNumber(frames), False)
+    controller.remove_all_bone_tracks(False)   # regenerating: old keys would survive
     for bone in ANIMATED:
         controller.add_bone_curve(bone, False)
         controller.set_bone_track_keys(bone, keys[bone][0], keys[bone][1], [unreal.Vector(1, 1, 1)] * (frames + 1), False)
@@ -172,6 +184,7 @@ def animation(name, motion, seconds):
 animation('AS_Swim', crawl, 1.6)
 animation('AS_SwimIdle', tread, 2.4)
 animation('AS_Climb', climb, 1.4)
+animation('AS_Sit', sit, 2.0)
 
 slide_path = FOLDER + '/AS_Slide'
 if not EAL.does_asset_exist(slide_path):

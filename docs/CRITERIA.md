@@ -69,7 +69,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | D6 | Tour complet de la planète sans perte de gravité ni chute sous le sol | 2 | playtest PIE 2026-12-12 : tour de 4,8 km, verticale 1,0000, aucun arrêt |
 | D7 | Passage continu sol → orbite → sol, sans chargement | 0 |  |
 | D8 | Dérapage contrôlable au frein à main sur les véhicules terrestres | 2 | playtest PIE 2026-12-12 : même virage, dérive 6 degrés sans frein à main, 35 avec |
-| D9 | Personnage assis et visible dans chaque véhicule, entrée et sortie animées | 0 |  |
+| D9 | Personnage assis et visible dans chaque véhicule, entrée et sortie animées | 1 | PIE 2026-12-12 : conducteur assis visible dans le buggy (capture), voiture de sport vitres opaques ; un pied dépasse ; bateau, avion, hybride sans cockpit ; entrée/sortie non animées |
 | D10 | Vélo, moto, voiture, course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin, avec intérieur | 0 |  |
 
 ## E. Interface, performance, qualité

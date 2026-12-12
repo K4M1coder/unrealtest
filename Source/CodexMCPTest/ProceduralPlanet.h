@@ -186,6 +186,19 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Character")
 	TObjectPtr<UAnimSequenceBase> ClimbAnimation;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Planet|Animation")
+	TObjectPtr<UAnimSequenceBase> SitAnimation;
+
+	/** Driver pelvis in each car, car space. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")
+	FVector CarSeat = FVector(-5.0, -38.0, 80.0);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")
+	FVector SecondCarSeat = FVector(-15.0, -38.0, 45.0);
+
+	/** Where the driver sits in this vehicle; false when it has no modelled seat. */
+	bool FindSeat(const APawn* Vehicle, FVector& Seat) const;
+
 	/** (Re)creates the vehicles around the spawn point. */
 	UFUNCTION(BlueprintCallable, Category = "Planet|Vehicles")
 	void SpawnVehicles();
