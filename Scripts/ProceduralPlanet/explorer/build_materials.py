@@ -1,0 +1,233 @@
+"""Creates the planet terrain and ocean materials in /Game/ProceduralPlanet/Explorer."""
+import unreal
+
+FOLDER = '/Game/ProceduralPlanet/Explorer'
+MEL = unreal.MaterialEditingLibrary
+MEADOW = '/Game/Meadow_Environment_Set/Environment/Landscape/Textures/'
+BRUSH = '/Game/Brushify/Materials/Landscape/Textures/'
+
+
+def new_material(name):
+    path = FOLDER + '/' + name
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        material = unreal.load_asset(path)
+        MEL.delete_all_material_expressions(material)
+    else:
+        tools = unreal.AssetToolsHelpers.get_asset_tools()
+        material = tools.create_asset(name, FOLDER, unreal.Material, unreal.MaterialFactoryNew())
+    material.set_editor_property('tangent_space_normal', False)
+    return material
+
+
+def node(material, cls, x, y, **props):
+    expression = MEL.create_material_expression(material, cls, x, y)
+    for key, value in props.items():
+        expression.set_editor_property(key, value)
+    return expression
+
+
+def planet_space(material):
+    """Position and normal relative to the planet, whatever its current orientation."""
+    local = node(material, unreal.MaterialExpressionLocalPosition, -1500, -300)
+    offset = node(material, unreal.MaterialExpressionVectorParameter, -1500, -150,
+                  parameter_name='ChunkCenter', use_custom_primitive_data=True, primitive_data_index=0)
+    position = node(material, unreal.MaterialExpressionAdd, -1250, -250)
+    MEL.connect_material_expressions(local, '', position, 'A')
+    MEL.connect_material_expressions(offset, '', position, 'B')
+    world_normal = node(material, unreal.MaterialExpressionVertexNormalWS, -1500, 0)
+    normal = node(material, unreal.MaterialExpressionTransform, -1250, 0,
+                  transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD,
+                  transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_LOCAL)
+    MEL.connect_material_expressions(world_normal, '', normal, '')
+    return position, normal
+
+
+def custom(material, code, inputs, outputs, x, y):
+    expression = node(material, unreal.MaterialExpressionCustom, x, y, code=code,
+                      output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    pins = []
+    for name in inputs:
+        pin = unreal.CustomInput()
+        pin.set_editor_property('input_name', name)
+        pins.append(pin)
+    expression.set_editor_property('inputs', pins)
+    extra = []
+    for name, kind in outputs:
+        pin = unreal.CustomOutput()
+        pin.set_editor_property('output_name', name)
+        pin.set_editor_property('output_type', kind)
+        extra.append(pin)
+    expression.set_editor_property('additional_outputs', extra)
+    return expression
+
+
+def to_world_normal(material, source, output, x, y):
+    transform = node(material, unreal.MaterialExpressionTransform, x, y,
+                     transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL,
+                     transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
+    MEL.connect_material_expressions(source, output, transform, '')
+    MEL.connect_material_property(transform, '', unreal.MaterialProperty.MP_NORMAL)
+
+
+# ---------------------------------------------------------------- terrain
+TEXTURES = {
+    'GrassC': MEADOW + 'T_ground_meadow_grass_01_BC_H', 'GrassN': MEADOW + 'T_ground_meadow_grass_01_N',
+    'ForestC': MEADOW + 'T_forest_ground_leaves_01_BC_H', 'ForestN': MEADOW + 'T_forest_ground_leaves_01_N',
+    'RockC': BRUSH + 'Cliffs/T_CliffSurface_D', 'RockN': BRUSH + 'Cliffs/T_CliffSurface_N',
+    'SandC': MEADOW + 'T_Ground_Sand_01_BC_H', 'SandN': MEADOW + 'T_Ground_Sand_01_N',
+    'SnowC': BRUSH + 'Snow/T_Snow_D', 'SnowN': BRUSH + 'Snow/T_Snow_N',
+}
+
+TERRAIN = r'''
+float3 n = normalize(N);
+float3 w = pow(abs(n), 4.0);
+w /= (w.x + w.y + w.z);
+float dist = length(Camera);
+
+// Triplanar albedo at two scales so tiling never reads from a distance.
+#define TRI(T, S) (Texture2DSample(T, T##Sampler, P.yz / (S)).rgb * w.x + Texture2DSample(T, T##Sampler, P.xz / (S)).rgb * w.y + Texture2DSample(T, T##Sampler, P.xy / (S)).rgb * w.z)
+#define BLEND(T, S) lerp(TRI(T, S), TRI(T, (S) * 11.0), saturate(dist / 6000.0) * 0.75 + 0.15)
+
+float3 grass = BLEND(GrassC, 380.0);
+float3 forest = BLEND(ForestC, 420.0);
+float3 rock = BLEND(RockC, 900.0);
+float3 sand = BLEND(SandC, 350.0);
+float3 snow = BLEND(SnowC, 600.0);
+
+// Very large colour drift: patches of dry and fresh ground.
+float macro = TRI(RockC, 23000.0).g;
+float macro2 = TRI(GrassC, 7300.0).g;
+float lush = saturate(Weights.g + (macro2 - 0.25) * 0.8);
+
+float3 meadow = grass * lerp(float3(1.55, 1.30, 0.70), float3(0.72, 1.12, 0.55), lush);
+float3 ground = lerp(meadow, forest * float3(0.62, 0.80, 0.45), smoothstep(0.55, 0.95, lush));
+ground *= 0.75 + macro * 1.1;
+
+float sandAmount = saturate(Weights.b * 1.3);
+ground = lerp(ground, sand * float3(1.20, 1.05, 0.82), sandAmount);
+
+// Rock strata follow the altitude.
+float altitude = length(P) - PlanetRadius;
+float strata = 0.82 + 0.3 * frac(sin(floor(altitude / 260.0) * 12.9898) * 43758.5453);
+float steep = saturate((1.0 - dot(n, normalize(P))) * 5.0 - 0.45);
+float rockAmount = saturate(max(Weights.r * 1.2, steep));
+ground = lerp(ground, rock * strata * float3(1.02, 0.94, 0.85), rockAmount);
+
+float snowAmount = saturate(Snow * 1.5 - steep * 0.8);
+ground = lerp(ground, snow * 1.15, snowAmount);
+
+// Wet darkening at the waterline.
+float wet = 1.0 - saturate((altitude - 5.0) / 90.0);
+ground *= 1.0 - wet * 0.45;
+
+// Detail normals, same projections (whiteout blend).
+#define NRM(T, S, U) (Texture2DSample(T, T##Sampler, U / (S)).rg * 2.0 - 1.0)
+#define TRIN(T, S, OUT) { float2 a = NRM(T, S, P.yz); float2 b = NRM(T, S, P.xz); float2 c = NRM(T, S, P.xy); OUT = float3(0, a.x, a.y) * w.x + float3(b.x, 0, b.y) * w.y + float3(c.x, c.y, 0) * w.z; }
+float3 gN, rN, sN, nN, fN;
+TRIN(GrassN, 380.0, gN);
+TRIN(ForestN, 420.0, fN);
+TRIN(RockN, 900.0, rN);
+TRIN(SandN, 350.0, sN);
+TRIN(SnowN, 600.0, nN);
+float3 detail = lerp(gN, fN, smoothstep(0.55, 0.95, lush));
+detail = lerp(detail, sN, sandAmount);
+detail = lerp(detail, rN * 1.4, rockAmount);
+detail = lerp(detail, nN * 0.6, snowAmount);
+float fade = 1.0 - saturate((dist - 4000.0) / 20000.0) * 0.7;
+NormalOut = normalize(n + detail * 0.9 * fade);
+
+Roughness = lerp(0.92, 0.78, rockAmount);
+Roughness = lerp(Roughness, 0.55, snowAmount);
+Roughness = lerp(Roughness, 0.25, wet * (1.0 - snowAmount));
+return ground;
+'''
+
+terrain = new_material('M_PlanetTerrain')
+position, normal = planet_space(terrain)
+vertex = node(terrain, unreal.MaterialExpressionVertexColor, -1250, 200)
+camera = node(terrain, unreal.MaterialExpressionSubtract, -1000, 350)
+world = node(terrain, unreal.MaterialExpressionWorldPosition, -1250, 400)
+eye = node(terrain, unreal.MaterialExpressionCameraPositionWS, -1250, 520)
+MEL.connect_material_expressions(world, '', camera, 'A')
+MEL.connect_material_expressions(eye, '', camera, 'B')
+radius = node(terrain, unreal.MaterialExpressionScalarParameter, -1000, 500, parameter_name='PlanetRadius', default_value=300000.0)
+
+names = ['P', 'N', 'Weights', 'Snow', 'Camera', 'PlanetRadius'] + list(TEXTURES)
+shader = custom(terrain, TERRAIN, names,
+                [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
+                 ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1)], -600, 0)
+MEL.connect_material_expressions(position, '', shader, 'P')
+MEL.connect_material_expressions(normal, '', shader, 'N')
+MEL.connect_material_expressions(vertex, '', shader, 'Weights')
+MEL.connect_material_expressions(vertex, 'A', shader, 'Snow')
+MEL.connect_material_expressions(camera, '', shader, 'Camera')
+MEL.connect_material_expressions(radius, '', shader, 'PlanetRadius')
+for i, (pin, path) in enumerate(TEXTURES.items()):
+    texture = unreal.load_asset(path)
+    obj = node(terrain, unreal.MaterialExpressionTextureObject, -1000, 650 + i * 90, texture=texture)
+    MEL.connect_material_expressions(obj, '', shader, pin)
+MEL.connect_material_property(shader, '', unreal.MaterialProperty.MP_BASE_COLOR)
+MEL.connect_material_property(shader, 'Roughness', unreal.MaterialProperty.MP_ROUGHNESS)
+to_world_normal(terrain, shader, 'NormalOut', -200, 250)
+MEL.recompile_material(terrain)
+
+# ---------------------------------------------------------------- ocean
+OCEAN = r'''
+float3 up = normalize(P);
+float t = Time;
+float3 slope = 0;
+// Twelve travelling waves; their analytic gradient gives the normal.
+float3 dirs[6] = { float3(0.82,0.33,0.47), float3(-0.41,0.79,0.45), float3(0.21,-0.55,0.81),
+                   float3(-0.76,-0.28,-0.59), float3(0.55,0.60,-0.58), float3(-0.12,0.95,-0.29) };
+float dist = length(Camera);
+for (int i = 0; i < 12; ++i)
+{
+    float3 d = dirs[i % 6];
+    if (i >= 6) d = normalize(d.zxy * float3(1, -1, 1) + d * 0.3);
+    float len = 2600.0 * pow(0.72, i);
+    float k = 6.28318 / len;
+    float phase = dot(P, d) * k + t * sqrt(980.0 * k) + i * 1.7;
+    float amp = 0.055 * saturate(1.0 - dist / (len * 90.0));
+    slope += d * cos(phase) * amp;
+}
+slope -= up * dot(slope, up);
+NormalOut = normalize(up - slope);
+
+float depth = saturate(Depth);
+float3 shallow = float3(0.020, 0.200, 0.190);
+float3 deep = float3(0.003, 0.022, 0.050);
+float3 color = lerp(shallow, deep, saturate(pow(depth, 0.55)));
+
+float surf = sin(depth * 160.0 - t * 1.8 + sin(dot(P, float3(0.011, 0.013, 0.009))) * 2.0);
+float breakup = sin(dot(P, float3(0.031, -0.027, 0.044)) + t) * sin(dot(P, float3(-0.052, 0.038, 0.021)) - t * 0.7);
+float foam = saturate((0.07 - depth) * 20.0) * saturate(surf * 0.5 + breakup * 0.8 + 0.35);
+color = lerp(color, float3(0.75, 0.78, 0.80), foam);
+Roughness = lerp(0.07, 0.6, foam) + saturate(dist / 200000.0) * 0.18;
+return color;
+'''
+
+ocean = new_material('M_PlanetOcean')
+position, _ = planet_space(ocean)
+vertex = node(ocean, unreal.MaterialExpressionVertexColor, -1250, 200)
+camera = node(ocean, unreal.MaterialExpressionSubtract, -1000, 350)
+world = node(ocean, unreal.MaterialExpressionWorldPosition, -1250, 400)
+eye = node(ocean, unreal.MaterialExpressionCameraPositionWS, -1250, 520)
+MEL.connect_material_expressions(world, '', camera, 'A')
+MEL.connect_material_expressions(eye, '', camera, 'B')
+time = node(ocean, unreal.MaterialExpressionTime, -1000, 500)
+shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time'],
+                [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
+                 ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1)], -600, 0)
+MEL.connect_material_expressions(position, '', shader, 'P')
+MEL.connect_material_expressions(vertex, 'R', shader, 'Depth')
+MEL.connect_material_expressions(camera, '', shader, 'Camera')
+MEL.connect_material_expressions(time, '', shader, 'Time')
+MEL.connect_material_property(shader, '', unreal.MaterialProperty.MP_BASE_COLOR)
+MEL.connect_material_property(shader, 'Roughness', unreal.MaterialProperty.MP_ROUGHNESS)
+to_world_normal(ocean, shader, 'NormalOut', -200, 250)
+MEL.recompile_material(ocean)
+
+for material in (terrain, ocean):
+    unreal.EditorAssetLibrary.save_loaded_asset(material)
+    stats = MEL.get_statistics(material)
+    print(material.get_name(), 'ps instructions', stats.num_pixel_shader_instructions, 'samplers', stats.num_samplers)

@@ -9,6 +9,7 @@ public class TerrainDesigner : ModuleRules
         : base(Target)
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+        bUseUnity = false;
 
         PublicDependencyModuleNames.AddRange(
             new string[]

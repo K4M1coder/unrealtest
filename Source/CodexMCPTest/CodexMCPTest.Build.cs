@@ -1,0 +1,13 @@
+using UnrealBuildTool;
+
+public class CodexMCPTest : ModuleRules
+{
+	public CodexMCPTest(ReadOnlyTargetRules Target) : base(Target)
+	{
+		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+		PrivateIncludePaths.Add(ModuleDirectory);
+
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "ProceduralMeshComponent", "EnhancedInput", "Niagara", "ChaosVehicles" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });
+	}
+}
