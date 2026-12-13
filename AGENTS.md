@@ -29,6 +29,8 @@ Avant de coder : lire `docs/INGENIERIE.md` (spec, domaine, test, branches, versi
 - Procédures réutilisables : `docs/procedures/`. Points d'entrée : `AGENTS.md` (lu aussi via `CLAUDE.md`,
   `GEMINI.md`, `QWEN.md`).
 
+- Messages de commit et de PR : aucune note de co-auteur ni mention d’outil (`Co-Authored-By`, `Generated with`…).
+
 ## Exigences de l'utilisateur
 
 Voir `docs/CRITERIA.md`. Ajouts du 2026-12-12 : rendu type Unrecord ; environnements riches type The Forest,

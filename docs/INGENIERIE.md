@@ -2,6 +2,30 @@
 
 Valables pour tout agent et tout contributeur. Courtes exprès.
 
+## 0. Pour arriver dans l’équipe
+
+```sh
+export AGENT_NAME=<modèle>-<rôle>          # avant tout autre script
+python Scripts/agent/coord.py status       # qui tient quoi
+python Scripts/agent/coord.py claim task:T0xx
+python Scripts/agent/coord.py claim editor # avant de compiler, tester ou lancer l’éditeur
+sh Scripts/agent/verify.sh                 # suivi, compilation, tests (éditeur fermé)
+sh Scripts/agent/start_editor.sh
+sh Scripts/agent/ue.sh Scripts/agent/pie_start.py
+python Scripts/agent/visit.py weather      # ou : biomes Desert Marsh
+sh Scripts/agent/ue.sh Scripts/agent/pie_stop.py
+sh Scripts/agent/ue.sh Scripts/agent/save_quit.py
+python Scripts/agent/coord.py release editor
+```
+
+- **Fichiers modifiés ou non suivis qui ne sont pas les vôtres** (`git status`) : acteurs de `Planet_3km`,
+  `PCG_RadialShell_Runtime_Test`, `T_GlobalBiomeColor_Unflipped`. Ils appartiennent au titulaire : ne pas les
+  committer ni les annuler. Toujours `git add` fichier par fichier.
+- Machine : Windows avec Git Bash, moteur dans `C:\Program Files\Epic Games\UE_5.8`, chemins en dur dans
+  `build.sh`, `start_editor.sh` et `ue_python.py`. Le dépôt n’a pas de dépôt distant.
+- Ce qui manque à un agent sans éditeur (autre machine) : tout ce qui est en jeu ; il peut écrire du C++, des
+  tests et de la documentation, qu’un autre compilera.
+
 ## 1. Boucle de travail
 
 1. **Tâche** : `tasks.py next`, puis `start`.
@@ -53,7 +77,7 @@ version. Calculs lourds hors du fil de jeu ; instances et Nanite pour le répét
 
 ## 6. Git : une branche par agent, rebase puis fusion
 
-- `master` : intégration, compile toujours.
+- `master` : intégration, compile toujours. `main` la suit : `git fetch . master:main` après chaque fusion.
 - Branche : `agent/<nom>/<tâche>-<sujet>` (ex. `agent/claude/T016-plongee`).
 - Agents en parallèle : un `git worktree` chacun (hors du dossier du projet).
 - **Les `.uasset` et `.umap` ne se fusionnent pas** : un seul agent à la fois modifie les contenus binaires ;

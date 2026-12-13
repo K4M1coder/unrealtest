@@ -1398,13 +1398,13 @@
    "id": "T090",
    "milestone": "M7",
    "title": "Météo en jeu : ciel, pluie, brouillard, neige, température",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "Claude",
    "criteria": [
     "G10"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "Test Weather.FollowsTheClimate (28/28) ; visit.py weather : clair, pluie, neige, brouillard distincts en PIE",
    "note": "",
    "updated": "2026-12-13"
   },
@@ -1959,8 +1959,8 @@
   {
    "id": "G10",
    "text": "Climat local : température, soleil, pluie, brouillard et neige selon le biome et le temps",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "Vu en jeu avec temps forcé ; pluie sans son, température sans effet sur le personnage"
   },
   {
    "id": "G11",
@@ -2001,7 +2001,7 @@
   },
   {
    "date": "2026-12-13",
-   "got": 34,
+   "got": 35,
    "total": 85
   }
  ]

@@ -2,17 +2,36 @@
 
 ## Reprendre ici
 
-Demandes récentes (R42–R47). Fait : quinze biomes et climat, végétation et teinte de sol par biome, table de la
-faune (40 espèces, règles seules), scénarios clavier/souris rejouables (`sh Scripts/agent/scenario.sh`).
-Audit complet livré dans `docs/specs/audit/` (lire son README : réserves et ordre conseillé).
-Suite, dans cet ordre :
-1. Spec de l’audit : S-001 (mesures de référence), S-002 (accès de développement), S-003 (plugins).
-2. Météo (T090 : soleil, pluie, brouillard, neige, température), végétation sous-marine (T091).
-3. Faune visible en jeu (T092) : des formes de remplacement, les modèles réalistes restant à fournir.
-4. Performance à remesurer avec les nouveaux biomes (dernière mesure : 19,7 ms sans particules, 16,7 visés).
-Feuilles en suspension et teinte volcanique retouchées, pas encore revues en jeu.
+État au 2026-12-13 : compilation et 28 tests sur 28 réussis, météo vue en jeu. Branche
+`agent/claude/T088-climat-biomes` (elle porte aussi T090), `master` et `main` au même point.
+Fait récemment : quinze biomes et climat, végétation et teinte par biome, météo (T090), scénarios rejouables,
+audit complet (`docs/specs/audit/`, lire son README : réserves et ordre conseillé).
+
+Suite, dans cet ordre (`tasks.py next` liste d’abord T058 et T060, commencées avant et dont l’état est à
+revérifier) :
+1. Performance : environ 20 à 22 ms pour 16,7 visés au point de départ actuel (67 900 instances pour un budget
+   de 60 000) ; mer et vol à remesurer avec `perf_scenes.py` lancé dans le jeu, machine au repos.
+2. Végétation sous-marine (T091).
+3. Faune visible en jeu (T092) : formes de remplacement, les modèles réalistes restant à fournir.
+4. Spec de l’audit : S-001 (mesures de référence), S-002 (accès de développement), S-003 (plugins ; retirer
+   Mover demande de modifier 9 Blueprints, à ne pas désactiver tel quel).
+
+Questions posées au titulaire, sans réponse : modèles animaux et véhicules (Fab) ou remplacements ; priorité
+fluidité ou détail ; cible prototype solo Windows sans réseau.
+Non vérifié : sons de biome jamais écoutés, pluie sans son, feuilles en suspension et volcan à revoir.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-13 — Claude (météo en jeu ; cadre de reprise)
+- `PlanetWeather` (testé) et `PlanetSky` : nuages qui se ferment, soleil et image ternis, brouillard, pluie,
+  neige. `planet.Weather` 1, 2, 3 force un temps ; les quatre ont été vus en jeu. Pluie sans son.
+  Pièges : le brouillard par défaut est noir, donc invisible sous cette atmosphère ; l’exposition automatique
+  annule un soleil assombri.
+- Jeton Android retiré et plugin désactivé ; aucun jeton recréé au redémarrage. L’ancien reste dans
+  l’historique Git.
+- Cadre relu : scripts de jeu et de capture entrés dans le dépôt ; `ue.sh` échoue désormais quand le script
+  échoue et accepte un commentaire contenant `.py`.
+- Écart de ma part : éditeur et tâche non réservés pendant une partie de la séance.
 
 ### 2026-12-13 — Claude, avec Codex et un second Claude par ACP
 - Climat et biomes (`FPlanetShape`) : fosses, volcans, marais, hauts plateaux ; 15 valeurs testées sur 3 graines.

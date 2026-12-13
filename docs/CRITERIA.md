@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**34 / 85 critères acquis.**
+**35 / 85 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -121,7 +121,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G7 | Courants marins : houle, vagues de rivage et écume cohérentes | 1 | Courants, écume et rivières en jeu ; vagues de rivage inchangées |
 | G8 | Eau transparente à turbidité variable | 2 | PIE après redémarrage : fond visible en rivière et sous l'eau ; matériau réparé |
 | G9 | Quatorze biomes distincts et plausiblement répartis (désert, marécage, savane, plaines, hauts plateaux, forêts tropicale, continentale et de montagne, glaciers, pics rocheux, océan, fosses, volcanique, plages) | 2 | test des 15 biomes sur 3 graines ; vus en jeu ; vegetation locale, sans cactus ni palmiers |
-| G10 | Climat local : température, soleil, pluie, brouillard et neige selon le biome et le temps | 0 |  |
+| G10 | Climat local : température, soleil, pluie, brouillard et neige selon le biome et le temps | 2 | Vu en jeu avec temps forcé ; pluie sans son, température sans effet sur le personnage |
 | G11 | Végétation sous-marine selon la profondeur et la température | 0 |  |
 | G12 | Faune marine vivante, des petits bancs aux grands animaux, répartie par biome | 0 |  |
 | G13 | Faune terrestre, des insectes aux mastodontes, répartie par biome | 0 |  |
@@ -132,4 +132,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | Date | Acquis | Total |
 |---|---|---|
 | 2026-12-12 | 30 | 78 |
-| 2026-12-13 | 34 | 85 |
+| 2026-12-13 | 35 | 85 |
