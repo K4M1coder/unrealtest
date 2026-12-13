@@ -1,0 +1,89 @@
+// Acceptance tests of docs/specs/nage.md
+#include "Misc/AutomationTest.h"
+#include "PlanetSwim.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+namespace
+{
+	constexpr auto SwimTestFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter;
+
+	PlanetSwim::FState Hold(PlanetSwim::FState State, const PlanetSwim::FInput& In, double Seconds)
+	{
+		for (double T = 0.0; T < Seconds; T += 0.05) State = PlanetSwim::Step(State, In, 0.05);
+		return State;
+	}
+
+	PlanetSwim::FInput Moving(double Forward, double Vertical = 0.0)
+	{
+		PlanetSwim::FInput In;
+		In.Velocity = FVector(Forward, 0.0, Vertical);
+		return In;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSwimGaitTest, "CodexMCPTest.Swim.GaitAndHysteresis", SwimTestFlags)
+bool FPlanetSwimGaitTest::RunTest(const FString&)
+{
+	using namespace PlanetSwim;
+	TestFalse(TEXT("60 cm/s does not start a stroke"), Step(FState(), Moving(60.0), 0.05).bStroking);
+	const FState Going = Step(FState(), Moving(100.0), 0.05);
+	TestTrue(TEXT("100 cm/s does"), Going.bStroking);
+	TestTrue(TEXT("and 60 keeps it"), Step(Going, Moving(60.0), 0.05).bStroking);
+	TestFalse(TEXT("30 stops it"), Step(Going, Moving(30.0), 0.05).bStroking);
+	TestTrue(TEXT("the gait builds up progressively"), Step(FState(), Moving(260.0), 0.05).Gait < 0.5);
+	TestTrue(TEXT("cruising"), FMath::IsNearlyEqual(Hold(FState(), Moving(260.0), 3.0).Gait, 1.0, 0.02));
+	TestTrue(TEXT("sprinting"), FMath::IsNearlyEqual(Hold(FState(), Moving(420.0), 3.0).Gait, 2.0, 0.02));
+	TestTrue(TEXT("treading again"), Hold(Hold(FState(), Moving(420.0), 3.0), Moving(0.0), 3.0).Gait < 0.02);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSwimBodyTest, "CodexMCPTest.Swim.PitchRollAndSwell", SwimTestFlags)
+bool FPlanetSwimBodyTest::RunTest(const FString&)
+{
+	using namespace PlanetSwim;
+	TestTrue(TEXT("a straight dive is head first"), Hold(FState(), Moving(0.0, -250.0), 3.0).Pitch < -85.0);
+	TestTrue(TEXT("a level stroke stays level"), FMath::IsNearlyZero(Hold(FState(), Moving(250.0), 3.0).Pitch, 0.5));
+
+	// Another local up, as on the far side of the planet.
+	FInput Side = Moving(0.0);
+	Side.Up = FVector::ForwardVector;
+	Side.Velocity = FVector(-250.0, 0.0, 0.0);
+	TestTrue(TEXT("down is measured against the local up"), Hold(FState(), Side, 3.0).Pitch < -85.0);
+
+	FInput Turning = Moving(250.0);
+	Turning.TurnRate = 60.0;
+	const double Lean = Hold(FState(), Turning, 3.0).Roll;
+	TestTrue(TEXT("leans into a right turn"), Lean > 5.0 && Lean <= MaxRoll);
+	Turning.TurnRate = 1000.0;
+	TestTrue(TEXT("never past the limit"), Hold(FState(), Turning, 3.0).Roll <= MaxRoll);
+
+	FInput Swell = Moving(0.0);
+	Swell.SlopeForward = 0.2;
+	Swell.SlopeRight = -0.1;
+	const FState Riding = Hold(FState(), Swell, 3.0);
+	TestTrue(TEXT("rides the swell"), FMath::IsNearlyEqual(Riding.SurfacePitch, 11.3, 0.5)
+		&& FMath::IsNearlyEqual(Riding.SurfaceRoll, -5.7, 0.5));
+	Swell.bHeadUnder = true;
+	TestTrue(TEXT("no swell under water"), FMath::Abs(Hold(Riding, Swell, 3.0).SurfacePitch) < 0.5);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSwimPhaseTest, "CodexMCPTest.Swim.StrokePhase", SwimTestFlags)
+bool FPlanetSwimPhaseTest::RunTest(const FString&)
+{
+	using namespace PlanetSwim;
+	// 220 cm at 220 cm/s is one cycle: a quarter second is a quarter of it.
+	TestTrue(TEXT("follows the distance"),
+		FMath::IsNearlyEqual(Step(FState(), Moving(220.0), 0.25).Phase, 0.25, 0.001));
+	TestTrue(TEXT("twice as fast, twice as often"),
+		FMath::IsNearlyEqual(Step(FState(), Moving(440.0), 0.25).Phase, 0.5, 0.001));
+	TestTrue(TEXT("treading still beats"),
+		FMath::IsNearlyEqual(Step(FState(), Moving(0.0), 0.5).Phase, 0.25, 0.001));
+	FState Late;
+	Late.Phase = 0.9;
+	TestTrue(TEXT("wraps round"), FMath::IsNearlyEqual(Step(Late, Moving(220.0), 0.25).Phase, 0.15, 0.001));
+	return true;
+}
+
+#endif
