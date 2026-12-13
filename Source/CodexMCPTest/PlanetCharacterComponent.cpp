@@ -18,6 +18,8 @@
 #include "ProceduralPlanet.h"
 #include "PlanetCraft.h"
 #include "PlanetKeys.h"
+#include "Misc/App.h"
+#include "Misc/ConfigCacheIni.h"
 #include "PlanetMoves.h"
 #include "Components/PostProcessComponent.h"
 #include "Animation/AnimInstance.h"
@@ -103,8 +105,38 @@ void UPlanetCharacterComponent::BeginPlay()
 
 void UPlanetCharacterComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
+	Menu.Close();
 	Hud.Destroy(GetWorld());
 	Super::EndPlay(Reason);
+}
+
+static FAutoConsoleCommandWithWorldAndArgs PlanetMenuPlay(TEXT("planet.MenuPlay"),
+	TEXT("Presses the launch menu's play button with the given seed."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		const APlayerController* PC = World ? World->GetFirstPlayerController() : nullptr;
+		const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+		UPlanetCharacterComponent* Character = Pawn ? Pawn->FindComponentByClass<UPlanetCharacterComponent>() : nullptr;
+		if (Character) Character->SubmitMenu(Args.Num() ? Args[0] : FString());
+	}));
+
+void UPlanetCharacterComponent::NewPlanet(int32 Seed)
+{
+	SetOrbitView(false);
+	if (Action == EPlanetAction::Driving) ExitVehicle();
+	Planet->Seed = Seed;
+	Planet->Regenerate();
+	Respawn();
+	Planet->SpawnVehicles();
+}
+
+void UPlanetCharacterComponent::OpenMenu(APlayerController* PC)
+{
+	Menu.Open(PC, Planet->Seed, [Weak = TWeakObjectPtr<UPlanetCharacterComponent>(this)](int32 Seed)
+	{
+		UPlanetCharacterComponent* Self = Weak.Get();
+		if (Self && Self->Planet && Seed != Self->Planet->Seed) Self->NewPlanet(Seed);
+	});
 }
 
 void UPlanetCharacterComponent::Respawn()
@@ -766,6 +798,17 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		return;
 	}
 
+	if (!bMenuConsidered)
+	{
+		bMenuConsidered = true;
+		int32 Layout = 0;
+		GConfig->GetInt(TEXT("Planet"), TEXT("Keyboard"), Layout, GGameUserSettingsIni);
+		PlanetKeys::Force(FApp::IsUnattended() ? 0 : Layout);
+		if (FPlanetMenu::ShouldShow(FCommandLine::Get(), GetWorld()->URL.GetOption(TEXT("Seed="), nullptr), FApp::IsUnattended()))
+		{
+			OpenMenu(PC);
+		}
+	}
 	AdaptInputToKeyboard(PC);
 	LeaveMarks();
 	UpdateHair();
@@ -775,13 +818,9 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	if (PC->WasInputKeyJustPressed(EKeys::BackSpace)) Respawn();
 	if (PC->WasInputKeyJustPressed(EKeys::N))
 	{
-		SetOrbitView(false);
-		if (Action == EPlanetAction::Driving) ExitVehicle();
-		Planet->Seed = FMath::RandRange(1, 999999);
-		Planet->Regenerate();
-		Respawn();
-		Planet->SpawnVehicles();
+		NewPlanet(FMath::RandRange(1, 999999));
 	}
+	if (PC->WasInputKeyJustPressed(EKeys::F10)) OpenMenu(PC);
 	if (PC->WasInputKeyJustPressed(EKeys::O)) SetOrbitView(!bOrbit);
 	if (PC->WasInputKeyJustPressed(EKeys::H)) Hud.ToggleHelp();
 	if (PC->WasInputKeyJustPressed(EKeys::I)) CVarInfo->Set(CVarInfo.GetValueOnGameThread() ? 0 : 1, ECVF_SetByConsole);

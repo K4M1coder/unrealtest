@@ -1,0 +1,42 @@
+#include "Misc/AutomationTest.h"
+#include "PlanetKeys.h"
+#include "PlanetMenu.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetMenuTest, "CodexMCPTest.Menu.ShowsForAPlayerAndReadsTheSeed",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+bool FPlanetMenuTest::RunTest(const FString&)
+{
+	TestTrue(TEXT("a plain launch shows it"), FPlanetMenu::ShouldShow(TEXT("-windowed"), nullptr, false));
+	TestFalse(TEXT("an automated run does not"), FPlanetMenu::ShouldShow(TEXT(""), nullptr, true));
+	TestFalse(TEXT("nor a seed on the command line"), FPlanetMenu::ShouldShow(TEXT("-PlanetSeed=4"), nullptr, false));
+	TestFalse(TEXT("nor a seed on the level"), FPlanetMenu::ShouldShow(TEXT(""), TEXT("4"), false));
+	TestTrue(TEXT("unless asked"), FPlanetMenu::ShouldShow(TEXT("-PlanetMenu -PlanetSeed=4"), nullptr, true));
+
+	TestEqual(TEXT("a number is read"), FPlanetMenu::ReadSeed(TEXT(" 42 "), 7), 42);
+	for (const TCHAR* Bad : { TEXT(""), TEXT("abc"), TEXT("4x"), TEXT("-3"), TEXT("0"), TEXT("9999999999") })
+	{
+		TestEqual(FString::Printf(TEXT("\"%s\" keeps the seed"), Bad), FPlanetMenu::ReadSeed(Bad, 7), 7);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetForcedLayoutTest, "CodexMCPTest.Menu.ForcesTheKeyboardLayout",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+bool FPlanetForcedLayoutTest::RunTest(const FString&)
+{
+	const uint64 System = PlanetKeys::LayoutId();
+	PlanetKeys::Force(1);
+	TestTrue(TEXT("AZERTY forward"), PlanetKeys::Localize(EKeys::W) == EKeys::Z);
+	TestTrue(TEXT("AZERTY left"), PlanetKeys::Localize(EKeys::A) == EKeys::Q);
+	TestTrue(TEXT("a switch is noticed"), PlanetKeys::LayoutId() != System);
+	PlanetKeys::Force(2);
+	TestTrue(TEXT("QWERTY forward"), PlanetKeys::Localize(EKeys::W) == EKeys::W);
+	TestTrue(TEXT("QWERTY left"), PlanetKeys::Localize(EKeys::A) == EKeys::A);
+	PlanetKeys::Force(0);
+	TestEqual(TEXT("back to the system"), PlanetKeys::LayoutId(), System);
+	return true;
+}
+
+#endif

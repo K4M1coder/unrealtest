@@ -12,6 +12,13 @@ namespace
 	const uint32 ScanOfLetter[26] = {
 		0x1E, 0x30, 0x2E, 0x20, 0x12, 0x21, 0x22, 0x23, 0x17, 0x24, 0x25, 0x26, 0x32,
 		0x31, 0x18, 0x19, 0x10, 0x13, 0x1F, 0x14, 0x16, 0x2F, 0x11, 0x2D, 0x15, 0x2C };
+
+	int32 Forced = 0;
+}
+
+void PlanetKeys::Force(int32 Layout)
+{
+	Forced = Layout == 1 || Layout == 2 ? Layout : 0;
 }
 
 FKey PlanetKeys::Localize(const FKey& Qwerty, TFunctionRef<TCHAR(uint32)> CharAt)
@@ -25,6 +32,22 @@ FKey PlanetKeys::Localize(const FKey& Qwerty, TFunctionRef<TCHAR(uint32)> CharAt
 
 FKey PlanetKeys::Localize(const FKey& Qwerty)
 {
+	if (Forced == 2) return Qwerty;
+	if (Forced == 1)
+	{
+		// The letters AZERTY moves: A and Q trade places, so do Z and W; the M place prints a comma.
+		return Localize(Qwerty, [](uint32 Scan) -> TCHAR
+		{
+			switch (Scan)
+			{
+			case 0x10: return 'A';
+			case 0x1E: return 'Q';
+			case 0x11: return 'Z';
+			case 0x2C: return 'W';
+			default: return 0;
+			}
+		});
+	}
 #if PLATFORM_WINDOWS
 	return Localize(Qwerty, [](uint32 Scan) { return TCHAR(::MapVirtualKeyW(Scan, MAPVK_VSC_TO_VK)); });
 #else
@@ -35,8 +58,8 @@ FKey PlanetKeys::Localize(const FKey& Qwerty)
 uint64 PlanetKeys::LayoutId()
 {
 #if PLATFORM_WINDOWS
-	return reinterpret_cast<uint64>(::GetKeyboardLayout(0));
+	return Forced ? uint64(Forced) : reinterpret_cast<uint64>(::GetKeyboardLayout(0));
 #else
-	return 0;
+	return uint64(Forced);
 #endif
 }
