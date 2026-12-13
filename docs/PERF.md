@@ -63,8 +63,11 @@ il écrit un CSV par scène puis quitte.
 
 | Scène | Image moyenne | 95e centile | Pire | GPU | Jeu |
 |---|---|---|---|---|---|
-| Nage en mer profonde | 17,0 ms | 18,8 ms | 55,4 ms | 15,4 ms | 9,4 ms |
+| Nage en mer profonde | 19,5 ms | 20,8 ms | 34,4 ms | 18,1 ms | 9,0 ms |
 | Avion en montée (250 à 300 m) | 16,7 ms | 18,6 ms | 37,6 ms | 10,6 ms | 6,6 ms |
 
-La moyenne en vol (16,7 ms avec un GPU à 10,6 ms) suggère un plafond à 60 images/s sur cet écran : la marge
+Une première mesure en mer (17,0 ms) était fausse : le matériau de l’océan ne compilait pas et la mer était
+dessinée avec le matériau par défaut.
+
+La moyenne en vol (16,7 ms avec un GPU à 10,6 ms ; 95e centile 17,8, pire 38,4) suggère un plafond à 60 images/s sur cet écran : la marge
 réelle n'est pas mesurée. Les à-coups n'ont pas été analysés.

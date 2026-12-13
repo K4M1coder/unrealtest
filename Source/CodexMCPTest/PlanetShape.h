@@ -28,10 +28,16 @@ struct FPlanetShape
 
 	FVector Offset[8];
 
+	/** Lowland channels cut below sea level, so the sea, its currents and swimming fill them. */
+	bool bRivers = true;
+
 	void Init(int32 InSeed, double InRadius, double InMountainHeight, double InOceanDepth);
 
 	/** Height relative to sea level, in cm, for a unit direction from the planet centre. */
 	double Height(const FVector& Dir) const;
+
+	/** 1 in a river bed, 0 away from it, whatever the altitude. */
+	double River(const FVector& Dir) const;
 
 	/** Surface position relative to the planet centre. */
 	FVector Surface(const FVector& Dir) const { return Dir * (Radius + Height(Dir)); }

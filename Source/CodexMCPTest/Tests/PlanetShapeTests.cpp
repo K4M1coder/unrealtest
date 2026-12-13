@@ -91,6 +91,34 @@ bool FPlanetSnowTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetRiverTest, "CodexMCPTest.Planet.RiversCutTheLowlands", PlanetTestFlags)
+bool FPlanetRiverTest::RunTest(const FString&)
+{
+	for (const int32 Seed : { 1, 42, 1337 })
+	{
+		const FPlanetShape Shape = MakeShape(Seed);
+		FPlanetShape Dry = Shape;
+		Dry.bRivers = false;
+		FRandomStream Rng(5);
+		int32 Land = 0, Flooded = 0, Raised = 0;
+		for (int32 i = 0; i < 8000; ++i)
+		{
+			const FVector Dir = Rng.GetUnitVector();
+			const double Before = Dry.Height(Dir);
+			if (Before <= 100.0) continue;
+			++Land;
+			const double After = Shape.Height(Dir);
+			Flooded += After < 0.0 ? 1 : 0;
+			Raised += After > Before + 100.0 ? 1 : 0;
+		}
+		const float Share = float(Flooded) / FMath::Max(1, Land);
+		TestTrue(FString::Printf(TEXT("seed %d: rivers flood %.1f %% of the land, expected 2 to 15"), Seed, Share * 100.f),
+			Share > 0.02f && Share < 0.15f);
+		TestEqual(FString::Printf(TEXT("seed %d: a river never raises the ground"), Seed), Raised, 0);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetCliffTest, "CodexMCPTest.Planet.HasCliffsToClimb", PlanetTestFlags)
 bool FPlanetCliffTest::RunTest(const FString&)
 {
