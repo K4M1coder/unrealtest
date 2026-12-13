@@ -16,7 +16,12 @@ namespace PlanetMotes
 	constexpr double HalfWidth = 700.0;
 	constexpr double HalfHeight = 350.0;
 
+	/** Share of the wind that carries a mote along. */
+	constexpr double WindDrag = 0.8;
+
 	CODEXMCPTEST_API EKind KindFor(EPlanetBiome Biome);
+	/** Downward speed of each kind, cm/s. */
+	CODEXMCPTEST_API double FallSpeed(EKind Kind);
 
 	/**
 	 * Where mote Index is at Time: no state, the box wraps around the eye, so motes stay put in the

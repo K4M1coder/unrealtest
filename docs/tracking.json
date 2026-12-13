@@ -1640,10 +1640,38 @@
    "id": "T107",
    "milestone": "M7",
    "title": "Panneau d'informations du HUD : milieu, déplacement, vent, précipitations, courant, lumière",
+   "status": "done",
+   "agent": "Claude",
+   "criteria": [
+    "E13"
+   ],
+   "depends": [],
+   "proof": "Test Readout (30/30) ; capture en jeu sous la pluie (planet.Info 1)",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T108",
+   "milestone": "M7",
+   "title": "Orbites, rotations et repères de référence (corps purs et testés)",
    "status": "todo",
    "agent": "",
    "criteria": [
-    "E13"
+    "G23"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T109",
+   "milestone": "M7",
+   "title": "Entrée atmosphérique : échauffement et traînée de feu",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G24"
    ],
    "depends": [],
    "proof": "",
@@ -2225,6 +2253,18 @@
   {
    "id": "E13",
    "text": "Panneau d’informations affichable : humidité (air et surfaces), température, déplacement (direction, vitesse), vent, pluie, neige et courant (direction, force), luminosité ; valeurs exactes et testées",
+   "score": 2,
+   "proof": "vu à pied ; courant et véhicules non vus ; lux et humidité de l'air sont des estimations de jeu"
+  },
+  {
+   "id": "G23",
+   "text": "Orbites et rotations calculées depuis la graine et le temps ; repère du corps le plus influent, changement de repère sans à-coup",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G24",
+   "text": "Échauffement à l’entrée atmosphérique selon vitesse et densité de l’air, avec traînée de feu (testé et vu en jeu)",
    "score": 0,
    "proof": ""
   }
@@ -2237,8 +2277,8 @@
   },
   {
    "date": "2026-12-13",
-   "got": 37,
-   "total": 96
+   "got": 38,
+   "total": 98
   }
  ]
 }

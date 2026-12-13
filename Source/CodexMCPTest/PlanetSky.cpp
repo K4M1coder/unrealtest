@@ -103,6 +103,11 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, bool 
 	Fog->SetWorldLocation(FVector(0.0, 0.0, FloorZ));
 }
 
+double UPlanetSky::SunUp(const FVector& Up) const
+{
+	return Sun ? -FVector::DotProduct(Sun->GetForwardVector(), Up) : 0.0;
+}
+
 void UPlanetSky::Weather(double TemperatureC, float WindCmS, float Dt)
 {
 	PlanetWetness::FExposure Out;
