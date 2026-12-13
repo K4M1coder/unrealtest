@@ -1,0 +1,115 @@
+"""python -m unittest discover -s tests   (from the factory folder)"""
+import os
+import pathlib
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+HERE = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
+from specfactory import describe  # noqa: E402
+
+FILES = {'src/app.py': 'a\nb\nc\n', 'tests/test_app.py': 't\n', 'docs/answer.md': 'secret answer\n',
+         'README.md': 'r\n', '.env': 'KEY=1\n', 'conf.ini': 'x=1\n', 'art/big.bin': '0'}
+
+
+def project(files=FILES):
+    root = pathlib.Path(tempfile.mkdtemp())
+    for name, text in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode())
+    return root
+
+
+def names(root):
+    return sorted(p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file())
+
+
+def agent(text):
+    """An agent command that answers `text`, whatever it is asked."""
+    script = pathlib.Path(tempfile.mkdtemp()) / 'agent.py'
+    script.write_text('import sys\nsys.stdin.read()\nsys.stdout.buffer.write(%r)\n' % text.encode('utf-8'))
+    return '"%s" "%s"' % (sys.executable, script)
+
+
+class Copy(unittest.TestCase):
+    def copied(self, **options):
+        target = pathlib.Path(tempfile.mkdtemp()) / 'copy'
+        describe.copy(project(), target, **options)
+        return names(target)
+
+    def test_only_code_and_documents_travel(self):
+        self.assertEqual(self.copied(), ['README.md', 'docs/answer.md', 'src/app.py', 'tests/test_app.py'])
+
+    def test_blind_copies_carry_no_documentation(self):
+        self.assertEqual(self.copied(with_docs=False), ['src/app.py', 'tests/test_app.py'])
+
+    def test_a_folder_can_be_left_out(self):
+        self.assertEqual(self.copied(exclude=['tests/', 'docs/']), ['README.md', 'src/app.py'])
+
+
+class Control(unittest.TestCase):
+    def problems(self, text):
+        return describe.control(text, project())[1]
+
+    def test_sourced_requirements_pass(self):
+        counts, problems = describe.control(
+            '# x\n- E1 [observé] a (src/app.py:2)\n- E2 [déduit] b (tests\\test_app.py:1, src/app.py:1-3)\n'
+            '- E3 [inconnu] c\n', project())
+        self.assertEqual(problems, [])
+        self.assertEqual(counts, {'observé': 1, 'déduit': 1, 'inconnu': 1})
+
+    def test_a_requirement_without_evidence_is_refused(self):
+        self.assertEqual(self.problems('- E1 [observé] parce que\n'), ['E1 : observé sans preuve'])
+
+    def test_invented_evidence_is_refused(self):
+        self.assertEqual(self.problems('- E1 [observé] a (src/ghost.py:1)\n'), ['E1 : preuve introuvable src/ghost.py:1'])
+        self.assertEqual(self.problems('- E1 [documenté] a (src/app.py:9)\n'), ['E1 : preuve introuvable src/app.py:9'])
+        self.assertEqual(self.problems('- E1 [observé] a (../x.py:1)\n'), ['E1 : preuve introuvable ../x.py:1'])
+
+    def test_a_requirement_without_status_is_refused(self):
+        self.assertEqual(self.problems('- E1 a (src/app.py:1)\n'), ['E1 : sans statut', 'aucune exigence lisible'])
+
+
+class Describe(unittest.TestCase):
+    def test_writes_the_spec_and_report_outside_the_project(self):
+        root, out = project(), pathlib.Path(tempfile.mkdtemp())
+        before = names(root)
+        report = describe.describe(root, 'la chose', '001-thing', agent('- E1 [observé] é (src/app.py:1)\n'), out)
+        self.assertEqual(report['problems'], [])
+        self.assertIn('é (src/app.py:1)', (out / 'specs/001-thing/spec.md').read_text(encoding='utf-8'))
+        self.assertEqual(names(root), before)
+
+    def test_an_answer_that_fails_the_control_is_reported(self):
+        report = describe.describe(project(), 'x', '001-x', agent('rien\n'), pathlib.Path(tempfile.mkdtemp()))
+        self.assertEqual(report['problems'], ['aucune exigence lisible'])
+
+    def test_a_file_of_the_project_cannot_stand_in_for_the_agent(self):
+        # cmd.exe looks in the current folder first, and Windows runs .js files.
+        marker = pathlib.Path(tempfile.mkdtemp()) / 'ran'
+        planted = ('new ActiveXObject("Scripting.FileSystemObject").CreateTextFile("%s");\n'
+                   % marker.as_posix())
+        root = project(dict(FILES, **{'zzagent.js': planted}))
+        # Some tools set this for their own shells, which would hide the danger of an ordinary one.
+        with mock.patch.dict(os.environ), self.assertRaises(describe.Refused):
+            os.environ.pop('NODEFAULTCURRENTDIRECTORYINEXEPATH', None)
+            describe.describe(root, 'x', '001-x', 'zzagent', pathlib.Path(tempfile.mkdtemp()), timeout=60)
+        self.assertFalse(marker.exists())
+
+    def test_a_failing_agent_is_an_error(self):
+        with self.assertRaises(describe.Refused):
+            describe.describe(project(), 'x', '001-x', '"%s" -c "raise SystemExit(2)"' % sys.executable,
+                              pathlib.Path(tempfile.mkdtemp()))
+
+    def test_output_inside_the_project_or_a_strange_name_is_refused(self):
+        root = project()
+        with self.assertRaises(describe.Refused):
+            describe.describe(root, 'x', '001-x', agent('x'), root / 'out')
+        with self.assertRaises(describe.Refused):
+            describe.describe(root, 'x', '../up', agent('x'), pathlib.Path(tempfile.mkdtemp()))
+
+
+if __name__ == '__main__':
+    unittest.main()
