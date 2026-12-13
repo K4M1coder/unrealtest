@@ -1582,15 +1582,16 @@
    "id": "T103",
    "milestone": "M7",
    "title": "Menu de lancement : graine, contrôles, départ",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "E11"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "35 tests ; en PIE avec -PlanetMenu : menu vu, graine 1337 puis 4242 appliquée, curseur rendu ; scénario gait PASS ; docs/preuves/T103-menu.jpg (prise avant le passage de F1 à F10)",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "f1138def407672b8db6f6836c4064c5af5a438b8"
   },
   {
    "id": "T104",
@@ -2281,8 +2282,8 @@
   {
    "id": "E11",
    "text": "Menu de lancement : graine réglable, rappel et réglage des contrôles, départ du jeu",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "menu vu en jeu, graine appliquée ; clic à la souris et réouverture F10 non essayés, réglage limité à la disposition du clavier"
   },
   {
    "id": "E12",
@@ -2323,7 +2324,7 @@
   },
   {
    "date": "2026-12-13",
-   "got": 43,
+   "got": 44,
    "total": 99
   }
  ]
