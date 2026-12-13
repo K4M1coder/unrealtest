@@ -3,7 +3,7 @@ import json
 import pathlib
 import sys
 
-from . import coverage, install, inventory
+from . import coverage, describe, install, inventory
 
 
 def main():
@@ -23,6 +23,15 @@ def main():
     put.add_argument('--integration', default='claude', help='agent integration known to `specify`')
     drop = commands.add_parser('uninstall', help='remove what install added and nobody changed since')
     drop.add_argument('project')
+    tell = commands.add_parser('describe', help='an agent specifies one feature from a copy; its evidence is checked')
+    tell.add_argument('project')
+    tell.add_argument('--feature', required=True, help='what to specify, in words')
+    tell.add_argument('--name', required=True, help='folder of the spec, e.g. 001-login')
+    tell.add_argument('--agent', required=True, help='command reading the request on stdin, answering on stdout')
+    tell.add_argument('--out', required=True, help='folder outside the project')
+    tell.add_argument('--without-docs', action='store_true', help='blind run: the agent sees code only')
+    tell.add_argument('--exclude', action='append', default=[], help='path prefix left out of the copy')
+    tell.add_argument('--timeout', type=int, default=1800)
     args = parser.parse_args()
 
     if args.command in ('install', 'uninstall'):
@@ -34,6 +43,16 @@ def main():
         sys.stdout.reconfigure(encoding='utf-8')
         print(json.dumps(report, ensure_ascii=False, indent=1))
         return 0
+
+    if args.command == 'describe':
+        try:
+            report = describe.describe(args.project, args.feature, args.name, args.agent, args.out,
+                                       not args.without_docs, args.exclude, args.timeout)
+        except describe.Refused as why:
+            sys.exit(str(why))
+        sys.stdout.reconfigure(encoding='utf-8')
+        print(json.dumps(report, ensure_ascii=False, indent=1))
+        return 1 if report['problems'] else 0
 
     project, out = pathlib.Path(args.project).resolve(), pathlib.Path(args.out).resolve()
     if out.is_relative_to(project):
