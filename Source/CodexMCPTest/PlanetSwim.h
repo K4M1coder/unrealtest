@@ -13,6 +13,10 @@ namespace PlanetSwim
 	constexpr double TreadingRate = 0.5;       // cycles per second at least
 	constexpr double MaxRoll = 30.0;
 	constexpr double DiveSpeed = 120.0;        // vertical speed that tips the body at the surface
+	constexpr double MaxStrokeRoll = 30.0;     // of the shoulders, with each arm
+	constexpr double MaxLookYaw = 50.0;
+	constexpr double MaxLookPitch = 30.0;
+	constexpr double MaxLegSwing = 15.0;
 
 	struct FInput
 	{
@@ -22,6 +26,8 @@ namespace PlanetSwim
 		double SlopeRight = 0.0;                   // and to the right
 		double TurnRate = 0.0;                     // degrees per second, positive to the right
 		bool bHeadUnder = false;
+		double LookYaw = 0.0;                      // of the view against the body, positive to the right
+		double LookPitch = 0.0;                    // and above it
 	};
 
 	struct FState
@@ -33,7 +39,38 @@ namespace PlanetSwim
 		double SurfacePitch = 0.0;
 		double SurfaceRoll = 0.0;
 		double Phase = 0.0;         // 0..1 of the stroke cycle
+		double LookYaw = 0.0;       // of the head, positive to the right
+		double LookPitch = 0.0;
+		double LegSwing = 0.0;      // of the trailing legs, positive to the right
 	};
+
+	/** The body as the clip poses it, in mesh space: hips to neck, and left shoulder to right. */
+	struct FBody
+	{
+		FVector Axis = FVector::UpVector;
+		FVector Right = -FVector::ForwardVector;
+	};
+
+	/** Turns to add, in mesh space, each on one joint and carried by all that hangs from it. */
+	struct FLayer
+	{
+		FQuat Hips = FQuat::Identity;
+		FQuat Spine = FQuat::Identity;   // on each of the SpineBones
+		FQuat Head = FQuat::Identity;    // on the neck and again on the head
+		FQuat Legs = FQuat::Identity;    // on both thighs
+	};
+	constexpr int32 SpineBones = 5;
+
+	/**
+	 * Roll the shoulders owe to the arms, positive right side down. Reach: how far each hand is along the body
+	 * from its shoulder, in arm lengths (1 stretched ahead, -1 along the hip).
+	 */
+	CODEXMCPTEST_API double ArmRoll(double ReachLeft, double ReachRight, double Gait);
+
+	CODEXMCPTEST_API FLayer Layer(const FState& State, const FBody& Frame, double Roll);
+
+	/** Local rotation of a joint after Turn (mesh space), Parent being its parent's mesh space rotation. */
+	CODEXMCPTEST_API FQuat Turned(const FQuat& Local, const FQuat& Parent, const FQuat& Turn);
 
 	CODEXMCPTEST_API FState Step(const FState& Before, const FInput& In, double Dt);
 

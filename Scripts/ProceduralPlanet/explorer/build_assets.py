@@ -150,7 +150,20 @@ def sit(phase):
     return targets, {'pelvis': about_x(8), 'head': about_x(-6)}, (0.0, 0.0, -50.0 + 0.4 * math.sin(phase))
 
 
-def animation(name, motion, seconds):
+def feet(locals_, pelvis):
+    """Component space placement of each foot: the chain from the pelvis down, the root being identity."""
+    placed = {}
+    for side in ('l', 'r'):
+        q, position = (0.0, 0.0, 0.0, 1.0), (0.0, 0.0, 0.0)
+        for bone in ('root', 'pelvis', 'thigh_' + side, 'calf_' + side, 'foot_' + side):
+            offset = pelvis if bone == 'pelvis' else (0.0, 0.0, 0.0) if bone == 'root' else LOCAL[bone][1]
+            position = tuple(a + b for a, b in zip(position, qrot(q, offset)))
+            q = qmul(q, locals_[bone])
+        placed['ik_foot_' + side] = (position, q)
+    return placed
+
+
+def animation(name, motion, seconds, free_feet=False):
     path = FOLDER + '/' + name
     if EAL.does_asset_exist(path):
         sequence = unreal.load_asset(path)
@@ -159,7 +172,10 @@ def animation(name, motion, seconds):
         factory.set_editor_property('target_skeleton', unreal.load_asset(SKELETON))
         sequence = TOOLS.create_asset(name, FOLDER, unreal.AnimSequence, factory)
     frames = int(seconds * 30)
-    keys = {b: ([], []) for b in ANIMATED}
+    # Feet off the ground: the IK bones must follow them, or the character's leg IK pulls the legs
+    # back down to where the reference pose stands.
+    ik = ('ik_foot_l', 'ik_foot_r') if free_feet else ()
+    keys = {b: ([], []) for b in ANIMATED + list(ik)}
     for f in range(frames + 1):
         targets, rotations, bob = motion(2 * math.pi * f / frames)
         locals_ = solve(targets, rotations)
@@ -170,12 +186,17 @@ def animation(name, motion, seconds):
                 position = tuple(a + b for a, b in zip(position, bob))
             keys[bone][0].append(unreal.Vector(*position))
             keys[bone][1].append(unreal.Quat(*locals_[bone]))
+        if ik:
+            pelvis = tuple(a + b for a, b in zip(LOCAL['pelvis'][1], bob))
+            for bone, (position, q) in feet(locals_, pelvis).items():
+                keys[bone][0].append(unreal.Vector(*position))
+                keys[bone][1].append(unreal.Quat(*q))
     controller = sequence.get_editor_property('controller')
     controller.open_bracket(unreal.Text('generate'), False)
     controller.set_frame_rate(unreal.FrameRate(30, 1), False)
     controller.set_number_of_frames(unreal.FrameNumber(frames), False)
     controller.remove_all_bone_tracks(False)   # regenerating: old keys would survive
-    for bone in ANIMATED:
+    for bone in keys:
         controller.add_bone_curve(bone, False)
         controller.set_bone_track_keys(bone, keys[bone][0], keys[bone][1], [unreal.Vector(1, 1, 1)] * (frames + 1), False)
     controller.close_bracket(False)
@@ -183,8 +204,8 @@ def animation(name, motion, seconds):
     print(name, 'length', sequence.get_play_length())
 
 
-animation('AS_Swim', crawl, 1.6)
-animation('AS_SwimIdle', tread, 2.4)
+animation('AS_Swim', crawl, 1.6, free_feet=True)
+animation('AS_SwimIdle', tread, 2.4, free_feet=True)
 animation('AS_Climb', climb, 1.4)
 animation('AS_Sit', sit, 2.0)
 
@@ -196,6 +217,24 @@ slide.set_editor_property('enable_root_motion', False)
 slide.set_editor_property('force_root_lock', True)
 EAL.save_loaded_asset(slide)
 print('AS_Slide ready')
+
+
+# ------------------------------------------------------------------ swim pose layer (docs/specs/nage.md)
+def swim_pose_blueprint():
+    """Post process blueprint of the character mesh while the game runs: a copy of the mannequin's own one
+    (ours takes its place, so its corrections must stay), reparented on UPlanetSwimPose which turns the bones.
+    A linked anim graph calling the original gave the reference pose instead. An existing copy is kept."""
+    path = FOLDER + '/ABP_PlanetSwimPose'
+    if EAL.does_asset_exist(path):
+        return
+    blueprint = EAL.duplicate_asset('/Game/Characters/UEFN_Mannequin/Rigs/ABP_UEFN_Mannequin_PostProcess', path)
+    unreal.BlueprintEditorLibrary.reparent_blueprint(blueprint, unreal.load_class(None, '/Script/CodexMCPTest.PlanetSwimPose'))
+    unreal.BlueprintEditorLibrary.compile_blueprint(blueprint)
+    EAL.save_loaded_asset(blueprint)
+    print('ABP_PlanetSwimPose ready')
+
+
+swim_pose_blueprint()
 
 
 # ------------------------------------------------------------------ craft meshes

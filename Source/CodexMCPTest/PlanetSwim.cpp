@@ -26,6 +26,14 @@ PlanetSwim::FState PlanetSwim::Step(const FState& Before, const FInput& In, doub
 	After.SurfacePitch = FMath::Lerp(Before.SurfacePitch, SurfacePitch, Blend);
 	After.SurfaceRoll = FMath::Lerp(Before.SurfaceRoll, SurfaceRoll, Blend);
 	After.Phase = FMath::Frac(Before.Phase + FMath::Max(TreadingRate, Speed / CycleLength) * Dt);
+
+	// A view from the front is let go rather than wrung the neck for.
+	const double Followed = FMath::Clamp((150.0 - FMath::Abs(In.LookYaw)) / 50.0, 0.0, 1.0);
+	After.LookYaw = FMath::Lerp(Before.LookYaw, FMath::Clamp(In.LookYaw, -MaxLookYaw, MaxLookYaw) * Followed, Blend);
+	After.LookPitch = FMath::Lerp(Before.LookPitch, FMath::Clamp(In.LookPitch, -MaxLookPitch, MaxLookPitch) * Followed, Blend);
+	// Slower than the rest: the legs follow the turn late.
+	const double Swing = After.bStroking ? FMath::Clamp(In.TurnRate * 0.15, -MaxLegSwing, MaxLegSwing) : 0.0;
+	After.LegSwing = FMath::Lerp(Before.LegSwing, Swing, 1.0 - FMath::Exp(-2.0 * Dt));
 	return After;
 }
 
@@ -39,4 +47,33 @@ FTransform PlanetSwim::Tilted(const FState& State, const FTransform& Base, const
 	// A positive roll drops the right side; a swell rising to the right lifts it.
 	const FQuat Turn = FRotator(State.Pitch + State.SurfacePitch, 0.0, State.Roll - State.SurfaceRoll).Quaternion();
 	return FTransform(Turn * Base.GetRotation(), Pivot + Turn.RotateVector(Base.GetLocation() - Pivot), Base.GetScale3D());
+}
+
+double PlanetSwim::ArmRoll(double ReachLeft, double ReachRight, double Gait)
+{
+	// The body rolls towards the arm stretched ahead, which lifts the shoulder of the one coming back.
+	return MaxStrokeRoll * FMath::Clamp((ReachRight - ReachLeft) / 2.0, -1.0, 1.0) * FMath::Clamp(Gait, 0.0, 1.0);
+}
+
+PlanetSwim::FLayer PlanetSwim::Layer(const FState& State, const FBody& Body, double Roll)
+{
+	const FVector Axis = Body.Axis.GetSafeNormal();
+	const FVector Right = FVector::VectorPlaneProject(Body.Right, Axis).GetSafeNormal();
+	const FVector Front = FVector::CrossProduct(Right, Axis);
+	auto About = [](const FVector& Pivot, double Degrees) { return FQuat(Pivot, FMath::DegreesToRadians(Degrees)); };
+	constexpr double HipShare = 0.4;
+
+	FLayer Out;
+	// Right side to the front is a turn about the axis taken backwards.
+	Out.Hips = About(-Axis, Roll * HipShare);
+	Out.Spine = About(-Axis, Roll * (1.0 - HipShare) / SpineBones);
+	// Neck and head take half each: the roll of the chest undone, then the look.
+	Out.Head = About(Axis, (Roll + State.LookYaw) / 2.0) * About(-Right, State.LookPitch / 2.0);
+	Out.Legs = About(Front, State.LegSwing);
+	return Out;
+}
+
+FQuat PlanetSwim::Turned(const FQuat& Local, const FQuat& Parent, const FQuat& Turn)
+{
+	return Parent.Inverse() * Turn * Parent * Local;
 }

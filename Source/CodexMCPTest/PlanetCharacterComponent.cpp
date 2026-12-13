@@ -23,6 +23,7 @@
 #include "PlanetMoves.h"
 #include "Components/PostProcessComponent.h"
 #include "Animation/AnimInstance.h"
+#include "PlanetSwimPose.h"
 #include "Animation/AnimMontage.h"
 #include "Animation/AnimSequenceBase.h"
 #include "Camera/CameraComponent.h"
@@ -65,6 +66,13 @@ void UPlanetCharacterComponent::BeginPlay()
 	FootInput = LoadObject<UInputMappingContext>(nullptr, TEXT("/Game/Input/IMC_Sandbox.IMC_Sandbox"));
 	ACharacter* Character = GetCharacter();
 	if (!Character || !Planet) return;
+
+	// Arms, head and legs of the swim, over the character's own blueprint.
+	if (UClass* SwimPose = LoadClass<UAnimInstance>(nullptr,
+		TEXT("/Game/ProceduralPlanet/Explorer/ABP_PlanetSwimPose.ABP_PlanetSwimPose_C")))
+	{
+		Character->GetMesh()->SetOverridePostProcessAnimBP(SwimPose);
+	}
 
 	UCharacterMovementComponent* Move = Character->GetCharacterMovement();
 	Move->AddTickPrerequisiteComponent(this);
@@ -353,6 +361,10 @@ void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlaye
 	Water.Velocity = Move->Velocity;
 	Water.Up = Up;
 	Water.bHeadUnder = bHeadUnder;
+	Water.LookYaw = FMath::FindDeltaAngleDegrees(0.0, FMath::RadiansToDegrees(FMath::Atan2(
+		FVector::DotProduct(Forward, Across), FVector::DotProduct(Forward, Heading))));
+	// Above or below the line of the body, which the dive and the swell have already tipped.
+	Water.LookPitch = FMath::RadiansToDegrees(FMath::Asin(FVector::DotProduct(Look, Up))) - Stroke.Pitch - Stroke.SurfacePitch;
 	Water.SlopeForward = (Planet->SeaHeightAt(Location + Heading * 100.0) - Planet->SeaHeightAt(Location - Heading * 100.0)) / 200.0;
 	Water.SlopeRight = (Planet->SeaHeightAt(Location + Across * 100.0) - Planet->SeaHeightAt(Location - Across * 100.0)) / 200.0;
 	if (Dt > 0.f)
@@ -387,12 +399,18 @@ void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlaye
 void UPlanetCharacterComponent::PoseSwimmer(float Dt)
 {
 	ACharacter* Character = GetCharacter();
+	if (UPlanetSwimPose* Layer = Cast<UPlanetSwimPose>(Character->GetMesh()->GetPostProcessInstance()))
+	{
+		// One frame behind the step below, which a lag like this does not show.
+		Layer->State = Action == EPlanetAction::Ragdoll ? PlanetSwim::FState() : Stroke;
+	}
 	if (Action != EPlanetAction::Swim)
 	{
 		if (!bTilted || Action == EPlanetAction::Ragdoll) return;
 		Stroke = PlanetSwim::Step(Stroke, PlanetSwim::FInput(), Dt);
 		bTilted = FMath::Abs(Stroke.Pitch) + FMath::Abs(Stroke.Roll) + FMath::Abs(Stroke.SurfacePitch)
-			+ FMath::Abs(Stroke.SurfaceRoll) > 0.5;
+			+ FMath::Abs(Stroke.SurfaceRoll) + FMath::Abs(Stroke.LookYaw) + FMath::Abs(Stroke.LookPitch)
+			+ FMath::Abs(Stroke.LegSwing) + Stroke.Gait * PlanetSwim::MaxStrokeRoll > 0.5;
 		if (!bTilted) Stroke = PlanetSwim::FState();
 	}
 	else

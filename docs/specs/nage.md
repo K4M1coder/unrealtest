@@ -17,8 +17,19 @@ l’avant et vers la droite, tête sous l’eau ou non, vitesse de virage.
 | Roulis | penché vers l’intérieur du virage, 30° au plus ; 0 sur place |
 | Inclinaison de surface | suit la pente de la houle ; nulle quand la tête est sous l’eau |
 | Phase du cycle | un cycle tous les 220 cm parcourus, et au moins un demi-cycle par seconde (on bat l’eau sur place) |
+| Roulis des bras | le corps roule vers le bras tendu devant, 30° au plus aux épaules, 40 % de cela aux hanches ; lu dans la pose jouée ; nul sur place |
+| Tête | annule le roulis des bras, suit le regard jusqu’à 50° de côté et 30° de haut en bas ; abandonne un regard venant de face (au-delà de 150°) |
+| Jambes | en nage, traînent dans les virages, avec retard, 15° au plus ; rien sur place |
 
 Toutes les sorties angulaires et l’allure changent progressivement.
+
+## Application
+- `PlanetSwim` calcule les angles ; `UPlanetSwimPose` (C++) les ajoute aux os après l’ABP du personnage.
+- `ABP_PlanetSwimPose` (créé par `build_assets.py`) : copie du post-traitement du mannequin, reparentée sur
+  `UPlanetSwimPose`, posée sur le maillage en jeu. Pas de Control Rig : les règles restent testables, et l’ABP d’Epic
+  n’est pas modifié.
+- Les clips joués pieds hors du sol doivent animer `ik_foot_l/r` avec les pieds, sinon l’IK des jambes de l’ABP les
+  ramène sous le corps.
 
 ## Critères d’acceptation
 Essais `CodexMCPTest.Swim.*`, un par ligne du tableau.

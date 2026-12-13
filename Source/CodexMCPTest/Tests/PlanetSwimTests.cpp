@@ -129,4 +129,77 @@ bool FPlanetSwimPoseTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSwimLayerTest, "CodexMCPTest.Swim.ArmsHeadLegs", SwimTestFlags)
+bool FPlanetSwimLayerTest::RunTest(const FString&)
+{
+	using namespace PlanetSwim;
+	TestTrue(TEXT("the left arm ahead drops the left side"), ArmRoll(1.0, -1.0, 1.0) < -25.0);
+	TestTrue(TEXT("and the right one the right"), ArmRoll(-1.0, 1.0, 1.0) > 25.0);
+	TestTrue(TEXT("never past the limit"), ArmRoll(-3.0, 3.0, 2.0) <= MaxStrokeRoll);
+	TestTrue(TEXT("both arms together keep it level"), FMath::IsNearlyZero(ArmRoll(0.7, 0.7, 1.0)));
+	TestTrue(TEXT("no roll treading water"), FMath::IsNearlyZero(ArmRoll(1.0, -1.0, 0.0)));
+
+	// The look is followed by the head, within what a neck does.
+	FInput Looking = Moving(0.0);
+	Looking.LookYaw = 30.0;
+	Looking.LookPitch = 80.0;
+	const FState Seen = Hold(FState(), Looking, 3.0);
+	TestTrue(TEXT("the head turns to the view"), FMath::IsNearlyEqual(Seen.LookYaw, 30.0, 0.5));
+	TestTrue(TEXT("no further than the neck goes"), FMath::IsNearlyEqual(Seen.LookPitch, MaxLookPitch, 0.5));
+	TestTrue(TEXT("not at once"), Step(FState(), Looking, 0.05).LookYaw < 15.0);
+	Looking.LookYaw = 175.0;
+	TestTrue(TEXT("a view from the front is not chased"), FMath::Abs(Hold(Seen, Looking, 3.0).LookYaw) < 0.5);
+
+	// The legs trail behind in a turn.
+	FInput Turning = Moving(250.0);
+	Turning.TurnRate = 60.0;
+	const double Swing = Hold(FState(), Turning, 3.0).LegSwing;
+	TestTrue(TEXT("swung by a right turn"), Swing > 4.0 && Swing <= MaxLegSwing);
+	TestTrue(TEXT("lagging"), Step(FState(), Turning, 0.05).LegSwing < Swing * 0.2);
+	Turning.TurnRate = -1000.0;
+	TestTrue(TEXT("bounded"), Hold(FState(), Turning, 3.0).LegSwing >= -MaxLegSwing);
+	FInput Treading = Moving(0.0);
+	Treading.TurnRate = 60.0;
+	TestTrue(TEXT("not when turning on the spot"), FMath::IsNearlyZero(Hold(FState(), Treading, 3.0).LegSwing));
+
+	// Upright body in mesh space: head up, right hand side on -X, front on +Y; then lying on its front.
+	for (const FVector& Axis : { FVector::UpVector, FVector::RightVector })
+	{
+		FBody Frame;
+		Frame.Axis = Axis;
+		const FVector Front = FVector::CrossProduct(Frame.Right, Frame.Axis);
+		auto Chest = [](const FLayer& L) { FQuat Q = L.Hips; for (int32 i = 0; i < SpineBones; ++i) Q = Q * L.Spine; return Q; };
+		auto Face = [&Chest](const FLayer& L) { return Chest(L) * L.Head * L.Head; };
+
+		const FLayer Rolled = Layer(FState(), Frame, 30.0);
+		TestTrue(TEXT("the right shoulder goes to the front"),
+			FVector::DotProduct(Chest(Rolled).RotateVector(Frame.Right), Front) > 0.45);
+		TestTrue(TEXT("the hips roll less than the shoulders"),
+			FVector::DotProduct(Rolled.Hips.RotateVector(Frame.Right), Front) < 0.25);
+		TestTrue(TEXT("the face stays where it was"), Face(Rolled).RotateVector(Front).Equals(Front, 0.01));
+
+		FState Head;
+		Head.LookYaw = 40.0;
+		TestTrue(TEXT("looks to the right"),
+			FVector::DotProduct(Face(Layer(Head, Frame, 0.0)).RotateVector(Front), Frame.Right) > 0.6);
+		Head = FState();
+		Head.LookPitch = 20.0;
+		TestTrue(TEXT("looks up"),
+			FVector::DotProduct(Face(Layer(Head, Frame, 0.0)).RotateVector(Front), Frame.Axis) > 0.3);
+
+		FState Legs;
+		Legs.LegSwing = 10.0;
+		TestTrue(TEXT("the feet swing to the right"),
+			FVector::DotProduct(Layer(Legs, Frame, 0.0).Legs.RotateVector(-Frame.Axis), Frame.Right) > 0.15);
+		TestTrue(TEXT("nothing to add, nothing moves"), Chest(Layer(FState(), Frame, 0.0)).Equals(FQuat::Identity));
+	}
+
+	// A turn given in mesh space lands on the joint whatever its parent's orientation.
+	const FQuat Parent = FRotator(20.0, 70.0, -35.0).Quaternion();
+	const FQuat Local = FRotator(-10.0, 15.0, 40.0).Quaternion();
+	const FQuat Turn(FVector(1.0, 2.0, 3.0).GetSafeNormal(), 0.5);
+	TestTrue(TEXT("turned in mesh space"), (Parent * Turned(Local, Parent, Turn)).Equals(Turn * Parent * Local, 0.001));
+	return true;
+}
+
 #endif
