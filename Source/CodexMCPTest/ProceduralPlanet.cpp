@@ -55,7 +55,7 @@ namespace
 	/** Adds a grid plus a skirt that hides the cracks between levels of detail. With a SkirtReach the skirt
 	 *  is a flap slid under the neighbour instead of a wall (a wall of water shows when seen from below). */
 	void BuildGrid(FPlanetSection& S, int32 Quads, double SkirtDepth, double SkirtReach, const FVector& Center,
-		TFunctionRef<void(int32, int32, FVector&, FVector&, FLinearColor&)> Vertex)
+		TFunctionRef<void(int32, int32, FVector&, FVector&, FLinearColor&, FLinearColor&)> Vertex)
 	{
 		const int32 N = Quads + 1;
 		for (int32 j = 0; j < N; ++j)
@@ -63,8 +63,11 @@ namespace
 			for (int32 i = 0; i < N; ++i)
 			{
 				FVector P, Nm;
-				FLinearColor C;
-				Vertex(i, j, P, Nm, C);
+				FLinearColor C, Tint = FLinearColor::White;
+				Vertex(i, j, P, Nm, C, Tint);
+				// The biome tint travels in two texture coordinates; the vertex colour holds the weights.
+				S.TintRG.Emplace(Tint.R, Tint.G);
+				S.TintB.Emplace(Tint.B, 0.f);
 				S.Vertices.Add(P - Center);
 				S.Normals.Add(Nm);
 				S.Colors.Add(C);
@@ -117,6 +120,8 @@ namespace
 				S.Vertices.Add(P + Down * SkirtDepth + FVector::VectorPlaneProject(P - Middle, Down).GetSafeNormal() * SkirtReach);
 				S.Normals.Add(Nm);
 				S.Colors.Add(C);
+				S.TintRG.Add(FVector2D(S.TintRG[Src]));
+				S.TintB.Add(FVector2D(S.TintB[Src]));
 			}
 			for (int32 k = 0; k < Quads; ++k)
 			{
@@ -157,13 +162,15 @@ namespace
 		}
 
 		BuildGrid(Data->Land, LandQuads, Size * 0.04 + 200.0, 0.0, Data->Center,
-			[&](int32 i, int32 j, FVector& P, FVector& Nm, FLinearColor& C)
+			[&](int32 i, int32 j, FVector& P, FVector& Nm, FLinearColor& C, FLinearColor& Tint)
 			{
 				const int32 I = (j + 1) * N + i + 1;
 				P = Pos[I];
 				Nm = FVector::CrossProduct(Pos[I + 1] - Pos[I - 1], Pos[I + N] - Pos[I - N]).GetSafeNormal();
 				if (FVector::DotProduct(Nm, Dirs[I]) < 0.0) Nm = -Nm;
-				C = Shape.Weights(Dirs[I], Heights[I], FVector::DotProduct(Nm, Dirs[I]));
+				const double Slope = FVector::DotProduct(Nm, Dirs[I]);
+				C = Shape.Weights(Dirs[I], Heights[I], Slope);
+				Tint = FPlanetShape::GroundTint(Shape.Biome(Dirs[I], Heights[I], C, Slope));
 			});
 
 		if (MinHeight < 60.0)
@@ -171,7 +178,7 @@ namespace
 			// The sea is see-through: its skirts only cover the gap between two levels of detail (the sag of
 			// one quad) plus the swell, or they show as walls from below.
 			BuildGrid(Data->Water, WaterQuads, FMath::Square(Size / WaterQuads) / (8.0 * Shape.Radius) + PlanetWaves::MaxHeight, Size / WaterQuads, Data->Center,
-				[&](int32 i, int32 j, FVector& P, FVector& Nm, FLinearColor& C)
+				[&](int32 i, int32 j, FVector& P, FVector& Nm, FLinearColor& C, FLinearColor&)
 				{
 					const FVector Dir = KeyDir(Key, double(i) / WaterQuads, double(j) / WaterQuads);
 					P = Dir * Shape.Radius;
@@ -193,11 +200,12 @@ namespace
 		auto Here = [&Key](const FPlanetSpecies& S) { return S.Mesh && S.Tier >= 0 && S.Tier < TierCount && TierLevel[S.Tier] == Key.Level; };
 
 		// Highest summed density over the biomes decides how many candidates to draw.
-		float BiomeDensity[7] = { 0.f };
+		constexpr int32 BiomeCount = int32(EPlanetBiome::Count);
+		float BiomeDensity[BiomeCount] = { 0.f };
 		for (const FPlanetSpecies& S : Species)
 		{
 			if (!Here(S)) continue;
-			for (int32 b = 0; b < 7; ++b)
+			for (int32 b = 0; b < BiomeCount; ++b)
 			{
 				if (S.BiomeMask & (1u << b)) BiomeDensity[b] += S.Density;
 			}
@@ -222,7 +230,7 @@ namespace
 			const FVector Nm = Shape.Normal(Dir, 150.0);
 			const double Slope = FVector::DotProduct(Nm, Dir);
 			const FLinearColor Ground = Shape.Weights(Dir, H, Slope);
-			const int32 Biome = int32(FPlanetShape::Biome(Ground, H));
+			const int32 Biome = int32(Shape.Biome(Dir, H, Ground, Slope));
 			if (Pick >= BiomeDensity[Biome]) continue;
 
 			float Sum = 0.f;
@@ -282,14 +290,13 @@ AProceduralPlanet::AProceduralPlanet()
 void AProceduralPlanet::Initialise()
 {
 	Shape.Init(Seed, Radius, MountainHeight, OceanDepth);
-	static const TCHAR* Names[] = { TEXT("Underwater"), TEXT("Beach"), TEXT("Desert"), TEXT("Grassland"), TEXT("Forest"), TEXT("Rock"), TEXT("Snow") };
 	for (FPlanetSpecies& S : Species)
 	{
 		S.BiomeMask = 0;
 		S.MeshHeight = S.Mesh ? float(S.Mesh->GetBounds().Origin.Z + S.Mesh->GetBounds().BoxExtent.Z) : 0.f;
-		for (int32 b = 0; b < 7; ++b)
+		for (int32 b = 0; b < int32(EPlanetBiome::Count); ++b)
 		{
-			if (S.Biomes.Contains(Names[b])) S.BiomeMask |= 1u << b;
+			if (S.Biomes.Contains(FPlanetShape::BiomeName(EPlanetBiome(b)))) S.BiomeMask |= 1u << b;
 		}
 	}
 	bInitialised = true;
@@ -831,7 +838,7 @@ void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const FPlan
 	Mesh->RegisterComponent();
 
 	Mesh->CreateMeshSection_LinearColor(0, Data.Land.Vertices, Data.Land.Triangles, Data.Land.Normals,
-		TArray<FVector2D>(), Data.Land.Colors, TArray<FProcMeshTangent>(), bCollide, false);
+		TArray<FVector2D>(), Data.Land.TintRG, Data.Land.TintB, TArray<FVector2D>(), Data.Land.Colors, TArray<FProcMeshTangent>(), bCollide, false);
 	Mesh->SetMaterial(0, TerrainMaterial);
 	if (Data.Water.Vertices.Num() > 0)
 	{

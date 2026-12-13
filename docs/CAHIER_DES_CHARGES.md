@@ -49,6 +49,12 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R39 | Plusieurs agents en parallèle sans se gêner ; reprise d’un agent arrêté (panne, crédits épuisés) | F10 |
 | R40 | Cadre de travail indépendant du modèle et de l’outil (Anthropic, OpenAI, Google, Qwen) | F11 |
 | R41 | Herbe de hauteur variable : par endroits rase, pas plus haute que la chaussure | B14 |
+| R42 | Biomes : désert, marécage, savane, plaines, hauts plateaux, forêt tropicale, forêt continentale, forêt de montagne, glaciers, pics rocheux, océan, fosses marines, volcanique | G9 |
+| R43 | Gestion du climat : soleil, pluie, brouillard, température et neige | G10 |
+| R44 | Végétation sous-marine | G11 |
+| R45 | Animaux sous-marins, terrestres et volants, des insectes aux mastodontes, espèces et répartitions vraisemblables selon les biomes | G12, G13, G14 |
+| R46 | Chercher les plugins et contenus existants à ajouter au projet ou dont s’inspirer | F8 |
+| R47 | Tests de déplacement et d’interaction par clavier et souris simulés selon une ligne de temps, avec métriques, reproductibles ; outils cinématiques d’Unreal pour les prises de vue | F12 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

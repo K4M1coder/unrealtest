@@ -2,16 +2,32 @@
 
 #include "CoreMinimal.h"
 
-/** Dominant surface type, used to choose vegetation. */
+/** Dominant surface type: chooses vegetation, ground tint, wildlife and weather. New values go at the end. */
 enum class EPlanetBiome : uint8
 {
-	Underwater,
+	Underwater,     // open ocean, seen from the sea bed or the surface
 	Beach,
 	Desert,
-	Grassland,
-	Forest,
-	Rock,
-	Snow
+	Grassland,      // lowland plains
+	Forest,         // continental forest
+	Rock,           // rocky peaks and cliffs
+	Snow,
+	Trench,
+	Marsh,
+	Savanna,
+	HighPlains,
+	TropicalForest,
+	MountainForest,
+	Glacier,
+	Volcanic,
+	Count
+};
+
+/** Long-term climate of a place; the weather of the day varies around it. */
+struct FPlanetClimate
+{
+	double TemperatureC = 15.0;
+	double Moisture = 0.5;   // 0 arid, 1 soaked
 };
 
 /**
@@ -26,7 +42,14 @@ struct FPlanetShape
 	double MountainHeight = 20000.0;   // cm above sea level
 	double OceanDepth = 6000.0;        // cm below sea level
 
-	FVector Offset[8];
+	FVector Offset[11];
+
+	/** Cones with a crater, placed on land by Init. */
+	static constexpr int32 MaxVolcanoes = 4;
+	static constexpr double VolcanoRadius = 40000.0;   // cm
+	static constexpr double VolcanoHeight = 8000.0;    // cm above the surrounding ground
+	FVector Volcanoes[MaxVolcanoes];
+	int32 VolcanoCount = 0;
 
 	/** Lowland channels cut below sea level, so the sea, its currents and swimming fill them. */
 	bool bRivers = true;
@@ -51,10 +74,26 @@ struct FPlanetShape
 	/** Surface normal from finite differences over StepCm. */
 	FVector Normal(const FVector& Dir, double StepCm) const;
 
+	/** Signed continent field: negative in the sea, positive on land. */
+	double Continent(const FVector& Dir) const;
+
+	FPlanetClimate Climate(const FVector& Dir, double HeightCm) const;
+
+	/** 0 dry ground, 1 heart of a marsh (warm, soaked lowland). */
+	double MarshMask(const FVector& Dir) const;
+
+	/** Distance to the nearest volcano over its radius: below 1 on a cone. */
+	double VolcanoDistance(const FVector& Dir) const;
+
 	/** Material weights: R rock, G lush, B sand, A snow. */
 	FLinearColor Weights(const FVector& Dir, double HeightCm, double SlopeCos) const;
 
-	static EPlanetBiome Biome(const FLinearColor& W, double HeightCm);
+	EPlanetBiome Biome(const FVector& Dir, double HeightCm, const FLinearColor& W, double SlopeCos = 1.0) const;
+
+	static const TCHAR* BiomeName(EPlanetBiome Biome);
+
+	/** Multiplies the ground colour of the biome; white leaves it as the textures are. */
+	static FLinearColor GroundTint(EPlanetBiome Biome);
 
 	/** A dry, fairly flat spot near a coast, searched from the north pole downwards. */
 	FVector FindSpawnDirection() const;

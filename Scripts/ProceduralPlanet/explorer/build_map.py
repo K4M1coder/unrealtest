@@ -78,7 +78,57 @@ def vegetation():
     out.append(species(NORDIC + 'Birch_A', 2, 'Grassland', 0.03, (0.8, 1.1), 20.0, 0.0, True))
     out.append(species(NORDIC + 'Rock_F', 2, 'Rock,Desert,Snow', 0.08, (1.0, 2.8), 40.0, 0.8, True))
     out.append(species(BROAD + 'Rocks/SM_BF_RockLarge_A', 2, 'Rock,Grassland', 0.01, (0.7, 1.5), 40.0, 0.6, True))
+    out += biome_vegetation()
     return [s for s in out if s]
+
+
+def biome_vegetation():
+    """What sets each of the other biomes apart, from the packs the project owns."""
+    out = []
+    # Plains and tablelands: meadow grass, poplars in the lowlands, heath higher up.
+    for i in (1, 2):
+        out.append(species(MEADOW + 'grass_meadow_0%d' % i, 0, 'HighPlains', 9.0, (0.45, 0.7)))
+        out.append(species(MEADOW + 'grass_meadow_0%d' % i, 3, 'HighPlains', 200.0, (0.3, 0.5), 2.0, 0.8))
+    out.append(species(NORDIC + 'Heather_A', 1, 'HighPlains', 1.4))
+    out.append(species(NORDIC + 'Juniper_C', 1, 'HighPlains', 0.3, (0.7, 1.2)))
+    out.append(species(NORDIC + 'Rock_C', 1, 'HighPlains', 0.3, (0.6, 1.5), 15.0, 1.0, True))
+    out.append(species(MEADOW + 'Poplar_tree_02', 2, 'Grassland', 0.015, (0.6, 0.9), 20.0, 0.0, True))
+    # Savanna: straw grass and a few broad crowns far apart.
+    for i in (1, 2, 3):
+        out.append(species(MEADOW + 'dead_grass_0%d' % i, 0, 'Savanna', 6.0, (0.8, 1.3)))
+        out.append(species(MEADOW + 'dead_grass_0%d' % i, 3, 'Savanna', 90.0, (0.4, 0.7), 2.0, 0.8))
+        out.append(species(MEADOW + 'dead_grass_0%d' % i, 4, 'Savanna', 30.0, (1.0, 1.6), 4.0, 0.8))
+    out.append(species(BROAD + 'Trees/Oak/SM_BF_TreeOakLarge_A', 2, 'Savanna', 0.035, (0.5, 0.75), 30.0, 0.0, True))
+    out.append(species(MEADOW + 'Tree_Stump_01', 1, 'Savanna', 0.03, (0.8, 1.2), 8.0, 1.0, True))
+    # Marsh: tall sedge, willows, ferns at the water's edge.
+    for i in (5, 6):
+        out.append(species(MEADOW + 'grass_meadow_0%d' % i, 0, 'Marsh', 8.0, (0.8, 1.2)))
+    out.append(species(MEADOW + 'grass_meadow_02', 3, 'Marsh', 260.0, (0.4, 0.8), 2.0, 0.8))
+    out.append(species(NORDIC + 'Fern_C', 1, 'Marsh', 0.8))
+    for i in (1, 2):
+        out.append(species(MEADOW + 'grey_willow_0%d' % i, 2, 'Marsh', 0.12, (0.6, 1.0), 25.0, 0.0, True))
+    # Tropical forest: the broadleaf trees close together over a thick fern storey.
+    for name in ('Fern_A', 'Fern_B', 'Fern_C'):
+        out.append(species(NORDIC + name, 1, 'TropicalForest', 3.5, (1.2, 2.2)))
+    for name in ('A1', 'B1'):
+        out.append(species(BROAD + 'Plants/SM_BF_PlantsGrass' + name, 0, 'TropicalForest', 14.0, (1.0, 1.6)))
+        out.append(species(BROAD + 'Plants/SM_BF_PlantsGround' + name, 0, 'TropicalForest', 10.0, (1.0, 1.5)))
+    out.append(species(BROAD + 'Plants/SM_BF_PlantsGrassA1', 3, 'TropicalForest', 450.0, (0.5, 0.9), 2.0, 0.8))
+    for name in ('Oak/SM_BF_TreeOakMedium_A', 'Beech/SM_BF_TreeBeechMedium_A', 'Beech/SM_BF_TreeBeechMedium_B'):
+        out.append(species(BROAD + 'Trees/' + name, 2, 'TropicalForest', 0.55, (0.9, 1.5), 25.0, 0.0, True))
+    # Mountain forest: conifers over berry shrubs.
+    for name in ('Pine_B', 'Pine_D', 'Spruce_B', 'Spruce_C'):
+        out.append(species(NORDIC + name, 2, 'MountainForest', 0.3, (0.7, 1.1), 25.0, 0.0, True))
+    out.append(species(NORDIC + 'Rowan_A', 2, 'MountainForest', 0.06, (0.8, 1.1), 20.0, 0.0, True))
+    out.append(species(NORDIC + 'Lingonberry_A', 1, 'MountainForest', 2.0))
+    out.append(species(NORDIC + 'Fern_A', 1, 'MountainForest', 1.0))
+    out.append(species(NORDIC + 'Grass_B', 0, 'MountainForest', 8.0, (0.6, 1.0)))
+    out.append(species(NORDIC + 'Aspen_A', 2, 'Forest', 0.05, (0.8, 1.1), 20.0, 0.0, True))
+    # Bare ground: volcanic scoria, ice boulders.
+    for name in ('Rock_G', 'Rock_H'):
+        out.append(species(NORDIC + name, 1, 'Volcanic', 0.9, (0.5, 1.6), 12.0, 1.0, True))
+    out.append(species(NORDIC + 'Rock_I', 2, 'Volcanic,Glacier', 0.05, (1.0, 2.5), 40.0, 0.8, True))
+    return out
 
 
 def game_mode():

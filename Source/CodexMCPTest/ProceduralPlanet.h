@@ -79,6 +79,9 @@ struct FPlanetSection
 	TArray<int32> Triangles;
 	TArray<FVector> Normals;
 	TArray<FLinearColor> Colors;
+	/** Biome tint of the ground, split over two texture coordinates. */
+	TArray<FVector2D> TintRG;
+	TArray<FVector2D> TintB;
 };
 
 struct FPlanetChunkData

@@ -4,6 +4,9 @@
 #include "GroomComponent.h"
 #include "PlanetHair.h"
 #include "PlanetAmbience.h"
+#include "PlanetMotes.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "HAL/IConsoleManager.h"
 #include "PlanetWaves.h"
 #include "Kismet/KismetMaterialLibrary.h"
@@ -39,6 +42,8 @@ UPlanetCharacterComponent::UPlanetCharacterComponent()
 ACharacter* UPlanetCharacterComponent::GetCharacter() const { return Cast<ACharacter>(GetOwner()); }
 
 APlayerController* UPlanetCharacterComponent::GetPlayer() const { return GetWorld()->GetFirstPlayerController(); }
+
+static TAutoConsoleVariable<int32> CVarMotes(TEXT("planet.Motes"), 1, TEXT("Airborne specks: pollen, leaves, snow."));
 
 static TAutoConsoleVariable<int32> CVarHairSimulation(TEXT("planet.HairSimulation"), 1,
 	TEXT("1: the long hair is simulated (about 2 ms a frame). 0: it keeps its rest shape."));
@@ -918,8 +923,59 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	Around.Altitude = Planet->AltitudeAt(Eye);
 	Around.GroundHeight = Planet->GroundAt(Eye);
 	const FVector Below = Planet->DirectionAt(Eye);
-	Around.Biome = FPlanetShape::Biome(Planet->GetShape().Weights(Below, Around.GroundHeight, 1.0), Around.GroundHeight);
+	const FPlanetShape& Shape = Planet->GetShape();
+	Around.Biome = Shape.Biome(Below, Around.GroundHeight, Shape.Weights(Below, Around.GroundHeight, 1.0));
 	Ambience->SetLevels(PlanetAmbience::Levels(Around));
+	UpdateMotes(Eye, uint8(Around.Biome), Around.Medium == PlanetHair::EMedium::Air,
+		Around.Altitude - FMath::Max(0.f, Around.GroundHeight));
+}
+
+void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, bool bInAir, float HeightAboveGround)
+{
+	using namespace PlanetMotes;
+	if (!Motes)
+	{
+		UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+		UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_Mote.M_Mote"));
+		if (!Plane || !Material) return;
+		Motes = NewObject<UInstancedStaticMeshComponent>(GetOwner());
+		Motes->SetStaticMesh(Plane);
+		Motes->SetUsingAbsoluteLocation(true);
+		Motes->SetUsingAbsoluteRotation(true);
+		Motes->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Motes->SetCastShadow(false);
+		Motes->SetVisibleInRayTracing(false);
+		// Specks too small to light anything: keep them out of Lumen and the distance fields.
+		Motes->bAffectDynamicIndirectLighting = false;
+		Motes->bAffectDistanceFieldLighting = false;
+		MoteMaterial = UMaterialInstanceDynamic::Create(Material, Motes);
+		Motes->SetMaterial(0, MoteMaterial);
+		Motes->RegisterComponent();
+		TArray<FTransform> Hidden;
+		Hidden.Init(FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector), Count);
+		Motes->AddInstances(Hidden, false, true);
+	}
+
+	const EKind Kind = CVarMotes.GetValueOnGameThread() != 0 && bInAir && HeightAboveGround < 3000.f ? KindFor(EPlanetBiome(Biome)) : EKind::None;
+	Motes->SetVisibility(Kind != EKind::None);
+	if (Kind == EKind::None) return;
+
+	// Size of the unit plane (1 m) and colour of each kind.
+	const float Size = Kind == EKind::Leaves ? 0.09f : Kind == EKind::Snow ? 0.025f : 0.014f;
+	const FLinearColor Colour = Kind == EKind::Leaves ? FLinearColor(0.22f, 0.13f, 0.02f)
+		: Kind == EKind::Snow ? FLinearColor(0.85f, 0.87f, 0.9f) : FLinearColor(0.75f, 0.65f, 0.25f);
+	MoteMaterial->SetVectorParameterValue(TEXT("Colour"), Colour);
+
+	const double Time = GetWorld()->GetTimeSeconds();
+	const FVector Wind = PlanetWaves::Wind(Time);
+	TArray<FTransform> Transforms;
+	Transforms.Reserve(Count);
+	for (int32 i = 0; i < Count; ++i)
+	{
+		const float Spin = float(Time) * (40.f + i % 90) + i * 37.f;
+		Transforms.Emplace(FRotator(Spin, i * 53.f, Spin * 0.6f), Position(Kind, i, Time, Eye, Wind), FVector(Size));
+	}
+	Motes->BatchUpdateInstancesTransforms(0, Transforms, true, true, true);
 }
 
 void UPlanetCharacterComponent::UpdateWind(float Dt)

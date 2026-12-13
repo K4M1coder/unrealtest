@@ -109,6 +109,11 @@ private:
 	void UpdateAmbience(const FVector& Eye, bool bEyeUnder, const APlayerController* PC);
 	UPROPERTY()
 	TObjectPtr<class UPlanetAmbience> Ambience;
+	void UpdateMotes(const FVector& Eye, uint8 Biome, bool bInAir, float HeightAboveGround);
+	UPROPERTY()
+	TObjectPtr<class UInstancedStaticMeshComponent> Motes;
+	UPROPERTY()
+	TObjectPtr<class UMaterialInstanceDynamic> MoteMaterial;
 	TWeakObjectPtr<class UGroomComponent> Hair;
 
 	/** Feeds the vegetation materials: wind, gust fronts and who is pushing through the plants. */
