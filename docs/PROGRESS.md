@@ -2,7 +2,7 @@
 
 ## Reprendre ici
 
-État au 2026-12-13 (après-midi) : 41 tests du jeu et 97 tests de l’usine réussis. Branche
+État au 2026-12-13 (après-midi) : 41 tests du jeu et 130 tests de l’usine réussis. Branche
 `agent/claude/T088-climat-biomes`, `master` et `main` au même point.
 
 ### Jeu (ordre tiré de `docs/veille/samples-ue.md`)
@@ -15,14 +15,19 @@
   sources dans `docs/veille/animations-nautiques.md`. Remplacent T153 ; revoir T151 à l’aune de T160.
 
 ### Usine
-- Faites : T146 (règles), T147 (`flow`), T148 (`changelog`).
-- T134 en cours : essai `adopt --revisions` dépouillé (`docs/preuves/T134.md`), 18 écarts bloquants. Restent :
-  vérifier les écarts et corriger les vrais ; refaire la feature 001 après le choix sur les secrets.
-- Restent : T149 (boucle autonome, après T136), T137, T140.
-- Secrets : le titulaire choisit la copie sur liste désignée avec agent évaluateur (R70). T161 attend son accord
-  sur `docs/specs/usine-fichiers-designes.md` ; T136 après T161.
+- T134 en cours : écarts triés et défauts réels corrigés (`docs/preuves/T134.md`) ; un nouvel essai `adopt` reste à
+  faire, avec une liste `specfactory.files` désormais obligatoire.
+- T161 (copie sur liste désignée, évaluateur) : fusionnée, **non close** ; deux relectures Codex « refuse », écarts
+  corrigés sauf trois limites (`docs/preuves/T161.md`). À relire, ou limites à accepter par le titulaire.
+- T162 close (1Password). Restent : T149 (après T136), T137, T140 ; T136 attend T161.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-13 — Claude (agents relancés : usine et étude ; T161)
+- Agent usine : tri des écarts de T134, trois défauts corrigés. Agent étude : T157, sources d’animations.
+- T161 réalisée. L’évaluateur ne voit que chemin, type, règle et ligne masquée ; son avis varie d’un passage à
+  l’autre sur un faux secret d’essai : il conseille, le titulaire décide.
+- Pièges : sous Windows l’entrée `NUL` passe pour un clavier ; une règle de masquage trop large change l’avis.
 
 ### 2026-12-13 — Claude (1Password en place, T162)
 - Compte de service `agents-pc` vérifié : seul le coffre `Agents`. Jeton chiffré hors du dépôt, à renouveler vers

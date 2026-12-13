@@ -2522,8 +2522,8 @@
    "id": "T161",
    "milestone": "M0",
    "title": "Usine : copie limitée aux fichiers désignés, et agent qui évalue les cas pour demander des exceptions",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "F5",
     "F19"

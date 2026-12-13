@@ -48,7 +48,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T147 · Usine : une branche et un git worktree par agent, rebase et fusion contrôlés — F22 (après T132)
 - [x] T148 · Usine : changelog (Keep a Changelog) et version sémantique du projet traité, contrôlés — F22 (après T147)
 - [ ] T149 · Usine : boucle autonome multi-fournisseur (spécifier, réaliser, relire, corriger) avec limites fixées à l'avance — F20 (après T136, T146, T147)
-- [ ] T161 · Usine : copie limitée aux fichiers désignés, et agent qui évalue les cas pour demander des exceptions — F5, F19
+- [~] T161 · Usine : copie limitée aux fichiers désignés, et agent qui évalue les cas pour demander des exceptions — F5, F19 **[claude]**
 - [x] T162 · Secrets des agents dans 1Password : coffre dédié, compte de service, jeton déposé chiffré, jamais transmis aux sous-agents de l'usine — F5, F11
 
 ## M1 — Premier jouable : la planète se voit et se parcourt
