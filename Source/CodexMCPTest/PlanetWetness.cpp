@@ -115,3 +115,11 @@ namespace PlanetWetness
 		}
 	}
 }
+
+PlanetWetness::EFilm PlanetWetness::FilmOn(EMatter Matter, FName Mesh, bool bHair)
+{
+	if (bHair) return EFilm::None;
+	// The names MetaHuman gives the meshes that are bare skin.
+	const bool bSkin = Matter == EMatter::Cloth && (Mesh == TEXT("Face") || Mesh == TEXT("Body"));
+	return bSkin ? EFilm::Skin : EFilm::Full;
+}

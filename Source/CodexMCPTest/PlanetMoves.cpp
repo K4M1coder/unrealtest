@@ -33,6 +33,16 @@ double PlanetMoves::DriftGrip(double Grip, bool bHandbrake, double Dt)
 	return bHandbrake ? DriftGripShare : FMath::Min(1.0, Grip + Dt * (1.0 - DriftGripShare) / DriftRecovery);
 }
 
+double PlanetMoves::FloatDraft(bool bStroking)
+{
+	return bStroking ? SwimDraft : SwimIdleDraft;
+}
+
+bool PlanetMoves::HeadUnder(double Feet)
+{
+	return Feet < -(SwimIdleDraft + 40.0);
+}
+
 double PlanetMoves::Breathe(double Breath, bool bUnderwater, double Dt)
 {
 	return FMath::Clamp(Breath + (bUnderwater ? -Dt / BreathSeconds : Dt / 6.0), 0.0, 1.0);

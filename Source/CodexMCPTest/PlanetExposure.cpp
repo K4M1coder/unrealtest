@@ -2,6 +2,7 @@
 #include "ProceduralPlanet.h"
 
 #include "Components/MeshComponent.h"
+#include "GroomComponent.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
@@ -41,10 +42,13 @@ void UPlanetExposure::TickComponent(float Dt, ELevelTick TickType, FActorCompone
 	// Parts attach late (the MetaHuman, what is picked up): look again now and then.
 	if (bShows != bCovered || (bShows && SinceCover > 2.f)) Cover(bShows);
 	if (!bShows || !Film) return;
-	Film->SetScalarParameterValue(TEXT("Water"), Water);
-	Film->SetScalarParameterValue(TEXT("Snow"), Snow);
-	Film->SetScalarParameterValue(TEXT("LineZ"), float(Feet.Z + State.LineCm));
-	Film->SetScalarParameterValue(TEXT("LineWater"), Below);
+	for (UMaterialInstanceDynamic* Each : { Film.Get(), SkinFilm.Get() })
+	{
+		Each->SetScalarParameterValue(TEXT("Water"), Water);
+		Each->SetScalarParameterValue(TEXT("Snow"), Snow);
+		Each->SetScalarParameterValue(TEXT("LineZ"), float(Feet.Z + State.LineCm));
+		Each->SetScalarParameterValue(TEXT("LineWater"), Below);
+	}
 }
 
 void UPlanetExposure::Cover(bool bOn)
@@ -56,6 +60,8 @@ void UPlanetExposure::Cover(bool bOn)
 		UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_PlanetWet.M_PlanetWet"));
 		if (!Base) return;
 		Film = UMaterialInstanceDynamic::Create(Base, this);
+		SkinFilm = UMaterialInstanceDynamic::Create(Base, this);
+		SkinFilm->SetScalarParameterValue(TEXT("Skin"), 1.f);
 	}
 	TArray<AActor*> Parts;
 	GetOwner()->GetAttachedActors(Parts, true, true);
@@ -65,7 +71,10 @@ void UPlanetExposure::Cover(bool bOn)
 		TInlineComponentArray<UMeshComponent*> Meshes(Part);
 		for (UMeshComponent* Mesh : Meshes)
 		{
-			Mesh->SetOverlayMaterial(bOn ? Film : nullptr);
+			const PlanetWetness::EFilm Kind = PlanetWetness::FilmOn(Matter, Mesh->GetFName(), Mesh->IsA<UGroomComponent>());
+			UMaterialInstanceDynamic* Lay = Kind == PlanetWetness::EFilm::Full ? Film.Get()
+				: Kind == PlanetWetness::EFilm::Skin ? SkinFilm.Get() : nullptr;
+			Mesh->SetOverlayMaterial(bOn ? Lay : nullptr);
 		}
 	}
 }

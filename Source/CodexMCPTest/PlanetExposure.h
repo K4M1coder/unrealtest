@@ -39,4 +39,7 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<class UMaterialInstanceDynamic> Film;
+
+	UPROPERTY()
+	TObjectPtr<class UMaterialInstanceDynamic> SkinFilm;
 };
