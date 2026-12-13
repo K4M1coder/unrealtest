@@ -9,7 +9,7 @@ from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
-from specfactory import adopt, describe, finish  # noqa: E402
+from specfactory import adopt, coverage, describe, finish  # noqa: E402
 
 PROJECT = {'calc.py': 'def add(a, b):\n    return a + b\n',
            'test_calc.py': 'import calc\nassert calc.add(1, 2) == 3\n'}
@@ -234,6 +234,14 @@ tasks.write_text(tasks.read_text().replace("[ ]", "[x]"))
         root = project(dict(WITH_TASK, **{'.gitignore': 'build/\n'}))
         report = finish.finish(root, leans_on_ignored, CHECK, pathlib.Path(tempfile.mkdtemp()))
         self.assertIn('vérification en échec (code 1)', report['problems'])
+
+    def test_the_keys_of_the_secret_store_reach_neither_agent_nor_verification(self):
+        sees = agent('import os\nprint(os.environ.get("OP_SERVICE_ACCOUNT_TOKEN", "rien"))\n')
+        check = '"%s" -c "import os, sys; sys.exit(\'OP_SERVICE_ACCOUNT_TOKEN\' in os.environ)"' % sys.executable
+        with mock.patch.dict(os.environ, {'OP_SERVICE_ACCOUNT_TOKEN': 'faux'}):
+            answer = describe.ask(sees, pathlib.Path(tempfile.mkdtemp()), 'x', 60)
+            checked = coverage.verification(pathlib.Path(tempfile.mkdtemp()), check, 60)
+        self.assertEqual(('rien\n', None), (answer, checked))
 
     def test_secrets_stay_out_of_the_agents_copy(self):
         seen = pathlib.Path(tempfile.mkdtemp()) / 'seen'

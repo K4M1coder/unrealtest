@@ -1,5 +1,4 @@
 """Steps 5 and 6: which code no specification covers, and which checked tasks are not proven."""
-import os
 import pathlib
 import re
 import subprocess
@@ -27,7 +26,7 @@ def verification(root, command, timeout):
     try:
         # The current folder is the project's: cmd.exe must not find the command there (write .\\name for that).
         code = subprocess.run(command, cwd=root, shell=True, capture_output=True, timeout=timeout,
-                              env=dict(os.environ, NoDefaultCurrentDirectoryInExePath='1')).returncode
+                              env=inventory.environment()).returncode
     except subprocess.TimeoutExpired:
         return 'vérification trop longue (%d s)' % timeout
     return 'vérification en échec (code %d)' % code if code else None
