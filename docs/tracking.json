@@ -2468,7 +2468,7 @@
    "id": "T158",
    "milestone": "M2",
    "title": "Animations nautiques 2/4 : comparer les clips sur le personnage, à côté des actuels, et consigner le choix",
-   "status": "todo",
+   "status": "blocked",
    "agent": "",
    "criteria": [
     "C16",
@@ -2478,7 +2478,7 @@
     "T157"
    ],
    "proof": "",
-   "note": "",
+   "note": "Attend le téléchargement par le titulaire (compte Adobe) des 4 clips Mixamo listés dans docs/veille/animations-nautiques.md, dans un dossier hors dépôt.",
    "updated": "2026-12-13"
   },
   {

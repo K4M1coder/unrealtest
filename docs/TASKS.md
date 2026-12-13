@@ -81,7 +81,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [~] T152 · Nage 3/3 : CR_PlanetSwim, couche procédurale (corps orienté, roulis des bras, houle, tête, jambes) — C16 **[claude-nage]** — Fait le 13/12, vu en PIE : corps orienté (plongée tête la première), roulis de virage, houle, cadence liée à la vitesse, hystérésis. Reste : CR_PlanetSwim (roulis synchronisé sur les bras, tête, jambes). Fait en C++ sur le maillage, donc avant T151.
 - [!] T153 · Nage : choisir un pack de clips réalistes (Fab) ou accepter les clips générés ; licence consignée — C16, A9 — Remplacée par R69 : sources gratuites à étudier (T157 à T160, docs/veille/animations-nautiques.md).
 - [~] T157 · Animations nautiques 1/4 : étudier les sources proposées (licence, disponibilité, qualité, couverture) — C16, A9, F7 **[claude-etude]**
-- [ ] T158 · Animations nautiques 2/4 : comparer les clips sur le personnage, à côté des actuels, et consigner le choix — C16, A9 (après T157)
+- [!] T158 · Animations nautiques 2/4 : comparer les clips sur le personnage, à côté des actuels, et consigner le choix — C16, A9 (après T157) — Attend le téléchargement par le titulaire (compte Adobe) des 4 clips Mixamo listés dans docs/veille/animations-nautiques.md, dans un dossier hors dépôt.
 - [ ] T159 · Animations nautiques 3/4 : récupérer les clips retenus, retargeter sur le squelette UEFN, consigner les licences — C16, A9, F7 (après T158)
 - [ ] T160 · Animations nautiques 4/4 : intégrer à l'animation du Game Animation Sample (motion matching), avec la couche procédurale — C16, C12, C8, C9 (après T159)
 
