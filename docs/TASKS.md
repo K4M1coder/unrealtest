@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**36 / 107 tâches vérifiées.**
+**37 / 109 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 4 / 18 |
 | M5 | Rendu photoréaliste | 1 / 12 |
 | M6 | Performance et finition | 2 / 7 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 12 / 30 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 13 / 32 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -141,7 +141,9 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T104 · Spec du système solaire (corps, échelles, voyage, types de planètes) avant tout code — G21, G22
 - [ ] T105 · Lune explorable : premier second corps, voyage et atterrissage — G21
 - [ ] T106 · Types de planètes générés par la graine et système solaire — G22, G21
-- [ ] T107 · Panneau d'informations du HUD : milieu, déplacement, vent, précipitations, courant, lumière — E13
+- [x] T107 · Panneau d'informations du HUD : milieu, déplacement, vent, précipitations, courant, lumière — E13
+- [ ] T108 · Orbites, rotations et repères de référence (corps purs et testés) — G23
+- [ ] T109 · Entrée atmosphérique : échauffement et traînée de feu — G24
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 

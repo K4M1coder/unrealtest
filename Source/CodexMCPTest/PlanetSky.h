@@ -29,6 +29,8 @@ public:
 	void Weather(double TemperatureC, float WindCmS, float Dt);
 
 	const PlanetWetness::FSurface& GroundSurface() const { return Soil; }
+	/** Sine of the sun's elevation above the horizon of Up. */
+	double SunUp(const FVector& Up) const;
 
 	const PlanetWeather::FState& Shown() const { return Current; }
 

@@ -6,6 +6,7 @@
 #include "PlanetAmbience.h"
 #include "PlanetMotes.h"
 #include "PlanetSky.h"
+#include "PlanetReadout.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "HAL/IConsoleManager.h"
@@ -44,6 +45,7 @@ ACharacter* UPlanetCharacterComponent::GetCharacter() const { return Cast<AChara
 
 APlayerController* UPlanetCharacterComponent::GetPlayer() const { return GetWorld()->GetFirstPlayerController(); }
 
+static TAutoConsoleVariable<int32> CVarInfo(TEXT("planet.Info"), 0, TEXT("1 shows the information panel (key I)."));
 static TAutoConsoleVariable<int32> CVarWeather(TEXT("planet.Weather"), -1, TEXT("-1 weather of the planet, 0 clear, 1 rain, 2 snow, 3 fog."));
 
 static TAutoConsoleVariable<int32> CVarMotes(TEXT("planet.Motes"), 1, TEXT("Airborne specks: pollen, leaves, snow."));
@@ -780,6 +782,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	}
 	if (PC->WasInputKeyJustPressed(EKeys::O)) SetOrbitView(!bOrbit);
 	if (PC->WasInputKeyJustPressed(EKeys::H)) Hud.ToggleHelp();
+	if (PC->WasInputKeyJustPressed(EKeys::I)) CVarInfo->Set(CVarInfo.GetValueOnGameThread() ? 0 : 1, ECVF_SetByConsole);
 
 	if (Action == EPlanetAction::Driving)
 	{
@@ -1066,4 +1069,40 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 	else if (Action == EPlanetAction::Space) Hint = Altitude * 100.0 > PlanetMoves::ZeroGAltitude
 		? TEXT("Apesanteur — Espace monter, C descendre, Maj pousser") : TEXT("Rentrée — Espace freiner");
 	Hud.Update(Status, Hint);
+
+	FString Info;
+	if (CVarInfo.GetValueOnGameThread() && Sky)
+	{
+		const FVector Where = Pawn->GetActorLocation();
+		const FVector Below = Planet->DirectionAt(Where);
+		const FPlanetShape& Shape = Planet->GetShape();
+		const double Ground = Planet->GroundAt(Where);
+		const FPlanetClimate Climate = Shape.Climate(Below, Ground);
+		const EPlanetBiome Biome = Shape.Biome(Below, Ground, Shape.Weights(Below, Ground, 1.0));
+		const PlanetWeather::FState& Weather = Sky->Shown();
+		const double Depth = Planet->SeaHeightAt(Where) - Planet->AltitudeAt(Where);
+
+		PlanetReadout::FData Data;
+		Data.TemperatureC = Climate.TemperatureC;
+		Data.AirHumidity = PlanetReadout::AirHumidity(Climate.Moisture, Weather.Rain, Weather.Fog);
+		// What the place holds plus what the weather added, as the terrain material shows it.
+		Data.GroundWater = FMath::Clamp(PlanetWetness::ShoreBaseline(Climate, Biome, Ground)
+			+ FMath::Max(0.f, Sky->GroundSurface().Water - 0.1f), 0.f, 1.f);
+		static const TCHAR* States[] = { TEXT("desséché"), TEXT("sec"), TEXT("légèrement humide"), TEXT("très humide"),
+			TEXT("mouillé"), TEXT("trempé"), TEXT("détrempé"), TEXT("noyé") };
+		Data.Ground = States[int32(PlanetWetness::Level(Data.GroundWater, Ground < 0.0))];
+		Data.SnowCover = Sky->GroundSurface().Snow;
+		Data.Rain = Weather.Rain;
+		Data.Snow = Weather.Snow;
+		Data.Up = Planet->UpAt(Where);
+		Data.North = Planet->GetActorUpVector();
+		Data.Velocity = Pawn->GetVelocity();
+		Data.Wind = PlanetWaves::Wind(GetWorld()->GetTimeSeconds());
+		Data.bAtWater = Ground < 0.0;
+		const FTransform Turn = Planet->GetActorTransform();
+		Data.Current = Turn.TransformVectorNoScale(PlanetWaves::Current(Turn.InverseTransformPositionNoScale(Where)));
+		Data.Lux = PlanetReadout::Lux(Sky->SunUp(Data.Up), Weather.Cloud, Ground < 0.0 ? Depth : 0.0);
+		Info = PlanetReadout::Format(Data);
+	}
+	Hud.SetInfo(Info);
 }
