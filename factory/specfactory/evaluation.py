@@ -16,7 +16,7 @@ Réponds uniquement par une ligne par cas :
 Cas :
 {cases}
 """
-ADVICE = re.compile(r'^- (K\d+) \[(exception|refus)\]\s*(.*)$', re.M)
+ADVICE = re.compile(r'^(?:- )?(K\d+) \[(exception|refus)\]\s*(.*)$', re.M)
 
 
 def line(found):
