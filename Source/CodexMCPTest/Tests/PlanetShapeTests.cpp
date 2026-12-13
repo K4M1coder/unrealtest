@@ -48,7 +48,7 @@ bool FPlanetBoundsTest::RunTest(const FString&)
 			if (!TestTrue(TEXT("weight within 0..1"), Value >= 0.f && Value <= 1.f)) return false;
 		}
 		if (Height < 0.0 && !TestTrue(TEXT("below sea level is underwater"),
-			FPlanetShape::Biome(W, Height) == EPlanetBiome::Underwater)) return false;
+			Shape.Biome(Dir, Height, W) == EPlanetBiome::Underwater || Shape.Biome(Dir, Height, W) == EPlanetBiome::Trench)) return false;
 	}
 	return true;
 }
@@ -87,6 +87,44 @@ bool FPlanetSnowTest::RunTest(const FString&)
 		const float Share = float(Snowy) / FMath::Max(1, Land);
 		TestTrue(FString::Printf(TEXT("seed %d: snow covers %.0f %% of the land, expected 2 to 20"), Seed, Share * 100.f),
 			Share > 0.02f && Share < 0.20f);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetBiomeTest, "CodexMCPTest.Planet.EveryBiomeExistsWhereItShould", PlanetTestFlags)
+bool FPlanetBiomeTest::RunTest(const FString&)
+{
+	constexpr int32 Count = int32(EPlanetBiome::Count);
+	for (const int32 Seed : { 1, 42, 1337 })
+	{
+		const FPlanetShape Shape = MakeShape(Seed);
+		TestEqual(TEXT("volcanoes placed on land"), Shape.VolcanoCount, FPlanetShape::MaxVolcanoes);
+
+		int32 Found[Count] = { 0 };
+		double Heat[Count] = { 0.0 }, Latitude[Count] = { 0.0 };
+		constexpr int32 Samples = 60000;
+		FRandomStream Rng(11);
+		for (int32 i = 0; i < Samples; ++i)
+		{
+			const FVector Dir = Rng.GetUnitVector();
+			const double H = Shape.Height(Dir);
+			const double Slope = FVector::DotProduct(Shape.Normal(Dir, 300.0), Dir);
+			const int32 B = int32(Shape.Biome(Dir, H, Shape.Weights(Dir, H, Slope), Slope));
+			++Found[B];
+			Heat[B] += Shape.Climate(Dir, H).TemperatureC;
+			Latitude[B] += FMath::Abs(Dir.Z);
+		}
+		for (int32 b = 0; b < Count; ++b)
+		{
+			const double Share = 100.0 * Found[b] / Samples;
+			AddInfo(FString::Printf(TEXT("seed %d: %-14s %.2f %%"), Seed, FPlanetShape::BiomeName(EPlanetBiome(b)), Share));
+			TestTrue(FString::Printf(TEXT("seed %d: %s exists (%.2f %%)"), Seed, FPlanetShape::BiomeName(EPlanetBiome(b)), Share), Share > 0.1);
+			if (Found[b] > 0) { Heat[b] /= Found[b]; Latitude[b] /= Found[b]; }
+		}
+		auto At = [](EPlanetBiome B) { return int32(B); };
+		TestTrue(TEXT("deserts are hot"), Heat[At(EPlanetBiome::Desert)] > Heat[At(EPlanetBiome::Forest)]);
+		TestTrue(TEXT("tropical forest hugs the equator"), Latitude[At(EPlanetBiome::TropicalForest)] < Latitude[At(EPlanetBiome::Forest)]);
+		TestTrue(TEXT("glaciers are freezing"), Heat[At(EPlanetBiome::Glacier)] < 2.0);
 	}
 	return true;
 }

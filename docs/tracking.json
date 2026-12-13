@@ -1350,6 +1350,121 @@
    "proof": "test GrassIsShortInPlaces ; capture PIE d'un gazon ras ; 19,6 ms en jeu seul",
    "note": "",
    "updated": "2026-12-13"
+  },
+  {
+   "id": "T087",
+   "milestone": "M7",
+   "title": "Particules en suspension : pollen, feuilles, neige",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B8"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T088",
+   "milestone": "M7",
+   "title": "Climat et quatorze biomes dans la forme de la planète (testés)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G9",
+    "G10"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T089",
+   "milestone": "M7",
+   "title": "Sol, relief et végétation propres à chaque biome",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G9"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T090",
+   "milestone": "M7",
+   "title": "Météo en jeu : ciel, pluie, brouillard, neige, température",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G10"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T091",
+   "milestone": "M7",
+   "title": "Végétation sous-marine",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G11"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T092",
+   "milestone": "M7",
+   "title": "Faune : table des espèces et déplacements (mer, terre, air)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G12",
+    "G13",
+    "G14"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T093",
+   "milestone": "M7",
+   "title": "Veille plugins et contenus : biomes, météo, faune",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F8"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T094",
+   "milestone": "M1",
+   "title": "Rejeu de scénarios clavier et souris à pas fixe, avec métriques",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F12"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
   }
  ],
  "criteria": [
@@ -1820,6 +1935,48 @@
    "text": "Eau transparente à turbidité variable",
    "score": 2,
    "proof": "PIE après redémarrage : fond visible en rivière et sous l'eau ; matériau réparé"
+  },
+  {
+   "id": "G9",
+   "text": "Quatorze biomes distincts et plausiblement répartis (désert, marécage, savane, plaines, hauts plateaux, forêts tropicale, continentale et de montagne, glaciers, pics rocheux, océan, fosses, volcanique, plages)",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G10",
+   "text": "Climat local : température, soleil, pluie, brouillard et neige selon le biome et le temps",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G11",
+   "text": "Végétation sous-marine selon la profondeur et la température",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G12",
+   "text": "Faune marine vivante, des petits bancs aux grands animaux, répartie par biome",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G13",
+   "text": "Faune terrestre, des insectes aux mastodontes, répartie par biome",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G14",
+   "text": "Faune volante (insectes, oiseaux, grands planeurs) répartie par biome",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "F12",
+   "text": "Scénarios rejouables : entrées clavier et souris minutées à pas de temps fixe, métriques vérifiées",
+   "score": 0,
+   "proof": ""
   }
  ],
  "history": [

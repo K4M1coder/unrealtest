@@ -31,6 +31,11 @@ namespace PlanetAmbience
 		case EPlanetBiome::Forest: Out.Birds = 0.5f * Ground * Calm; break;
 		case EPlanetBiome::Grassland: Out.Birds = 0.2f * Ground * Calm; Out.Insects = 0.3f * Ground; break;
 		case EPlanetBiome::Desert: Out.Insects = 0.25f * Ground; break;
+		case EPlanetBiome::TropicalForest: Out.Birds = 0.8f * Ground * Calm; Out.Insects = 0.5f * Ground; break;
+		case EPlanetBiome::MountainForest: Out.Birds = 0.35f * Ground * Calm; break;
+		case EPlanetBiome::Marsh: Out.Birds = 0.25f * Ground * Calm; Out.Insects = 0.7f * Ground; break;
+		case EPlanetBiome::Savanna: Out.Birds = 0.15f * Ground * Calm; Out.Insects = 0.45f * Ground; break;
+		case EPlanetBiome::HighPlains: Out.Birds = 0.1f * Ground * Calm; Out.Insects = 0.1f * Ground; break;
 		default: break;
 		}
 		if (Around.Medium == EMedium::Cabin)

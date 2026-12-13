@@ -39,6 +39,28 @@ namespace
 	constexpr double HillReserve = 4200.0;
 
 	constexpr double RiverDepth = 250.0;
+
+	/** Abyssal plain over the ocean depth; the rest is left to the trenches. */
+	constexpr double AbyssShare = 0.6;
+
+	FVector Warped(const FPlanetShape& Shape, const FVector& Dir)
+	{
+		// Domain warp so coastlines are ragged rather than blobby.
+		return Dir + FVector(
+			Fbm(Dir * 2.6 + Shape.Offset[0], 3),
+			Fbm(Dir * 2.6 + Shape.Offset[1], 3),
+			Fbm(Dir * 2.6 + Shape.Offset[2], 3)) * 0.35;
+	}
+
+	/** Normalised temperature (about 0.1 freezing, 1 hot) and moisture, shared by ground and biomes. */
+	void Air(const FPlanetShape& Shape, const FVector& Dir, double HeightCm, double& Temperature, double& Moisture, double& Jitter)
+	{
+		const double Alt = HeightCm / FMath::Max(1.0, Shape.MountainHeight);
+		Jitter = Fbm(Dir * 38.0 + Shape.Offset[2], 3);
+		Temperature = 1.05 - FMath::Abs(Dir.Z) * 0.95 - FMath::Max(0.0, Alt) * 0.75 + Jitter * 0.18
+			+ Noise(Dir * 3.3 + Shape.Offset[1]) * 0.18;
+		Moisture = 0.5 + Fbm(Dir * 3.1 + Shape.Offset[4], 4) * 1.5 + Jitter * 0.25;
+	}
 }
 
 void FPlanetShape::Init(int32 InSeed, double InRadius, double InMountainHeight, double InOceanDepth)
@@ -52,24 +74,59 @@ void FPlanetShape::Init(int32 InSeed, double InRadius, double InMountainHeight, 
 	{
 		O = FVector(Rng.FRandRange(-100.f, 100.f), Rng.FRandRange(-100.f, 100.f), Rng.FRandRange(-100.f, 100.f));
 	}
+
+	VolcanoCount = 0;
+	for (int32 Try = 0; Try < 2000 && VolcanoCount < MaxVolcanoes; ++Try)
+	{
+		const FVector Dir = Rng.VRand();
+		if (Continent(Dir) < 0.08) continue;
+		bool bApart = true;
+		for (int32 i = 0; i < VolcanoCount; ++i)
+		{
+			bApart &= FVector::Dist(Dir, Volcanoes[i]) * Radius > 4.0 * VolcanoRadius;
+		}
+		if (bApart) Volcanoes[VolcanoCount++] = Dir;
+	}
+}
+
+double FPlanetShape::Continent(const FVector& Dir) const
+{
+	return Fbm(Warped(*this, Dir) * 1.9 + Offset[3], 6) + 0.03;
+}
+
+double FPlanetShape::MarshMask(const FVector& Dir) const
+{
+	const double Region = Smooth(0.0, 0.25, Noise(Dir * 6.0 + Offset[8]));
+	if (Region <= 0.0) return 0.0;
+	double Temperature, Moisture, Jitter;
+	Air(*this, Dir, 0.0, Temperature, Moisture, Jitter);
+	return Region * Smooth(0.52, 0.66, Moisture) * Smooth(0.25, 0.40, Temperature);
+}
+
+double FPlanetShape::VolcanoDistance(const FVector& Dir) const
+{
+	double Best = UE_BIG_NUMBER;
+	for (int32 i = 0; i < VolcanoCount; ++i)
+	{
+		Best = FMath::Min(Best, FVector::Dist(Dir, Volcanoes[i]) * Radius / VolcanoRadius);
+	}
+	return Best;
 }
 
 double FPlanetShape::Height(const FVector& Dir) const
 {
-	// Domain warp so coastlines are ragged rather than blobby.
-	const FVector Warp(
-		Fbm(Dir * 2.6 + Offset[0], 3),
-		Fbm(Dir * 2.6 + Offset[1], 3),
-		Fbm(Dir * 2.6 + Offset[2], 3));
-	const FVector P = Dir + Warp * 0.35;
-
+	const FVector P = Warped(*this, Dir);
 	const double Continent = Fbm(P * 1.9 + Offset[3], 6) + 0.03;
 	const double Land = Smooth(0.0, 0.16, Continent);
 
 	double H;
 	if (Continent < 0.0)
 	{
-		H = -(OceanDepth - DetailReserve) * Smooth(0.0, 0.22, -Continent);
+		H = -OceanDepth * AbyssShare * Smooth(0.0, 0.22, -Continent);
+
+		// Long narrow furrows in the open sea.
+		const double Furrow = (1.0 - Smooth(0.03, 0.10, FMath::Abs(Noise(P * 3.1 + Offset[9])))) * Smooth(0.05, 0.16, -Continent);
+		H = FMath::Lerp(H, -(OceanDepth - DetailReserve), Furrow);
 	}
 	else
 	{
@@ -88,12 +145,32 @@ double FPlanetShape::Height(const FVector& Dir) const
 			H = FMath::Lerp(H, Terrace, Cliffs);
 		}
 
+		// High plains: wide tablelands away from the mountain belts.
+		const double Plateau = Smooth(0.12, 0.30, Noise(P * 3.6 + Offset[10])) * Smooth(0.07, 0.14, Continent) * (1.0 - Belt);
+		if (Plateau > 0.0) H = FMath::Lerp(H, 3400.0 + (H - Plains) * 0.2, Plateau);
+
+		// Marshes lie flat just above the sea, pitted with pools.
+		if (H < 2000.0)
+		{
+			const double Marsh = MarshMask(Dir) * (1.0 - Smooth(900.0, 2000.0, H));
+			if (Marsh > 0.0) H = FMath::Lerp(H, 55.0 + Noise(Dir * 900.0 + Offset[8]) * 130.0, Marsh);
+		}
+
 		if (bRivers)
 		{
 			// Highlands stay dry: a channel there would be a deep gorge holding sea water.
 			const double Lowland = 1.0 - Smooth(1400.0, 3200.0, H);
 			if (Lowland > 0.0) H = FMath::Lerp(H, -RiverDepth, River(Dir) * Lowland);
 		}
+	}
+
+	const double Cone = VolcanoDistance(Dir);
+	if (Cone < 1.0)
+	{
+		constexpr double Crater = 0.2;
+		const double Flank = 1.0 - FMath::Max(Cone, Crater);
+		H += VolcanoHeight * Flank * Flank;
+		if (Cone < Crater) H -= 2000.0 * (1.0 - FMath::Square(Cone / Crater));
 	}
 
 	// Small relief, faded out near the shore to keep beaches walkable.
@@ -130,14 +207,18 @@ FVector FPlanetShape::Normal(const FVector& Dir, double StepCm) const
 	return FVector::DotProduct(N, Dir) < 0.0 ? -N : N;
 }
 
+FPlanetClimate FPlanetShape::Climate(const FVector& Dir, double HeightCm) const
+{
+	double Temperature, Moisture, Jitter;
+	Air(*this, Dir, HeightCm, Temperature, Moisture, Jitter);
+	return { Temperature * 40.0 - 8.0, FMath::Clamp(Moisture, 0.0, 1.0) };
+}
+
 FLinearColor FPlanetShape::Weights(const FVector& Dir, double HeightCm, double SlopeCos) const
 {
 	const double Alt = HeightCm / FMath::Max(1.0, MountainHeight);
-	const double Jitter = Fbm(Dir * 38.0 + Offset[2], 3);
-	const double Latitude = FMath::Abs(Dir.Z);
-	const double Temperature = 1.05 - Latitude * 0.95 - FMath::Max(0.0, Alt) * 0.75 + Jitter * 0.18
-		+ Noise(Dir * 3.3 + Offset[1]) * 0.18;
-	const double Moisture = 0.5 + Fbm(Dir * 3.1 + Offset[4], 4) * 1.5 + Jitter * 0.25;
+	double Temperature, Moisture, Jitter;
+	Air(*this, Dir, HeightCm, Temperature, Moisture, Jitter);
 
 	const double Snow = 1.0 - Smooth(0.10, 0.20, Temperature);
 	const double Rock = FMath::Max(1.0 - Smooth(0.74, 0.86, SlopeCos + Jitter * 0.06), Smooth(0.55, 0.75, Alt + Jitter * 0.2));
@@ -152,13 +233,58 @@ FLinearColor FPlanetShape::Weights(const FVector& Dir, double HeightCm, double S
 		float(FMath::Clamp(Snow, 0.0, 1.0)));
 }
 
-EPlanetBiome FPlanetShape::Biome(const FLinearColor& W, double HeightCm)
+EPlanetBiome FPlanetShape::Biome(const FVector& Dir, double HeightCm, const FLinearColor& W, double SlopeCos) const
 {
-	if (HeightCm < 30.0) return EPlanetBiome::Underwater;
-	if (W.A > 0.5f) return EPlanetBiome::Snow;
+	if (HeightCm < 30.0) return HeightCm < -0.75 * OceanDepth ? EPlanetBiome::Trench : EPlanetBiome::Underwater;
+	if (VolcanoDistance(Dir) < 0.85) return EPlanetBiome::Volcanic;
+	if (W.A > 0.5f)
+	{
+		// Ice builds up where it can rest: high flat ground and the polar caps.
+		const bool bIce = SlopeCos > 0.9 && (HeightCm > 0.3 * MountainHeight || FMath::Abs(Dir.Z) > 0.92);
+		return bIce ? EPlanetBiome::Glacier : EPlanetBiome::Snow;
+	}
 	if (W.R > 0.5f) return EPlanetBiome::Rock;
+	if (HeightCm < 600.0 && MarshMask(Dir) > 0.5) return EPlanetBiome::Marsh;
 	if (W.B > 0.5f) return HeightCm < 300.0 ? EPlanetBiome::Beach : EPlanetBiome::Desert;
-	return W.G > 0.5f ? EPlanetBiome::Forest : EPlanetBiome::Grassland;
+
+	const FPlanetClimate Here = Climate(Dir, HeightCm);
+	const bool bWet = W.G > 0.5f;
+	if (HeightCm > 3500.0 && bWet) return EPlanetBiome::MountainForest;
+	if (HeightCm > 2600.0 && HeightCm < 6000.0 && SlopeCos > 0.93 && !bWet) return EPlanetBiome::HighPlains;
+	if (Here.TemperatureC > 21.0)
+	{
+		if (Here.Moisture > 0.58) return EPlanetBiome::TropicalForest;
+		return Here.Moisture > 0.30 ? EPlanetBiome::Savanna : EPlanetBiome::Desert;
+	}
+	return bWet ? EPlanetBiome::Forest : EPlanetBiome::Grassland;
+}
+
+const TCHAR* FPlanetShape::BiomeName(EPlanetBiome Biome)
+{
+	static const TCHAR* Names[] = {
+		TEXT("Underwater"), TEXT("Beach"), TEXT("Desert"), TEXT("Grassland"), TEXT("Forest"), TEXT("Rock"), TEXT("Snow"),
+		TEXT("Trench"), TEXT("Marsh"), TEXT("Savanna"), TEXT("HighPlains"), TEXT("TropicalForest"), TEXT("MountainForest"),
+		TEXT("Glacier"), TEXT("Volcanic") };
+	static_assert(UE_ARRAY_COUNT(Names) == int32(EPlanetBiome::Count), "one name per biome");
+	return Names[FMath::Clamp(int32(Biome), 0, int32(EPlanetBiome::Count) - 1)];
+}
+
+FLinearColor FPlanetShape::GroundTint(EPlanetBiome Biome)
+{
+	switch (Biome)
+	{
+	case EPlanetBiome::Underwater: return FLinearColor(0.75f, 0.85f, 0.80f);
+	case EPlanetBiome::Trench: return FLinearColor(0.45f, 0.50f, 0.55f);
+	case EPlanetBiome::Desert: return FLinearColor(1.15f, 0.92f, 0.68f);
+	case EPlanetBiome::Savanna: return FLinearColor(1.35f, 1.08f, 0.62f);
+	case EPlanetBiome::Marsh: return FLinearColor(0.55f, 0.60f, 0.42f);
+	case EPlanetBiome::HighPlains: return FLinearColor(1.12f, 1.02f, 0.80f);
+	case EPlanetBiome::TropicalForest: return FLinearColor(0.70f, 1.00f, 0.60f);
+	case EPlanetBiome::MountainForest: return FLinearColor(0.82f, 0.90f, 0.85f);
+	case EPlanetBiome::Glacier: return FLinearColor(0.80f, 0.95f, 1.12f);
+	case EPlanetBiome::Volcanic: return FLinearColor(0.22f, 0.20f, 0.20f);
+	default: return FLinearColor::White;
+	}
 }
 
 FVector FPlanetShape::FindSpawnDirection() const
@@ -176,7 +302,7 @@ FVector FPlanetShape::FindSpawnDirection() const
 		if (Slope < 0.97) continue;
 		const FLinearColor W = Weights(Dir, H, Slope);
 		if (W.A > 0.01f) continue;
-		const EPlanetBiome B = Biome(W, H);
+		const EPlanetBiome B = Biome(Dir, H, W, Slope);
 		if (B == EPlanetBiome::Grassland || B == EPlanetBiome::Forest)
 		{
 			return Dir;

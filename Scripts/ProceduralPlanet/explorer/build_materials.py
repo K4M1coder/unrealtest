@@ -125,6 +125,9 @@ float snowAmount = saturate(smoothstep(0.18, 0.6, Snow) - steep * 0.8);
 snow = lerp(float3(0.74, 0.76, 0.80), snow, 0.4);
 ground = lerp(ground, snow * 1.15, snowAmount);
 
+// Colour proper to the biome: straw savanna, black scoria, blue ice.
+ground *= float3(TintRG, TintB.x);
+
 // Wet darkening at the waterline.
 float wet = 1.0 - saturate((altitude - 5.0) / 90.0);
 ground *= 1.0 - wet * 0.45;
@@ -161,7 +164,7 @@ MEL.connect_material_expressions(world, '', camera, 'A')
 MEL.connect_material_expressions(eye, '', camera, 'B')
 radius = node(terrain, unreal.MaterialExpressionScalarParameter, -1000, 500, parameter_name='PlanetRadius', default_value=300000.0)
 
-names = ['P', 'N', 'Weights', 'Snow', 'Camera', 'PlanetRadius'] + list(TEXTURES)
+names = ['P', 'N', 'Weights', 'Snow', 'Camera', 'PlanetRadius', 'TintRG', 'TintB'] + list(TEXTURES)
 shader = custom(terrain, TERRAIN, names,
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1)], -600, 0)
@@ -171,6 +174,9 @@ MEL.connect_material_expressions(vertex, '', shader, 'Weights')
 MEL.connect_material_expressions(vertex, 'A', shader, 'Snow')
 MEL.connect_material_expressions(camera, '', shader, 'Camera')
 MEL.connect_material_expressions(radius, '', shader, 'PlanetRadius')
+for index, pin in ((1, 'TintRG'), (2, 'TintB')):
+    coordinate = node(terrain, unreal.MaterialExpressionTextureCoordinate, -1250, 750 + index * 80, coordinate_index=index)
+    MEL.connect_material_expressions(coordinate, '', shader, pin)
 for i, (pin, path) in enumerate(TEXTURES.items()):
     texture = unreal.load_asset(path)
     obj = node(terrain, unreal.MaterialExpressionTextureObject, -1000, 650 + i * 90, texture=texture)
