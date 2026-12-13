@@ -4,16 +4,16 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**64 / 149 tâches vérifiées.**
+**65 / 154 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 19 / 28 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
-| M2 | Déplacements (Apex, escalade, plongée) | 6 / 12 |
+| M2 | Déplacements (Apex, escalade, plongée) | 6 / 16 |
 | M3 | Véhicules, orbite et EVA | 3 / 8 |
-| M4 | Richesse des environnements | 4 / 22 |
-| M5 | Rendu photoréaliste | 1 / 13 |
+| M4 | Richesse des environnements | 5 / 22 |
+| M5 | Rendu photoréaliste | 1 / 14 |
 | M6 | Performance et finition | 2 / 12 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 21 / 40 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
@@ -69,11 +69,15 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T016 · Nage sous-marine : plongée 3D, souffle, animation — C9 (après T012)
 - [ ] T017 · Ragdoll et relevé, vérifiés en jeu — C11 (après T010)
 - [ ] T018 · Passe de transitions entre tous les états — C12 (après T013, T014, T015, T016, T017)
-- [ ] T044 · Découper le composant personnage (actions, HUD) avec specs et tests — C1, F1, F2 (après T010)
+- [ ] T044 · Découper le composant personnage (actions, HUD) avec specs et tests — C1, F1, F2 (après T010) — Veille samples-ue.md T11 : sortir la nage (avec T150) puis l'ambiance et les particules du composant (1157 lignes). Ne pas importer Lyra ni GAS.
 - [ ] T119 · Menu : réassigner les touches, sensibilité de la souris et manette ; essayer clic et réouverture F10 — E14, E6, E11
 - [x] T142 · Crâne : ni film ni neige sur la peau de la tête et les cheveux — G18
 - [x] T143 · Flottaison au repos : la mer aux omoplates, bras à la surface — C7
-- [ ] T144 · Nage procédurale au standard des déplacements à terre (posture, battements, bras, transitions, houle) — C16 (après T143) — Demande 56. Base actuelle : deux séquences en boucle (SwimIdleAnimation, SwimAnimation) jouées dans UpdateSwim, sans direction ni vitesse.
+- [ ] T144 · Nage procédurale au standard des déplacements à terre (posture, battements, bras, transitions, houle) — C16 (après T143, T150, T151, T152) — Demande 56. Découpée en T150, T151, T152 ; clips : T153. Veille samples-ue.md T1 à T4.
+- [ ] T150 · Nage 1/3 : règles pures PlanetSwim testées (allure avec hystérésis, tangage, roulis, inclinaison de houle, phase selon la distance) — C16
+- [ ] T151 · Nage 2/3 : ABP_PlanetSwim, Blend Space synchronisé sur place, brasse, crawl, à la place des deux montages — C16, C12 (après T150)
+- [ ] T152 · Nage 3/3 : CR_PlanetSwim, couche procédurale (corps orienté, roulis des bras, houle, tête, jambes) — C16 (après T151)
+- [!] T153 · Nage : choisir un pack de clips réalistes (Fab) ou accepter les clips générés ; licence consignée — C16, A9 — Choix et achat du titulaire. Pistes non vérifiées dans docs/veille/samples-ue.md (T4). En attendant, T150 à T152 avancent avec les clips générés.
 
 ## M3 — Véhicules, orbite et EVA
 
@@ -92,7 +96,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T025 · Vent sur la végétation — B5 (après T009) — R32 et demande du 12/12 : herbe et arbres doivent bouger aussi bien que les cheveux.
 - [ ] T026 · Végétation et relief lointains (imposteurs ou HLOD maison) — B9 (après T009)
 - [ ] T027 · Fonds marins peuplés — B6 (après T016)
-- [ ] T028 · Points d’intérêt PCG : camp, quai, piste, ruines — B7, E7 (après T009)
+- [ ] T028 · Points d’intérêt PCG : camp, quai, piste, ruines — B7, E7 (après T009) — Veille samples-ue.md T9 : composer des assemblages (rochers, troncs, débris) posés par le semis C++ ; ne pas télécharger Electric Dreams sans accord.
 - [ ] T029 · Sons par biome et effets Niagara (pollen, feuilles, embruns, poussière, propulseurs) — B8, E7 (après T009)
 - [ ] T030 · Personnage MetaHuman (Kellan) — E7 (après T010)
 - [x] T047 · `PlanetDetail` : horizon, paliers et délestage (tests d’abord) — E4, E8
@@ -107,31 +111,32 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T083 · Herbe à perte de vue : anneaux lointains — B14
 - [x] T086 · Herbe rase par plaques et ombres du feuillage figées (R41) — B14
 - [ ] T120 · Forêt dense et structures rocheuses au niveau des démos de référence (suite de l’étude Unity) — B15, B3 (après T079)
-- [ ] T121 · Essayer l’herbe PCG sur GPU sans Landscape et la comparer à l’actuelle (stat gpu, Insights) — B14, E2
+- [ ] T121 · Essayer l’herbe PCG sur GPU sans Landscape et la comparer à l’actuelle (stat gpu, Insights) — B14, E2 — Veille samples-ue.md T10 : prototype isolé ; vérifier d'abord que la grille PCG survit à la planète qui tourne (Recenter).
 - [ ] T122 · Son de la pluie et écoute de contrôle des ambiances de chaque biome — B8
-- [~] T145 · Veille des exemples Unreal : techniques retenues, puis plan et tâches du jeu mis à jour (docs/veille/samples-ue.md) — F8 **[claude]**
+- [x] T145 · Veille des exemples Unreal : techniques retenues, puis plan et tâches du jeu mis à jour (docs/veille/samples-ue.md) — F8
 
 ## M5 — Rendu photoréaliste
 
 - [ ] T031 · Référence visuelle : éclairage, exposition, étalonnage type caméra réelle — A2, A3 (après T009)
 - [ ] T032 · Matériaux haute qualité : relief (displacement Nanite ou POM), mouillé, transitions — A1 (après T031)
 - [ ] T033 · Eau : réflexions, réfraction, rivage — A5 (après T031)
-- [~] T034 · Rendu sous-marin — A6 (après T016) **[claude]**
+- [~] T034 · Rendu sous-marin — A6 (après T016) **[claude]** — Nappe sombre reproduite, pas la mer (section masquée). Veille samples-ue.md T5 pour le rendu.
 - [ ] T035 · Chasse aux défauts : LOD, apparitions, objets flottants, scintillement — A7 (après T009)
 - [ ] T046 · Neige trop brûlée et nuages granuleux — A2, A3, A4
 - [ ] T050 · Vagues partagées mer/sable et sable mouillé, grain dans le matériau — A5, A8 (après T049)
 - [ ] T051 · Champ de vent unique : herbe, arbres, rafales sur les pentes — B5, B10 (après T049)
 - [ ] T071 · Revoir l’ombrage de l’eau (Single Layer Water, profondeur, écume de rivage) — A5
-- [ ] T072 · Sous l’eau : brouillard, teinte, collision de caméra — A5
+- [ ] T072 · Sous l’eau : brouillard, teinte, collision de caméra — A5 — Veille samples-ue.md T5 : absorption par canal selon distance et profondeur (matériau de post-traitement, verticale locale), retirer le flou f/1,2. Plugin Water à ne pas adopter. A faire avec T034.
 - [ ] T073 · Orbite : planète lisible et atmosphère en EVA — A5
 - [x] T078 · Eau transparente à turbidité variable — G8
 - [ ] T123 · Prises de vue rejouables (Sequencer, Movie Render Queue) pour le contrôle visuel — F12, A7
+- [ ] T154 · Caustiques près de la surface (terme dans le matériau du terrain, mesuré) — A6, A8 (après T034)
 
 ## M6 — Performance et finition
 
 - [ ] T008 · Aperçu éditeur : aucune tuile générée fenêtre en arrière-plan — B1 (après T007) — en jeu : 546 tuiles ; non bloquant
 - [ ] T036 · HUD minimaliste vérifié (action, oxygène, propulsion) et aide des touches — E1, E6 (après T010)
-- [ ] T037 · Mesures images/s et à-coups : forêt, vol, orbite ; réglages — E2, E3, E4 (après T009)
+- [ ] T037 · Mesures images/s et à-coups : forêt, vol, orbite ; réglages — E2, E3, E4 (après T009) — Veille samples-ue.md T8 : LOD des cheveux (décimation, sans simulation au loin), gain attendu faible.
 - [x] T038 · Retirer les autres systèmes de déplacement après contrôle des références — C1 (après T010)
 - [ ] T039 · Essai d’endurance de 15 minutes sans erreur — E5 (après T037)
 - [ ] T040 · Documentation finale et bilan des critères — E5 (après T039)
@@ -139,7 +144,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T112 · Mesurer le recentrage en jeu (rayon 3 km) : verticale, physique, animations
 - [ ] T128 · Sécurité des outils : constructeurs à blanc avec liste, refus d’adresse non locale, rien en version livrée (audit S-002) — F5 — Fait : plugins de pilotage reserves a l editeur, controle des acces locaux (test_security.py). Reste : constructeurs a blanc ; build_wind.py modifie des materiaux hors de /Game/ProceduralPlanet.
 - [!] T129 · Retirer les plugins Mover, ChaosMover et MoverExamples après contrôle des références (audit S-003) — C1 — SandboxCharacter_CMC_ABP, AC_TraversalLogic et AC_SmartObjectAnimation, utilises par le personnage, referencent Mover : retirer les plugins les casserait. Il faudrait d'abord modifier ces Blueprints de l'echantillon.
-- [ ] T130 · Mesures de référence : cinq scènes et douze scénarios, images/s, à-coups, mémoire (audit S-001) — E2, E3, E4, F6, F12
+- [ ] T130 · Mesures de référence : cinq scènes et douze scénarios, images/s, à-coups, mémoire (audit S-001) — E2, E3, E4, F6, F12 — Veille samples-ue.md T7 : essayer une à une r.Water.SingleLayer.RefractionDownsampleFactor, Reflection.DownsampleFactor, Refraction.DistanceCulling, avec captures.
 - [ ] T131 · Empaqueter une version jouable et la valider (audit S-018) — E15 (après T039)
 
 ## M7 — Monde vivant : eau, traces, végétation réactive, destruction
@@ -180,7 +185,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T113 · Essai de bruit multi-échelle : C++ actuel contre FastNoise2 (vitesse, déterminisme) — D12 (après T104)
 - [x] T114 · Origine flottante : coordonnées à trois étages, sauts près d'un corps, continue dans l'espace — D13 (après T104)
 - [ ] T115 · Échelle 1 % : rayons et distances des corps, planète de 64 km — D11 (après T104)
-- [ ] T124 · Faune : modèles et animations au standard visé (mer, terre, air, insectes), licences consignées — G12, G13, G14, A9 (après T092)
+- [ ] T124 · Faune : modèles et animations au standard visé (mer, terre, air, insectes), licences consignées — G12, G13, G14, A9 (après T092) — Veille samples-ue.md T12 : faune lointaine en maillages instanciés animés par texture (AnimToTexture).
 - [ ] T125 · Niveaux de détail en puissances de dix : hiérarchie du corps au sol, chaque échelle calculée vite — D12 (après T113, T115)
 - [ ] T126 · Étoiles et galaxie déterministes, voyage entre étoiles (spec puis code) — G25, D11 (après T106, T125)
 - [ ] T127 · Origine flottante continue dans l’espace entre les corps — D13 (après T105, T114)

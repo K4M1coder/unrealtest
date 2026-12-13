@@ -2,14 +2,20 @@
 
 ## Reprendre ici
 
-État au 2026-12-13 (après-midi) : compilation et 36 tests du jeu, 69 tests de l’usine réussis. Branche
-`agent/claude/T088-climat-biomes` (elle porte tout le travail du jour), `master` et `main` au même point.
+État au 2026-12-13 (après-midi) : compilation et 36 tests du jeu, 70 tests de l’usine réussis. Branche
+`agent/claude/T088-climat-biomes`, `master` et `main` au même point.
 
-Reste, ordre proposé (voir aussi `tasks.py next`) :
-1. T144 : nage procédurale au standard des déplacements à terre (demande 56, C16).
-2. T034 : sous l’eau, nappe sombre à arête franche ; elle n’est pas la mer (section masquée), chercher dans le terrain.
-3. Usine : T132 attend une relecture acceptée ; T134 (16 écarts à corriger dans les specs), T136, T137.
-4. T130 : mesure de performance, à faire sans aucun autre agent ni éditeur en route.
+### Jeu (ordre tiré de `docs/veille/samples-ue.md`)
+1. T150 : règles de nage `PlanetSwim` et tests, en sortant la nage du composant (T044). Sans éditeur.
+2. T151 puis T152 : `ABP_PlanetSwim` (Blend Space) puis `CR_PlanetSwim`. Un seul agent sur l’ABP.
+3. T034 et T072 : nappe sombre, puis absorption sous l’eau et retrait du flou ; ensuite T154 (caustiques).
+4. T130 : mesures, avec les réglages de l’eau ; aucun autre agent ni éditeur pendant la mesure.
+- En attente du titulaire : T153 (pack de clips de nage).
+- Partage : un agent sans éditeur (règles et tests) peut travailler en même temps qu’un agent avec l’éditeur.
+
+### Usine
+- T146 à T149 (règles, worktrees, changelog et version, boucle autonome), T134, T137, T140.
+- T136 attend le choix du titulaire sur la détection des secrets (`docs/preuves/T132.md`).
 
 ## Entrées (la plus récente en haut)
 

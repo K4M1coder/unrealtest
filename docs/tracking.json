@@ -478,8 +478,8 @@
     "T009"
    ],
    "proof": "",
-   "note": "",
-   "updated": "2026-12-12"
+   "note": "Veille samples-ue.md T9 : composer des assemblages (rochers, troncs, débris) posés par le semis C++ ; ne pas télécharger Electric Dreams sans accord.",
+   "updated": "2026-12-13"
   },
   {
    "id": "T029",
@@ -576,7 +576,7 @@
     "T016"
    ],
    "proof": "",
-   "note": "",
+   "note": "Nappe sombre reproduite, pas la mer (section masquée). Veille samples-ue.md T5 pour le rendu.",
    "updated": "2026-12-13"
   },
   {
@@ -627,8 +627,8 @@
     "T009"
    ],
    "proof": "",
-   "note": "",
-   "updated": "2026-12-12"
+   "note": "Veille samples-ue.md T8 : LOD des cheveux (décimation, sans simulation au loin), gain attendu faible.",
+   "updated": "2026-12-13"
   },
   {
    "id": "T038",
@@ -740,8 +740,8 @@
     "T010"
    ],
    "proof": "",
-   "note": "",
-   "updated": "2026-12-12"
+   "note": "Veille samples-ue.md T11 : sortir la nage (avec T150) puis l'ambiance et les particules du composant (1157 lignes). Ne pas importer Lyra ni GAS.",
+   "updated": "2026-12-13"
   },
   {
    "id": "T045",
@@ -1155,8 +1155,8 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "",
-   "updated": "2026-12-12"
+   "note": "Veille samples-ue.md T5 : absorption par canal selon distance et profondeur (matériau de post-traitement, verticale locale), retirer le flou f/1,2. Plugin Water à ne pas adopter. A faire avec T034.",
+   "updated": "2026-12-13"
   },
   {
    "id": "T073",
@@ -1868,7 +1868,7 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "",
+   "note": "Veille samples-ue.md T10 : prototype isolé ; vérifier d'abord que la grille PCG survit à la planète qui tourne (Recenter).",
    "updated": "2026-12-13"
   },
   {
@@ -1916,7 +1916,7 @@
     "T092"
    ],
    "proof": "",
-   "note": "",
+   "note": "Veille samples-ue.md T12 : faune lointaine en maillages instanciés animés par texture (AnimToTexture).",
    "updated": "2026-12-13"
   },
   {
@@ -2014,7 +2014,7 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "",
+   "note": "Veille samples-ue.md T7 : essayer une à une r.Water.SingleLayer.RefractionDownsampleFactor, Reflection.DownsampleFactor, Refraction.DistanceCulling, avec captures.",
    "updated": "2026-12-13"
   },
   {
@@ -2246,25 +2246,29 @@
     "C16"
    ],
    "depends": [
-    "T143"
+    "T143",
+    "T150",
+    "T151",
+    "T152"
    ],
    "proof": "",
-   "note": "Demande 56. Base actuelle : deux séquences en boucle (SwimIdleAnimation, SwimAnimation) jouées dans UpdateSwim, sans direction ni vitesse.",
+   "note": "Demande 56. Découpée en T150, T151, T152 ; clips : T153. Veille samples-ue.md T1 à T4.",
    "updated": "2026-12-13"
   },
   {
    "id": "T145",
    "milestone": "M4",
    "title": "Veille des exemples Unreal : techniques retenues, puis plan et tâches du jeu mis à jour (docs/veille/samples-ue.md)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "F8"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/veille/samples-ue.md (12 techniques) ; tâches T150 à T154 créées, notes sur T034, T044, T072, T130, T037, T028, T121, T124 ; plan du jeu réécrit dans PROGRESS.md",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "42cb3b6769376df47c71064d282df8fd8fdb6803"
   },
   {
    "id": "T146",
@@ -2327,6 +2331,85 @@
     "T136",
     "T146",
     "T147"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T150",
+   "milestone": "M2",
+   "title": "Nage 1/3 : règles pures PlanetSwim testées (allure avec hystérésis, tangage, roulis, inclinaison de houle, phase selon la distance)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C16"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T151",
+   "milestone": "M2",
+   "title": "Nage 2/3 : ABP_PlanetSwim, Blend Space synchronisé sur place, brasse, crawl, à la place des deux montages",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C16",
+    "C12"
+   ],
+   "depends": [
+    "T150"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T152",
+   "milestone": "M2",
+   "title": "Nage 3/3 : CR_PlanetSwim, couche procédurale (corps orienté, roulis des bras, houle, tête, jambes)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C16"
+   ],
+   "depends": [
+    "T151"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T153",
+   "milestone": "M2",
+   "title": "Nage : choisir un pack de clips réalistes (Fab) ou accepter les clips générés ; licence consignée",
+   "status": "blocked",
+   "agent": "",
+   "criteria": [
+    "C16",
+    "A9"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "Choix et achat du titulaire. Pistes non vérifiées dans docs/veille/samples-ue.md (T4). En attendant, T150 à T152 avancent avec les clips générés.",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T154",
+   "milestone": "M5",
+   "title": "Caustiques près de la surface (terme dans le matériau du terrain, mesuré)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A6",
+    "A8"
+   ],
+   "depends": [
+    "T034"
    ],
    "proof": "",
    "note": "",
