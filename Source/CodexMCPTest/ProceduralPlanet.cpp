@@ -9,13 +9,16 @@
 #include "PlanetCraft.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
 #include "Components/ChildActorComponent.h"
-#include "Components/SkeletalMeshComponent.h"
 #include "ProceduralMeshComponent.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Async/Async.h"
 #include "Engine/World.h"
 #include "Engine/DirectionalLight.h"
 #include "Components/SkyAtmosphereComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "PlanetUniverse.h"
+#include "TimerManager.h"
 #include "EngineUtils.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Character.h"
@@ -390,11 +393,45 @@ FVector AProceduralPlanet::SurfacePoint(const FVector& Direction, float Above) c
 	return GetActorTransform().TransformPositionNoScale(Dir * (Shape.Radius + Height + Above));
 }
 
+static TAutoConsoleVariable<float> CVarRebase(TEXT("planet.RebaseDistance"), 0.f,
+	TEXT("Distance from the world origin, cm, beyond which the world is moved back; 0 keeps the planet's own."));
+
+double AProceduralPlanet::RebaseLimit() const
+{
+	const float Forced = CVarRebase.GetValueOnGameThread();
+	return Forced > 0.f ? double(Forced) : RebaseDistance;
+}
+
+void AProceduralPlanet::HoldCameraLag(AActor* Actor)
+{
+	TInlineComponentArray<USpringArmComponent*> Arms(Actor);
+	for (USpringArmComponent* Arm : Arms)
+	{
+		if (!Arm->bEnableCameraLag) continue;
+		Arm->bEnableCameraLag = false;
+		GetWorldTimerManager().SetTimerForNextTick([Weak = TWeakObjectPtr<USpringArmComponent>(Arm)]()
+		{
+			// Timers run before the arm ticks: wait for one more frame.
+			USpringArmComponent* Held = Weak.Get();
+			if (Held && Held->GetWorld())
+			{
+				Held->GetWorld()->GetTimerManager().SetTimerForNextTick([Weak]()
+				{
+					if (USpringArmComponent* Again = Weak.Get()) Again->bEnableCameraLag = true;
+				});
+			}
+		});
+	}
+}
+
 void AProceduralPlanet::Recenter(const FVector& Pivot)
 {
 	const FVector Up = UpAt(Pivot);
 	const FQuat Turn = FQuat::FindBetweenNormals(Up, FVector::UpVector);
-	if (Turn.IsIdentity(1.e-6f)) return;
+	// Physics and the graphics card compute in part with floats: the player stays near the origin.
+	const FVector Shift = PlanetRebaseShift(Pivot, RebaseLimit());
+	if (Turn.IsIdentity(1.e-6f) && Shift.IsZero()) return;
+	OriginShift += Shift;
 
 	// A long jump: unload terrain and vegetation, the destination streams in afterwards.
 	if (Turn.GetAngle() > FMath::DegreesToRadians(5.0))
@@ -403,8 +440,8 @@ void AProceduralPlanet::Recenter(const FVector& Pivot)
 		Initialise();
 	}
 
-	// Rigid rotation of the whole world about the pivot: nothing moves relative to anything else.
-	auto Carry = [&Turn, &Pivot](const FVector& P) { return Pivot + Turn.RotateVector(P - Pivot); };
+	// Rigid motion of the whole world (turned about the pivot, then brought home): nothing moves relative to anything else.
+	auto Carry = [&Turn, &Pivot, &Shift](const FVector& P) { return Pivot + Shift + Turn.RotateVector(P - Pivot); };
 	SetActorLocationAndRotation(Carry(GetActorLocation()), Turn * GetActorQuat(), false, nullptr, ETeleportType::TeleportPhysics);
 
 	for (int32 i = Riders.Num() - 1; i >= 0; --i)
@@ -415,17 +452,32 @@ void AProceduralPlanet::Recenter(const FVector& Pivot)
 			Riders.RemoveAtSwap(i);
 			continue;
 		}
+		// A camera arm that trails behind would sweep across the whole move: no lag for this one frame.
+		if (!Shift.IsZero()) HoldCameraLag(Actor);
 		UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Actor->GetRootComponent());
 		const bool bSimulating = Body && Body->IsSimulatingPhysics();
 		const FVector Velocity = bSimulating ? Body->GetPhysicsLinearVelocity() : FVector::ZeroVector;
 		const FVector Spin = bSimulating ? Body->GetPhysicsAngularVelocityInDegrees() : FVector::ZeroVector;
 		Actor->SetActorLocationAndRotation(Carry(Actor->GetActorLocation()), Turn * Actor->GetActorQuat(),
 			false, nullptr, ETeleportType::TeleportPhysics);
+		// A character standing on the ground is also dragged by it on its next move: told to forget, or it moves twice.
+		if (ACharacter* Character = Cast<ACharacter>(Actor)) Character->GetCharacterMovement()->SaveBaseLocation();
 		if (bSimulating)
 		{
 			Body->SetPhysicsLinearVelocity(Turn.RotateVector(Velocity));
 			Body->SetPhysicsAngularVelocityInDegrees(Turn.RotateVector(Spin));
 		}
+	}
+
+	// The explorer is not a rider: the ground drags them, but in the air or in water nothing would.
+	// Only the shift concerns them, the turn is about the point they stand on.
+	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	ACharacter* Explorer = PC ? Cast<ACharacter>(PC->GetPawn()) : nullptr;
+	if (!Shift.IsZero() && Explorer && !Riders.Contains(Explorer))
+	{
+		HoldCameraLag(Explorer);
+		Explorer->SetActorLocation(Carry(Explorer->GetActorLocation()), false, nullptr, ETeleportType::TeleportPhysics);
+		Explorer->GetCharacterMovement()->SaveBaseLocation();
 	}
 
 	// The sun and the sky belong to the planet, so day and night stay attached to the ground.
@@ -450,7 +502,7 @@ void AProceduralPlanet::RecenterOnPlayer()
 	if (!Pawn) return;
 	const FVector Location = Pawn->GetActorLocation();
 	const double Cos = FVector::DotProduct(UpAt(Location), FVector::UpVector);
-	if (Cos < FMath::Cos(FMath::DegreesToRadians(double(RecenterDegrees))))
+	if (Cos < FMath::Cos(FMath::DegreesToRadians(double(RecenterDegrees))) || Location.SizeSquared() > FMath::Square(RebaseLimit()))
 	{
 		Recenter(Location);
 	}
