@@ -2377,15 +2377,16 @@
    "id": "T152",
    "milestone": "M2",
    "title": "Nage 3/3 : CR_PlanetSwim, couche procédurale (corps orienté, roulis des bras, houle, tête, jambes)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude-nage",
    "criteria": [
     "C16"
    ],
    "depends": [],
-   "proof": "",
-   "note": "Fait le 13/12, vu en PIE : corps orienté (plongée tête la première), roulis de virage, houle, cadence liée à la vitesse, hystérésis. Reste : CR_PlanetSwim (roulis synchronisé sur les bras, tête, jambes). Fait en C++ sur le maillage, donc avant T151.",
-   "updated": "2026-12-13"
+   "proof": "verify.sh vert (Saved/Verify/20261213-185153-850a58d), test CodexMCPTest.Swim.ArmsHeadLegs, captures PIE swim_* ; sans CR_PlanetSwim : angles en C++ appliqués par ABP_PlanetSwimPose ; lacet de tête non vu en jeu (voir tâche suivante)",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "850a58d37c45530923993c0bd014355e9a81e070"
   },
   {
    "id": "T153",
@@ -2452,7 +2453,7 @@
    "id": "T157",
    "milestone": "M2",
    "title": "Animations nautiques 1/4 : étudier les sources proposées (licence, disponibilité, qualité, couverture)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude-etude",
    "criteria": [
     "C16",
@@ -2460,9 +2461,10 @@
     "F7"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/veille/animations-nautiques.md : verdict et adresses consultées par source ; qualité non jugée (aucun clip essayé)",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "850a58d37c45530923993c0bd014355e9a81e070"
   },
   {
    "id": "T158",
@@ -2548,6 +2550,36 @@
    "note": "",
    "updated": "2026-12-13",
    "rev": "a8e27bd636364ee8c41adb5a70230a30f0bb5997"
+  },
+  {
+   "id": "T163",
+   "milestone": "M2",
+   "title": "Nage de côté et en arrière : le corps reste tourné vers la vue au lieu de la vitesse (et vérifier le lacet de tête en jeu)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C16",
+    "C12"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T164",
+   "milestone": "M2",
+   "title": "Escalade et assise : vérifier que l'IK des pieds de l'ABP ne tire pas les pieds au sol (AS_Climb, AS_Sit)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C7",
+    "D9"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
   }
  ],
  "criteria": [

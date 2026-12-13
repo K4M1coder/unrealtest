@@ -2,12 +2,12 @@
 
 ## Reprendre ici
 
-État au 2026-12-13 (après-midi) : 41 tests du jeu et 130 tests de l’usine réussis. Branche
+État au 2026-12-13 (après-midi) : 42 tests du jeu et 130 tests de l’usine réussis. Branche
 `agent/claude/T088-climat-biomes`, `master` et `main` au même point.
 
 ### Jeu (ordre tiré de `docs/veille/samples-ue.md`)
-1. Nage : règles branchées (corps orienté, houle, virages, cadence). Restent T151 (Blend Space à la place des
-   deux montages) et le reste de T152 (`CR_PlanetSwim` : bras, tête, jambes). Un seul agent sur l’ABP.
+1. Nage : T152 close (couche procédurale). Restent la nage de côté et en arrière (corps tourné vers la vue),
+   l’IK des pieds à l’escalade et à l’assise, et T151, à revoir avec T160.
 2. Eau : T034 et T072 faites. Restent T154 (caustiques), T155 (cheveux flottants effacés par la passe sous-marine)
    et l’image à cheval sur la surface (caméra au ras de l’eau).
 3. T130 : mesures, avec les réglages de l’eau ; aucun autre agent ni éditeur pendant la mesure.
@@ -22,6 +22,12 @@
 - T162 close (1Password). Restent : T149 (après T136), T137, T140 ; T136 attend T161.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-13 — Claude (agent nage : T152)
+- Roulis des bras, tête, jambes : règles en C++ testées, appliquées par `ABP_PlanetSwimPose` (post-traitement).
+  `verify.sh` vert. Jambes pendantes corrigées (l’IK de l’ABP tirait les pieds : clips régénérés).
+- Pièges : ne pas appeler l’ABP d’origine par graphe lié (pose en A) ; `build_assets.py` ne recrée pas un ABP
+  existant ; un virage simulé par paliers fausse la vitesse de virage.
 
 ### 2026-12-13 — Claude (agents relancés : usine et étude ; T161)
 - Agent usine : tri des écarts de T134, trois défauts corrigés. Agent étude : T157, sources d’animations.
