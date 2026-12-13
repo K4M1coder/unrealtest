@@ -310,6 +310,7 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual bool ShouldTickIfViewportsOnly() const override { return true; }
 	virtual void BeginPlay() override;
+	void SinkAtmosphereGround();
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void PostRegisterAllComponents() override;
 #if WITH_EDITOR
