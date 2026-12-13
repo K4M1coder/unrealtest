@@ -123,6 +123,11 @@ def masked(line, spans=()):
     return RUNS.sub(hide, line)[:200]
 
 
+def is_code(name):
+    suffix = pathlib.PurePosixPath(name).suffix.lower()
+    return suffix in inventory.LANGUAGES and suffix != '.md'
+
+
 def case(number, name, why, path):
     found = inventory.findings(path) if path else []
     rule, line, text, _ = found[0] if found else ('', 0, '', None)
@@ -151,10 +156,9 @@ def select(root, with_docs=True, exclude=()):
         designated = matches(name, listed)
         if secret and not allowed:
             withheld.append(name)
-        code = pathlib.PurePosixPath(name).suffix.lower() in inventory.LANGUAGES
         if designated and secret and not allowed:
             cases.append(case(len(cases) + 1, name, 'détection', root / name))
-        elif not designated and code and entry['kind'] != 'doc':
+        elif not designated and is_code(name):
             cases.append(case(len(cases) + 1, name, 'non désigné', root / name if secret else None))
         elif designated and (with_docs or entry['kind'] != 'doc'):
             names.append(name)
@@ -175,4 +179,4 @@ def copy(project, target, with_docs=True, exclude=()):
 def problems(cases):
     """A case about code fails the run: what the agents wrote does not cover the whole project."""
     return ['%s : code écarté de la copie (%s)' % (c['path'], c['why']) for c in cases
-            if pathlib.PurePosixPath(c['path']).suffix.lower() in inventory.LANGUAGES]
+            if is_code(c['path'])]
