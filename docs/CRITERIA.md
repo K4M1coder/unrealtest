@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**45 / 111 critères acquis.**
+**46 / 111 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -116,7 +116,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | F11 | Cadre utilisable par tout fournisseur et outil d’agent | 1 | 2026-12-13 : essai à froid par Codex, 4/10 : reprise lisible mais bootstrap, suivi des réservations et verify.sh à renforcer |
 | F12 | Scénarios rejouables : entrées clavier et souris minutées à pas de temps fixe, métriques vérifiées | 2 | vraies touches AZERTY/QWERTY a pas fixe 60, releves identiques |
 | F13 | Une preuve vaut pour une révision précise : clôture refusée si le code a changé (testé) | 2 | test_tasks.py 5/5 ; refus constaté en ligne de commande ; non relu par un autre agent, Content non couvert |
-| F14 | Le framework, copié hors du projet, démarre un projet neuf et adopte un projet existant sans écraser de fichier (testé) | 0 |  |
+| F14 | Le framework, copié hors du projet, démarre un projet neuf et adopte un projet existant sans écraser de fichier (testé) | 2 | copie hors depot : projet neuf et projet existant d'essai, rien ecrase, desinstallation complete (factory/README.md) |
 | F15 | Rétro-ingénierie : tout fichier source couvert ou signalé, chaque exigence sourcée, aucune tâche cochée sans preuve (mesuré contre un projet à réponse connue) | 1 | couverture et verite des taches codees et testees ; pas encore mesurees contre un projet a reponse connue (T118, T134) |
 | F16 | Toute demande du titulaire est au registre (docs/DEMANDES.md), liée à une exigence, une tâche ou un critère (contrôlé) | 2 | docs/DEMANDES.md controle par tasks.py check |
 | F17 | Un changement important n’est clos qu’après la relecture d’un autre agent, et la preuve brute est conservée (contrôlé) | 0 |  |
@@ -158,4 +158,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | Date | Acquis | Total |
 |---|---|---|
 | 2026-12-12 | 30 | 78 |
-| 2026-12-13 | 45 | 111 |
+| 2026-12-13 | 46 | 111 |

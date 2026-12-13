@@ -2036,7 +2036,7 @@
    "id": "T132",
    "milestone": "M0",
    "title": "Usine : installer Spec Kit en mode new et adopt, sans écraser, désinstallable ; essai hors du dépôt",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "F14"
@@ -2044,9 +2044,10 @@
    "depends": [
     "T116"
    ],
-   "proof": "",
+   "proof": "factory/tests 29/29 ; specify 0.14.4 reel depuis une copie hors depot : new 29 fichiers puis 0, adopt sans toucher aux fichiers existants",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "a708090191680740eace45ad4e9de66983bdcd03"
   },
   {
    "id": "T133",
@@ -2825,8 +2826,8 @@
   {
    "id": "F14",
    "text": "Le framework, copié hors du projet, démarre un projet neuf et adopte un projet existant sans écraser de fichier (testé)",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "copie hors depot : projet neuf et projet existant d'essai, rien ecrase, desinstallation complete (factory/README.md)"
   },
   {
    "id": "F15",
@@ -2867,7 +2868,7 @@
   },
   {
    "date": "2026-12-13",
-   "got": 45,
+   "got": 46,
    "total": 111
   }
  ]
