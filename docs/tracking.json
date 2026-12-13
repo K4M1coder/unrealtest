@@ -2307,17 +2307,18 @@
    "id": "T148",
    "milestone": "M0",
    "title": "Usine : changelog (Keep a Changelog) et version sémantique du projet traité, contrôlés",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "F22"
    ],
    "depends": [
     "T147"
    ],
-   "proof": "",
+   "proof": "factory/tests/test_release 7 essais (84/84) ; changelog check reel sur ce depot : ecart trouve (rubrique hors format), corrige, puis coherent",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "9a20746811e6339b4ebf8bb000d992fdce62f3be"
   },
   {
    "id": "T149",
