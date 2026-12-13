@@ -89,6 +89,15 @@ class Inventory(unittest.TestCase):
         for f in found['files']:
             self.assertEqual((f['kind'], f['sha256']), ('secret', None), f['path'])
 
+    def test_a_password_written_in_a_file_makes_it_a_secret(self):
+        word = 'PASS' + 'WORD'
+        held = {'src/settings.py': 'DB_%s = "hunter22"\n' % word, 'a.js': 'const x = {api_' + 'key: "a1b2c3d4"};\n',
+                'b.json': '{"client_' + 'secret": "a1b2c3d4"}\n', 'c.yml': '  %s: hunter22\n' % word.lower()}
+        free = {'d.py': '%s = os.environ["DB_%s"]\n' % (word, word), 'e.py': '%s = ""\n' % word,
+                'f.yml': '%s: ${DB_%s}\n' % (word.lower(), word), 'g.py': 'def check(%s):\n    pass\n' % word.lower()}
+        kinds = {f['path']: f['kind'] for f in inventory.take(project(dict(held, **free)))['files']}
+        self.assertEqual({n for n in kinds if kinds[n] == 'secret'}, set(held))
+
     def test_works_once_copied_away(self):
         away = pathlib.Path(tempfile.mkdtemp()) / 'factory'
         shutil.copytree(HERE, away, ignore=shutil.ignore_patterns('__pycache__'))

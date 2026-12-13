@@ -46,6 +46,6 @@ code de sortie 1 sinon. La commande de `--verify` est donnée par vous et s’ex
 projet inconnu, travaillez sur une copie isolée. Ces contrôles ne disent pas qu’une tâche est bien faite, seulement
 que ses fichiers existent et que la vérification passe.
 
-Le framework ne modifie pas le projet analysé (la commande de `--verify`, elle, peut le faire). Les fichiers qui ressemblent à des secrets (nom, clé ou jeton dans le contenu) sont listés mais jamais copiés
+Le framework ne modifie pas le projet analysé (la commande de `--verify`, elle, peut le faire). Les fichiers qui ressemblent à des secrets (nom, clé, jeton ou mot de passe écrit dans le contenu) sont listés mais jamais copiés
 vers un agent. Cette reconnaissance n’est pas complète : sur un projet sensible, vérifiez avant.
 Les commandes trouvées par l’inventaire sont rapportées, jamais exécutées.
