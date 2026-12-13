@@ -2,8 +2,8 @@
 
 ## Reprendre ici
 
-État au 2026-12-13 (après-midi) : 42 tests du jeu et 134 tests de l’usine réussis. Branche
-`agent/claude/T088-climat-biomes`, `master` et `main` au même point.
+État au 2026-12-13 (soir) : 43 tests du jeu et 134 tests de l’usine réussis, `verify.sh` vert sur `bd2c8c2`.
+Branche `agent/claude/T088-climat-biomes`.
 
 ### Jeu (ordre tiré de `docs/veille/samples-ue.md`)
 1. Nage : T152 close (couche procédurale). Restent la nage de côté et en arrière (corps tourné vers la vue),
@@ -11,8 +11,9 @@
 2. Eau : T034 et T072 faites. Restent T154 (caustiques), T155 (cheveux flottants effacés par la passe sous-marine)
    et l’image à cheval sur la surface (caméra au ras de l’eau).
 3. T130 : mesures, avec les réglages de l’eau ; aucun autre agent ni éditeur pendant la mesure.
-- Animations nautiques (R69) : T157 étude, T158 comparaison, T159 récupération, T160 intégration ; liste des
-  sources dans `docs/veille/animations-nautiques.md`. Remplacent T153 ; revoir T151 à l’aune de T160.
+- Animations nautiques (R69) : T157 à T159 closes, surplace et brasse Mixamo en jeu (`docs/preuves/T158.md`).
+  T160 bloquée : le titulaire juge la nage en mouvement, puis décide d’acheter ou non d’autres clips. Restent à
+  brancher la sortie au bord (`Swimming To Edge`) et la pagaie. Revoir T151 après cette décision.
 
 ### Usine
 - T134 en cours : écarts triés et défauts réels corrigés (`docs/preuves/T134.md`) ; un nouvel essai `adopt` reste à
@@ -22,6 +23,13 @@
 - T162 close (1Password). Restent : T149 (après T136), T137, T140 ; T136 attend T134.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-13 — Claude (animations Mixamo : T158, T159)
+- Téléchargées par l’extension Claude dans Edge, session du titulaire (`@browser`) : Y Bot et quatre clips, dans
+  `H:\ue5.8\AnimSources\Mixamo`. `import_mixamo.py` importe et recible ; surplace et brasse remplacent les clips
+  générés, le crawl généré reste pour le sprint.
+- Pièges : après reciblage, les os d’IK des pieds restent en pose de référence et le corps flotte à la hauteur de la
+  source ; l’aperçu d’une pose dans l’éditeur passe par `animation_data` du composant.
 
 ### 2026-12-13 — Claude (T161 close)
 - Décisions du titulaire appliquées, puis quatre relectures jusqu’à l’acceptation. Elles ont trouvé : liste élargie
