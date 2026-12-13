@@ -17,6 +17,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   notifications d’animation et la zone zéro-G de démonstration, anciennes sauvegardes du prototype.
 
 ### Ajouté
+- Menu de lancement : graine de la planète, rappel des touches, disposition du clavier ; F10 le rouvre.
 - Traînée de feu à l’entrée dans l’atmosphère, selon la vitesse et la densité de l’air ; la caméra ne perd plus
   le personnage pendant une chute rapide.
 - Météo en jeu : ciel couvert, pluie, neige et brouillard selon le climat ; `planet.Weather` pour forcer un temps.

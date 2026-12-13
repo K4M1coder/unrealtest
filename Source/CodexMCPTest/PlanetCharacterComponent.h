@@ -4,6 +4,7 @@
 #include "Components/ActorComponent.h"
 #include "PlanetHud.h"
 #include "PlanetInput.h"
+#include "PlanetMenu.h"
 #include "PlanetCharacterComponent.generated.h"
 
 class AProceduralPlanet;
@@ -147,6 +148,13 @@ private:
 	TObjectPtr<UPostProcessComponent> Underwater;
 
 	FPlanetHud Hud;
+	FPlanetMenu Menu;
+	bool bMenuConsidered = false;
+
+public:
+	void SubmitMenu(const FString& Seed) { Menu.Submit(Seed); }
+
+private:
 	bool bUnderwater = false;
 	double Breath = 1.0;
 	double LastBounce = -10.0;
@@ -168,4 +176,7 @@ private:
 	void UpdateClimb(const FPlanetIntent& In, float Dt);
 	void UpdateOrbit(APlayerController* PC, float Dt);
 	void UpdateHud(APlayerController* PC);
+	void OpenMenu(APlayerController* PC);
+	/** Rebuilds the planet from Seed and puts the player back at the start. */
+	void NewPlanet(int32 Seed);
 };
