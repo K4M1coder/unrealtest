@@ -5,6 +5,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Corrigé
+- Au repos dans l’eau, la mer arrive aux omoplates. La neige et la pluie ne blanchissent plus le crâne.
 - Le matériau de l’océan ne compilait plus après redémarrage (nœuds de sortie en double) : la mer était grise
   et opaque. `start_editor.sh` signale désormais tout matériau du projet qui ne compile pas.
 - Sous l’eau, les jupes de mer ne forment plus de murs.
@@ -17,6 +18,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   notifications d’animation et la zone zéro-G de démonstration, anciennes sauvegardes du prototype.
 
 ### Ajouté
+- Nage : plongée tête la première, inclinaison dans les virages et sur la houle, cadence selon la vitesse.
 - Menu de lancement : graine de la planète, rappel des touches, disposition du clavier ; F10 le rouvre.
 - Traînée de feu à l’entrée dans l’atmosphère, selon la vitesse et la densité de l’air ; la caméra ne perd plus
   le personnage pendant une chute rapide.
@@ -68,7 +70,7 @@ Déplacements et véhicules vérifiés en jeu par un essai scripté ; 12 tests p
 - Véhicules garés les uns contre les autres au départ, voitures immobiles.
 - Nuit presque noire (exposition).
 
-### Limites connues
+**Limites connues**
 - Bateau, avion et hybride sous le standard visuel ; eau sans vagues ; caméra parfois dans la carrosserie
   de l'hybride ; sous l'eau encore très sombre.
 

@@ -40,6 +40,10 @@ fusionne en avance rapide. Rien n’est fusionné sur un conflit, un travail non
 Contrairement au reste, `flow` écrit dans le dépôt : à employer sur un dépôt de confiance. Les réglages Git
 personnels n’étant pas lus, un dépôt à fichiers LFS n’est pas pris en charge.
 
+`changelog start|check|release CHEMIN` crée un `CHANGELOG.md` sans en remplacer un, contrôle son format
+(Keep a Changelog) et la version (SemVer, fichier `VERSION`), puis publie : le numéro suivant se déduit des
+rubriques non publiées (retrait : majeur, mineur avant 1.0 ; ajout ou changement : mineur ; correction : correctif).
+
 `finish` copie code, documents et réglages (`--include` pour des données ou des ressources), fait travailler l’agent
 dans cette copie (`--agent "claude -p --permission-mode acceptEdits --strict-mcp-config"`),
 puis lance `--verify` sur une copie neuve où le correctif est appliqué, et rend `changes.patch`, à relire puis appliquer avec `git apply`. La vérification
