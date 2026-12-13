@@ -3,6 +3,7 @@
 The verification the operator gives is run in the copy: it executes the code the agent wrote. On a project or
 an agent you do not trust, do this in an isolated machine.
 """
+import hashlib
 import pathlib
 import shutil
 import tempfile
@@ -29,13 +30,19 @@ def copy(root, target, include=()):
             shutil.copyfile(root / name, target / name)
 
 
+def state(folder):
+    """Everything a folder holds, to tell whether someone touched it."""
+    return {str(f.relative_to(folder)): hashlib.sha256(f.read_bytes()).hexdigest()
+            for f in folder.rglob('*') if f.is_file()}
+
+
 def finish(project, agent, verify, out, request='', timeout=3600, include=()):
     root, out = pathlib.Path(project).resolve(), pathlib.Path(out).resolve()
     if out.is_relative_to(root):
         raise describe.Refused('la sortie doit être hors du projet')
     with tempfile.TemporaryDirectory() as shared, tempfile.TemporaryDirectory() as private:
-        # The agent is started in `shared`. The history, the patch and the judged copy live elsewhere, under a
-        # name it is never given: it cannot prepare them.
+        # The agent is started in `shared`; the history lives elsewhere, under a name it is never given. It runs
+        # as the same user and could still find it: the history is checked before Git reads it again.
         work, private = pathlib.Path(shared).resolve() / 'project', pathlib.Path(private).resolve()
         copy(root, work, include)
 
@@ -52,7 +59,10 @@ def finish(project, agent, verify, out, request='', timeout=3600, include=()):
         git('add', '-A', '-f')
         git('commit', '-q', '--allow-empty', '-m', 'before')
         extra = 'Demande nouvelle à ajouter d’abord en spécification et tâches : %s\n' % request if request else ''
+        before = state(private)
         describe.ask(agent, work, REQUEST.format(extra=extra), timeout)
+        if state(private) != before:
+            raise describe.Refused('l’historique a été modifié pendant que l’agent travaillait')
         git('add', '-A')
         patch = git('diff', '--cached', '--binary')
         hidden = [n for n in git('ls-files', '-z', '--others', '--ignored', '--exclude-standard')
@@ -62,12 +72,14 @@ def finish(project, agent, verify, out, request='', timeout=3600, include=()):
         problems = []
         if hidden:
             problems.append('ignorés par git, absents du correctif : ' + ', '.join(sorted(hidden)))
-        # Judged on what the operator will receive: the project as it was, plus the patch, nothing else.
-        judged = private / 'judged'
+        # Judged on what the operator will receive: the project as it was, plus the patch, nothing else. In a
+        # folder that did not exist while the agent ran.
+        fresh = tempfile.TemporaryDirectory()
+        judged = pathlib.Path(fresh.name).resolve() / 'judged'
         copy(root, judged, include)
         if patch:
-            (private / 'changes.patch').write_bytes(patch)
-            applied = inventory.git(judged, 'apply', '--whitespace=nowarn', str(private / 'changes.patch'))
+            (judged.parent / 'changes.patch').write_bytes(patch)
+            applied = inventory.git(judged, 'apply', '--whitespace=nowarn', str(judged.parent / 'changes.patch'))
             if applied.returncode:
                 problems.append('le correctif ne s’applique pas : ' + applied.stderr.decode('utf-8', 'replace')[-300:])
         report = coverage.check(judged, verify, timeout)
@@ -84,6 +96,7 @@ def finish(project, agent, verify, out, request='', timeout=3600, include=()):
                            if mark == ' ']
         if still_open:
             problems.append('tâches encore ouvertes : ' + ', '.join(still_open))
+        fresh.cleanup()
     out.mkdir(parents=True, exist_ok=True)
     (out / 'changes.patch').write_bytes(patch)
     return {'patch': str(out / 'changes.patch'), 'problems': problems}
