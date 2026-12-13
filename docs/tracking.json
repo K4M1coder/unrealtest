@@ -1526,8 +1526,8 @@
    "id": "T099",
    "milestone": "M7",
    "title": "Personnes, animaux, véhicules et objets mouillés et enneigés",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "Claude",
    "criteria": [
     "G18"
    ],
@@ -2211,8 +2211,8 @@
   {
    "id": "G18",
    "text": "Personnes, animaux, véhicules et objets se mouillent (jusqu’à la ligne d’eau), s’enneigent et sèchent",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "personnages : mouillé et enneigé vus en jeu, ligne d'eau testée (pas vue en jeu) ; véhicules : effet faible, rien sur les maillages Nanite (sportive, hybride) ; pas encore d'animaux"
   },
   {
    "id": "G19",

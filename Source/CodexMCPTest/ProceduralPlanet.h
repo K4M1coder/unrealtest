@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "Async/Future.h"
 #include "PlanetShape.h"
+#include "PlanetWetness.h"
 #include "PlanetTrails.h"
 #include "PlanetDetail.h"
 #include "ProceduralPlanet.generated.h"
@@ -231,7 +232,12 @@ public:
 
 	/** Actors resting or flying on the planet: they are carried along when it turns. */
 	UFUNCTION(BlueprintCallable, Category = "Planet|World")
-	void AddRider(AActor* Actor) { Riders.AddUnique(Actor); }
+	void AddRider(AActor* Actor);
+
+	/** The weather where the player is, as everything exposed to it feels it; negative forced values are off. */
+	PlanetWetness::FExposure Air;
+	float ForcedWater = -1.f;
+	float ForcedSnow = -1.f;
 
 	/** Unit direction in planet space of a world position. */
 	/** Presses a mark into the snow or sand under World (a footprint, a tyre), long along Heading. */

@@ -88,6 +88,20 @@ bool FPlanetWetnessTest::RunTest(const FString&)
 		Level(GroundBaseline({ 27.0, 0.85 }, EPlanetBiome::TropicalForest), false) == ELevel::Damp);
 	TestTrue(TEXT("a marsh is waterlogged"),
 		Level(GroundBaseline({ 15.0, 0.8 }, EPlanetBiome::Marsh), false) == ELevel::Waterlogged);
+	// Wading to the knees wets the legs only, and they dry afterwards.
+	FExposure Mild;
+	Mild.TemperatureC = 25.0;
+	Mild.Sun = 1.f;
+	FBody Walker = StepBody(FBody(), EMatter::Cloth, Mild, 50.f, 180.f, 0.1);
+	TestTrue(TEXT("legs wet to the line"), Walker.LineCm == 50.f && Walker.LineWater == 1.f);
+	TestTrue(TEXT("the rest stays dry"), Level(Walker.Top.Water, false) == ELevel::Dry);
+	Walker = StepBody(Walker, EMatter::Cloth, Mild, 20.f, 180.f, 0.1);
+	TestEqual(TEXT("the line remembers the deepest"), Walker.LineCm, 50.f);
+	for (int32 i = 0; i < 600; ++i) Walker = StepBody(Walker, EMatter::Cloth, Mild, 0.f, 180.f, 1.0);
+	TestEqual(TEXT("dry again"), Walker.LineCm, 0.f);
+	const FBody Diver = StepBody(FBody(), EMatter::Cloth, Mild, 300.f, 180.f, 0.1);
+	TestTrue(TEXT("a full dive soaks the whole body"), Diver.Top.Water == 1.f && Diver.LineCm == 180.f);
+
 	const FPlanetClimate Hot{ 30.0, 0.1 };
 	TestTrue(TEXT("a desert shore is soaked at the waterline"),
 		Level(ShoreBaseline(Hot, EPlanetBiome::Desert, 0.0), false) == ELevel::Soaked);

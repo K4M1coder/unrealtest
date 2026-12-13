@@ -1,0 +1,42 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "PlanetWetness.h"
+#include "PlanetExposure.generated.h"
+
+/**
+ * Whatever stands out in the open gets wet and snowed on: a person, an animal, a vehicle, a crate. Added to
+ * an actor, it follows the planet's air and lays a film (M_PlanetWet) over its meshes while there is
+ * something to show; a dry actor costs nothing.
+ */
+UCLASS()
+class CODEXMCPTEST_API UPlanetExposure : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:
+	UPlanetExposure();
+
+	/** Adds the component to Actor if it has meshes and does not carry it yet. */
+	static void Watch(AActor* Actor, class AProceduralPlanet* Planet, PlanetWetness::EMatter Matter);
+
+	virtual void TickComponent(float Dt, ELevelTick TickType, FActorComponentTickFunction* Tick) override;
+
+	const PlanetWetness::FBody& Body() const { return State; }
+
+private:
+	/** Puts the film on every mesh of the actor and of what is attached to it, or takes it off. */
+	void Cover(bool bOn);
+
+	PlanetWetness::FBody State;
+	PlanetWetness::EMatter Matter = PlanetWetness::EMatter::Hard;
+	bool bCovered = false;
+	float SinceCover = 0.f;
+
+	UPROPERTY()
+	TObjectPtr<class AProceduralPlanet> Planet;
+
+	UPROPERTY()
+	TObjectPtr<class UMaterialInstanceDynamic> Film;
+};
