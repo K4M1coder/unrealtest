@@ -108,10 +108,12 @@ bool FPlanetWetnessTest::RunTest(const FString&)
 	TestEqual(TEXT("and parched a few metres up"),
 		ShoreBaseline(Hot, EPlanetBiome::Desert, 500.0), GroundBaseline(Hot, EPlanetBiome::Desert));
 	TestTrue(TEXT("no film over hair: it would paint the scalp white"),
-		FilmOn(EMatter::Cloth, TEXT("Hair"), true) == EFilm::None);
-	TestTrue(TEXT("the head is skin"), FilmOn(EMatter::Cloth, TEXT("Face"), false) == EFilm::Skin);
-	TestTrue(TEXT("clothes take everything"), FilmOn(EMatter::Cloth, TEXT("Torso"), false) == EFilm::Full);
-	TestTrue(TEXT("a vehicle body is not skin"), FilmOn(EMatter::Hard, TEXT("Body"), false) == EFilm::Full);
+		FilmOn(EMatter::Cloth, TEXT("Hair"), true, false) == EFilm::None);
+	TestTrue(TEXT("rain drops and snow flakes drawn in copies take none"),
+		FilmOn(EMatter::Cloth, TEXT("Motes"), false, true) == EFilm::None);
+	TestTrue(TEXT("the head is skin"), FilmOn(EMatter::Cloth, TEXT("Face"), false, false) == EFilm::Skin);
+	TestTrue(TEXT("clothes take everything"), FilmOn(EMatter::Cloth, TEXT("Torso"), false, false) == EFilm::Full);
+	TestTrue(TEXT("a vehicle body is not skin"), FilmOn(EMatter::Hard, TEXT("Body"), false, false) == EFilm::Full);
 	return true;
 }
 

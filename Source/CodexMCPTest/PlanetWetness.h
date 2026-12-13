@@ -12,9 +12,9 @@ namespace PlanetWetness
 	enum class ELevel : uint8 { Parched, Dry, Damp, Humid, Wet, Soaked, Waterlogged, Drowned };
 	enum class EMatter : uint8 { Ground, Foliage, Cloth, Hard };
 
-	/** How the film of water and snow lies on a mesh: skin is warm and keeps no snow, hair shows none. */
+	/** How the film of water and snow lies on a mesh: skin is warm and keeps no snow, hair and copied particles show none. */
 	enum class EFilm : uint8 { Full, Skin, None };
-	CODEXMCPTEST_API EFilm FilmOn(EMatter Matter, FName Mesh, bool bHair);
+	CODEXMCPTEST_API EFilm FilmOn(EMatter Matter, FName Mesh, bool bHair, bool bCopies);
 
 	/** What a surface carries. Water and Snow run from 0 to 1; 0.1 is the look the assets were made with. */
 	struct FSurface
