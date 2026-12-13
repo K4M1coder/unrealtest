@@ -11,7 +11,7 @@
  */
 namespace PlanetFauna
 {
-	enum class EMedium : uint8 { Land, Air, Sea };
+	enum class EHabitat : uint8 { Land, Air, Sea };
 
 	/** Where in the water column a sea species is found; meaningless for Land/Air. */
 	enum class EDepth : uint8 { Surface, Seabed, Trench };
@@ -26,7 +26,7 @@ namespace PlanetFauna
 	struct FSpecies
 	{
 		const TCHAR* Name = TEXT("");
-		EMedium Medium = EMedium::Land;
+		EHabitat Medium = EHabitat::Land;
 
 		/** Bit BiomeBit(B) set for every EPlanetBiome the species can be found in. */
 		uint32 BiomeMask = 0;
