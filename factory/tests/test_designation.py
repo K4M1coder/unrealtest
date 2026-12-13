@@ -172,6 +172,17 @@ class Evaluator(unittest.TestCase):
         names, cases, withheld = designation.select(root)
         self.assertEqual((names, paths(cases), withheld), (['a.py', 'yes.py'], ['later.py'], ['no.py']))
 
+    def test_an_input_that_ends_leaves_the_cases_pending(self):
+        def ended(prompt):
+            raise EOFError
+        root = project({'a.py': '1', 'lost.py': '1'}, ['a.py'])
+        self.assertEqual(paths(evaluation.review(root, None, 60, answer=ended)), ['lost.py'])
+        self.assertFalse((root / designation.DECISIONS).exists())
+
+    def test_a_comment_mark_is_not_taken_for_a_secret(self):
+        _, cases, _ = designation.select(project({'login.py': '# ' + LOGIN + '\n'}, ['login.py']))
+        self.assertTrue(cases[0]['excerpt'].startswith('# password'), cases[0]['excerpt'])
+
 
 if __name__ == '__main__':
     unittest.main()
