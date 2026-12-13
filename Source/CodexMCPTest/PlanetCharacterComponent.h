@@ -148,6 +148,9 @@ private:
 	UPROPERTY()
 	TObjectPtr<UPostProcessComponent> Underwater;
 
+	UPROPERTY()
+	TObjectPtr<class UMaterialInstanceDynamic> WaterView;
+
 	FPlanetHud Hud;
 	FPlanetMenu Menu;
 	bool bMenuConsidered = false;

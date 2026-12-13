@@ -60,6 +60,13 @@ bool FPlanetWaterLookTest::RunTest(const FString&)
 		TestTrue(FString::Printf(TEXT("seed %d: lakes cover %.1f %% of the inland, expected 0.5 to 10"), Seed, Share * 100.f),
 			Share > 0.005f && Share < 0.1f);
 	}
+	// One table for the eye and for the distance one sees.
+	const PlanetWater::FWater Clear = FPlanetShape::WaterCoefficients({ 0.f, 0.f });
+	TestTrue(TEXT("red dies first, then green"), Clear.Absorption.X > Clear.Absorption.Y && Clear.Absorption.Y > Clear.Absorption.Z);
+	const PlanetWater::FWater Muddy = FPlanetShape::WaterCoefficients({ 1.f, 1.f });
+	TestTrue(TEXT("a muddy river eats blue faster than red"), Muddy.Absorption.Z > Muddy.Absorption.X);
+	TestTrue(TEXT("visibility comes from the same table"), FMath::IsNearlyEqual(
+		FPlanetShape::WaterVisibility({ 1.f, 1.f }), 0.01 / double(Muddy.Absorption.Y + Muddy.Scattering.Y), 1.e-4));
 	return true;
 }
 

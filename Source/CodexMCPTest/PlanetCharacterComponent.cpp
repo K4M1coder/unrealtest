@@ -88,16 +88,16 @@ void UPlanetCharacterComponent::BeginPlay()
 	Underwater->BlendWeight = 0.f;
 	Underwater->Priority = 10.f;
 	FPostProcessSettings& Look = Underwater->Settings;
-	Look.bOverride_SceneColorTint = true;
-	Look.SceneColorTint = FLinearColor(0.22f, 0.55f, 0.68f);
+	// The water takes the light along the way to the eye and with depth: no flat tint, no blur.
+	if (UMaterialInterface* Water = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_PlanetUnderwater.M_PlanetUnderwater")))
+	{
+		WaterView = UMaterialInstanceDynamic::Create(Water, this);
+		Look.AddBlendable(WaterView, 1.f);
+	}
 	Look.bOverride_AutoExposureBias = true;   // water absorbs light: open the iris
 	Look.AutoExposureBias = 0.8f;
 	Look.bOverride_VignetteIntensity = true;
-	Look.VignetteIntensity = 0.9f;
-	Look.bOverride_DepthOfFieldFocalDistance = true;
-	Look.DepthOfFieldFocalDistance = 450.f;
-	Look.bOverride_DepthOfFieldFstop = true;
-	Look.DepthOfFieldFstop = 1.2f;
+	Look.VignetteIntensity = 0.6f;
 	Underwater->RegisterComponent();
 
 	Hud.Create(GetWorld());
@@ -923,6 +923,8 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	PC->GetPlayerViewPoint(Eye, Unused);
 	const bool bEyeUnder = Planet->AltitudeAt(Eye) < Planet->SeaHeightAt(Eye) && Planet->GroundAt(Eye) < 0.0;
 	if (Underwater) Underwater->BlendWeight = bEyeUnder ? 1.f : 0.f;
+	// Strands leave no depth behind: the water pass would wash them away as something far off. Cards do.
+	if (Hair.IsValid() && Hair->bUseCards != bEyeUnder) Hair->SetUseCards(bEyeUnder);
 	UpdateAmbience(Eye, bEyeUnder, PC);
 
 	UpdateHud(PC);
@@ -1043,7 +1045,15 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	Planet->ForcedSnow = UPlanetSky::ForcedSnow();
 	UPlanetExposure::Watch(GetOwner(), Planet, PlanetWetness::EMatter::Cloth);
 	UPlanetReentry::Watch(GetOwner(), Planet);
-	if (bEyeUnder) Sky->Underwater(Shape.WaterLook(Below), Eye.Z);
+	if (bEyeUnder && WaterView)
+	{
+		const PlanetWater::FWater Water = FPlanetShape::WaterCoefficients(Shape.WaterLook(Below));
+		WaterView->SetVectorParameterValue(TEXT("Absorption"), FLinearColor(Water.Absorption));
+		WaterView->SetVectorParameterValue(TEXT("Scattering"), FLinearColor(Water.Scattering));
+		WaterView->SetVectorParameterValue(TEXT("Up"), FLinearColor(FVector3f(Planet->UpAt(Eye))));
+		WaterView->SetScalarParameterValue(TEXT("CameraDepth"), float(Planet->SeaHeightAt(Eye) - Planet->AltitudeAt(Eye)));
+		WaterView->SetScalarParameterValue(TEXT("Sunlight"), Sky->Illuminance());
+	}
 
 	UpdateMotes(Eye, uint8(Around.Biome), Around.Medium == PlanetHair::EMedium::Air, Height, Sky->Shown().Rain, Sky->Shown().Snow);
 }

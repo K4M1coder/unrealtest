@@ -28,8 +28,8 @@ public:
 	 */
 	void Weather(double TemperatureC, float WindCmS, float Dt);
 
-	/** The water around a viewer whose eye is under the surface: clouded water closes in like a thick fog. */
-	void Underwater(const FVector2f& Look, double EyeZ);
+	/** Sun light reaching the ground now, in the sun's own unit: what lights anything that has no shading. */
+	float Illuminance() const { return SunIntensity * Daylight; }
 
 	const PlanetWetness::FSurface& GroundSurface() const { return Soil; }
 	/** What the last Weather call put the surfaces through. */

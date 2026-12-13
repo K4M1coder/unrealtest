@@ -2,6 +2,15 @@
 
 #include "CoreMinimal.h"
 
+namespace PlanetWater
+{
+	struct FWater
+	{
+		FVector3f Absorption;
+		FVector3f Scattering;
+	};
+}
+
 /** Dominant surface type: chooses vegetation, ground tint, wildlife and weather. New values go at the end. */
 enum class EPlanetBiome : uint8
 {
@@ -67,7 +76,9 @@ struct FPlanetShape
 	double LakeMask(const FVector& Dir) const;
 	/** Water standing or running at Dir: X how clouded (0 clear sea, 1 bog), Y how brown rather than green. */
 	FVector2f WaterLook(const FVector& Dir) const;
-	/** How far one sees into such water, metres (same coefficients as the ocean material). */
+	/** What such water takes from light, per centimetre and per colour (same table as the ocean material). */
+	static PlanetWater::FWater WaterCoefficients(FVector2f Look);
+	/** How far one sees into such water, metres. */
 	static double WaterVisibility(FVector2f Look);
 	/** A swimmable spot of one kind of water, "sea", "river", "lake" or "marsh"; zero when the planet has none. */
 	FVector FindWaterDirection(const FString& Kind) const;
