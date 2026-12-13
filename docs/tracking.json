@@ -2377,8 +2377,8 @@
    "id": "T152",
    "milestone": "M2",
    "title": "Nage 3/3 : CR_PlanetSwim, couche procédurale (corps orienté, roulis des bras, houle, tête, jambes)",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude-nage",
    "criteria": [
     "C16"
    ],
@@ -2452,8 +2452,8 @@
    "id": "T157",
    "milestone": "M2",
    "title": "Animations nautiques 1/4 : étudier les sources proposées (licence, disponibilité, qualité, couverture)",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude-etude",
    "criteria": [
     "C16",
     "A9",
