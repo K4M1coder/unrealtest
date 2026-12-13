@@ -133,7 +133,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T096 · Règles d'humidité et de neige par matière (PlanetWetness, testées) — G15
 - [x] T097 · Sol mouillé, desséché et enneigé (matériau du terrain) — G16
 - [x] T098 · Végétation et roches mouillées, desséchées et enneigées — G17
-- [ ] T099 · Personnes, animaux, véhicules et objets mouillés et enneigés — G18
+- [~] T099 · Personnes, animaux, véhicules et objets mouillés et enneigés — G18 **[Claude]**
 - [ ] T100 · Eau trouble et teintée selon la profondeur et le lieu — G19
 - [ ] T101 · Agrandir la planète : mesurer l'étendue de chaque biome, choisir le rayon, ajuster relief, atmosphère et nuages — G20
 - [x] T102 · Graine de la partie : ligne de commande et un seul tirage pour tout le monde procédural — E12

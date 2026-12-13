@@ -29,6 +29,11 @@ public:
 	void Weather(double TemperatureC, float WindCmS, float Dt);
 
 	const PlanetWetness::FSurface& GroundSurface() const { return Soil; }
+	/** What the last Weather call put the surfaces through. */
+	const PlanetWetness::FExposure& Air() const { return Last; }
+	/** Console overrides (planet.Water, planet.SnowCover); negative when off. */
+	static float ForcedWater();
+	static float ForcedSnow();
 	/** Sine of the sun's elevation above the horizon of Up. */
 	double SunUp(const FVector& Up) const;
 
@@ -39,6 +44,7 @@ private:
 
 	PlanetWeather::FState Current;
 	PlanetWetness::FSurface Soil, Leaves;
+	PlanetWetness::FExposure Last;
 	float Daylight = 1.f;
 	float SunIntensity = 0.f;
 	float ClearCoverage = 0.f;

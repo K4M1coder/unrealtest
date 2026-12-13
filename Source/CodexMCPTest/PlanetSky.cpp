@@ -103,6 +103,9 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, bool 
 	Fog->SetWorldLocation(FVector(0.0, 0.0, FloorZ));
 }
 
+float UPlanetSky::ForcedWater() { return CVarWater.GetValueOnGameThread(); }
+float UPlanetSky::ForcedSnow() { return CVarSnowCover.GetValueOnGameThread(); }
+
 double UPlanetSky::SunUp(const FVector& Up) const
 {
 	return Sun ? -FVector::DotProduct(Sun->GetForwardVector(), Up) : 0.0;
@@ -116,6 +119,7 @@ void UPlanetSky::Weather(double TemperatureC, float WindCmS, float Dt)
 	Out.TemperatureC = TemperatureC;
 	Out.Sun = Daylight * (1.f - Current.Cloud);
 	Out.WindCmS = WindCmS;
+	Last = Out;
 	Soil = PlanetWetness::Step(Soil, PlanetWetness::EMatter::Ground, Out, Dt);
 	Leaves = PlanetWetness::Step(Leaves, PlanetWetness::EMatter::Foliage, Out, Dt);
 

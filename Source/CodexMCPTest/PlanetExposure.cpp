@@ -1,0 +1,71 @@
+#include "PlanetExposure.h"
+#include "ProceduralPlanet.h"
+
+#include "Components/MeshComponent.h"
+#include "GameFramework/Actor.h"
+#include "Materials/MaterialInstanceDynamic.h"
+
+UPlanetExposure::UPlanetExposure()
+{
+	PrimaryComponentTick.bCanEverTick = true;
+	PrimaryComponentTick.TickInterval = 0.1f; // water moves slowly
+}
+
+void UPlanetExposure::Watch(AActor* Actor, AProceduralPlanet* Planet, PlanetWetness::EMatter Matter)
+{
+	if (!Actor || !Planet || Actor->FindComponentByClass<UPlanetExposure>()) return;
+	UPlanetExposure* Exposure = NewObject<UPlanetExposure>(Actor);
+	Exposure->Planet = Planet;
+	Exposure->Matter = Matter;
+	Exposure->RegisterComponent();
+}
+
+void UPlanetExposure::TickComponent(float Dt, ELevelTick TickType, FActorComponentTickFunction* Tick)
+{
+	Super::TickComponent(Dt, TickType, Tick);
+	if (!Planet) return;
+	FVector Middle, Extent;
+	GetOwner()->GetActorBounds(true, Middle, Extent);
+	const FVector Up = Planet->UpAt(Middle);
+	const double Half = FMath::Abs(Extent.Z);
+	const FVector Feet = Middle - Up * Half;
+	const bool bOverWater = Planet->GroundAt(Feet) < 0.0;
+	const double Immersed = bOverWater ? Planet->SeaHeightAt(Feet) - Planet->AltitudeAt(Feet) : 0.0;
+	State = PlanetWetness::StepBody(State, Matter, Planet->Air, float(Immersed), float(Half * 2.0), Dt);
+
+	const float Water = Planet->ForcedWater >= 0.f ? Planet->ForcedWater : State.Top.Water;
+	const float Snow = Planet->ForcedSnow >= 0.f ? Planet->ForcedSnow : State.Top.Snow;
+	const float Below = State.LineCm > 0.f ? State.LineWater : 0.f;
+	const bool bShows = Water > 0.2f || Snow > 0.02f || Below > 0.2f;
+	SinceCover += Dt;
+	// Parts attach late (the MetaHuman, what is picked up): look again now and then.
+	if (bShows != bCovered || (bShows && SinceCover > 2.f)) Cover(bShows);
+	if (!bShows || !Film) return;
+	Film->SetScalarParameterValue(TEXT("Water"), Water);
+	Film->SetScalarParameterValue(TEXT("Snow"), Snow);
+	Film->SetScalarParameterValue(TEXT("LineZ"), float(Feet.Z + State.LineCm));
+	Film->SetScalarParameterValue(TEXT("LineWater"), Below);
+}
+
+void UPlanetExposure::Cover(bool bOn)
+{
+	bCovered = bOn;
+	SinceCover = 0.f;
+	if (bOn && !Film)
+	{
+		UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_PlanetWet.M_PlanetWet"));
+		if (!Base) return;
+		Film = UMaterialInstanceDynamic::Create(Base, this);
+	}
+	TArray<AActor*> Parts;
+	GetOwner()->GetAttachedActors(Parts, true, true);
+	Parts.Add(GetOwner());
+	for (const AActor* Part : Parts)
+	{
+		TInlineComponentArray<UMeshComponent*> Meshes(Part);
+		for (UMeshComponent* Mesh : Meshes)
+		{
+			Mesh->SetOverlayMaterial(bOn ? Film : nullptr);
+		}
+	}
+}

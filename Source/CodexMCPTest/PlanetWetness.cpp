@@ -71,6 +71,29 @@ namespace PlanetWetness
 		return After;
 	}
 
+	FBody StepBody(const FBody& Before, EMatter Matter, const FExposure& Exposure, float ImmersedCm, float HeightCm,
+		double Dt)
+	{
+		FBody After = Before;
+		FExposure Sky = Exposure;
+		Sky.bSubmerged = ImmersedCm >= HeightCm;
+		After.Top = Step(Before.Top, Matter, Sky, Dt);
+		if (ImmersedCm > 0.f)
+		{
+			After.LineCm = FMath::Min(HeightCm, FMath::Max(After.LineCm, ImmersedCm));
+			After.LineWater = 1.f;
+		}
+		else if (After.LineCm > 0.f)
+		{
+			FExposure Air = Exposure;
+			Air.Rain = 0.f;
+			Air.Snow = 0.f;
+			After.LineWater = Step({ After.LineWater, 0.f }, Matter, Air, Dt).Water;
+			if (Level(After.LineWater, false) <= ELevel::Dry) After.LineCm = 0.f;
+		}
+		return After;
+	}
+
 	float ShoreBaseline(const FPlanetClimate& Climate, EPlanetBiome Biome, double HeightCm)
 	{
 		const double Bank = 1.0 - FMath::Clamp((HeightCm - 20.0) / 100.0, 0.0, 1.0);

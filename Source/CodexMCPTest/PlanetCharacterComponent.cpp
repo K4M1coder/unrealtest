@@ -6,6 +6,7 @@
 #include "PlanetAmbience.h"
 #include "PlanetMotes.h"
 #include "PlanetSky.h"
+#include "PlanetExposure.h"
 #include "PlanetReadout.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -950,6 +951,10 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	const float Height = Around.Altitude - FMath::Max(0.f, Around.GroundHeight);
 	Sky->Apply(Weather, Eye.Z - Height, Around.Altitude < 30000.f && !bEyeUnder, GetWorld()->GetDeltaSeconds());
 	Sky->Weather(Shape.Climate(Below, Around.GroundHeight).TemperatureC, Around.WindSpeed, GetWorld()->GetDeltaSeconds());
+	Planet->Air = Sky->Air();
+	Planet->ForcedWater = UPlanetSky::ForcedWater();
+	Planet->ForcedSnow = UPlanetSky::ForcedSnow();
+	UPlanetExposure::Watch(GetOwner(), Planet, PlanetWetness::EMatter::Cloth);
 
 	UpdateMotes(Eye, uint8(Around.Biome), Around.Medium == PlanetHair::EMedium::Air, Height, Sky->Shown().Rain, Sky->Shown().Snow);
 }

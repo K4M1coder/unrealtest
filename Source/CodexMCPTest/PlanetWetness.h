@@ -31,9 +31,20 @@ namespace PlanetWetness
 		float Baseline = 0.1f;       // the water this place settles back to
 	};
 
+	/** Something standing up, which may wade: wet by the sky above, and from the feet to the line it reached. */
+	struct FBody
+	{
+		FSurface Top;
+		float LineCm = 0.f;      // height above the feet that the water reached
+		float LineWater = 0.f;   // water still held below that line
+	};
+
 	CODEXMCPTEST_API ELevel Level(float Water, bool bSubmerged);
 	CODEXMCPTEST_API const TCHAR* LevelName(ELevel Level);
 	CODEXMCPTEST_API FSurface Step(const FSurface& Before, EMatter Matter, const FExposure& Exposure, double Dt);
+	/** ImmersedCm is how deep the feet are under water; HeightCm the height of the body. */
+	CODEXMCPTEST_API FBody StepBody(const FBody& Before, EMatter Matter, const FExposure& Exposure, float ImmersedCm,
+		float HeightCm, double Dt);
 	/** Water the ground of a place holds in fair weather: parched in deserts, waterlogged in marshes. */
 	CODEXMCPTEST_API float GroundBaseline(const FPlanetClimate& Climate, EPlanetBiome Biome);
 	/** The same at a given height above sea level: banks and shores stay wet. */
