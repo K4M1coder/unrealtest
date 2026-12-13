@@ -120,7 +120,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T031 · Référence visuelle : éclairage, exposition, étalonnage type caméra réelle — A2, A3 (après T009)
 - [ ] T032 · Matériaux haute qualité : relief (displacement Nanite ou POM), mouillé, transitions — A1 (après T031)
 - [ ] T033 · Eau : réflexions, réfraction, rivage — A5 (après T031)
-- [~] T034 · Rendu sous-marin — A6 (après T016) **[claude]** — Nappe sombre reproduite, pas la mer (section masquée). Veille samples-ue.md T5 pour le rendu.
+- [ ] T034 · Rendu sous-marin — A6 (après T016) — Nappe sombre corrigée le 13/12 (sol de l'atmosphère sous le fond marin, plus de flaques sous la mer), vue en PIE. Reste : absorption selon la profondeur et retrait du flou (T072, samples-ue.md T5).
 - [ ] T035 · Chasse aux défauts : LOD, apparitions, objets flottants, scintillement — A7 (après T009)
 - [ ] T046 · Neige trop brûlée et nuages granuleux — A2, A3, A4
 - [ ] T050 · Vagues partagées mer/sable et sable mouillé, grain dans le matériau — A5, A8 (après T049)

@@ -567,8 +567,8 @@
    "id": "T034",
    "milestone": "M5",
    "title": "Rendu sous-marin",
-   "status": "doing",
-   "agent": "claude",
+   "status": "todo",
+   "agent": "",
    "criteria": [
     "A6"
    ],
@@ -576,7 +576,7 @@
     "T016"
    ],
    "proof": "",
-   "note": "Nappe sombre reproduite, pas la mer (section masquée). Veille samples-ue.md T5 pour le rendu.",
+   "note": "Nappe sombre corrigée le 13/12 (sol de l'atmosphère sous le fond marin, plus de flaques sous la mer), vue en PIE. Reste : absorption selon la profondeur et retrait du flou (T072, samples-ue.md T5).",
    "updated": "2026-12-13"
   },
   {
