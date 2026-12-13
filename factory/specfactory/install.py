@@ -46,15 +46,24 @@ def record(root):
     return pathlib.Path(state) / (hashlib.sha256(os.path.normcase(str(root)).encode()).hexdigest() + '.json')
 
 
+def identity(root):
+    """Tells this folder from another one put later at the same path."""
+    stat = os.stat(root)
+    return [stat.st_dev, stat.st_ino, getattr(stat, 'st_birthtime_ns', None)]
+
+
 def recorded(root):
     path = record(root)
-    return dict(json.loads(path.read_text(encoding='utf-8')).get('files', {})) if path.is_file() else {}
+    if not path.is_file() or not root.is_dir():
+        return {}
+    held = json.loads(path.read_text(encoding='utf-8'))
+    return dict(held.get('files', {})) if held.get('folder') == identity(root) else {}
 
 
 def save(root, files):
     path = record(root)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({'project': str(root), 'files': files}, indent=1, sort_keys=True) + '\n',
+    path.write_text(json.dumps({'project': str(root), 'folder': identity(root), 'files': files}, indent=1, sort_keys=True) + '\n',
                     encoding='utf-8')
 
 

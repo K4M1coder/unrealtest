@@ -99,6 +99,14 @@ class Inventory(unittest.TestCase):
         kinds = {f['path']: f['kind'] for f in inventory.take(project(dict(held, **free)))['files']}
         self.assertEqual({n for n in kinds if kinds[n] == 'secret'}, set(held))
 
+    def test_long_values_long_names_and_database_addresses_are_secrets(self):
+        word = 'PASS' + 'WORD'
+        held = {'a.py': 'TOKEN_%s = "%s"\n' % (word, 'x' * 1000), 'b.py': 'secret_%s = "hunter22"\n' % ('k' * 60),
+                'c.py': 'DATABASE_URL = "postgres:' + '//user:motdepasse@h/db"\n'}
+        free = {'d.py': 'URL = "https://example.org:443/a@b"\n', 'e.py': 'U = "postgres://user:${PW}@h/db"\n'}
+        kinds = {f['path']: f['kind'] for f in inventory.take(project(dict(held, **free)))['files']}
+        self.assertEqual({n for n in kinds if kinds[n] == 'secret'}, set(held))
+
     def test_a_file_built_to_stall_the_search_is_read_quickly(self):
         traps = {'a.py': 'pass' 'wd' * 40000, 'b.yml': '-' * 200000 + '\n', 'c.yml': ('sec' 'ret') * 30000}
         root = project(traps)

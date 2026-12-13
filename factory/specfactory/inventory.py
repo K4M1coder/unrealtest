@@ -24,11 +24,14 @@ SECRET_STEMS = re.compile(r'(secrets?|credentials?|passwords?|passwd|git-credent
 SECRET_CONTENT = re.compile(rb'-----BEGIN [A-Z ]{0,40}PRIVATE KEY-----|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36}'
                             rb'|\bsk-[A-Za-z0-9_-]{32,}|\bxox[abprs]-[A-Za-z0-9-]{20,}|\bAIza[0-9A-Za-z_-]{35}')
 # And a password or a key given a written value: quoted anywhere, bare on its own line in a settings file.
-# Every repetition is bounded: the files are not trusted, and an open one can make the search last for hours.
-NAMED = rb'(?:password|passwd|secret|api[_-]?key|access[_-]?key|(?:auth|access|refresh)[_-]?token)[A-Za-z0-9_]{0,40}'
-QUOTED = re.compile(NAMED + rb'["\']?\s{0,16}(?::=|=>|=|:)\s{0,16}["\'][^"\'\s${}<>%]{4,256}["\']', re.IGNORECASE)
+# Repetitions are bounded where an open one would search again and again: the files are not trusted, and a
+# trap could make the search last for hours. A value is told by its first characters, however long it is.
+NAMED = rb'(?:password|passwd|secret|api[_-]?key|access[_-]?key|(?:auth|access|refresh)[_-]?token)[A-Za-z0-9_]{0,200}'
+QUOTED = re.compile(NAMED + rb'["\']?\s{0,16}(?::=|=>|=|:)\s{0,16}["\'][^"\'\s${}<>%]{4}', re.IGNORECASE)
 BARE = re.compile(rb'^[ \t-]{0,32}[A-Za-z0-9_.-]{0,64}?' + NAMED
-                  + rb'[ \t]{0,16}[=:][ \t]{0,16}[^"\'\s${}<>%#\[][^\s]{3,256}[ \t]{0,16}\r?$', re.IGNORECASE | re.MULTILINE)
+                  + rb'[ \t]{0,16}[=:][ \t]{0,16}[^"\'\s${}<>%#\[][^\s]{3}', re.IGNORECASE | re.MULTILINE)
+# An address that carries the password of its user, as a database is often given.
+ADDRESS = re.compile(rb'[A-Za-z][A-Za-z0-9+.-]{1,30}://[^/\s:@"\'${}]{0,128}:[^/\s@"\'${}<>]{4,}@')
 SETTINGS = {'.yml', '.yaml', '.toml', '.ini', '.cfg'}
 
 
@@ -84,7 +87,7 @@ def digest(path):
 
 
 def holds_secret(path):
-    wanted = [SECRET_CONTENT, QUOTED] + ([BARE] if path.suffix.lower() in SETTINGS else [])
+    wanted = [SECRET_CONTENT, QUOTED, ADDRESS] + ([BARE] if path.suffix.lower() in SETTINGS else [])
     tail = b''
     with path.open('rb') as stream:
         for block in iter(lambda: stream.read(1 << 20), b''):
