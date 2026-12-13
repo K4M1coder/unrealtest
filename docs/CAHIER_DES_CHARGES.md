@@ -55,6 +55,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R45 | Animaux sous-marins, terrestres et volants, des insectes aux mastodontes, espèces et répartitions vraisemblables selon les biomes | G12, G13, G14 |
 | R46 | Chercher les plugins et contenus existants à ajouter au projet ou dont s’inspirer | F8 |
 | R47 | Tests de déplacement et d’interaction par clavier et souris simulés selon une ligne de temps, avec métriques, reproductibles ; outils cinématiques d’Unreal pour les prises de vue | F12 |
+| R48 | Audit complet : liste intégrale des fonctionnalités et des dépendances, évaluation de chacune face à l’état de l’art, spec des corrections ; délégation à Codex et Claude par ACP | F8 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 
