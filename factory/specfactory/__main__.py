@@ -49,7 +49,7 @@ def main():
     end.add_argument('--out', required=True, help='folder outside the project')
     end.add_argument('--request', default='', help='something new to specify, then implement')
     end.add_argument('--timeout', type=int, default=3600)
-    for command in (whole, end):
+    for command in (tell, whole, end):
         command.add_argument('--evaluator', help='agent that advises on the files left out of the copy')
     files = commands.add_parser('files', help='propose the list of files the agents may receive')
     files.add_argument('project')
@@ -159,7 +159,7 @@ def main():
     if args.command == 'describe':
         try:
             report = describe.describe(args.project, args.feature, args.name, args.agent, args.out,
-                                       not args.without_docs, args.exclude, args.timeout)
+                                       not args.without_docs, args.exclude, args.timeout, args.evaluator)
         except describe.Refused as why:
             sys.exit(str(why))
         sys.stdout.reconfigure(encoding='utf-8')

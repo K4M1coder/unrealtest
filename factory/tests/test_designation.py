@@ -183,6 +183,29 @@ class Evaluator(unittest.TestCase):
         _, cases, _ = designation.select(project({'login.py': '# ' + LOGIN + '\n'}, ['login.py']))
         self.assertTrue(cases[0]['excerpt'].startswith('# password'), cases[0]['excerpt'])
 
+    def test_a_second_value_given_on_the_line_is_masked(self):
+        for line in ('# pass' + 'word=swordfish Bear' + 'er ABCDEFGH',
+                     'Bear' + 'er ABCDEFGH then user: swordfish', LOGIN + ' ; login = swordfish'):
+            _, cases, _ = designation.select(project({'login.py': line + '\n'}, ['login.py']))
+            self.assertNotIn('swordfish', cases[0]['excerpt'], line)
+
+    def test_the_evaluator_is_told_the_type_of_the_file(self):
+        seen = empty() / 'seen'
+        looks = agent('pathlib.Path(%r).write_text(request, encoding="utf-8")\n' % str(seen))
+        evaluation.evaluate(self.cases(), looks, 60)
+        self.assertIn('K1 | login.py | source | détection', seen.read_text(encoding='utf-8'))
+
+    def test_describe_can_ask_for_advice_too(self):
+        root = project({'a.py': '1', 'lost.py': '1'}, ['a.py'])
+        report = describe.describe(root, 'x', '001-x', agent('print("- E1 [inconnu] x")\n'), empty(),
+                                   evaluator=agent('print("- K1 [refus] inutile")\n'))
+        self.assertEqual(report['cases'][0]['advice'], 'refus')
+
+    def test_a_colon_in_a_sentence_keeps_the_sentence_readable(self):
+        line = '# A token sent with a request: the word Bear' + 'er followed by a written value.'
+        _, cases, _ = designation.select(project({'login.py': line + '\n'}, ['login.py']))
+        self.assertIn('request: the word Bearer', cases[0]['excerpt'])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -90,7 +90,8 @@ def ask(agent, work, request, timeout):
     return done.stdout.decode('utf-8', 'replace').replace('\r\n', '\n')
 
 
-def describe(project, feature, name, agent, out, with_docs=True, exclude=(), timeout=1800):
+def describe(project, feature, name, agent, out, with_docs=True, exclude=(), timeout=1800,
+             evaluator=None):
     root, out = pathlib.Path(project).resolve(), pathlib.Path(out).resolve()
     if out.is_relative_to(root):
         raise Refused('la sortie doit être hors du projet analysé')
@@ -101,6 +102,9 @@ def describe(project, feature, name, agent, out, with_docs=True, exclude=(), tim
         cases, withheld = designation.copy(root, work, with_docs, exclude)
         text = ask(agent, work, REQUEST.format(feature=feature), timeout)
         counts, problems = control(text, work)
+    # Imported here: the evaluator is itself asked through this module.
+    from . import evaluation
+    cases = evaluation.evaluate(cases, evaluator, timeout)
     spec = out / 'specs' / name / 'spec.md'
     spec.parent.mkdir(parents=True, exist_ok=True)
     spec.write_text(text, encoding='utf-8', newline='\n')
