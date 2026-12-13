@@ -64,7 +64,9 @@ def finish(project, agent, verify, out, request='', timeout=3600, evaluator=None
         if state(private) != before:
             raise describe.Refused('l’historique a été modifié pendant que l’agent travaillait')
         git('add', '-A')
-        patch = git('diff', '--cached', '--binary')
+        # What says who may see what is the user's: a change to it is reported, never delivered.
+        patch = git('diff', '--cached', '--binary', '--', '.',
+                    *[':(exclude,icase)' + name for name in designation.OWN])
         hidden = [n for n in git('ls-files', '-z', '--others', '--ignored', '--exclude-standard')
                   .decode('utf-8', 'replace').split('\0')
                   if n and '__pycache__' not in pathlib.PurePosixPath(n).parts]
