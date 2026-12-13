@@ -17,6 +17,11 @@ class Refused(Exception):
     pass
 
 
+def own(name):
+    """The list or the decisions, in any case: Windows reads `SpecFactory.Files` as the list."""
+    return name.lower() in OWN
+
+
 def patterns(root):
     """The designated paths of the project, one per line of its list; `#` starts a comment line."""
     listed = pathlib.Path(root) / LIST
@@ -54,7 +59,7 @@ def propose(root):
         text = pathlib.PurePosixPath(name).suffix.lower() in ('.md', '.txt', '.json')
         wanted = (kind in ('source', 'test', 'build', 'config') or kind == 'doc' and text
                   or pathlib.PurePosixPath(name).name == '.gitignore')
-        if wanted and name not in OWN:
+        if wanted and not own(name):
             names.append(name)
     try:
         with (root / LIST).open('x', encoding='utf-8', newline='\n') as stream:
@@ -80,7 +85,7 @@ def decide(root, name, allow, reason):
     """The user's answer about one file, valid for its present content."""
     root = pathlib.Path(root).resolve()
     name = name.replace('\\', '/')
-    if name in OWN or name not in {entry['path'] for entry in inventory.take(root)['files']}:
+    if own(name) or name not in {entry['path'] for entry in inventory.take(root)['files']}:
         raise Refused('ce n’est pas un fichier du projet : ' + name)
     known = decisions(root)
     known[name] = {'sha256': inventory.digest(root / name), 'allow': bool(allow), 'reason': reason}
@@ -124,7 +129,7 @@ def inspect(root, with_docs=True, exclude=()):
     names, cases, withheld, seen = [], [], [], {}
     for entry in inventory.take(root)['files']:
         name, secret = entry['path'], entry['kind'] == 'secret'
-        if name in OWN or name.startswith(tuple(exclude)):
+        if own(name) or name.startswith(tuple(exclude)):
             continue
         answer = known.get(name)
         if answer and answer.get('sha256') != inventory.digest(root / name):
