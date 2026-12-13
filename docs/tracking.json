@@ -2340,15 +2340,16 @@
    "id": "T150",
    "milestone": "M2",
    "title": "Nage 1/3 : règles pures PlanetSwim testées (allure avec hystérésis, tangage, roulis, inclinaison de houle, phase selon la distance)",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "C16"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/specs/nage.md ; CodexMCPTest.Swim.* rouges sur ebauche puis verts (39/39). Pas encore branchees au jeu (T151).",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "02c452843f971dc8c578596c0fa04dca292216ae"
   },
   {
    "id": "T151",

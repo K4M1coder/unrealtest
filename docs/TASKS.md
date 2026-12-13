@@ -4,13 +4,13 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**65 / 154 tâches vérifiées.**
+**66 / 154 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 19 / 28 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
-| M2 | Déplacements (Apex, escalade, plongée) | 6 / 16 |
+| M2 | Déplacements (Apex, escalade, plongée) | 7 / 16 |
 | M3 | Véhicules, orbite et EVA | 3 / 8 |
 | M4 | Richesse des environnements | 5 / 22 |
 | M5 | Rendu photoréaliste | 1 / 14 |
@@ -74,7 +74,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T142 · Crâne : ni film ni neige sur la peau de la tête et les cheveux — G18
 - [x] T143 · Flottaison au repos : la mer aux omoplates, bras à la surface — C7
 - [ ] T144 · Nage procédurale au standard des déplacements à terre (posture, battements, bras, transitions, houle) — C16 (après T143, T150, T151, T152) — Demande 56. Découpée en T150, T151, T152 ; clips : T153. Veille samples-ue.md T1 à T4.
-- [ ] T150 · Nage 1/3 : règles pures PlanetSwim testées (allure avec hystérésis, tangage, roulis, inclinaison de houle, phase selon la distance) — C16
+- [x] T150 · Nage 1/3 : règles pures PlanetSwim testées (allure avec hystérésis, tangage, roulis, inclinaison de houle, phase selon la distance) — C16
 - [ ] T151 · Nage 2/3 : ABP_PlanetSwim, Blend Space synchronisé sur place, brasse, crawl, à la place des deux montages — C16, C12 (après T150)
 - [ ] T152 · Nage 3/3 : CR_PlanetSwim, couche procédurale (corps orienté, roulis des bras, houle, tête, jambes) — C16 (après T151)
 - [!] T153 · Nage : choisir un pack de clips réalistes (Fab) ou accepter les clips générés ; licence consignée — C16, A9 — Choix et achat du titulaire. Pistes non vérifiées dans docs/veille/samples-ue.md (T4). En attendant, T150 à T152 avancent avec les clips générés.
