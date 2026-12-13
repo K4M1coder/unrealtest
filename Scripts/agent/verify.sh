@@ -28,7 +28,7 @@ scenario() {
 }
 
 unit() {
-    python "$dir/test_coord.py" && python "$dir/test_tasks.py" && (cd factory && python -B -m unittest discover -s tests)
+    python "$dir/test_coord.py" && python "$dir/test_tasks.py" && python "$dir/test_security.py" && (cd factory && python -B -m unittest discover -s tests)
 }
 
 tests() {
