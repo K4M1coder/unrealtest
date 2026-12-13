@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**32 / 85 critères acquis.**
+**34 / 85 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -106,7 +106,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | F9 | Extensions utiles installées | 2 | claude plugin list : 14 extensions installées et activées |
 | F10 | Travail parallèle et reprise sans conflit | 2 | test_coord.py 8/8 ; second agent refusé sur l'éditeur par ue.sh |
 | F11 | Cadre utilisable par tout fournisseur et outil d’agent | 1 | Fichiers et scripts neutres ; aucun essai avec un autre fournisseur |
-| F12 | Scénarios rejouables : entrées clavier et souris minutées à pas de temps fixe, métriques vérifiées | 0 |  |
+| F12 | Scénarios rejouables : entrées clavier et souris minutées à pas de temps fixe, métriques vérifiées | 2 | vraies touches AZERTY/QWERTY a pas fixe 60, releves identiques |
 
 ## G. Monde vivant : eau, traces, destruction
 
@@ -120,7 +120,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G6 | Certains rochers et falaises destructibles (Chaos) | 0 |  |
 | G7 | Courants marins : houle, vagues de rivage et écume cohérentes | 1 | Courants, écume et rivières en jeu ; vagues de rivage inchangées |
 | G8 | Eau transparente à turbidité variable | 2 | PIE après redémarrage : fond visible en rivière et sous l'eau ; matériau réparé |
-| G9 | Quatorze biomes distincts et plausiblement répartis (désert, marécage, savane, plaines, hauts plateaux, forêts tropicale, continentale et de montagne, glaciers, pics rocheux, océan, fosses, volcanique, plages) | 0 |  |
+| G9 | Quatorze biomes distincts et plausiblement répartis (désert, marécage, savane, plaines, hauts plateaux, forêts tropicale, continentale et de montagne, glaciers, pics rocheux, océan, fosses, volcanique, plages) | 2 | test des 15 biomes sur 3 graines ; vus en jeu ; vegetation locale, sans cactus ni palmiers |
 | G10 | Climat local : température, soleil, pluie, brouillard et neige selon le biome et le temps | 0 |  |
 | G11 | Végétation sous-marine selon la profondeur et la température | 0 |  |
 | G12 | Faune marine vivante, des petits bancs aux grands animaux, répartie par biome | 0 |  |
@@ -132,4 +132,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | Date | Acquis | Total |
 |---|---|---|
 | 2026-12-12 | 30 | 78 |
-| 2026-12-13 | 32 | 78 |
+| 2026-12-13 | 34 | 85 |

@@ -29,8 +29,8 @@ bool FPlanetFaunaBiomeCoverageTest::RunTest(const FString&)
 		{
 			const FSpecies& S = GetSpecies(i);
 			if ((S.BiomeMask & BiomeBit(Biome)) == 0) continue;
-			bHasLand |= S.Medium == EMedium::Land;
-			bHasAir |= S.Medium == EMedium::Air;
+			bHasLand |= S.Medium == EHabitat::Land;
+			bHasAir |= S.Medium == EHabitat::Air;
 		}
 		if (!TestTrue(FString::Printf(TEXT("%s has a land species"), FPlanetShape::BiomeName(Biome)), bHasLand)) return false;
 		if (!TestTrue(FString::Printf(TEXT("%s has a flying species"), FPlanetShape::BiomeName(Biome)), bHasAir)) return false;
@@ -51,7 +51,7 @@ bool FPlanetFaunaMediumMatchesHabitatTest::RunTest(const FString&)
 		{
 			if (IsEmergedBiome(EPlanetBiome(B)) && (S.BiomeMask & BiomeBit(EPlanetBiome(B))) != 0) bTouchesLand = true;
 		}
-		if (S.Medium == EMedium::Sea)
+		if (S.Medium == EHabitat::Sea)
 		{
 			if (!TestFalse(FString::Printf(TEXT("%s (sea) never lives on land"), S.Name), bTouchesLand)) return false;
 			if (!TestTrue(FString::Printf(TEXT("%s (sea) lives in the water"), S.Name), bTouchesWater)) return false;
@@ -59,7 +59,7 @@ bool FPlanetFaunaMediumMatchesHabitatTest::RunTest(const FString&)
 		}
 		else
 		{
-			if (!TestFalse(FString::Printf(TEXT("%s (%s) never lives in open water"), S.Name, S.Medium == EMedium::Land ? TEXT("land") : TEXT("air")), bTouchesWater)) return false;
+			if (!TestFalse(FString::Printf(TEXT("%s (%s) never lives in open water"), S.Name, S.Medium == EHabitat::Land ? TEXT("land") : TEXT("air")), bTouchesWater)) return false;
 			if (!TestTrue(FString::Printf(TEXT("%s lives somewhere"), S.Name), bTouchesLand)) return false;
 		}
 	}
@@ -91,7 +91,7 @@ bool FPlanetFaunaDepthTest::RunTest(const FString&)
 	for (int32 i = 0; i < NumSpecies(); ++i)
 	{
 		const FSpecies& S = GetSpecies(i);
-		if (S.Medium != EMedium::Sea) continue;
+		if (S.Medium != EHabitat::Sea) continue;
 		// A temperature safely inside the species' own band, so only the depth mask is on trial below.
 		const double MidTemperature = 0.5 * (S.MinTemperatureC + S.MaxTemperatureC);
 		const EPlanetBiome WetBiome = (S.BiomeMask & BiomeBit(EPlanetBiome::Trench)) != 0 ? EPlanetBiome::Trench : EPlanetBiome::Underwater;
@@ -133,7 +133,7 @@ bool FPlanetFaunaDeterminismTest::RunTest(const FString&)
 		SpeciesInCell(7, Cell, EPlanetBiome::Underwater, 15.0, EDepth::Surface, A);
 		for (const int32 Index : A)
 		{
-			if (!TestTrue(TEXT("only sea species appear underwater"), GetSpecies(Index).Medium == EMedium::Sea)) return false;
+			if (!TestTrue(TEXT("only sea species appear underwater"), GetSpecies(Index).Medium == EHabitat::Sea)) return false;
 		}
 	}
 	return true;

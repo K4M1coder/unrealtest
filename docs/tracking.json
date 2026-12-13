@@ -1369,14 +1369,14 @@
    "id": "T088",
    "milestone": "M7",
    "title": "Climat et quatorze biomes dans la forme de la planète (testés)",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "G9",
     "G10"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "test EveryBiomeExistsWhereItShould ; tour PIE des biomes",
    "note": "",
    "updated": "2026-12-13"
   },
@@ -1456,13 +1456,13 @@
    "id": "T094",
    "milestone": "M1",
    "title": "Rejeu de scénarios clavier et souris à pas fixe, avec métriques",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "F12"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "scenario gait.json PASS en jeu seul, deux passes au releve identique ; test Script.Rules",
    "note": "",
    "updated": "2026-12-13"
   }
@@ -1939,8 +1939,8 @@
   {
    "id": "G9",
    "text": "Quatorze biomes distincts et plausiblement répartis (désert, marécage, savane, plaines, hauts plateaux, forêts tropicale, continentale et de montagne, glaciers, pics rocheux, océan, fosses, volcanique, plages)",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "test des 15 biomes sur 3 graines ; vus en jeu ; vegetation locale, sans cactus ni palmiers"
   },
   {
    "id": "G10",
@@ -1975,8 +1975,8 @@
   {
    "id": "F12",
    "text": "Scénarios rejouables : entrées clavier et souris minutées à pas de temps fixe, métriques vérifiées",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "vraies touches AZERTY/QWERTY a pas fixe 60, releves identiques"
   }
  ],
  "history": [
@@ -1987,8 +1987,8 @@
   },
   {
    "date": "2026-12-13",
-   "got": 32,
-   "total": 78
+   "got": 34,
+   "total": 85
   }
  ]
 }

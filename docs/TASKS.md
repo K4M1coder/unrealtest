@@ -4,18 +4,18 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**27 / 94 tâches vérifiées.**
+**29 / 94 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 8 / 9 |
-| M1 | Premier jouable : la planète se voit et se parcourt | 5 / 8 |
+| M1 | Premier jouable : la planète se voit et se parcourt | 6 / 8 |
 | M2 | Déplacements (Apex, escalade, plongée) | 0 / 8 |
 | M3 | Véhicules, orbite et EVA | 1 / 8 |
 | M4 | Richesse des environnements | 4 / 18 |
 | M5 | Rendu photoréaliste | 1 / 12 |
 | M6 | Performance et finition | 2 / 7 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 5 / 18 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 6 / 18 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -39,7 +39,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T010 · Vérifier en jeu marcher, courir, sauter, s’accroupir, traversée — C2, C6 (après T005)
 - [ ] T011 · Vérifier le tour de planète (recentrage, gravité, filet de sécurité) — D6 (après T010)
 - [ ] T045 · Point de départ tempéré (loin de la limite des neiges) — B2
-- [ ] T094 · Rejeu de scénarios clavier et souris à pas fixe, avec métriques — F12
+- [x] T094 · Rejeu de scénarios clavier et souris à pas fixe, avec métriques — F12
 
 ## M2 — Déplacements (Apex, escalade, plongée)
 
@@ -123,7 +123,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T084 · Ambiance sonore synthétisée : vent, ressac, grondement sous-marin — B8
 - [x] T085 · Rivières au niveau de la mer et réparation de l'océan — B11, G7
 - [ ] T087 · Particules en suspension : pollen, feuilles, neige — B8
-- [ ] T088 · Climat et quatorze biomes dans la forme de la planète (testés) — G9, G10
+- [x] T088 · Climat et quatorze biomes dans la forme de la planète (testés) — G9, G10
 - [ ] T089 · Sol, relief et végétation propres à chaque biome — G9
 - [ ] T090 · Météo en jeu : ciel, pluie, brouillard, neige, température — G10
 - [ ] T091 · Végétation sous-marine — G11

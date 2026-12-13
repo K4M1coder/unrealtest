@@ -12,50 +12,50 @@ namespace PlanetFauna
 		// Length/wingspan cm, group size, cruise & flee speed cm/s, activity, temperature band C, abundance.
 		const FSpecies GSpecies[] = {
 			// --- Land, one mammal per emerged biome, insects to mastodons -------------------------------
-			{ TEXT("Sand Crab"),        EMedium::Land, Biomes(EPlanetBiome::Beach),          0, 15.0,  20, 10.0,   40.0,  EActivity::Night, 10.0, 35.0, 0.5f },
-			{ TEXT("Camel"),            EMedium::Land, Biomes(EPlanetBiome::Desert),         0, 300.0,  6, 150.0, 1800.0, EActivity::Day,   -5.0, 48.0, 0.3f },
-			{ TEXT("Desert Scorpion"),  EMedium::Land, Biomes(EPlanetBiome::Desert),         0, 10.0,   1, 15.0,    40.0,  EActivity::Night, 20.0, 50.0, 0.35f },
-			{ TEXT("Wild Horse"),       EMedium::Land, Biomes(EPlanetBiome::Grassland),      0, 240.0, 12, 300.0, 1600.0, EActivity::AllDay,-10.0, 35.0, 0.3f },
-			{ TEXT("Plains Locust"),    EMedium::Land, Biomes(EPlanetBiome::Grassland, EPlanetBiome::Savanna), 0, 5.0, 200, 20.0, 150.0, EActivity::Day, 18.0, 40.0, 0.25f },
-			{ TEXT("Red Deer"),         EMedium::Land, Biomes(EPlanetBiome::Forest),         0, 200.0,  8, 200.0, 1700.0, EActivity::Dawn, -15.0, 30.0, 0.3f },
-			{ TEXT("Mountain Ibex"),    EMedium::Land, Biomes(EPlanetBiome::Rock),           0, 150.0,  6, 100.0,  900.0,  EActivity::Day,  -20.0, 25.0, 0.3f },
-			{ TEXT("Snow Hare"),        EMedium::Land, Biomes(EPlanetBiome::Snow),           0, 50.0,   2, 150.0, 1400.0, EActivity::Dawn, -35.0,  5.0, 0.35f },
-			{ TEXT("Marsh Capybara"),   EMedium::Land, Biomes(EPlanetBiome::Marsh),          0, 110.0,  8,  90.0,  900.0,  EActivity::Dawn,  10.0, 35.0, 0.3f },
-			{ TEXT("Elephant"),         EMedium::Land, Biomes(EPlanetBiome::Savanna),        0, 600.0, 12, 180.0, 1100.0, EActivity::AllDay, 15.0, 45.0, 0.2f },
-			{ TEXT("Wild Yak"),         EMedium::Land, Biomes(EPlanetBiome::HighPlains),     0, 320.0,  8, 130.0,  900.0,  EActivity::Day,  -30.0, 15.0, 0.3f },
-			{ TEXT("Tapir"),            EMedium::Land, Biomes(EPlanetBiome::TropicalForest), 0, 200.0,  2, 100.0,  800.0,  EActivity::Night, 18.0, 32.0, 0.3f },
-			{ TEXT("Wild Boar"),        EMedium::Land, Biomes(EPlanetBiome::MountainForest), 0, 150.0,  6, 120.0, 1100.0, EActivity::Night,  -5.0, 30.0, 0.3f },
-			{ TEXT("Woolly Mammoth"),   EMedium::Land, Biomes(EPlanetBiome::Glacier),        0, 550.0, 10, 150.0,  700.0,  EActivity::AllDay,-40.0,  5.0, 0.2f },
-			{ TEXT("Fire Lizard"),      EMedium::Land, Biomes(EPlanetBiome::Volcanic),       0, 40.0,   3,  60.0,  300.0,  EActivity::Day,   20.0, 55.0, 0.3f },
+			{ TEXT("Sand Crab"),        EHabitat::Land, Biomes(EPlanetBiome::Beach),          0, 15.0,  20, 10.0,   40.0,  EActivity::Night, 10.0, 35.0, 0.5f },
+			{ TEXT("Camel"),            EHabitat::Land, Biomes(EPlanetBiome::Desert),         0, 300.0,  6, 150.0, 1800.0, EActivity::Day,   -5.0, 48.0, 0.3f },
+			{ TEXT("Desert Scorpion"),  EHabitat::Land, Biomes(EPlanetBiome::Desert),         0, 10.0,   1, 15.0,    40.0,  EActivity::Night, 20.0, 50.0, 0.35f },
+			{ TEXT("Wild Horse"),       EHabitat::Land, Biomes(EPlanetBiome::Grassland),      0, 240.0, 12, 300.0, 1600.0, EActivity::AllDay,-10.0, 35.0, 0.3f },
+			{ TEXT("Plains Locust"),    EHabitat::Land, Biomes(EPlanetBiome::Grassland, EPlanetBiome::Savanna), 0, 5.0, 200, 20.0, 150.0, EActivity::Day, 18.0, 40.0, 0.25f },
+			{ TEXT("Red Deer"),         EHabitat::Land, Biomes(EPlanetBiome::Forest),         0, 200.0,  8, 200.0, 1700.0, EActivity::Dawn, -15.0, 30.0, 0.3f },
+			{ TEXT("Mountain Ibex"),    EHabitat::Land, Biomes(EPlanetBiome::Rock),           0, 150.0,  6, 100.0,  900.0,  EActivity::Day,  -20.0, 25.0, 0.3f },
+			{ TEXT("Snow Hare"),        EHabitat::Land, Biomes(EPlanetBiome::Snow),           0, 50.0,   2, 150.0, 1400.0, EActivity::Dawn, -35.0,  5.0, 0.35f },
+			{ TEXT("Marsh Capybara"),   EHabitat::Land, Biomes(EPlanetBiome::Marsh),          0, 110.0,  8,  90.0,  900.0,  EActivity::Dawn,  10.0, 35.0, 0.3f },
+			{ TEXT("Elephant"),         EHabitat::Land, Biomes(EPlanetBiome::Savanna),        0, 600.0, 12, 180.0, 1100.0, EActivity::AllDay, 15.0, 45.0, 0.2f },
+			{ TEXT("Wild Yak"),         EHabitat::Land, Biomes(EPlanetBiome::HighPlains),     0, 320.0,  8, 130.0,  900.0,  EActivity::Day,  -30.0, 15.0, 0.3f },
+			{ TEXT("Tapir"),            EHabitat::Land, Biomes(EPlanetBiome::TropicalForest), 0, 200.0,  2, 100.0,  800.0,  EActivity::Night, 18.0, 32.0, 0.3f },
+			{ TEXT("Wild Boar"),        EHabitat::Land, Biomes(EPlanetBiome::MountainForest), 0, 150.0,  6, 120.0, 1100.0, EActivity::Night,  -5.0, 30.0, 0.3f },
+			{ TEXT("Woolly Mammoth"),   EHabitat::Land, Biomes(EPlanetBiome::Glacier),        0, 550.0, 10, 150.0,  700.0,  EActivity::AllDay,-40.0,  5.0, 0.2f },
+			{ TEXT("Fire Lizard"),      EHabitat::Land, Biomes(EPlanetBiome::Volcanic),       0, 40.0,   3,  60.0,  300.0,  EActivity::Day,   20.0, 55.0, 0.3f },
 
 			// --- Air, one bird (or swarm) per emerged biome, up to the great raptors --------------------
-			{ TEXT("Seagull"),          EMedium::Air, Biomes(EPlanetBiome::Beach),           0, 45.0,  15, 900.0, 1600.0, EActivity::Day,   -5.0, 35.0, 0.45f },
-			{ TEXT("Desert Falcon"),    EMedium::Air, Biomes(EPlanetBiome::Desert),          0, 40.0,   2,1200.0, 2500.0, EActivity::Day,   10.0, 48.0, 0.25f },
-			{ TEXT("Skylark"),          EMedium::Air, Biomes(EPlanetBiome::Grassland),       0, 18.0,  25, 600.0, 1200.0, EActivity::Day,   -5.0, 30.0, 0.4f },
-			{ TEXT("Forest Owl"),       EMedium::Air, Biomes(EPlanetBiome::Forest, EPlanetBiome::TropicalForest), 0, 40.0, 1, 500.0, 1300.0, EActivity::Night, -10.0, 32.0, 0.3f },
-			{ TEXT("Forest Butterfly"), EMedium::Air, Biomes(EPlanetBiome::Forest, EPlanetBiome::TropicalForest), 0, 6.0, 40, 100.0, 250.0, EActivity::Day, 10.0, 33.0, 0.3f },
-			{ TEXT("Golden Eagle"),     EMedium::Air, Biomes(EPlanetBiome::Rock),            0, 85.0,   2,1000.0, 2200.0, EActivity::Day,  -20.0, 20.0, 0.2f },
-			{ TEXT("Snowy Owl"),        EMedium::Air, Biomes(EPlanetBiome::Snow),            0, 60.0,   1, 700.0, 1500.0, EActivity::Day,  -40.0,  0.0, 0.25f },
-			{ TEXT("Marsh Heron"),      EMedium::Air, Biomes(EPlanetBiome::Marsh),           0, 90.0,   4, 500.0, 1300.0, EActivity::Dawn,   5.0, 35.0, 0.3f },
-			{ TEXT("Marsh Dragonfly"),  EMedium::Air, Biomes(EPlanetBiome::Marsh),           0, 8.0,   30, 400.0,  900.0,  EActivity::Day,   15.0, 35.0, 0.35f },
-			{ TEXT("Vulture"),          EMedium::Air, Biomes(EPlanetBiome::Savanna),         0, 100.0, 10, 800.0, 1800.0, EActivity::Day,   15.0, 45.0, 0.25f },
-			{ TEXT("Plateau Condor"),   EMedium::Air, Biomes(EPlanetBiome::HighPlains),      0, 120.0,  2, 900.0, 2000.0, EActivity::Day,  -10.0, 20.0, 0.2f },
-			{ TEXT("Macaw"),            EMedium::Air, Biomes(EPlanetBiome::TropicalForest),  0, 85.0,   8, 700.0, 1600.0, EActivity::Day,   20.0, 35.0, 0.3f },
-			{ TEXT("Forest Hawk"),      EMedium::Air, Biomes(EPlanetBiome::MountainForest),  0, 50.0,   2, 900.0, 2000.0, EActivity::Day,   -5.0, 28.0, 0.25f },
-			{ TEXT("Snow Petrel"),      EMedium::Air, Biomes(EPlanetBiome::Glacier),         0, 35.0,  20, 850.0, 1700.0, EActivity::AllDay,-45.0, -5.0, 0.3f },
-			{ TEXT("Ash Swift"),        EMedium::Air, Biomes(EPlanetBiome::Volcanic),        0, 15.0,  12,1100.0, 2200.0, EActivity::Day,   20.0, 55.0, 0.3f },
+			{ TEXT("Seagull"),          EHabitat::Air, Biomes(EPlanetBiome::Beach),           0, 45.0,  15, 900.0, 1600.0, EActivity::Day,   -5.0, 35.0, 0.45f },
+			{ TEXT("Desert Falcon"),    EHabitat::Air, Biomes(EPlanetBiome::Desert),          0, 40.0,   2,1200.0, 2500.0, EActivity::Day,   10.0, 48.0, 0.25f },
+			{ TEXT("Skylark"),          EHabitat::Air, Biomes(EPlanetBiome::Grassland),       0, 18.0,  25, 600.0, 1200.0, EActivity::Day,   -5.0, 30.0, 0.4f },
+			{ TEXT("Forest Owl"),       EHabitat::Air, Biomes(EPlanetBiome::Forest, EPlanetBiome::TropicalForest), 0, 40.0, 1, 500.0, 1300.0, EActivity::Night, -10.0, 32.0, 0.3f },
+			{ TEXT("Forest Butterfly"), EHabitat::Air, Biomes(EPlanetBiome::Forest, EPlanetBiome::TropicalForest), 0, 6.0, 40, 100.0, 250.0, EActivity::Day, 10.0, 33.0, 0.3f },
+			{ TEXT("Golden Eagle"),     EHabitat::Air, Biomes(EPlanetBiome::Rock),            0, 85.0,   2,1000.0, 2200.0, EActivity::Day,  -20.0, 20.0, 0.2f },
+			{ TEXT("Snowy Owl"),        EHabitat::Air, Biomes(EPlanetBiome::Snow),            0, 60.0,   1, 700.0, 1500.0, EActivity::Day,  -40.0,  0.0, 0.25f },
+			{ TEXT("Marsh Heron"),      EHabitat::Air, Biomes(EPlanetBiome::Marsh),           0, 90.0,   4, 500.0, 1300.0, EActivity::Dawn,   5.0, 35.0, 0.3f },
+			{ TEXT("Marsh Dragonfly"),  EHabitat::Air, Biomes(EPlanetBiome::Marsh),           0, 8.0,   30, 400.0,  900.0,  EActivity::Day,   15.0, 35.0, 0.35f },
+			{ TEXT("Vulture"),          EHabitat::Air, Biomes(EPlanetBiome::Savanna),         0, 100.0, 10, 800.0, 1800.0, EActivity::Day,   15.0, 45.0, 0.25f },
+			{ TEXT("Plateau Condor"),   EHabitat::Air, Biomes(EPlanetBiome::HighPlains),      0, 120.0,  2, 900.0, 2000.0, EActivity::Day,  -10.0, 20.0, 0.2f },
+			{ TEXT("Macaw"),            EHabitat::Air, Biomes(EPlanetBiome::TropicalForest),  0, 85.0,   8, 700.0, 1600.0, EActivity::Day,   20.0, 35.0, 0.3f },
+			{ TEXT("Forest Hawk"),      EHabitat::Air, Biomes(EPlanetBiome::MountainForest),  0, 50.0,   2, 900.0, 2000.0, EActivity::Day,   -5.0, 28.0, 0.25f },
+			{ TEXT("Snow Petrel"),      EHabitat::Air, Biomes(EPlanetBiome::Glacier),         0, 35.0,  20, 850.0, 1700.0, EActivity::AllDay,-45.0, -5.0, 0.3f },
+			{ TEXT("Ash Swift"),        EHabitat::Air, Biomes(EPlanetBiome::Volcanic),        0, 15.0,  12,1100.0, 2200.0, EActivity::Day,   20.0, 55.0, 0.3f },
 
 			// --- Sea, by depth: surface, seabed, trench ---------------------------------------------------
-			{ TEXT("Blue Whale"),       EMedium::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface),                  2500.0,  3, 400.0, 1100.0, EActivity::AllDay, 0.0, 25.0, 0.15f },
-			{ TEXT("Dolphin"),          EMedium::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface),                   250.0, 12, 500.0, 1000.0, EActivity::Day,     10.0, 28.0, 0.3f },
-			{ TEXT("Sea Turtle"),       EMedium::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface),                   120.0,  1, 150.0,  600.0,  EActivity::AllDay, 18.0, 30.0, 0.3f },
-			{ TEXT("Sardine School"),   EMedium::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface),                    15.0,500, 250.0,  700.0,  EActivity::AllDay, 10.0, 24.0, 0.4f },
-			{ TEXT("Great White Shark"),EMedium::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface, EDepth::Seabed),    500.0,  1, 300.0, 1600.0, EActivity::AllDay, 12.0, 24.0, 0.2f },
-			{ TEXT("Deep Sea Crab"),    EMedium::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Seabed),                      25.0, 15,  20.0,   60.0,  EActivity::AllDay,  2.0, 10.0, 0.4f },
-			{ TEXT("Flatfish"),         EMedium::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Seabed),                      40.0,  3,  30.0,  150.0,  EActivity::AllDay,  5.0, 18.0, 0.35f },
-			{ TEXT("Deep Squid"),       EMedium::Sea, Biomes(EPlanetBiome::Underwater, EPlanetBiome::Trench), Depths(EDepth::Seabed, EDepth::Trench), 150.0, 4, 200.0, 900.0, EActivity::AllDay, 1.0, 6.0, 0.25f },
-			{ TEXT("Anglerfish"),       EMedium::Sea, Biomes(EPlanetBiome::Trench),     Depths(EDepth::Trench),                      20.0,  1,  10.0,   40.0,  EActivity::AllDay,  1.0,  4.0, 0.3f },
-			{ TEXT("Giant Isopod"),     EMedium::Sea, Biomes(EPlanetBiome::Trench),     Depths(EDepth::Trench),                      30.0,  1,   5.0,   20.0,  EActivity::AllDay,  1.0,  4.0, 0.3f },
+			{ TEXT("Blue Whale"),       EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface),                  2500.0,  3, 400.0, 1100.0, EActivity::AllDay, 0.0, 25.0, 0.15f },
+			{ TEXT("Dolphin"),          EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface),                   250.0, 12, 500.0, 1000.0, EActivity::Day,     10.0, 28.0, 0.3f },
+			{ TEXT("Sea Turtle"),       EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface),                   120.0,  1, 150.0,  600.0,  EActivity::AllDay, 18.0, 30.0, 0.3f },
+			{ TEXT("Sardine School"),   EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface),                    15.0,500, 250.0,  700.0,  EActivity::AllDay, 10.0, 24.0, 0.4f },
+			{ TEXT("Great White Shark"),EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface, EDepth::Seabed),    500.0,  1, 300.0, 1600.0, EActivity::AllDay, 12.0, 24.0, 0.2f },
+			{ TEXT("Deep Sea Crab"),    EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Seabed),                      25.0, 15,  20.0,   60.0,  EActivity::AllDay,  2.0, 10.0, 0.4f },
+			{ TEXT("Flatfish"),         EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Seabed),                      40.0,  3,  30.0,  150.0,  EActivity::AllDay,  5.0, 18.0, 0.35f },
+			{ TEXT("Deep Squid"),       EHabitat::Sea, Biomes(EPlanetBiome::Underwater, EPlanetBiome::Trench), Depths(EDepth::Seabed, EDepth::Trench), 150.0, 4, 200.0, 900.0, EActivity::AllDay, 1.0, 6.0, 0.25f },
+			{ TEXT("Anglerfish"),       EHabitat::Sea, Biomes(EPlanetBiome::Trench),     Depths(EDepth::Trench),                      20.0,  1,  10.0,   40.0,  EActivity::AllDay,  1.0,  4.0, 0.3f },
+			{ TEXT("Giant Isopod"),     EHabitat::Sea, Biomes(EPlanetBiome::Trench),     Depths(EDepth::Trench),                      30.0,  1,   5.0,   20.0,  EActivity::AllDay,  1.0,  4.0, 0.3f },
 		};
 	}
 
@@ -80,7 +80,7 @@ namespace PlanetFauna
 	{
 		if ((Species.BiomeMask & BiomeBit(Biome)) == 0) return false;
 		if (TemperatureC < Species.MinTemperatureC || TemperatureC > Species.MaxTemperatureC) return false;
-		if (Species.Medium == EMedium::Sea)
+		if (Species.Medium == EHabitat::Sea)
 		{
 			return (Species.DepthMask & DepthBit(Depth)) != 0;
 		}
@@ -127,7 +127,7 @@ namespace PlanetFauna
 		const double AngularSpeed = Species.CruiseSpeedCms * Own / FMath::Max(1.0, Radius);
 		const double Angle = TimeSeconds * AngularSpeed + Phase;
 		// Fliers and swimmers bob up and down over their orbit; ground animals keep to the surface they walk on.
-		const double Bob = Species.Medium == EMedium::Land ? 0.0 : Radius * 0.3 * FMath::Sin(Angle * 1.3 + Phase);
+		const double Bob = Species.Medium == EHabitat::Land ? 0.0 : Radius * 0.3 * FMath::Sin(Angle * 1.3 + Phase);
 		return FVector(FMath::Cos(Angle) * Radius, FMath::Sin(Angle) * Radius, Bob);
 	}
 }

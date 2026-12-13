@@ -1,0 +1,20 @@
+{
+  "events": [
+    { "frame": 30, "key": "W", "action": "press" },
+    { "frame": 150, "key": "LeftShift", "action": "press" },
+    { "frame": 270, "key": "LeftShift", "action": "release" },
+    { "frame": 300, "key": "SpaceBar", "action": "press" },
+    { "frame": 306, "key": "SpaceBar", "action": "release" },
+    { "frame": 390, "key": "C", "action": "press" },
+    { "frame": 510, "key": "C", "action": "release" },
+    { "frame": 540, "key": "W", "action": "release" },
+    { "frame": 60, "mouse": [0.15, 0.0], "frames": 30 }
+  ],
+  "expectations": [
+    { "interval": [90, 150], "metric": "speed", "min": 490, "max": 510 },
+    { "frame": 180, "metric": "speed", "min": 690, "max": 710 },
+    { "frame": 330, "metric": "mode", "min": 3, "max": 3 },
+    { "frame": 330, "metric": "distance", "min": 2300, "max": 2700 },
+    { "frame": 539, "metric": "distance", "min": 3400, "max": 4300 }
+  ]
+}
