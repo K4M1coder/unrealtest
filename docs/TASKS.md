@@ -4,13 +4,13 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**73 / 162 tâches vérifiées.**
+**75 / 164 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 23 / 30 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
-| M2 | Déplacements (Apex, escalade, plongée) | 7 / 20 |
+| M2 | Déplacements (Apex, escalade, plongée) | 9 / 22 |
 | M3 | Véhicules, orbite et EVA | 3 / 8 |
 | M4 | Richesse des environnements | 5 / 22 |
 | M5 | Rendu photoréaliste | 4 / 16 |
@@ -78,12 +78,14 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T144 · Nage procédurale au standard des déplacements à terre (posture, battements, bras, transitions, houle) — C16 (après T143, T150, T151, T152) — Demande 56. Découpée en T150, T151, T152 ; clips : T153. Veille samples-ue.md T1 à T4.
 - [x] T150 · Nage 1/3 : règles pures PlanetSwim testées (allure avec hystérésis, tangage, roulis, inclinaison de houle, phase selon la distance) — C16
 - [ ] T151 · Nage 2/3 : ABP_PlanetSwim, Blend Space synchronisé sur place, brasse, crawl, à la place des deux montages — C16, C12 (après T150) — Hystérésis et cadence déjà branchées (voir T152). Reste le Blend Space synchronisé à la place des deux montages.
-- [~] T152 · Nage 3/3 : CR_PlanetSwim, couche procédurale (corps orienté, roulis des bras, houle, tête, jambes) — C16 **[claude-nage]** — Fait le 13/12, vu en PIE : corps orienté (plongée tête la première), roulis de virage, houle, cadence liée à la vitesse, hystérésis. Reste : CR_PlanetSwim (roulis synchronisé sur les bras, tête, jambes). Fait en C++ sur le maillage, donc avant T151.
+- [x] T152 · Nage 3/3 : CR_PlanetSwim, couche procédurale (corps orienté, roulis des bras, houle, tête, jambes) — C16
 - [!] T153 · Nage : choisir un pack de clips réalistes (Fab) ou accepter les clips générés ; licence consignée — C16, A9 — Remplacée par R69 : sources gratuites à étudier (T157 à T160, docs/veille/animations-nautiques.md).
-- [~] T157 · Animations nautiques 1/4 : étudier les sources proposées (licence, disponibilité, qualité, couverture) — C16, A9, F7 **[claude-etude]**
+- [x] T157 · Animations nautiques 1/4 : étudier les sources proposées (licence, disponibilité, qualité, couverture) — C16, A9, F7
 - [!] T158 · Animations nautiques 2/4 : comparer les clips sur le personnage, à côté des actuels, et consigner le choix — C16, A9 (après T157) — Attend le téléchargement par le titulaire (compte Adobe) des 4 clips Mixamo listés dans docs/veille/animations-nautiques.md, dans un dossier hors dépôt.
 - [ ] T159 · Animations nautiques 3/4 : récupérer les clips retenus, retargeter sur le squelette UEFN, consigner les licences — C16, A9, F7 (après T158)
 - [ ] T160 · Animations nautiques 4/4 : intégrer à l'animation du Game Animation Sample (motion matching), avec la couche procédurale — C16, C12, C8, C9 (après T159)
+- [ ] T163 · Nage de côté et en arrière : le corps reste tourné vers la vue au lieu de la vitesse (et vérifier le lacet de tête en jeu) — C16, C12
+- [ ] T164 · Escalade et assise : vérifier que l'IK des pieds de l'ABP ne tire pas les pieds au sol (AS_Climb, AS_Sit) — C7, D9
 
 ## M3 — Véhicules, orbite et EVA
 

@@ -4,6 +4,10 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 
 ## [Non publié]
 
+### Ajouté
+- Nage : les épaules et les hanches roulent avec les bras, la tête suit le regard et les jambes traînent dans les
+  virages ; les jambes ne pendent plus à la verticale sous le corps.
+
 ### Changé
 - Usine : les agents ne reçoivent plus que les fichiers désignés dans `specfactory.files` (sans liste, rien n’est
   copié) ; les fichiers écartés remontent comme des cas, qu’un agent peut évaluer et que l’utilisateur tranche
