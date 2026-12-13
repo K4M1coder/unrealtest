@@ -21,7 +21,7 @@ ADVICE = re.compile(r'^- (K\d+) \[(exception|refus)\]\s*(.*)$', re.M)
 
 def line(found):
     seen = ' | règle : %s, ligne %d : %s' % (found['rule'], found['line'], found['excerpt']) if found['rule'] else ''
-    return '%s | %s | %s%s' % (found['id'], found['path'], found['why'], seen)
+    return '%s | %s | %s | %s%s' % (found['id'], found['path'], found['kind'], found['why'], seen)
 
 
 def evaluate(cases, agent, timeout):

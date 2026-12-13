@@ -16,6 +16,9 @@ OWN = (LIST, DECISIONS)
 # Words that name a secret without being one: kept so that the evaluator can tell what was seen.
 KEYWORDS = {'password', 'passwd', 'secret', 'api', 'key', 'access', 'auth', 'refresh', 'token', 'bearer'}
 QUOTES = re.compile(r'"[^"]*"?|\'[^\']*\'?')
+# What is written after = may be a value, whatever it looks like; after : only when a name announces it, or a
+# sentence would lose the words that explain it.
+GIVEN = re.compile(r'(?:=|(?:user|login|pass|pwd|secret|token|key|pin|code)\w*["\']?\s*:)\s*([^\s,;]+)', re.I)
 RUNS = re.compile(r'[^\s()\[\]{}:;,=<>"\'`|]+')
 WORD = re.compile(r'[A-Za-zÀ-ÿ]{1,20}[.!?]?')
 
@@ -104,15 +107,15 @@ def shape(run):
     return '‹%d %s›' % (len(run), 'lettres' if run.isalpha() else 'car.')
 
 
-def masked(line, start, end):
-    """The line with its suspect value hidden, and anything else that could be a second one: in the match only
-    the words that name a secret are kept, elsewhere only plain words. A bare password made of one plain word
-    elsewhere on the line would still show."""
-    quoted = [m.span() for m in QUOTES.finditer(line)]
+def masked(line, spans=()):
+    """The line with its suspect values hidden, and anything else that could be one: in a match, a quoted text
+    or a value being given only the words that name a secret are kept, elsewhere only plain words. A password made of
+    one plain word written in running text would still show."""
+    hidden = list(spans) + [m.span() for m in QUOTES.finditer(line)] + [m.span(1) for m in GIVEN.finditer(line)]
 
     def hide(found):
         run, at = found.group(), found.start()
-        inside = start <= at < end or any(a < at < b for a, b in quoted)
+        inside = any(a <= at < b for a, b in hidden)
         mark = len(run) <= 2 and not any(map(str.isalnum, run))
         plain = mark or (run.lower() in KEYWORDS if inside else WORD.fullmatch(run))
         return run if plain else shape(run)
@@ -122,9 +125,11 @@ def masked(line, start, end):
 
 def case(number, name, why, path):
     found = inventory.findings(path) if path else []
-    rule, line, text, (start, end) = found[0] if found else ('', 0, '', (0, 0))
-    return {'id': 'K%d' % number, 'path': name, 'why': why, 'rule': rule, 'line': line,
-            'excerpt': masked(text, start, end)}
+    rule, line, text, _ = found[0] if found else ('', 0, '', None)
+    # Every rule that matched on that line, not only the one shown.
+    spans = [span for _, number_of_line, _, span in found if number_of_line == line]
+    return {'id': 'K%d' % number, 'path': name, 'kind': inventory.kind_of(name), 'why': why, 'rule': rule,
+            'line': line, 'excerpt': masked(text, spans)}
 
 
 def select(root, with_docs=True, exclude=()):
