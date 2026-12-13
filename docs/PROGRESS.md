@@ -2,7 +2,7 @@
 
 ## Reprendre ici
 
-État au 2026-12-13 (après-midi) : 41 tests du jeu et 89 tests de l’usine réussis. Branche
+État au 2026-12-13 (après-midi) : 41 tests du jeu et 95 tests de l’usine réussis. Branche
 `agent/claude/T088-climat-biomes`, `master` et `main` au même point.
 
 ### Jeu (ordre tiré de `docs/veille/samples-ue.md`)
@@ -15,7 +15,8 @@
 
 ### Usine
 - Faites : T146 (règles), T147 (`flow`), T148 (`changelog`).
-- Restent : T149 (boucle autonome, après T136), T134 (16 écarts à corriger dans les specs), T137, T140.
+- T134 en cours : `adopt --revisions` fait corriger les specs refusées (essai réel lancé, à dépouiller).
+- Restent : T149 (boucle autonome, après T136), T137, T140.
 - T136 attend le choix du titulaire sur la détection des secrets (`docs/preuves/T132.md`).
 
 ## Entrées (la plus récente en haut)
