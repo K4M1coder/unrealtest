@@ -38,6 +38,14 @@ Non vérifié : sons de biome, pluie sans son, ligne d’eau sur le personnage e
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-13 — Claude (verify.sh, sécurité, rétro-spécification)
+- `verify.sh` complet (commits, LFS, tests, compilation, scénario, journaux dans `Saved/Verify/`), rc=0.
+- Il a trouvé une compilation complète cassée (nom masqué), corrigée. Piège : la compilation partielle ne suffit pas.
+- Plugins de pilotage de l’éditeur réservés à l’éditeur (ils auraient été livrés avec le jeu).
+- `describe` (usine) essayé à l’aveugle avec Claude (`docs/preuves/T118.md`). Codex échoue : modèle
+  `gpt-6.3-astra` refusé par le compte, à régler dans `~/.codex/config.toml` par le titulaire.
+- Piège : mon environnement pose `NoDefaultCurrentDirectoryInExePath`, ce qui masque des détournements.
+
 ### 2026-12-13 — Claude (usine : couverture, vérité des tâches, installation)
 - `factory/` : `check` (T117) et `install`/`uninstall` (T132), 29 tests, essayés depuis une copie hors dépôt.
 - T129 bloquée : les Blueprints du personnage référencent Mover.
