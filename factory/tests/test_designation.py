@@ -9,7 +9,7 @@ from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
-from specfactory import adopt, describe, designation, evaluation, finish  # noqa: E402
+from specfactory import adopt, describe, designation, evaluation, finish, inventory  # noqa: E402
 
 # Built in two parts: written whole, this very file would be taken for a secret.
 LOGIN = 'pass' + 'word = "abcd1234"'
@@ -240,6 +240,28 @@ class Reports(unittest.TestCase):
         check = '"%s" -c "open(r\'%s\', \'a\').write(\'x\')"' % (sys.executable, runs)
         finish.finish(project(files, ['**/*']), agent('pass\n'), check, empty())
         self.assertEqual(runs.read_text(), 'x')
+
+
+class Inventory(unittest.TestCase):
+    def test_the_list_and_the_decisions_never_travel_whatever_their_case(self):
+        root = project({'a.py': '1', 'SpecFactory.Files': '**/*\n', 'SPECFACTORY.decisions.json': '{}'})
+        self.assertEqual([n for n in designation.select(root)[0] if n.lower() in designation.OWN], [])
+        self.assertEqual(designation.propose(project({'a.py': '1', 'SpecFactory.Decisions.json': '{}'})), 1)
+
+    def test_a_secret_file_name_is_known_in_any_case(self):
+        for name in ('AUTH.JSON', '.NPMRC', 'ID_RSA', '.ENV', 'conf/.Netrc', 'Credentials.JSON'):
+            self.assertEqual(inventory.kind_of(name), 'secret', name)
+
+    def test_a_package_json_of_an_odd_shape_declares_nothing(self):
+        for text in ('{"scripts": "build"}', '{"scripts": null}', '{"scripts": 3}', '{"scripts": ["test"]}',
+                     '["build"]'):
+            self.assertEqual(inventory.take(project({'package.json': text}))['commands'], [], text)
+
+    def test_a_folder_without_history_needs_no_git(self):
+        root = project({'a.py': '1'})
+        with mock.patch.object(inventory, 'executable', return_value=None):
+            report = inventory.take(root)
+        self.assertEqual((paths(report['files']), report['revision']), (['a.py'], None))
 
 
 if __name__ == '__main__':

@@ -21,12 +21,12 @@ Spec Kit.
 
 `install` demande la commande `specify` (Spec Kit). Il prépare Spec Kit à part, puis ne copie que les fichiers
 absents du projet et les inscrit dans `~/.specfactory/` (hors du projet, qui ne peut donc pas dicter quoi
-supprimer ; variable `SPECFACTORY_STATE` pour un autre dossier) ; `uninstall` retire ceux que personne n’a
+supprimer ; variable `SPECFACTORY_STATE` pour un autre dossier, refusé s’il est dans le projet) ; `uninstall` retire ceux que personne n’a
 changés depuis. Un fichier existant (`CLAUDE.md`, par exemple) est laissé tel quel et listé dans `kept`.
 `install` écrit aussi `.specify/specfactory.id` : un dossier recréé au même chemin, qui ne le porte pas, n’est pas
 touché par `uninstall`. `uninstall` met chaque fichier de côté et le relit avant de l’effacer : ce qu’un autre
 programme y a écrit entre-temps est remis en place (sauf s’il écrit dans le fichier mis de côté lui-même, à l’instant
-de l’effacement).
+de l’effacement). Il ne retire que les dossiers vides que `install` a créés.
 Limite : ne modifiez pas le projet pendant `install` (un lien posé entre le contrôle et l’écriture n’est pas revu).
 
 
@@ -49,7 +49,9 @@ les documents qu’`adopt` a déjà écrits : utilisez un autre `--out`.
 
 `describe` copie les fichiers désignés dans un dossier temporaire et lance votre agent
 juste au-dessus (la demande sur son entrée, la spec sur sa sortie), puis contrôle que chaque exigence a un statut
-et des preuves `fichier:ligne` qui existent. Exemple, lecture seule et sans serveur MCP :
+et des preuves `fichier:ligne` qui existent ; une
+exigence écrite sous une autre forme (grasse, indentée) est signalée « illisible », et un chemin écrit depuis le
+dossier au-dessus de la copie (`project/…`) est ramené au projet. Exemple, lecture seule et sans serveur MCP :
 `--agent "claude -p --allowedTools Read,Glob,Grep --strict-mcp-config"`.
 Limites : le contrôle vérifie que la ligne existe, pas qu’elle prouve la phrase ; la copie n’est pas une prison
 (un agent qui peut lire tout le disque le peut encore, avec vos variables d’environnement et vos réglages
@@ -81,7 +83,9 @@ accompagnés d’un essai et d’une tâche. Le reste se juge par la relecture d
 fait travailler l’agent dans cette copie (`--agent "claude -p --permission-mode acceptEdits --strict-mcp-config"`),
 puis lance `--verify` sur une copie neuve où le correctif est appliqué, et rend `changes.patch`, à relire puis appliquer avec `git apply`. La vérification
 exécute le code écrit par l’agent. Ni l’agent ni la vérification ne sont enfermés dans la copie : ils tournent sous
-votre compte et peuvent modifier le projet d’origine ; sur un projet ou un agent douteux, utilisez une machine isolée. `plan.md` et
+votre compte et peuvent modifier le projet d’origine (un fichier qui y change pendant le travail est signalé,
+fichiers ignorés par Git exceptés) ; sur un projet ou un agent douteux, utilisez une machine isolée. Sont aussi signalés : un fichier que le correctif crée alors que le
+projet en a déjà un de ce nom (non donné à l’agent), et le texte d’une tâche réécrit. `plan.md` et
 `tasks.md` rétrospectifs ne sont pas encore produits.
 
 `check` lit `specs/NNN-nom/*.md`. Un fichier de code est couvert quand un de ces documents le nomme par son

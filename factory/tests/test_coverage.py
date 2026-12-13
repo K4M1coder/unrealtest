@@ -72,6 +72,9 @@ class TaskTruth(unittest.TestCase):
     def test_a_library_name_or_the_short_name_of_a_file_is_not_missing(self):
         self.assertEqual(self.problems('- [x] T001 Servir src/app.py (app.py) avec Node.js'), [])
 
+    def test_the_short_name_of_a_file_is_enough(self):
+        self.assertEqual(self.problems('- [x] T001 Ecrire app.py'), [])
+
     def test_without_a_verification_nothing_may_be_checked(self):
         self.assertEqual(self.problems('- [x] T001 Ecrire src/app.py', verify=None),
                          ['001-thing T001 : aucune vérification lancée'])
