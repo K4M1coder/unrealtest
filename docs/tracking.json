@@ -2049,7 +2049,15 @@
    "note": "",
    "updated": "2026-12-13",
    "rev": "a708090191680740eace45ad4e9de66983bdcd03",
-   "review_required": true
+   "review_required": true,
+   "reviews": [
+    {
+     "agent": "codex",
+     "verdict": "accepte",
+     "proof": "docs/preuves/T132.md",
+     "rev": "7a8ad20dbf12a10340e2d11709db243bda43fb6c"
+    }
+   ]
   },
   {
    "id": "T133",
@@ -2114,7 +2122,7 @@
     "T135"
    ],
    "proof": "",
-   "note": "",
+   "note": "Relecture Codex refusée le 13/12 (7a8ad20) : un jeton GitLab n'est reconnu par aucun motif. Chaque passe trouve une forme de secret de plus : à trancher par le titulaire (limite déclarée acceptée, ou copie sur liste nommée par l'utilisateur). Voir docs/preuves/T132.md.",
    "updated": "2026-12-13",
    "review_required": true
   },

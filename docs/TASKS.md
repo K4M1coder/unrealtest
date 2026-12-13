@@ -38,7 +38,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T133 · Usine : examiner speckit-baseline, Brownfield et BrownKit avant d’écrire les étapes 2 à 4 — F15
 - [ ] T134 · Usine : faits, constitution et rétro-spécifications de chaque fonctionnalité (étapes 2 à 4) — F15 (après T118) — Essai complet le 13/12 : 6 fonctionnalités spécifiées et relues sur 7, 16 écarts bloquants. Reste : faire corriger les specs par le rédacteur à partir des écarts, puis relire.
 - [x] T135 · Usine : copie de travail, limites fixées à l’avance et revue par un autre fournisseur (étapes 0 et 7) — F14, F17 (après T132)
-- [ ] T136 · Usine : achèvement puis nouveautés (converge, implement, nouvelle spec) sur un projet d’essai (étapes 8 et 9) — F19 (après T134, T135)
+- [ ] T136 · Usine : achèvement puis nouveautés (converge, implement, nouvelle spec) sur un projet d’essai (étapes 8 et 9) — F19 (après T134, T135) — Relecture Codex refusée le 13/12 (7a8ad20) : un jeton GitLab n'est reconnu par aucun motif. Chaque passe trouve une forme de secret de plus : à trancher par le titulaire (limite déclarée acceptée, ou copie sur liste nommée par l'utilisateur). Voir docs/preuves/T132.md.
 - [ ] T137 · Usine : second projet d’essai, peu documenté et sans Unreal — F15, F19 (après T132)
 - [x] T138 · verify.sh : scénarios, matériaux, LFS et journaux bruts conservés ; commits liés à leur tâche — F13, F17
 - [ ] T139 · Relecture indépendante exigée avant de clore un changement important ; première application — F17
