@@ -78,5 +78,28 @@ class CommitLinks(unittest.TestCase):
         self.assertEqual(tasks.unlinked(subjects), ['fix: b', 'refactor: e'])
 
 
+class IndependentReview(unittest.TestCase):
+    TASK = {'id': 'T001', 'agent': 'claude', 'review_required': True}
+
+    def missing(self, reviews, rev='abc'):
+        return tasks.review_missing(dict(self.TASK, reviews=reviews), rev, unchanged=lambda a, b: a == b)
+
+    def test_an_ordinary_task_needs_none(self):
+        self.assertIsNone(tasks.review_missing({'id': 'T002', 'agent': 'claude'}, 'abc'))
+
+    def test_the_author_cannot_review_their_own_work(self):
+        self.assertIn('autre agent', self.missing([{'agent': 'Claude', 'rev': 'abc', 'verdict': 'accepte'}]))
+
+    def test_a_review_of_an_older_code_does_not_count(self):
+        self.assertIn('révision', self.missing([{'agent': 'codex', 'rev': 'old', 'verdict': 'accepte'}]))
+
+    def test_a_refusal_keeps_the_task_open(self):
+        self.assertIn('refus', self.missing([{'agent': 'codex', 'rev': 'abc', 'verdict': 'refuse'}]))
+
+    def test_the_latest_review_of_another_agent_decides(self):
+        self.assertIsNone(self.missing([{'agent': 'codex', 'rev': 'abc', 'verdict': 'refuse'},
+                                        {'agent': 'codex', 'rev': 'abc', 'verdict': 'accepte'}]))
+
+
 if __name__ == '__main__':
     unittest.main()

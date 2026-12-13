@@ -75,6 +75,13 @@ Budget à 60 images/s : **16,7 ms** par image en 1080p sur la machine cible.
 Mesurer avant d'optimiser (`stat unit`, `stat gpu`, Unreal Insights). Noter les mesures au journal à chaque
 version. Calculs lourds hors du fil de jeu ; instances et Nanite pour le répétitif.
 
+## Relecture indépendante
+
+Un changement est **important** s’il touche à la sécurité, écrit dans un projet tiers, change un format enregistré
+ou le cœur des déplacements. Sa tâche est marquée (`tasks.py require-review T…`) : `done` refuse alors de la clore
+sans la relecture d’un autre agent (`tasks.py review T… --agent codex --verdict accepte --proof …`) portant sur le
+même code.
+
 ## 6. Git : une branche par agent, rebase puis fusion
 
 - `master` : intégration, compile toujours. `main` la suit : `git fetch . master:main` après chaque fusion.
