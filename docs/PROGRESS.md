@@ -2,7 +2,7 @@
 
 ## Reprendre ici
 
-État au 2026-12-13 (05 h) : compilation et 33 tests sur 33, scénario d’allures réussi. Branche
+État au 2026-12-13 (05 h) : compilation et 35 tests sur 35, scénario d’allures réussi. Branche
 `agent/claude/T088-climat-biomes` (elle porte tout le travail du jour), `master` et `main` au même point.
 
 Fait le plus récemment : météo (T090), humidité et neige (T096 à T098), personnages (T099, partiel), eau trouble
@@ -12,7 +12,7 @@ Essais en jeu : `visit.py weather | water | waters | biomes <noms>`.
 
 Reste, ordre proposé (`tasks.py next` liste d’abord T058 et T060, plus anciennes, à revérifier) :
 1. T099 : véhicules (voile presque invisible sur la tout-terrain, rien sur les maillages Nanite) ; G18 à 1.
-2. R53 : menu de lancement avec graine et contrôles (T103 ; l’option de niveau `Seed=` est déjà lue).
+2. Fait : menu de lancement (T103, `PlanetMenu`, spec `docs/specs/menu-lancement.md`) ; `planet.MenuPlay N` le valide sans souris.
 3. Traînée à enrichir (Niagara, son), à essayer en avion (G24 à 2). T110 non reproduite (`docs/preuves/T110.md`).
    Usine agentique : `docs/FABRIQUE.md` (R57), à faire avancer avec les tâches du jeu.
 4. R52, R55, R51 : système solaire. Spec d’abord (T104, ébauche `docs/specs/systeme-solaire.md`).

@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**43 / 112 tâches vérifiées.**
+**44 / 112 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 4 / 18 |
 | M5 | Rendu photoréaliste | 1 / 12 |
 | M6 | Performance et finition | 2 / 8 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 18 / 33 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 19 / 33 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -139,7 +139,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T100 · Eau trouble et teintée selon la profondeur et le lieu — G19
 - [ ] T101 · Agrandir la planète : mesurer l'étendue de chaque biome, choisir le rayon, ajuster relief, atmosphère et nuages — G20
 - [x] T102 · Graine de la partie : ligne de commande et un seul tirage pour tout le monde procédural — E12
-- [ ] T103 · Menu de lancement : graine, contrôles, départ — E11
+- [x] T103 · Menu de lancement : graine, contrôles, départ — E11
 - [ ] T104 · Spec du système solaire (corps, échelles, voyage, types de planètes) avant tout code — G21, G22
 - [ ] T105 · Lune explorable : premier second corps, voyage et atterrissage — G21
 - [ ] T106 · Types de planètes générés par la graine et système solaire — G22, G21
