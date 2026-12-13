@@ -5,6 +5,8 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Corrigé
+- À la surface, immobile, le personnage ne bascule plus sans cesse entre flotter et nager (la houle suffisait à
+  déclencher la brasse) ; les avant-bras godillent devant la poitrine et les jambes battent en alternance.
 - Par temps de pluie ou de neige, les flocons et les gouttes ne sont plus recouverts du matériau gris par défaut.
 - Sous l’eau, plus de teinte uniforme ni de flou : la lumière s’éteint couleur par couleur avec la distance et la
   profondeur, selon la turbidité du lieu, et les cheveux restent visibles (en version « cartes », sans flottement).
