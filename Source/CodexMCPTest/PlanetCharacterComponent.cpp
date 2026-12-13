@@ -5,6 +5,7 @@
 #include "PlanetHair.h"
 #include "PlanetAmbience.h"
 #include "PlanetMotes.h"
+#include "PlanetSky.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "HAL/IConsoleManager.h"
@@ -42,6 +43,8 @@ UPlanetCharacterComponent::UPlanetCharacterComponent()
 ACharacter* UPlanetCharacterComponent::GetCharacter() const { return Cast<ACharacter>(GetOwner()); }
 
 APlayerController* UPlanetCharacterComponent::GetPlayer() const { return GetWorld()->GetFirstPlayerController(); }
+
+static TAutoConsoleVariable<int32> CVarWeather(TEXT("planet.Weather"), -1, TEXT("-1 weather of the planet, 0 clear, 1 rain, 2 snow, 3 fog."));
 
 static TAutoConsoleVariable<int32> CVarMotes(TEXT("planet.Motes"), 1, TEXT("Airborne specks: pollen, leaves, snow."));
 
@@ -926,11 +929,28 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	const FPlanetShape& Shape = Planet->GetShape();
 	Around.Biome = Shape.Biome(Below, Around.GroundHeight, Shape.Weights(Below, Around.GroundHeight, 1.0));
 	Ambience->SetLevels(PlanetAmbience::Levels(Around));
-	UpdateMotes(Eye, uint8(Around.Biome), Around.Medium == PlanetHair::EMedium::Air,
-		Around.Altitude - FMath::Max(0.f, Around.GroundHeight));
+
+	PlanetWeather::FState Weather = PlanetWeather::At(Shape.Seed, GetWorld()->GetTimeSeconds(), Below,
+		Shape.Climate(Below, Around.GroundHeight), Around.Biome);
+	switch (CVarWeather.GetValueOnGameThread())
+	{
+	case 0: Weather = {}; break;
+	case 1: Weather = { 1.f, 1.f, 0.f, 0.3f }; break;
+	case 2: Weather = { 1.f, 0.f, 1.f, 0.3f }; break;
+	case 3: Weather = { 0.8f, 0.f, 0.f, 1.f }; break;
+	}
+	if (!Sky)
+	{
+		Sky = NewObject<UPlanetSky>(GetOwner());
+		Sky->RegisterComponent();
+	}
+	const float Height = Around.Altitude - FMath::Max(0.f, Around.GroundHeight);
+	Sky->Apply(Weather, Eye.Z - Height, Around.Altitude < 30000.f && !bEyeUnder, GetWorld()->GetDeltaSeconds());
+
+	UpdateMotes(Eye, uint8(Around.Biome), Around.Medium == PlanetHair::EMedium::Air, Height, Sky->Shown().Rain, Sky->Shown().Snow);
 }
 
-void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, bool bInAir, float HeightAboveGround)
+void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, bool bInAir, float HeightAboveGround, float Rain, float Snow)
 {
 	using namespace PlanetMotes;
 	if (!Motes)
@@ -956,26 +976,38 @@ void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, boo
 		Motes->AddInstances(Hidden, false, true);
 	}
 
-	const EKind Kind = CVarMotes.GetValueOnGameThread() != 0 && bInAir && HeightAboveGround < 3000.f ? KindFor(EPlanetBiome(Biome)) : EKind::None;
+	// Falling weather takes over from what usually drifts in this biome.
+	const EKind Here = Rain > 0.15f ? EKind::Rain : Snow > 0.15f ? EKind::Snow : KindFor(EPlanetBiome(Biome));
+	const EKind Kind = CVarMotes.GetValueOnGameThread() != 0 && bInAir && HeightAboveGround < 3000.f ? Here : EKind::None;
 	Motes->SetVisibility(Kind != EKind::None);
 	if (Kind == EKind::None) return;
 
 	// Size of the unit plane (1 m) and colour of each kind.
-	const float Size = Kind == EKind::Leaves ? 0.045f : Kind == EKind::Snow ? 0.025f : 0.014f;
+	const float Size = Kind == EKind::Leaves ? 0.045f : Kind == EKind::Snow ? 0.032f : Kind == EKind::Rain ? 0.008f : 0.014f;
 	const FLinearColor Colour = Kind == EKind::Leaves ? FLinearColor(0.09f, 0.07f, 0.015f)
-		: Kind == EKind::Snow ? FLinearColor(0.85f, 0.87f, 0.9f) : FLinearColor(0.75f, 0.65f, 0.25f);
+		: Kind == EKind::Snow ? FLinearColor(0.85f, 0.87f, 0.9f)
+		: Kind == EKind::Rain ? FLinearColor(0.45f, 0.5f, 0.56f) : FLinearColor(0.75f, 0.65f, 0.25f);
 	MoteMaterial->SetVectorParameterValue(TEXT("Colour"), Colour);
 
 	const double Time = GetWorld()->GetTimeSeconds();
 	const FVector Wind = PlanetWaves::Wind(Time);
 	TArray<FTransform> Transforms;
 	Transforms.Reserve(Count);
+	const bool bFalling = Kind == EKind::Rain || Kind == EKind::Snow;
 	for (int32 i = 0; i < Count; ++i)
 	{
+		const FVector Place = Position(Kind, i, Time, Eye, Wind);
+		if ((!bFalling && i >= Count / 2) || FVector::DistSquared(Place, Eye) < FMath::Square(Clearance))
+		{
+			Transforms.Emplace(FQuat::Identity, Place, FVector::ZeroVector);
+			continue;
+		}
 		const float Spin = float(Time) * (40.f + i % 90) + i * 37.f;
-		// Leaves are narrower than long.
-		const FVector Scale(Size, Kind == EKind::Leaves ? Size * 0.55f : Size, Size);
-		Transforms.Emplace(FRotator(Spin, i * 53.f, Spin * 0.6f), Position(Kind, i, Time, Eye, Wind), Scale);
+		// Leaves are narrower than long; rain draws upright streaks, the others tumble.
+		const bool bStreak = Kind == EKind::Rain;
+		const FVector Scale(bStreak ? 0.45f : Size, Kind == EKind::Leaves ? Size * 0.55f : Size, Size);
+		const FRotator Turn = bStreak ? FRotator(90.f, i * 53.f, 0.f) : FRotator(Spin, i * 53.f, Spin * 0.6f);
+		Transforms.Emplace(Turn, Place, Scale);
 	}
 	Motes->BatchUpdateInstancesTransforms(0, Transforms, true, true, true);
 }
