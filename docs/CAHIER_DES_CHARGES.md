@@ -55,26 +55,27 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R45 | Animaux sous-marins, terrestres et volants, des insectes aux mastodontes, espèces et répartitions vraisemblables selon les biomes | G12, G13, G14 |
 | R46 | Chercher les plugins et contenus existants à ajouter au projet ou dont s’inspirer | F8 |
 | R47 | Tests de déplacement et d’interaction par clavier et souris simulés selon une ligne de temps, avec métriques, reproductibles ; outils cinématiques d’Unreal pour les prises de vue | F12 |
-| R48 | Audit complet : liste intégrale des fonctionnalités et des dépendances, évaluation de chacune face à l’état de l’art, spec des corrections ; délégation à Codex et Claude par ACP | F8 |
+| R48 | Audit complet : liste intégrale des fonctionnalités et des dépendances, évaluation de chacune face à l’état de l’art, spec des corrections ; délégation à Codex et Claude par ACP | F8, E15 |
 | R49 | L’eau et la neige agissent sur le sol, la végétation, les animaux, les personnes et tout objet exposé, avec des états distincts : desséché, sec, légèrement humide, très humide, mouillé, trempé, détrempé, noyé | G15, G16, G17, G18 |
 | R50 | L’eau est plus ou moins trouble selon la profondeur et le lieu : verdâtre ou boueuse dans les marais, les cours d’eau et les lacs | G19 |
 | R51 | La planète peut être plus grande si nécessaire pour faire tenir tous les biomes et la variété des reliefs | G20 |
 | R52 | Une lune et tout un système solaire à explorer, avec tous les types de planètes connus, générés de façon procédurale (PCG) | G21, G22 |
-| R53 | Menu de lancement avec graine réglable et contrôles ; la graine pilote la génération procédurale, pour des essais fiables | E11, E12 |
+| R53 | Menu de lancement avec graine et contrôles réglables ; la graine pilote la génération procédurale, pour des essais fiables | E11, E12, E14 |
 | R54 | Le HUD donne aussi : humidité, température, vecteur de déplacement, direction et force du vent, de la pluie, de la neige et des courants, luminosité | E13 |
 | R55 | Planètes en orbite et en rotation, satellites autour des planètes ; joueur et véhicules se déplacent relativement à l’étoile ou au corps dont ils occupent la zone, dans l’atmosphère, au sol et sous terre | G23 |
 | R56 | Traînées de feu à l’entrée atmosphérique quand la vitesse et la densité sont assez élevées | G24 |
-| R57 | Usine agentique construite par étapes avec le jeu pour banc d’essai : preuves et réservations rattachées à une tâche et une révision, reprise, relais entre agents, revue indépendante (`docs/FABRIQUE.md`) | F13 |
-| R58 | Étoiles, planètes et satellites à 1 % de leur taille réelle, distances à l’étoile réduites d’autant ; distances entre étoiles et taille des galaxies très raccourcies | D11 |
+| R57 | Usine agentique construite par étapes avec le jeu pour banc d’essai : preuves et réservations rattachées à une tâche et une révision, reprise, relais entre agents, revue indépendante, épreuves provoquées (`docs/FABRIQUE.md`) | F13, F17, F18 |
+| R58 | Étoiles, planètes et satellites à 1 % de leur taille réelle, distances à l’étoile réduites d’autant ; distances entre étoiles et taille des galaxies très raccourcies | D11, G25 |
 | R59 | Cartes 3D simulées rapidement à des échelles en puissances de dix (niveaux de détail de la définition) ; évaluer FastNoise2 et mieux | D12 |
 | R60 | Origine flottante, par sauts ou continue, contre les grandes distances, la précision des calculs et les grands objets | D13 |
-| R61 | Framework exportable : installe Spec Kit dans un projet existant, le rétro-ingénie en entier, termine son implémentation puis y ajoute des nouveautés par de nouvelles specs ; sert aussi à démarrer un projet (`docs/specs/usine-retro-ingenierie.md`) | F14, F15 |
+| R61 | Framework exportable : installe Spec Kit dans un projet existant, le rétro-ingénie en entier, termine son implémentation puis y ajoute des nouveautés par de nouvelles specs ; sert aussi à démarrer un projet (`docs/specs/usine-retro-ingenierie.md`) | F14, F15, F19 |
+| R62 | Toutes les demandes du titulaire, ajouts et corrections, restent listées et rattachées à une tâche (`docs/DEMANDES.md`) | F16 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 
 ## 2. Vision
 
-Le joueur arrive sur une petite planète vivante. Il la traverse à pied avec des mouvements rapides et fluides,
+Le joueur arrive sur une planète vivante (64 km de rayon visés, R58), dans un système solaire (R52). Il la traverse à pied avec des mouvements rapides et fluides,
 grimpe les falaises, plonge dans l'océan, prend un véhicule, décolle, sort de l'atmosphère, flotte en EVA
 puis redescend, sans écran de chargement.
 
@@ -91,9 +92,9 @@ puis redescend, sans écran de chargement.
 ## 4. Fonctionnalités
 
 ### 4.1 Planète
-- Sphère cubique à niveaux de détail, rayon 3 km, générée à partir d'une graine (touche N : nouvelle planète).
+- Sphère cubique à niveaux de détail, rayon 3 km aujourd’hui (64 km visés, R58), générée à partir d'une graine (touche N : nouvelle planète).
 - Relief à montagnes, falaises en terrasses, plaines, plages et fonds marins ; océan.
-- Biomes : plage, désert, prairie, forêt, roche, neige.
+- Biomes : les quatorze du critère G9 (R42), avec climat et météo (R43).
 - La planète tourne sous le joueur : la verticale reste l'axe Z, la gravité et les animations sont standards.
 
 ### 4.2 Environnements
@@ -116,8 +117,8 @@ puis redescend, sans écran de chargement.
 | Corps | ragdoll et relevé |
 
 ### 4.5 Véhicules
-- Terrestre : deux voitures Chaos.
-- Marin : bateau. Volant : avion. Hybride : sustentation au sol et vol vertical.
+- Aujourd’hui : deux voitures Chaos, un bateau, un avion et un hybride provisoires.
+- Visé (R22) : le parc du § 4.7.
 
 ### 4.6 Interface
 - HUD : vitesse, altitude, action contextuelle, oxygène et propulsion quand utiles. Aide (H), vue orbite (O).
@@ -139,7 +140,7 @@ le mettre à niveau facilement. Il est consigné (source, licence, capture de co
 
 ## 5. Hors périmètre (tant qu'il n'est pas demandé)
 
-Multijoueur, combat, ennemis, inventaire, artisanat, missions, plusieurs planètes.
+Multijoueur, combat, ennemis, inventaire, artisanat, missions.
 
 ## 6. Risques
 

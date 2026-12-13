@@ -15,6 +15,7 @@ python Scripts/agent/tasks.py check                        contrôle la cohéren
 import argparse
 import datetime
 import json
+import re
 import pathlib
 import subprocess
 import sys
@@ -116,6 +117,29 @@ def render(db):
         (ROOT / 'docs' / name).write_text(text, encoding='utf-8', newline='\n')
 
 
+def demand_problems(ledger, cahier, ids, crit):
+    """Chaque demande de docs/DEMANDES.md est suivie, chaque exigence et chaque message y figurent."""
+    requirements = set(re.findall(r'^\| (R\d+) \|', cahier, re.M))
+    problems, cited, messages = [], set(), set()
+    for row in re.findall(r'^\| D\d+ \|.*$', ledger, re.M):
+        cells = [c.strip() for c in row.strip().strip('|').split('|')]
+        if len(cells) != 6:
+            problems.append(cells[0] + ' : six colonnes attendues')
+            continue
+        ident, message, kind, _, asked, follow = cells
+        messages.update(int(n) for n in re.findall(r'\d+', message))
+        asked = re.findall(r'\bR\d+\b', asked)
+        refs = re.findall(r'\b(?:[A-G]\d+|T\d{3})\b', follow)
+        cited.update(asked)
+        problems += [ident + ' : référence inconnue ' + r for r in asked if r not in requirements]
+        problems += [ident + ' : référence inconnue ' + r for r in sorted(refs) if r not in ids | crit]
+        if kind in ('ajout', 'correction') and not (asked and refs):
+            problems.append(ident + ' : ' + kind + ' sans exigence ou sans tâche ni critère')
+    problems += [r + ' : aucune demande ne la cite' for r in sorted(requirements - cited, key=lambda r: int(r[1:]))]
+    holes = set(range(max(messages, default=-1) + 1)) - messages
+    return problems + ['message %d : absent du registre' % n for n in sorted(holes)]
+
+
 def check(db):
     problems = []
     ids = {t['id'] for t in db['tasks']}
@@ -136,6 +160,10 @@ def check(db):
         path = ROOT / 'docs' / name
         if not path.exists() or path.read_text(encoding='utf-8') != text:
             problems.append(name + ' : différent des données, lancer « render »')
+    ledger = ROOT / 'docs/DEMANDES.md'
+    if ledger.exists():
+        cahier = (ROOT / 'docs/CAHIER_DES_CHARGES.md').read_text(encoding='utf-8')
+        problems += demand_problems(ledger.read_text(encoding='utf-8'), cahier, ids, crit)
     version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
     if 'ProjectVersion=%s\n' % version not in (ROOT / 'Config/DefaultGame.ini').read_text(encoding='utf-8'):
         problems.append('DefaultGame.ini : ProjectVersion différent de VERSION')

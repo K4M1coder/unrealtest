@@ -82,6 +82,8 @@ version. Calculs lourds hors du fil de jeu ; instances et Nanite pour le répét
 - Agents en parallèle : un `git worktree` chacun (hors du dossier du projet).
 - **Les `.uasset` et `.umap` ne se fusionnent pas** : un seul agent à la fois modifie les contenus binaires ;
   les autres travaillent sur le C++, les scripts ou la documentation.
+- Délégation (Codex, Claude, autres, par ACP ou CLI) : en parallèle seulement si les tâches sont indépendantes
+  et utiles ainsi ; jamais pendant une mesure de performance.
 - Commits : [Conventional Commits](https://www.conventionalcommits.org/fr/) avec la tâche, ex.
   `feat(deplacement): plongee 3D (T016)`.
 - Livraison :

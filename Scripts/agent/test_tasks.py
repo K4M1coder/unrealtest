@@ -45,5 +45,32 @@ class ProofRevision(unittest.TestCase):
         self.assertEqual(tasks.resolve(self.rev[:8], self.root), self.rev)
 
 
+class DemandLedger(unittest.TestCase):
+    CAHIER = '| R1 | a | b |\n| R2 | c | d |\n'
+
+    def problems(self, *rows):
+        return tasks.demand_problems('\n'.join(rows), self.CAHIER, {'T001'}, {'C1'})
+
+    def test_a_traced_ledger_passes(self):
+        self.assertEqual(self.problems('| D1 | 0 | ajout | x | R1 | T001 |',
+                                       '| D2 | 1 | correction | y | R2 | C1 |',
+                                       '| D3 | 2 | question | z | | AGENTS.md |'), [])
+
+    def test_a_demand_without_follow_up_is_reported(self):
+        self.assertEqual(self.problems('| D1 | 0 | ajout | x | R1, R2 | plus tard |'),
+                         ['D1 : ajout sans exigence ou sans tâche ni critère'])
+
+    def test_unknown_references_are_reported(self):
+        self.assertEqual(self.problems('| D1 | 0 | ajout | x | R1, R2, R9 | T001, T999, G7 |'),
+                         ['D1 : référence inconnue R9', 'D1 : référence inconnue G7', 'D1 : référence inconnue T999'])
+
+    def test_a_requirement_without_demand_is_reported(self):
+        self.assertEqual(self.problems('| D1 | 0 | ajout | x | R1 | T001 |'), ['R2 : aucune demande ne la cite'])
+
+    def test_a_skipped_message_is_reported(self):
+        self.assertEqual(self.problems('| D1 | 0 | ajout | x | R1, R2 | T001 |', '| D2 | 2 | ajout | y | R1 | T001 |'),
+                         ['message 1 : absent du registre'])
+
+
 if __name__ == '__main__':
     unittest.main()
