@@ -1,0 +1,101 @@
+"""python -m unittest discover -s tests   (from the factory folder)"""
+import json
+import os
+import pathlib
+import sys
+import tempfile
+import unittest
+
+HERE = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
+from specfactory import install  # noqa: E402
+
+KIT = {'.specify/memory/constitution.md': 'kit\n', '.claude/skills/plan/SKILL.md': 'plan\n', 'CLAUDE.md': 'kit\n'}
+
+
+def fill(root, files):
+    for name, text in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode())
+
+
+def staged(folder):
+    """Stands for `specify init`: writes what Spec Kit would write."""
+    assert not folder.exists(), 'specify init refuses an existing folder'
+    fill(folder, dict(KIT, **{'.git/config': 'never copied\n'}))
+
+
+def read(root):
+    return {p.relative_to(root).as_posix(): p.read_text() for p in root.rglob('*') if p.is_file()}
+
+
+def folder(files=None):
+    root = pathlib.Path(tempfile.mkdtemp())
+    fill(root, files or {})
+    return root
+
+
+class Install(unittest.TestCase):
+    def test_adopting_adds_what_is_missing_and_overwrites_nothing(self):
+        root = folder({'CLAUDE.md': 'mine\n'})
+        report = install.install(root, 'adopt', staged)
+        self.assertEqual(report['kept'], ['CLAUDE.md'])
+        self.assertEqual(report['added'], ['.claude/skills/plan/SKILL.md', '.specify/memory/constitution.md'])
+        self.assertEqual(read(root)['CLAUDE.md'], 'mine\n')
+        self.assertNotIn('.git/config', read(root))
+
+    def test_a_new_project_must_be_empty(self):
+        with self.assertRaises(install.Refused):
+            install.install(folder({'a.txt': 'x'}), 'new', staged)
+        target = folder() / 'fresh'
+        self.assertEqual(len(install.install(target, 'new', staged)['added']), 3)
+
+    def test_adopting_needs_an_existing_project(self):
+        with self.assertRaises(install.Refused):
+            install.install(folder() / 'absent', 'adopt', staged)
+
+    def test_uninstall_removes_only_untouched_additions(self):
+        root = folder({'CLAUDE.md': 'mine\n'})
+        install.install(root, 'adopt', staged)
+        (root / '.specify/memory/constitution.md').write_text('rewritten by the project\n')
+        report = install.uninstall(root)
+        self.assertEqual(report['removed'], ['.claude/skills/plan/SKILL.md'])
+        self.assertEqual(report['kept'], ['.specify/memory/constitution.md'])
+        self.assertEqual(sorted(read(root)), ['.specify/memory/constitution.md', '.specify/specfactory.json', 'CLAUDE.md'])
+        self.assertFalse((root / '.claude').exists())
+
+    def test_installing_twice_keeps_the_record_of_the_first(self):
+        root = folder()
+        install.install(root, 'adopt', staged)
+        install.install(root, 'adopt', staged)
+        self.assertEqual(len(install.uninstall(root)['removed']), 3)
+        self.assertEqual(read(root), {})
+
+    def test_a_forged_record_cannot_delete_outside_the_project(self):
+        outside = folder({'victim.txt': 'keep me\n'})
+        root = folder()
+        record = {'files': {'../%s/victim.txt' % outside.name: install.digest(outside / 'victim.txt'),
+                            str(outside / 'victim.txt'): install.digest(outside / 'victim.txt')}}
+        fill(root, {'.specify/specfactory.json': json.dumps(record)})
+        self.assertEqual(install.uninstall(root)['removed'], [])
+        self.assertTrue((outside / 'victim.txt').exists())
+
+    @unittest.skipUnless(os.name == 'nt', 'junctions are a Windows thing; symlinks need rights there')
+    def test_nothing_is_written_through_a_junction(self):
+        import _winapi
+        outside, root = folder(), folder()
+        _winapi.CreateJunction(str(outside), str(root / '.claude'))
+        report = install.install(root, 'adopt', staged)
+        self.assertIn('.claude/skills/plan/SKILL.md', report['kept'])
+        self.assertEqual(read(outside), {})
+
+    def test_a_file_where_a_folder_is_needed_is_left_alone(self):
+        root = folder({'.claude': 'a file\n'})
+        report = install.install(root, 'adopt', staged)
+        self.assertIn('.claude/skills/plan/SKILL.md', report['kept'])
+        self.assertEqual(read(root)['.claude'], 'a file\n')
+
+
+if __name__ == '__main__':
+    unittest.main()

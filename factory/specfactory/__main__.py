@@ -3,7 +3,7 @@ import json
 import pathlib
 import sys
 
-from . import coverage, inventory
+from . import coverage, install, inventory
 
 
 def main():
@@ -17,7 +17,23 @@ def main():
     truth.add_argument('--out', required=True, help='JSON report, outside the project')
     truth.add_argument('--verify', help='command that proves the project works; run inside it, so work on a copy')
     truth.add_argument('--timeout', type=int, default=1800, help='seconds allowed to the verification')
+    put = commands.add_parser('install', help='set up Spec Kit; never replaces a file of the project')
+    put.add_argument('project')
+    put.add_argument('--mode', required=True, choices=['new', 'adopt'])
+    put.add_argument('--integration', default='claude', help='agent integration known to `specify`')
+    drop = commands.add_parser('uninstall', help='remove what install added and nobody changed since')
+    drop.add_argument('project')
     args = parser.parse_args()
+
+    if args.command in ('install', 'uninstall'):
+        try:
+            report = (install.install(args.project, args.mode, install.spec_kit(args.integration))
+                      if args.command == 'install' else install.uninstall(args.project))
+        except install.Refused as why:
+            sys.exit(str(why))
+        sys.stdout.reconfigure(encoding='utf-8')
+        print(json.dumps(report, ensure_ascii=False, indent=1))
+        return 0
 
     project, out = pathlib.Path(args.project).resolve(), pathlib.Path(args.out).resolve()
     if out.is_relative_to(project):

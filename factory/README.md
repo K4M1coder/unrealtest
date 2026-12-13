@@ -8,7 +8,13 @@ Disponible aujourd’hui : l’inventaire (étape 1), la couverture et la vérit
 
     python -m specfactory inventory CHEMIN_DU_PROJET --out CHEMIN_HORS_PROJET.json
     python -m specfactory check CHEMIN_DU_PROJET --out CHEMIN_HORS_PROJET.json --verify "commande de test"
+    python -m specfactory install CHEMIN --mode new|adopt [--integration claude]
+    python -m specfactory uninstall CHEMIN
     python -m unittest discover -s tests
+
+`install` demande la commande `specify` (Spec Kit). Il prépare Spec Kit à part, puis ne copie que les fichiers
+absents du projet et les inscrit dans `.specify/specfactory.json` ; `uninstall` retire ceux que personne n’a
+changés depuis. Un fichier existant (`CLAUDE.md`, par exemple) est laissé tel quel et listé dans `kept`.
 
 `check` lit `specs/NNN-nom/*.md`. Un fichier de code est couvert quand un de ces documents le nomme par son
 chemin complet. Une tâche cochée doit nommer des fichiers présents dans le projet, et `--verify` doit réussir ;
