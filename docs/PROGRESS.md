@@ -2,11 +2,11 @@
 
 ## Reprendre ici
 
-État au 2026-12-13 (après-midi) : compilation et 36 tests du jeu, 70 tests de l’usine réussis. Branche
+État au 2026-12-13 (après-midi) : compilation et 39 tests du jeu, 70 tests de l’usine réussis. Branche
 `agent/claude/T088-climat-biomes`, `master` et `main` au même point.
 
 ### Jeu (ordre tiré de `docs/veille/samples-ue.md`)
-1. T150 : règles de nage `PlanetSwim` et tests, en sortant la nage du composant (T044). Sans éditeur.
+1. T150 (fait) : règles de nage `PlanetSwim`, pas encore branchées au jeu.
 2. T151 puis T152 : `ABP_PlanetSwim` (Blend Space) puis `CR_PlanetSwim`. Un seul agent sur l’ABP.
 3. T034 et T072 : nappe sombre, puis absorption sous l’eau et retrait du flou ; ensuite T154 (caustiques).
 4. T130 : mesures, avec les réglages de l’eau ; aucun autre agent ni éditeur pendant la mesure.
