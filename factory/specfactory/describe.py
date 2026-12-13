@@ -14,7 +14,7 @@ import tempfile
 
 from . import inventory
 
-REQUIREMENT = re.compile(r'^- (E\d+)\b\s*(?:\[([^\]]*)\])?(.*)$', re.M)
+REQUIREMENT = re.compile(r'^- ([EC]\d+)\b\s*(?:\[([^\]]*)\])?(.*)$', re.M)
 EVIDENCE = re.compile(r'([\w.\-/\\]+\.\w+):(\d+)(?:-(\d+))?')
 STATUSES = ('observé', 'documenté', 'déduit', 'inconnu')
 
@@ -86,6 +86,23 @@ def control(text, root):
     return dict(counts), problems
 
 
+def ask(agent, work, request, timeout):
+    """The answer of the agent command to a request about the copy `work`."""
+    try:
+        # Run above the copy: nothing of the project is in the current folder, where programs and agents
+        # look for commands, modules and settings.
+        done = subprocess.run(agent, cwd=work.parent, shell=True, input=request.encode('utf-8'),
+                              capture_output=True, timeout=timeout,
+                              # And cmd.exe must not look there for commands either.
+                              env=dict(os.environ, NoDefaultCurrentDirectoryInExePath='1'))
+    except subprocess.TimeoutExpired:
+        raise Refused('agent arrêté après %d s' % timeout)
+    if done.returncode:
+        raise Refused('l’agent a échoué (code %d) : %s' % (done.returncode,
+                                                         done.stderr.decode('utf-8', 'replace')[-800:]))
+    return done.stdout.decode('utf-8', 'replace').replace('\r\n', '\n')
+
+
 def describe(project, feature, name, agent, out, with_docs=True, exclude=(), timeout=1800):
     root, out = pathlib.Path(project).resolve(), pathlib.Path(out).resolve()
     if out.is_relative_to(root):
@@ -96,19 +113,7 @@ def describe(project, feature, name, agent, out, with_docs=True, exclude=(), tim
         work = pathlib.Path(temporary).resolve() / 'project'
         work.mkdir()
         copy(root, work, with_docs, exclude)
-        try:
-            # Run above the copy: nothing of the project is in the current folder, where programs and agents
-            # look for commands, modules and settings.
-            done = subprocess.run(agent, cwd=work.parent, shell=True, input=REQUEST.format(feature=feature).encode('utf-8'),
-                                  capture_output=True, timeout=timeout,
-                                  # And cmd.exe must not look there for commands either.
-                                  env=dict(os.environ, NoDefaultCurrentDirectoryInExePath='1'))
-        except subprocess.TimeoutExpired:
-            raise Refused('agent arrêté après %d s' % timeout)
-        if done.returncode:
-            raise Refused('l’agent a échoué (code %d) : %s' % (done.returncode,
-                                                             done.stderr.decode('utf-8', 'replace')[-800:]))
-        text = done.stdout.decode('utf-8', 'replace').replace('\r\n', '\n')
+        text = ask(agent, work, REQUEST.format(feature=feature), timeout)
         counts, problems = control(text, work)
     spec = out / 'specs' / name / 'spec.md'
     spec.parent.mkdir(parents=True, exist_ok=True)

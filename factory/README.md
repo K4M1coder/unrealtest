@@ -3,15 +3,17 @@
 Adopter un projet existant avec Spec Kit, ou en démarrer un. Dossier autonome : Python 3.9 ou plus, aucun
 paquet, rien n’est lu en dehors du dossier et du projet désigné.
 
-Disponible aujourd’hui : inventaire (étape 1), copie de travail et rétro-spécification d’une fonctionnalité (étapes 0, 2
-et 4), couverture et vérité des tâches (5 et 6), installation de Spec Kit. Restent la constitution, le découpage en
-fonctionnalités, la revue et l’achèvement.
+Disponible aujourd’hui : inventaire (1), rétro-spécification d’un projet avec constitution et relecture par un second
+agent (0 à 4, 7), couverture et vérité des tâches (5, 6), achèvement sous forme de correctif (8, 9), installation de
+Spec Kit.
 
     python -m specfactory inventory CHEMIN_DU_PROJET --out CHEMIN_HORS_PROJET.json
     python -m specfactory check CHEMIN_DU_PROJET --out CHEMIN_HORS_PROJET.json --verify "commande de test"
     python -m specfactory install CHEMIN --mode new|adopt [--integration claude]
     python -m specfactory uninstall CHEMIN
     python -m specfactory describe CHEMIN --feature "..." --name 001-nom --agent "commande" --out DOSSIER [--without-docs]
+    python -m specfactory adopt CHEMIN --agent "écrit" --reviewer "relit" --out DOSSIER [--without-docs] [--max-features 12]
+    python -m specfactory finish CHEMIN --agent "modifie" --verify "test" --out DOSSIER [--request "nouveauté"]
     python -m unittest discover -s tests
 
 `install` demande la commande `specify` (Spec Kit). Il prépare Spec Kit à part, puis ne copie que les fichiers
@@ -26,6 +28,15 @@ Limites : le contrôle vérifie que la ligne existe, pas qu’elle prouve la phr
 (un agent qui peut lire tout le disque le peut encore, avec vos variables d’environnement et vos réglages
 personnels) ; le code copié part chez le fournisseur de l’agent. Sur un projet hostile, utilisez une machine ou un
 conteneur isolé.
+
+`adopt` écrit hors du projet : `features.md`, `memory/constitution.md`, `specs/NNN-nom/spec.md`, `reviews/`, et dit
+les fichiers de code qu’aucune spec ne couvre. Ce qui est déjà écrit n’est pas redemandé : après un arrêt, relancez
+la même commande. Un écart « bloquant » du relecteur donne le code de sortie 1.
+
+`finish` fait travailler l’agent dans une copie (`--agent "claude -p --permission-mode acceptEdits --strict-mcp-config"`),
+lance `--verify` dans cette copie et rend `changes.patch`, à relire puis appliquer avec `git apply`. La vérification
+exécute le code écrit par l’agent : sur un projet ou un agent douteux, utilisez une machine isolée. `plan.md` et
+`tasks.md` rétrospectifs ne sont pas encore produits.
 
 `check` lit `specs/NNN-nom/*.md`. Un fichier de code est couvert quand un de ces documents le nomme par son
 chemin complet. Une tâche cochée doit nommer des fichiers présents dans le projet, et `--verify` doit réussir ;
