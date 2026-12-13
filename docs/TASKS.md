@@ -4,11 +4,11 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**56 / 141 tâches vérifiées.**
+**57 / 141 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 13 / 24 |
+| M0 | Socle technique et suivi | 14 / 24 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
 | M2 | Déplacements (Apex, escalade, plongée) | 4 / 9 |
 | M3 | Véhicules, orbite et EVA | 3 / 8 |
@@ -34,7 +34,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T116 · Usine : dossier factory/ exportable, inventaire déterministe d'un projet (étape 1), testé hors du dépôt — F14
 - [x] T117 · Usine : matrice de couverture et vérité des tâches (étapes 5 et 6), testées — F15
 - [ ] T118 · Usine : rétro-spécifier une fonctionnalité de ce projet sans donner docs/ à l'agent, comparer à la réponse attendue — F15
-- [ ] T132 · Usine : installer Spec Kit en mode new et adopt, sans écraser, désinstallable ; essai hors du dépôt — F14 (après T116)
+- [x] T132 · Usine : installer Spec Kit en mode new et adopt, sans écraser, désinstallable ; essai hors du dépôt — F14 (après T116)
 - [ ] T133 · Usine : examiner speckit-baseline, Brownfield et BrownKit avant d’écrire les étapes 2 à 4 — F15
 - [ ] T134 · Usine : faits, constitution et rétro-spécifications de chaque fonctionnalité (étapes 2 à 4) — F15 (après T118)
 - [ ] T135 · Usine : copie de travail, limites fixées à l’avance et revue par un autre fournisseur (étapes 0 et 7) — F14, F17 (après T132)
