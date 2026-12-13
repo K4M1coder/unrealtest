@@ -8,14 +8,15 @@ from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
-from specfactory import describe  # noqa: E402
+from specfactory import describe, designation  # noqa: E402
 
 FILES = {'src/app.py': 'a\nb\nc\n', 'tests/test_app.py': 't\n', 'docs/answer.md': 'secret answer\n',
          'README.md': 'r\n', '.env': 'KEY=1\n', 'conf.ini': 'x=1\n', 'art/big.bin': '0'}
 
 
-def project(files=FILES):
+def project(files=FILES, listed=('src/', 'tests/', 'docs/', '*.md')):
     root = pathlib.Path(tempfile.mkdtemp())
+    files = dict(files, **{designation.LIST: '\n'.join(listed)})
     for name, text in files.items():
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -37,7 +38,7 @@ def agent(text):
 class Copy(unittest.TestCase):
     def copied(self, **options):
         target = pathlib.Path(tempfile.mkdtemp()) / 'copy'
-        describe.copy(project(), target, **options)
+        designation.copy(project(), target, **options)
         return names(target)
 
     def test_only_code_and_documents_travel(self):
@@ -50,16 +51,16 @@ class Copy(unittest.TestCase):
         key = '-----BEGIN RSA ' + 'PRIVATE KEY-----\nabc\n'
         root = project({'src/app.py': 'a\n', 'secrets.py': 'P = 1\n', 'conf/credentials.txt': 'x\n',
                         'src/client.py': 'KEY = "AKIA' + 'ABCDEFGHIJKLMNOP"\n', 'docs/notes.md': key,
-                        'src/passwords_test.py': 'x\n'})
+                        'src/passwords_test.py': 'x\n'}, ['**/*'])
         target = pathlib.Path(tempfile.mkdtemp()) / 'copy'
-        describe.copy(root, target)
+        designation.copy(root, target)
         self.assertEqual(names(target), ['src/app.py'])
 
     def test_a_secret_far_into_a_file_is_still_seen(self):
         far = '#' * (1 << 20) + '\nKEY = "AKIA' + 'ABCDEFGHIJKLMNOP"\n'
         astride = '#' * ((1 << 20) - 12) + ' AKIA' + 'ABCDEFGHIJKLMNOP\n'
         target = pathlib.Path(tempfile.mkdtemp()) / 'copy'
-        describe.copy(project({'src/app.py': 'a\n', 'src/far.py': far, 'src/astride.py': astride}), target)
+        designation.copy(project({'src/app.py': 'a\n', 'src/far.py': far, 'src/astride.py': astride}), target)
         self.assertEqual(names(target), ['src/app.py'])
 
     def test_a_folder_can_be_left_out(self):

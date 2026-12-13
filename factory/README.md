@@ -11,6 +11,9 @@ Spec Kit.
     python -m specfactory check CHEMIN_DU_PROJET --out CHEMIN_HORS_PROJET.json --verify "commande de test"
     python -m specfactory install CHEMIN --mode new|adopt [--integration claude]
     python -m specfactory uninstall CHEMIN
+    python -m specfactory files CHEMIN
+    python -m specfactory cases CHEMIN [--evaluator "commande"]
+    python -m specfactory allow|deny CHEMIN FICHIER --reason "pourquoi"
     python -m specfactory describe CHEMIN --feature "..." --name 001-nom --agent "commande" --out DOSSIER [--without-docs]
     python -m specfactory adopt CHEMIN --agent "écrit" --reviewer "relit" --out DOSSIER [--without-docs] [--max-features 12] [--revisions 1]
     python -m specfactory finish CHEMIN --agent "modifie" --verify "test" --out DOSSIER [--request "nouveauté"]
@@ -25,7 +28,22 @@ contrôle et l’écriture ou le retrait n’est pas revu) ; un dossier est reco
 dossier recréé au même chemin peut reprendre le même numéro (surtout sous Linux) : `uninstall` retirerait alors les
 fichiers identiques à ceux qu’il avait ajoutés.
 
-`describe` copie le code (ni secrets, ni réglages, ni binaires) dans un dossier temporaire et lance votre agent
+**Les agents ne reçoivent que les fichiers désignés** dans `specfactory.files`, à la racine du projet : un chemin ou
+un motif par ligne (`*` dans un dossier, `**/` à toute profondeur, `dossier/` tout son contenu, `#` commentaire).
+Sans cette liste, rien n’est copié. `files` en propose une première, à relire. Un fichier désigné qui ressemble à un
+secret est retenu. Il devient un « cas », comme tout fichier de code non désigné.
+
+`cases` montre les cas ; `--evaluator` y ajoute l’avis d’un agent, qui ne reçoit que le chemin, la règle et la ligne
+masquée, dans un dossier vide (au mieux « exception » ou « refus » ; il ne décide rien). Au clavier, `cases` vous
+demande votre réponse, sinon utilisez `allow` ou `deny`. La réponse est écrite dans `specfactory.decisions.json` et
+vaut pour le contenu actuel du fichier : modifié, la question revient. Un cas sur du code fait échouer `describe`,
+`adopt` et `finish` ; un correctif qui modifie la liste ou les décisions est signalé.
+
+Limites : le masquage garde les mots simples hors de la valeur suspecte (un mot de passe d’un seul mot, écrit sans
+guillemets ailleurs sur la ligne, resterait lisible) ; le chemin du fichier est montré. Changer la liste ne refait
+pas les documents qu’`adopt` a déjà écrits : utilisez un autre `--out`.
+
+`describe` copie les fichiers désignés dans un dossier temporaire et lance votre agent
 juste au-dessus (la demande sur son entrée, la spec sur sa sortie), puis contrôle que chaque exigence a un statut
 et des preuves `fichier:ligne` qui existent. Exemple, lecture seule et sans serveur MCP :
 `--agent "claude -p --allowedTools Read,Glob,Grep --strict-mcp-config"`.
@@ -36,8 +54,8 @@ conteneur isolé. `describe`, `adopt` et `finish` refusent un dossier temporaire
 projet.
 
 `adopt` écrit hors du projet : `features.md`, `memory/constitution.md`, `specs/NNN-nom/spec.md`, `reviews/`, `revisions/` (versions refusées puis corrigées, `--revisions` fois au plus), et dit
-les fichiers de code qu’aucune spec ne couvre. `withheld` nomme les fichiers pris pour des secrets et non copiés ;
-un fichier de code retenu ainsi fait échouer le passage. Ce qui est déjà écrit n’est pas redemandé : après un arrêt, relancez
+les fichiers de code qu’aucune spec ne couvre. `cases` et `withheld` disent ce qui n’a pas été copié (`--evaluator` pour l’avis).
+Ce qui est déjà écrit n’est pas redemandé : après un arrêt, relancez
 la même commande. Un écart « bloquant » du relecteur donne le code de sortie 1.
 
 `flow start CHEMIN --agent claude --task T001` ouvre la branche `agent/claude/T001` dans un `git worktree` à côté
@@ -55,8 +73,8 @@ rubriques non publiées (retrait : majeur, mineur avant 1.0 ; ajout ou changemen
 programme peut voir : spécification avec critères d’acceptation, tâches qui nomment un fichier, commits de code
 accompagnés d’un essai et d’une tâche. Le reste se juge par la relecture d’un autre agent, et l’outil le dit.
 
-`finish` copie code, documents et réglages (`--include` pour des données ou des ressources), fait travailler l’agent
-dans cette copie (`--agent "claude -p --permission-mode acceptEdits --strict-mcp-config"`),
+`finish` copie les fichiers désignés (désignez aussi `specs/`, les réglages et les données que les essais lisent),
+fait travailler l’agent dans cette copie (`--agent "claude -p --permission-mode acceptEdits --strict-mcp-config"`),
 puis lance `--verify` sur une copie neuve où le correctif est appliqué, et rend `changes.patch`, à relire puis appliquer avec `git apply`. La vérification
 exécute le code écrit par l’agent. Ni l’agent ni la vérification ne sont enfermés dans la copie : ils tournent sous
 votre compte et peuvent modifier le projet d’origine ; sur un projet ou un agent douteux, utilisez une machine isolée. `plan.md` et

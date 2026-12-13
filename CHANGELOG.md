@@ -4,6 +4,11 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 
 ## [Non publié]
 
+### Changé
+- Usine : les agents ne reçoivent plus que les fichiers désignés dans `specfactory.files` (sans liste, rien n’est
+  copié) ; les fichiers écartés remontent comme des cas, qu’un agent peut évaluer et que l’utilisateur tranche
+  (`files`, `cases`, `allow`, `deny`). L’option `--include` de `finish` est remplacée par la liste.
+
 ### Corrigé
 - À la surface, immobile, le personnage ne bascule plus sans cesse entre flotter et nager (la houle suffisait à
   déclencher la brasse) ; les avant-bras godillent devant la poitrine et les jambes battent en alternance.

@@ -17,6 +17,7 @@ PROJECT = {'calc.py': 'def add(a, b):\n    return a + b\n',
 
 def project(files=PROJECT):
     root = pathlib.Path(tempfile.mkdtemp())
+    files = dict({'specfactory.files': '**/*\n'}, **files)
     for name, text in files.items():
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -121,7 +122,7 @@ class Adopt(unittest.TestCase):
         return adopt.adopt(root, command, reviewer, out, **options), root, out
 
     def test_produces_constitution_specs_coverage_and_review(self):
-        before = sorted(PROJECT)
+        before = sorted([*PROJECT, 'specfactory.files'])
         report, root, out = self.run_adopt()
         self.assertEqual(report['problems'], [])
         self.assertEqual(list(report['features']), ['001-addition'])
@@ -170,7 +171,8 @@ class Adopt(unittest.TestCase):
         report, *_ = self.run_adopt(root=project(files))
         self.assertEqual(['.env', 'login.py'], report['withheld'])
         said = [p for p in report['problems'] if 'secret' in p]
-        self.assertEqual(['login.py : code écarté de la copie, pris pour un secret'], said)
+        self.assertEqual([], said)
+        self.assertIn('login.py : code écarté de la copie (détection)', report['problems'])
 
     def test_a_feature_naming_a_missing_file_is_reported(self):
         cut = agent('''
@@ -252,7 +254,8 @@ tasks.write_text(tasks.read_text().replace("[ ]", "[x]"))
         looks = agent('pathlib.Path(%r).write_text(repr(sorted(p.name for p in pathlib.Path("project").rglob("*") '
                       'if p.is_file())))\n' % str(seen))
         root = project(dict(PROJECT, **{'secrets.py': 'P = 1\n', 'credentials.txt': 'x\n', 'art.bin': '0',
-                                        '.env': 'K=1\n'}))
+                                        '.env': 'K=1\n',
+                                        'specfactory.files': '*.py\ncredentials.txt\n.env\n'}))
         finish.finish(root, looks, CHECK, pathlib.Path(tempfile.mkdtemp()))
         self.assertEqual(seen.read_text(), repr(['calc.py', 'test_calc.py']))
 

@@ -8,7 +8,7 @@ import pathlib
 import re
 import unicodedata
 
-from . import coverage, describe, inventory
+from . import coverage, describe, designation, evaluation
 
 Refused = describe.Refused
 
@@ -70,7 +70,8 @@ def blocking(review):
     return [ident for ident, level in FINDING.findall(review) if level == 'bloquant']
 
 
-def adopt(project, writer, reviewer, out, with_docs=True, exclude=(), max_features=12, timeout=1800, revisions=0):
+def adopt(project, writer, reviewer, out, with_docs=True, exclude=(), max_features=12, timeout=1800, revisions=0,
+          evaluator=None):
     root, out = pathlib.Path(project).resolve(), pathlib.Path(out).resolve()
     if out.is_relative_to(root):
         raise Refused('la sortie doit être hors du projet analysé')
@@ -79,11 +80,10 @@ def adopt(project, writer, reviewer, out, with_docs=True, exclude=(), max_featur
     problems, features = [], {}
     with describe.temporary(root) as scratch:
         work = pathlib.Path(scratch).resolve() / 'project'
-        work.mkdir()
-        withheld = describe.copy(root, work, with_docs, exclude)
+        cases, withheld = designation.copy(root, work, with_docs, exclude)
         # Nothing else would show them: coverage only looks at the copy.
-        problems += ['%s : code écarté de la copie, pris pour un secret' % name for name in withheld
-                     if pathlib.PurePosixPath(name).suffix.lower() in inventory.LANGUAGES]
+        problems += designation.problems(cases)
+        cases = evaluation.evaluate(cases, evaluator, timeout)
 
         cut = kept(out / 'features.md', lambda: describe.ask(writer, work, CUT, timeout))
         found = FEATURE.findall(cut)
@@ -130,4 +130,5 @@ def adopt(project, writer, reviewer, out, with_docs=True, exclude=(), max_featur
             features[name] = {'requirements': counts, 'findings': len(findings)}
 
         uncovered = coverage.check(work, specs=out / 'specs')['uncovered']
-    return {'features': features, 'uncovered': uncovered, 'withheld': withheld, 'problems': problems}
+    return {'features': features, 'uncovered': uncovered, 'cases': cases, 'withheld': withheld,
+            'problems': problems}

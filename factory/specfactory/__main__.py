@@ -3,7 +3,7 @@ import json
 import pathlib
 import sys
 
-from . import adopt, coverage, describe, finish, flow, install, inventory, release, rules
+from . import adopt, coverage, describe, designation, evaluation, finish, flow, install, inventory, release, rules
 
 
 def main():
@@ -49,7 +49,19 @@ def main():
     end.add_argument('--out', required=True, help='folder outside the project')
     end.add_argument('--request', default='', help='something new to specify, then implement')
     end.add_argument('--timeout', type=int, default=3600)
-    end.add_argument('--include', action='append', default=[], help='path prefix of assets or data the tests need')
+    for command in (whole, end):
+        command.add_argument('--evaluator', help='agent that advises on the files left out of the copy')
+    files = commands.add_parser('files', help='propose the list of files the agents may receive')
+    files.add_argument('project')
+    seen = commands.add_parser('cases', help='files left out: advice, and your answer when at a keyboard')
+    seen.add_argument('project')
+    seen.add_argument('--evaluator', help='agent that advises; it never receives a file')
+    seen.add_argument('--timeout', type=int, default=600)
+    for verb in ('allow', 'deny'):
+        answer = commands.add_parser(verb, help='your decision about one file, for its present content')
+        answer.add_argument('project')
+        answer.add_argument('path')
+        answer.add_argument('--reason', required=True)
     work = commands.add_parser('flow', help='one branch and worktree per agent: start a task, then finish it')
     work.add_argument('step', choices=['start', 'finish'])
     work.add_argument('project')
@@ -75,6 +87,22 @@ def main():
             sys.exit(str(why))
         sys.stdout.reconfigure(encoding='utf-8')
         print(json.dumps(report, ensure_ascii=False, indent=1))
+        return 0
+
+    if args.command in ('files', 'cases', 'allow', 'deny'):
+        sys.stdout.reconfigure(encoding='utf-8')
+        try:
+            if args.command == 'files':
+                print('%d fichiers proposés dans %s : relisez-le' % (designation.propose(args.project),
+                                                                     designation.LIST))
+            elif args.command == 'cases':
+                found = evaluation.review(args.project, args.evaluator, args.timeout,
+                                          input if sys.stdin.isatty() else None)
+                print(json.dumps(found, ensure_ascii=False, indent=1))
+            else:
+                designation.decide(args.project, args.path, args.command == 'allow', args.reason)
+        except designation.Refused as why:
+            sys.exit(str(why))
         return 0
 
     if args.command == 'rules':
@@ -118,10 +146,10 @@ def main():
         try:
             if args.command == 'adopt':
                 report = adopt.adopt(args.project, args.agent, args.reviewer, args.out, not args.without_docs,
-                                     args.exclude, args.max_features, args.timeout, args.revisions)
+                                     args.exclude, args.max_features, args.timeout, args.revisions, args.evaluator)
             else:
                 report = finish.finish(args.project, args.agent, args.verify, args.out, args.request, args.timeout,
-                                       args.include)
+                                       args.evaluator)
         except describe.Refused as why:
             sys.exit(str(why))
         sys.stdout.reconfigure(encoding='utf-8')
