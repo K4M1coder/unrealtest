@@ -52,6 +52,67 @@ APPROVES = agent('print("Aucun écart.")\n')
 OBJECTS = agent('print("- A1 [bloquant] La soustraction manque (calc.py:1)")\n')
 
 
+def revising_writer():
+    """Writes a specification that misses the subtraction, and adds it when told to revise."""
+    log = pathlib.Path(tempfile.mkdtemp()) / 'calls'
+    command = agent('''
+kind = ("revision" if "REVISION" in request else "cut" if "DECOUPAGE" in request
+        else "rules" if "CONSTITUTION" in request else "spec")
+with open(%r, "a") as log:
+    log.write(kind + "\\n")
+if kind == "cut":
+    print("- F1 [addition] Additionner : calc.py, test_calc.py")
+elif kind == "rules":
+    print("- C1 [observé] Chaque règle a un essai (test_calc.py:2)")
+else:
+    print("- E1 [observé] La somme de deux nombres (calc.py:2)")
+    if kind == "revision" and "La soustraction manque" in request:
+        print("- E2 [inconnu] La soustraction")
+''' % str(log))
+    return command, log
+
+
+WANTS_SUBTRACTION = agent('''
+print("Aucun écart." if "E2 [inconnu] La soustraction" in request else "- A1 [bloquant] La soustraction manque (calc.py:1)")
+''')
+
+
+class Revision(unittest.TestCase):
+    def run_adopt(self, reviewer, out, root, **options):
+        command, log = revising_writer()
+        report = adopt.adopt(root, command, reviewer, out, **options)
+        return report, log.read_text().split() if log.is_file() else []
+
+    def setUp(self):
+        self.root, self.out = project(), pathlib.Path(tempfile.mkdtemp())
+
+    def test_the_writer_corrects_what_the_review_refused(self):
+        report, calls = self.run_adopt(WANTS_SUBTRACTION, self.out, self.root, revisions=2)
+        self.assertEqual(report['problems'], [])
+        self.assertEqual(calls.count('revision'), 1)
+        folder = self.out / 'specs/001-addition'
+        self.assertIn('soustraction', (folder / 'spec.md').read_text(encoding='utf-8'))
+        self.assertEqual([p.name for p in folder.iterdir()], ['spec.md'])
+        # The refused version stays readable, outside the specifications.
+        self.assertNotIn('soustraction', (self.out / 'revisions/001-addition.0.md').read_text(encoding='utf-8'))
+
+    def test_revisions_stop_at_the_limit(self):
+        report, calls = self.run_adopt(OBJECTS, self.out, self.root, revisions=2)
+        self.assertEqual(report['problems'], ['001-addition A1 : écart bloquant'])
+        self.assertEqual(calls.count('revision'), 2)
+
+    def test_a_second_run_asks_nothing_again(self):
+        first, _ = self.run_adopt(WANTS_SUBTRACTION, self.out, self.root, revisions=2)
+        second, calls = self.run_adopt(OBJECTS, self.out, self.root, revisions=2)
+        self.assertEqual(calls, [])
+        self.assertEqual(second['problems'], first['problems'])
+
+    def test_no_revision_unless_asked_for(self):
+        report, calls = self.run_adopt(WANTS_SUBTRACTION, self.out, self.root)
+        self.assertEqual(calls.count('revision'), 0)
+        self.assertEqual(report['problems'], ['001-addition A1 : écart bloquant'])
+
+
 class Adopt(unittest.TestCase):
     def run_adopt(self, reviewer=APPROVES, writer_command=None, out=None, root=None, **options):
         root = root or project()
@@ -76,6 +137,11 @@ class Adopt(unittest.TestCase):
     def test_findings_written_without_a_dash_are_read(self):
         report, *_ = self.run_adopt(reviewer=agent('print("A1 [bloquant] E1 est faux (calc.py:1)")\n'))
         self.assertEqual(report['problems'], ['001-addition A1 : écart bloquant'])
+
+    def test_approval_has_to_be_the_whole_answer(self):
+        hedges = agent('print("Je ne peux pas écrire « Aucun écart. » : E1 me semble faux.")\n')
+        report, *_ = self.run_adopt(reviewer=hedges)
+        self.assertEqual(report['problems'], ['001-addition : relecture illisible'])
 
     def test_an_unreadable_review_does_not_pass_silently(self):
         report, *_ = self.run_adopt(reviewer=agent('print("tout va bien je pense")\n'))
@@ -136,6 +202,11 @@ class Finish(unittest.TestCase):
     def test_work_that_fails_the_verification_is_reported(self):
         report = finish.finish(project(WITH_TASK), agent('pass\n'), CHECK, pathlib.Path(tempfile.mkdtemp()))
         self.assertEqual(report['problems'], ['vérification en échec (code 1)', 'tâches encore ouvertes : 001-a T001'])
+
+    def test_a_task_cannot_be_dropped_instead_of_done(self):
+        drops = agent('pathlib.Path("project/specs/001-a/tasks.md").unlink()\n')
+        report = finish.finish(project(WITH_TASK), drops, CHECK, pathlib.Path(tempfile.mkdtemp()))
+        self.assertIn('tâches disparues : 001-a T001', report['problems'])
 
     def test_a_file_the_patch_cannot_carry_is_reported(self):
         writes_ignored = agent('pathlib.Path("project/local.cfg").write_text("x")\n')

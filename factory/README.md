@@ -12,7 +12,7 @@ Spec Kit.
     python -m specfactory install CHEMIN --mode new|adopt [--integration claude]
     python -m specfactory uninstall CHEMIN
     python -m specfactory describe CHEMIN --feature "..." --name 001-nom --agent "commande" --out DOSSIER [--without-docs]
-    python -m specfactory adopt CHEMIN --agent "écrit" --reviewer "relit" --out DOSSIER [--without-docs] [--max-features 12]
+    python -m specfactory adopt CHEMIN --agent "écrit" --reviewer "relit" --out DOSSIER [--without-docs] [--max-features 12] [--revisions 1]
     python -m specfactory finish CHEMIN --agent "modifie" --verify "test" --out DOSSIER [--request "nouveauté"]
     python -m unittest discover -s tests
 
@@ -30,7 +30,7 @@ Limites : le contrôle vérifie que la ligne existe, pas qu’elle prouve la phr
 personnels) ; le code copié part chez le fournisseur de l’agent. Sur un projet hostile, utilisez une machine ou un
 conteneur isolé.
 
-`adopt` écrit hors du projet : `features.md`, `memory/constitution.md`, `specs/NNN-nom/spec.md`, `reviews/`, et dit
+`adopt` écrit hors du projet : `features.md`, `memory/constitution.md`, `specs/NNN-nom/spec.md`, `reviews/`, `revisions/` (versions refusées puis corrigées, `--revisions` fois au plus), et dit
 les fichiers de code qu’aucune spec ne couvre. Ce qui est déjà écrit n’est pas redemandé : après un arrêt, relancez
 la même commande. Un écart « bloquant » du relecteur donne le code de sortie 1.
 
