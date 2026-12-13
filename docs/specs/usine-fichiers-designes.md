@@ -1,6 +1,6 @@
 # Spec : fichiers désignés et agent évaluateur des exceptions (R70, T161)
 
-**État : à approuver par le titulaire. Aucun code avant.**
+**État : approuvée par le titulaire le 2026-12-13.** Plan : `docs/superpowers/plans/2026-12-13-fichiers-designes.md`.
 
 ## Besoin
 La détection de secrets rate des formes (jeton GitLab) et se trompe (`inventory.py` retiré). Le titulaire choisit :
