@@ -7,6 +7,7 @@ namespace PlanetReadout
 {
 	struct FData
 	{
+		int32 Seed = 0;
 		double TemperatureC = 15.0;
 		float AirHumidity = 50.f;        // percent
 		const TCHAR* Ground = TEXT("");  // state of the surface under the feet

@@ -1568,13 +1568,13 @@
    "id": "T102",
    "milestone": "M7",
    "title": "Graine de la partie : ligne de commande et un seul tirage pour tout le monde procédural",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "Claude",
    "criteria": [
     "E12"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "Test Seed.OneSeedOneWorld ; scenario gait -PlanetSeed=42 : deux passes identiques, monde different de la graine par defaut",
    "note": "",
    "updated": "2026-12-13"
   },
@@ -2247,8 +2247,8 @@
   {
    "id": "E12",
    "text": "Une même graine redonne le même monde (relief, végétation, météo, placements), aussi depuis la ligne de commande des essais",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "test et scenario a graine imposee ; faune et placements futurs a brancher ; la meteo depend du temps ecoule"
   },
   {
    "id": "E13",
@@ -2277,7 +2277,7 @@
   },
   {
    "date": "2026-12-13",
-   "got": 38,
+   "got": 39,
    "total": 98
   }
  ]

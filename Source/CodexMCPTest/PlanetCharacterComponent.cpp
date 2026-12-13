@@ -1083,6 +1083,7 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 		const double Depth = Planet->SeaHeightAt(Where) - Planet->AltitudeAt(Where);
 
 		PlanetReadout::FData Data;
+		Data.Seed = Shape.Seed;
 		Data.TemperatureC = Climate.TemperatureC;
 		Data.AirHumidity = PlanetReadout::AirHumidity(Climate.Moisture, Weather.Rain, Weather.Fog);
 		// What the place holds plus what the weather added, as the terrain material shows it.

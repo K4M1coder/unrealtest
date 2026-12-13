@@ -1,5 +1,7 @@
 #include "PlanetScript.h"
 #include "PlanetKeys.h"
+#include "ProceduralPlanet.h"
+#include "EngineUtils.h"
 
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -262,7 +264,12 @@ void UPlanetScriptSubsystem::RunFrame()
 	FPlanetScriptMetrics Metrics;
 	Metrics.Frame = Frame;
 	Metrics.Speed = Character->GetVelocity().Size();
+	// Altitude above the sea: the world Z means nothing once the planet has turned under the player.
 	Metrics.Height = Character->GetActorLocation().Z;
+	for (TActorIterator<AProceduralPlanet> It(Character->GetWorld()); It; ++It)
+	{
+		Metrics.Height = It->AltitudeAt(Character->GetActorLocation());
+	}
 	Travelled += Character->GetVelocity().Size2D() / PlanetScript::FramesPerSecond;
 	Metrics.Distance = Travelled;
 	Metrics.Mode = Movement ? int32(Movement->MovementMode) : -1;
