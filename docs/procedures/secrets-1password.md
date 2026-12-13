@@ -1,13 +1,14 @@
 # Secrets des agents : 1Password et compte de service (R71, T162)
 
-**État : à mettre en place par le titulaire ; à vérifier ensuite par un agent.**
+**État : en place le 2026-12-13.** Compte de service `agents-pc`, coffre `Agents` seul visible, jeton déposé.
+À renouveler avant son expiration (90 jours, soit vers le 2027-03-13).
 
 ## Règles
 - Les agents n’ont que le coffre **Agents**. N’y mettre que ce qu’ils ont le droit de lire.
 - Le jeton n’est jamais écrit dans le dépôt, un journal, un message de commit ou une conversation.
 - Un secret s’utilise par référence (`op://Agents/élément/champ`) avec `op run` ou `op read` vers le programme qui
   en a besoin ; on ne l’affiche pas.
-- Les agents lancés par l’usine ne reçoivent pas la variable `OP_SERVICE_ACCOUNT_TOKEN` (à coder, T162).
+- Les agents et vérifications lancés par l’usine ne reçoivent pas les variables `OP_*`.
 
 ## Mise en place (titulaire, dans son propre terminal PowerShell 7)
 1. `winget install 1password-cli`, puis dans l’application 1Password : Paramètres > Développeur > « Intégrer avec

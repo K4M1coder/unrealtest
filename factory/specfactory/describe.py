@@ -5,7 +5,6 @@ standard output. Nothing here trusts the answer: every requirement must say how 
 that exist.
 """
 import collections
-import os
 import pathlib
 import re
 import shutil
@@ -99,9 +98,7 @@ def ask(agent, work, request, timeout):
         # Run above the copy: nothing of the project is in the current folder, where programs and agents
         # look for commands, modules and settings.
         done = subprocess.run(agent, cwd=work.parent, shell=True, input=request.encode('utf-8'),
-                              capture_output=True, timeout=timeout,
-                              # And cmd.exe must not look there for commands either.
-                              env=dict(os.environ, NoDefaultCurrentDirectoryInExePath='1'))
+                              capture_output=True, timeout=timeout, env=inventory.environment())
     except subprocess.TimeoutExpired:
         raise Refused('agent arrêté après %d s' % timeout)
     if done.returncode:

@@ -52,6 +52,14 @@ def executable(name):
     return None
 
 
+def environment():
+    """What a command started for a project inherits: not the keys of the operator's secret store (1Password),
+    and no search of the current folder for programs on Windows."""
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith('OP_')}
+    env['NoDefaultCurrentDirectoryInExePath'] = '1'
+    return env
+
+
 def git(root, *args):
     """Git on a project that is not trusted: its settings can name commands for Git to run."""
     env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
