@@ -2251,6 +2251,86 @@
    "proof": "",
    "note": "Demande 56. Base actuelle : deux séquences en boucle (SwimIdleAnimation, SwimAnimation) jouées dans UpdateSwim, sans direction ni vitesse.",
    "updated": "2026-12-13"
+  },
+  {
+   "id": "T145",
+   "milestone": "M4",
+   "title": "Veille des exemples Unreal : techniques retenues, puis plan et tâches du jeu mis à jour (docs/veille/samples-ue.md)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F8"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T146",
+   "milestone": "M0",
+   "title": "Usine : règles de départ DDD, SDD, TDD, SOLID, KISS, DRY, SMART, PDCA et leurs contrôles dans le projet traité",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F21"
+   ],
+   "depends": [
+    "T132"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T147",
+   "milestone": "M0",
+   "title": "Usine : une branche et un git worktree par agent, rebase et fusion contrôlés",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F22"
+   ],
+   "depends": [
+    "T132"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T148",
+   "milestone": "M0",
+   "title": "Usine : changelog (Keep a Changelog) et version sémantique du projet traité, contrôlés",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F22"
+   ],
+   "depends": [
+    "T147"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T149",
+   "milestone": "M0",
+   "title": "Usine : boucle autonome multi-fournisseur (spécifier, réaliser, relire, corriger) avec limites fixées à l'avance",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F20"
+   ],
+   "depends": [
+    "T136",
+    "T146",
+    "T147"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
   }
  ],
  "criteria": [
@@ -2923,6 +3003,24 @@
   {
    "id": "F19",
    "text": "Sur un projet d’essai, le framework termine une implémentation inachevée puis livre une nouveauté ; build et tests verts",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "F20",
+   "text": "Sur un projet d’essai, l’usine enchaîne seule spécification, réalisation, relecture par un autre fournisseur et correction jusqu’au vert, et s’arrête aux limites fixées (dépense, boucles, chemins)",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "F21",
+   "text": "L’usine installe dans le projet traité les règles DDD, SDD, TDD, SOLID, KISS, DRY, SMART et PDCA, et fait échouer ce qui peut se vérifier (essai avant code, spec avant code, tâche mesurable, preuve et correction notées)",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "F22",
+   "text": "Chaque agent travaille sur sa branche dans son git worktree ; l’usine rebase, fusionne, tient le changelog (Keep a Changelog) et la version sémantique, le tout contrôlé sur un projet d’essai",
    "score": 0,
    "proof": ""
   }

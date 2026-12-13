@@ -23,6 +23,17 @@ des changements importants ; rien n’est « opérationnel » sans ses critères
 | P7 | Compilation et tests Unreal | `verify.sh` sans scénarios, matériaux ni LFS, et sans journal brut conservé |
 | P8 à P12 | Parallèle, recherche, endurance 24 h, 72 h, 7 jours | à faire |
 
+## Cible demandée (R66 à R68)
+
+Usine multi-agent, multi-fournisseur et autonome. Ordre proposé, chaque tranche essayée sur un projet d’essai :
+
+1. T146 : règles de départ (DDD, SDD, TDD, SOLID, KISS, DRY, SMART, PDCA) et ce que l’usine vérifie vraiment.
+2. T147 : une branche et un `git worktree` par agent, rebase, fusion.
+3. T148 : changelog (Keep a Changelog) et version sémantique.
+4. T149 : boucle autonome PDCA (spécifier, réaliser, relire par un autre fournisseur, corriger) avec limites.
+
+Ce qui ne se vérifie pas automatiquement (SOLID, KISS, DDD) passe par la relecture indépendante et le dit.
+
 ## Enseignements
 
 - T110 : le défaut annoncé n’existait pas. Reproduire sous un autre angle a évité une correction inutile.

@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**46 / 112 critères acquis.**
+**46 / 115 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -123,6 +123,9 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | F17 | Un changement important n’est clos qu’après la relecture d’un autre agent, et la preuve brute est conservée (contrôlé) | 0 |  |
 | F18 | Arrêt forcé en cours de tâche, relais par un autre fournisseur et travail simultané : provoqués et réussis | 0 |  |
 | F19 | Sur un projet d’essai, le framework termine une implémentation inachevée puis livre une nouveauté ; build et tests verts | 0 |  |
+| F20 | Sur un projet d’essai, l’usine enchaîne seule spécification, réalisation, relecture par un autre fournisseur et correction jusqu’au vert, et s’arrête aux limites fixées (dépense, boucles, chemins) | 0 |  |
+| F21 | L’usine installe dans le projet traité les règles DDD, SDD, TDD, SOLID, KISS, DRY, SMART et PDCA, et fait échouer ce qui peut se vérifier (essai avant code, spec avant code, tâche mesurable, preuve et correction notées) | 0 |  |
+| F22 | Chaque agent travaille sur sa branche dans son git worktree ; l’usine rebase, fusionne, tient le changelog (Keep a Changelog) et la version sémantique, le tout contrôlé sur un projet d’essai | 0 |  |
 
 ## G. Monde vivant : eau, traces, destruction
 
