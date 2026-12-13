@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 HERE = pathlib.Path(__file__).resolve().parents[1]
@@ -97,6 +98,13 @@ class Inventory(unittest.TestCase):
                 'f.yml': '%s: ${DB_%s}\n' % (word.lower(), word), 'g.py': 'def check(%s):\n    pass\n' % word.lower()}
         kinds = {f['path']: f['kind'] for f in inventory.take(project(dict(held, **free)))['files']}
         self.assertEqual({n for n in kinds if kinds[n] == 'secret'}, set(held))
+
+    def test_a_file_built_to_stall_the_search_is_read_quickly(self):
+        traps = {'a.py': 'pass' 'wd' * 40000, 'b.yml': '-' * 200000 + '\n', 'c.yml': ('sec' 'ret') * 30000}
+        root = project(traps)
+        start = time.monotonic()
+        inventory.take(root)
+        self.assertLess(time.monotonic() - start, 5)
 
     def test_works_once_copied_away(self):
         away = pathlib.Path(tempfile.mkdtemp()) / 'factory'

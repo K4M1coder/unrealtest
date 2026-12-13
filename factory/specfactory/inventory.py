@@ -21,13 +21,14 @@ SECRET_NAMES = {'.env', 'id_rsa', 'id_ed25519', 'credentials.json', '.netrc', '.
 SECRET_SUFFIXES = {'.pem', '.key', '.pfx', '.p12', '.env', '.keystore', '.jks', '.kdbx', '.tfvars', '.tfstate'}
 SECRET_STEMS = re.compile(r'(secrets?|credentials?|passwords?|passwd|git-credentials|local_settings)($|[._-])')
 # What keys and tokens look like inside a file that does not say so by its name.
-SECRET_CONTENT = re.compile(rb'-----BEGIN [A-Z ]*PRIVATE KEY-----|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36}'
+SECRET_CONTENT = re.compile(rb'-----BEGIN [A-Z ]{0,40}PRIVATE KEY-----|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36}'
                             rb'|\bsk-[A-Za-z0-9_-]{32,}|\bxox[abprs]-[A-Za-z0-9-]{20,}|\bAIza[0-9A-Za-z_-]{35}')
 # And a password or a key given a written value: quoted anywhere, bare on its own line in a settings file.
-NAMED = rb'(?:password|passwd|secret|api[_-]?key|access[_-]?key|(?:auth|access|refresh)[_-]?token)[A-Za-z0-9_]*'
-QUOTED = re.compile(NAMED + rb'["\']?\s*(?::=|=>|=|:)\s*["\'][^"\'\s${}<>%]{4,}["\']', re.IGNORECASE)
-BARE = re.compile(rb'^[ \t-]*[A-Za-z0-9_.-]*' + NAMED + rb'[ \t]*[=:][ \t]*[^"\'\s${}<>%#\[][^\s]{3,}[ \t]*\r?$',
-                  re.IGNORECASE | re.MULTILINE)
+# Every repetition is bounded: the files are not trusted, and an open one can make the search last for hours.
+NAMED = rb'(?:password|passwd|secret|api[_-]?key|access[_-]?key|(?:auth|access|refresh)[_-]?token)[A-Za-z0-9_]{0,40}'
+QUOTED = re.compile(NAMED + rb'["\']?\s{0,16}(?::=|=>|=|:)\s{0,16}["\'][^"\'\s${}<>%]{4,256}["\']', re.IGNORECASE)
+BARE = re.compile(rb'^[ \t-]{0,32}[A-Za-z0-9_.-]{0,64}?' + NAMED
+                  + rb'[ \t]{0,16}[=:][ \t]{0,16}[^"\'\s${}<>%#\[][^\s]{3,256}[ \t]{0,16}\r?$', re.IGNORECASE | re.MULTILINE)
 SETTINGS = {'.yml', '.yaml', '.toml', '.ini', '.cfg'}
 
 
