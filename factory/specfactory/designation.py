@@ -114,9 +114,14 @@ def excluded(root, exclude):
 
 def select(root, with_docs=True, exclude=()):
     """Which files travel, which raise a case, which are held back as secrets or by the user."""
+    return inspect(root, with_docs, exclude)[:3]
+
+
+def inspect(root, with_docs=True, exclude=()):
+    """`select`, plus the fingerprint each travelling file had when it was looked at."""
     root = pathlib.Path(root).resolve()
     listed, known = patterns(root), decisions(root)
-    names, cases, withheld = [], [], []
+    names, cases, withheld, seen = [], [], [], {}
     for entry in inventory.take(root)['files']:
         name, secret = entry['path'], entry['kind'] == 'secret'
         if name in OWN or name.startswith(tuple(exclude)):
@@ -137,17 +142,22 @@ def select(root, with_docs=True, exclude=()):
             cases.append(case(len(cases) + 1, name, 'non désigné', root / name if secret else None))
         elif designated and (with_docs or entry['kind'] != 'doc'):
             names.append(name)
-    return names, cases, withheld
+            seen[name] = answer['sha256'] if allowed else entry['sha256']
+    return names, cases, withheld, seen
 
 
 def copy(project, target, with_docs=True, exclude=()):
     """The agent's own copy. Returns the cases for the user and the files held back."""
     root = pathlib.Path(project).resolve()
-    names, cases, withheld = select(root, with_docs, exclude)
+    names, cases, withheld, seen = inspect(root, with_docs, exclude)
     target.mkdir(parents=True, exist_ok=True)
     for name in names:
         (target / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / name, target / name)
+        # Read again where it landed: a file or a link put there meanwhile is not what was inspected.
+        if inventory.digest(target / name) != seen[name]:
+            (target / name).unlink()
+            raise Refused('%s a changé pendant la copie : relancez' % name)
     return cases, withheld
 
 
