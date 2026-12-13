@@ -145,6 +145,25 @@ def unlinked(subjects):
     return [s for s in subjects if re.match(r'(feat|fix|test|perf|refactor)\b', s) and not re.search(r'\bT\d{3}\b', s)]
 
 
+def same_code(rev, proof):
+    """True when no code differs between the reviewed revision and the proven one."""
+    done = subprocess.run(['git', '-C', str(ROOT), 'diff', '--quiet', rev, proof, '--', *CODE], capture_output=True)
+    return done.returncode == 0
+
+
+def review_missing(task, rev, unchanged=same_code):
+    """Why a task that asks for an independent review cannot be closed on `rev`, or None."""
+    if not task.get('review_required'):
+        return None
+    others = [r for r in task.get('reviews', []) if r['agent'].lower() != task['agent'].lower()]
+    if not others:
+        return 'relecture par un autre agent exigée'
+    last = others[-1]
+    if not unchanged(last['rev'], rev):
+        return 'la relecture porte sur une autre révision'
+    return 'le relecteur refuse' if last['verdict'] != 'accepte' else None
+
+
 def check(db):
     problems = []
     ids = {t['id'] for t in db['tasks']}
@@ -154,6 +173,8 @@ def check(db):
         problems += ['%s : critère inconnu %s' % (t['id'], c) for c in t['criteria'] if c not in crit]
         if t.get('rev') and not resolve(t['rev']):
             problems.append(t['id'] + ' : révision de la preuve introuvable')
+        if t['status'] == 'done' and t.get('review_required') and not t.get('reviews'):
+            problems.append(t['id'] + ' : terminée sans la relecture exigée')
         if t['status'] == 'done' and not t['proof']:
             problems.append(t['id'] + ' : terminée sans preuve')
         if t['status'] == 'doing' and not t['agent']:
@@ -181,10 +202,10 @@ def check(db):
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('command', choices=['next', 'list', 'show', 'start', 'done', 'block', 'add', 'score', 'render', 'check', 'commits'])
+    parser.add_argument('command', choices=['next', 'list', 'show', 'start', 'done', 'block', 'add', 'score', 'render', 'check', 'commits', 'require-review', 'review'])
     parser.add_argument('ident', nargs='?')
     parser.add_argument('value', nargs='?', type=int, choices=range(4))
-    for option in ('rev', 'status', 'milestone', 'agent', 'proof', 'why', 'title', 'criteria', 'depends'):
+    for option in ('verdict', 'rev', 'status', 'milestone', 'agent', 'proof', 'why', 'title', 'criteria', 'depends'):
         parser.add_argument('--' + option)
     args = parser.parse_args()
     db = load()
@@ -230,11 +251,25 @@ def main():
             if changed:
                 sys.exit('preuve refusée, code différent de la révision essayée (enregistrer puis réessayer) :\n  '
                          + '\n  '.join(changed))
+            if review_missing(task, rev):
+                sys.exit(review_missing(task, rev))
             task.update(status='done', proof=args.proof, note='', rev=rev)
         else:
             if not args.why:
                 sys.exit('--why obligatoire')
             task.update(status='blocked', note=args.why)
+        task['updated'] = datetime.date.today().isoformat()
+        save(db)
+        print(line(task))
+    elif args.command in ('require-review', 'review'):
+        task = find(db['tasks'], args.ident)
+        if args.command == 'require-review':
+            task['review_required'] = True
+        else:
+            if not (args.agent and args.proof and args.verdict in ('accepte', 'refuse')):
+                sys.exit('--agent, --proof et --verdict accepte|refuse obligatoires')
+            task.setdefault('reviews', []).append({'agent': args.agent, 'verdict': args.verdict,
+                                                   'proof': args.proof, 'rev': resolve(args.rev or 'HEAD')})
         task['updated'] = datetime.date.today().isoformat()
         save(db)
         print(line(task))
