@@ -2470,7 +2470,7 @@
    "id": "T158",
    "milestone": "M2",
    "title": "Animations nautiques 2/4 : comparer les clips sur le personnage, à côté des actuels, et consigner le choix",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "C16",
@@ -2479,16 +2479,17 @@
    "depends": [
     "T157"
    ],
-   "proof": "",
-   "note": "Attend le téléchargement par le titulaire (compte Adobe) des 4 clips Mixamo listés dans docs/veille/animations-nautiques.md, dans un dossier hors dépôt.",
-   "updated": "2026-12-13"
+   "proof": "docs/preuves/T158.md (planches et choix) ; Saved/Verify/20261213-195000-bd2c8c2 tout vert",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "bd2c8c2d2851b9616dee72b42c9ce109ba215a14"
   },
   {
    "id": "T159",
    "milestone": "M2",
    "title": "Animations nautiques 3/4 : récupérer les clips retenus, retargeter sur le squelette UEFN, consigner les licences",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "C16",
     "A9",
@@ -2497,16 +2498,17 @@
    "depends": [
     "T158"
    ],
-   "proof": "",
+   "proof": "Mixamo importé et reciblé (import_mixamo.py), licence dans docs/ASSETS.md ; Saved/Verify/20261213-195000-bd2c8c2 tout vert",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "bd2c8c2d2851b9616dee72b42c9ce109ba215a14"
   },
   {
    "id": "T160",
    "milestone": "M2",
    "title": "Animations nautiques 4/4 : intégrer à l'animation du Game Animation Sample (motion matching), avec la couche procédurale",
-   "status": "todo",
-   "agent": "",
+   "status": "blocked",
+   "agent": "claude",
    "criteria": [
     "C16",
     "C12",
@@ -2517,7 +2519,7 @@
     "T159"
    ],
    "proof": "",
-   "note": "",
+   "note": "Surplace et brasse branchés avec la couche procédurale (bd2c8c2). Pas de motion matching : trop peu de clips. Attend le titulaire : juger la nage en mouvement, puis garder ce montage ou acheter Ursa « Swimming - Animations » (32,43 € HT). Sortie au bord non branchée.",
    "updated": "2026-12-13"
   },
   {
@@ -2843,8 +2845,8 @@
   {
    "id": "C16",
    "text": "Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "docs/preuves/T158.md : surplace, brasse et crawl distincts en PIE ; mouvement non jugé, motion matching absent"
   },
   {
    "id": "D1",

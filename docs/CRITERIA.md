@@ -60,7 +60,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | C13 | Tenues et accessoires visibles sur le personnage (plusieurs au choix) | 0 |  |
 | C14 | Cheveux longs simulés : inertie, collisions, vent | 2 | PIE : coupe longue simulée (captures repos, course, arrêt), vent commun, collisions avec le corps ; 75 000 mèches |
 | C15 | Vêtements qui réagissent au vent et au mouvement | 0 |  |
-| C16 | Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant | 0 |  |
+| C16 | Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant | 1 | docs/preuves/T158.md : surplace, brasse et crawl distincts en PIE ; mouvement non jugé, motion matching absent |
 
 ## D. Véhicules et échelle planétaire
 
