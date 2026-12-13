@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**41 / 98 critères acquis.**
+**42 / 98 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -138,11 +138,11 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G21 | Système solaire explorable : étoile, planètes en orbite, au moins une lune, voyage de l’une à l’autre et atterrissage | 0 |  |
 | G22 | Types de planètes connus (tellurique, désertique, océanique, glacée, volcanique, à atmosphère dense, géante gazeuse, géante de glace, naine, lune) distincts et tirés de la graine | 0 |  |
 | G23 | Orbites et rotations calculées depuis la graine et le temps ; repère du corps le plus influent, changement de repère sans à-coup | 0 |  |
-| G24 | Échauffement à l’entrée atmosphérique selon vitesse et densité de l’air, avec traînée de feu (testé et vu en jeu) | 0 |  |
+| G24 | Échauffement à l’entrée atmosphérique selon vitesse et densité de l’air, avec traînée de feu (testé et vu en jeu) | 2 | chute en PIE (captures) ; traits provisoires sans particules ni son, avion non essayé |
 
 ## Historique
 
 | Date | Acquis | Total |
 |---|---|---|
 | 2026-12-12 | 30 | 78 |
-| 2026-12-13 | 41 | 98 |
+| 2026-12-13 | 42 | 98 |

@@ -7,6 +7,7 @@
 #include "PlanetMotes.h"
 #include "PlanetSky.h"
 #include "PlanetExposure.h"
+#include "PlanetReentry.h"
 #include "PlanetReadout.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -955,6 +956,7 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	Planet->ForcedWater = UPlanetSky::ForcedWater();
 	Planet->ForcedSnow = UPlanetSky::ForcedSnow();
 	UPlanetExposure::Watch(GetOwner(), Planet, PlanetWetness::EMatter::Cloth);
+	UPlanetReentry::Watch(GetOwner(), Planet);
 	if (bEyeUnder) Sky->Underwater(Shape.WaterLook(Below), Eye.Z);
 
 	UpdateMotes(Eye, uint8(Around.Biome), Around.Medium == PlanetHair::EMedium::Air, Height, Sky->Shown().Rain, Sky->Shown().Snow);
