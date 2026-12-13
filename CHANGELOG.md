@@ -17,6 +17,10 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   notifications d’animation et la zone zéro-G de démonstration, anciennes sauvegardes du prototype.
 
 ### Ajouté
+- Quinze biomes avec climat, teinte de sol et végétation ; volcans, fosses marines, marais.
+- Table de la faune (règles seules, rien de visible en jeu).
+- Scénarios clavier et souris rejouables à pas fixe.
+- Particules en suspension : pollen, feuilles, neige.
 - Sons par biome : oiseaux en forêt et en prairie (ils se taisent par grand vent), insectes en prairie et au désert.
 - Herbe rase par plaques : pas plus haute que la chaussure, avec transition vers les hautes herbes.
 - Les ombres du feuillage ne sont plus redessinées à chaque image (ombres : 2,19 à 1,63 ms).
@@ -43,10 +47,6 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 - Neige constellée de taches sombres.
 - Rochers affichés avec le matériau gris par défaut en jeu.
 - Motif d’écume en damier près des rivages.
-- Quinze biomes avec climat, teinte de sol et végétation ; volcans, fosses marines, marais.
-- Table de la faune (règles seules, rien de visible en jeu).
-- Scénarios clavier et souris rejouables à pas fixe.
-- Particules en suspension : pollen, feuilles, neige.
 
 ## [0.2.0] - 2026-12-12
 
