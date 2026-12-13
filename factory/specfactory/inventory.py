@@ -17,7 +17,7 @@ LANGUAGES = {'.py': 'Python', '.js': 'JavaScript', '.ts': 'TypeScript', '.tsx': 
 BUILD_FILES = {'package.json', 'pyproject.toml', 'setup.py', 'Makefile', 'CMakeLists.txt', 'Cargo.toml', 'go.mod',
                'pom.xml', 'build.gradle', 'composer.json', 'Gemfile', 'Dockerfile'}
 CONFIG = {'.json', '.yml', '.yaml', '.toml', '.ini', '.cfg', '.xml'}
-SECRET_NAMES = {'.env', 'id_rsa', 'id_ed25519', 'credentials.json', '.netrc', '.npmrc', '.pypirc'}
+SECRET_NAMES = {'.env', 'id_rsa', 'id_ed25519', 'credentials.json', '.netrc', '.npmrc', '.pypirc', 'auth.json', '.htpasswd'}
 SECRET_SUFFIXES = {'.pem', '.key', '.pfx', '.p12', '.env', '.keystore', '.jks', '.kdbx', '.tfvars', '.tfstate'}
 SECRET_STEMS = re.compile(r'(secrets?|credentials?|passwords?|passwd|git-credentials|local_settings)($|[._-])')
 # What keys and tokens look like inside a file that does not say so by its name.
@@ -32,6 +32,8 @@ BARE = re.compile(rb'^[ \t-]{0,32}[A-Za-z0-9_.-]{0,64}?' + NAMED
                   + rb'[ \t]{0,16}[=:][ \t]{0,16}[^"\'\s${}<>%#\[][^\s]{3}', re.IGNORECASE | re.MULTILINE)
 # An address that carries the password of its user, as a database is often given.
 ADDRESS = re.compile(rb'[A-Za-z][A-Za-z0-9+.-]{1,30}://[^/\s:@"\'${}]{0,128}:[^/\s@"\'${}<>]{4,}@')
+# A token sent with a request: the word Bearer followed by a written value.
+BEARER = re.compile(rb'\bBearer[ \t]{1,8}[A-Za-z0-9._~+/=-]{8}')
 SETTINGS = {'.yml', '.yaml', '.toml', '.ini', '.cfg'}
 
 
@@ -105,7 +107,7 @@ def digest(path):
 
 
 def holds_secret(path):
-    wanted = [SECRET_CONTENT, QUOTED, ADDRESS] + ([BARE] if path.suffix.lower() in SETTINGS else [])
+    wanted = [SECRET_CONTENT, QUOTED, ADDRESS, BEARER] + ([BARE] if path.suffix.lower() in SETTINGS else [])
     tail = b''
     with path.open('rb') as stream:
         for block in iter(lambda: stream.read(1 << 20), b''):
