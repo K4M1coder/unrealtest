@@ -115,14 +115,16 @@ def crawl(phase):
 
 
 def tread(phase):
+    """Holding the head out: forearms sculling in front at the surface, legs turning one after the other."""
     targets = {}
     for side, sign, offset in (('l', LEFT, 0.0), ('r', -LEFT, math.pi)):
-        targets['upperarm_' + side] = (sign, 0.25 + 0.3 * math.cos(phase), -0.55)
-        targets['lowerarm_' + side] = (0.7 * sign, 0.75 + 0.35 * math.sin(phase), -0.15)
-        a = phase * 2 + offset
-        targets['thigh_' + side] = (0.28 * sign, 0.4 + 0.35 * math.sin(a), -1.0)
-        targets['calf_' + side] = (0.15 * sign + 0.15 * sign * math.cos(a), -0.45 - 0.4 * math.cos(a), -1.0)
-    return targets, {'pelvis': about_x(-10)}, (0.0, 0.0, 3.0 * math.sin(2 * phase))
+        sweep = math.sin(2 * phase)   # both hands go out and back together, twice a cycle
+        targets['upperarm_' + side] = (sign * (0.8 + 0.12 * sweep), 0.45, -0.3)
+        targets['lowerarm_' + side] = (sign * (0.1 + 0.65 * sweep), 0.9, 0.12 * math.cos(2 * phase))
+        a = 2 * phase + offset        # eggbeater: each knee stays wide while its shin draws a circle
+        targets['thigh_' + side] = (sign * 0.5, 0.75 + 0.25 * math.sin(a), -0.55 + 0.2 * math.cos(a))
+        targets['calf_' + side] = (sign * (0.3 + 0.55 * math.cos(a)), -0.35 + 0.55 * math.sin(a), -0.85)
+    return targets, {'pelvis': about_x(-10)}, (0.0, 0.0, 4.0 * math.sin(4 * phase))
 
 
 def climb(phase):

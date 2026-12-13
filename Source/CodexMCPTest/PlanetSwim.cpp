@@ -2,11 +2,11 @@
 
 PlanetSwim::FState PlanetSwim::Step(const FState& Before, const FInput& In, double Dt)
 {
-	const double Speed = In.Velocity.Size();
 	double Vertical = FVector::DotProduct(In.Velocity, In.Up);
 	const double Level = (In.Velocity - In.Up * Vertical).Size();
-	// At the surface the body bobs; only a real dive or a climb out of the depths tips it.
+	// At the surface the body bobs; only a real dive or a climb out of the depths counts as moving.
 	if (!In.bHeadUnder && FMath::Abs(Vertical) < DiveSpeed) Vertical = 0.0;
+	const double Speed = FMath::Sqrt(Level * Level + Vertical * Vertical);
 
 	FState After = Before;
 	After.bStroking = Speed > (Before.bStroking ? StrokeStop : StrokeStart);

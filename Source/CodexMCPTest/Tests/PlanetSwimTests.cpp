@@ -30,6 +30,10 @@ bool FPlanetSwimGaitTest::RunTest(const FString&)
 	const FState Going = Step(FState(), Moving(100.0), 0.05);
 	TestTrue(TEXT("100 cm/s does"), Going.bStroking);
 	TestTrue(TEXT("and 60 keeps it"), Step(Going, Moving(60.0), 0.05).bStroking);
+	TestFalse(TEXT("riding the swell up and down is not swimming"), Step(FState(), Moving(0.0, 110.0), 0.05).bStroking);
+	FInput Diving = Moving(0.0, -110.0);
+	Diving.bHeadUnder = true;
+	TestTrue(TEXT("going down under water is"), Step(FState(), Diving, 0.05).bStroking);
 	TestFalse(TEXT("30 stops it"), Step(Going, Moving(30.0), 0.05).bStroking);
 	TestTrue(TEXT("the gait builds up progressively"), Step(FState(), Moving(260.0), 0.05).Gait < 0.5);
 	TestTrue(TEXT("cruising"), FMath::IsNearlyEqual(Hold(FState(), Moving(260.0), 3.0).Gait, 1.0, 0.02));
