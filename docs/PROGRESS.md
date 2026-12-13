@@ -2,7 +2,7 @@
 
 ## Reprendre ici
 
-État au 2026-12-13 (après-midi) : 42 tests du jeu et 130 tests de l’usine réussis. Branche
+État au 2026-12-13 (après-midi) : 42 tests du jeu et 134 tests de l’usine réussis. Branche
 `agent/claude/T088-climat-biomes`, `master` et `main` au même point.
 
 ### Jeu (ordre tiré de `docs/veille/samples-ue.md`)
@@ -17,11 +17,16 @@
 ### Usine
 - T134 en cours : écarts triés et défauts réels corrigés (`docs/preuves/T134.md`) ; un nouvel essai `adopt` reste à
   faire, avec une liste `specfactory.files` désormais obligatoire.
-- T161 (copie sur liste désignée, évaluateur) : fusionnée, **non close** ; deux relectures Codex « refuse », écarts
-  corrigés sauf trois limites (`docs/preuves/T161.md`). À relire, ou limites à accepter par le titulaire.
-- T162 close (1Password). Restent : T149 (après T136), T137, T140 ; T136 attend T161.
+- T161 close (copie sur liste désignée, évaluateur ; relecture acceptée). Décisions : `docs/preuves/A-VALIDER.md` ;
+  reste T165 avant tout projet non fiable.
+- T162 close (1Password). Restent : T149 (après T136), T137, T140 ; T136 attend T134.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-13 — Claude (T161 close)
+- Décisions du titulaire appliquées, puis quatre relectures jusqu’à l’acceptation. Elles ont trouvé : liste élargie
+  dans un correctif, identifiant du projet effacé, fichier échangé entre inspection et copie.
+- Piège : une exception tombe dès que le fichier change ; la redemander au titulaire, ne jamais l’écrire soi-même.
 
 ### 2026-12-13 — Claude (agent nage : T152)
 - Roulis des bras, tête, jambes : règles en C++ testées, appliquées par `ABP_PlanetSwimPose` (post-traitement).

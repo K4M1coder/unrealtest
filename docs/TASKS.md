@@ -4,11 +4,11 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**75 / 165 tâches vérifiées.**
+**76 / 165 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 23 / 31 |
+| M0 | Socle technique et suivi | 24 / 31 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
 | M2 | Déplacements (Apex, escalade, plongée) | 9 / 22 |
 | M3 | Véhicules, orbite et EVA | 3 / 8 |
@@ -38,7 +38,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T133 · Usine : examiner speckit-baseline, Brownfield et BrownKit avant d’écrire les étapes 2 à 4 — F15
 - [~] T134 · Usine : faits, constitution et rétro-spécifications de chaque fonctionnalité (étapes 2 à 4) — F15 (après T118) **[claude]** — Essai complet le 13/12 : 6 fonctionnalités spécifiées et relues sur 7, 16 écarts bloquants. Reste : faire corriger les specs par le rédacteur à partir des écarts, puis relire.
 - [x] T135 · Usine : copie de travail, limites fixées à l’avance et revue par un autre fournisseur (étapes 0 et 7) — F14, F17 (après T132)
-- [!] T136 · Usine : achèvement puis nouveautés (converge, implement, nouvelle spec) sur un projet d’essai (étapes 8 et 9) — F19 (après T134, T135) — Attend T161 : le titulaire a choisi la copie sur liste désignée avec agent évaluateur (13/12). Ancien refus : docs/preuves/T132.md.
+- [!] T136 · Usine : achèvement puis nouveautés (converge, implement, nouvelle spec) sur un projet d’essai (étapes 8 et 9) — F19 (après T134, T135) — Attend T134 (T161 close le 13/12 : copie sur liste désignée).
 - [ ] T137 · Usine : second projet d’essai, peu documenté et sans Unreal — F15, F19 (après T132)
 - [x] T138 · verify.sh : scénarios, matériaux, LFS et journaux bruts conservés ; commits liés à leur tâche — F13, F17
 - [x] T139 · Relecture indépendante exigée avant de clore un changement important ; première application — F17
@@ -48,7 +48,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T147 · Usine : une branche et un git worktree par agent, rebase et fusion contrôlés — F22 (après T132)
 - [x] T148 · Usine : changelog (Keep a Changelog) et version sémantique du projet traité, contrôlés — F22 (après T147)
 - [ ] T149 · Usine : boucle autonome multi-fournisseur (spécifier, réaliser, relire, corriger) avec limites fixées à l'avance — F20 (après T136, T146, T147)
-- [~] T161 · Usine : copie limitée aux fichiers désignés, et agent qui évalue les cas pour demander des exceptions — F5, F19 **[claude]**
+- [x] T161 · Usine : copie limitée aux fichiers désignés, et agent qui évalue les cas pour demander des exceptions — F5, F19
 - [x] T162 · Secrets des agents dans 1Password : coffre dédié, compte de service, jeton déposé chiffré, jamais transmis aux sous-agents de l'usine — F5, F11
 - [ ] T165 · Usine : avant tout projet non fiable, ne transmettre aux agents que des variables d'environnement autorisées (limite 2 acceptée pour ce projet) — F5
 
