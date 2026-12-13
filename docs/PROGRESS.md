@@ -2,29 +2,30 @@
 
 ## Reprendre ici
 
-État au 2026-12-13 (04 h) : compilation et 31 tests sur 31 réussis. Branche `agent/claude/T088-climat-biomes`
-(elle porte tout le travail du jour), `master` et `main` au même point. Éditeur fermé, aucune réservation utile.
+État au 2026-12-13 (05 h) : compilation et 32 tests sur 32, scénario d’allures réussi. Branche
+`agent/claude/T088-climat-biomes` (elle porte tout le travail du jour), `master` et `main` au même point.
 
-Fait le plus récemment : météo (T090), règles d’humidité et de neige (T096), sol qui en tient compte (T097),
-panneau d’informations touche I (T107), graine au lancement `-PlanetSeed=N` (T102).
+Fait le plus récemment : météo (T090), humidité et neige (T096 à T098), personnages (T099, partiel), eau trouble
+et lacs (T100), panneau d’informations touche I (T107), graine `-PlanetSeed=N` (T102).
+Essais en jeu : `visit.py weather | water | waters | biomes <noms>`.
 
-Demandes récentes encore ouvertes, ordre proposé (`tasks.py next` liste d’abord T058 et T060, plus anciennes
-et dont l’état est à revérifier) :
-1. R49 : végétation et roches (T098, `FoliageSoak` et `SnowCover` sont déjà envoyés aux matériaux), puis
-   personnes, animaux, véhicules et objets (T099). Spec : `docs/specs/humidite.md`.
-2. R50 : eau trouble et teintée selon le lieu (T100, même spec).
-3. R53 : menu de lancement avec graine et contrôles (T103 ; l’option de niveau `Seed=` est déjà lue).
-4. R56 : traînées de feu à l’entrée atmosphérique (T109).
-5. R52, R55, R51 : système solaire. Écrire la spec (T104, ébauche `docs/specs/systeme-solaire.md`) avant le code.
-6. Performance (environ 20 à 22 ms pour 16,7), végétation sous-marine (T091), faune visible (T092), audit S-001.
+Reste, ordre proposé (`tasks.py next` liste d’abord T058 et T060, plus anciennes, à revérifier) :
+1. T099 : véhicules (voile presque invisible sur la tout-terrain, rien sur les maillages Nanite) ; G18 à 1.
+2. R53 : menu de lancement avec graine et contrôles (T103 ; l’option de niveau `Seed=` est déjà lue).
+3. R56 : traînées de feu à l’entrée atmosphérique (T109).
+4. R52, R55, R51 : système solaire. Spec d’abord (T104, ébauche `docs/specs/systeme-solaire.md`).
+5. Performance (mesurer le coût de la journée : voile, matériaux, brouillard ; 20 à 22 ms avant), végétation
+   sous-marine (T091), faune visible (T092), audit S-001.
 
-Cadre de reprise : essai à froid par un Codex noté 4/10. Restent à traiter : `verify.sh` incomplet (LFS,
-scénarios, matériaux), réservations non liées à une tâche et une branche, amorçage sur une autre machine.
+Pièges appris : le monde descend à chaque saut (limite du moteur désactivée par la planète) ; après un saut,
+replacer le soleil une fois le recentrage passé ; `find_biome` renvoie zéro quand rien n’existe.
 
-Questions posées au titulaire, sans réponse : modèles animaux et véhicules (Fab) ou remplacements ; priorité
-fluidité ou détail ; cible prototype solo Windows sans réseau.
-Non vérifié : sons de biome jamais écoutés, pluie sans son, feuilles en suspension et volcan à revoir, coût du
-sol humide non mesuré.
+Cadre de reprise : essai à froid par un Codex noté 4/10 ; restent `verify.sh` incomplet, réservations non liées
+à une tâche, amorçage sur une autre machine.
+
+Questions au titulaire, sans réponse : modèles animaux et véhicules (Fab) ou remplacements ; fluidité ou détail ;
+cible prototype solo Windows sans réseau.
+Non vérifié : sons de biome, pluie sans son, ligne d’eau sur le personnage en jeu.
 
 ## Entrées (la plus récente en haut)
 

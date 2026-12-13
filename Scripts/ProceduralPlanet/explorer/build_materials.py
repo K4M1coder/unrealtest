@@ -309,6 +309,9 @@ float murk = saturate(saturate((0.12 - depth) * 9.0) * 0.55 + speed * saturate(1
 // Per centimetre. Red dies first, so depth alone turns clear water from turquoise to deep blue.
 Absorption = float3(0.0045, 0.0009, 0.0006) * (1.0 + murk * 0.6);
 Scattering = lerp(float3(0.00006, 0.00016, 0.00020), float3(0.0042, 0.0050, 0.0036), murk);
+// The body of water itself: green in lakes and bogs, brown in rivers (same table as FPlanetShape::WaterVisibility).
+Absorption = lerp(Absorption, lerp(float3(0.009, 0.0045, 0.012), float3(0.006, 0.009, 0.016), Mud), Turbid);
+Scattering = lerp(Scattering, lerp(float3(0.002, 0.006, 0.002), float3(0.006, 0.0045, 0.002), Mud), Turbid);
 // Only the foam covers the surface; elsewhere one looks through it.
 Coverage = foam;
 return float3(0.75, 0.78, 0.80);
@@ -344,7 +347,7 @@ time = node(ocean, unreal.MaterialExpressionTime, -1000, 500)
 ocean.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_SINGLE_LAYER_WATER)
 walker = node(ocean, unreal.MaterialExpressionCollectionParameter, -1000, 650,
               collection=unreal.load_asset(FOLDER + '/MPC_PlanetWind'), parameter_name='Walker')
-shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker'],
+shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud'],
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
                  ('Scattering', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
@@ -358,6 +361,8 @@ assert MEL.connect_material_expressions(shader, 'Scattering', water, 'Scattering
 assert MEL.connect_material_expressions(shader, 'Absorption', water, 'AbsorptionCoefficients')
 MEL.connect_material_expressions(position, '', shader, 'P')
 MEL.connect_material_expressions(vertex, 'R', shader, 'Depth')
+MEL.connect_material_expressions(vertex, 'G', shader, 'Turbid')
+MEL.connect_material_expressions(vertex, 'B', shader, 'Mud')
 MEL.connect_material_expressions(camera, '', shader, 'Camera')
 MEL.connect_material_expressions(time, '', shader, 'Time')
 MEL.connect_material_property(shader, '', unreal.MaterialProperty.MP_BASE_COLOR)

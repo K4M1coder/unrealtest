@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**39 / 109 tâches vérifiées.**
+**40 / 109 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 4 / 18 |
 | M5 | Rendu photoréaliste | 1 / 12 |
 | M6 | Performance et finition | 2 / 7 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 15 / 32 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 16 / 32 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -134,7 +134,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T097 · Sol mouillé, desséché et enneigé (matériau du terrain) — G16
 - [x] T098 · Végétation et roches mouillées, desséchées et enneigées — G17
 - [~] T099 · Personnes, animaux, véhicules et objets mouillés et enneigés — G18 **[Claude]**
-- [ ] T100 · Eau trouble et teintée selon la profondeur et le lieu — G19
+- [x] T100 · Eau trouble et teintée selon la profondeur et le lieu — G19
 - [ ] T101 · Agrandir la planète : mesurer l'étendue de chaque biome, choisir le rayon, ajuster relief, atmosphère et nuages — G20
 - [x] T102 · Graine de la partie : ligne de commande et un seul tirage pour tout le monde procédural — E12
 - [ ] T103 · Menu de lancement : graine, contrôles, départ — E11

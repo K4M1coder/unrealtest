@@ -28,6 +28,9 @@ public:
 	 */
 	void Weather(double TemperatureC, float WindCmS, float Dt);
 
+	/** The water around a viewer whose eye is under the surface: clouded water closes in like a thick fog. */
+	void Underwater(const FVector2f& Look, double EyeZ);
+
 	const PlanetWetness::FSurface& GroundSurface() const { return Soil; }
 	/** What the last Weather call put the surfaces through. */
 	const PlanetWetness::FExposure& Air() const { return Last; }

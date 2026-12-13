@@ -1540,13 +1540,13 @@
    "id": "T100",
    "milestone": "M7",
    "title": "Eau trouble et teintée selon la profondeur et le lieu",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "Claude",
    "criteria": [
     "G19"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "Test Water.CloudsByPlace ; visit.py waters : mer, riviere, lac, marais distincts en surface et sous l'eau",
    "note": "",
    "updated": "2026-12-13"
   },
@@ -2217,8 +2217,8 @@
   {
    "id": "G19",
    "text": "Couleur et transparence de l’eau selon la profondeur et le lieu : limpide au large, trouble, verte ou brune en marais, rivière et lac",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "vu en jeu ; visibilite mesuree par la regle, pas a l'ecran ; lacs au niveau de la mer"
   },
   {
    "id": "G20",
@@ -2277,7 +2277,7 @@
   },
   {
    "date": "2026-12-13",
-   "got": 40,
+   "got": 41,
    "total": 98
   }
  ]
