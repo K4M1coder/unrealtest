@@ -77,8 +77,14 @@ def digest(path):
 
 
 def holds_secret(path):
+    tail = b''
     with path.open('rb') as stream:
-        return bool(SECRET_CONTENT.search(stream.read(1 << 20)))
+        for block in iter(lambda: stream.read(1 << 20), b''):
+            # The end of the previous block is read again: a key may lie astride two of them.
+            if SECRET_CONTENT.search(tail + block):
+                return True
+            tail = block[-256:]
+    return False
 
 
 def commands_of(name, path):

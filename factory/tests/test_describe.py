@@ -55,6 +55,13 @@ class Copy(unittest.TestCase):
         describe.copy(root, target)
         self.assertEqual(names(target), ['src/app.py'])
 
+    def test_a_secret_far_into_a_file_is_still_seen(self):
+        far = '#' * (1 << 20) + '\nKEY = "AKIA' + 'ABCDEFGHIJKLMNOP"\n'
+        astride = '#' * ((1 << 20) - 12) + ' AKIA' + 'ABCDEFGHIJKLMNOP\n'
+        target = pathlib.Path(tempfile.mkdtemp()) / 'copy'
+        describe.copy(project({'src/app.py': 'a\n', 'src/far.py': far, 'src/astride.py': astride}), target)
+        self.assertEqual(names(target), ['src/app.py'])
+
     def test_a_folder_can_be_left_out(self):
         self.assertEqual(self.copied(exclude=['tests/', 'docs/']), ['README.md', 'src/app.py'])
 
