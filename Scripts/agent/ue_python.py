@@ -1,7 +1,8 @@
-import json,sys,time
+import base64,json,sys,time
 sys.path.insert(0,r'C:\Program Files\Epic Games\UE_5.8\Engine\Plugins\Experimental\PythonScriptPlugin\Content\Python')
 import remote_execution
-code=sys.stdin.read()
+# Sent encoded: the editor takes a command that mentions a .py name for a file to load.
+code='import base64;exec(base64.b64decode("%s").decode("utf-8"))'%base64.b64encode(sys.stdin.buffer.read()).decode()
 r=remote_execution.RemoteExecution();r.start()
 try:
  for _ in range(50):

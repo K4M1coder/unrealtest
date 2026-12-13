@@ -17,6 +17,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   notifications d’animation et la zone zéro-G de démonstration, anciennes sauvegardes du prototype.
 
 ### Ajouté
+- Météo en jeu : ciel couvert, pluie, neige et brouillard selon le climat ; `planet.Weather` pour forcer un temps.
 - Quinze biomes avec climat, teinte de sol et végétation ; volcans, fosses marines, marais.
 - Table de la faune (règles seules, rien de visible en jeu).
 - Scénarios clavier et souris rejouables à pas fixe.
