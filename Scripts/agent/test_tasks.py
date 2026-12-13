@@ -72,5 +72,11 @@ class DemandLedger(unittest.TestCase):
                          ['message 1 : absent du registre'])
 
 
+class CommitLinks(unittest.TestCase):
+    def test_code_commits_must_name_their_task(self):
+        subjects = ['feat(x): a (T001)', 'fix: b', 'docs: c', 'test(y): d (T012, T013)', 'refactor: e']
+        self.assertEqual(tasks.unlinked(subjects), ['fix: b', 'refactor: e'])
+
+
 if __name__ == '__main__':
     unittest.main()
