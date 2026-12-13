@@ -2,19 +2,19 @@
 
 ## Reprendre ici
 
-État au 2026-12-13 (après-midi) : compilation et 39 tests du jeu, 70 tests de l’usine réussis. Branche
+État au 2026-12-13 (après-midi) : 40 tests du jeu et 89 tests de l’usine réussis. Branche
 `agent/claude/T088-climat-biomes`, `master` et `main` au même point.
 
 ### Jeu (ordre tiré de `docs/veille/samples-ue.md`)
-1. T150 (fait) : règles de nage `PlanetSwim`, pas encore branchées au jeu.
-2. T151 puis T152 : `ABP_PlanetSwim` (Blend Space) puis `CR_PlanetSwim`. Un seul agent sur l’ABP.
-3. T034 et T072 : nappe sombre, puis absorption sous l’eau et retrait du flou ; ensuite T154 (caustiques).
-4. T130 : mesures, avec les réglages de l’eau ; aucun autre agent ni éditeur pendant la mesure.
+1. Nage : règles branchées (corps orienté, houle, virages, cadence). Restent T151 (Blend Space à la place des
+   deux montages) et le reste de T152 (`CR_PlanetSwim` : bras, tête, jambes). Un seul agent sur l’ABP.
+2. T034 et T072 : nappe sombre, puis absorption sous l’eau et retrait du flou ; ensuite T154 (caustiques).
+3. T130 : mesures, avec les réglages de l’eau ; aucun autre agent ni éditeur pendant la mesure.
 - En attente du titulaire : T153 (pack de clips de nage).
-- Partage : un agent sans éditeur (règles et tests) peut travailler en même temps qu’un agent avec l’éditeur.
 
 ### Usine
-- T146 à T149 (règles, worktrees, changelog et version, boucle autonome), T134, T137, T140.
+- Faites : T146 (règles), T147 (`flow`), T148 (`changelog`).
+- Restent : T149 (boucle autonome, après T136), T134 (16 écarts à corriger dans les specs), T137, T140.
 - T136 attend le choix du titulaire sur la détection des secrets (`docs/preuves/T132.md`).
 
 ## Entrées (la plus récente en haut)
@@ -197,3 +197,9 @@
   hors d’atteinte de l’agent, mots de passe, motifs bornés, désinstallation liée au dossier, outils jamais pris
   dans le dossier courant).
 - Adoption réelle (rédacteur Claude, relecteur Codex) : 6 spécifications sur 7, 16 écarts bloquants à corriger.
+
+### 2026-12-13 — Claude (nage, usine)
+- Nage : `PlanetSwim` (spec `docs/specs/nage.md`), corps tête la première en plongée, roulis, houle, cadence.
+  Vu en PIE ; les clips restent ceux générés par script.
+- Usine : une branche et un worktree par agent (`flow`), changelog et version (`changelog`), règles
+  d’ingénierie (`rules`), chacun testé puis essayé en réel.
