@@ -21,8 +21,7 @@ Reste, ordre proposé (`tasks.py next` liste d’abord T058 et T060, plus ancien
 
 Univers (R58 à R60, spec `docs/specs/systeme-solaire.md`) : T114 origine flottante, puis T115 échelle 1 % (planète de
 64 km), T113 essai de bruit. À confirmer par le titulaire : 64 km et non 6 000 km, écarts entre étoiles.
-**T114 non commité** : défaut ouvert (personnage projeté après un saut quand on recentre tous les 3 m,
-`planet.RebaseDistance 300`, scénario `gait_clear`) ; retirer la sonde provisoire de `PlanetScript.cpp`.
+T114 fait (`docs/preuves/T114.md`) ; nage et escalade pendant un recentrage non essayées.
 
 Demandes : `docs/DEMANDES.md` (R62), à compléter à chaque message ; `tasks.py check` le contrôle. Tâches
 ajoutées T119 à T141.
@@ -38,6 +37,11 @@ cible prototype solo Windows sans réseau.
 Non vérifié : sons de biome, pluie sans son, ligne d’eau sur le personnage en jeu.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-13 — Claude (origine flottante)
+- Défaut : le joueur n’était déplacé que posé sur la planète ; en saut, elle reculait sous lui. Corrigé, commit 5de0783.
+- Piège : déplacer l’acteur emporte déjà les corps d’un ragdoll ; les déplacer en plus les décale deux fois.
+- T114, T116, T141 closes.
 
 ### 2026-12-13 — Claude (registre des demandes)
 - Les messages de la conversation relus ; 75 demandes dans `docs/DEMANDES.md`, chacune liée à une exigence, une

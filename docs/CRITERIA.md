@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**44 / 111 critères acquis.**
+**45 / 111 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -77,7 +77,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | D10 | Vélo, moto, voiture, course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin, avec intérieur | 0 |  |
 | D11 | Corps à 1 % de leur taille réelle et distances réduites, valeurs vérifiées par des tests et vues en jeu | 0 |  |
 | D12 | Niveaux de détail en puissances de dix : chaque échelle calculée vite, identique d’un lancement à l’autre (mesuré) | 0 |  |
-| D13 | Origine flottante : aucun tremblement ni dérive mesurable loin de l’origine, physique stable après un saut | 0 |  |
+| D13 | Origine flottante : aucun tremblement ni dérive mesurable loin de l’origine, physique stable après un saut | 1 | planete de 3 km : recentrage force tous les 3 m sans ecart ; grandes distances a verifier a l'echelle 1 % (T115) |
 
 ## E. Interface, performance, qualité
 
@@ -118,7 +118,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | F13 | Une preuve vaut pour une révision précise : clôture refusée si le code a changé (testé) | 2 | test_tasks.py 5/5 ; refus constaté en ligne de commande ; non relu par un autre agent, Content non couvert |
 | F14 | Le framework, copié hors du projet, démarre un projet neuf et adopte un projet existant sans écraser de fichier (testé) | 0 |  |
 | F15 | Rétro-ingénierie : tout fichier source couvert ou signalé, chaque exigence sourcée, aucune tâche cochée sans preuve (mesuré contre un projet à réponse connue) | 0 |  |
-| F16 | Toute demande du titulaire est au registre (docs/DEMANDES.md), liée à une exigence, une tâche ou un critère (contrôlé) | 0 |  |
+| F16 | Toute demande du titulaire est au registre (docs/DEMANDES.md), liée à une exigence, une tâche ou un critère (contrôlé) | 2 | docs/DEMANDES.md controle par tasks.py check |
 | F17 | Un changement important n’est clos qu’après la relecture d’un autre agent, et la preuve brute est conservée (contrôlé) | 0 |  |
 | F18 | Arrêt forcé en cours de tâche, relais par un autre fournisseur et travail simultané : provoqués et réussis | 0 |  |
 | F19 | Sur un projet d’essai, le framework termine une implémentation inachevée puis livre une nouveauté ; build et tests verts | 0 |  |
@@ -158,4 +158,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | Date | Acquis | Total |
 |---|---|---|
 | 2026-12-12 | 30 | 78 |
-| 2026-12-13 | 44 | 99 |
+| 2026-12-13 | 45 | 111 |

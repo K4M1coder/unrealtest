@@ -1742,7 +1742,7 @@
    "id": "T114",
    "milestone": "M7",
    "title": "Origine flottante : coordonnées à trois étages, sauts près d'un corps, continue dans l'espace",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "D13"
@@ -1750,9 +1750,10 @@
    "depends": [
     "T104"
    ],
-   "proof": "",
-   "note": "Défaut ouvert : avec un recentrage tous les 3 m, le personnage est projeté après un saut.",
-   "updated": "2026-12-13"
+   "proof": "docs/preuves/T114.md : 36 tests, scenarios identiques a 3 m et 2 km, ragdoll stable ; nage et escalade non essayees",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "5de0783a63c9b0662fcc4f84daf1fa4a74692c6b"
   },
   {
    "id": "T115",
@@ -1774,15 +1775,16 @@
    "id": "T116",
    "milestone": "M0",
    "title": "Usine : dossier factory/ exportable, inventaire déterministe d'un projet (étape 1), testé hors du dépôt",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "F14"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "factory/tests 10/10, inventaire de ce projet (6212 fichiers), essai hors du depot",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "5de0783a63c9b0662fcc4f84daf1fa4a74692c6b"
   },
   {
    "id": "T117",
@@ -2169,15 +2171,16 @@
    "id": "T141",
    "milestone": "M0",
    "title": "Registre des demandes du titulaire et son contrôle",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "F16"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/DEMANDES.md, tasks.py check refuse une demande sans suivi, test_tasks 10/10 ; fidelite non relue (T139)",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "5de0783a63c9b0662fcc4f84daf1fa4a74692c6b"
   }
  ],
  "criteria": [
@@ -2808,8 +2811,8 @@
   {
    "id": "D13",
    "text": "Origine flottante : aucun tremblement ni dérive mesurable loin de l’origine, physique stable après un saut",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "planete de 3 km : recentrage force tous les 3 m sans ecart ; grandes distances a verifier a l'echelle 1 % (T115)"
   },
   {
    "id": "F14",
@@ -2826,8 +2829,8 @@
   {
    "id": "F16",
    "text": "Toute demande du titulaire est au registre (docs/DEMANDES.md), liée à une exigence, une tâche ou un critère (contrôlé)",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "docs/DEMANDES.md controle par tasks.py check"
   },
   {
    "id": "F17",
@@ -2856,8 +2859,8 @@
   },
   {
    "date": "2026-12-13",
-   "got": 44,
-   "total": 99
+   "got": 45,
+   "total": 111
   }
  ]
 }
