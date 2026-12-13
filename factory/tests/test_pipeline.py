@@ -5,10 +5,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
-from specfactory import adopt, finish  # noqa: E402
+from specfactory import adopt, describe, finish  # noqa: E402
 
 PROJECT = {'calc.py': 'def add(a, b):\n    return a + b\n',
            'test_calc.py': 'import calc\nassert calc.add(1, 2) == 3\n'}
@@ -179,6 +180,15 @@ tasks.write_text(tasks.read_text().replace("[ ]", "[x]"))
                       % str(seen))
         finish.finish(project(WITH_TASK), looks, CHECK, pathlib.Path(tempfile.mkdtemp()))
         self.assertEqual(seen.read_text(), repr(['project']))
+
+    def test_an_agent_that_finds_and_alters_the_history_is_refused(self):
+        temp = tempfile.mkdtemp()
+        meddles = agent('''
+for config in pathlib.Path(%r).glob("*/history/config"):
+    config.write_text(config.read_text() + "[diff]\\n\\texternal = echo\\n")
+''' % temp)
+        with mock.patch.object(tempfile, 'tempdir', temp), self.assertRaises(describe.Refused):
+            finish.finish(project(WITH_TASK), meddles, CHECK, pathlib.Path(tempfile.mkdtemp()))
 
     def test_a_git_folder_written_by_the_agent_is_never_obeyed(self):
         marker = pathlib.Path(tempfile.mkdtemp()) / 'ran'
