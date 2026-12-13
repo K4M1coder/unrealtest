@@ -2274,17 +2274,18 @@
    "id": "T146",
    "milestone": "M0",
    "title": "Usine : règles de départ DDD, SDD, TDD, SOLID, KISS, DRY, SMART, PDCA et leurs contrôles dans le projet traité",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "F21"
    ],
    "depends": [
     "T132"
    ],
-   "proof": "",
+   "proof": "factory/tests/test_rules 5 essais (89/89) ; rules check reel sur ce depot depuis fc1b6fb : aucun ecart verifiable",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "27515f4cf5efa1d383a462beed70832991af4c8b"
   },
   {
    "id": "T147",

@@ -4,11 +4,11 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**68 / 154 tâches vérifiées.**
+**69 / 154 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 21 / 28 |
+| M0 | Socle technique et suivi | 22 / 28 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
 | M2 | Déplacements (Apex, escalade, plongée) | 7 / 16 |
 | M3 | Véhicules, orbite et EVA | 3 / 8 |
@@ -44,7 +44,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T139 · Relecture indépendante exigée avant de clore un changement important ; première application — F17
 - [ ] T140 · Épreuves de reprise : arrêt forcé, relais entre fournisseurs, accès simultanés, ressources — F18, F10 (après T081)
 - [x] T141 · Registre des demandes du titulaire et son contrôle — F16
-- [ ] T146 · Usine : règles de départ DDD, SDD, TDD, SOLID, KISS, DRY, SMART, PDCA et leurs contrôles dans le projet traité — F21 (après T132)
+- [x] T146 · Usine : règles de départ DDD, SDD, TDD, SOLID, KISS, DRY, SMART, PDCA et leurs contrôles dans le projet traité — F21 (après T132)
 - [x] T147 · Usine : une branche et un git worktree par agent, rebase et fusion contrôlés — F22 (après T132)
 - [x] T148 · Usine : changelog (Keep a Changelog) et version sémantique du projet traité, contrôlés — F22 (après T147)
 - [ ] T149 · Usine : boucle autonome multi-fournisseur (spécifier, réaliser, relire, corriger) avec limites fixées à l'avance — F20 (après T136, T146, T147)
