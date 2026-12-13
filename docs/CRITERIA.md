@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**36 / 91 critères acquis.**
+**37 / 96 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -90,6 +90,9 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E8 | Budgets de tuiles, d’instances, de mémoire et de temps respectés par délestage automatique | 0 |  |
 | E9 | Commandes adaptées automatiquement aux claviers QWERTY et AZERTY (pied et véhicules) | 1 | règle testée (Keys.Layout) ; pas encore essayé sur clavier AZERTY réel |
 | E10 | Coûts identifiés par Unreal Insights, fonction par fonction | 2 | Trace Insights exportée et triée par Scripts/agent/insights.ps1 |
+| E11 | Menu de lancement : graine réglable, rappel et réglage des contrôles, départ du jeu | 0 |  |
+| E12 | Une même graine redonne le même monde (relief, végétation, météo, placements), aussi depuis la ligne de commande des essais | 0 |  |
+| E13 | Panneau d’informations affichable : humidité (air et surfaces), température, déplacement (direction, vitesse), vent, pluie, neige et courant (direction, force), luminosité ; valeurs exactes et testées | 0 |  |
 
 ## F. Ingénierie
 
@@ -127,15 +130,17 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G13 | Faune terrestre, des insectes aux mastodontes, répartie par biome | 0 |  |
 | G14 | Faune volante (insectes, oiseaux, grands planeurs) répartie par biome | 0 |  |
 | G15 | Huit états d’eau, de desséché à noyé, et couche de neige : règles par matière, mouillage, séchage, fonte (testés) | 2 | test : huit états, pluie, séchage état par état, neige et fonte, fond par biome ; pas encore visible en jeu |
-| G16 | Le sol montre son état : pâli, assombri, brillant, flaques, neige déposée ; fond propre au lieu (désert, marais, berges) | 0 |  |
+| G16 | Le sol montre son état : pâli, assombri, brillant, flaques, neige déposée ; fond propre au lieu (désert, marais, berges) | 2 | vu en jeu, états forcés ; sous l'herbe haute le sol se voit peu ; coût non mesuré |
 | G17 | La végétation et les roches montrent pluie, neige et sécheresse | 0 |  |
 | G18 | Personnes, animaux, véhicules et objets se mouillent (jusqu’à la ligne d’eau), s’enneigent et sèchent | 0 |  |
 | G19 | Couleur et transparence de l’eau selon la profondeur et le lieu : limpide au large, trouble, verte ou brune en marais, rivière et lac | 0 |  |
 | G20 | Taille de la planète adaptée : chaque biome et chaque type de relief occupe une étendue praticable, sans perte de fluidité | 0 |  |
+| G21 | Système solaire explorable : étoile, planètes en orbite, au moins une lune, voyage de l’une à l’autre et atterrissage | 0 |  |
+| G22 | Types de planètes connus (tellurique, désertique, océanique, glacée, volcanique, à atmosphère dense, géante gazeuse, géante de glace, naine, lune) distincts et tirés de la graine | 0 |  |
 
 ## Historique
 
 | Date | Acquis | Total |
 |---|---|---|
 | 2026-12-12 | 30 | 78 |
-| 2026-12-13 | 36 | 91 |
+| 2026-12-13 | 37 | 96 |

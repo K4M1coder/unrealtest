@@ -7,10 +7,16 @@
 #include "Engine/DirectionalLight.h"
 #include "EngineUtils.h"
 #include "GameFramework/Actor.h"
+#include "Kismet/KismetMaterialLibrary.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialParameterCollection.h"
 
 namespace
 {
+	TAutoConsoleVariable<float> CVarWater(TEXT("planet.Water"), -1.f,
+		TEXT("Water on the ground and leaves, 0 parched to 1 waterlogged; -1 follows the weather."));
+	TAutoConsoleVariable<float> CVarSnowCover(TEXT("planet.SnowCover"), -1.f, TEXT("Settled snow, 0 to 1; -1 follows the weather."));
+
 	/** Share of the sunlight an overcast sky takes away. */
 	constexpr float Overcast = 0.65f;
 	/** Fog density when it is at its thickest, and its colour in full daylight. */
@@ -74,7 +80,7 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, bool 
 		Clouds->SetScalarParameterValue(TEXT("Cloud_GlobalCoverage"), FMath::Lerp(ClearCoverage, ClosedCoverage, Closed));
 		Clouds->SetScalarParameterValue(TEXT("StormClouds"), Current.Rain * Ground);
 	}
-	float Daylight = 1.f;
+	Daylight = 1.f;
 	if (Sun)
 	{
 		Sun->SetIntensity(SunIntensity * (1.f - Overcast * Closed));
@@ -95,4 +101,30 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, bool 
 	// The engine's default is black, which leaves the fog all but invisible under this atmosphere.
 	Fog->SetFogInscatteringColor(FogColour * (Daylight * (1.f - 0.4f * Closed)));
 	Fog->SetWorldLocation(FVector(0.0, 0.0, FloorZ));
+}
+
+void UPlanetSky::Weather(double TemperatureC, float WindCmS, float Dt)
+{
+	PlanetWetness::FExposure Out;
+	Out.Rain = Current.Rain;
+	Out.Snow = Current.Snow;
+	Out.TemperatureC = TemperatureC;
+	Out.Sun = Daylight * (1.f - Current.Cloud);
+	Out.WindCmS = WindCmS;
+	Soil = PlanetWetness::Step(Soil, PlanetWetness::EMatter::Ground, Out, Dt);
+	Leaves = PlanetWetness::Step(Leaves, PlanetWetness::EMatter::Foliage, Out, Dt);
+
+	if (!Surfaces)
+	{
+		Surfaces = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/MPC_PlanetWind.MPC_PlanetWind"));
+		if (!Surfaces) return;
+	}
+	// The materials add the weather to what each place holds by itself: only the surplus over plain dry is sent.
+	auto Added = [](float Water) { return FMath::Max(0.f, Water - 0.1f); };
+	const float Snow = CVarSnowCover.GetValueOnGameThread();
+	auto Send = [this](const TCHAR* Name, float Value) { UKismetMaterialLibrary::SetScalarParameterValue(this, Surfaces, Name, Value); };
+	Send(TEXT("GroundSoak"), Added(Soil.Water));
+	Send(TEXT("FoliageSoak"), Added(Leaves.Water));
+	Send(TEXT("SnowCover"), Snow >= 0.f ? Snow : Soil.Snow);
+	Send(TEXT("WaterForced"), CVarWater.GetValueOnGameThread());
 }

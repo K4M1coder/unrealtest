@@ -1498,13 +1498,13 @@
    "id": "T097",
    "milestone": "M7",
    "title": "Sol mouillé, desséché et enneigé (matériau du terrain)",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "Claude",
    "criteria": [
     "G16"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "visit.py water sur une plage : desséché, sec, humide, trempé, détrempé et enneigé distincts ; 0 échec de matériau après redémarrage",
    "note": "",
    "updated": "2026-12-13"
   },
@@ -1558,6 +1558,92 @@
    "agent": "",
    "criteria": [
     "G20"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T102",
+   "milestone": "M7",
+   "title": "Graine de la partie : ligne de commande et un seul tirage pour tout le monde procédural",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E12"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T103",
+   "milestone": "M7",
+   "title": "Menu de lancement : graine, contrôles, départ",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E11"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T104",
+   "milestone": "M7",
+   "title": "Spec du système solaire (corps, échelles, voyage, types de planètes) avant tout code",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G21",
+    "G22"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T105",
+   "milestone": "M7",
+   "title": "Lune explorable : premier second corps, voyage et atterrissage",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G21"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T106",
+   "milestone": "M7",
+   "title": "Types de planètes générés par la graine et système solaire",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G22",
+    "G21"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T107",
+   "milestone": "M7",
+   "title": "Panneau d'informations du HUD : milieu, déplacement, vent, précipitations, courant, lumière",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E13"
    ],
    "depends": [],
    "proof": "",
@@ -2085,8 +2171,8 @@
   {
    "id": "G16",
    "text": "Le sol montre son état : pâli, assombri, brillant, flaques, neige déposée ; fond propre au lieu (désert, marais, berges)",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "vu en jeu, états forcés ; sous l'herbe haute le sol se voit peu ; coût non mesuré"
   },
   {
    "id": "G17",
@@ -2111,6 +2197,36 @@
    "text": "Taille de la planète adaptée : chaque biome et chaque type de relief occupe une étendue praticable, sans perte de fluidité",
    "score": 0,
    "proof": ""
+  },
+  {
+   "id": "G21",
+   "text": "Système solaire explorable : étoile, planètes en orbite, au moins une lune, voyage de l’une à l’autre et atterrissage",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G22",
+   "text": "Types de planètes connus (tellurique, désertique, océanique, glacée, volcanique, à atmosphère dense, géante gazeuse, géante de glace, naine, lune) distincts et tirés de la graine",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "E11",
+   "text": "Menu de lancement : graine réglable, rappel et réglage des contrôles, départ du jeu",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "E12",
+   "text": "Une même graine redonne le même monde (relief, végétation, météo, placements), aussi depuis la ligne de commande des essais",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "E13",
+   "text": "Panneau d’informations affichable : humidité (air et surfaces), température, déplacement (direction, vitesse), vent, pluie, neige et courant (direction, force), luminosité ; valeurs exactes et testées",
+   "score": 0,
+   "proof": ""
   }
  ],
  "history": [
@@ -2121,8 +2237,8 @@
   },
   {
    "date": "2026-12-13",
-   "got": 36,
-   "total": 91
+   "got": 37,
+   "total": 96
   }
  ]
 }

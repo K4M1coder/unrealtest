@@ -36,4 +36,6 @@ namespace PlanetWetness
 	CODEXMCPTEST_API FSurface Step(const FSurface& Before, EMatter Matter, const FExposure& Exposure, double Dt);
 	/** Water the ground of a place holds in fair weather: parched in deserts, waterlogged in marshes. */
 	CODEXMCPTEST_API float GroundBaseline(const FPlanetClimate& Climate, EPlanetBiome Biome);
+	/** The same at a given height above sea level: banks and shores stay wet. */
+	CODEXMCPTEST_API float ShoreBaseline(const FPlanetClimate& Climate, EPlanetBiome Biome, double HeightCm);
 }

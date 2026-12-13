@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**35 / 101 tâches vérifiées.**
+**36 / 107 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 4 / 18 |
 | M5 | Rendu photoréaliste | 1 / 12 |
 | M6 | Performance et finition | 2 / 7 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 11 / 24 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 12 / 30 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -131,11 +131,17 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T092 · Faune : table des espèces et déplacements (mer, terre, air) — G12, G13, G14
 - [x] T093 · Veille plugins et contenus : biomes, météo, faune — F8
 - [x] T096 · Règles d'humidité et de neige par matière (PlanetWetness, testées) — G15
-- [ ] T097 · Sol mouillé, desséché et enneigé (matériau du terrain) — G16
+- [x] T097 · Sol mouillé, desséché et enneigé (matériau du terrain) — G16
 - [ ] T098 · Végétation et roches mouillées, desséchées et enneigées — G17
 - [ ] T099 · Personnes, animaux, véhicules et objets mouillés et enneigés — G18
 - [ ] T100 · Eau trouble et teintée selon la profondeur et le lieu — G19
 - [ ] T101 · Agrandir la planète : mesurer l'étendue de chaque biome, choisir le rayon, ajuster relief, atmosphère et nuages — G20
+- [ ] T102 · Graine de la partie : ligne de commande et un seul tirage pour tout le monde procédural — E12
+- [ ] T103 · Menu de lancement : graine, contrôles, départ — E11
+- [ ] T104 · Spec du système solaire (corps, échelles, voyage, types de planètes) avant tout code — G21, G22
+- [ ] T105 · Lune explorable : premier second corps, voyage et atterrissage — G21
+- [ ] T106 · Types de planètes générés par la graine et système solaire — G22, G21
+- [ ] T107 · Panneau d'informations du HUD : milieu, déplacement, vent, précipitations, courant, lumière — E13
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 

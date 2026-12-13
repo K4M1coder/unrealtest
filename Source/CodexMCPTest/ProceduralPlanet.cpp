@@ -1,4 +1,5 @@
 #include "ProceduralPlanet.h"
+#include "PlanetWetness.h"
 #include "PlanetWaves.h"
 #include "Components/DecalComponent.h"
 #include "PlanetCharacterComponent.h"
@@ -67,7 +68,7 @@ namespace
 				Vertex(i, j, P, Nm, C, Tint);
 				// The biome tint travels in two texture coordinates; the vertex colour holds the weights.
 				S.TintRG.Emplace(Tint.R, Tint.G);
-				S.TintB.Emplace(Tint.B, 0.f);
+				S.TintB.Emplace(Tint.B, Tint.A);
 				S.Vertices.Add(P - Center);
 				S.Normals.Add(Nm);
 				S.Colors.Add(C);
@@ -170,7 +171,9 @@ namespace
 				if (FVector::DotProduct(Nm, Dirs[I]) < 0.0) Nm = -Nm;
 				const double Slope = FVector::DotProduct(Nm, Dirs[I]);
 				C = Shape.Weights(Dirs[I], Heights[I], Slope);
-				Tint = FPlanetShape::GroundTint(Shape.Biome(Dirs[I], Heights[I], C, Slope));
+				const EPlanetBiome Here = Shape.Biome(Dirs[I], Heights[I], C, Slope);
+				Tint = FPlanetShape::GroundTint(Here);
+				Tint.A = PlanetWetness::ShoreBaseline(Shape.Climate(Dirs[I], Heights[I]), Here, Heights[I]);
 			});
 
 		if (MinHeight < 60.0)

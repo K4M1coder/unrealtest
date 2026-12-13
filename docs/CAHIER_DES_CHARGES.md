@@ -59,6 +59,9 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R49 | L’eau et la neige agissent sur le sol, la végétation, les animaux, les personnes et tout objet exposé, avec des états distincts : desséché, sec, légèrement humide, très humide, mouillé, trempé, détrempé, noyé | G15, G16, G17, G18 |
 | R50 | L’eau est plus ou moins trouble selon la profondeur et le lieu : verdâtre ou boueuse dans les marais, les cours d’eau et les lacs | G19 |
 | R51 | La planète peut être plus grande si nécessaire pour faire tenir tous les biomes et la variété des reliefs | G20 |
+| R52 | Une lune et tout un système solaire à explorer, avec tous les types de planètes connus, générés de façon procédurale (PCG) | G21, G22 |
+| R53 | Menu de lancement avec graine réglable et contrôles ; la graine pilote la génération procédurale, pour des essais fiables | E11, E12 |
+| R54 | Le HUD donne aussi : humidité, température, vecteur de déplacement, direction et force du vent, de la pluie, de la neige et des courants, luminosité | E13 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 
