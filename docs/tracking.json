@@ -174,7 +174,7 @@
    "id": "T011",
    "milestone": "M1",
    "title": "Vérifier le tour de planète (recentrage, gravité, filet de sécurité)",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "D6"
@@ -182,9 +182,10 @@
    "depends": [
     "T010"
    ],
-   "proof": "",
-   "note": "Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.",
-   "updated": "2026-12-12"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md)",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "f89a0f99dcbb07d469b80d0dfc4dde412a6483f8"
   },
   {
    "id": "T012",
@@ -206,7 +207,7 @@
    "id": "T013",
    "milestone": "M2",
    "title": "Glissade à élan : pente, direction, slide-hop, contrôle aérien",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "C3",
@@ -216,15 +217,16 @@
     "T010",
     "T044"
    ],
-   "proof": "",
-   "note": "Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.",
-   "updated": "2026-12-12"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md)",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "f89a0f99dcbb07d469b80d0dfc4dde412a6483f8"
   },
   {
    "id": "T014",
    "milestone": "M2",
    "title": "Rebond mural",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "C5"
@@ -233,15 +235,16 @@
     "T010",
     "T044"
    ],
-   "proof": "",
-   "note": "Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.",
-   "updated": "2026-12-12"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md)",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "f89a0f99dcbb07d469b80d0dfc4dde412a6483f8"
   },
   {
    "id": "T015",
    "milestone": "M2",
    "title": "Vérifier escalade, rétablissement et nage en surface",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "C7",
@@ -251,15 +254,16 @@
     "T012",
     "T010"
    ],
-   "proof": "",
-   "note": "Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.",
-   "updated": "2026-12-12"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md)",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "f89a0f99dcbb07d469b80d0dfc4dde412a6483f8"
   },
   {
    "id": "T016",
    "milestone": "M2",
    "title": "Nage sous-marine : plongée 3D, souffle, animation",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "C9"
@@ -267,9 +271,10 @@
    "depends": [
     "T012"
    ],
-   "proof": "",
-   "note": "Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.",
-   "updated": "2026-12-12"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md)",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "f89a0f99dcbb07d469b80d0dfc4dde412a6483f8"
   },
   {
    "id": "T017",
@@ -311,7 +316,7 @@
    "id": "T019",
    "milestone": "M3",
    "title": "Voitures Chaos : textures, collisions, montée et descente, conduite",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "D1",
@@ -320,9 +325,10 @@
    "depends": [
     "T010"
    ],
-   "proof": "",
-   "note": "Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.",
-   "updated": "2026-12-12"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md)",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "f89a0f99dcbb07d469b80d0dfc4dde412a6483f8"
   },
   {
    "id": "T020",
@@ -344,7 +350,7 @@
    "id": "T021",
    "milestone": "M3",
    "title": "Vérifier bateau, avion, hybride en jeu",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "D2",
@@ -356,9 +362,10 @@
     "T020",
     "T010"
    ],
-   "proof": "",
-   "note": "Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.",
-   "updated": "2026-12-12"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md)",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "f89a0f99dcbb07d469b80d0dfc4dde412a6483f8"
   },
   {
    "id": "T022",
@@ -2344,19 +2351,19 @@
    "id": "C3",
    "text": "Glissade Apex : élan conservé, accélération en descente, direction contrôlable",
    "score": 2,
-   "proof": "playtest PIE 2026-12-12 : glissade à élan conservé, 823 puis 667 cm/s ; règle testée (Moves.Slide)"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : glissade 801 puis 641 cm/s ; regle testee (Moves.Slide)"
   },
   {
    "id": "C4",
    "text": "Saut glissé et enchaînements conservant l'élan (slide-hop), contrôle aérien",
    "score": 2,
-   "proof": "playtest PIE 2026-12-12 : saut glissé conservant 749 cm/s"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : saut glisse a 736 cm/s"
   },
   {
    "id": "C5",
    "text": "Rebond mural (wall bounce)",
    "score": 2,
-   "proof": "playtest PIE 2026-12-12 : rebond mural, 650 cm/s à l'opposé, vz 431"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : rebond mural 650 cm/s a l'oppose, vz 426"
   },
   {
    "id": "C6",
@@ -2368,19 +2375,19 @@
    "id": "C7",
    "text": "Escalade de parois avec animation dédiée",
    "score": 2,
-   "proof": "playtest PIE 2026-12-12 : +392 cm sur paroi, animation vérifiée sur capture"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : 5,6 m gagnes jusqu'en haut du mur, animation vue sur capture"
   },
   {
    "id": "C8",
    "text": "Nage en surface avec animation",
    "score": 2,
-   "proof": "playtest PIE 2026-12-12 : nage en surface 248 cm/s, capture swim"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : nage en surface 251 cm/s"
   },
   {
    "id": "C9",
    "text": "Nage sous-marine : plonger, remonter, direction 3D, animation, souffle",
    "score": 2,
-   "proof": "playtest PIE 2026-12-12 : plongée à -6,5 m, souffle 0,92, remontée ; image sous-marine trop sombre"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : plongee a -7,2 m, souffle 0,92, remontee ; rendu sous l'eau defectueux (A6)"
   },
   {
    "id": "C10",
@@ -2422,25 +2429,25 @@
    "id": "D1",
    "text": "Véhicule terrestre pilotable (Chaos)",
    "score": 2,
-   "proof": "playtest PIE 2026-12-12 : deux voitures Chaos, 20 m/s"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : tout-terrain 1879 cm/s"
   },
   {
    "id": "D2",
    "text": "Véhicule marin",
    "score": 2,
-   "proof": "playtest PIE 2026-12-12 : bateau 1600 cm/s (modèle provisoire)"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : bateau 2568 cm/s cap au large (modele provisoire)"
   },
   {
    "id": "D3",
    "text": "Véhicule volant",
    "score": 2,
-   "proof": "playtest PIE 2026-12-12 : avion en vol à 250 m (modèle provisoire)"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : avion en vol a 245 m (modele provisoire)"
   },
   {
    "id": "D4",
    "text": "Véhicule hybride (sustentation et vol)",
    "score": 2,
-   "proof": "playtest PIE 2026-12-12 : hybride 32 m/s puis vol à 94 m (modèle provisoire)"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : hybride 3222 cm/s puis vol (modele provisoire)"
   },
   {
    "id": "D5",
@@ -2452,7 +2459,7 @@
    "id": "D6",
    "text": "Tour complet de la planète sans perte de gravité ni chute sous le sol",
    "score": 2,
-   "proof": "playtest PIE 2026-12-12 : tour de 4,8 km, verticale 1,0000, aucun arrêt"
+   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : tour de 4,8 km, verticale 1,0000"
   },
   {
    "id": "D7",

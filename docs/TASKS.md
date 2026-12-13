@@ -4,14 +4,14 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**48 / 141 tâches vérifiées.**
+**55 / 141 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 12 / 24 |
-| M1 | Premier jouable : la planète se voit et se parcourt | 6 / 8 |
-| M2 | Déplacements (Apex, escalade, plongée) | 0 / 9 |
-| M3 | Véhicules, orbite et EVA | 1 / 8 |
+| M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
+| M2 | Déplacements (Apex, escalade, plongée) | 4 / 9 |
+| M3 | Véhicules, orbite et EVA | 3 / 8 |
 | M4 | Richesse des environnements | 4 / 21 |
 | M5 | Rendu photoréaliste | 1 / 13 |
 | M6 | Performance et finition | 2 / 12 |
@@ -52,17 +52,17 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T007 · Carte `PlanetExplorer` : ciel, nuages, lumière, Lumen, mode de jeu, carte par défaut — A2, A3, A4
 - [x] T009 · Vérifier en jeu relief, océan, biomes, végétation ; captures sol et orbite — A1, A4, A5, B1, B2, B3 (après T005)
 - [x] T010 · Vérifier en jeu marcher, courir, sauter, s’accroupir, traversée — C2, C6 (après T005)
-- [ ] T011 · Vérifier le tour de planète (recentrage, gravité, filet de sécurité) — D6 (après T010) — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
+- [x] T011 · Vérifier le tour de planète (recentrage, gravité, filet de sécurité) — D6 (après T010)
 - [ ] T045 · Point de départ tempéré (loin de la limite des neiges) — B2
 - [x] T094 · Rejeu de scénarios clavier et souris à pas fixe, avec métriques — F12
 
 ## M2 — Déplacements (Apex, escalade, plongée)
 
 - [ ] T012 · Animations de nage, nage sur place, escalade, glissade (squelette UEFN, Python) — C7, C8, C12 — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
-- [ ] T013 · Glissade à élan : pente, direction, slide-hop, contrôle aérien — C3, C4 (après T010, T044) — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
-- [ ] T014 · Rebond mural — C5 (après T010, T044) — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
-- [ ] T015 · Vérifier escalade, rétablissement et nage en surface — C7, C8 (après T012, T010) — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
-- [ ] T016 · Nage sous-marine : plongée 3D, souffle, animation — C9 (après T012) — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
+- [x] T013 · Glissade à élan : pente, direction, slide-hop, contrôle aérien — C3, C4 (après T010, T044)
+- [x] T014 · Rebond mural — C5 (après T010, T044)
+- [x] T015 · Vérifier escalade, rétablissement et nage en surface — C7, C8 (après T012, T010)
+- [x] T016 · Nage sous-marine : plongée 3D, souffle, animation — C9 (après T012)
 - [ ] T017 · Ragdoll et relevé, vérifiés en jeu — C11 (après T010)
 - [ ] T018 · Passe de transitions entre tous les états — C12 (après T013, T014, T015, T016, T017)
 - [ ] T044 · Découper le composant personnage (actions, HUD) avec specs et tests — C1, F1, F2 (après T010)
@@ -70,9 +70,9 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
 ## M3 — Véhicules, orbite et EVA
 
-- [ ] T019 · Voitures Chaos : textures, collisions, montée et descente, conduite — D1, D5 (après T010) — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
+- [x] T019 · Voitures Chaos : textures, collisions, montée et descente, conduite — D1, D5 (après T010)
 - [ ] T020 · Maillages bateau, avion et hybride (collisions simples) — D2, D3, D4 — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
-- [ ] T021 · Vérifier bateau, avion, hybride en jeu — D2, D3, D4, D5 (après T020, T010) — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
+- [x] T021 · Vérifier bateau, avion, hybride en jeu — D2, D3, D4, D5 (après T020, T010)
 - [ ] T022 · Sortie d’atmosphère et retour au sol sans chargement — D7, A4 (après T021)
 - [ ] T023 · EVA : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage — C10 (après T022)
 - [ ] T058 · Disposition clavier détectée (QWERTY/AZERTY) à pied et en véhicule — E9 — Remise à faire le 13/12 : marquée en cours sans réservation active.

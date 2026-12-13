@@ -47,13 +47,13 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 |---|---|---|---|
 | C1 | Un seul système de déplacement (CharacterMovement + `SandboxCharacter_CMC`) | 2 | 2026-12-13 : le jeu n'utilise que CharacterMovement ; les extensions Mover, ChaosMover et MoverExamples restent activées (9 assets les référencent, voir audit S-003) |
 | C2 | Marcher, courir, sprinter, s'accroupir, sauter avec animations fluides (motion matching) | 2 | PIE scripté : course, sprint, accroupi, saut (captures) ; fluidité non jugée en mouvement |
-| C3 | Glissade Apex : élan conservé, accélération en descente, direction contrôlable | 2 | playtest PIE 2026-12-12 : glissade à élan conservé, 823 puis 667 cm/s ; règle testée (Moves.Slide) |
-| C4 | Saut glissé et enchaînements conservant l'élan (slide-hop), contrôle aérien | 2 | playtest PIE 2026-12-12 : saut glissé conservant 749 cm/s |
-| C5 | Rebond mural (wall bounce) | 2 | playtest PIE 2026-12-12 : rebond mural, 650 cm/s à l'opposé, vz 431 |
+| C3 | Glissade Apex : élan conservé, accélération en descente, direction contrôlable | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : glissade 801 puis 641 cm/s ; regle testee (Moves.Slide) |
+| C4 | Saut glissé et enchaînements conservant l'élan (slide-hop), contrôle aérien | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : saut glisse a 736 cm/s |
+| C5 | Rebond mural (wall bounce) | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : rebond mural 650 cm/s a l'oppose, vz 426 |
 | C6 | Franchissement et rétablissement automatiques (mantle, vault) | 2 | PIE : rebord de 2 m gravi ; mur de 1 m passé, animation de saut d'obstacle non vérifiée |
-| C7 | Escalade de parois avec animation dédiée | 2 | playtest PIE 2026-12-12 : +392 cm sur paroi, animation vérifiée sur capture |
-| C8 | Nage en surface avec animation | 2 | playtest PIE 2026-12-12 : nage en surface 248 cm/s, capture swim |
-| C9 | Nage sous-marine : plonger, remonter, direction 3D, animation, souffle | 2 | playtest PIE 2026-12-12 : plongée à -6,5 m, souffle 0,92, remontée ; image sous-marine trop sombre |
+| C7 | Escalade de parois avec animation dédiée | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : 5,6 m gagnes jusqu'en haut du mur, animation vue sur capture |
+| C8 | Nage en surface avec animation | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : nage en surface 251 cm/s |
+| C9 | Nage sous-marine : plonger, remonter, direction 3D, animation, souffle | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : plongee a -7,2 m, souffle 0,92, remontee ; rendu sous l'eau defectueux (A6) |
 | C10 | EVA en orbite : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage | 1 | playtest PIE 2026-12-12 : apesanteur, poussée, rentrée et atterrissage ; pas de combinaison |
 | C11 | Ragdoll et relevé | 1 | PIE : ragdoll puis relevé changent d'état ; visuel non contrôlé |
 | C12 | Transitions sans à-coups entre tous les états | 0 |  |
@@ -65,12 +65,12 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
-| D1 | Véhicule terrestre pilotable (Chaos) | 2 | playtest PIE 2026-12-12 : deux voitures Chaos, 20 m/s |
-| D2 | Véhicule marin | 2 | playtest PIE 2026-12-12 : bateau 1600 cm/s (modèle provisoire) |
-| D3 | Véhicule volant | 2 | playtest PIE 2026-12-12 : avion en vol à 250 m (modèle provisoire) |
-| D4 | Véhicule hybride (sustentation et vol) | 2 | playtest PIE 2026-12-12 : hybride 32 m/s puis vol à 94 m (modèle provisoire) |
+| D1 | Véhicule terrestre pilotable (Chaos) | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : tout-terrain 1879 cm/s |
+| D2 | Véhicule marin | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : bateau 2568 cm/s cap au large (modele provisoire) |
+| D3 | Véhicule volant | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : avion en vol a 245 m (modele provisoire) |
+| D4 | Véhicule hybride (sustentation et vol) | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : hybride 3222 cm/s puis vol (modele provisoire) |
 | D5 | Monter et descendre de chaque véhicule sans blocage | 2 | playtest PIE 2026-12-12 : montée et descente des cinq véhicules |
-| D6 | Tour complet de la planète sans perte de gravité ni chute sous le sol | 2 | playtest PIE 2026-12-12 : tour de 4,8 km, verticale 1,0000, aucun arrêt |
+| D6 | Tour complet de la planète sans perte de gravité ni chute sous le sol | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : tour de 4,8 km, verticale 1,0000 |
 | D7 | Passage continu sol → orbite → sol, sans chargement | 0 |  |
 | D8 | Dérapage contrôlable au frein à main sur les véhicules terrestres | 2 | playtest PIE 2026-12-12 : même virage, dérive 6 degrés sans frein à main, 35 avec |
 | D9 | Personnage assis et visible dans chaque véhicule, entrée et sortie animées | 1 | PIE 2026-12-12 : conducteur assis visible dans le buggy (capture), voiture de sport vitres opaques ; un pied dépasse ; bateau, avion, hybride sans cockpit ; entrée/sortie non animées |
