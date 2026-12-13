@@ -1,0 +1,4 @@
+A1 [bloquant] `--exclude` élimine un fichier de code avant toute création de cas, malgré l’absence de refus explicite ; il peut donc être ignoré silencieusement (specfactory/designation.py:148).
+A1 [bloquant] Les fichiers de désignation ne sont exclus que si leur casse est exactement celle des constantes : sous Windows, une variante telle que `SpecFactory.Files` peut être inventoriée puis copiée à l’agent (specfactory/designation.py:101,148 ; specfactory/inventory.py:85-93).
+A1 [bloquant] La promesse qu’aucune valeur secrète ne quitte le projet est fausse : le masquage laisse lisible un mot unique hors d’une zone détectée, puis cet extrait est transmis à l’évaluateur (specfactory/designation.py:110-123 ; specfactory/evaluation.py:32-33).
+A1 [bloquant] La détection par nom est sensible à la casse pour `SECRET_NAMES` : par exemple `AUTH.JSON` ou `.NPMRC` n’est pas retenu comme secret et peut être copié s’il est désigné (specfactory/inventory.py:93-98).

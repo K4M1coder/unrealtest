@@ -1,0 +1,7 @@
+A1 [bloquant] L’agent, comme `--verify`, tourne sous le compte utilisateur et peut modifier directement le projet d’origine : il n’est pas confiné à la copie (specfactory/finish.py:63, specfactory/describe.py:78, README.md:80).
+A1 [bloquant] `--verify` est lancé deux fois dès qu’une tâche est cochée, contrairement à E15 (specfactory/finish.py:88, specfactory/finish.py:91, specfactory/coverage.py:67).
+A1 [bloquant] La copie jugée n’est pas une copie complète du projet d’origine : elle ne contient que les fichiers retenus par les désignations, donc E13 est faux (specfactory/finish.py:82, specfactory/designation.py:148, specfactory/designation.py:163).
+A1 [bloquant] Le contrôle ne prouve pas que chaque tâche cochée a reçu du code et un essai : il accepte toute référence à un fichier existant et une vérification globale réussie (specfactory/finish.py:14, specfactory/coverage.py:69-77).
+A2 [mineur] E7 ne détecte qu’un état final de fichiers ; une modification puis restauration, ou l’ajout/suppression d’un dossier vide dans l’historique privé, n’est pas refusée (specfactory/finish.py:20-23, specfactory/finish.py:62-65).
+A2 [mineur] Un fichier désigné mais ignoré par Git et non suivi n’est ni copié ni nommé dans `withheld`, car l’inventaire l’exclut avant les désignations (specfactory/inventory.py:77-82, specfactory/designation.py:148-165).
+A2 [mineur] La question ouverte affirme à tort que délai et code de retour ne sont pas distingués : les messages sont distincts dans `problems` (specfactory/coverage.py:33-35).
