@@ -398,8 +398,8 @@ static TAutoConsoleVariable<float> CVarRebase(TEXT("planet.RebaseDistance"), 0.f
 
 double AProceduralPlanet::RebaseLimit() const
 {
-	const float Forced = CVarRebase.GetValueOnGameThread();
-	return Forced > 0.f ? double(Forced) : RebaseDistance;
+	const float Override = CVarRebase.GetValueOnGameThread();
+	return Override > 0.f ? double(Override) : RebaseDistance;
 }
 
 void AProceduralPlanet::HoldCameraLag(AActor* Actor)
