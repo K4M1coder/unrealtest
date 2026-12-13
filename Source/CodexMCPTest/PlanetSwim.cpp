@@ -10,6 +10,7 @@ PlanetSwim::FState PlanetSwim::Step(const FState& Before, const FInput& In, doub
 
 	FState After = Before;
 	After.bStroking = Speed > (Before.bStroking ? StrokeStop : StrokeStart);
+	After.bCrawling = After.bStroking && !In.bHeadUnder && Speed > (Before.bCrawling ? CrawlStop : CrawlStart);
 
 	const double Gait = After.bStroking
 		? 1.0 + FMath::Clamp((Speed - CruiseSpeed) / (SprintSpeed - CruiseSpeed), 0.0, 1.0) : 0.0;
@@ -37,9 +38,9 @@ PlanetSwim::FState PlanetSwim::Step(const FState& Before, const FInput& In, doub
 	return After;
 }
 
-double PlanetSwim::PlayRate(double Speed, double Length)
+double PlanetSwim::PlayRate(double Speed, double Length, int32 Cycles, double Reach)
 {
-	return FMath::Clamp(Speed / CycleLength * Length, 0.7, 1.6);
+	return FMath::Clamp(Speed / Reach * Length / FMath::Max(1, Cycles), 0.7, 1.6);
 }
 
 FTransform PlanetSwim::Tilted(const FState& State, const FTransform& Base, const FVector& Pivot)

@@ -197,8 +197,17 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Character")
 	TObjectPtr<UAnimSequenceBase> SlideAnimation;
 
+	/** Cruising and under water. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Character")
 	TObjectPtr<UAnimSequenceBase> SwimAnimation;
+
+	/** Stroke cycles held by SwimAnimation. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Character", meta = (ClampMin = "1"))
+	int32 SwimCycles = 1;
+
+	/** Sprinting at the surface, one stroke cycle. SwimAnimation serves when empty. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Character")
+	TObjectPtr<UAnimSequenceBase> SwimFastAnimation;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Character")
 	TObjectPtr<UAnimSequenceBase> SwimIdleAnimation;

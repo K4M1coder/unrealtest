@@ -205,6 +205,8 @@ Payant, pour décision (licence Fab : intégration dans un produit, partage entr
 
 ## Téléchargements à faire par le titulaire
 
+**Fait le 2026-12-13** (liste gratuite Mixamo ci-dessous) : choix et contrôle dans `docs/preuves/T158.md`.
+
 **À faire maintenant (gratuit, compte Adobe), sur https://www.mixamo.com** :
 
 1. Personnage `Y Bot` en pose en T, avec maillage (squelette source du reciblage).
