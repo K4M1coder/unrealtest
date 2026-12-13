@@ -49,6 +49,12 @@ bool FPlanetBreathTest::RunTest(const FString&)
 	for (int32 i = 0; i < 61; ++i) Breath = PlanetMoves::Breathe(Breath, false, 0.1);
 	TestEqual(TEXT("full again after 6 s"), Breath, 1.0);
 
+	TestEqual(TEXT("treading water, the sea reaches the shoulder blades"), PlanetMoves::FloatDraft(false), 136.0);
+	TestEqual(TEXT("flat, the body rides at the surface"), PlanetMoves::FloatDraft(true), 100.0);
+	TestFalse(TEXT("floating upright is not being under, even in a swell"),
+		PlanetMoves::HeadUnder(-PlanetMoves::SwimIdleDraft - 20.0));
+	TestTrue(TEXT("lower, the head is under"), PlanetMoves::HeadUnder(-200.0));
+
 	TestEqual(TEXT("full gravity at 500 m"), PlanetMoves::GravityShare(50000.0), 1.0);
 	TestEqual(TEXT("half at 700 m"), PlanetMoves::GravityShare(70000.0), 0.5);
 	TestEqual(TEXT("none at 900 m"), PlanetMoves::GravityShare(90000.0), 0.0);

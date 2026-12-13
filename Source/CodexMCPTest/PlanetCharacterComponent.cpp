@@ -297,7 +297,7 @@ void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlaye
 		return;
 	}
 
-	const bool bHeadUnder = Feet < -Draft - 60.0;
+	const bool bHeadUnder = PlanetMoves::HeadUnder(Feet);
 	if ((Ground > -Draft + 10.0 && !bHeadUnder) || Feet > 30.0)
 	{
 		StopAction(0.4f);
@@ -333,9 +333,10 @@ void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlaye
 	}
 	else
 	{
+		const double Float = PlanetMoves::FloatDraft(FVector::VectorPlaneProject(Move->Velocity, Up).Size() > 60.0);
 		const double Bob = FMath::Sin(GetWorld()->GetTimeSeconds() * 2.2) * 4.0;
 		Wish = (Forward * In.Move.X + Right * In.Move.Y).GetClampedToMaxSize(1.0) * Speed
-			+ Up * FMath::Clamp((-Draft + Bob - Feet) * 4.0, -250.0, 300.0);
+			+ Up * FMath::Clamp((-Float + Bob - Feet) * 4.0, -250.0, 300.0);
 	}
 
 	Character->ConsumeMovementInputVector();
