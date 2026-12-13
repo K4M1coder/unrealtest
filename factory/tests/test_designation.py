@@ -210,6 +210,16 @@ class Evaluator(unittest.TestCase):
         case = evaluation.evaluate(self.cases(), agent('print("K1 [refus] un vrai secret")\n'), 60)[0]
         self.assertEqual(case['advice'], 'refus')
 
+    def test_two_tokens_on_a_line_are_both_masked(self):
+        line = 'Authorization: Bear' + 'er ABCDEFGH; Bear' + 'er IJKLMNOP'
+        _, cases, _ = designation.select(project({'login.py': line + '\n'}, ['login.py']))
+        for hidden in ('ABCDEFGH', 'IJKLMNOP'):
+            self.assertNotIn(hidden, cases[0]['excerpt'])
+
+    def test_code_kept_among_documents_is_still_a_case_and_prose_is_not(self):
+        root = project({'a.py': '1', 'docs/migration.py': '1', 'docs/notes.md': 'n', 'NOTES.md': 'n'}, ['a.py'])
+        self.assertEqual(paths(designation.select(root)[1]), ['docs/migration.py'])
+
 
 if __name__ == '__main__':
     unittest.main()

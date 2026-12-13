@@ -126,8 +126,7 @@ def findings(path):
     """Where a file looks secret: (rule, line number, line, span in the line). Empty when only its name does."""
     data, found = path.read_bytes(), []
     for rule, pattern in rules_for(path):
-        match = pattern.search(data)
-        if match:
+        for match in pattern.finditer(data):
             first = data.rfind(b'\n', 0, match.start()) + 1
             last = data.find(b'\n', match.start())
             whole = data[first:last if last >= 0 else len(data)]
