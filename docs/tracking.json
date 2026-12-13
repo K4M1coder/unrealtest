@@ -1797,15 +1797,16 @@
    "id": "T117",
    "milestone": "M0",
    "title": "Usine : matrice de couverture et vérité des tâches (étapes 5 et 6), testées",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "F15"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "factory/tests 21/21, aussi depuis une copie hors depot ; check lance sur ce projet (199 fichiers non couverts, pas de specs/)",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "5342538becf673f61f348b9992539a5b847cfff4"
   },
   {
    "id": "T118",
@@ -2830,8 +2831,8 @@
   {
    "id": "F15",
    "text": "Rétro-ingénierie : tout fichier source couvert ou signalé, chaque exigence sourcée, aucune tâche cochée sans preuve (mesuré contre un projet à réponse connue)",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "couverture et verite des taches codees et testees ; pas encore mesurees contre un projet a reponse connue (T118, T134)"
   },
   {
    "id": "F16",
