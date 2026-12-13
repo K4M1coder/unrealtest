@@ -2,6 +2,7 @@
 import collections
 import hashlib
 import json
+import os
 import pathlib
 import subprocess
 
@@ -19,17 +20,28 @@ SECRET_NAMES = {'.env', 'id_rsa', 'id_ed25519', 'credentials.json', '.netrc', '.
 SECRET_SUFFIXES = {'.pem', '.key', '.pfx', '.p12', '.env'}
 
 
+def git(root, *args):
+    """Git on a project that is not trusted: its settings can name commands for Git to run."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+    env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull, GIT_OPTIONAL_LOCKS='0')
+    safe = ['-c', 'core.fsmonitor=false', '-c', 'core.untrackedCache=false', '-c', 'core.hooksPath=' + os.devnull,
+            '-c', 'protocol.allow=never']
+    return subprocess.run(['git', *safe, '-C', str(root), *args], capture_output=True, env=env)
+
+
 def listed(root):
     """Files of the project: what Git tracks or would track, else everything outside the usual fetched folders."""
-    git = subprocess.run(['git', '-C', str(root), 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
-                         capture_output=True)
-    if git.returncode == 0 and (root / '.git').exists():
-        paths = [root / name for name in git.stdout.decode('utf-8', 'surrogateescape').split('\0') if name]
+    tracked = git(root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard')
+    if tracked.returncode == 0 and (root / '.git').exists():
+        paths = [root / name for name in tracked.stdout.decode('utf-8', 'surrogateescape').split('\0') if name]
     else:
         paths = root.rglob('*')
     for path in paths:
         relative = path.relative_to(root)
-        if path.is_file() and not path.is_symlink() and not SKIPPED.intersection(relative.parts[:-1]):
+        if SKIPPED.intersection(relative.parts[:-1]) or path.is_symlink() or not path.is_file():
+            continue
+        # A link or a junction on the way could lead out of the project: nothing outside it is read.
+        if path.resolve().is_relative_to(root):
             yield relative.as_posix(), path
 
 
@@ -87,9 +99,9 @@ def take(root):
             commands += commands_of(name, path)
         if language:
             summary[language] += 1
-    head = subprocess.run(['git', '-C', str(root), 'rev-parse', 'HEAD'], capture_output=True, text=True)
+    head = git(root, 'rev-parse', 'HEAD')
     return {'version': 1,
-            'revision': head.stdout.strip() if head.returncode == 0 and (root / '.git').exists() else None,
+            'revision': head.stdout.decode().strip() if head.returncode == 0 and (root / '.git').exists() else None,
             'speckit': (root / '.specify').is_dir(),
             'summary': dict(sorted(summary.items())),
             'commands': commands,

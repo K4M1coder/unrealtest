@@ -66,6 +66,24 @@ class Inventory(unittest.TestCase):
         self.assertIn('a.py', paths)
         self.assertNotIn('secret.env', paths)
 
+    def test_a_hostile_repository_runs_nothing(self):
+        root = project({'a.py': '1'})
+        subprocess.run(['git', '-C', str(root), 'init', '-q'], check=True)
+        marker = root.parent / (root.name + '.ran')
+        for key in ('core.fsmonitor', 'core.untrackedCache'):
+            value = 'echo x > "%s"; false' % marker.as_posix() if key == 'core.fsmonitor' else 'true'
+            subprocess.run(['git', '-C', str(root), 'config', key, value], check=True)
+        inventory.take(root)
+        self.assertFalse(marker.exists(), 'the project made the inventory run its command')
+
+    def test_nothing_outside_the_project_is_read(self):
+        outside = project({'private.txt': 'x'})
+        root = project({'a.py': '1'})
+        if subprocess.run(['cmd', '/c', 'mklink', '/J', str(root / 'link'), str(outside)] if sys.platform == 'win32'
+                          else ['ln', '-s', str(outside), str(root / 'link')], capture_output=True).returncode:
+            self.skipTest('no links here')
+        self.assertEqual([f['path'] for f in inventory.take(root)['files']], ['a.py'])
+
     def test_secret_looking_files_are_listed_but_never_read(self):
         found = inventory.take(project({'.env': 'TOKEN=abc', 'keys/id_rsa': 'xx'}))
         for f in found['files']:
