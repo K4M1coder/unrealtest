@@ -117,7 +117,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | F12 | Scénarios rejouables : entrées clavier et souris minutées à pas de temps fixe, métriques vérifiées | 2 | vraies touches AZERTY/QWERTY a pas fixe 60, releves identiques |
 | F13 | Une preuve vaut pour une révision précise : clôture refusée si le code a changé (testé) | 2 | test_tasks.py 5/5 ; refus constaté en ligne de commande ; non relu par un autre agent, Content non couvert |
 | F14 | Le framework, copié hors du projet, démarre un projet neuf et adopte un projet existant sans écraser de fichier (testé) | 0 |  |
-| F15 | Rétro-ingénierie : tout fichier source couvert ou signalé, chaque exigence sourcée, aucune tâche cochée sans preuve (mesuré contre un projet à réponse connue) | 0 |  |
+| F15 | Rétro-ingénierie : tout fichier source couvert ou signalé, chaque exigence sourcée, aucune tâche cochée sans preuve (mesuré contre un projet à réponse connue) | 1 | couverture et verite des taches codees et testees ; pas encore mesurees contre un projet a reponse connue (T118, T134) |
 | F16 | Toute demande du titulaire est au registre (docs/DEMANDES.md), liée à une exigence, une tâche ou un critère (contrôlé) | 2 | docs/DEMANDES.md controle par tasks.py check |
 | F17 | Un changement important n’est clos qu’après la relecture d’un autre agent, et la preuve brute est conservée (contrôlé) | 0 |  |
 | F18 | Arrêt forcé en cours de tâche, relais par un autre fournisseur et travail simultané : provoqués et réussis | 0 |  |
