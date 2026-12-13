@@ -68,6 +68,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R58 | Étoiles, planètes et satellites à 1 % de leur taille réelle, distances à l’étoile réduites d’autant ; distances entre étoiles et taille des galaxies très raccourcies | D11 |
 | R59 | Cartes 3D simulées rapidement à des échelles en puissances de dix (niveaux de détail de la définition) ; évaluer FastNoise2 et mieux | D12 |
 | R60 | Origine flottante, par sauts ou continue, contre les grandes distances, la précision des calculs et les grands objets | D13 |
+| R61 | Framework exportable : installe Spec Kit dans un projet existant, le rétro-ingénie en entier, termine son implémentation puis y ajoute des nouveautés par de nouvelles specs ; sert aussi à démarrer un projet (`docs/specs/usine-retro-ingenierie.md`) | F14, F15 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

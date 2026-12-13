@@ -1,0 +1,91 @@
+"""python -m unittest discover -s tests   (from the factory folder)"""
+import json
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
+from specfactory import inventory  # noqa: E402
+
+
+def project(files):
+    root = pathlib.Path(tempfile.mkdtemp())
+    for name, text in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding='utf-8')
+    return root
+
+
+SAMPLE = {
+    'src/app.py': 'print(1)\n',
+    'tests/test_app.py': 'pass\n',
+    'README.md': '# x\n',
+    'package.json': '{"scripts": {"test": "node t.js", "build": "node b.js"}}',
+    'node_modules/dep/index.js': 'x',
+}
+
+
+def snapshot(root):
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob('*') if p.is_file()}
+
+
+class Inventory(unittest.TestCase):
+    def test_sorts_files_by_what_they_are(self):
+        found = inventory.take(project(SAMPLE))
+        kinds = {f['path']: (f['kind'], f['language']) for f in found['files']}
+        self.assertEqual(kinds['src/app.py'], ('source', 'Python'))
+        self.assertEqual(kinds['tests/test_app.py'], ('test', 'Python'))
+        self.assertEqual(kinds['README.md'], ('doc', 'Markdown'))
+        self.assertEqual(kinds['package.json'][0], 'build')
+        self.assertNotIn('node_modules/dep/index.js', kinds)
+
+    def test_finds_how_to_build_and_test(self):
+        commands = inventory.take(project(SAMPLE))['commands']
+        self.assertIn({'kind': 'test', 'command': 'npm run test', 'source': 'package.json'}, commands)
+        self.assertIn({'kind': 'build', 'command': 'npm run build', 'source': 'package.json'}, commands)
+
+    def test_two_runs_agree_and_nothing_is_written(self):
+        root = project(SAMPLE)
+        before = snapshot(root)
+        self.assertEqual(json.dumps(inventory.take(root)), json.dumps(inventory.take(root)))
+        self.assertEqual(snapshot(root), before)
+
+    def test_says_whether_spec_kit_is_there(self):
+        self.assertFalse(inventory.take(project(SAMPLE))['speckit'])
+        self.assertTrue(inventory.take(project({'.specify/memory/constitution.md': 'x'}))['speckit'])
+
+    def test_in_a_git_project_ignored_files_are_left_out(self):
+        root = project({'a.py': '1', 'secret.env': 'k', '.gitignore': 'secret.env\n'})
+        subprocess.run(['git', '-C', str(root), 'init', '-q'], check=True)
+        paths = [f['path'] for f in inventory.take(root)['files']]
+        self.assertIn('a.py', paths)
+        self.assertNotIn('secret.env', paths)
+
+    def test_secret_looking_files_are_listed_but_never_read(self):
+        found = inventory.take(project({'.env': 'TOKEN=abc', 'keys/id_rsa': 'xx'}))
+        for f in found['files']:
+            self.assertEqual((f['kind'], f['sha256']), ('secret', None), f['path'])
+
+    def test_works_once_copied_away(self):
+        away = pathlib.Path(tempfile.mkdtemp()) / 'factory'
+        shutil.copytree(HERE, away, ignore=shutil.ignore_patterns('__pycache__'))
+        out = away.parent / 'inventory.json'
+        subprocess.run([sys.executable, '-m', 'specfactory', 'inventory', str(project(SAMPLE)), '--out', str(out)],
+                       cwd=away, check=True, capture_output=True)
+        self.assertEqual(json.loads(out.read_text(encoding='utf-8'))['summary']['Python'], 2)
+
+    def test_refuses_to_write_inside_the_project(self):
+        root = project(SAMPLE)
+        run = subprocess.run([sys.executable, '-m', 'specfactory', 'inventory', str(root), '--out', str(root / 'i.json')],
+                             cwd=HERE, capture_output=True)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertFalse((root / 'i.json').exists())
+
+
+if __name__ == '__main__':
+    unittest.main()
