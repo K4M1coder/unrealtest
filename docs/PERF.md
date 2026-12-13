@@ -82,3 +82,19 @@ réelle n'est pas mesurée. Les à-coups n'ont pas été analysés.
 
 Sans gain mesurable : `r.ScreenPercentage 75`, `r.RayTracing.Culling 3`, `r.Lumen.ScreenProbeGather.DownsampleFactor 32`,
 `r.Shadow.Virtual.SMRT.RayCountDirectional 0`.
+
+## Essais suggérés par une analyse Opus (2026-12-13, point de départ, `-ExecCmds`)
+
+| Réglage | Image | GPU |
+|---|---|---|
+| référence | 19,3 ms | 18,0 ms |
+| `r.NumBufferedOcclusionQueries 2` (attente d’occultation du fil de rendu) | 19,4 ms | 18,2 ms |
+| `r.HZBOcclusion 1` | 19,4 ms | 18,1 ms |
+| `r.Nanite.MaxPixelsPerEdge 1.5` | 19,1 ms | 17,8 ms |
+| `r.TSR.ReprojectionField 0`, `Resurrection 0`, `RejectionAntiAliasingQuality 1` | 19,0 ms | 17,8 ms |
+
+Aucun n’est appliqué : gain nul ou trop faible au regard du risque visuel. Appliqués en cours de jeu : l’effet au
+démarrage n’est pas testé. Pistes non essayées : collisions et mèches secondaires des cheveux, terrain converti
+en maillages statiques (fil de rendu, utile surtout en vol).
+
+Rendu interne constaté par l’analyse : environ 73 % (réglage automatique), pas 100 %.

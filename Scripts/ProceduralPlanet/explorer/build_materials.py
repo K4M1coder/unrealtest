@@ -91,12 +91,13 @@ float dist = length(Camera);
 
 // Triplanar albedo at two scales so tiling never reads from a distance.
 #define TRI(T, S) (Texture2DSample(T, T##Sampler, P.yz / (S)).rgb * w.x + Texture2DSample(T, T##Sampler, P.xz / (S)).rgb * w.y + Texture2DSample(T, T##Sampler, P.xy / (S)).rgb * w.z)
-#define BLEND(T, S) lerp(TRI(T, S), TRI(T, (S) * 11.0), saturate(dist / 6000.0) * 0.75 + 0.15)
+// Up close only the true-size copy: a much larger one underfoot reads as stretched blades.
+#define BLEND(T, S) lerp(TRI(T, S), TRI(T, (S) * 7.3), saturate((dist - 700.0) / 3500.0) * 0.8)
 
-float3 grass = BLEND(GrassC, 380.0);
-float3 forest = BLEND(ForestC, 420.0);
+float3 grass = BLEND(GrassC, 150.0);
+float3 forest = BLEND(ForestC, 220.0);
 float3 rock = BLEND(RockC, 900.0);
-float3 sand = BLEND(SandC, 350.0);
+float3 sand = BLEND(SandC, 220.0);
 float3 snow = BLEND(SnowC, 600.0);
 
 // Very large colour drift: patches of dry and fresh ground.
@@ -118,7 +119,8 @@ float steep = saturate((1.0 - dot(n, normalize(P))) * 5.0 - 0.45);
 float rockAmount = saturate(max(Weights.r * 1.2, steep));
 ground = lerp(ground, rock * strata * float3(1.02, 0.94, 0.85), rockAmount);
 
-float snowAmount = saturate(Snow * 1.5 - steep * 0.8);
+// A trace of snow weight must not bleach the meadow: it starts to show where the grass thins out.
+float snowAmount = saturate(smoothstep(0.18, 0.6, Snow) - steep * 0.8);
 // Fresh snow is nearly uniform: keep only a hint of the texture's dark pebbles.
 snow = lerp(float3(0.74, 0.76, 0.80), snow, 0.4);
 ground = lerp(ground, snow * 1.15, snowAmount);
@@ -131,10 +133,10 @@ ground *= 1.0 - wet * 0.45;
 #define NRM(T, S, U) (Texture2DSample(T, T##Sampler, U / (S)).rg * 2.0 - 1.0)
 #define TRIN(T, S, OUT) { float2 a = NRM(T, S, P.yz); float2 b = NRM(T, S, P.xz); float2 c = NRM(T, S, P.xy); OUT = float3(0, a.x, a.y) * w.x + float3(b.x, 0, b.y) * w.y + float3(c.x, c.y, 0) * w.z; }
 float3 gN, rN, sN, nN, fN;
-TRIN(GrassN, 380.0, gN);
-TRIN(ForestN, 420.0, fN);
+TRIN(GrassN, 150.0, gN);
+TRIN(ForestN, 220.0, fN);
 TRIN(RockN, 900.0, rN);
-TRIN(SandN, 350.0, sN);
+TRIN(SandN, 220.0, sN);
 TRIN(SnowN, 600.0, nN);
 float3 detail = lerp(gN, fN, smoothstep(0.55, 0.95, lush));
 detail = lerp(detail, sN, sandAmount);
