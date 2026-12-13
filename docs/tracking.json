@@ -2532,6 +2532,21 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-13"
+  },
+  {
+   "id": "T162",
+   "milestone": "M0",
+   "title": "Secrets des agents dans 1Password : coffre dédié, compte de service, jeton déposé chiffré, jamais transmis aux sous-agents de l'usine",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F5",
+    "F11"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
   }
  ],
  "criteria": [

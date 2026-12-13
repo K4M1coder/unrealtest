@@ -24,6 +24,10 @@
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-13 — Claude (R71, secrets des agents)
+- Procédure écrite (`docs/procedures/secrets-1password.md`), `op` absent de la machine. Attend le titulaire
+  (installation, coffre, compte de service, dépôt du jeton), puis vérification et T162.
+
 ### 2026-12-13 — Claude (demandes R69 et R70)
 - R69, animations nautiques : quatre tâches (T157 à T160), liste des sources consignée, non vérifiée.
 - R70, secrets : copie sur liste désignée et agent évaluateur ; conception écrite, à approuver avant le code (T161).
