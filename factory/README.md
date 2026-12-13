@@ -31,6 +31,8 @@ personnels) ; le code copié part chez le fournisseur de l’agent. Sur un proje
 conteneur isolé.
 
 `adopt` écrit hors du projet : `features.md`, `memory/constitution.md`, `specs/NNN-nom/spec.md`, `reviews/`, `revisions/` (versions refusées puis corrigées, `--revisions` fois au plus), et dit
+`withheld` nomme les fichiers pris pour des secrets et non copiés ; un fichier de code retenu ainsi fait échouer
+le passage.
 les fichiers de code qu’aucune spec ne couvre. Ce qui est déjà écrit n’est pas redemandé : après un arrêt, relancez
 la même commande. Un écart « bloquant » du relecteur donne le code de sortie 1.
 

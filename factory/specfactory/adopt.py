@@ -9,7 +9,7 @@ import re
 import tempfile
 import unicodedata
 
-from . import coverage, describe
+from . import coverage, describe, inventory
 
 Refused = describe.Refused
 
@@ -81,7 +81,10 @@ def adopt(project, writer, reviewer, out, with_docs=True, exclude=(), max_featur
     with tempfile.TemporaryDirectory() as temporary:
         work = pathlib.Path(temporary).resolve() / 'project'
         work.mkdir()
-        describe.copy(root, work, with_docs, exclude)
+        withheld = describe.copy(root, work, with_docs, exclude)
+        # Nothing else would show them: coverage only looks at the copy.
+        problems += ['%s : code écarté de la copie, pris pour un secret' % name for name in withheld
+                     if pathlib.PurePosixPath(name).suffix.lower() in inventory.LANGUAGES]
 
         cut = kept(out / 'features.md', lambda: describe.ask(writer, work, CUT, timeout))
         found = FEATURE.findall(cut)
@@ -128,4 +131,4 @@ def adopt(project, writer, reviewer, out, with_docs=True, exclude=(), max_featur
             features[name] = {'requirements': counts, 'findings': len(findings)}
 
         uncovered = coverage.check(work, specs=out / 'specs')['uncovered']
-    return {'features': features, 'uncovered': uncovered, 'problems': problems}
+    return {'features': features, 'uncovered': uncovered, 'withheld': withheld, 'problems': problems}

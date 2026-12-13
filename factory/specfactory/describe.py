@@ -42,12 +42,18 @@ class Refused(Exception):
 
 
 def copy(project, target, with_docs=True, exclude=()):
-    """Step 0: the agent's own copy. Code and documents only: no secrets, settings or binaries."""
+    """Step 0: the agent's own copy. Code and documents only: no secrets, settings or binaries.
+    Returns the files held back as secrets: the guess can be wrong, so the caller can say which."""
     root = pathlib.Path(project).resolve()
     wanted = {'source', 'test', 'build'} | ({'doc'} if with_docs else set())
+    withheld = []
     for entry in inventory.take(root)['files']:
         name = entry['path']
-        if entry['kind'] not in wanted or name.startswith(tuple(exclude)):
+        if name.startswith(tuple(exclude)):
+            continue
+        if entry['kind'] == 'secret':
+            withheld.append(name)
+        if entry['kind'] not in wanted:
             continue
         # A document that is not text (images, PDF) is of no use to the request.
         if entry['kind'] == 'doc' and pathlib.PurePosixPath(name).suffix.lower() not in ('.md', '.txt', '.json'):
@@ -55,6 +61,7 @@ def copy(project, target, with_docs=True, exclude=()):
         destination = target / name
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / name, destination)
+    return withheld
 
 
 def control(text, root):

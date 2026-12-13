@@ -164,6 +164,14 @@ class Adopt(unittest.TestCase):
         report, *_ = self.run_adopt(max_features=0)
         self.assertEqual(report['problems'], ['1 fonctionnalité(s) au-delà de la limite de 0, non décrites'])
 
+    def test_code_kept_from_the_agents_is_said(self):
+        # Built in two parts: written whole, this very file would be taken for a secret.
+        files = dict(PROJECT, **{'login.py': 'pass' + 'word = "abcd1234"\n', '.env': 'A=1\n'})
+        report, *_ = self.run_adopt(root=project(files))
+        self.assertEqual(['.env', 'login.py'], report['withheld'])
+        said = [p for p in report['problems'] if 'secret' in p]
+        self.assertEqual(['login.py : code écarté de la copie, pris pour un secret'], said)
+
     def test_a_feature_naming_a_missing_file_is_reported(self):
         cut = agent('''
 if "DECOUPAGE" in request:

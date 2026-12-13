@@ -2,7 +2,7 @@
 
 ## Reprendre ici
 
-État au 2026-12-13 (après-midi) : 41 tests du jeu et 95 tests de l’usine réussis. Branche
+État au 2026-12-13 (après-midi) : 41 tests du jeu et 96 tests de l’usine réussis. Branche
 `agent/claude/T088-climat-biomes`, `master` et `main` au même point.
 
 ### Jeu (ordre tiré de `docs/veille/samples-ue.md`)
@@ -15,11 +15,19 @@
 
 ### Usine
 - Faites : T146 (règles), T147 (`flow`), T148 (`changelog`).
-- T134 en cours : `adopt --revisions` fait corriger les specs refusées (essai réel lancé, à dépouiller).
+- T134 en cours : essai `adopt --revisions` dépouillé (`docs/preuves/T134.md`), 18 écarts bloquants. Restent :
+  vérifier les écarts et corriger les vrais ; refaire la feature 001 après le choix sur les secrets.
 - Restent : T149 (boucle autonome, après T136), T137, T140.
 - T136 attend le choix du titulaire sur la détection des secrets (`docs/preuves/T132.md`).
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-13 — Claude (reprise après redémarrage du PC ; essai T134)
+- Seul travail coupé : l’essai `adopt --revisions`. Relancé avec la même commande, il a repris où il en était.
+- Piège : la détection de secrets écartait `inventory.py` de la copie sans le dire ; `adopt` le dit désormais
+  (`withheld`, et échec si c’est du code). Les règles de détection ne changent pas (choix du titulaire, T136).
+- Piège : un relecteur qui ne peut pas lire rend un « écart bloquant », gardé comme une relecture ; l’effacer
+  pour la refaire.
 
 ### 2026-12-13 — Claude (rendu sous-marin, T072 et T034)
 - `M_PlanetUnderwater` (`build_underwater.py`) : absorption et diffusion par couleur, mêmes coefficients que
