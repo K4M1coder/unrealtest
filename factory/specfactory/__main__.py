@@ -3,7 +3,7 @@ import json
 import pathlib
 import sys
 
-from . import adopt, coverage, describe, finish, flow, install, inventory, release
+from . import adopt, coverage, describe, finish, flow, install, inventory, release, rules
 
 
 def main():
@@ -60,6 +60,10 @@ def main():
     log = commands.add_parser('changelog', help='Keep a Changelog and SemVer: start, check, or release a version')
     log.add_argument('step', choices=['start', 'check', 'release'])
     log.add_argument('project')
+    norms = commands.add_parser('rules', help='engineering rules: write them into the project, or check them')
+    norms.add_argument('step', choices=['start', 'check'])
+    norms.add_argument('project')
+    norms.add_argument('--since', help='check: revision from which commits must follow the rules')
     args = parser.parse_args()
 
     if args.command in ('install', 'uninstall'):
@@ -71,6 +75,18 @@ def main():
         sys.stdout.reconfigure(encoding='utf-8')
         print(json.dumps(report, ensure_ascii=False, indent=1))
         return 0
+
+    if args.command == 'rules':
+        sys.stdout.reconfigure(encoding='utf-8')
+        try:
+            if args.step == 'start':
+                print(rules.start(args.project))
+                return 0
+            problems = rules.check(args.project, args.since)
+        except rules.Refused as why:
+            sys.exit(str(why))
+        print('\n'.join(problems) or 'aucun écart vérifiable (SOLID, KISS, DRY, DDD : par relecture)')
+        return 1 if problems else 0
 
     if args.command == 'changelog':
         sys.stdout.reconfigure(encoding='utf-8')
