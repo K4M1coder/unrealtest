@@ -2163,15 +2163,16 @@
    "id": "T139",
    "milestone": "M0",
    "title": "Relecture indépendante exigée avant de clore un changement important ; première application",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "F17"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "test_tasks 17/17 ; barrière appliquée en réel : relecture Codex de T132 enregistrée (docs/preuves/T132.md), T136 laissée ouverte sur refus",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "56d976ab4b7974a7e4cf8327f6b298847d40d93d"
   },
   {
    "id": "T140",

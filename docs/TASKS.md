@@ -4,11 +4,11 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**63 / 144 tâches vérifiées.**
+**64 / 144 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 18 / 24 |
+| M0 | Socle technique et suivi | 19 / 24 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
 | M2 | Déplacements (Apex, escalade, plongée) | 6 / 12 |
 | M3 | Véhicules, orbite et EVA | 3 / 8 |
@@ -41,7 +41,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T136 · Usine : achèvement puis nouveautés (converge, implement, nouvelle spec) sur un projet d’essai (étapes 8 et 9) — F19 (après T134, T135) — Relecture Codex refusée le 13/12 (7a8ad20) : un jeton GitLab n'est reconnu par aucun motif. Chaque passe trouve une forme de secret de plus : à trancher par le titulaire (limite déclarée acceptée, ou copie sur liste nommée par l'utilisateur). Voir docs/preuves/T132.md.
 - [ ] T137 · Usine : second projet d’essai, peu documenté et sans Unreal — F15, F19 (après T132)
 - [x] T138 · verify.sh : scénarios, matériaux, LFS et journaux bruts conservés ; commits liés à leur tâche — F13, F17
-- [ ] T139 · Relecture indépendante exigée avant de clore un changement important ; première application — F17
+- [x] T139 · Relecture indépendante exigée avant de clore un changement important ; première application — F17
 - [ ] T140 · Épreuves de reprise : arrêt forcé, relais entre fournisseurs, accès simultanés, ressources — F18, F10 (après T081)
 - [x] T141 · Registre des demandes du titulaire et son contrôle — F16
 
