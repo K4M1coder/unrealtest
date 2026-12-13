@@ -19,6 +19,9 @@ Reste, ordre proposé (`tasks.py next` liste d’abord T058 et T060, plus ancien
 5. Performance (mesurer le coût de la journée : voile, matériaux, brouillard ; 20 à 22 ms avant), végétation
    sous-marine (T091), faune visible (T092), audit S-001.
 
+Univers (R58 à R60, spec `docs/specs/systeme-solaire.md`) : T114 origine flottante, puis T115 échelle 1 % (planète de
+64 km), T113 essai de bruit. À confirmer par le titulaire : 64 km et non 6 000 km, écarts entre étoiles.
+
 Pièges appris : le monde descend à chaque saut (limite du moteur désactivée par la planète) ; après un saut,
 replacer le soleil une fois le recentrage passé ; `find_biome` renvoie zéro quand rien n’existe.
 
