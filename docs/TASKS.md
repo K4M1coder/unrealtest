@@ -4,11 +4,11 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**45 / 115 tâches vérifiées.**
+**45 / 118 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 10 / 11 |
+| M0 | Socle technique et suivi | 10 / 14 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 6 / 8 |
 | M2 | Déplacements (Apex, escalade, plongée) | 0 / 8 |
 | M3 | Véhicules, orbite et EVA | 1 / 8 |
@@ -31,6 +31,9 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T082 · Extensions du marketplace Anthropic — F9
 - [x] T095 · Audit complet : fonctionnalités, SBOM, évaluation et spec (R48) — F8
 - [x] T111 · Usine P1 : preuve et réservation rattachées à une révision Git — F13
+- [ ] T116 · Usine : dossier factory/ exportable, inventaire déterministe d'un projet (étape 1), testé hors du dépôt — F14
+- [ ] T117 · Usine : matrice de couverture et vérité des tâches (étapes 5 et 6), testées — F15
+- [ ] T118 · Usine : rétro-spécifier une fonctionnalité de ce projet sans donner docs/ à l'agent, comparer à la réponse attendue — F15
 
 ## M1 — Premier jouable : la planète se voit et se parcourt
 
@@ -148,7 +151,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T109 · Entrée atmosphérique : échauffement et traînée de feu — G24
 - [x] T110 · Chute libre : le personnage reste en pose en T (animation de chute absente au-delà d'un saut ordinaire)
 - [ ] T113 · Essai de bruit multi-échelle : C++ actuel contre FastNoise2 (vitesse, déterminisme) — D12 (après T104)
-- [ ] T114 · Origine flottante : coordonnées à trois étages, sauts près d'un corps, continue dans l'espace — D13 (après T104)
+- [~] T114 · Origine flottante : coordonnées à trois étages, sauts près d'un corps, continue dans l'espace — D13 (après T104) **[claude]**
 - [ ] T115 · Échelle 1 % : rayons et distances des corps, planète de 64 km — D11 (après T104)
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)

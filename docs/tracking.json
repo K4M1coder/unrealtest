@@ -1740,8 +1740,8 @@
    "id": "T114",
    "milestone": "M7",
    "title": "Origine flottante : coordonnées à trois étages, sauts près d'un corps, continue dans l'espace",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "D13"
    ],
@@ -1764,6 +1764,48 @@
    "depends": [
     "T104"
    ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T116",
+   "milestone": "M0",
+   "title": "Usine : dossier factory/ exportable, inventaire déterministe d'un projet (étape 1), testé hors du dépôt",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F14"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T117",
+   "milestone": "M0",
+   "title": "Usine : matrice de couverture et vérité des tâches (étapes 5 et 6), testées",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F15"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T118",
+   "milestone": "M0",
+   "title": "Usine : rétro-spécifier une fonctionnalité de ce projet sans donner docs/ à l'agent, comparer à la réponse attendue",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F15"
+   ],
+   "depends": [],
    "proof": "",
    "note": "",
    "updated": "2026-12-13"
@@ -2379,6 +2421,18 @@
   {
    "id": "D13",
    "text": "Origine flottante : aucun tremblement ni dérive mesurable loin de l’origine, physique stable après un saut",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "F14",
+   "text": "Le framework, copié hors du projet, démarre un projet neuf et adopte un projet existant sans écraser de fichier (testé)",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "F15",
+   "text": "Rétro-ingénierie : tout fichier source couvert ou signalé, chaque exigence sourcée, aucune tâche cochée sans preuve (mesuré contre un projet à réponse connue)",
    "score": 0,
    "proof": ""
   }

@@ -1,0 +1,96 @@
+"""Step 1: what a project is made of. Deterministic and read-only: no time stamps, nothing written."""
+import collections
+import hashlib
+import json
+import pathlib
+import subprocess
+
+# Folders that are fetched or generated, for projects that have no Git to say so.
+SKIPPED = {'.git', 'node_modules', '.venv', 'venv', '__pycache__', 'dist', 'build', 'target', 'bin', 'obj',
+           'Binaries', 'Intermediate', 'Saved', 'DerivedDataCache'}
+LANGUAGES = {'.py': 'Python', '.js': 'JavaScript', '.ts': 'TypeScript', '.tsx': 'TypeScript', '.jsx': 'JavaScript',
+             '.c': 'C', '.h': 'C++', '.cpp': 'C++', '.hpp': 'C++', '.cs': 'C#', '.java': 'Java', '.go': 'Go',
+             '.rs': 'Rust', '.php': 'PHP', '.rb': 'Ruby', '.swift': 'Swift', '.kt': 'Kotlin', '.sh': 'Shell',
+             '.ps1': 'PowerShell', '.sql': 'SQL', '.html': 'HTML', '.css': 'CSS', '.md': 'Markdown', '.hlsl': 'HLSL'}
+BUILD_FILES = {'package.json', 'pyproject.toml', 'setup.py', 'Makefile', 'CMakeLists.txt', 'Cargo.toml', 'go.mod',
+               'pom.xml', 'build.gradle', 'composer.json', 'Gemfile', 'Dockerfile'}
+CONFIG = {'.json', '.yml', '.yaml', '.toml', '.ini', '.cfg', '.xml'}
+SECRET_NAMES = {'.env', 'id_rsa', 'id_ed25519', 'credentials.json', '.netrc', '.npmrc', '.pypirc'}
+SECRET_SUFFIXES = {'.pem', '.key', '.pfx', '.p12', '.env'}
+
+
+def listed(root):
+    """Files of the project: what Git tracks or would track, else everything outside the usual fetched folders."""
+    git = subprocess.run(['git', '-C', str(root), 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+                         capture_output=True)
+    if git.returncode == 0 and (root / '.git').exists():
+        paths = [root / name for name in git.stdout.decode('utf-8', 'surrogateescape').split('\0') if name]
+    else:
+        paths = root.rglob('*')
+    for path in paths:
+        relative = path.relative_to(root)
+        if path.is_file() and not path.is_symlink() and not SKIPPED.intersection(relative.parts[:-1]):
+            yield relative.as_posix(), path
+
+
+def kind_of(name):
+    path = pathlib.PurePosixPath(name)
+    low = path.name.lower()
+    if path.name in SECRET_NAMES or path.suffix.lower() in SECRET_SUFFIXES or low.startswith('.env.'):
+        return 'secret'
+    if path.name in BUILD_FILES or path.suffix in ('.uproject', '.sln', '.csproj'):
+        return 'build'
+    if path.suffix.lower() == '.md' or 'docs' in path.parts[:-1]:
+        return 'doc'
+    if path.suffix.lower() in LANGUAGES:
+        folders = {part.lower() for part in path.parts[:-1]}
+        stem = path.stem.lower()
+        tested = folders & {'test', 'tests', '__tests__', 'spec'} or stem.startswith('test_') or stem.endswith(('_test', 'tests', '.test', '.spec'))
+        return 'test' if tested else 'source'
+    return 'config' if path.suffix.lower() in CONFIG else 'other'
+
+
+def digest(path):
+    value = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1 << 20), b''):
+            value.update(block)
+    return value.hexdigest()
+
+
+def commands_of(name, path):
+    """Build and test commands a file declares; they are reported, never run."""
+    base = pathlib.PurePosixPath(name).name
+    if base == 'package.json':
+        try:
+            scripts = json.loads(path.read_text(encoding='utf-8-sig')).get('scripts', {})
+        except (ValueError, AttributeError, OSError):
+            return []
+        return [{'kind': kind, 'command': 'npm run ' + kind, 'source': name} for kind in ('build', 'test') if kind in scripts]
+    known = {'Cargo.toml': ('cargo build', 'cargo test'), 'go.mod': ('go build ./...', 'go test ./...')}
+    if base not in known:
+        return []
+    return [{'kind': kind, 'command': command, 'source': name} for kind, command in zip(('build', 'test'), known[base])]
+
+
+def take(root):
+    root = pathlib.Path(root).resolve()
+    if not root.is_dir():
+        raise NotADirectoryError(str(root))
+    files, commands, summary = [], [], collections.Counter()
+    for name, path in sorted(listed(root)):
+        kind = kind_of(name)
+        language = None if kind == 'secret' else LANGUAGES.get(path.suffix.lower())
+        files.append({'path': name, 'kind': kind, 'language': language, 'bytes': path.stat().st_size,
+                      'sha256': None if kind == 'secret' else digest(path)})
+        if kind == 'build':
+            commands += commands_of(name, path)
+        if language:
+            summary[language] += 1
+    head = subprocess.run(['git', '-C', str(root), 'rev-parse', 'HEAD'], capture_output=True, text=True)
+    return {'version': 1,
+            'revision': head.stdout.strip() if head.returncode == 0 and (root / '.git').exists() else None,
+            'speckit': (root / '.specify').is_dir(),
+            'summary': dict(sorted(summary.items())),
+            'commands': commands,
+            'files': files}
