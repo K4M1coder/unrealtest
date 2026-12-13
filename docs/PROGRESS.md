@@ -3,10 +3,10 @@
 ## Reprendre ici
 
 Demandes récentes (R42–R47). Fait : quinze biomes et climat, végétation et teinte de sol par biome, table de la
-faune (38 espèces, règles seules), scénarios clavier/souris rejouables (`sh Scripts/agent/scenario.sh`).
-En cours : audit complet par Codex (`agent/codex/T095-audit`, `../wt-audit/docs/specs/audit/`), à relire.
+faune (40 espèces, règles seules), scénarios clavier/souris rejouables (`sh Scripts/agent/scenario.sh`).
+Audit complet livré dans `docs/specs/audit/` (lire son README : réserves et ordre conseillé).
 Suite, dans cet ordre :
-1. Relire l’audit et l’intégrer à `docs/specs/`.
+1. Spec de l’audit : S-001 (mesures de référence), S-002 (accès de développement), S-003 (plugins).
 2. Météo (T090 : soleil, pluie, brouillard, neige, température), végétation sous-marine (T091).
 3. Faune visible en jeu (T092) : des formes de remplacement, les modèles réalistes restant à fournir.
 4. Performance à remesurer avec les nouveaux biomes (dernière mesure : 19,7 ms sans particules, 16,7 visés).

@@ -1,0 +1,2458 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "serialNumber": "urn:uuid:71565dc0-4463-53ac-917d-022976ed9828",
+ "version": 1,
+ "metadata": {
+  "component": {
+   "type": "application",
+   "bom-ref": "app:CodexMCPTest",
+   "name": "CodexMCPTest"
+  }
+ },
+ "components": [
+  {
+   "type": "framework",
+   "bom-ref": "epic:Unreal Engine",
+   "group": "epic",
+   "name": "Unreal Engine",
+   "version": "5.8.1",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "changelist",
+     "value": "56057345"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "tool:Python",
+   "group": "tool",
+   "name": "Python",
+   "version": "3.11.14",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "PSF"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "usage",
+     "value": "scripts et suivi"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "tool:Node.js",
+   "group": "tool",
+   "name": "Node.js",
+   "version": "26.14.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "usage",
+     "value": "acpx"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "tool:Git",
+   "group": "tool",
+   "name": "Git",
+   "version": "2.50.1",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "GPL-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "usage",
+     "value": "versions"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "tool:Git LFS",
+   "group": "tool",
+   "name": "Git LFS",
+   "version": "3.7.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "usage",
+     "value": "binaires"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "tool:Codex CLI",
+   "group": "tool",
+   "name": "Codex CLI",
+   "version": "0.173.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Apache-2.0"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "usage",
+     "value": "agent de développement"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "tool:Claude Code",
+   "group": "tool",
+   "name": "Claude Code",
+   "version": "2.1.283",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "usage",
+     "value": "agent de développement"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "npm:acpx",
+   "group": "npm",
+   "name": "acpx",
+   "version": "0.25.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "usage",
+     "value": "client ACP, lancé par npx"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pypi:pillow",
+   "group": "pypi",
+   "name": "pillow",
+   "version": "12.2.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT-CMU"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "usage",
+     "value": "outils hors jeu"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pypi:yt-dlp",
+   "group": "pypi",
+   "name": "yt-dlp",
+   "version": "à vérifier",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unlicense"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "usage",
+     "value": "outils hors jeu"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "pypi:youtube-transcript-api",
+   "group": "pypi",
+   "name": "youtube-transcript-api",
+   "version": "1.2.4",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "MIT"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "usage",
+     "value": "outils hors jeu"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "bom-ref": "mcp:unreal-mcp",
+   "group": "mcp",
+   "name": "unreal-mcp",
+   "version": "à vérifier",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "url",
+     "value": "http://127.0.0.1:8000/mcp"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-module:Core",
+   "group": "ue-module",
+   "name": "Core",
+   "version": "moteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": []
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-module:CoreUObject",
+   "group": "ue-module",
+   "name": "CoreUObject",
+   "version": "moteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": []
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-module:Engine",
+   "group": "ue-module",
+   "name": "Engine",
+   "version": "moteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": []
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-module:InputCore",
+   "group": "ue-module",
+   "name": "InputCore",
+   "version": "moteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": []
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-module:ApplicationCore",
+   "group": "ue-module",
+   "name": "ApplicationCore",
+   "version": "moteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": []
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-module:Json",
+   "group": "ue-module",
+   "name": "Json",
+   "version": "moteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": []
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-module:ProceduralMeshComponent",
+   "group": "ue-module",
+   "name": "ProceduralMeshComponent",
+   "version": "moteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": []
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-module:EnhancedInput",
+   "group": "ue-module",
+   "name": "EnhancedInput",
+   "version": "moteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": []
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-module:Niagara",
+   "group": "ue-module",
+   "name": "Niagara",
+   "version": "moteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": []
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-module:ChaosVehicles",
+   "group": "ue-module",
+   "name": "ChaosVehicles",
+   "version": "moteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": []
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-module:HairStrandsCore",
+   "group": "ue-module",
+   "name": "HairStrandsCore",
+   "version": "moteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": []
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-module:AudioMixer",
+   "group": "ue-module",
+   "name": "AudioMixer",
+   "version": "moteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": []
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-module:Slate",
+   "group": "ue-module",
+   "name": "Slate",
+   "version": "moteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": []
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-module:SlateCore",
+   "group": "ue-module",
+   "name": "SlateCore",
+   "version": "moteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": []
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:AllToolsets",
+   "group": "ue-plugin",
+   "name": "AllToolsets",
+   "version": "1.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:AnimationLayering",
+   "group": "ue-plugin",
+   "name": "AnimationLayering",
+   "version": "0.1",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:AnimationLocomotionLibrary",
+   "group": "ue-plugin",
+   "name": "AnimationLocomotionLibrary",
+   "version": "1.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:AnimationWarping",
+   "group": "ue-plugin",
+   "name": "AnimationWarping",
+   "version": "1.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "False"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:ChaosClothAssetEditorCore",
+   "group": "ue-plugin",
+   "name": "ChaosClothAssetEditorCore",
+   "version": "0.1",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "False"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:ChaosClothAssetUsdDataflowNodes",
+   "group": "ue-plugin",
+   "name": "ChaosClothAssetUsdDataflowNodes",
+   "version": "0.1",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "False"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:ChaosMover",
+   "group": "ue-plugin",
+   "name": "ChaosMover",
+   "version": "1.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:ChaosOutfitAsset",
+   "group": "ue-plugin",
+   "name": "ChaosOutfitAsset",
+   "version": "0.1",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:ChaosVehiclesPlugin",
+   "group": "ue-plugin",
+   "name": "ChaosVehiclesPlugin",
+   "version": "1.0",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "module lié au jeu"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:Chooser",
+   "group": "ue-plugin",
+   "name": "Chooser",
+   "version": "1.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "False"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:CurveExpression",
+   "group": "ue-plugin",
+   "name": "CurveExpression",
+   "version": "0.1",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:DrawDebugLibrary",
+   "group": "ue-plugin",
+   "name": "DrawDebugLibrary",
+   "version": "0.1",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:GameplayInteractions",
+   "group": "ue-plugin",
+   "name": "GameplayInteractions",
+   "version": "1.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:GeometryScripting",
+   "group": "ue-plugin",
+   "name": "GeometryScripting",
+   "version": "0.1",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "False"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:HairStrands",
+   "group": "ue-plugin",
+   "name": "HairStrands",
+   "version": "1.0",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "False"
+    },
+    {
+     "name": "usage",
+     "value": "module lié au jeu"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:LiveLink",
+   "group": "ue-plugin",
+   "name": "LiveLink",
+   "version": "2.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "False"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:LiveLinkControlRig",
+   "group": "ue-plugin",
+   "name": "LiveLinkControlRig",
+   "version": "1.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:Locomotor",
+   "group": "ue-plugin",
+   "name": "Locomotor",
+   "version": "1.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:MetaHumanCharacter",
+   "group": "ue-plugin",
+   "name": "MetaHumanCharacter",
+   "version": "1.0.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:MetaHumanSDK",
+   "group": "ue-plugin",
+   "name": "MetaHumanSDK",
+   "version": "1.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "False"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:ModelContextProtocol",
+   "group": "ue-plugin",
+   "name": "ModelContextProtocol",
+   "version": "1.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:ModelingToolsEditorMode",
+   "group": "ue-plugin",
+   "name": "ModelingToolsEditorMode",
+   "version": "0.1",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:MotionWarping",
+   "group": "ue-plugin",
+   "name": "MotionWarping",
+   "version": "0.1",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:Mover",
+   "group": "ue-plugin",
+   "name": "Mover",
+   "version": "1.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:MoverExamples",
+   "group": "ue-plugin",
+   "name": "MoverExamples",
+   "version": "0.1",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:MovieSceneAnimMixer",
+   "group": "ue-plugin",
+   "name": "MovieSceneAnimMixer",
+   "version": "0.1",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:NetworkPrediction",
+   "group": "ue-plugin",
+   "name": "NetworkPrediction",
+   "version": "0.1",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:Niagara",
+   "group": "ue-plugin",
+   "name": "Niagara",
+   "version": "1.0",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "False"
+    },
+    {
+     "name": "usage",
+     "value": "module lié au jeu"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:PCG",
+   "group": "ue-plugin",
+   "name": "PCG",
+   "version": "1.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "False"
+    },
+    {
+     "name": "usage",
+     "value": "cité par les scripts"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:PCGBiomeCore",
+   "group": "ue-plugin",
+   "name": "PCGBiomeCore",
+   "version": "0.2",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:PCGBiomeSample",
+   "group": "ue-plugin",
+   "name": "PCGBiomeSample",
+   "version": "0.2",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:PCGPrimitives",
+   "group": "ue-plugin",
+   "name": "PCGPrimitives",
+   "version": "1.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "True"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:PoseSearch",
+   "group": "ue-plugin",
+   "name": "PoseSearch",
+   "version": "1.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "False"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:ProceduralMeshComponent",
+   "group": "ue-plugin",
+   "name": "ProceduralMeshComponent",
+   "version": "1.0",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "False"
+    },
+    {
+     "name": "usage",
+     "value": "module lié au jeu"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:RigLogic",
+   "group": "ue-plugin",
+   "name": "RigLogic",
+   "version": "13.2.5",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "False"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:SmartObjects",
+   "group": "ue-plugin",
+   "name": "SmartObjects",
+   "version": "0.1",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "Unreal Engine EULA"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "moteur"
+    },
+    {
+     "name": "enabled",
+     "value": "True"
+    },
+    {
+     "name": "experimental",
+     "value": "False"
+    },
+    {
+     "name": "usage",
+     "value": "aucune référence directe (usage par les assets non vérifié)"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "bom-ref": "ue-plugin:TerrainDesigner",
+   "group": "ue-plugin",
+   "name": "TerrainDesigner",
+   "version": "1.0",
+   "scope": "optional",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "origin",
+     "value": "projet"
+    },
+    {
+     "name": "enabled",
+     "value": "par défaut"
+    },
+    {
+     "name": "experimental",
+     "value": "False"
+    },
+    {
+     "name": "usage",
+     "value": "cité par les scripts"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:__ExternalActors__",
+   "group": "content",
+   "name": "__ExternalActors__",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "100.8"
+    },
+    {
+     "name": "tracked.files",
+     "value": "152"
+    },
+    {
+     "name": "usage",
+     "value": "référence directe absente"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:__ExternalObjects__",
+   "group": "content",
+   "name": "__ExternalObjects__",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "0.0"
+    },
+    {
+     "name": "tracked.files",
+     "value": "5"
+    },
+    {
+     "name": "usage",
+     "value": "référence directe absente"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:_SHADERSOURCE",
+   "group": "content",
+   "name": "_SHADERSOURCE",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "336.9"
+    },
+    {
+     "name": "tracked.files",
+     "value": "62"
+    },
+    {
+     "name": "usage",
+     "value": "référence directe absente"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:Audio",
+   "group": "content",
+   "name": "Audio",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "27.3"
+    },
+    {
+     "name": "tracked.files",
+     "value": "316"
+    },
+    {
+     "name": "usage",
+     "value": "référence directe absente"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:Blueprints",
+   "group": "content",
+   "name": "Blueprints",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "30.1"
+    },
+    {
+     "name": "tracked.files",
+     "value": "164"
+    },
+    {
+     "name": "usage",
+     "value": "cité par le code ou les scripts"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:Brushify",
+   "group": "content",
+   "name": "Brushify",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "4792.3"
+    },
+    {
+     "name": "tracked.files",
+     "value": "450"
+    },
+    {
+     "name": "usage",
+     "value": "cité par le code ou les scripts"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:Characters",
+   "group": "content",
+   "name": "Characters",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "4969.1"
+    },
+    {
+     "name": "tracked.files",
+     "value": "2823"
+    },
+    {
+     "name": "usage",
+     "value": "cité par le code ou les scripts"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:Fab",
+   "group": "content",
+   "name": "Fab",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "74.1"
+    },
+    {
+     "name": "tracked.files",
+     "value": "16"
+    },
+    {
+     "name": "usage",
+     "value": "référence directe absente"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:Input",
+   "group": "content",
+   "name": "Input",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "0.4"
+    },
+    {
+     "name": "tracked.files",
+     "value": "28"
+    },
+    {
+     "name": "usage",
+     "value": "cité par le code ou les scripts"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:IsolatedExamples",
+   "group": "content",
+   "name": "IsolatedExamples",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "141.7"
+    },
+    {
+     "name": "tracked.files",
+     "value": "94"
+    },
+    {
+     "name": "usage",
+     "value": "référence directe absente"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:Levels",
+   "group": "content",
+   "name": "Levels",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "39.1"
+    },
+    {
+     "name": "tracked.files",
+     "value": "53"
+    },
+    {
+     "name": "usage",
+     "value": "référence directe absente"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:Meadow_Environment_Set",
+   "group": "content",
+   "name": "Meadow_Environment_Set",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "2441.4"
+    },
+    {
+     "name": "tracked.files",
+     "value": "517"
+    },
+    {
+     "name": "usage",
+     "value": "cité par le code ou les scripts"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:MetaHumans",
+   "group": "content",
+   "name": "MetaHumans",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "299.9"
+    },
+    {
+     "name": "tracked.files",
+     "value": "365"
+    },
+    {
+     "name": "usage",
+     "value": "cité par le code ou les scripts"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:Misc",
+   "group": "content",
+   "name": "Misc",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "0.0"
+    },
+    {
+     "name": "tracked.files",
+     "value": "1"
+    },
+    {
+     "name": "usage",
+     "value": "référence directe absente"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:Movies",
+   "group": "content",
+   "name": "Movies",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "55.0"
+    },
+    {
+     "name": "tracked.files",
+     "value": "3"
+    },
+    {
+     "name": "usage",
+     "value": "référence directe absente"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:MWBroadleafForest",
+   "group": "content",
+   "name": "MWBroadleafForest",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "2961.9"
+    },
+    {
+     "name": "tracked.files",
+     "value": "292"
+    },
+    {
+     "name": "usage",
+     "value": "cité par le code ou les scripts"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:MWCommon",
+   "group": "content",
+   "name": "MWCommon",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "597.5"
+    },
+    {
+     "name": "tracked.files",
+     "value": "171"
+    },
+    {
+     "name": "usage",
+     "value": "cité par le code ou les scripts"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:NordicForest",
+   "group": "content",
+   "name": "NordicForest",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "664.8"
+    },
+    {
+     "name": "tracked.files",
+     "value": "167"
+    },
+    {
+     "name": "usage",
+     "value": "cité par le code ou les scripts"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:Planet_Project",
+   "group": "content",
+   "name": "Planet_Project",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "1011.2"
+    },
+    {
+     "name": "tracked.files",
+     "value": "34"
+    },
+    {
+     "name": "usage",
+     "value": "référence directe absente"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:ProceduralPlanet",
+   "group": "content",
+   "name": "ProceduralPlanet",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "139.7"
+    },
+    {
+     "name": "tracked.files",
+     "value": "92"
+    },
+    {
+     "name": "usage",
+     "value": "cité par le code ou les scripts"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:QS_MM_Sample",
+   "group": "content",
+   "name": "QS_MM_Sample",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "42.3"
+    },
+    {
+     "name": "tracked.files",
+     "value": "14"
+    },
+    {
+     "name": "usage",
+     "value": "référence directe absente"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:Vehicles",
+   "group": "content",
+   "name": "Vehicles",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "39.7"
+    },
+    {
+     "name": "tracked.files",
+     "value": "59"
+    },
+    {
+     "name": "usage",
+     "value": "cité par le code ou les scripts"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:VehicleTemplate",
+   "group": "content",
+   "name": "VehicleTemplate",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "1.0"
+    },
+    {
+     "name": "tracked.files",
+     "value": "27"
+    },
+    {
+     "name": "usage",
+     "value": "cité par le code ou les scripts"
+    }
+   ]
+  },
+  {
+   "type": "data",
+   "bom-ref": "content:Widgets",
+   "group": "content",
+   "name": "Widgets",
+   "version": "non versionnée par son auteur",
+   "scope": "required",
+   "licenses": [
+    {
+     "license": {
+      "name": "à vérifier"
+     }
+    }
+   ],
+   "properties": [
+    {
+     "name": "size.Mo",
+     "value": "2.7"
+    },
+    {
+     "name": "tracked.files",
+     "value": "36"
+    },
+    {
+     "name": "usage",
+     "value": "référence directe absente"
+    }
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "ref": "app:CodexMCPTest",
+   "dependsOn": [
+    "epic:Unreal Engine",
+    "ue-module:Core",
+    "ue-module:CoreUObject",
+    "ue-module:Engine",
+    "ue-module:InputCore",
+    "ue-module:ApplicationCore",
+    "ue-module:Json",
+    "ue-module:ProceduralMeshComponent",
+    "ue-module:EnhancedInput",
+    "ue-module:Niagara",
+    "ue-module:ChaosVehicles",
+    "ue-module:HairStrandsCore",
+    "ue-module:AudioMixer",
+    "ue-module:Slate",
+    "ue-module:SlateCore",
+    "ue-plugin:ChaosVehiclesPlugin",
+    "ue-plugin:HairStrands",
+    "ue-plugin:Niagara",
+    "ue-plugin:ProceduralMeshComponent",
+    "content:__ExternalActors__",
+    "content:__ExternalObjects__",
+    "content:_SHADERSOURCE",
+    "content:Audio",
+    "content:Blueprints",
+    "content:Brushify",
+    "content:Characters",
+    "content:Fab",
+    "content:Input",
+    "content:IsolatedExamples",
+    "content:Levels",
+    "content:Meadow_Environment_Set",
+    "content:MetaHumans",
+    "content:Misc",
+    "content:Movies",
+    "content:MWBroadleafForest",
+    "content:MWCommon",
+    "content:NordicForest",
+    "content:Planet_Project",
+    "content:ProceduralPlanet",
+    "content:QS_MM_Sample",
+    "content:Vehicles",
+    "content:VehicleTemplate",
+    "content:Widgets"
+   ]
+  }
+ ]
+}

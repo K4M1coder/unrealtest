@@ -1465,6 +1465,20 @@
    "proof": "scenario gait.json PASS en jeu seul, deux passes au releve identique ; test Script.Rules",
    "note": "",
    "updated": "2026-12-13"
+  },
+  {
+   "id": "T095",
+   "milestone": "M0",
+   "title": "Audit complet : fonctionnalités, SBOM, évaluation et spec (R48)",
+   "status": "done",
+   "agent": "",
+   "criteria": [
+    "F8"
+   ],
+   "depends": [],
+   "proof": "docs/specs/audit : 140 sections, sbom 87 composants, 18 taches, matrice complete verifiee par script",
+   "note": "",
+   "updated": "2026-12-13"
   }
  ],
  "criteria": [
