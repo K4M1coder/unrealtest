@@ -273,6 +273,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	FVector GetSpawnLocation(float AboveGround = 120.f) const;
 
+	/** World direction is planet space: feed it to SurfacePoint. Zero if the biome is absent or unknown. */
+	UFUNCTION(BlueprintCallable, Category = "Planet")
+	FVector FindBiome(const FString& Name) const;
+
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	float GetHeightAt(FVector Direction) const { return float(Shape.Height(Direction.GetSafeNormal())); }
 
