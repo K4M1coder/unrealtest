@@ -70,6 +70,9 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R60 | Origine flottante, par sauts ou continue, contre les grandes distances, la précision des calculs et les grands objets | D13 |
 | R61 | Framework exportable : installe Spec Kit dans un projet existant, le rétro-ingénie en entier, termine son implémentation puis y ajoute des nouveautés par de nouvelles specs ; sert aussi à démarrer un projet (`docs/specs/usine-retro-ingenierie.md`) | F14, F15, F19 |
 | R62 | Toutes les demandes du titulaire, ajouts et corrections, restent listées et rattachées à une tâche (`docs/DEMANDES.md`) | F16 |
+| R63 | Nage réaliste et procédurale, au même standard que les déplacements à terre : posture, battements, bras, transitions, réponse à la vitesse, à la direction, à la houle et au courant | C16 |
+| R64 | Au repos dans l’eau, la mer arrive aux omoplates et les bras sont à la surface | C7 |
+| R65 | La pluie, le froid et la neige ne blanchissent pas la peau du crâne sous les cheveux | G18 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

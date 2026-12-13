@@ -567,8 +567,8 @@
    "id": "T034",
    "milestone": "M5",
    "title": "Rendu sous-marin",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "A6"
    ],
@@ -577,7 +577,7 @@
    ],
    "proof": "",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-13"
   },
   {
    "id": "T035",
@@ -2048,7 +2048,8 @@
    "proof": "factory/tests 29/29 ; specify 0.14.4 reel depuis une copie hors depot : new 29 fichiers puis 0, adopt sans toucher aux fichiers existants",
    "note": "",
    "updated": "2026-12-13",
-   "rev": "a708090191680740eace45ad4e9de66983bdcd03"
+   "rev": "a708090191680740eace45ad4e9de66983bdcd03",
+   "review_required": true
   },
   {
    "id": "T133",
@@ -2078,14 +2079,14 @@
     "T118"
    ],
    "proof": "",
-   "note": "",
+   "note": "Essai complet le 13/12 : 6 fonctionnalités spécifiées et relues sur 7, 16 écarts bloquants. Reste : faire corriger les specs par le rédacteur à partir des écarts, puis relire.",
    "updated": "2026-12-13"
   },
   {
    "id": "T135",
    "milestone": "M0",
    "title": "Usine : copie de travail, limites fixées à l’avance et revue par un autre fournisseur (étapes 0 et 7)",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "F14",
@@ -2094,9 +2095,10 @@
    "depends": [
     "T132"
    ],
-   "proof": "",
+   "proof": "adopt réel sur une copie : rédacteur Claude, relecteur Codex, limite de 6 fonctionnalités annoncée au rapport ; factory/tests 69/69",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "d458704082f7d50c5bea52ee107fdc3de57424e4"
   },
   {
    "id": "T136",
@@ -2113,7 +2115,8 @@
    ],
    "proof": "",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "review_required": true
   },
   {
    "id": "T137",
@@ -2193,6 +2196,52 @@
    "note": "",
    "updated": "2026-12-13",
    "rev": "5de0783a63c9b0662fcc4f84daf1fa4a74692c6b"
+  },
+  {
+   "id": "T142",
+   "milestone": "M2",
+   "title": "Crâne : ni film ni neige sur la peau de la tête et les cheveux",
+   "status": "done",
+   "agent": "",
+   "criteria": [
+    "G18"
+   ],
+   "depends": [],
+   "proof": "Test FilmOn (36/36) ; PIE, neige et eau forcées : vêtement blanchi, tête nette (Saved/Screenshots/WindowsEditor/playtest_apres_scalp.png)",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "d458704082f7d50c5bea52ee107fdc3de57424e4"
+  },
+  {
+   "id": "T143",
+   "milestone": "M2",
+   "title": "Flottaison au repos : la mer aux omoplates, bras à la surface",
+   "status": "done",
+   "agent": "",
+   "criteria": [
+    "C7"
+   ],
+   "depends": [],
+   "proof": "Tests Moves (36/36) ; PIE au repos, hauteur sur la mer : mains 28->0 cm, spine_05 39->11 cm, bassin 1->-27 cm (houle +-15 cm)",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "d458704082f7d50c5bea52ee107fdc3de57424e4"
+  },
+  {
+   "id": "T144",
+   "milestone": "M2",
+   "title": "Nage procédurale au standard des déplacements à terre (posture, battements, bras, transitions, houle)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C16"
+   ],
+   "depends": [
+    "T143"
+   ],
+   "proof": "",
+   "note": "Demande 56. Base actuelle : deux séquences en boucle (SwimIdleAnimation, SwimAnimation) jouées dans UpdateSwim, sans direction ni vitesse.",
+   "updated": "2026-12-13"
   }
  ],
  "criteria": [
@@ -2427,6 +2476,12 @@
   {
    "id": "C15",
    "text": "Vêtements qui réagissent au vent et au mouvement",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "C16",
+   "text": "Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant",
    "score": 0,
    "proof": ""
   },

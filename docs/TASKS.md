@@ -4,13 +4,13 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**60 / 141 tâches vérifiées.**
+**63 / 144 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 17 / 24 |
+| M0 | Socle technique et suivi | 18 / 24 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
-| M2 | Déplacements (Apex, escalade, plongée) | 4 / 9 |
+| M2 | Déplacements (Apex, escalade, plongée) | 6 / 12 |
 | M3 | Véhicules, orbite et EVA | 3 / 8 |
 | M4 | Richesse des environnements | 4 / 21 |
 | M5 | Rendu photoréaliste | 1 / 13 |
@@ -36,8 +36,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T118 · Usine : rétro-spécifier une fonctionnalité de ce projet sans donner docs/ à l'agent, comparer à la réponse attendue — F15
 - [x] T132 · Usine : installer Spec Kit en mode new et adopt, sans écraser, désinstallable ; essai hors du dépôt — F14 (après T116)
 - [x] T133 · Usine : examiner speckit-baseline, Brownfield et BrownKit avant d’écrire les étapes 2 à 4 — F15
-- [ ] T134 · Usine : faits, constitution et rétro-spécifications de chaque fonctionnalité (étapes 2 à 4) — F15 (après T118)
-- [ ] T135 · Usine : copie de travail, limites fixées à l’avance et revue par un autre fournisseur (étapes 0 et 7) — F14, F17 (après T132)
+- [ ] T134 · Usine : faits, constitution et rétro-spécifications de chaque fonctionnalité (étapes 2 à 4) — F15 (après T118) — Essai complet le 13/12 : 6 fonctionnalités spécifiées et relues sur 7, 16 écarts bloquants. Reste : faire corriger les specs par le rédacteur à partir des écarts, puis relire.
+- [x] T135 · Usine : copie de travail, limites fixées à l’avance et revue par un autre fournisseur (étapes 0 et 7) — F14, F17 (après T132)
 - [ ] T136 · Usine : achèvement puis nouveautés (converge, implement, nouvelle spec) sur un projet d’essai (étapes 8 et 9) — F19 (après T134, T135)
 - [ ] T137 · Usine : second projet d’essai, peu documenté et sans Unreal — F15, F19 (après T132)
 - [x] T138 · verify.sh : scénarios, matériaux, LFS et journaux bruts conservés ; commits liés à leur tâche — F13, F17
@@ -67,6 +67,9 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T018 · Passe de transitions entre tous les états — C12 (après T013, T014, T015, T016, T017)
 - [ ] T044 · Découper le composant personnage (actions, HUD) avec specs et tests — C1, F1, F2 (après T010)
 - [ ] T119 · Menu : réassigner les touches, sensibilité de la souris et manette ; essayer clic et réouverture F10 — E14, E6, E11
+- [x] T142 · Crâne : ni film ni neige sur la peau de la tête et les cheveux — G18
+- [x] T143 · Flottaison au repos : la mer aux omoplates, bras à la surface — C7
+- [ ] T144 · Nage procédurale au standard des déplacements à terre (posture, battements, bras, transitions, houle) — C16 (après T143) — Demande 56. Base actuelle : deux séquences en boucle (SwimIdleAnimation, SwimAnimation) jouées dans UpdateSwim, sans direction ni vitesse.
 
 ## M3 — Véhicules, orbite et EVA
 
@@ -108,7 +111,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T031 · Référence visuelle : éclairage, exposition, étalonnage type caméra réelle — A2, A3 (après T009)
 - [ ] T032 · Matériaux haute qualité : relief (displacement Nanite ou POM), mouillé, transitions — A1 (après T031)
 - [ ] T033 · Eau : réflexions, réfraction, rivage — A5 (après T031)
-- [ ] T034 · Rendu sous-marin — A6 (après T016)
+- [~] T034 · Rendu sous-marin — A6 (après T016) **[claude]**
 - [ ] T035 · Chasse aux défauts : LOD, apparitions, objets flottants, scintillement — A7 (après T009)
 - [ ] T046 · Neige trop brûlée et nuages granuleux — A2, A3, A4
 - [ ] T050 · Vagues partagées mer/sable et sable mouillé, grain dans le matériau — A5, A8 (après T049)

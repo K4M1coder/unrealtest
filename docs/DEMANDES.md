@@ -89,3 +89,7 @@ cela demande une relecture (T139).
 | D73 | 50 | ajout | Framework exportable : démarrer un projet ou s’intégrer dans un projet existant | R61 | F14, T116, T132, T137 |
 | D74 | 51 | correction | Relire toutes les demandes, compléter et corriger la liste des tâches ; sert aussi au framework | R62 | F16, T141 |
 | D75 | 52 | question | Quel agent fait le jeu, la liste, le framework ; où en sont-ils ? | R39 | PROGRESS.md |
+| D76 | 53 | ajout | Réveiller les agents et leur faire continuer leurs travaux | R32 | F10, F11, T081 |
+| D77 | 54 | correction | Sous la pluie et dans le froid, le crâne blanchit et se voit à travers les cheveux | R65 | G18, T142 |
+| D78 | 55 | correction | Au repos, le corps flotte trop haut : la mer doit passer vers les omoplates, bras à la surface | R64 | C7, T143 |
+| D79 | 56 | ajout | Animations de nage réalistes et procédurales, au standard des déplacements à terre | R63 | C16, T144 |

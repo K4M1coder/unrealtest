@@ -2,39 +2,14 @@
 
 ## Reprendre ici
 
-État au 2026-12-13 (05 h) : compilation et 35 tests sur 35, scénario d’allures réussi. Branche
+État au 2026-12-13 (après-midi) : compilation et 36 tests du jeu, 69 tests de l’usine réussis. Branche
 `agent/claude/T088-climat-biomes` (elle porte tout le travail du jour), `master` et `main` au même point.
 
-Fait le plus récemment : météo (T090), humidité et neige (T096 à T098), personnages (T099, partiel), eau trouble
-et lacs (T100), panneau d’informations touche I (T107), graine `-PlanetSeed=N` (T102), traînée
-d’entrée atmosphérique et caméra retenue pendant les chutes (T109, `PlanetReentry`).
-Essais en jeu : `visit.py weather | water | waters | biomes <noms>`.
-
-Reste, ordre proposé (`tasks.py next` liste d’abord T058 et T060, plus anciennes, à revérifier) :
-1. T099 : véhicules (voile presque invisible sur la tout-terrain, rien sur les maillages Nanite) ; G18 à 1.
-2. Fait : menu de lancement (T103, `PlanetMenu`, spec `docs/specs/menu-lancement.md`) ; `planet.MenuPlay N` le valide sans souris.
-3. Traînée à enrichir (Niagara, son), à essayer en avion (G24 à 2). T110 non reproduite (`docs/preuves/T110.md`).
-   Usine agentique : `docs/FABRIQUE.md` (R57), à faire avancer avec les tâches du jeu.
-4. R52, R55, R51 : système solaire. Spec d’abord (T104, ébauche `docs/specs/systeme-solaire.md`).
-5. Performance (mesurer le coût de la journée : voile, matériaux, brouillard ; 20 à 22 ms avant), végétation
-   sous-marine (T091), faune visible (T092), audit S-001.
-
-Univers (R58 à R60, spec `docs/specs/systeme-solaire.md`) : T114 origine flottante, puis T115 échelle 1 % (planète de
-64 km), T113 essai de bruit. À confirmer par le titulaire : 64 km et non 6 000 km, écarts entre étoiles.
-T114 fait (`docs/preuves/T114.md`) ; nage et escalade rejouées avec recentrage.
-
-Demandes : `docs/DEMANDES.md` (R62), à compléter à chaque message ; `tasks.py check` le contrôle. Tâches
-ajoutées T119 à T141.
-
-Pièges appris : le monde descend à chaque saut (limite du moteur désactivée par la planète) ; après un saut,
-replacer le soleil une fois le recentrage passé ; `find_biome` renvoie zéro quand rien n’existe.
-
-Cadre de reprise : essai à froid par un Codex noté 4/10 ; restent `verify.sh` incomplet, réservations non liées
-à une tâche, amorçage sur une autre machine.
-
-Questions au titulaire, sans réponse : modèles animaux et véhicules (Fab) ou remplacements ; fluidité ou détail ;
-cible prototype solo Windows sans réseau.
-Non vérifié : sons de biome, pluie sans son, ligne d’eau sur le personnage en jeu.
+Reste, ordre proposé (voir aussi `tasks.py next`) :
+1. T144 : nage procédurale au standard des déplacements à terre (demande 56, C16).
+2. T034 : sous l’eau, nappe sombre à arête franche ; elle n’est pas la mer (section masquée), chercher dans le terrain.
+3. Usine : T132 attend une relecture acceptée ; T134 (16 écarts à corriger dans les specs), T136, T137.
+4. T130 : mesure de performance, à faire sans aucun autre agent ni éditeur en route.
 
 ## Entrées (la plus récente en haut)
 
@@ -208,3 +183,11 @@ Non vérifié : sons de biome, pluie sans son, ligne d’eau sur le personnage e
 - Aucune anim de nage/escalade dans le projet : à générer. Glissade : `Animations/Slide`, montages en `DefaultSlot`.
 - Les `.uasset` modifiés au début de session sont sauvegardés (dossier temporaire) et restent non commités.
 - Aucun commit fait : l'utilisateur ne l'a pas demandé.
+
+### 2026-12-13 — Claude, Codex (usine, personnage)
+- Personnage (demandes 54 à 56) : au repos la mer arrive aux omoplates (T143) ; plus de neige sur la tête ni de
+  film sur les cheveux (T142) ; nage procédurale inscrite (R63, C16, T144).
+- Usine : relectures successives de Codex, chaque défaut corrigé avec un essai d’abord (copie jugée et historique
+  hors d’atteinte de l’agent, mots de passe, motifs bornés, désinstallation liée au dossier, outils jamais pris
+  dans le dossier courant).
+- Adoption réelle (rédacteur Claude, relecteur Codex) : 6 spécifications sur 7, 16 écarts bloquants à corriger.
