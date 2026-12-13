@@ -64,6 +64,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R54 | Le HUD donne aussi : humidité, température, vecteur de déplacement, direction et force du vent, de la pluie, de la neige et des courants, luminosité | E13 |
 | R55 | Planètes en orbite et en rotation, satellites autour des planètes ; joueur et véhicules se déplacent relativement à l’étoile ou au corps dont ils occupent la zone, dans l’atmosphère, au sol et sous terre | G23 |
 | R56 | Traînées de feu à l’entrée atmosphérique quand la vitesse et la densité sont assez élevées | G24 |
+| R57 | Usine agentique construite par étapes avec le jeu pour banc d’essai : preuves et réservations rattachées à une tâche et une révision, reprise, relais entre agents, revue indépendante (`docs/FABRIQUE.md`) | F13 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

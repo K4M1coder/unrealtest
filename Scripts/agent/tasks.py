@@ -5,7 +5,7 @@ python Scripts/agent/tasks.py next                         prochaine tâche à p
 python Scripts/agent/tasks.py list [--status todo|doing|done|blocked] [--milestone M1]
 python Scripts/agent/tasks.py show T010
 python Scripts/agent/tasks.py start T010 --agent Claude
-python Scripts/agent/tasks.py done T010 --proof "PIE : ..."
+python Scripts/agent/tasks.py done T010 --proof "PIE : ..." [--rev SHA]  SHA : révision essayée (défaut HEAD)
 python Scripts/agent/tasks.py block T010 --why "..."
 python Scripts/agent/tasks.py add --milestone M1 --title "..." [--criteria C3,C4] [--depends T001]
 python Scripts/agent/tasks.py score C3 2 --proof "..."     note un critère (0 à 3)
@@ -16,12 +16,35 @@ import argparse
 import datetime
 import json
 import pathlib
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DATA = ROOT / 'docs' / 'tracking.json'
 MARKS = {'todo': '[ ]', 'doing': '[~]', 'done': '[x]', 'blocked': '[!]'}
 GENERATED = '<!-- Fichier généré par Scripts/agent/tasks.py depuis docs/tracking.json : ne pas modifier. -->'
+
+
+# What a proof is about: once one of these changes, what was verified is no longer what is there.
+# Content is left out: the editor rewrites assets on its own.
+CODE = ('Source', 'Config', 'Scripts', 'CodexMCPTest.uproject')
+
+
+def git(root, *args):
+    run = subprocess.run(['git', '-C', str(root), *args], capture_output=True, text=True, encoding='utf-8')
+    return run.stdout.strip() if run.returncode == 0 else None
+
+
+def resolve(rev, root=ROOT):
+    """The full id of the commit, or None."""
+    return git(root, 'rev-parse', '--verify', '--quiet', rev + '^{commit}')
+
+
+def changed_since(rev, root=ROOT):
+    """Code files that differ from rev: committed later, modified or new."""
+    changed = git(root, 'diff', '--name-only', rev, '--', *CODE) or ''
+    new = git(root, 'ls-files', '--others', '--exclude-standard', '--', *CODE) or ''
+    return sorted(set(changed.splitlines() + new.splitlines()))
 
 
 def load():
@@ -100,6 +123,8 @@ def check(db):
     for t in db['tasks']:
         problems += ['%s : dépendance inconnue %s' % (t['id'], d) for d in t['depends'] if d not in ids]
         problems += ['%s : critère inconnu %s' % (t['id'], c) for c in t['criteria'] if c not in crit]
+        if t.get('rev') and not resolve(t['rev']):
+            problems.append(t['id'] + ' : révision de la preuve introuvable')
         if t['status'] == 'done' and not t['proof']:
             problems.append(t['id'] + ' : terminée sans preuve')
         if t['status'] == 'doing' and not t['agent']:
@@ -126,7 +151,7 @@ def main():
     parser.add_argument('command', choices=['next', 'list', 'show', 'start', 'done', 'block', 'add', 'score', 'render', 'check'])
     parser.add_argument('ident', nargs='?')
     parser.add_argument('value', nargs='?', type=int, choices=range(4))
-    for option in ('status', 'milestone', 'agent', 'proof', 'why', 'title', 'criteria', 'depends'):
+    for option in ('rev', 'status', 'milestone', 'agent', 'proof', 'why', 'title', 'criteria', 'depends'):
         parser.add_argument('--' + option)
     args = parser.parse_args()
     db = load()
@@ -156,7 +181,14 @@ def main():
         elif args.command == 'done':
             if not args.proof:
                 sys.exit('--proof obligatoire : dire ce qui a été vérifié')
-            task.update(status='done', proof=args.proof, note='')
+            rev = resolve(args.rev or 'HEAD')
+            if not rev:
+                sys.exit('--rev : commit inconnu')
+            changed = changed_since(rev)
+            if changed:
+                sys.exit('preuve refusée, code différent de la révision essayée (enregistrer puis réessayer) :\n  '
+                         + '\n  '.join(changed))
+            task.update(status='done', proof=args.proof, note='', rev=rev)
         else:
             if not args.why:
                 sys.exit('--why obligatoire')

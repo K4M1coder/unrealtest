@@ -65,7 +65,8 @@ def blocker(resource, agent, now=None):
 def claim(resource, agent, ttl=DEFAULT_TTL, now=None):
     now = time.time() if now is None else now
     path = _file(resource)
-    lock = {'resource': resource, 'agent': agent, 'beat': now, 'since': now, 'ttl': ttl}
+    lock = {'resource': resource, 'agent': agent, 'beat': now, 'since': now, 'ttl': ttl,
+            'rev': _git('rev-parse', '--short', 'HEAD')}
     try:
         _write(path, lock, 'x')  # atomic: two agents cannot both create it
         return True
@@ -77,6 +78,7 @@ def claim(resource, agent, ttl=DEFAULT_TTL, now=None):
         note(resource[5:], agent, 'repris à %s (sans signe de vie)' % old['agent'], now)
     if old and old['agent'] == agent:
         lock['since'] = old['since']
+        lock['rev'] = old.get('rev', lock['rev'])
     _write(path, lock)
     return True
 
@@ -146,8 +148,9 @@ def main():
     if args.command == 'status':
         now = time.time()
         for c in claims():
-            print('%-28s %-16s %s, vu il y a %d min' % (
-                c['resource'], c['agent'], 'actif' if _alive(c, now) else 'ABANDONNÉ', (now - c['beat']) / 60))
+            print('%-28s %-16s %s, vu il y a %d min, pris à %s' % (
+                c['resource'], c['agent'], 'actif' if _alive(c, now) else 'ABANDONNÉ', (now - c['beat']) / 60,
+                c.get('rev', '?')))
         return 0
     if args.command == 'beat':
         heartbeat(args.agent)
