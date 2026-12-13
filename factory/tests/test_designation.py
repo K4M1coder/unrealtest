@@ -1,6 +1,7 @@
 """R70: agents receive the designated files only; the cases that come up are evaluated, the user decides."""
 import json
 import pathlib
+import shutil
 import sys
 import tempfile
 import unittest
@@ -99,6 +100,19 @@ class Cases(unittest.TestCase):
         root = project({'login.py': LOGIN + '\n'}, ['login.py'])
         designation.decide(root, 'login.py', False, 'vrai secret')
         self.assertEqual(designation.select(root), ([], [], ['login.py']))
+
+    def test_what_is_delivered_is_what_was_inspected(self):
+        root = project({'a.py': '1', 'login.py': LOGIN + '\n'}, ['a.py'])
+        copy = shutil.copyfile
+
+        def swapped_just_before(source, target):
+            pathlib.Path(source).write_bytes((root / 'login.py').read_bytes())
+            return copy(source, target)
+
+        target = empty() / 'copy'
+        with mock.patch.object(shutil, 'copyfile', swapped_just_before), self.assertRaises(describe.Refused):
+            designation.copy(root, target)
+        self.assertEqual([p.name for p in target.rglob('*') if p.is_file()], [])
 
     def test_allowing_an_undesignated_file_adds_it_to_the_list(self):
         root = project({'a.py': '1', 'lost.py': '1'}, ['a.py'])
