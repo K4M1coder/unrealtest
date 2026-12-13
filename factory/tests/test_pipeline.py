@@ -138,6 +138,28 @@ class Finish(unittest.TestCase):
         report = finish.finish(root, writes_ignored, CHECK, pathlib.Path(tempfile.mkdtemp()))
         self.assertIn('ignorés par git, absents du correctif : local.cfg', report['problems'])
 
+    def test_the_verification_only_sees_what_the_patch_carries(self):
+        leans_on_ignored = agent('''
+root = pathlib.Path("project")
+(root / "build").mkdir()
+(root / "build/helper.py").write_text("ok = True\\n")
+(root / "calc.py").write_text("from build.helper import ok\\ndef sub(a, b):\\n    return a - b\\n")
+tasks = root / "specs/001-a/tasks.md"
+tasks.write_text(tasks.read_text().replace("[ ]", "[x]"))
+''')
+        root = project(dict(WITH_TASK, **{'.gitignore': 'build/\n'}))
+        report = finish.finish(root, leans_on_ignored, CHECK, pathlib.Path(tempfile.mkdtemp()))
+        self.assertIn('vérification en échec (code 1)', report['problems'])
+
+    def test_secrets_stay_out_of_the_agents_copy(self):
+        seen = pathlib.Path(tempfile.mkdtemp()) / 'seen'
+        looks = agent('pathlib.Path(%r).write_text(repr(sorted(p.name for p in pathlib.Path("project").rglob("*") '
+                      'if p.is_file())))\n' % str(seen))
+        root = project(dict(PROJECT, **{'secrets.py': 'P = 1\n', 'credentials.txt': 'x\n', 'art.bin': '0',
+                                        '.env': 'K=1\n'}))
+        finish.finish(root, looks, CHECK, pathlib.Path(tempfile.mkdtemp()))
+        self.assertEqual(seen.read_text(), repr(['calc.py', 'test_calc.py']))
+
     def test_a_git_folder_written_by_the_agent_is_never_obeyed(self):
         marker = pathlib.Path(tempfile.mkdtemp()) / 'ran'
         hostile = agent('''

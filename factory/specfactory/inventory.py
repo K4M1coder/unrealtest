@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import subprocess
 
 # Folders that are fetched or generated, for projects that have no Git to say so.
@@ -17,7 +18,11 @@ BUILD_FILES = {'package.json', 'pyproject.toml', 'setup.py', 'Makefile', 'CMakeL
                'pom.xml', 'build.gradle', 'composer.json', 'Gemfile', 'Dockerfile'}
 CONFIG = {'.json', '.yml', '.yaml', '.toml', '.ini', '.cfg', '.xml'}
 SECRET_NAMES = {'.env', 'id_rsa', 'id_ed25519', 'credentials.json', '.netrc', '.npmrc', '.pypirc'}
-SECRET_SUFFIXES = {'.pem', '.key', '.pfx', '.p12', '.env'}
+SECRET_SUFFIXES = {'.pem', '.key', '.pfx', '.p12', '.env', '.keystore', '.jks', '.kdbx', '.tfvars', '.tfstate'}
+SECRET_STEMS = re.compile(r'(secrets?|credentials?|passwords?|passwd|git-credentials|local_settings)($|[._-])')
+# What keys and tokens look like inside a file that does not say so by its name.
+SECRET_CONTENT = re.compile(rb'-----BEGIN [A-Z ]*PRIVATE KEY-----|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36}'
+                            rb'|\bsk-[A-Za-z0-9_-]{32,}|\bxox[abprs]-[A-Za-z0-9-]{20,}|\bAIza[0-9A-Za-z_-]{35}')
 
 
 def git(root, *args):
@@ -48,7 +53,8 @@ def listed(root):
 def kind_of(name):
     path = pathlib.PurePosixPath(name)
     low = path.name.lower()
-    if path.name in SECRET_NAMES or path.suffix.lower() in SECRET_SUFFIXES or low.startswith('.env.'):
+    if (path.name in SECRET_NAMES or path.suffix.lower() in SECRET_SUFFIXES or low.startswith('.env.')
+            or SECRET_STEMS.match(low.lstrip('.'))):
         return 'secret'
     if path.name in BUILD_FILES or path.suffix in ('.uproject', '.sln', '.csproj'):
         return 'build'
@@ -68,6 +74,11 @@ def digest(path):
         for block in iter(lambda: stream.read(1 << 20), b''):
             value.update(block)
     return value.hexdigest()
+
+
+def holds_secret(path):
+    with path.open('rb') as stream:
+        return bool(SECRET_CONTENT.search(stream.read(1 << 20)))
 
 
 def commands_of(name, path):
@@ -92,6 +103,8 @@ def take(root):
     files, commands, summary = [], [], collections.Counter()
     for name, path in sorted(listed(root)):
         kind = kind_of(name)
+        if kind != 'secret' and holds_secret(path):
+            kind = 'secret'
         language = None if kind == 'secret' else LANGUAGES.get(path.suffix.lower())
         files.append({'path': name, 'kind': kind, 'language': language, 'bytes': path.stat().st_size,
                       'sha256': None if kind == 'secret' else digest(path)})

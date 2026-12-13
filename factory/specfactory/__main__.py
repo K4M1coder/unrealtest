@@ -48,6 +48,7 @@ def main():
     end.add_argument('--out', required=True, help='folder outside the project')
     end.add_argument('--request', default='', help='something new to specify, then implement')
     end.add_argument('--timeout', type=int, default=3600)
+    end.add_argument('--include', action='append', default=[], help='path prefix of assets or data the tests need')
     args = parser.parse_args()
 
     if args.command in ('install', 'uninstall'):
@@ -66,7 +67,8 @@ def main():
                 report = adopt.adopt(args.project, args.agent, args.reviewer, args.out, not args.without_docs,
                                      args.exclude, args.max_features, args.timeout)
             else:
-                report = finish.finish(args.project, args.agent, args.verify, args.out, args.request, args.timeout)
+                report = finish.finish(args.project, args.agent, args.verify, args.out, args.request, args.timeout,
+                                       args.include)
         except describe.Refused as why:
             sys.exit(str(why))
         sys.stdout.reconfigure(encoding='utf-8')
