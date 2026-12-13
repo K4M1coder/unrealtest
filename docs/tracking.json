@@ -2124,7 +2124,7 @@
     "T135"
    ],
    "proof": "",
-   "note": "Attend T161 : le titulaire a choisi la copie sur liste désignée avec agent évaluateur (13/12). Ancien refus : docs/preuves/T132.md.",
+   "note": "Attend T134 (T161 close le 13/12 : copie sur liste désignée).",
    "updated": "2026-12-13",
    "review_required": true
   },
@@ -2524,16 +2524,25 @@
    "id": "T161",
    "milestone": "M0",
    "title": "Usine : copie limitée aux fichiers désignés, et agent qui évalue les cas pour demander des exceptions",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "F5",
     "F19"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "factory/tests 134/134 ; essai réel des cas et de l'évaluateur ; relecture Codex acceptée ; docs/preuves/T161.md",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "reviews": [
+    {
+     "agent": "codex",
+     "verdict": "accepte",
+     "proof": "docs/preuves/T161.md (gpt-5.6-terra, lecture seule)",
+     "rev": "48346925371f7d78cad1ddb2474222b17f42fabf"
+    }
+   ],
+   "rev": "48346925371f7d78cad1ddb2474222b17f42fabf"
   },
   {
    "id": "T162",
