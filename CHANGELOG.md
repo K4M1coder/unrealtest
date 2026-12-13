@@ -5,6 +5,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Corrigé
+- Par temps de pluie ou de neige, les flocons et les gouttes ne sont plus recouverts du matériau gris par défaut.
 - Sous l’eau, plus de teinte uniforme ni de flou : la lumière s’éteint couleur par couleur avec la distance et la
   profondeur, selon la turbidité du lieu, et les cheveux restent visibles (en version « cartes », sans flottement).
 - Sous l’eau, une grande zone noire à arête franche : le soleil était coupé sous le sol de l’atmosphère, et le fond

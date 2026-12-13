@@ -2,6 +2,7 @@
 #include "ProceduralPlanet.h"
 
 #include "Components/MeshComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "GroomComponent.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -71,7 +72,7 @@ void UPlanetExposure::Cover(bool bOn)
 		TInlineComponentArray<UMeshComponent*> Meshes(Part);
 		for (UMeshComponent* Mesh : Meshes)
 		{
-			const PlanetWetness::EFilm Kind = PlanetWetness::FilmOn(Matter, Mesh->GetFName(), Mesh->IsA<UGroomComponent>());
+			const PlanetWetness::EFilm Kind = PlanetWetness::FilmOn(Matter, Mesh->GetFName(), Mesh->IsA<UGroomComponent>(), Mesh->IsA<UInstancedStaticMeshComponent>());
 			UMaterialInstanceDynamic* Lay = Kind == PlanetWetness::EFilm::Full ? Film.Get()
 				: Kind == PlanetWetness::EFilm::Skin ? SkinFilm.Get() : nullptr;
 			Mesh->SetOverlayMaterial(bOn ? Lay : nullptr);

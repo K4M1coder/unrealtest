@@ -116,9 +116,10 @@ namespace PlanetWetness
 	}
 }
 
-PlanetWetness::EFilm PlanetWetness::FilmOn(EMatter Matter, FName Mesh, bool bHair)
+PlanetWetness::EFilm PlanetWetness::FilmOn(EMatter Matter, FName Mesh, bool bHair, bool bCopies)
 {
-	if (bHair) return EFilm::None;
+	// Copies are the rain, the snow and what drifts around the body, not the body; the film cannot be drawn on them.
+	if (bHair || bCopies) return EFilm::None;
 	// The names MetaHuman gives the meshes that are bare skin.
 	const bool bSkin = Matter == EMatter::Cloth && (Mesh == TEXT("Face") || Mesh == TEXT("Body"));
 	return bSkin ? EFilm::Skin : EFilm::Full;
