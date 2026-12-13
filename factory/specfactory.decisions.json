@@ -1,0 +1,12 @@
+{
+ "specfactory/inventory.py": {
+  "sha256": "e45a526cfe7bcabf02e88fba9f07867bcce3fd317fa7758fe363326a340afe3c",
+  "allow": true,
+  "reason": "Ligne 35 : commentaire qui décrit le format « Bearer » ; aucune valeur."
+ },
+ "tests/test_inventory.py": {
+  "sha256": "502cb0e1a156652641ed6fb3412850a7c693ef4712b4f735d1d9c2d5838dd444",
+  "allow": true,
+  "reason": "Ligne 98 : faux secrets écrits exprès pour l’essai de la détection (a1b2c3d4, hunter22)."
+ }
+}
