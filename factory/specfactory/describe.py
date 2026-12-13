@@ -15,6 +15,11 @@ from . import designation, inventory
 REQUIREMENT = re.compile(r'^- ([EC]\d+)\b\s*(?:\[([^\]]*)\])?(.*)$', re.M)
 EVIDENCE = re.compile(r'([\w.\-/\\]+\.\w+):(\d+)(?:-(\d+))?')
 STATUSES = ('observé', 'documenté', 'déduit', 'inconnu')
+# A line that means to be a requirement and is not written as one: it would escape the control.
+LOOSE = re.compile(r'^[ \t]*(?:(?:[-*+]|\d+\.)[ \t]+)?[*_`]*([EC]\d+)[*_`]*[ \t]*\['
+                   r'|^[ \t]*[-*+][ \t]+[*_`]+([EC]\d+)\b')
+# The agent is started above its copy and may cite « project/src/a.py » for « src/a.py ».
+ABOVE = re.compile(r'(?<![\w.\-/\\])project[/\\]([\w.\-/\\]+\.\w+)')
 
 REQUEST = """Tu rétro-spécifies UNE fonctionnalité d'un projet existant : {feature}.
 Le projet est dans le sous-dossier « project ». Lis seulement ses fichiers, et cite les chemins à partir de lui. Ne modifie rien. N'exécute aucun programme du projet.
@@ -46,6 +51,14 @@ def temporary(root):
     return tempfile.TemporaryDirectory()
 
 
+def rooted(text, work):
+    """The paths of an answer, written from the project: only when that is the one reading that names a file."""
+    def shorter(found):
+        whole, short = (found[0].replace('\\', '/'), found[1].replace('\\', '/'))
+        return found[1] if (work / short).is_file() and not (work / whole).exists() else found[0]
+    return ABOVE.sub(shorter, text)
+
+
 def control(text, root):
     """How many requirements of each status, and what is wrong with them."""
     root = pathlib.Path(root).resolve()
@@ -70,6 +83,10 @@ def control(text, root):
             name = name.replace('\\', '/')
             if not 0 < int(first) <= int(last or first) <= length(name):
                 problems.append('%s : preuve introuvable %s:%s' % (ident, name, first))
+    for line in text.splitlines():
+        found = None if REQUIREMENT.match(line) else LOOSE.match(line)
+        if found:
+            problems.append('%s : forme illisible' % (found[1] or found[2]))
     if not counts:
         problems.append('aucune exigence lisible')
     return dict(counts), problems
@@ -85,8 +102,10 @@ def ask(agent, work, request, timeout):
     except subprocess.TimeoutExpired:
         raise Refused('agent arrêté après %d s' % timeout)
     if done.returncode:
+        # Some agents say why on their output (a quota reached), others on their error stream.
+        said = (stream.decode('utf-8', 'replace').strip()[-800:] for stream in (done.stderr, done.stdout))
         raise Refused('l’agent a échoué (code %d) : %s' % (done.returncode,
-                                                         done.stderr.decode('utf-8', 'replace')[-800:]))
+                                                         ' | '.join(filter(None, said)) or 'sans message'))
     return done.stdout.decode('utf-8', 'replace').replace('\r\n', '\n')
 
 
@@ -100,7 +119,7 @@ def describe(project, feature, name, agent, out, with_docs=True, exclude=(), tim
     with temporary(root) as folder:
         work = pathlib.Path(folder).resolve() / 'project'
         cases, withheld = designation.copy(root, work, with_docs, exclude)
-        text = ask(agent, work, REQUEST.format(feature=feature), timeout)
+        text = rooted(ask(agent, work, REQUEST.format(feature=feature), timeout), work)
         counts, problems = control(text, work)
     # Imported here: the evaluator is itself asked through this module.
     from . import evaluation

@@ -187,6 +187,42 @@ else:
         self.assertIn('F1 : fichier absent ghost.py', report['problems'])
 
 
+class Prompts(unittest.TestCase):
+    def test_no_request_forbids_the_commands_needed_to_read(self):
+        # An agent that reads through shell commands answered that it could not read the project.
+        for request in (describe.REQUEST, adopt.CUT, adopt.RULES, adopt.REVIEW):
+            self.assertNotIn("n'exécute rien", request)
+            self.assertIn('aucun programme du projet', request)
+
+
+class Answers(unittest.TestCase):
+    def test_an_empty_answer_is_not_kept_as_a_document(self):
+        out = pathlib.Path(tempfile.mkdtemp())
+        with self.assertRaisesRegex(adopt.Refused, 'vide'):
+            adopt.adopt(project(), agent('pass\n'), APPROVES, out)
+        self.assertFalse((out / 'features.md').exists())
+
+    def test_a_missing_build_file_of_the_cut_is_reported(self):
+        cut = agent('''
+if "DECOUPAGE" in request:
+    print("- F1 [x] X : fichiers (calc.py, Makefile)")
+else:
+    print("- E1 [inconnu] r")
+''')
+        report = adopt.adopt(project(), cut, APPROVES, pathlib.Path(tempfile.mkdtemp()))
+        self.assertIn('F1 : fichier absent Makefile', report['problems'])
+
+    def test_a_spec_that_cites_from_above_the_copy_still_covers(self):
+        writer = agent('''
+if "DECOUPAGE" in request:
+    print("- F1 [addition] Additionner : calc.py")
+else:
+    print("- E1 [observé] r (project/calc.py:1, project/test_calc.py:1)")
+''')
+        report = adopt.adopt(project(), writer, APPROVES, pathlib.Path(tempfile.mkdtemp()))
+        self.assertEqual((report['problems'], report['uncovered']), ([], []))
+
+
 DOES_THE_TASK = agent('''
 root = pathlib.Path("project")
 (root / "calc.py").write_text((root / "calc.py").read_text() + "def sub(a, b):\\n    return a - b\\n")
@@ -302,6 +338,38 @@ git.mkdir(exist_ok=True)
 ''' % marker.as_posix())
         finish.finish(project(WITH_TASK), hostile, CHECK, pathlib.Path(tempfile.mkdtemp()))
         self.assertFalse(marker.exists())
+
+
+class FinishTruth(unittest.TestCase):
+    def test_a_file_the_agent_was_not_given_and_writes_anew_is_reported(self):
+        root = project(dict(WITH_TASK, **{'specfactory.files': '*.py\nspecs/\n', 'notes.txt': 'mine\n'}))
+        writes = agent('''
+pathlib.Path("project/notes.txt").write_text("theirs\\n")
+''')
+        report = finish.finish(root, writes, CHECK, pathlib.Path(tempfile.mkdtemp()))
+        self.assertIn('le correctif crée un fichier que le projet a déjà : notes.txt', report['problems'])
+
+    def test_a_project_changed_while_the_agent_worked_is_reported(self):
+        root = project(WITH_TASK)
+        meddles = agent('pathlib.Path(%r).write_text("changed = 1\\n")\n' % str(root / 'calc.py'))
+        report = finish.finish(root, meddles, CHECK, pathlib.Path(tempfile.mkdtemp()))
+        self.assertIn('le projet a été modifié pendant le travail : calc.py', report['problems'])
+
+    def test_a_task_rewritten_then_checked_is_reported(self):
+        rewrites = agent('''
+tasks = pathlib.Path("project/specs/001-a/tasks.md")
+tasks.write_text("- [x] T001 Lire calc.py\\n")
+''')
+        report = finish.finish(project(WITH_TASK), rewrites, CHECK, pathlib.Path(tempfile.mkdtemp()))
+        self.assertIn('tâches réécrites : 001-a T001', report['problems'])
+
+    def test_a_task_completed_at_its_end_is_not_rewritten(self):
+        completes = agent('''
+tasks = pathlib.Path("project/specs/001-a/tasks.md")
+tasks.write_text("- [x] T001 Soustraire dans calc.py, essai test_calc.py\\n")
+''')
+        report = finish.finish(project(WITH_TASK), completes, CHECK, pathlib.Path(tempfile.mkdtemp()))
+        self.assertEqual([p for p in report['problems'] if 'réécrite' in p], [])
 
 
 class TemporaryFolder(unittest.TestCase):
