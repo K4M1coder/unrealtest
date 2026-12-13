@@ -140,6 +140,11 @@ def demand_problems(ledger, cahier, ids, crit):
     return problems + ['message %d : absent du registre' % n for n in sorted(holes)]
 
 
+def unlinked(subjects):
+    """Commits that change behaviour or code without naming their task."""
+    return [s for s in subjects if re.match(r'(feat|fix|test|perf|refactor)\b', s) and not re.search(r'\bT\d{3}\b', s)]
+
+
 def check(db):
     problems = []
     ids = {t['id'] for t in db['tasks']}
@@ -176,7 +181,7 @@ def check(db):
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('command', choices=['next', 'list', 'show', 'start', 'done', 'block', 'add', 'score', 'render', 'check'])
+    parser.add_argument('command', choices=['next', 'list', 'show', 'start', 'done', 'block', 'add', 'score', 'render', 'check', 'commits'])
     parser.add_argument('ident', nargs='?')
     parser.add_argument('value', nargs='?', type=int, choices=range(4))
     for option in ('rev', 'status', 'milestone', 'agent', 'proof', 'why', 'title', 'criteria', 'depends'):
@@ -194,6 +199,15 @@ def main():
         for t in db['tasks']:
             if args.status in (None, t['status']) and args.milestone in (None, t['milestone']):
                 print(line(t))
+    elif args.command == 'commits':
+        # What the branch is about to bring to the integration branch.
+        subjects = git(ROOT, 'log', '--format=%s', args.ident or 'master..HEAD')
+        if subjects is None:
+            print('plage de commits introuvable')
+            return 1
+        bare = unlinked(subjects.splitlines())
+        print('\n'.join('commit sans tâche : ' + s for s in bare) if bare else 'commits liés à leur tâche')
+        return 1 if bare else 0
     elif args.command == 'show':
         task = find(db['tasks'], args.ident)
         print(json.dumps(task, ensure_ascii=False, indent=1))
