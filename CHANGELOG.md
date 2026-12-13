@@ -11,7 +11,10 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ### Changé
 - Usine : les agents ne reçoivent plus que les fichiers désignés dans `specfactory.files` (sans liste, rien n’est
   copié) ; les fichiers écartés remontent comme des cas, qu’un agent peut évaluer et que l’utilisateur tranche
-  (`files`, `cases`, `allow`, `deny`). L’option `--include` de `finish` est remplacée par la liste.
+  (`files`, `cases`, `allow`, `deny`). L’option `--include` de `finish` est remplacée par la liste. L’évaluateur ne
+  voit jamais le contenu d’un fichier.
+- Usine : `uninstall` relit chaque fichier avant de l’effacer et ne touche pas un autre projet placé au même endroit ;
+  les jetons GitLab sont reconnus ; `finish` ne lance la vérification qu’une fois.
 
 ### Corrigé
 - À la surface, immobile, le personnage ne bascule plus sans cesse entre flotter et nager (la houle suffisait à

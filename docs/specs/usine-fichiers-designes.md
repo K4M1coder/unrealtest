@@ -17,8 +17,9 @@ ajouter des exceptions. Aucun agent n’accorde une exception lui-même.
 - La liste appartient au projet (chemins et motifs de dossiers, ex. `src/**/*.py`). Sans liste, rien n’est copié ;
   une commande propose une première liste à partir de l’inventaire, que l’utilisateur relit.
 - Un cas : un fichier de code non désigné, ou un fichier désigné que la détection retient.
-- L’évaluateur reçoit le chemin, le type, la règle déclenchée et la ligne **avec la valeur masquée**, jamais le
-  fichier. Il répond « exception recommandée » ou « non », avec sa raison.
+- L’évaluateur reçoit le chemin, le type, la règle déclenchée et le numéro de ligne, **jamais un texte du fichier**
+  (décision du titulaire du 13/12, qui remplace « la ligne avec la valeur masquée »). Il répond « exception
+  recommandée » ou « non », avec sa raison.
 - L’utilisateur répond. Une exception acceptée est enregistrée avec l’empreinte du fichier : fichier modifié,
   exception à redemander.
 - Sans personne pour répondre (mode autonome, R66) : les fichiers restent dehors, les questions sont listées au

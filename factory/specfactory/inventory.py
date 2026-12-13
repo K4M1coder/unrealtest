@@ -22,6 +22,7 @@ SECRET_SUFFIXES = {'.pem', '.key', '.pfx', '.p12', '.env', '.keystore', '.jks', 
 SECRET_STEMS = re.compile(r'(secrets?|credentials?|passwords?|passwd|git-credentials|local_settings)($|[._-])')
 # What keys and tokens look like inside a file that does not say so by its name.
 SECRET_CONTENT = re.compile(rb'-----BEGIN [A-Z ]{0,40}PRIVATE KEY-----|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36}'
+                            rb'|\bgl(?:pat|dt|rt|ptt)-[A-Za-z0-9_-]{20,}'
                             rb'|\bsk-[A-Za-z0-9_-]{32,}|\bxox[abprs]-[A-Za-z0-9-]{20,}|\bAIza[0-9A-Za-z_-]{35}')
 # And a password or a key given a written value: quoted anywhere, bare on its own line in a settings file.
 # Repetitions are bounded where an open one would search again and again: the files are not trusted, and a
@@ -123,18 +124,11 @@ def rules_for(path):
 
 
 def findings(path):
-    """Where a file looks secret: (rule, line number, line, span in the line). Empty when only its name does."""
-    data, found = path.read_bytes(), []
-    for rule, pattern in rules_for(path):
-        for match in pattern.finditer(data):
-            first = data.rfind(b'\n', 0, match.start()) + 1
-            last = data.find(b'\n', match.start())
-            whole = data[first:last if last >= 0 else len(data)]
-            text = lambda part: part.decode('utf-8', 'replace')
-            start = len(text(data[first:match.start()]))
-            end = start + len(text(data[match.start():match.end()]))
-            found.append((rule, data.count(b'\n', 0, first) + 1, text(whole).rstrip('\r'), (start, end)))
-    return sorted(found, key=lambda item: item[1])
+    """Where a file looks secret: (rule, line number). Empty when only its name does. No text of the file."""
+    data = path.read_bytes()
+    return sorted({(rule, data.count(b'\n', 0, match.start()) + 1)
+                   for rule, pattern in rules_for(path) for match in pattern.finditer(data)},
+                  key=lambda item: (item[1], item[0]))
 
 
 def holds_secret(path):

@@ -13,16 +13,6 @@ from . import inventory
 LIST = 'specfactory.files'
 DECISIONS = 'specfactory.decisions.json'
 OWN = (LIST, DECISIONS)
-# Words that name a secret without being one: kept so that the evaluator can tell what was seen.
-KEYWORDS = {'password', 'passwd', 'secret', 'api', 'key', 'access', 'auth', 'refresh', 'token', 'bearer'}
-QUOTES = re.compile(r'"[^"]*"?|\'[^\']*\'?')
-# What is written after = may be a value, whatever it looks like; after : only when a name announces it, or a
-# sentence would lose the words that explain it.
-GIVEN = re.compile(r'(?:=|(?:user|login|pass|pwd|secret|token|key|pin|code)\w*["\']?\s*:)\s*([^\s,;]+)', re.I)
-RUNS = re.compile(r'[^\s()\[\]{}:;,=<>"\'`|]+')
-WORD = re.compile(r'[A-Za-zÀ-ÿ]{1,20}[.!?]?')
-
-
 class Refused(Exception):
     pass
 
@@ -103,38 +93,23 @@ def decide(root, name, allow, reason):
         (root / LIST).write_text(before + name + '\n', encoding='utf-8', newline='\n')
 
 
-def shape(run):
-    return '‹%d %s›' % (len(run), 'lettres' if run.isalpha() else 'car.')
-
-
-def masked(line, spans=()):
-    """The line with its suspect values hidden, and anything else that could be one: in a match, a quoted text
-    or a value being given only the words that name a secret are kept, elsewhere only plain words. A password made of
-    one plain word written in running text would still show."""
-    hidden = list(spans) + [m.span() for m in QUOTES.finditer(line)] + [m.span(1) for m in GIVEN.finditer(line)]
-
-    def hide(found):
-        run, at = found.group(), found.start()
-        inside = any(a <= at < b for a, b in hidden)
-        mark = len(run) <= 2 and not any(map(str.isalnum, run))
-        plain = mark or (run.lower() in KEYWORDS if inside else WORD.fullmatch(run))
-        return run if plain else shape(run)
-
-    return RUNS.sub(hide, line)[:200]
-
-
 def is_code(name):
     suffix = pathlib.PurePosixPath(name).suffix.lower()
     return suffix in inventory.LANGUAGES and suffix != '.md'
 
 
 def case(number, name, why, path):
+    """What the user and the evaluator are told: never a text of the file."""
     found = inventory.findings(path) if path else []
-    rule, line, text, _ = found[0] if found else ('', 0, '', None)
-    # Every rule that matched on that line, not only the one shown.
-    spans = [span for _, number_of_line, _, span in found if number_of_line == line]
+    rule, line = found[0] if found else ('', 0)
     return {'id': 'K%d' % number, 'path': name, 'kind': inventory.kind_of(name), 'why': why, 'rule': rule,
-            'line': line, 'excerpt': masked(text, spans)}
+            'line': line}
+
+
+def excluded(root, exclude):
+    """The files left out because the operator said so: no case, but the report names them."""
+    return [entry['path'] for entry in inventory.take(root)['files']
+            if exclude and entry['path'].startswith(tuple(exclude))]
 
 
 def select(root, with_docs=True, exclude=()):

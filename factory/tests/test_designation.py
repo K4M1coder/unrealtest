@@ -75,19 +75,18 @@ class Cases(unittest.TestCase):
         self.assertEqual((names, paths(cases), withheld), (['a.py'], ['lost.py'], ['.env']))
         self.assertEqual(cases[0]['why'], 'non désigné')
 
-    def test_a_designated_file_that_looks_secret_is_a_case_shown_masked(self):
-        names, cases, _ = designation.select(project({'login.py': LOGIN + '\n'}, ['login.py']))
+    def test_a_case_names_the_rule_and_the_line_and_carries_no_text_of_the_file(self):
+        names, cases, _ = designation.select(project({'login.py': 'x = 1\n# soleil ' + LOGIN + '\n'}, ['login.py']))
         self.assertEqual((names, paths(cases)), ([], ['login.py']))
-        self.assertEqual((cases[0]['why'], cases[0]['line']), ('détection', 1))
-        self.assertIn('password', cases[0]['excerpt'])
-        self.assertNotIn('abcd1234', json.dumps(cases))
+        self.assertEqual((cases[0]['why'], cases[0]['rule'], cases[0]['line']),
+                         ('détection', 'valeur entre guillemets', 2))
+        for text in ('soleil', 'abcd1234', 'password'):
+            self.assertNotIn(text, json.dumps(cases))
 
-    def test_another_secret_on_the_same_line_is_masked_too(self):
-        unknown = 'glpat-' + 'qwertyuiop'
-        line = LOGIN + '  # ' + unknown + ' Zx9kQ2'
-        _, cases, _ = designation.select(project({'login.py': line + '\n'}, ['login.py']))
-        for hidden in (unknown, 'qwertyuiop', 'Zx9kQ2'):
-            self.assertNotIn(hidden, cases[0]['excerpt'])
+    def test_a_gitlab_token_is_held_back(self):
+        token = 'GITLAB_PAT = "gl' + 'pat-' + 'abcdefghij0123456789"'
+        names, cases, withheld = designation.select(project({'client.py': token + '\n'}, ['client.py']))
+        self.assertEqual((names, paths(cases), withheld), ([], ['client.py'], ['client.py']))
 
     def test_an_exception_holds_until_the_file_changes(self):
         root = project({'login.py': LOGIN + '\n'}, ['login.py'])
@@ -179,16 +178,6 @@ class Evaluator(unittest.TestCase):
         self.assertEqual(paths(evaluation.review(root, None, 60, answer=ended)), ['lost.py'])
         self.assertFalse((root / designation.DECISIONS).exists())
 
-    def test_a_comment_mark_is_not_taken_for_a_secret(self):
-        _, cases, _ = designation.select(project({'login.py': '# ' + LOGIN + '\n'}, ['login.py']))
-        self.assertTrue(cases[0]['excerpt'].startswith('# password'), cases[0]['excerpt'])
-
-    def test_a_second_value_given_on_the_line_is_masked(self):
-        for line in ('# pass' + 'word=swordfish Bear' + 'er ABCDEFGH',
-                     'Bear' + 'er ABCDEFGH then user: swordfish', LOGIN + ' ; login = swordfish'):
-            _, cases, _ = designation.select(project({'login.py': line + '\n'}, ['login.py']))
-            self.assertNotIn('swordfish', cases[0]['excerpt'], line)
-
     def test_the_evaluator_is_told_the_type_of_the_file(self):
         seen = empty() / 'seen'
         looks = agent('pathlib.Path(%r).write_text(request, encoding="utf-8")\n' % str(seen))
@@ -201,24 +190,33 @@ class Evaluator(unittest.TestCase):
                                    evaluator=agent('print("- K1 [refus] inutile")\n'))
         self.assertEqual(report['cases'][0]['advice'], 'refus')
 
-    def test_a_colon_in_a_sentence_keeps_the_sentence_readable(self):
-        line = '# A token sent with a request: the word Bear' + 'er followed by a written value.'
-        _, cases, _ = designation.select(project({'login.py': line + '\n'}, ['login.py']))
-        self.assertIn('request: the word Bearer', cases[0]['excerpt'])
-
     def test_advice_written_without_a_dash_is_read(self):
         case = evaluation.evaluate(self.cases(), agent('print("K1 [refus] un vrai secret")\n'), 60)[0]
         self.assertEqual(case['advice'], 'refus')
 
-    def test_two_tokens_on_a_line_are_both_masked(self):
-        line = 'Authorization: Bear' + 'er ABCDEFGH; Bear' + 'er IJKLMNOP'
-        _, cases, _ = designation.select(project({'login.py': line + '\n'}, ['login.py']))
-        for hidden in ('ABCDEFGH', 'IJKLMNOP'):
-            self.assertNotIn(hidden, cases[0]['excerpt'])
-
     def test_code_kept_among_documents_is_still_a_case_and_prose_is_not(self):
         root = project({'a.py': '1', 'docs/migration.py': '1', 'docs/notes.md': 'n', 'NOTES.md': 'n'}, ['a.py'])
         self.assertEqual(paths(designation.select(root)[1]), ['docs/migration.py'])
+
+
+class Reports(unittest.TestCase):
+    def test_what_the_operator_excluded_is_said_without_failing(self):
+        root = project({'a.py': '1', 'src/b.py': '1'}, ['**/*'])
+        report = describe.describe(root, 'x', '001-x', agent('print("- E1 [inconnu] x")\n'), empty(),
+                                   exclude=['src/'])
+        self.assertEqual((report['excluded'], report['problems']), (['src/b.py'], []))
+
+    def test_a_negative_limit_of_features_is_refused(self):
+        with self.assertRaises(describe.Refused):
+            adopt.adopt(project({'a.py': '1'}, ['a.py']), agent('pass\n'), agent('print(1)\n'), empty(),
+                        max_features=-1)
+
+    def test_the_verification_runs_once(self):
+        runs = empty() / 'runs'
+        files = {'a.py': '1', 'specs/001-a/tasks.md': '- [x] T001 Ecrire a.py\n'}
+        check = '"%s" -c "open(r\'%s\', \'a\').write(\'x\')"' % (sys.executable, runs)
+        finish.finish(project(files, ['**/*']), agent('pass\n'), check, empty())
+        self.assertEqual(runs.read_text(), 'x')
 
 
 if __name__ == '__main__':
