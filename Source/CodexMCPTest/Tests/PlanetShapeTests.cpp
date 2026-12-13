@@ -119,6 +119,28 @@ bool FPlanetRiverTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetGrassTest, "CodexMCPTest.Planet.GrassIsShortInPlaces", PlanetTestFlags)
+bool FPlanetGrassTest::RunTest(const FString&)
+{
+	for (const int32 Seed : { 1, 42, 1337 })
+	{
+		const FPlanetShape Shape = MakeShape(Seed);
+		FRandomStream Rng(6);
+		int32 Short = 0, Tall = 0;
+		constexpr int32 Count = 4000;
+		for (int32 i = 0; i < Count; ++i)
+		{
+			const double Growth = Shape.GrassGrowth(Rng.GetUnitVector());
+			if (!TestTrue(TEXT("growth within 0..1"), Growth >= 0.0 && Growth <= 1.0)) return false;
+			Short += Growth < 0.05 ? 1 : 0;
+			Tall += Growth > 0.95 ? 1 : 0;
+		}
+		TestTrue(FString::Printf(TEXT("seed %d: %d %% short, expected 15 to 45"), Seed, Short * 100 / Count), Short > Count * 0.15 && Short < Count * 0.45);
+		TestTrue(FString::Printf(TEXT("seed %d: %d %% tall, expected 20 to 60"), Seed, Tall * 100 / Count), Tall > Count * 0.20 && Tall < Count * 0.60);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetCliffTest, "CodexMCPTest.Planet.HasCliffsToClimb", PlanetTestFlags)
 bool FPlanetCliffTest::RunTest(const FString&)
 {

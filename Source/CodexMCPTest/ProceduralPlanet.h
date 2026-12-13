@@ -54,6 +54,7 @@ struct FPlanetSpecies
 	bool bCollision = false;
 
 	uint32 BiomeMask = 0;
+	float MeshHeight = 0.f;  // top of the mesh above its pivot, cm
 };
 
 /** Address of a square on one face of the cube sphere. */

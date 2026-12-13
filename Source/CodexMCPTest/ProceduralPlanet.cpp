@@ -239,8 +239,30 @@ namespace
 					const float Scale = FMath::Lerp(Sp.MinScale, Sp.MaxScale, ScaleT);
 					const FVector Up = FMath::Lerp(Dir, Nm, double(Sp.NormalAlign)).GetSafeNormal();
 					const FQuat Rot = FQuat::FindBetweenNormals(FVector::UpVector, Up) * FQuat(FVector::UpVector, FMath::DegreesToRadians(Yaw));
-					const FVector P = Dir * (Shape.Radius + H) - Up * (Sp.Sink * Scale);
-					Data->Instances[k].Emplace(Rot, P - Data->Center, FVector(Scale));
+					FVector Size3(Scale);
+					double Sink = Sp.Sink * Scale;
+					const double Growth = IsGrassTier(Sp.Tier) ? Shape.GrassGrowth(Dir) : 1.0;
+					if (Growth < 1.0 && Sp.MeshHeight > 0.f)
+					{
+						// Short grass stops at shoe height; the tufts stay wide enough to cover the ground.
+						const double Natural = Sp.MeshHeight * Scale;
+						const double Squash = FMath::Lerp(FMath::Min(Natural, FPlanetShape::ShortGrass), Natural, Growth) / Natural;
+						const double Spread = FMath::Lerp(0.8, 1.0, Growth);
+						Size3 = FVector(Scale * Spread, Scale * Spread, Scale * Squash);
+						Sink *= Squash;
+					}
+					const FVector P = Dir * (Shape.Radius + H) - Up * Sink;
+					Data->Instances[k].Emplace(Rot, P - Data->Center, Size3);
+					// A lawn needs many more blades than a meadow to hide the soil: ring the short tufts.
+					if (Sp.Tier == CarpetTier && Growth < 0.4)
+					{
+						for (int32 Extra = 0; Extra < 3; ++Extra)
+						{
+							const double Turn = Yaw + 120.0 * Extra;
+							const FVector Aside = Rot.RotateVector(FVector(FMath::Cos(FMath::DegreesToRadians(Turn)), FMath::Sin(FMath::DegreesToRadians(Turn)), 0.0));
+							Data->Instances[k].Emplace(FQuat(Up, FMath::DegreesToRadians(Turn)) * Rot, P + Aside * 22.0 - Data->Center, Size3);
+						}
+					}
 					break;
 				}
 			}
@@ -264,6 +286,7 @@ void AProceduralPlanet::Initialise()
 	for (FPlanetSpecies& S : Species)
 	{
 		S.BiomeMask = 0;
+		S.MeshHeight = S.Mesh ? float(S.Mesh->GetBounds().Origin.Z + S.Mesh->GetBounds().BoxExtent.Z) : 0.f;
 		for (int32 b = 0; b < 7; ++b)
 		{
 			if (S.Biomes.Contains(Names[b])) S.BiomeMask |= 1u << b;
@@ -976,6 +999,8 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 
 		// Wind sways only the near plants: still ones keep their cached virtual shadow.
 		C->SetWorldPositionOffsetDisableDistance(Sp.Tier == 2 ? 5000 : 2500);
+		// The sway must not redraw the cached shadow maps every frame: the shadows of the foliage hold still.
+		C->ShadowCacheInvalidationBehavior = EShadowCacheInvalidationBehavior::Rigid;
 		const float End = TierRadius.IsValidIndex(Sp.Tier) ? TierRadius[Sp.Tier] : 10000.f;
 		C->SetCullDistances(int32(End * 0.75f), int32(End));
 		C->RegisterComponent();

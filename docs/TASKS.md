@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**26 / 85 tâches vérifiées.**
+**27 / 86 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 5 / 7 |
 | M2 | Déplacements (Apex, escalade, plongée) | 0 / 8 |
 | M3 | Véhicules, orbite et EVA | 1 / 8 |
-| M4 | Richesse des environnements | 3 / 17 |
+| M4 | Richesse des environnements | 4 / 18 |
 | M5 | Rendu photoréaliste | 1 / 12 |
 | M6 | Performance et finition | 2 / 7 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 5 / 11 |
@@ -81,6 +81,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T076 · Tapis d’herbe dense autour du joueur — B14
 - [ ] T079 · Étude de la démo Unity et des tutoriels, compétence de veille — B15, F8
 - [x] T083 · Herbe à perte de vue : anneaux lointains — B14
+- [x] T086 · Herbe rase par plaques et ombres du feuillage figées (R41) — B14
 
 ## M5 — Rendu photoréaliste
 

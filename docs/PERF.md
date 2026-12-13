@@ -71,3 +71,14 @@ dessinée avec le matériau par défaut.
 
 La moyenne en vol (16,7 ms avec un GPU à 10,6 ms ; 95e centile 17,8, pire 38,4) suggère un plafond à 60 images/s sur cet écran : la marge
 réelle n'est pas mesurée. Les à-coups n'ont pas été analysés.
+
+## Ombres du feuillage et herbe rase (2026-12-13, point de départ, jeu seul)
+
+| Réglage | Image | GPU | Ombres |
+|---|---|---|---|
+| Avant | 19,5 ms | 18,2 ms | 2,19 ms |
+| Ombres du feuillage figées (`ShadowCacheInvalidationBehavior = Rigid`) | 19,0 ms | 17,7 ms | 1,63 ms |
+| Avec l’herbe rase | 19,6 ms | 18,2 ms | |
+
+Sans gain mesurable : `r.ScreenPercentage 75`, `r.RayTracing.Culling 3`, `r.Lumen.ScreenProbeGather.DownsampleFactor 32`,
+`r.Shadow.Virtual.SMRT.RayCountDirectional 0`.

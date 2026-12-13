@@ -110,6 +110,13 @@ double FPlanetShape::River(const FVector& Dir) const
 	return 1.0 - Smooth(0.022, 0.085, Distance);
 }
 
+double FPlanetShape::GrassGrowth(const FVector& Dir) const
+{
+	// Broad patches with ragged edges.
+	const double Patch = Noise(Dir * 80.0 + Offset[5]) + 0.35 * Noise(Dir * 260.0 + Offset[7]);
+	return Smooth(-0.12, 0.22, Patch);
+}
+
 FVector FPlanetShape::Normal(const FVector& Dir, double StepCm) const
 {
 	FVector T, B;

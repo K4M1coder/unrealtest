@@ -39,6 +39,12 @@ struct FPlanetShape
 	/** 1 in a river bed, 0 away from it, whatever the altitude. */
 	double River(const FVector& Dir) const;
 
+	/** Tallest grass of the short patches, cm: about the height of a shoe. */
+	static constexpr double ShortGrass = 11.0;
+
+	/** 0 where the grass is short, 1 where it grows to its full height, patches tens of metres wide. */
+	double GrassGrowth(const FVector& Dir) const;
+
 	/** Surface position relative to the planet centre. */
 	FVector Surface(const FVector& Dir) const { return Dir * (Radius + Height(Dir)); }
 
