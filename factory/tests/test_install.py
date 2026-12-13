@@ -2,6 +2,7 @@
 import json
 import os
 import pathlib
+import shutil
 import sys
 import tempfile
 import unittest
@@ -87,6 +88,14 @@ class Install(unittest.TestCase):
         self.assertEqual(install.uninstall(root)['removed'], [])
         self.assertEqual(sorted(read(root)), ['.specify/specfactory.json', 'README.md'])
         self.assertTrue((outside / 'victim.txt').exists())
+
+    def test_another_project_at_the_same_path_loses_nothing(self):
+        root = pathlib.Path(tempfile.mkdtemp()) / 'p'
+        install.install(root, 'new', staged)
+        shutil.rmtree(root)
+        fill(root, KIT)
+        self.assertEqual(install.uninstall(root)['removed'], [])
+        self.assertEqual(read(root), KIT)
 
     def test_nothing_of_the_project_is_rewritten_by_installing(self):
         root = folder({'.specify/specfactory.json': 'theirs\n'})
