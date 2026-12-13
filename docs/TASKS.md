@@ -4,11 +4,11 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**59 / 141 tâches vérifiées.**
+**60 / 141 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 16 / 24 |
+| M0 | Socle technique et suivi | 17 / 24 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
 | M2 | Déplacements (Apex, escalade, plongée) | 4 / 9 |
 | M3 | Véhicules, orbite et EVA | 3 / 8 |
@@ -33,7 +33,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T111 · Usine P1 : preuve et réservation rattachées à une révision Git — F13
 - [x] T116 · Usine : dossier factory/ exportable, inventaire déterministe d'un projet (étape 1), testé hors du dépôt — F14
 - [x] T117 · Usine : matrice de couverture et vérité des tâches (étapes 5 et 6), testées — F15
-- [~] T118 · Usine : rétro-spécifier une fonctionnalité de ce projet sans donner docs/ à l'agent, comparer à la réponse attendue — F15 **[claude]**
+- [x] T118 · Usine : rétro-spécifier une fonctionnalité de ce projet sans donner docs/ à l'agent, comparer à la réponse attendue — F15
 - [x] T132 · Usine : installer Spec Kit en mode new et adopt, sans écraser, désinstallable ; essai hors du dépôt — F14 (après T116)
 - [x] T133 · Usine : examiner speckit-baseline, Brownfield et BrownKit avant d’écrire les étapes 2 à 4 — F15
 - [ ] T134 · Usine : faits, constitution et rétro-spécifications de chaque fonctionnalité (étapes 2 à 4) — F15 (après T118)
@@ -129,7 +129,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T040 · Documentation finale et bilan des critères — E5 (après T039)
 - [x] T080 · Profilage Unreal Insights outillé — E10
 - [ ] T112 · Mesurer le recentrage en jeu (rayon 3 km) : verticale, physique, animations
-- [ ] T128 · Sécurité des outils : constructeurs à blanc avec liste, refus d’adresse non locale, rien en version livrée (audit S-002) — F5
+- [ ] T128 · Sécurité des outils : constructeurs à blanc avec liste, refus d’adresse non locale, rien en version livrée (audit S-002) — F5 — Fait : plugins de pilotage reserves a l editeur, controle des acces locaux (test_security.py). Reste : constructeurs a blanc ; build_wind.py modifie des materiaux hors de /Game/ProceduralPlanet.
 - [!] T129 · Retirer les plugins Mover, ChaosMover et MoverExamples après contrôle des références (audit S-003) — C1 — SandboxCharacter_CMC_ABP, AC_TraversalLogic et AC_SmartObjectAnimation, utilises par le personnage, referencent Mover : retirer les plugins les casserait. Il faudrait d'abord modifier ces Blueprints de l'echantillon.
 - [ ] T130 · Mesures de référence : cinq scènes et douze scénarios, images/s, à-coups, mémoire (audit S-001) — E2, E3, E4, F6, F12
 - [ ] T131 · Empaqueter une version jouable et la valider (audit S-018) — E15 (après T039)
