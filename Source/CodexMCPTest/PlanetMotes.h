@@ -3,12 +3,15 @@
 #include "CoreMinimal.h"
 #include "PlanetShape.h"
 
-/** Things drifting in the air around the viewer: pollen, falling leaves, snow flakes. */
+/** Things drifting in the air around the viewer: pollen, falling leaves, snow flakes, rain drops. */
 namespace PlanetMotes
 {
-	enum class EKind : uint8 { None, Pollen, Leaves, Snow };
+	enum class EKind : uint8 { None, Pollen, Leaves, Snow, Rain };
 
-	constexpr int32 Count = 900;
+	/** Falling weather uses them all, what drifts on a fair day only half. */
+	constexpr int32 Count = 1800;
+	/** Closer to the camera than this a mote covers a large part of the screen: it is not drawn, cm. */
+	constexpr double Clearance = 180.0;
 	/** Half extent of the box around the eye that holds them, cm. */
 	constexpr double HalfWidth = 700.0;
 	constexpr double HalfHeight = 350.0;

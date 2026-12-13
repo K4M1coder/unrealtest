@@ -28,8 +28,8 @@ namespace PlanetMotes
 		const double Turn = Rng.FRand() * 2.0 * PI;
 
 		// How fast each kind falls and how much it flutters, cm/s and cm.
-		const double Fall = Kind == EKind::Snow ? 70.0 : Kind == EKind::Leaves ? 90.0 : 6.0;
-		const double Flutter = Kind == EKind::Snow ? 14.0 : Kind == EKind::Leaves ? 35.0 : 22.0;
+		const double Fall = Kind == EKind::Rain ? 850.0 : Kind == EKind::Snow ? 70.0 : Kind == EKind::Leaves ? 90.0 : 6.0;
+		const double Flutter = Kind == EKind::Rain ? 0.0 : Kind == EKind::Snow ? 14.0 : Kind == EKind::Leaves ? 35.0 : 22.0;
 		const FVector Drift = (Wind * 0.8 - FVector(0.0, 0.0, Fall)) * (Own * Time);
 		const FVector Sway(FMath::Sin(Time * Own * 1.3 + Turn), FMath::Cos(Time * Own * 0.9 + Turn), 0.4 * FMath::Sin(Time * 2.1 * Own + Turn));
 
