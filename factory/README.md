@@ -88,7 +88,7 @@ code de sortie 1 sinon. La commande de `--verify` est donnée par vous et s’ex
 projet inconnu, travaillez sur une copie isolée. Ces contrôles ne disent pas qu’une tâche est bien faite, seulement
 que ses fichiers existent et que la vérification passe.
 
-Le framework ne modifie pas le projet analysé (la commande de `--verify`, elle, peut le faire). Les fichiers qui ressemblent à des secrets (nom, clé, jeton, mot de passe ou adresse avec mot de passe ; cette recherche reconnaît des formes courantes et ne garantit pas de tout trouver : ne confiez pas un projet à un agent qui ne doit rien voir de son contenu) sont listés mais jamais copiés
+Le framework ne modifie pas le projet analysé (la commande de `--verify`, elle, peut le faire). Les fichiers qui ressemblent à des secrets (nom, clé, jeton, mot de passe ou adresse avec mot de passe ; cette recherche reconnaît des formes courantes et ne garantit pas de tout trouver : ne confiez pas un projet à un agent qui ne doit rien voir de son contenu) sont listés et ne sont copiés vers un agent que sur une exception accordée par vous
 vers un agent. Cette reconnaissance n’est pas complète : sur un projet sensible, vérifiez avant.
 Les agents et les vérifications lancés ne reçoivent pas les variables `OP_*` (clés de 1Password). Ils tournent
 cependant sous votre compte et peuvent lire les autres variables et vos fichiers : ce filtre ne les isole pas de la

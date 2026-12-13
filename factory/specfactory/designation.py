@@ -113,7 +113,8 @@ def masked(line, start, end):
     def hide(found):
         run, at = found.group(), found.start()
         inside = start <= at < end or any(a < at < b for a, b in quoted)
-        plain = run.lower() in KEYWORDS if inside else WORD.fullmatch(run)
+        mark = len(run) <= 2 and not any(map(str.isalnum, run))
+        plain = mark or (run.lower() in KEYWORDS if inside else WORD.fullmatch(run))
         return run if plain else shape(run)
 
     return RUNS.sub(hide, line)[:200]

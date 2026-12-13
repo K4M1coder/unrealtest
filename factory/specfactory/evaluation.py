@@ -43,7 +43,10 @@ def review(project, agent, timeout, answer):
     cases = evaluate(designation.select(project)[1], agent, timeout)
     for found in cases if answer else []:
         advice = '\n  avis : %s. %s' % (found['advice'], found['reason']) if 'advice' in found else ''
-        reply = answer('%s%s\n  accorder l’exception ? [o/n, Entrée pour plus tard] ' % (line(found), advice))
+        try:
+            reply = answer('%s%s\n  accorder l’exception ? [o/n, Entrée pour plus tard] ' % (line(found), advice))
+        except EOFError:
+            break
         if reply.strip().lower() in ('o', 'n'):
             allow = reply.strip().lower() == 'o'
             designation.decide(project, found['path'], allow, found.get('reason') or 'réponse de l’utilisateur')
