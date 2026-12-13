@@ -243,6 +243,10 @@ tasks.write_text(tasks.read_text().replace("[ ]", "[x]"))
             checked = coverage.verification(pathlib.Path(tempfile.mkdtemp()), check, 60)
         self.assertEqual(('rien\n', None), (answer, checked))
 
+    def test_a_started_command_cannot_ask_the_desktop_application_to_unlock(self):
+        sees = agent('import os\nprint(os.environ.get("OP_BIOMETRIC_UNLOCK_ENABLED"))\n')
+        self.assertEqual('false\n', describe.ask(sees, pathlib.Path(tempfile.mkdtemp()), 'x', 60))
+
     def test_secrets_stay_out_of_the_agents_copy(self):
         seen = pathlib.Path(tempfile.mkdtemp()) / 'seen'
         looks = agent('pathlib.Path(%r).write_text(repr(sorted(p.name for p in pathlib.Path("project").rglob("*") '
