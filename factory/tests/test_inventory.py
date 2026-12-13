@@ -128,6 +128,14 @@ class Inventory(unittest.TestCase):
         self.assertNotEqual(found.parent.resolve(), hostile.resolve())
         self.assertTrue(found.is_absolute())
 
+    def test_bearer_tokens_and_authentication_files_are_secrets(self):
+        word = 'Bear' 'er'
+        held = {'a.py': 'H = {"Authorization": "%s abcdef0123456789"}\n' % word, 'auth.json': '{}',
+                'conf/b.json': '{"authorization":"%s secret-inconnu"}\n' % word}
+        free = {'c.py': 'H = "%s " + token\n' % word, 'd.md': 'The %s of this.\n' % word.lower()}
+        kinds = {f['path']: f['kind'] for f in inventory.take(project(dict(held, **free)))['files']}
+        self.assertEqual({n for n in kinds if kinds[n] == 'secret'}, set(held))
+
     def test_works_once_copied_away(self):
         away = pathlib.Path(tempfile.mkdtemp()) / 'factory'
         shutil.copytree(HERE, away, ignore=shutil.ignore_patterns('__pycache__'))
