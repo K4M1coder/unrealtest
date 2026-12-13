@@ -1,0 +1,25 @@
+# Fichiers que les agents peuvent recevoir. À relire avant de lancer un agent.
+README.md
+specfactory/__init__.py
+specfactory/__main__.py
+specfactory/adopt.py
+specfactory/coverage.py
+specfactory/describe.py
+specfactory/designation.py
+specfactory/evaluation.py
+specfactory/finish.py
+specfactory/flow.py
+specfactory/install.py
+specfactory/release.py
+specfactory/rules.py
+tests/test_coverage.py
+tests/test_describe.py
+tests/test_designation.py
+tests/test_flow.py
+tests/test_install.py
+tests/test_pipeline.py
+tests/test_release.py
+tests/test_rules.py
+# Retenus par la détection : ne partent que si l’exception est validée (specfactory.decisions.json).
+specfactory/inventory.py
+tests/test_inventory.py
