@@ -109,10 +109,20 @@ def test_wall(c, ahead=130):
     base = c.pawn.get_actor_location()
     wall = unreal.PlanetInput.spawn_test_wall(c.world, base + unreal.Vector(0, ahead, 100),
                                                unreal.Rotator(), unreal.Vector(4, 0.6, 7))
+    c.planet.add_rider(wall)  # carried along if the world is recentred
     c.pawn.set_actor_rotation(unreal.Rotator(yaw=90), False)
     c.pc.set_control_rotation(unreal.Rotator(yaw=90))
     yield 1
     return wall, unreal.Vector(0, 1, 0)
+
+
+def clear_shot(c, name):
+    """A shot with the vegetation hidden: the chase camera often ends up inside a tree."""
+    unreal.SystemLibrary.execute_console_command(c.world, 'showflag.InstancedStaticMeshes 0')
+    yield 0.1
+    c.shot(name)
+    yield 0.2
+    unreal.SystemLibrary.execute_console_command(c.world, 'showflag.InstancedStaticMeshes 2')
 
 
 def climb(c):
@@ -127,7 +137,7 @@ def climb(c):
     c.log('climb_start')
     yield 0.8
     c.log('climbing', 'gained=%.0f' % (c.altitude() - start))
-    c.shot('climb')
+    yield from clear_shot(c, 'climb')
     yield 3
     c.log('climb_top', 'gained=%.0f' % (c.altitude() - start))
     c.input(crouch=True)
@@ -260,6 +270,7 @@ def gait(c):
         centre = base + ahead * (250.0 + thick * 50.0) + unreal.Vector(0, 0, height / 2 - 90.0)
         wall = unreal.PlanetInput.spawn_test_wall(c.world, centre, unreal.Rotator(yaw=yaw - 90),
                                                   unreal.Vector(3, thick, height / 100.0))
+        c.planet.add_rider(wall)
         yield 0.5
         start = c.altitude()
         for _ in range(3):
@@ -285,6 +296,20 @@ def find_vehicle(c, wanted):
     return None
 
 
+def open_water(c, boat):
+    """Turns the boat towards the heading with the longest run of water, so the test measures sailing."""
+    here = boat.get_actor_location()
+    def run_of(yaw):
+        ahead = unreal.Vector(math.cos(math.radians(yaw)), math.sin(math.radians(yaw)), 0)
+        for step in range(1, 21):
+            if c.planet.get_height_at(c.planet.direction_at(here + ahead * (step * 600.0))) > -60.0:
+                return step
+        return 21
+    yaw = max(range(0, 360, 10), key=run_of)
+    boat.set_actor_rotation(unreal.Rotator(yaw=yaw), True)
+    unreal.log('PLAYTEST boat_heading yaw=%d water_m=%d' % (yaw, (run_of(yaw) - 1) * 6))
+
+
 def vehicles(c):
     for wanted in ('CAR', 'HYBRID', 'PLANE', 'BOAT'):
         c.comp.respawn()
@@ -300,6 +325,9 @@ def vehicles(c):
         c.input()
         entered = c.comp.enter_vehicle(vehicle)
         yield 2
+        if name == 'BOAT':
+            open_water(c, vehicle)
+            yield 0.5
         start = vehicle.get_actor_location()
         unreal.log('PLAYTEST enter_%s ok=%s' % (name, entered))
         if craft:
