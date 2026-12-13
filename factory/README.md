@@ -18,11 +18,14 @@ fonctionnalités, la revue et l’achèvement.
 absents du projet et les inscrit dans `.specify/specfactory.json` ; `uninstall` retire ceux que personne n’a
 changés depuis. Un fichier existant (`CLAUDE.md`, par exemple) est laissé tel quel et listé dans `kept`.
 
-`describe` copie le code (ni secrets, ni réglages, ni binaires) dans un dossier temporaire, y lance votre agent
-(la demande sur son entrée, la spec sur sa sortie), puis contrôle que chaque exigence a un statut et des preuves
-`fichier:ligne` qui existent. Exemple : `--agent "codex exec --sandbox read-only --skip-git-repo-check --ephemeral -"`.
-Le contrôle vérifie que la ligne existe, pas qu’elle prouve la phrase. La copie n’est pas une prison : un agent
-qui peut lire tout le disque le peut encore ; le code copié part chez le fournisseur de l’agent.
+`describe` copie le code (ni secrets, ni réglages, ni binaires) dans un dossier temporaire et lance votre agent
+juste au-dessus (la demande sur son entrée, la spec sur sa sortie), puis contrôle que chaque exigence a un statut
+et des preuves `fichier:ligne` qui existent. Exemple, lecture seule et sans serveur MCP :
+`--agent "claude -p --allowedTools Read,Glob,Grep --strict-mcp-config"`.
+Limites : le contrôle vérifie que la ligne existe, pas qu’elle prouve la phrase ; la copie n’est pas une prison
+(un agent qui peut lire tout le disque le peut encore, avec vos variables d’environnement et vos réglages
+personnels) ; le code copié part chez le fournisseur de l’agent. Sur un projet hostile, utilisez une machine ou un
+conteneur isolé.
 
 `check` lit `specs/NNN-nom/*.md`. Un fichier de code est couvert quand un de ces documents le nomme par son
 chemin complet. Une tâche cochée doit nommer des fichiers présents dans le projet, et `--verify` doit réussir ;
