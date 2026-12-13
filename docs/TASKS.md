@@ -130,7 +130,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T080 · Profilage Unreal Insights outillé — E10
 - [ ] T112 · Mesurer le recentrage en jeu (rayon 3 km) : verticale, physique, animations
 - [ ] T128 · Sécurité des outils : constructeurs à blanc avec liste, refus d’adresse non locale, rien en version livrée (audit S-002) — F5
-- [ ] T129 · Retirer les plugins Mover, ChaosMover et MoverExamples après contrôle des références (audit S-003) — C1
+- [!] T129 · Retirer les plugins Mover, ChaosMover et MoverExamples après contrôle des références (audit S-003) — C1 — SandboxCharacter_CMC_ABP, AC_TraversalLogic et AC_SmartObjectAnimation, utilises par le personnage, referencent Mover : retirer les plugins les casserait. Il faudrait d'abord modifier ces Blueprints de l'echantillon.
 - [ ] T130 · Mesures de référence : cinq scènes et douze scénarios, images/s, à-coups, mémoire (audit S-001) — E2, E3, E4, F6, F12
 - [ ] T131 · Empaqueter une version jouable et la valider (audit S-018) — E15 (après T039)
 

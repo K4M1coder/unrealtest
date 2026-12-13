@@ -1988,14 +1988,14 @@
    "id": "T129",
    "milestone": "M6",
    "title": "Retirer les plugins Mover, ChaosMover et MoverExamples après contrôle des références (audit S-003)",
-   "status": "todo",
+   "status": "blocked",
    "agent": "",
    "criteria": [
     "C1"
    ],
    "depends": [],
    "proof": "",
-   "note": "",
+   "note": "SandboxCharacter_CMC_ABP, AC_TraversalLogic et AC_SmartObjectAnimation, utilises par le personnage, referencent Mover : retirer les plugins les casserait. Il faudrait d'abord modifier ces Blueprints de l'echantillon.",
    "updated": "2026-12-13"
   },
   {
