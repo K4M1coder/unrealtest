@@ -109,7 +109,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T120 · Forêt dense et structures rocheuses au niveau des démos de référence (suite de l’étude Unity) — B15, B3 (après T079)
 - [ ] T121 · Essayer l’herbe PCG sur GPU sans Landscape et la comparer à l’actuelle (stat gpu, Insights) — B14, E2
 - [ ] T122 · Son de la pluie et écoute de contrôle des ambiances de chaque biome — B8
-- [ ] T145 · Veille des exemples Unreal : techniques retenues, puis plan et tâches du jeu mis à jour (docs/veille/samples-ue.md) — F8
+- [~] T145 · Veille des exemples Unreal : techniques retenues, puis plan et tâches du jeu mis à jour (docs/veille/samples-ue.md) — F8 **[claude]**
 
 ## M5 — Rendu photoréaliste
 

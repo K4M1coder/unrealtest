@@ -2256,8 +2256,8 @@
    "id": "T145",
    "milestone": "M4",
    "title": "Veille des exemples Unreal : techniques retenues, puis plan et tâches du jeu mis à jour (docs/veille/samples-ue.md)",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "F8"
    ],
