@@ -1812,15 +1812,16 @@
    "id": "T118",
    "milestone": "M0",
    "title": "Usine : rétro-spécifier une fonctionnalité de ce projet sans donner docs/ à l'agent, comparer à la réponse attendue",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "F15"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T118.md : 7 regles attendues retrouvees sur 7, 24 exigences sourcees ; comparaison non relue, une seule fonctionnalite",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "526fa883910c8739253d6b8b888052f69b5a85ef"
   },
   {
    "id": "T119",
@@ -1981,7 +1982,7 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "",
+   "note": "Fait : plugins de pilotage reserves a l editeur, controle des acces locaux (test_security.py). Reste : constructeurs a blanc ; build_wind.py modifie des materiaux hors de /Game/ProceduralPlanet.",
    "updated": "2026-12-13"
   },
   {
@@ -2835,7 +2836,7 @@
    "id": "F15",
    "text": "Rétro-ingénierie : tout fichier source couvert ou signalé, chaque exigence sourcée, aucune tâche cochée sans preuve (mesuré contre un projet à réponse connue)",
    "score": 1,
-   "proof": "couverture et verite des taches codees et testees ; pas encore mesurees contre un projet a reponse connue (T118, T134)"
+   "proof": "docs/preuves/T118.md : mesure sur une fonctionnalite ; reste a mesurer sur tout le projet et un second"
   },
   {
    "id": "F16",
