@@ -3,7 +3,7 @@ import json
 import pathlib
 import sys
 
-from . import adopt, coverage, describe, finish, flow, install, inventory
+from . import adopt, coverage, describe, finish, flow, install, inventory, release
 
 
 def main():
@@ -57,6 +57,9 @@ def main():
     work.add_argument('--verify', help='finish: command that must succeed on the rebased work before merging')
     work.add_argument('--base', help='branch to merge into; by default the one checked out in the project')
     work.add_argument('--timeout', type=int, default=1800)
+    log = commands.add_parser('changelog', help='Keep a Changelog and SemVer: start, check, or release a version')
+    log.add_argument('step', choices=['start', 'check', 'release'])
+    log.add_argument('project')
     args = parser.parse_args()
 
     if args.command in ('install', 'uninstall'):
@@ -67,6 +70,21 @@ def main():
             sys.exit(str(why))
         sys.stdout.reconfigure(encoding='utf-8')
         print(json.dumps(report, ensure_ascii=False, indent=1))
+        return 0
+
+    if args.command == 'changelog':
+        sys.stdout.reconfigure(encoding='utf-8')
+        try:
+            if args.step == 'start':
+                release.start(args.project)
+            elif args.step == 'release':
+                print(release.release(args.project))
+            else:
+                problems = release.check(args.project)
+                print('\n'.join(problems) or 'changelog et version cohérents')
+                return 1 if problems else 0
+        except release.Refused as why:
+            sys.exit(str(why))
         return 0
 
     if args.command == 'flow':
