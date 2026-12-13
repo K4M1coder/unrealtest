@@ -379,12 +379,20 @@ FVector2f FPlanetShape::WaterLook(const FVector& Dir) const
 	return FVector2f(float(Turbidity), float(Brown));
 }
 
+PlanetWater::FWater FPlanetShape::WaterCoefficients(FVector2f Look)
+{
+	const FVector3f ClearAbsorption(0.0045f, 0.0009f, 0.0006f), ClearScattering(0.00006f, 0.00016f, 0.0002f);
+	const FVector3f Green(0.009f, 0.0045f, 0.012f), Brown(0.006f, 0.009f, 0.016f);
+	const FVector3f GreenDust(0.002f, 0.006f, 0.002f), BrownDust(0.006f, 0.0045f, 0.002f);
+	return { FMath::Lerp(ClearAbsorption, FMath::Lerp(Green, Brown, Look.Y), Look.X),
+		FMath::Lerp(ClearScattering, FMath::Lerp(GreenDust, BrownDust, Look.Y), Look.X) };
+}
+
 double FPlanetShape::WaterVisibility(FVector2f Look)
 {
-	// Extinction of green light per centimetre: absorption plus scattering.
-	const double Clear = 0.0009 + 0.00016;
-	const double Thick = FMath::Lerp(0.0045 + 0.006, 0.009 + 0.0045, double(Look.Y));
-	return 0.01 / FMath::Lerp(Clear, Thick, double(Look.X));
+	// The eye is most sensitive to green: what takes it decides how far one sees.
+	const PlanetWater::FWater Water = WaterCoefficients(Look);
+	return 0.01 / double(Water.Absorption.Y + Water.Scattering.Y);
 }
 
 FVector FPlanetShape::FindWaterDirection(const FString& Kind) const

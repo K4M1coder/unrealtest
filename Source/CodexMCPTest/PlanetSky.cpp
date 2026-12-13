@@ -106,23 +106,6 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, bool 
 float UPlanetSky::ForcedWater() { return CVarWater.GetValueOnGameThread(); }
 float UPlanetSky::ForcedSnow() { return CVarSnowCover.GetValueOnGameThread(); }
 
-void UPlanetSky::Underwater(const FVector2f& Look, double EyeZ)
-{
-	if (Look.X < 0.02f) return;
-	if (!Fog)
-	{
-		Fog = NewObject<UExponentialHeightFogComponent>(GetOwner());
-		Fog->SetUsingAbsoluteLocation(true);
-		Fog->SetFogHeightFalloff(0.6f);
-		Fog->RegisterComponent();
-	}
-	const FLinearColor Green(0.035f, 0.07f, 0.025f), Brown(0.09f, 0.065f, 0.025f);
-	Fog->SetVisibility(true);
-	Fog->SetFogDensity(2.5f * Look.X);
-	Fog->SetFogInscatteringColor(FMath::Lerp(Green, Brown, Look.Y) * Daylight);
-	Fog->SetWorldLocation(FVector(0.0, 0.0, EyeZ));
-}
-
 double UPlanetSky::SunUp(const FVector& Up) const
 {
 	return Sun ? -FVector::DotProduct(Sun->GetForwardVector(), Up) : 0.0;

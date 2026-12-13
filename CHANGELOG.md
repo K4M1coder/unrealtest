@@ -5,6 +5,8 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Corrigé
+- Sous l’eau, plus de teinte uniforme ni de flou : la lumière s’éteint couleur par couleur avec la distance et la
+  profondeur, selon la turbidité du lieu, et les cheveux restent visibles (en version « cartes », sans flottement).
 - Sous l’eau, une grande zone noire à arête franche : le soleil était coupé sous le sol de l’atmosphère, et le fond
   reflétait le ciel comme un miroir.
 - Au repos dans l’eau, la mer arrive aux omoplates. La neige et la pluie ne blanchissent plus le crâne.
