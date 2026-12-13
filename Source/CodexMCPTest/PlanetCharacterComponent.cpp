@@ -380,19 +380,23 @@ void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlaye
 	{
 		Character->SetActorRotation(FMath::RInterpTo(Character->GetActorRotation(), Planar.Rotation(), Dt, 5.f));
 	}
-	// Switch between treading water and stroking.
-	const double Wanted = bStroking ? 1.0 : 0.0;
+	// Switch between treading water, the breaststroke and the crawl.
+	const bool bCrawl = Stroke.bCrawling && Planet->SwimFastAnimation;
+	UAnimSequenceBase* Clip = !bStroking ? Planet->SwimIdleAnimation.Get()
+		: bCrawl ? Planet->SwimFastAnimation.Get() : Planet->SwimAnimation.Get();
+	const double Wanted = !bStroking ? 0.0 : bCrawl ? 2.0 : 1.0;
 	if (Wanted != ActionTime)
 	{
 		ActionTime = Wanted;
 		StopAction(0.4f);
-		PlayAction(bStroking ? Planet->SwimAnimation : Planet->SwimIdleAnimation, 1.f, 0.4f);
+		PlayAction(Clip, 1.f, 0.4f);
 	}
 	UAnimInstance* Anim = Character->GetMesh()->GetAnimInstance();
-	if (bStroking && Anim && ActionMontage && Planet->SwimAnimation)
+	if (bStroking && Anim && ActionMontage && Clip)
 	{
-		Anim->Montage_SetPlayRate(ActionMontage,
-			float(PlanetSwim::PlayRate(Move->Velocity.Size(), Planet->SwimAnimation->GetPlayLength())));
+		const double Speeding = Move->Velocity.Size();
+		Anim->Montage_SetPlayRate(ActionMontage, float(bCrawl ? PlanetSwim::PlayRate(Speeding, Clip->GetPlayLength())
+			: PlanetSwim::PlayRate(Speeding, Clip->GetPlayLength(), Planet->SwimCycles, PlanetSwim::BreastReach)));
 	}
 }
 

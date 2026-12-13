@@ -2470,8 +2470,8 @@
    "id": "T158",
    "milestone": "M2",
    "title": "Animations nautiques 2/4 : comparer les clips sur le personnage, à côté des actuels, et consigner le choix",
-   "status": "blocked",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "C16",
     "A9"

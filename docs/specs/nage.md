@@ -31,5 +31,17 @@ Toutes les sorties angulaires et l’allure changent progressivement.
 - Les clips joués pieds hors du sol doivent animer `ik_foot_l/r` avec les pieds, sinon l’IK des jambes de l’ABP les
   ramène sous le corps.
 
+## Clips joués
+
+| Situation | Clip | Cadence |
+|---|---|---|
+| Sur place (et en apesanteur) | Mixamo `Treading Water` reciblé | celle du clip |
+| Nage jusqu’à 360 cm/s, et toute nage sous l’eau | Mixamo `Swimming` (brasse, deux cycles) | un cycle tous les 300 cm, lecture 0,7 à 1,6 |
+| Sprint en surface (au-dessus de 360 cm/s, fin sous 300) | `AS_Swim` généré (crawl) | un cycle tous les 220 cm |
+
+`import_mixamo.py` importe et recible (FBX hors dépôt, `H:\ue5.8\AnimSources\Mixamo`), recale le bassin sur le clip
+remplacé (la ligne d’eau reste aux omoplates) et fait suivre les os d’IK aux pieds, sans quoi l’IK ramène les jambes.
+Sans ces clips, `build_map.py` reprend les clips générés.
+
 ## Critères d’acceptation
 Essais `CodexMCPTest.Swim.*`, un par ligne du tableau.
