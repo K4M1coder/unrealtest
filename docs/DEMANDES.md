@@ -96,3 +96,6 @@ cela demande une relecture (T139).
 | D80 | 57 | ajout | Un agent en parallèle étudie les exemples d’Unreal pour en tirer les meilleures techniques | R46 | F8, T145 |
 | D81 | 58 | ajout | Le résultat de l’analyse met à jour le plan des agents et les tâches du jeu | R46 | F8, T145 |
 | D82 | 58 | ajout | Usine multi-agent autonome : DDD, SDD, TDD, SOLID, KISS, SMART, DRY, PDCA, changelog, SemVer, multi-branches, worktree par agent, et tout le déjà demandé | R66, R67, R68 | F20, F21, F22, T146, T147, T148, T149 |
+| D83 | 59 | méthode | Après le redémarrage du PC : analyser le travail des agents interrompus et les relancer sur leurs périmètres | R32 | F10, T134 |
+| D84 | 60 | ajout | Nage : étudier, comparer, récupérer puis intégrer des animations nautiques au système du Game Animation Sample | R69 | C16, T157, T158, T159, T160 |
+| D85 | 60 | correction | Secrets : copie des seuls fichiers désignés, et un agent qui évalue les cas pour demander des exceptions | R70 | F5, F19, T161 |

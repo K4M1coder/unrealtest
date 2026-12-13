@@ -2114,7 +2114,7 @@
    "id": "T136",
    "milestone": "M0",
    "title": "Usine : achèvement puis nouveautés (converge, implement, nouvelle spec) sur un projet d’essai (étapes 8 et 9)",
-   "status": "todo",
+   "status": "blocked",
    "agent": "",
    "criteria": [
     "F19"
@@ -2124,7 +2124,7 @@
     "T135"
    ],
    "proof": "",
-   "note": "Relecture Codex refusée le 13/12 (7a8ad20) : un jeton GitLab n'est reconnu par aucun motif. Chaque passe trouve une forme de secret de plus : à trancher par le titulaire (limite déclarée acceptée, ou copie sur liste nommée par l'utilisateur). Voir docs/preuves/T132.md.",
+   "note": "Attend T161 : le titulaire a choisi la copie sur liste désignée avec agent évaluateur (13/12). Ancien refus : docs/preuves/T132.md.",
    "updated": "2026-12-13",
    "review_required": true
   },
@@ -2399,7 +2399,7 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "Choix et achat du titulaire. Pistes non vérifiées dans docs/veille/samples-ue.md (T4). En attendant, T150 à T152 avancent avec les clips générés.",
+   "note": "Remplacée par R69 : sources gratuites à étudier (T157 à T160, docs/veille/animations-nautiques.md).",
    "updated": "2026-12-13"
   },
   {
@@ -2447,6 +2447,91 @@
    "note": "",
    "updated": "2026-12-13",
    "rev": "16bedea48e06629c7a1d02db916746e1c2e5a4c2"
+  },
+  {
+   "id": "T157",
+   "milestone": "M2",
+   "title": "Animations nautiques 1/4 : étudier les sources proposées (licence, disponibilité, qualité, couverture)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C16",
+    "A9",
+    "F7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T158",
+   "milestone": "M2",
+   "title": "Animations nautiques 2/4 : comparer les clips sur le personnage, à côté des actuels, et consigner le choix",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C16",
+    "A9"
+   ],
+   "depends": [
+    "T157"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T159",
+   "milestone": "M2",
+   "title": "Animations nautiques 3/4 : récupérer les clips retenus, retargeter sur le squelette UEFN, consigner les licences",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C16",
+    "A9",
+    "F7"
+   ],
+   "depends": [
+    "T158"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T160",
+   "milestone": "M2",
+   "title": "Animations nautiques 4/4 : intégrer à l'animation du Game Animation Sample (motion matching), avec la couche procédurale",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C16",
+    "C12",
+    "C8",
+    "C9"
+   ],
+   "depends": [
+    "T159"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T161",
+   "milestone": "M0",
+   "title": "Usine : copie limitée aux fichiers désignés, et agent qui évalue les cas pour demander des exceptions",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F5",
+    "F19"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
   }
  ],
  "criteria": [

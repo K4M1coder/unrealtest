@@ -11,16 +11,22 @@
 2. Eau : T034 et T072 faites. Restent T154 (caustiques), T155 (cheveux flottants effacés par la passe sous-marine)
    et l’image à cheval sur la surface (caméra au ras de l’eau).
 3. T130 : mesures, avec les réglages de l’eau ; aucun autre agent ni éditeur pendant la mesure.
-- En attente du titulaire : T153 (pack de clips de nage).
+- Animations nautiques (R69) : T157 étude, T158 comparaison, T159 récupération, T160 intégration ; liste des
+  sources dans `docs/veille/animations-nautiques.md`. Remplacent T153 ; revoir T151 à l’aune de T160.
 
 ### Usine
 - Faites : T146 (règles), T147 (`flow`), T148 (`changelog`).
 - T134 en cours : essai `adopt --revisions` dépouillé (`docs/preuves/T134.md`), 18 écarts bloquants. Restent :
   vérifier les écarts et corriger les vrais ; refaire la feature 001 après le choix sur les secrets.
 - Restent : T149 (boucle autonome, après T136), T137, T140.
-- T136 attend le choix du titulaire sur la détection des secrets (`docs/preuves/T132.md`).
+- Secrets : le titulaire choisit la copie sur liste désignée avec agent évaluateur (R70). T161 attend son accord
+  sur `docs/specs/usine-fichiers-designes.md` ; T136 après T161.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-13 — Claude (demandes R69 et R70)
+- R69, animations nautiques : quatre tâches (T157 à T160), liste des sources consignée, non vérifiée.
+- R70, secrets : copie sur liste désignée et agent évaluateur ; conception écrite, à approuver avant le code (T161).
 
 ### 2026-12-13 — Claude (reprise après redémarrage du PC ; essai T134)
 - Seul travail coupé : l’essai `adopt --revisions`. Relancé avec la même commande, il a repris où il en était.
