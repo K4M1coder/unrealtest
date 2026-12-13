@@ -79,6 +79,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R69 | Animations nautiques : sources étudiées et comparées, clips retenus récupérés puis intégrés à l’animation procédurale du Game Animation Sample (`docs/veille/animations-nautiques.md`) | C16, A9, F7 |
 | R70 | L’usine ne copie aux agents que les fichiers désignés ; un agent évalue les cas qui remontent et demande à l’utilisateur les exceptions (`docs/specs/usine-fichiers-designes.md`) | F5, F19 |
 | R71 | Les agents gèrent leurs secrets dans un coffre 1Password dédié, par un compte de service (`docs/procedures/secrets-1password.md`) | F5, F11 |
+| R72 | Publier le projet sur K4M1coder/unrealtest avec les sources et contenus redistribuables, sans secrets | F5, F7 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

@@ -100,3 +100,5 @@ cela demande une relecture (T139).
 | D84 | 60 | ajout | Nage : étudier, comparer, récupérer puis intégrer des animations nautiques au système du Game Animation Sample | R69 | C16, T157, T158, T159, T160 |
 | D85 | 60 | correction | Secrets : copie des seuls fichiers désignés, et un agent qui évalue les cas pour demander des exceptions | R70 | F5, F19, T161 |
 | D86 | 61 | ajout | Les agents gèrent leurs secrets avec 1Password, avec un jeton de compte de service généré et déposé avec l’aide de l’agent | R71 | F5, F11, T162 |
+| D87 | 62 | ajout | Créer le dépôt public unrealtest | R72 | F5, T166 |
+| D88 | 63 | ajout | Publier le projet sur ce dépôt | R72 | F5, F7, T166 |

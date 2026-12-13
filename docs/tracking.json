@@ -2605,6 +2605,21 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-13"
+  },
+  {
+   "id": "T166",
+   "milestone": "M0",
+   "title": "Publier une copie publique du projet sur GitHub (R72) et vérifier le clonage",
+   "status": "doing",
+   "agent": "codex",
+   "criteria": [
+    "F5",
+    "F7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
   }
  ],
  "criteria": [

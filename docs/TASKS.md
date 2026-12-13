@@ -4,11 +4,11 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**78 / 165 tâches vérifiées.**
+**78 / 166 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 24 / 31 |
+| M0 | Socle technique et suivi | 24 / 32 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
 | M2 | Déplacements (Apex, escalade, plongée) | 11 / 22 |
 | M3 | Véhicules, orbite et EVA | 3 / 8 |
@@ -51,6 +51,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T161 · Usine : copie limitée aux fichiers désignés, et agent qui évalue les cas pour demander des exceptions — F5, F19
 - [x] T162 · Secrets des agents dans 1Password : coffre dédié, compte de service, jeton déposé chiffré, jamais transmis aux sous-agents de l'usine — F5, F11
 - [ ] T165 · Usine : avant tout projet non fiable, ne transmettre aux agents que des variables d'environnement autorisées (limite 2 acceptée pour ce projet) — F5
+- [~] T166 · Publier une copie publique du projet sur GitHub (R72) et vérifier le clonage — F5, F7 **[codex]**
 
 ## M1 — Premier jouable : la planète se voit et se parcourt
 
