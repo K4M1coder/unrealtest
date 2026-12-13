@@ -3,7 +3,7 @@ import json
 import pathlib
 import sys
 
-from . import adopt, coverage, describe, finish, install, inventory
+from . import adopt, coverage, describe, finish, flow, install, inventory
 
 
 def main():
@@ -49,6 +49,14 @@ def main():
     end.add_argument('--request', default='', help='something new to specify, then implement')
     end.add_argument('--timeout', type=int, default=3600)
     end.add_argument('--include', action='append', default=[], help='path prefix of assets or data the tests need')
+    work = commands.add_parser('flow', help='one branch and worktree per agent: start a task, then finish it')
+    work.add_argument('step', choices=['start', 'finish'])
+    work.add_argument('project')
+    work.add_argument('--agent', required=True)
+    work.add_argument('--task', required=True)
+    work.add_argument('--verify', help='finish: command that must succeed on the rebased work before merging')
+    work.add_argument('--base', help='branch to merge into; by default the one checked out in the project')
+    work.add_argument('--timeout', type=int, default=1800)
     args = parser.parse_args()
 
     if args.command in ('install', 'uninstall'):
@@ -59,6 +67,16 @@ def main():
             sys.exit(str(why))
         sys.stdout.reconfigure(encoding='utf-8')
         print(json.dumps(report, ensure_ascii=False, indent=1))
+        return 0
+
+    if args.command == 'flow':
+        try:
+            done = (flow.start(args.project, args.agent, args.task, args.base) if args.step == 'start'
+                    else flow.finish(args.project, args.agent, args.task, args.verify, args.timeout, args.base))
+        except flow.Refused as why:
+            sys.exit(str(why))
+        sys.stdout.reconfigure(encoding='utf-8')
+        print(done if args.step == 'start' else json.dumps(done, ensure_ascii=False, indent=1))
         return 0
 
     if args.command in ('adopt', 'finish'):
