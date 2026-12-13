@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**42 / 98 critères acquis.**
+**43 / 99 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -110,6 +110,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | F10 | Travail parallèle et reprise sans conflit | 2 | test_coord.py 8/8 ; second agent refusé sur l'éditeur par ue.sh |
 | F11 | Cadre utilisable par tout fournisseur et outil d’agent | 1 | 2026-12-13 : essai à froid par Codex, 4/10 : reprise lisible mais bootstrap, suivi des réservations et verify.sh à renforcer |
 | F12 | Scénarios rejouables : entrées clavier et souris minutées à pas de temps fixe, métriques vérifiées | 2 | vraies touches AZERTY/QWERTY a pas fixe 60, releves identiques |
+| F13 | Une preuve vaut pour une révision précise : clôture refusée si le code a changé (testé) | 2 | test_tasks.py 5/5 ; refus constaté en ligne de commande ; non relu par un autre agent, Content non couvert |
 
 ## G. Monde vivant : eau, traces, destruction
 
@@ -145,4 +146,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | Date | Acquis | Total |
 |---|---|---|
 | 2026-12-12 | 30 | 78 |
-| 2026-12-13 | 42 | 98 |
+| 2026-12-13 | 43 | 99 |

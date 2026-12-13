@@ -13,7 +13,8 @@ Essais en jeu : `visit.py weather | water | waters | biomes <noms>`.
 Reste, ordre proposé (`tasks.py next` liste d’abord T058 et T060, plus anciennes, à revérifier) :
 1. T099 : véhicules (voile presque invisible sur la tout-terrain, rien sur les maillages Nanite) ; G18 à 1.
 2. R53 : menu de lancement avec graine et contrôles (T103 ; l’option de niveau `Seed=` est déjà lue).
-3. Chute libre en pose en T (T110) ; traînée à enrichir (Niagara, son), à essayer en avion (G24 à 2).
+3. Traînée à enrichir (Niagara, son), à essayer en avion (G24 à 2). T110 non reproduite (`docs/preuves/T110.md`).
+   Usine agentique : `docs/FABRIQUE.md` (R57), à faire avancer avec les tâches du jeu.
 4. R52, R55, R51 : système solaire. Spec d’abord (T104, ébauche `docs/specs/systeme-solaire.md`).
 5. Performance (mesurer le coût de la journée : voile, matériaux, brouillard ; 20 à 22 ms avant), végétation
    sous-marine (T091), faune visible (T092), audit S-001.

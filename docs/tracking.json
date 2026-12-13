@@ -1682,6 +1682,34 @@
    "id": "T110",
    "milestone": "M7",
    "title": "Chute libre : le personnage reste en pose en T (animation de chute absente au-delà d'un saut ordinaire)",
+   "status": "done",
+   "agent": "claude",
+   "criteria": [],
+   "depends": [],
+   "proof": "non reproduite : animation de chute animée vue de face ; docs/preuves/T110.md (essai à 4fc2c4b, code du jeu identique)",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "2b728c223305781ed2d4bb829cc4cd024793834a"
+  },
+  {
+   "id": "T111",
+   "milestone": "M0",
+   "title": "Usine P1 : preuve et réservation rattachées à une révision Git",
+   "status": "done",
+   "agent": "",
+   "criteria": [
+    "F13"
+   ],
+   "depends": [],
+   "proof": "test_tasks.py 5/5, test_coord.py 8/8 ; refus constaté sur code non enregistré et sur révision 4fc2c4b",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "2b728c223305781ed2d4bb829cc4cd024793834a"
+  },
+  {
+   "id": "T112",
+   "milestone": "M6",
+   "title": "Mesurer le recentrage en jeu (rayon 3 km) : verticale, physique, animations",
    "status": "todo",
    "agent": "",
    "criteria": [],
@@ -2279,6 +2307,12 @@
    "text": "Échauffement à l’entrée atmosphérique selon vitesse et densité de l’air, avec traînée de feu (testé et vu en jeu)",
    "score": 2,
    "proof": "chute en PIE (captures) ; traits provisoires sans particules ni son, avion non essayé"
+  },
+  {
+   "id": "F13",
+   "text": "Une preuve vaut pour une révision précise : clôture refusée si le code a changé (testé)",
+   "score": 2,
+   "proof": "test_tasks.py 5/5 ; refus constaté en ligne de commande ; non relu par un autre agent, Content non couvert"
   }
  ],
  "history": [
@@ -2289,8 +2323,8 @@
   },
   {
    "date": "2026-12-13",
-   "got": 42,
-   "total": 98
+   "got": 43,
+   "total": 99
   }
  ]
 }

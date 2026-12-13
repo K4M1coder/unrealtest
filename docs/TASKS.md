@@ -4,18 +4,18 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**41 / 110 tâches vérifiées.**
+**43 / 112 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 9 / 10 |
+| M0 | Socle technique et suivi | 10 / 11 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 6 / 8 |
 | M2 | Déplacements (Apex, escalade, plongée) | 0 / 8 |
 | M3 | Véhicules, orbite et EVA | 1 / 8 |
 | M4 | Richesse des environnements | 4 / 18 |
 | M5 | Rendu photoréaliste | 1 / 12 |
-| M6 | Performance et finition | 2 / 7 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 17 / 33 |
+| M6 | Performance et finition | 2 / 8 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 18 / 33 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -30,6 +30,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T081 · Coordination multi-agents, reprise et neutralité fournisseur — F10, F11
 - [x] T082 · Extensions du marketplace Anthropic — F9
 - [x] T095 · Audit complet : fonctionnalités, SBOM, évaluation et spec (R48) — F8
+- [x] T111 · Usine P1 : preuve et réservation rattachées à une révision Git — F13
 
 ## M1 — Premier jouable : la planète se voit et se parcourt
 
@@ -109,6 +110,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T039 · Essai d’endurance de 15 minutes sans erreur — E5 (après T037)
 - [ ] T040 · Documentation finale et bilan des critères — E5 (après T039)
 - [x] T080 · Profilage Unreal Insights outillé — E10
+- [ ] T112 · Mesurer le recentrage en jeu (rayon 3 km) : verticale, physique, animations
 
 ## M7 — Monde vivant : eau, traces, végétation réactive, destruction
 
@@ -144,7 +146,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T107 · Panneau d'informations du HUD : milieu, déplacement, vent, précipitations, courant, lumière — E13
 - [ ] T108 · Orbites, rotations et repères de référence (corps purs et testés) — G23
 - [x] T109 · Entrée atmosphérique : échauffement et traînée de feu — G24
-- [ ] T110 · Chute libre : le personnage reste en pose en T (animation de chute absente au-delà d'un saut ordinaire)
+- [x] T110 · Chute libre : le personnage reste en pose en T (animation de chute absente au-delà d'un saut ordinaire)
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 
