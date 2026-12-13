@@ -206,6 +206,10 @@ class Evaluator(unittest.TestCase):
         _, cases, _ = designation.select(project({'login.py': line + '\n'}, ['login.py']))
         self.assertIn('request: the word Bearer', cases[0]['excerpt'])
 
+    def test_advice_written_without_a_dash_is_read(self):
+        case = evaluation.evaluate(self.cases(), agent('print("K1 [refus] un vrai secret")\n'), 60)[0]
+        self.assertEqual(case['advice'], 'refus')
+
 
 if __name__ == '__main__':
     unittest.main()
