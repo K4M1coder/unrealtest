@@ -34,6 +34,12 @@ conteneur isolé.
 les fichiers de code qu’aucune spec ne couvre. Ce qui est déjà écrit n’est pas redemandé : après un arrêt, relancez
 la même commande. Un écart « bloquant » du relecteur donne le code de sortie 1.
 
+`flow start CHEMIN --agent claude --task T001` ouvre la branche `agent/claude/T001` dans un `git worktree` à côté
+du projet ; `flow finish … --verify "test"` la rebase sur la branche de départ, lance la vérification puis
+fusionne en avance rapide. Rien n’est fusionné sur un conflit, un travail non commité ou un essai en échec.
+Contrairement au reste, `flow` écrit dans le dépôt : à employer sur un dépôt de confiance. Les réglages Git
+personnels n’étant pas lus, un dépôt à fichiers LFS n’est pas pris en charge.
+
 `finish` copie code, documents et réglages (`--include` pour des données ou des ressources), fait travailler l’agent
 dans cette copie (`--agent "claude -p --permission-mode acceptEdits --strict-mcp-config"`),
 puis lance `--verify` sur une copie neuve où le correctif est appliqué, et rend `changes.patch`, à relire puis appliquer avec `git apply`. La vérification
