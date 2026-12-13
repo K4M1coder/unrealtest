@@ -98,6 +98,17 @@ class Describe(unittest.TestCase):
             describe.describe(root, 'x', '001-x', 'zzagent', pathlib.Path(tempfile.mkdtemp()), timeout=60)
         self.assertFalse(marker.exists())
 
+    def test_nothing_of_the_project_sits_in_the_agents_folder(self):
+        # Interpreters and agents load code and settings from their current folder.
+        seen = pathlib.Path(tempfile.mkdtemp()) / 'seen'
+        script = seen.parent / 'agent.py'
+        script.write_text('import os, pathlib\npathlib.Path(%r).write_text(repr((sorted(os.listdir()), '
+                          'os.path.isfile("project/src/app.py"))))\nprint("- E1 [inconnu] x")\n' % str(seen))
+        report = describe.describe(project(), 'x', '001-x', '"%s" "%s"' % (sys.executable, script),
+                                   pathlib.Path(tempfile.mkdtemp()))
+        self.assertEqual(seen.read_text(), repr((['project'], True)))
+        self.assertEqual(report['problems'], [])
+
     def test_a_failing_agent_is_an_error(self):
         with self.assertRaises(describe.Refused):
             describe.describe(project(), 'x', '001-x', '"%s" -c "raise SystemExit(2)"' % sys.executable,
