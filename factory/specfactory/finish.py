@@ -22,12 +22,16 @@ def copy(root, target, include=()):
     """The files an agent needs to build and test: code, documents, settings. Never secrets; other files (assets,
     data) only under a prefix the operator names."""
     target.mkdir(parents=True, exist_ok=True)
+    withheld = []
     for entry in inventory.take(root)['files']:
         name, kind = entry['path'], entry['kind']
         wanted = kind in ('source', 'test', 'build', 'doc', 'config') or pathlib.PurePosixPath(name).name == '.gitignore'
-        if kind != 'secret' and (wanted or name.startswith(tuple(include))):
+        if kind == 'secret':
+            withheld.append(name)
+        elif wanted or name.startswith(tuple(include)):
             (target / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(root / name, target / name)
+    return withheld
 
 
 def state(folder):
@@ -44,7 +48,7 @@ def finish(project, agent, verify, out, request='', timeout=3600, include=()):
         # The agent is started in `shared`; the history lives elsewhere, under a name it is never given. It runs
         # as the same user and could still find it: the history is checked before Git reads it again.
         work, private = pathlib.Path(shared).resolve() / 'project', pathlib.Path(private).resolve()
-        copy(root, work, include)
+        withheld = copy(root, work, include)
 
         def git(*args):
             # A .git folder the agent would write inside the copy is not this history and is never read.
@@ -99,4 +103,4 @@ def finish(project, agent, verify, out, request='', timeout=3600, include=()):
         fresh.cleanup()
     out.mkdir(parents=True, exist_ok=True)
     (out / 'changes.patch').write_bytes(patch)
-    return {'patch': str(out / 'changes.patch'), 'problems': problems}
+    return {'patch': str(out / 'changes.patch'), 'problems': problems, 'withheld': withheld}

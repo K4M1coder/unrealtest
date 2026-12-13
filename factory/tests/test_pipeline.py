@@ -190,6 +190,11 @@ for config in pathlib.Path(%r).glob("*/history/config"):
         with mock.patch.object(tempfile, 'tempdir', temp), self.assertRaises(describe.Refused):
             finish.finish(project(WITH_TASK), meddles, CHECK, pathlib.Path(tempfile.mkdtemp()))
 
+    def test_the_files_kept_from_the_agent_are_named(self):
+        report = finish.finish(project(dict(WITH_TASK, **{'.env': 'K=1\n'})), DOES_THE_TASK, CHECK,
+                               pathlib.Path(tempfile.mkdtemp()))
+        self.assertEqual(report['withheld'], ['.env'])
+
     def test_a_git_folder_written_by_the_agent_is_never_obeyed(self):
         marker = pathlib.Path(tempfile.mkdtemp()) / 'ran'
         hostile = agent('''
