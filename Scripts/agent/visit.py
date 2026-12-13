@@ -5,6 +5,7 @@ Start the editor and Play In Editor first (start_editor.sh, then pie_start.py), 
 
     python Scripts/agent/visit.py biomes Desert Marsh Glacier
     python Scripts/agent/visit.py weather
+    python Scripts/agent/visit.py water       # forced states of the surfaces, parched to waterlogged, then snow
 
 Pictures land in Saved/Screenshots as biome_<name> or weather_<name>.
 """
@@ -32,6 +33,14 @@ def console(command):
     ue("unreal.SystemLibrary.execute_console_command(w, '%s')\n" % command)
 
 
+def noon():
+    """Put the sun over the viewer: a place visited on the night side would give black pictures."""
+    ue("""for a in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.DirectionalLight):
+    if a.get_component_by_class(unreal.DirectionalLightComponent).get_editor_property('atmosphere_sun_light'):
+        a.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=-50.0, yaw=35.0), False)
+""")
+
+
 def shot(name):
     console('HighResShot 960x540 filename=%s' % name)
     time.sleep(3)
@@ -45,6 +54,7 @@ p = unreal.GameplayStatics.get_all_actors_of_class(w, unreal.ProceduralPlanet)[0
 d = p.find_biome('%s')
 c.set_actor_location(p.surface_point(d, 200.0), False, True)
 """ % name)
+            noon()
             time.sleep(12)
             shot('biome_' + name)
     elif argv == ['weather']:
@@ -53,6 +63,16 @@ c.set_actor_location(p.surface_point(d, 200.0), False, True)
             time.sleep(10)
             shot('weather_' + name)
         console('planet.Weather -1')
+    elif argv == ['water']:
+        noon()
+        for name, water, snow in (('parched', 0.0, 0), ('dry', 0.1, 0), ('humid', 0.5, 0), ('soaked', 0.8, 0),
+                                  ('waterlogged', 1.0, 0), ('snowed', 0.1, 1)):
+            console('planet.Water %s' % water)
+            console('planet.SnowCover %s' % snow)
+            time.sleep(8)
+            shot('water_' + name)
+        console('planet.Water -1')
+        console('planet.SnowCover -1')
     else:
         sys.exit(__doc__)
 

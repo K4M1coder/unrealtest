@@ -7,6 +7,25 @@ MEADOW = '/Game/Meadow_Environment_Set/Environment/Landscape/Textures/'
 BRUSH = '/Game/Brushify/Materials/Landscape/Textures/'
 
 
+def weathering():
+    """The parameter collection shared with the wind, with the water and snow the materials read."""
+    mpc = unreal.load_asset(FOLDER + '/MPC_PlanetWind')
+    scalars = list(mpc.get_editor_property('scalar_parameters'))
+    known = [str(p.get_editor_property('parameter_name')) for p in scalars]
+    added = False
+    for name, default in (('GroundSoak', 0.0), ('FoliageSoak', 0.0), ('SnowCover', 0.0), ('WaterForced', -1.0)):
+        if name not in known:
+            p = unreal.CollectionScalarParameter()
+            p.set_editor_property('parameter_name', name)
+            p.set_editor_property('default_value', default)
+            scalars.append(p)
+            added = True
+    if added:
+        mpc.set_editor_property('scalar_parameters', scalars)
+        assert unreal.EditorAssetLibrary.save_loaded_asset(mpc, False), 'collection not saved'
+    return mpc
+
+
 def new_material(name):
     path = FOLDER + '/' + name
     if unreal.EditorAssetLibrary.does_asset_exist(path):
@@ -128,9 +147,29 @@ ground = lerp(ground, snow * 1.15, snowAmount);
 // Colour proper to the biome: straw savanna, black scoria, blue ice.
 ground *= float3(TintRG, TintB.x);
 
-// Wet darkening at the waterline.
-float wet = 1.0 - saturate((altitude - 5.0) / 90.0);
-ground *= 1.0 - wet * 0.45;
+// Water and snow (docs/specs/humidite.md): what the place holds (TintB.y), plus what the weather added.
+float water = Forced >= 0.0 ? saturate(Forced) : saturate(TintB.y + Soak);
+float parched = 1.0 - smoothstep(0.02, 0.1, water);
+ground = lerp(ground, dot(ground, float3(0.3, 0.59, 0.11)) * float3(1.35, 1.2, 0.98), parched * 0.7);
+ground *= 1.0 - saturate((water - 0.2) / 0.65) * 0.55;
+float level = dot(n, normalize(P));
+// Hollows: two octaves of value noise; they widen as the ground takes more water.
+float hollow = 0;
+for (int o = 0; o < 2; ++o)
+{
+    float3 q = P / (o ? 67.0 : 210.0), c = floor(q), f = frac(q);
+    f = f * f * (3.0 - 2.0 * f);
+    #define H3(v) frac(sin(dot(v, float3(12.9898, 78.233, 37.719))) * 43758.5453)
+    hollow += (o ? 0.35 : 0.65) * lerp(lerp(lerp(H3(c), H3(c + float3(1,0,0)), f.x), lerp(H3(c + float3(0,1,0)), H3(c + float3(1,1,0)), f.x), f.y),
+                                      lerp(lerp(H3(c + float3(0,0,1)), H3(c + float3(1,0,1)), f.x), lerp(H3(c + float3(0,1,1)), H3(c + float3(1,1,1)), f.x), f.y), f.z);
+    #undef H3
+}
+float filled = smoothstep(0.75, 1.0, water);
+float puddle = saturate(filled * 4.0) * saturate((level - 0.97) * 60.0) * smoothstep(0.02, -0.04, hollow - 0.3 - filled * 0.18);
+ground *= 1.0 - puddle * 0.35;
+float cover = SnowCover * saturate((level - 0.55) * 3.0);
+ground = lerp(ground, snow * 1.15, cover);
+snowAmount = max(snowAmount, cover);
 
 // Detail normals, same projections (whiteout blend).
 #define NRM(T, S, U) (Texture2DSample(T, T##Sampler, U / (S)).rg * 2.0 - 1.0)
@@ -149,8 +188,10 @@ float fade = 1.0 - saturate((dist - 4000.0) / 20000.0) * 0.7;
 NormalOut = normalize(n + detail * 0.9 * fade);
 
 Roughness = lerp(0.92, 0.78, rockAmount);
+Roughness = lerp(Roughness, 0.3, smoothstep(0.45, 0.85, water));
 Roughness = lerp(Roughness, 0.55, snowAmount);
-Roughness = lerp(Roughness, 0.25, wet * (1.0 - snowAmount));
+Roughness = lerp(Roughness, 0.04, puddle * (1.0 - cover));
+NormalOut = normalize(lerp(NormalOut, n, puddle * (1.0 - cover)));
 return ground;
 '''
 
@@ -164,7 +205,7 @@ MEL.connect_material_expressions(world, '', camera, 'A')
 MEL.connect_material_expressions(eye, '', camera, 'B')
 radius = node(terrain, unreal.MaterialExpressionScalarParameter, -1000, 500, parameter_name='PlanetRadius', default_value=300000.0)
 
-names = ['P', 'N', 'Weights', 'Snow', 'Camera', 'PlanetRadius', 'TintRG', 'TintB'] + list(TEXTURES)
+names = ['P', 'N', 'Weights', 'Snow', 'Camera', 'PlanetRadius', 'TintRG', 'TintB', 'Soak', 'SnowCover', 'Forced'] + list(TEXTURES)
 shader = custom(terrain, TERRAIN, names,
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1)], -600, 0)
@@ -174,6 +215,10 @@ MEL.connect_material_expressions(vertex, '', shader, 'Weights')
 MEL.connect_material_expressions(vertex, 'A', shader, 'Snow')
 MEL.connect_material_expressions(camera, '', shader, 'Camera')
 MEL.connect_material_expressions(radius, '', shader, 'PlanetRadius')
+for index, (pin, parameter) in enumerate((('Soak', 'GroundSoak'), ('SnowCover', 'SnowCover'), ('Forced', 'WaterForced'))):
+    value = node(terrain, unreal.MaterialExpressionCollectionParameter, -1250, 1000 + index * 90,
+                 collection=weathering(), parameter_name=parameter)
+    MEL.connect_material_expressions(value, '', shader, pin)
 for index, pin in ((1, 'TintRG'), (2, 'TintB')):
     coordinate = node(terrain, unreal.MaterialExpressionTextureCoordinate, -1250, 750 + index * 80, coordinate_index=index)
     MEL.connect_material_expressions(coordinate, '', shader, pin)

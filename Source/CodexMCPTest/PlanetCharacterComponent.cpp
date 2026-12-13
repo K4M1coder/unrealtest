@@ -946,6 +946,7 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	}
 	const float Height = Around.Altitude - FMath::Max(0.f, Around.GroundHeight);
 	Sky->Apply(Weather, Eye.Z - Height, Around.Altitude < 30000.f && !bEyeUnder, GetWorld()->GetDeltaSeconds());
+	Sky->Weather(Shape.Climate(Below, Around.GroundHeight).TemperatureC, Around.WindSpeed, GetWorld()->GetDeltaSeconds());
 
 	UpdateMotes(Eye, uint8(Around.Biome), Around.Medium == PlanetHair::EMedium::Air, Height, Sky->Shown().Rain, Sky->Shown().Snow);
 }

@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "PlanetWeather.h"
+#include "PlanetWetness.h"
 #include "PlanetSky.generated.h"
 
 /**
@@ -21,12 +22,22 @@ public:
 	 */
 	void Apply(const PlanetWeather::FState& Target, double FloorZ, bool bNearGround, float Dt);
 
+	/**
+	 * Lets the rain, the snow and the drying act on the ground and the leaves around the viewer, and sends
+	 * the result to the materials. Call after Apply.
+	 */
+	void Weather(double TemperatureC, float WindCmS, float Dt);
+
+	const PlanetWetness::FSurface& GroundSurface() const { return Soil; }
+
 	const PlanetWeather::FState& Shown() const { return Current; }
 
 private:
 	void FindSky();
 
 	PlanetWeather::FState Current;
+	PlanetWetness::FSurface Soil, Leaves;
+	float Daylight = 1.f;
 	float SunIntensity = 0.f;
 	float ClearCoverage = 0.f;
 	/** 1 near the ground, 0 high up: the local weather must not repaint the whole planet seen from orbit. */
@@ -44,4 +55,7 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<class UPostProcessComponent> Grade;
+
+	UPROPERTY()
+	TObjectPtr<class UMaterialParameterCollection> Surfaces;
 };

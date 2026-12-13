@@ -71,6 +71,13 @@ namespace PlanetWetness
 		return After;
 	}
 
+	float ShoreBaseline(const FPlanetClimate& Climate, EPlanetBiome Biome, double HeightCm)
+	{
+		const double Bank = 1.0 - FMath::Clamp((HeightCm - 20.0) / 100.0, 0.0, 1.0);
+		const float Base = GroundBaseline(Climate, Biome);
+		return FMath::Lerp(Base, FMath::Max(Base, 0.8f), float(Bank));
+	}
+
 	float GroundBaseline(const FPlanetClimate& Climate, EPlanetBiome Biome)
 	{
 		switch (Biome)

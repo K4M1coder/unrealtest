@@ -88,6 +88,11 @@ bool FPlanetWetnessTest::RunTest(const FString&)
 		Level(GroundBaseline({ 27.0, 0.85 }, EPlanetBiome::TropicalForest), false) == ELevel::Damp);
 	TestTrue(TEXT("a marsh is waterlogged"),
 		Level(GroundBaseline({ 15.0, 0.8 }, EPlanetBiome::Marsh), false) == ELevel::Waterlogged);
+	const FPlanetClimate Hot{ 30.0, 0.1 };
+	TestTrue(TEXT("a desert shore is soaked at the waterline"),
+		Level(ShoreBaseline(Hot, EPlanetBiome::Desert, 0.0), false) == ELevel::Soaked);
+	TestEqual(TEXT("and parched a few metres up"),
+		ShoreBaseline(Hot, EPlanetBiome::Desert, 500.0), GroundBaseline(Hot, EPlanetBiome::Desert));
 	return true;
 }
 
