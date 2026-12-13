@@ -75,8 +75,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T143 · Flottaison au repos : la mer aux omoplates, bras à la surface — C7
 - [ ] T144 · Nage procédurale au standard des déplacements à terre (posture, battements, bras, transitions, houle) — C16 (après T143, T150, T151, T152) — Demande 56. Découpée en T150, T151, T152 ; clips : T153. Veille samples-ue.md T1 à T4.
 - [x] T150 · Nage 1/3 : règles pures PlanetSwim testées (allure avec hystérésis, tangage, roulis, inclinaison de houle, phase selon la distance) — C16
-- [ ] T151 · Nage 2/3 : ABP_PlanetSwim, Blend Space synchronisé sur place, brasse, crawl, à la place des deux montages — C16, C12 (après T150)
-- [ ] T152 · Nage 3/3 : CR_PlanetSwim, couche procédurale (corps orienté, roulis des bras, houle, tête, jambes) — C16 (après T151)
+- [ ] T151 · Nage 2/3 : ABP_PlanetSwim, Blend Space synchronisé sur place, brasse, crawl, à la place des deux montages — C16, C12 (après T150) — Hystérésis et cadence déjà branchées (voir T152). Reste le Blend Space synchronisé à la place des deux montages.
+- [ ] T152 · Nage 3/3 : CR_PlanetSwim, couche procédurale (corps orienté, roulis des bras, houle, tête, jambes) — C16 — Fait le 13/12, vu en PIE : corps orienté (plongée tête la première), roulis de virage, houle, cadence liée à la vitesse, hystérésis. Reste : CR_PlanetSwim (roulis synchronisé sur les bras, tête, jambes). Fait en C++ sur le maillage, donc avant T151.
 - [!] T153 · Nage : choisir un pack de clips réalistes (Fab) ou accepter les clips générés ; licence consignée — C16, A9 — Choix et achat du titulaire. Pistes non vérifiées dans docs/veille/samples-ue.md (T4). En attendant, T150 à T152 avancent avec les clips générés.
 
 ## M3 — Véhicules, orbite et EVA

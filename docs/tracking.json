@@ -2365,7 +2365,7 @@
     "T150"
    ],
    "proof": "",
-   "note": "",
+   "note": "Hystérésis et cadence déjà branchées (voir T152). Reste le Blend Space synchronisé à la place des deux montages.",
    "updated": "2026-12-13"
   },
   {
@@ -2377,11 +2377,9 @@
    "criteria": [
     "C16"
    ],
-   "depends": [
-    "T151"
-   ],
+   "depends": [],
    "proof": "",
-   "note": "",
+   "note": "Fait le 13/12, vu en PIE : corps orienté (plongée tête la première), roulis de virage, houle, cadence liée à la vitesse, hystérésis. Reste : CR_PlanetSwim (roulis synchronisé sur les bras, tête, jambes). Fait en C++ sur le maillage, donc avant T151.",
    "updated": "2026-12-13"
   },
   {
