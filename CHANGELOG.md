@@ -43,6 +43,10 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 - Neige constellée de taches sombres.
 - Rochers affichés avec le matériau gris par défaut en jeu.
 - Motif d’écume en damier près des rivages.
+- Quinze biomes avec climat, teinte de sol et végétation ; volcans, fosses marines, marais.
+- Table de la faune (règles seules, rien de visible en jeu).
+- Scénarios clavier et souris rejouables à pas fixe.
+- Particules en suspension : pollen, feuilles, neige.
 
 ## [0.2.0] - 2026-12-12
 

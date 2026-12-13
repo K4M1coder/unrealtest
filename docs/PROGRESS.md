@@ -2,19 +2,28 @@
 
 ## Reprendre ici
 
-Version 0.2.0 ; cheveux longs et vent commun ajoutés depuis. Suite, dans cet ordre (demandes récentes) :
-0. Courants, vagues et écume (T077), eau transparente (T078), vent sur les vêtements (T075).
-   Performance à 19,5 ms pour 16,7 visés : le gouverneur réduit le détail à 0,40, donc arbres et buissons
-   s’arrêtent trop près. À traiter avant d’ajouter du contenu.
-Puis :
-1. Parc de véhicules et assets (M8) : rien en local pour moto, vélo, hélicoptère, vaisseau, sous-marin ;
-   Cargo est installé mais sans kit téléchargé (téléchargement par le titulaire du compte). Voir `ASSETS.md`.
-2. Océan dynamique (T061), traces, végétation réactive, destruction (M7).
-3. Défauts visibles : caméra dans l'hybride, sous-marin sombre, motif en damier de l'eau au rivage,
-   nuages granuleux, rochers à facettes.
-Essai complet : éditeur ouvert, PIE, `sh Scripts/agent/ue.sh Scripts/agent/playtest.py` (environ 6 min).
+Demandes récentes (R42–R47). Fait : quinze biomes et climat, végétation et teinte de sol par biome, table de la
+faune (38 espèces, règles seules), scénarios clavier/souris rejouables (`sh Scripts/agent/scenario.sh`).
+En cours : audit complet par Codex (`agent/codex/T095-audit`, `../wt-audit/docs/specs/audit/`), à relire.
+Suite, dans cet ordre :
+1. Relire l’audit et l’intégrer à `docs/specs/`.
+2. Météo (T090 : soleil, pluie, brouillard, neige, température), végétation sous-marine (T091).
+3. Faune visible en jeu (T092) : des formes de remplacement, les modèles réalistes restant à fournir.
+4. Performance à remesurer avec les nouveaux biomes (dernière mesure : 19,7 ms sans particules, 16,7 visés).
+Feuilles en suspension et teinte volcanique retouchées, pas encore revues en jeu.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-13 — Claude, avec Codex et un second Claude par ACP
+- Climat et biomes (`FPlanetShape`) : fosses, volcans, marais, hauts plateaux ; 15 valeurs testées sur 3 graines.
+- Sol teinté par biome, végétation propre (93 entrées sur la carte). `FindBiome` sert aux visites et aux essais.
+  Vu en jeu : 13 biomes. Volcan : le personnage arrive bien ; les vues depuis l’orbite d’une première visite
+  venaient sans doute d’une frappe dans la fenêtre de jeu (non prouvé).
+- Faune (agent Claude) : table et règles. Renommé `EMedium` en `EHabitat` (conflit avec les cheveux).
+- Scénarios (agent Codex) : corrigés pour la distance (recentrage), le clavier AZERTY (touches désignées par
+  leur position QWERTY) et le chemin de carte sous Git Bash. Deux passes au relevé identique.
+- Particules : 0,7 ms mesuré avant de les retirer de l’éclairage indirect ; à remesurer.
+- Délégation : `npx acpx@0.25.0 <codex|claude> exec`, chacun dans sa copie (`git worktree`), sans build ni éditeur.
 
 ### 2026-12-13 — Claude (texture du sol, essais de performance)
 - Retour du titulaire : texture d’herbe au sol étirée. Corrigé dans `build_materials.py`, vu après redémarrage.
