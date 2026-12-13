@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**44 / 99 critères acquis.**
+**44 / 102 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -75,6 +75,9 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | D8 | Dérapage contrôlable au frein à main sur les véhicules terrestres | 2 | playtest PIE 2026-12-12 : même virage, dérive 6 degrés sans frein à main, 35 avec |
 | D9 | Personnage assis et visible dans chaque véhicule, entrée et sortie animées | 1 | PIE 2026-12-12 : conducteur assis visible dans le buggy (capture), voiture de sport vitres opaques ; un pied dépasse ; bateau, avion, hybride sans cockpit ; entrée/sortie non animées |
 | D10 | Vélo, moto, voiture, course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin, avec intérieur | 0 |  |
+| D11 | Corps à 1 % de leur taille réelle et distances réduites, valeurs vérifiées par des tests et vues en jeu | 0 |  |
+| D12 | Niveaux de détail en puissances de dix : chaque échelle calculée vite, identique d’un lancement à l’autre (mesuré) | 0 |  |
+| D13 | Origine flottante : aucun tremblement ni dérive mesurable loin de l’origine, physique stable après un saut | 0 |  |
 
 ## E. Interface, performance, qualité
 

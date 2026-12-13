@@ -65,6 +65,9 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R55 | Planètes en orbite et en rotation, satellites autour des planètes ; joueur et véhicules se déplacent relativement à l’étoile ou au corps dont ils occupent la zone, dans l’atmosphère, au sol et sous terre | G23 |
 | R56 | Traînées de feu à l’entrée atmosphérique quand la vitesse et la densité sont assez élevées | G24 |
 | R57 | Usine agentique construite par étapes avec le jeu pour banc d’essai : preuves et réservations rattachées à une tâche et une révision, reprise, relais entre agents, revue indépendante (`docs/FABRIQUE.md`) | F13 |
+| R58 | Étoiles, planètes et satellites à 1 % de leur taille réelle, distances à l’étoile réduites d’autant ; distances entre étoiles et taille des galaxies très raccourcies | D11 |
+| R59 | Cartes 3D simulées rapidement à des échelles en puissances de dix (niveaux de détail de la définition) ; évaluer FastNoise2 et mieux | D12 |
+| R60 | Origine flottante, par sauts ou continue, contre les grandes distances, la précision des calculs et les grands objets | D13 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

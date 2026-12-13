@@ -1597,8 +1597,8 @@
    "id": "T104",
    "milestone": "M7",
    "title": "Spec du système solaire (corps, échelles, voyage, types de planètes) avant tout code",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "G21",
     "G22"
@@ -1715,6 +1715,54 @@
    "agent": "",
    "criteria": [],
    "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T113",
+   "milestone": "M7",
+   "title": "Essai de bruit multi-échelle : C++ actuel contre FastNoise2 (vitesse, déterminisme)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D12"
+   ],
+   "depends": [
+    "T104"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T114",
+   "milestone": "M7",
+   "title": "Origine flottante : coordonnées à trois étages, sauts près d'un corps, continue dans l'espace",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D13"
+   ],
+   "depends": [
+    "T104"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T115",
+   "milestone": "M7",
+   "title": "Échelle 1 % : rayons et distances des corps, planète de 64 km",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D11"
+   ],
+   "depends": [
+    "T104"
+   ],
    "proof": "",
    "note": "",
    "updated": "2026-12-13"
@@ -2314,6 +2362,24 @@
    "text": "Une preuve vaut pour une révision précise : clôture refusée si le code a changé (testé)",
    "score": 2,
    "proof": "test_tasks.py 5/5 ; refus constaté en ligne de commande ; non relu par un autre agent, Content non couvert"
+  },
+  {
+   "id": "D11",
+   "text": "Corps à 1 % de leur taille réelle et distances réduites, valeurs vérifiées par des tests et vues en jeu",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "D12",
+   "text": "Niveaux de détail en puissances de dix : chaque échelle calculée vite, identique d’un lancement à l’autre (mesuré)",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "D13",
+   "text": "Origine flottante : aucun tremblement ni dérive mesurable loin de l’origine, physique stable après un saut",
+   "score": 0,
+   "proof": ""
   }
  ],
  "history": [
