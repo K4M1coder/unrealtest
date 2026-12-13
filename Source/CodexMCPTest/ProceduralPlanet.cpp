@@ -196,8 +196,12 @@ namespace
 	TSharedPtr<FPlanetScatterData> BuildCell(const FPlanetShape& Shape, const FPlanetKey Key, const TArray<FPlanetSpecies>& Species)
 	{
 		TSharedPtr<FPlanetScatterData> Data = MakeShared<FPlanetScatterData>();
-		Data->Center = Shape.Surface(KeyDir(Key, 0.5, 0.5));
+		const FVector Middle = KeyDir(Key, 0.5, 0.5);
+		Data->Center = Shape.Surface(Middle);
 		Data->Instances.SetNum(Species.Num());
+		const double Lift = Shape.Height(Middle);
+		Data->Water = FMath::Min(0.1f, PlanetWetness::GroundBaseline(Shape.Climate(Middle, Lift),
+			Shape.Biome(Middle, Lift, Shape.Weights(Middle, Lift, 1.0))));
 
 		// Several tiers may share a cell size: the cell then holds all of them.
 		auto Here = [&Key](const FPlanetSpecies& S) { return S.Mesh && S.Tier >= 0 && S.Tier < TierCount && TierLevel[S.Tier] == Key.Level; };
@@ -1023,6 +1027,7 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		C->ShadowCacheInvalidationBehavior = EShadowCacheInvalidationBehavior::Rigid;
 		const float End = TierRadius.IsValidIndex(Sp.Tier) ? TierRadius[Sp.Tier] : 10000.f;
 		C->SetCullDistances(int32(End * 0.75f), int32(End));
+		C->SetDefaultCustomPrimitiveDataFloat(8, Data.Water); // read by build_wetness.py
 		C->RegisterComponent();
 		C->AddInstances(Data.Instances[k], false, false);
 		Cell.Components.Add(C);

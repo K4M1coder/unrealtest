@@ -1512,13 +1512,13 @@
    "id": "T098",
    "milestone": "M7",
    "title": "Végétation et roches mouillées, desséchées et enneigées",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "Claude",
    "criteria": [
     "G17"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "visit.py water en forêt : jauni, d'origine, mouillé, enneigé distincts ; 0 échec de matériau ; script rejoué sans empiler",
    "note": "",
    "updated": "2026-12-13"
   },
@@ -2205,8 +2205,8 @@
   {
    "id": "G17",
    "text": "La végétation et les roches montrent pluie, neige et sécheresse",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "vu en jeu, états forcés ; reflets bleutés sur le tapis bas en trempé ; coût non mesuré"
   },
   {
    "id": "G18",
@@ -2277,7 +2277,7 @@
   },
   {
    "date": "2026-12-13",
-   "got": 39,
+   "got": 40,
    "total": 98
   }
  ]
