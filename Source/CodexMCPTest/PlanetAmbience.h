@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Components/SynthComponent.h"
 #include "PlanetHair.h"
+#include "PlanetShape.h"
 #include "PlanetAmbience.generated.h"
 
 /** Ambient sound of the planet, synthesised from noise: wind, surf and the underwater rumble. */
@@ -15,6 +16,7 @@ namespace PlanetAmbience
 		float ListenerSpeed = 0.f;  // cm/s
 		float Altitude = 0.f;       // above the sea, cm
 		float GroundHeight = 0.f;   // of the ground below, above the sea, cm (negative over water)
+		EPlanetBiome Biome = EPlanetBiome::Rock;
 	};
 
 	/** Loudness of each layer, 0..1; Brightness opens the wind's filter. */
@@ -24,6 +26,8 @@ namespace PlanetAmbience
 		float Surf = 0.f;
 		float Deep = 0.f;
 		float Brightness = 0.f;
+		float Birds = 0.f;
+		float Insects = 0.f;
 	};
 
 	CODEXMCPTEST_API FLevels Levels(const FSurroundings& Around);
@@ -42,7 +46,14 @@ namespace PlanetAmbience
 		uint32 Seed = 0x1234567u;
 		float State[3][2] = {};
 
+		// The bird now singing: notes left, samples into the note, its length and sweep.
+		int32 NotesLeft = 0, NoteAt = 0, NoteLength = 0, Rest = 0;
+		float From = 3000.f, To = 4000.f, Phase = 0.f;
+
+		float Random();
 		float Layer(int32 Index, float Cutoff);
+		float Bird();
+		float Cricket();
 	};
 }
 

@@ -1453,7 +1453,7 @@
    "id": "B8",
    "text": "Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière)",
    "score": 1,
-   "proof": "Vent, ressac et grondement sous-marin synthétisés (non écoutés par le titulaire) ; pas de sons propres aux biomes ni d'effets Niagara"
+   "proof": "Vent, ressac, grondement, oiseaux et insectes par biome synthétisés (testés, non écoutés) ; pas d'effets Niagara d'ambiance"
   },
   {
    "id": "B9",

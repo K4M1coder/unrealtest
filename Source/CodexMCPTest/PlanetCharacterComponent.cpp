@@ -917,6 +917,8 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	Around.ListenerSpeed = PC->GetPawn() ? float(PC->GetPawn()->GetVelocity().Size()) : 0.f;
 	Around.Altitude = Planet->AltitudeAt(Eye);
 	Around.GroundHeight = Planet->GroundAt(Eye);
+	const FVector Below = Planet->DirectionAt(Eye);
+	Around.Biome = FPlanetShape::Biome(Planet->GetShape().Weights(Below, Around.GroundHeight, 1.0), Around.GroundHeight);
 	Ambience->SetLevels(PlanetAmbience::Levels(Around));
 }
 

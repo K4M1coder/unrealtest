@@ -23,8 +23,20 @@ namespace PlanetAmbience
 		Out.Wind = Air * FMath::Min(0.6f, 0.06f + 0.1f * Around.WindSpeed / 130.f + 0.4f * Rush);
 		Out.Surf = 0.4f * Coast * Near;
 		Out.Brightness = FMath::Clamp(Around.WindSpeed / 400.f + Rush, 0.f, 1.f);
+		// Life by biome, within earshot of the ground; birds hush when the wind picks up.
+		const float Ground = Air * (1.f - FMath::Clamp((Around.Altitude - FMath::Max(0.f, Around.GroundHeight)) / 4000.f, 0.f, 1.f));
+		const float Calm = 1.f - FMath::Clamp((Around.WindSpeed - 200.f) / 300.f, 0.f, 1.f);
+		switch (Around.Biome)
+		{
+		case EPlanetBiome::Forest: Out.Birds = 0.5f * Ground * Calm; break;
+		case EPlanetBiome::Grassland: Out.Birds = 0.2f * Ground * Calm; Out.Insects = 0.3f * Ground; break;
+		case EPlanetBiome::Desert: Out.Insects = 0.25f * Ground; break;
+		default: break;
+		}
 		if (Around.Medium == EMedium::Cabin)
 		{
+			Out.Birds *= 0.2f;
+			Out.Insects *= 0.1f;
 			Out.Wind *= 0.4f;
 			Out.Surf *= 0.3f;
 			Out.Brightness *= 0.3f;
@@ -32,12 +44,53 @@ namespace PlanetAmbience
 		return Out;
 	}
 
-	float FDsp::Layer(int32 Index, float Cutoff)
+	float FDsp::Random()
 	{
 		Seed ^= Seed << 13;
 		Seed ^= Seed >> 17;
 		Seed ^= Seed << 5;
-		const float Noise = float(Seed) / float(MAX_uint32) * 2.f - 1.f;
+		return float(Seed) / float(MAX_uint32);
+	}
+
+	float FDsp::Bird()
+	{
+		if (NoteAt >= NoteLength)
+		{
+			if (Rest > 0)
+			{
+				--Rest;
+				return 0.f;
+			}
+			if (NotesLeft <= 0)
+			{
+				// Another bird: its own pitch, a phrase of a few notes, then silence.
+				NotesLeft = 2 + int32(Random() * 4.f);
+				From = 2200.f + 2500.f * Random();
+				To = From * (0.7f + 0.7f * Random());
+				Rest = int32(SampleRate * (0.3f + 1.7f * Random()));
+				return 0.f;
+			}
+			--NotesLeft;
+			NoteAt = 0;
+			NoteLength = int32(SampleRate * (0.05f + 0.08f * Random()));
+			Rest = int32(SampleRate * 0.04f);
+		}
+		const float T = float(NoteAt++) / NoteLength;
+		Phase = FMath::Fmod(Phase + 2.f * PI * FMath::Lerp(From, To, T) / SampleRate, 2.f * PI);
+		return FMath::Sin(Phase) * FMath::Square(FMath::Sin(PI * T));
+	}
+
+	float FDsp::Cricket()
+	{
+		// Bursts of 0.4 s every 0.7 s, pulsing 30 times a second.
+		if (FMath::Fmod(Time, 0.7) > 0.4) return 0.f;
+		const float Pulse = FMath::Max(0.f, float(FMath::Sin(Time * 2.0 * PI * 30.0)));
+		return float(FMath::Sin(FMath::Fmod(Time * 2.0 * PI * 4400.0, 2.0 * PI))) * Pulse;
+	}
+
+	float FDsp::Layer(int32 Index, float Cutoff)
+	{
+		const float Noise = Random() * 2.f - 1.f;
 
 		// Two one-pole low passes, rescaled so the cutoff changes the colour and not the loudness.
 		const float A = FMath::Exp(-2.f * PI * Cutoff / SampleRate);
@@ -55,6 +108,8 @@ namespace PlanetAmbience
 			Current.Surf += (Target.Surf - Current.Surf) * Glide;
 			Current.Deep += (Target.Deep - Current.Deep) * Glide;
 			Current.Brightness += (Target.Brightness - Current.Brightness) * Glide;
+			Current.Birds += (Target.Birds - Current.Birds) * Glide;
+			Current.Insects += (Target.Insects - Current.Insects) * Glide;
 
 			// Breakers come in two overlapping rhythms of 7 and 11 seconds.
 			const float Swell = 0.5f + 0.25f * float(FMath::Sin(Time * 2.0 * PI / 7.0) + FMath::Sin(Time * 2.0 * PI / 11.0));
@@ -62,7 +117,9 @@ namespace PlanetAmbience
 
 			const float Mix = Current.Wind * Layer(0, 250.f + 900.f * Current.Brightness)
 				+ Current.Surf * (0.2f + 1.3f * Swell * Swell) * Layer(1, 500.f + 1200.f * Swell)
-				+ Current.Deep * Layer(2, 110.f);
+				+ Current.Deep * Layer(2, 110.f)
+				+ Current.Birds * 0.6f * Bird()
+				+ Current.Insects * 0.15f * Cricket();
 			Out[i] = FMath::Tanh(0.5f * Mix);
 		}
 	}

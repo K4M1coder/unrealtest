@@ -35,6 +35,17 @@ bool FPlanetAmbienceTest::RunTest(const FString&)
 	Orbit.Medium = EMedium::Vacuum;
 	TestEqual(TEXT("silence in vacuum"), Levels(Orbit).Deep, 0.f);
 
+	FSurroundings Wood = Meadow;
+	Wood.Biome = EPlanetBiome::Forest;
+	Wood.GroundHeight = Wood.Altitude = 2000.f;
+	TestTrue(TEXT("birds in the forest"), Levels(Wood).Birds > 0.f && Levels(Wood).Insects == 0.f);
+	Wood.Biome = EPlanetBiome::Snow;
+	TestEqual(TEXT("no life on snow"), Levels(Wood).Birds + Levels(Wood).Insects, 0.f);
+	Wood.Biome = EPlanetBiome::Grassland;
+	TestTrue(TEXT("insects in the grass"), Levels(Wood).Insects > 0.f);
+	Wood.WindSpeed = 600.f;
+	TestEqual(TEXT("birds hush in a gale"), Levels(Wood).Birds, 0.f);
+
 	// Signal: silent with no levels, audible and bounded otherwise.
 	auto Rms = [](FDsp& Dsp, float& Peak)
 	{
@@ -63,6 +74,12 @@ bool FPlanetAmbienceTest::RunTest(const FString&)
 	Storm.Target = Levels(Sprint);
 	TestTrue(TEXT("louder when rushing"), Rms(Storm, Peak) > Quiet);
 	TestTrue(TEXT("never clips"), Peak < 1.f);
+	for (float FLevels::* Voice : { &FLevels::Birds, &FLevels::Insects })
+	{
+		FDsp Alone;
+		Alone.Target.*Voice = 0.5f;
+		TestTrue(TEXT("a living voice is heard by itself"), Rms(Alone, Peak) > 0.001f && Peak < 1.f);
+	}
 	return true;
 }
 
