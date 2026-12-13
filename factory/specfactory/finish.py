@@ -33,15 +33,15 @@ def finish(project, agent, verify, out, request='', timeout=3600, include=()):
     root, out = pathlib.Path(project).resolve(), pathlib.Path(out).resolve()
     if out.is_relative_to(root):
         raise describe.Refused('la sortie doit être hors du projet')
-    with tempfile.TemporaryDirectory() as temporary:
-        base = pathlib.Path(temporary).resolve()
-        work = base / 'project'
+    with tempfile.TemporaryDirectory() as shared, tempfile.TemporaryDirectory() as private:
+        # The agent is started in `shared`. The history, the patch and the judged copy live elsewhere, under a
+        # name it is never given: it cannot prepare them.
+        work, private = pathlib.Path(shared).resolve() / 'project', pathlib.Path(private).resolve()
         copy(root, work, include)
 
         def git(*args):
-            # The history used to tell what changed lives beside the copy, where the agent has no reason to go;
-            # a .git folder it would write inside the copy is not this one and is never read.
-            done = inventory.git(base, '--git-dir', str(base / 'history'), '--work-tree', str(work),
+            # A .git folder the agent would write inside the copy is not this history and is never read.
+            done = inventory.git(private, '--git-dir', str(private / 'history'), '--work-tree', str(work),
                                  '-c', 'user.name=specfactory', '-c', 'user.email=specfactory@localhost',
                                  '-c', 'core.autocrlf=false', '-c', 'commit.gpgsign=false', *args)
             if done.returncode:
@@ -63,11 +63,11 @@ def finish(project, agent, verify, out, request='', timeout=3600, include=()):
         if hidden:
             problems.append('ignorés par git, absents du correctif : ' + ', '.join(sorted(hidden)))
         # Judged on what the operator will receive: the project as it was, plus the patch, nothing else.
-        judged = base / 'judged'
+        judged = private / 'judged'
         copy(root, judged, include)
         if patch:
-            (base / 'changes.patch').write_bytes(patch)
-            applied = inventory.git(judged, 'apply', '--whitespace=nowarn', str(base / 'changes.patch'))
+            (private / 'changes.patch').write_bytes(patch)
+            applied = inventory.git(judged, 'apply', '--whitespace=nowarn', str(private / 'changes.patch'))
             if applied.returncode:
                 problems.append('le correctif ne s’applique pas : ' + applied.stderr.decode('utf-8', 'replace')[-300:])
         report = coverage.check(judged, verify, timeout)

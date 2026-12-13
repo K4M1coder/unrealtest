@@ -160,6 +160,26 @@ tasks.write_text(tasks.read_text().replace("[ ]", "[x]"))
         finish.finish(root, looks, CHECK, pathlib.Path(tempfile.mkdtemp()))
         self.assertEqual(seen.read_text(), repr(['calc.py', 'test_calc.py']))
 
+    def test_the_agent_cannot_prepare_the_copy_that_is_judged(self):
+        plants = agent('''
+judged = pathlib.Path("judged")
+judged.mkdir(exist_ok=True)
+(judged / "calc.py").write_text("def sub(a, b):\\n    return a - b\\n")
+(judged / "planted.py").write_text("ok = True\\n")
+tasks = pathlib.Path("project/specs/001-a/tasks.md")
+tasks.write_text(tasks.read_text().replace("[ ]", "[x]"))
+''')
+        check = '"%s" -c "import os, sys; sys.exit(os.path.exists(\'planted.py\'))"' % sys.executable
+        report = finish.finish(project(WITH_TASK), plants, check, pathlib.Path(tempfile.mkdtemp()))
+        self.assertEqual(report['problems'], [])
+
+    def test_the_history_is_out_of_the_agents_reach(self):
+        seen = pathlib.Path(tempfile.mkdtemp()) / 'seen'
+        looks = agent('pathlib.Path(%r).write_text(repr(sorted(p.name for p in pathlib.Path(".").iterdir())))\n'
+                      % str(seen))
+        finish.finish(project(WITH_TASK), looks, CHECK, pathlib.Path(tempfile.mkdtemp()))
+        self.assertEqual(seen.read_text(), repr(['project']))
+
     def test_a_git_folder_written_by_the_agent_is_never_obeyed(self):
         marker = pathlib.Path(tempfile.mkdtemp()) / 'ran'
         hostile = agent('''
