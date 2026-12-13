@@ -28,7 +28,7 @@ GENERATED = '<!-- Fichier généré par Scripts/agent/tasks.py depuis docs/track
 
 # What a proof is about: once one of these changes, what was verified is no longer what is there.
 # Content is left out: the editor rewrites assets on its own.
-CODE = ('Source', 'Config', 'Scripts', 'CodexMCPTest.uproject')
+CODE = ('Source', 'Config', 'Scripts', 'factory', 'CodexMCPTest.uproject')
 
 
 def git(root, *args):
