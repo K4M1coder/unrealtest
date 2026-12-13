@@ -16,6 +16,9 @@ Essai complet : éditeur ouvert, PIE, `sh Scripts/agent/ue.sh Scripts/agent/play
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-13 — Claude (sons par biome)
+- Oiseaux et insectes synthétisés selon le biome sous la caméra (règles et signal testés). Non écoutés.
+
 ### 2026-12-13 — Claude (herbe rase, ombres du feuillage)
 - Demande du titulaire : l’herbe n’est pas toujours haute. `FPlanetShape::GrassGrowth` (testée) : plaques rases
   d’au plus 11 cm, touffes triplées dans le tapis pour couvrir le sol. Vu en jeu.
