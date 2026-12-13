@@ -1668,11 +1668,23 @@
    "id": "T109",
    "milestone": "M7",
    "title": "Entrée atmosphérique : échauffement et traînée de feu",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "Claude",
    "criteria": [
     "G24"
    ],
+   "depends": [],
+   "proof": "33 tests ; chute de 790 m en PIE : rien à 28 m/s, traînée orange à 55 m/s, éteinte à l'arrêt ; personnage gardé à l'image",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T110",
+   "milestone": "M7",
+   "title": "Chute libre : le personnage reste en pose en T (animation de chute absente au-delà d'un saut ordinaire)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [],
    "depends": [],
    "proof": "",
    "note": "",
@@ -2265,8 +2277,8 @@
   {
    "id": "G24",
    "text": "Échauffement à l’entrée atmosphérique selon vitesse et densité de l’air, avec traînée de feu (testé et vu en jeu)",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "chute en PIE (captures) ; traits provisoires sans particules ni son, avion non essayé"
   }
  ],
  "history": [
@@ -2277,7 +2289,7 @@
   },
   {
    "date": "2026-12-13",
-   "got": 41,
+   "got": 42,
    "total": 98
   }
  ]

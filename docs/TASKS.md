@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**40 / 109 tâches vérifiées.**
+**41 / 110 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 4 / 18 |
 | M5 | Rendu photoréaliste | 1 / 12 |
 | M6 | Performance et finition | 2 / 7 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 16 / 32 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 17 / 33 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -143,7 +143,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T106 · Types de planètes générés par la graine et système solaire — G22, G21
 - [x] T107 · Panneau d'informations du HUD : milieu, déplacement, vent, précipitations, courant, lumière — E13
 - [ ] T108 · Orbites, rotations et repères de référence (corps purs et testés) — G23
-- [ ] T109 · Entrée atmosphérique : échauffement et traînée de feu — G24
+- [x] T109 · Entrée atmosphérique : échauffement et traînée de feu — G24
+- [ ] T110 · Chute libre : le personnage reste en pose en T (animation de chute absente au-delà d'un saut ordinaire)
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 

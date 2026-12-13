@@ -1,6 +1,7 @@
 #include "ProceduralPlanet.h"
 #include "PlanetWetness.h"
 #include "PlanetExposure.h"
+#include "PlanetReentry.h"
 #include "GameFramework/WorldSettings.h"
 #include "PlanetWaves.h"
 #include "Components/DecalComponent.h"
@@ -691,6 +692,7 @@ void AProceduralPlanet::AddRider(AActor* Actor)
 	Riders.AddUnique(Actor);
 	// Everything that lives on the planet is out in its weather.
 	UPlanetExposure::Watch(Actor, this, PlanetWetness::EMatter::Hard);
+	UPlanetReentry::Watch(Actor, this);
 }
 
 APawn* AProceduralPlanet::SpawnCar(FParkedCar& Car)
