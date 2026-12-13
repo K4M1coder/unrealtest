@@ -1812,8 +1812,8 @@
    "id": "T118",
    "milestone": "M0",
    "title": "Usine : rétro-spécifier une fonctionnalité de ce projet sans donner docs/ à l'agent, comparer à la réponse attendue",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "F15"
    ],
@@ -2053,15 +2053,16 @@
    "id": "T133",
    "milestone": "M0",
    "title": "Usine : examiner speckit-baseline, Brownfield et BrownKit avant d’écrire les étapes 2 à 4",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "F15"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/veille/usine-existant.md : recherche web ; code des extensions non lu ; speckit-baseline et BrownKit non retrouves",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "0c60801f06047f3b35777b459511eb47f1f0aff1"
   },
   {
    "id": "T134",
@@ -2134,16 +2135,17 @@
    "id": "T138",
    "milestone": "M0",
    "title": "verify.sh : scénarios, matériaux, LFS et journaux bruts conservés ; commits liés à leur tâche",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "F13",
     "F17"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "verify.sh execute en entier rc=0 (suivi, commits, lfs, tests python, compilation, automatisation, scenario), journaux dans Saved/Verify ; il a trouve une compilation cassee",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "401a5d3856e73a795f91eadc3ed71086310b2da4"
   },
   {
    "id": "T139",
