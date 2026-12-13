@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**69 / 154 tâches vérifiées.**
+**71 / 155 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -13,7 +13,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M2 | Déplacements (Apex, escalade, plongée) | 7 / 16 |
 | M3 | Véhicules, orbite et EVA | 3 / 8 |
 | M4 | Richesse des environnements | 5 / 22 |
-| M5 | Rendu photoréaliste | 1 / 14 |
+| M5 | Rendu photoréaliste | 3 / 15 |
 | M6 | Performance et finition | 2 / 12 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 21 / 40 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
@@ -120,17 +120,18 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T031 · Référence visuelle : éclairage, exposition, étalonnage type caméra réelle — A2, A3 (après T009)
 - [ ] T032 · Matériaux haute qualité : relief (displacement Nanite ou POM), mouillé, transitions — A1 (après T031)
 - [ ] T033 · Eau : réflexions, réfraction, rivage — A5 (après T031)
-- [ ] T034 · Rendu sous-marin — A6 (après T016) — Nappe sombre corrigée le 13/12 (sol de l'atmosphère sous le fond marin, plus de flaques sous la mer), vue en PIE. Reste : absorption selon la profondeur et retrait du flou (T072, samples-ue.md T5).
+- [x] T034 · Rendu sous-marin — A6 (après T016)
 - [ ] T035 · Chasse aux défauts : LOD, apparitions, objets flottants, scintillement — A7 (après T009)
 - [ ] T046 · Neige trop brûlée et nuages granuleux — A2, A3, A4
 - [ ] T050 · Vagues partagées mer/sable et sable mouillé, grain dans le matériau — A5, A8 (après T049)
 - [ ] T051 · Champ de vent unique : herbe, arbres, rafales sur les pentes — B5, B10 (après T049)
 - [ ] T071 · Revoir l’ombrage de l’eau (Single Layer Water, profondeur, écume de rivage) — A5
-- [ ] T072 · Sous l’eau : brouillard, teinte, collision de caméra — A5 — Veille samples-ue.md T5 : absorption par canal selon distance et profondeur (matériau de post-traitement, verticale locale), retirer le flou f/1,2. Plugin Water à ne pas adopter. A faire avec T034.
+- [x] T072 · Sous l’eau : brouillard, teinte, collision de caméra — A5
 - [ ] T073 · Orbite : planète lisible et atmosphère en EVA — A5
 - [x] T078 · Eau transparente à turbidité variable — G8
 - [ ] T123 · Prises de vue rejouables (Sequencer, Movie Render Queue) pour le contrôle visuel — F12, A7
 - [ ] T154 · Caustiques près de la surface (terme dans le matériau du terrain, mesuré) — A6, A8 (après T034)
+- [ ] T155 · Cheveux qui flottent visibles sous l’eau : les mèches ne sont pas dans la profondeur, la passe les efface (cartes rigides en attendant) — A5
 
 ## M6 — Performance et finition
 

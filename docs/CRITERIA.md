@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**46 / 115 critères acquis.**
+**47 / 115 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -16,7 +16,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | A3 | Exposition et étalonnage « caméra réelle » (contraste local, flou de mouvement, vignettage discret) | 1 | post-process posé |
 | A4 | Ciel physique, nuages volumétriques, perspective atmosphérique cohérents du sol à l'orbite | 2 | captures sol et orbite 0.1.0 |
 | A5 | Eau crédible vue de dessus (vagues, profondeur, écume) | 1 | matériau créé |
-| A6 | Rendu sous-marin (teinte, atténuation, lumière, particules) | 0 |  |
+| A6 | Rendu sous-marin (teinte, atténuation, lumière, particules) | 2 | Capture PIE : absorption par couleur selon distance et profondeur, surface vue d'en dessous ; ni particules ni caustiques (T154) |
 | A7 | Aucun défaut flagrant : fissures de LOD, apparition brutale, flottement d'objets, scintillement | 0 |  |
 | A8 | Grain de sable et sable mouillé par les vagues crédibles à 1 m (matériau) | 0 |  |
 | A9 | Assets au standard visé (photoréaliste, PBR, LOD ou Nanite) ; aucun placeholder sans remplaçant prévu | 0 |  |
@@ -162,4 +162,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | Date | Acquis | Total |
 |---|---|---|
 | 2026-12-12 | 30 | 78 |
-| 2026-12-13 | 46 | 111 |
+| 2026-12-13 | 47 | 115 |

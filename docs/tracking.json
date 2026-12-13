@@ -567,7 +567,7 @@
    "id": "T034",
    "milestone": "M5",
    "title": "Rendu sous-marin",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "A6"
@@ -575,9 +575,10 @@
    "depends": [
     "T016"
    ],
-   "proof": "",
-   "note": "Nappe sombre corrigée le 13/12 (sol de l'atmosphère sous le fond marin, plus de flaques sous la mer), vue en PIE. Reste : absorption selon la profondeur et retrait du flou (T072, samples-ue.md T5).",
-   "updated": "2026-12-13"
+   "proof": "Nappe corrigée (PlanetAir) puis absorption et retrait du flou (T072), vus en PIE",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "2b8530ce1c9a3984b7eaeac48ce11b2880e6b72b"
   },
   {
    "id": "T035",
@@ -1148,15 +1149,16 @@
    "id": "T072",
    "milestone": "M5",
    "title": "Sous l’eau : brouillard, teinte, collision de caméra",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "A5"
    ],
    "depends": [],
-   "proof": "",
-   "note": "Veille samples-ue.md T5 : absorption par canal selon distance et profondeur (matériau de post-traitement, verticale locale), retirer le flou f/1,2. Plugin Water à ne pas adopter. A faire avec T034.",
-   "updated": "2026-12-13"
+   "proof": "Compilation, 41/41 tests, captures PIE mer claire à 1 m et au fond, marais, caméra au-dessus du fond (-845 cm contre -864)",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "2b8530ce1c9a3984b7eaeac48ce11b2880e6b72b"
   },
   {
    "id": "T073",
@@ -2416,6 +2418,20 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-13"
+  },
+  {
+   "id": "T155",
+   "milestone": "M5",
+   "title": "Cheveux qui flottent visibles sous l’eau : les mèches ne sont pas dans la profondeur, la passe les efface (cartes rigides en attendant)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A5"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
   }
  ],
  "criteria": [
@@ -2452,8 +2468,8 @@
   {
    "id": "A6",
    "text": "Rendu sous-marin (teinte, atténuation, lumière, particules)",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "Capture PIE : absorption par couleur selon distance et profondeur, surface vue d'en dessous ; ni particules ni caustiques (T154)"
   },
   {
    "id": "A7",
@@ -3118,8 +3134,8 @@
   },
   {
    "date": "2026-12-13",
-   "got": 46,
-   "total": 111
+   "got": 47,
+   "total": 115
   }
  ]
 }

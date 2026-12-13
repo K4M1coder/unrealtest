@@ -2,13 +2,14 @@
 
 ## Reprendre ici
 
-État au 2026-12-13 (après-midi) : 40 tests du jeu et 89 tests de l’usine réussis. Branche
+État au 2026-12-13 (après-midi) : 41 tests du jeu et 89 tests de l’usine réussis. Branche
 `agent/claude/T088-climat-biomes`, `master` et `main` au même point.
 
 ### Jeu (ordre tiré de `docs/veille/samples-ue.md`)
 1. Nage : règles branchées (corps orienté, houle, virages, cadence). Restent T151 (Blend Space à la place des
    deux montages) et le reste de T152 (`CR_PlanetSwim` : bras, tête, jambes). Un seul agent sur l’ABP.
-2. T034 et T072 : nappe sombre, puis absorption sous l’eau et retrait du flou ; ensuite T154 (caustiques).
+2. Eau : T034 et T072 faites. Restent T154 (caustiques), T155 (cheveux flottants effacés par la passe sous-marine)
+   et l’image à cheval sur la surface (caméra au ras de l’eau).
 3. T130 : mesures, avec les réglages de l’eau ; aucun autre agent ni éditeur pendant la mesure.
 - En attente du titulaire : T153 (pack de clips de nage).
 
@@ -18,6 +19,12 @@
 - T136 attend le choix du titulaire sur la détection des secrets (`docs/preuves/T132.md`).
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-13 — Claude (rendu sous-marin, T072 et T034)
+- `M_PlanetUnderwater` (`build_underwater.py`) : absorption et diffusion par couleur, mêmes coefficients que
+  l’océan (`FPlanetShape::WaterCoefficients`), lueur proportionnelle au soleil. Teinte, flou et brouillard retirés.
+- Pièges : `build.sh` refuse sans `AGENT_NAME` et le journal lu est alors l’ancien ; les mèches n’écrivent pas la
+  profondeur (cartes sous l’eau) ; la passe reçoit l’image sans pré-exposition.
 
 ### 2026-12-13 — Claude (verify.sh, sécurité, rétro-spécification)
 - `verify.sh` complet (commits, LFS, tests, compilation, scénario, journaux dans `Saved/Verify/`), rc=0.
