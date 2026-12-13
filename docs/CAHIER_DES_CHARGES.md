@@ -73,6 +73,9 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R63 | Nage réaliste et procédurale, au même standard que les déplacements à terre : posture, battements, bras, transitions, réponse à la vitesse, à la direction, à la houle et au courant | C16 |
 | R64 | Au repos dans l’eau, la mer arrive aux omoplates et les bras sont à la surface | C7 |
 | R65 | La pluie, le froid et la neige ne blanchissent pas la peau du crâne sous les cheveux | G18 |
+| R66 | L’usine est multi-agent, multi-fournisseur et complètement autonome : elle enchaîne spécification, réalisation, relecture et correction sans intervention, dans des limites fixées à l’avance | F20, F18 |
+| R67 | L’usine impose et contrôle dans les projets traités : DDD, SDD, TDD, SOLID, KISS, DRY, objectifs SMART, cycle PDCA | F21 |
+| R68 | L’usine tient le flux Git : une branche et un `git worktree` par agent, rebase et fusion, Keep a Changelog, version sémantique | F22, F3, F4 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

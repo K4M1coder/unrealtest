@@ -93,3 +93,6 @@ cela demande une relecture (T139).
 | D77 | 54 | correction | Sous la pluie et dans le froid, le crâne blanchit et se voit à travers les cheveux | R65 | G18, T142 |
 | D78 | 55 | correction | Au repos, le corps flotte trop haut : la mer doit passer vers les omoplates, bras à la surface | R64 | C7, T143 |
 | D79 | 56 | ajout | Animations de nage réalistes et procédurales, au standard des déplacements à terre | R63 | C16, T144 |
+| D80 | 57 | ajout | Un agent en parallèle étudie les exemples d’Unreal pour en tirer les meilleures techniques | R46 | F8, T145 |
+| D81 | 58 | ajout | Le résultat de l’analyse met à jour le plan des agents et les tâches du jeu | R46 | F8, T145 |
+| D82 | 58 | ajout | Usine multi-agent autonome : DDD, SDD, TDD, SOLID, KISS, SMART, DRY, PDCA, changelog, SemVer, multi-branches, worktree par agent, et tout le déjà demandé | R66, R67, R68 | F20, F21, F22, T146, T147, T148, T149 |

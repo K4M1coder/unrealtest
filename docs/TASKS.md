@@ -4,15 +4,15 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**64 / 144 tâches vérifiées.**
+**64 / 149 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 19 / 24 |
+| M0 | Socle technique et suivi | 19 / 28 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
 | M2 | Déplacements (Apex, escalade, plongée) | 6 / 12 |
 | M3 | Véhicules, orbite et EVA | 3 / 8 |
-| M4 | Richesse des environnements | 4 / 21 |
+| M4 | Richesse des environnements | 4 / 22 |
 | M5 | Rendu photoréaliste | 1 / 13 |
 | M6 | Performance et finition | 2 / 12 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 21 / 40 |
@@ -44,6 +44,10 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T139 · Relecture indépendante exigée avant de clore un changement important ; première application — F17
 - [ ] T140 · Épreuves de reprise : arrêt forcé, relais entre fournisseurs, accès simultanés, ressources — F18, F10 (après T081)
 - [x] T141 · Registre des demandes du titulaire et son contrôle — F16
+- [ ] T146 · Usine : règles de départ DDD, SDD, TDD, SOLID, KISS, DRY, SMART, PDCA et leurs contrôles dans le projet traité — F21 (après T132)
+- [ ] T147 · Usine : une branche et un git worktree par agent, rebase et fusion contrôlés — F22 (après T132)
+- [ ] T148 · Usine : changelog (Keep a Changelog) et version sémantique du projet traité, contrôlés — F22 (après T147)
+- [ ] T149 · Usine : boucle autonome multi-fournisseur (spécifier, réaliser, relire, corriger) avec limites fixées à l'avance — F20 (après T136, T146, T147)
 
 ## M1 — Premier jouable : la planète se voit et se parcourt
 
@@ -105,6 +109,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T120 · Forêt dense et structures rocheuses au niveau des démos de référence (suite de l’étude Unity) — B15, B3 (après T079)
 - [ ] T121 · Essayer l’herbe PCG sur GPU sans Landscape et la comparer à l’actuelle (stat gpu, Insights) — B14, E2
 - [ ] T122 · Son de la pluie et écoute de contrôle des ambiances de chaque biome — B8
+- [ ] T145 · Veille des exemples Unreal : techniques retenues, puis plan et tâches du jeu mis à jour (docs/veille/samples-ue.md) — F8
 
 ## M5 — Rendu photoréaliste
 
