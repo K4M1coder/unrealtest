@@ -25,7 +25,8 @@ supprimer ; variable `SPECFACTORY_STATE` pour un autre dossier) ; `uninstall` re
 changés depuis. Un fichier existant (`CLAUDE.md`, par exemple) est laissé tel quel et listé dans `kept`.
 `install` écrit aussi `.specify/specfactory.id` : un dossier recréé au même chemin, qui ne le porte pas, n’est pas
 touché par `uninstall`. `uninstall` met chaque fichier de côté et le relit avant de l’effacer : ce qu’un autre
-programme y a écrit entre-temps est remis en place.
+programme y a écrit entre-temps est remis en place (sauf s’il écrit dans le fichier mis de côté lui-même, à l’instant
+de l’effacement).
 Limite : ne modifiez pas le projet pendant `install` (un lien posé entre le contrôle et l’écriture n’est pas revu).
 
 

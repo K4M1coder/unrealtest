@@ -85,6 +85,13 @@ class Install(unittest.TestCase):
         self.assertEqual(install.uninstall(root)['removed'], [])
         self.assertEqual(read(root)['CLAUDE.md'], 'kit\n')
 
+    def test_an_identifier_the_project_already_had_is_not_removed(self):
+        root = folder({install.MARKER: 'mine-id\n'})
+        install.install(root, 'adopt', staged)
+        install.install(root, 'adopt', staged)
+        install.uninstall(root)
+        self.assertEqual(read(root)[install.MARKER], 'mine-id\n')
+
     def test_uninstall_removes_only_untouched_additions(self):
         root = folder({'CLAUDE.md': 'mine\n'})
         install.install(root, 'adopt', staged)

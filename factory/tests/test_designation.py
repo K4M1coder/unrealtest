@@ -131,6 +131,15 @@ class Commands(unittest.TestCase):
         self.assertEqual(paths(report['cases']), ['lost.py'])
         self.assertIn('lost.py : code écarté de la copie (non désigné)', report['problems'])
 
+    def test_the_patch_delivered_never_touches_the_list_or_the_decisions(self):
+        widens = agent('pathlib.Path("project/specfactory.files").write_text("**/*")\n'
+                       'pathlib.Path("project/a.py").write_text("2")\n')
+        out = empty()
+        finish.finish(project({'a.py': '1'}, ['a.py']), widens, 'exit 0', out)
+        patch = (out / 'changes.patch').read_text(encoding='utf-8')
+        self.assertIn('a.py', patch)
+        self.assertNotIn(designation.LIST, patch)
+
     def test_a_patch_cannot_widen_the_list(self):
         for name in (designation.LIST, designation.DECISIONS):
             widens = agent('pathlib.Path("project/%s").write_text("**/*")\n' % name)

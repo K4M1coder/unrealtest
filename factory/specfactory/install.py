@@ -70,11 +70,18 @@ def marked(root, files):
     if not path:
         raise Refused('%s mènerait hors du projet : rien n’est installé' % MARKER)
     ident = mark(root) or uuid.uuid4().hex
-    save(root, files, ident)
+    # An identifier the project already had is used, and stays its own: only one we wrote is ours to remove.
+    made = not path.is_file() or (mark(root) == stored(root).get('marker') and stored(root).get('made', False))
+    save(root, files, ident, made)
     if not path.is_file():
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open('x', encoding='utf-8', newline='\n') as stream:
             stream.write(ident + '\n')
+
+
+def stored(root):
+    path = record(root)
+    return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
 
 
 def recorded(root):
@@ -86,12 +93,13 @@ def recorded(root):
     return dict(held.get('files', {})) if ours else {}
 
 
-def save(root, files, ident=None):
+def save(root, files, ident=None, made=None):
     path = record(root)
     path.parent.mkdir(parents=True, exist_ok=True)
     # Written aside then renamed: an interruption never leaves half a record.
     part = path.with_name(path.name + '.part')
-    held = {'project': str(root), 'folder': identity(root), 'marker': ident or mark(root), 'files': files}
+    held = {'project': str(root), 'folder': identity(root), 'marker': ident or mark(root), 'files': files,
+            'made': stored(root).get('made', False) if made is None else made}
     part.write_text(json.dumps(held, indent=1, sort_keys=True) + '\n', encoding='utf-8')
     part.replace(path)
 
@@ -163,10 +171,10 @@ def uninstall(project):
     if kept:
         save(root, kept)
     else:
-        stored, marker = record(root), inside(root, MARKER)
-        if stored.is_file() and marker and marker.is_file():
+        held, marker = stored(root), inside(root, MARKER)
+        if held.get('made') and held.get('marker') == mark(root) and marker and marker.is_file():
             marker.unlink()
             if marker.parent != root and not any(marker.parent.iterdir()):
                 marker.parent.rmdir()
-        stored.unlink(missing_ok=True)
+        record(root).unlink(missing_ok=True)
     return {'removed': removed, 'kept': sorted(kept)}
