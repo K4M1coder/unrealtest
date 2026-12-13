@@ -76,6 +76,8 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R66 | L’usine est multi-agent, multi-fournisseur et complètement autonome : elle enchaîne spécification, réalisation, relecture et correction sans intervention, dans des limites fixées à l’avance | F20, F18 |
 | R67 | L’usine impose et contrôle dans les projets traités : DDD, SDD, TDD, SOLID, KISS, DRY, objectifs SMART, cycle PDCA | F21 |
 | R68 | L’usine tient le flux Git : une branche et un `git worktree` par agent, rebase et fusion, Keep a Changelog, version sémantique | F22, F3, F4 |
+| R69 | Animations nautiques : sources étudiées et comparées, clips retenus récupérés puis intégrés à l’animation procédurale du Game Animation Sample (`docs/veille/animations-nautiques.md`) | C16, A9, F7 |
+| R70 | L’usine ne copie aux agents que les fichiers désignés ; un agent évalue les cas qui remontent et demande à l’utilisateur les exceptions (`docs/specs/usine-fichiers-designes.md`) | F5, F19 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 
