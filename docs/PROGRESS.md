@@ -38,6 +38,11 @@ Non vérifié : sons de biome, pluie sans son, ligne d’eau sur le personnage e
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-13 — Claude (usine : couverture, vérité des tâches, installation)
+- `factory/` : `check` (T117) et `install`/`uninstall` (T132), 29 tests, essayés depuis une copie hors dépôt.
+- T129 bloquée : les Blueprints du personnage référencent Mover.
+- Suite de l’usine : T133 (outils existants), T118 puis T134 (rétro-spécifications), T135, T136, T137.
+
 ### 2026-12-13 — Claude (rejeu des essais en jeu)
 - Déplacements et véhicules rejoués (`docs/preuves/rejeu-20261213.md`), aussi avec recentrage permanent.
 - T011, T013 à T016, T019, T021 closes. Deux échecs venaient des essais (bateau vers la côte, enchaînement du dérapage).
