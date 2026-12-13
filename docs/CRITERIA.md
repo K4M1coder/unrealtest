@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**44 / 104 critères acquis.**
+**44 / 111 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -29,7 +29,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | B2 | Au moins 5 biomes reconnaissables (plage, désert, prairie, forêt, roche, neige) | 1 | `PlanetShape` |
 | B3 | Forêt dense à trois strates (herbe, sous-bois, arbres), au moins 30 espèces | 1 | 38 espèces configurées |
 | B4 | Détails au sol : rochers, troncs, souches, branches, fleurs | 1 | partiel |
-| B5 | Végétation animée par le vent | 0 |  |
+| B5 | Végétation animée par le vent, avec un mouvement aussi crédible que celui des cheveux | 0 |  |
 | B6 | Fonds marins peuplés (rochers, végétation aquatique) | 0 |  |
 | B7 | Points d'intérêt générés (PCG) : camp, quai, piste, ruines | 0 |  |
 | B8 | Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière) | 1 | Vent, ressac, grondement, oiseaux et insectes par biome synthétisés (testés, non écoutés) ; pas d'effets Niagara d'ambiance |
@@ -96,6 +96,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E11 | Menu de lancement : graine réglable, rappel et réglage des contrôles, départ du jeu | 2 | menu vu en jeu, graine appliquée ; clic à la souris et réouverture F10 non essayés, réglage limité à la disposition du clavier |
 | E12 | Une même graine redonne le même monde (relief, végétation, météo, placements), aussi depuis la ligne de commande des essais | 2 | test et scenario a graine imposee ; faune et placements futurs a brancher ; la meteo depend du temps ecoule |
 | E13 | Panneau d’informations affichable : humidité (air et surfaces), température, déplacement (direction, vitesse), vent, pluie, neige et courant (direction, force), luminosité ; valeurs exactes et testées | 2 | vu à pied ; courant et véhicules non vus ; lux et humidité de l'air sont des estimations de jeu |
+| E14 | Touches, sensibilité de la souris et manette réglables depuis le menu, réglages conservés | 0 |  |
+| E15 | Version empaquetée qui démarre hors de l’éditeur et passe les scénarios | 0 |  |
 
 ## F. Ingénierie
 
@@ -116,6 +118,10 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | F13 | Une preuve vaut pour une révision précise : clôture refusée si le code a changé (testé) | 2 | test_tasks.py 5/5 ; refus constaté en ligne de commande ; non relu par un autre agent, Content non couvert |
 | F14 | Le framework, copié hors du projet, démarre un projet neuf et adopte un projet existant sans écraser de fichier (testé) | 0 |  |
 | F15 | Rétro-ingénierie : tout fichier source couvert ou signalé, chaque exigence sourcée, aucune tâche cochée sans preuve (mesuré contre un projet à réponse connue) | 0 |  |
+| F16 | Toute demande du titulaire est au registre (docs/DEMANDES.md), liée à une exigence, une tâche ou un critère (contrôlé) | 0 |  |
+| F17 | Un changement important n’est clos qu’après la relecture d’un autre agent, et la preuve brute est conservée (contrôlé) | 0 |  |
+| F18 | Arrêt forcé en cours de tâche, relais par un autre fournisseur et travail simultané : provoqués et réussis | 0 |  |
+| F19 | Sur un projet d’essai, le framework termine une implémentation inachevée puis livre une nouveauté ; build et tests verts | 0 |  |
 
 ## G. Monde vivant : eau, traces, destruction
 
@@ -145,6 +151,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G22 | Types de planètes connus (tellurique, désertique, océanique, glacée, volcanique, à atmosphère dense, géante gazeuse, géante de glace, naine, lune) distincts et tirés de la graine | 0 |  |
 | G23 | Orbites et rotations calculées depuis la graine et le temps ; repère du corps le plus influent, changement de repère sans à-coup | 0 |  |
 | G24 | Échauffement à l’entrée atmosphérique selon vitesse et densité de l’air, avec traînée de feu (testé et vu en jeu) | 2 | chute en PIE (captures) ; traits provisoires sans particules ni son, avion non essayé |
+| G25 | Plusieurs étoiles et leur galaxie, tirées de la graine, et voyage entre étoiles | 0 |  |
 
 ## Historique
 

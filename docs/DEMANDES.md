@@ -1,0 +1,91 @@
+# Registre des demandes du titulaire (R62)
+
+Chaque ligne est une demande d’un message, reformulée. Numéros des messages : ordre d’envoi dans la conversation
+ouverte le 2026-12-12 (le premier est 0). L’état d’avancement n’est pas recopié ici : il est dans
+[TASKS.md](TASKS.md) et [CRITERIA.md](CRITERIA.md).
+
+**Type** : `ajout` (nouveau), `correction` (change ou reprend une demande ou un résultat), `méthode` (façon de
+travailler), `question` (réponse attendue, pas de travail en soi).
+
+**À chaque nouveau message** : ajouter ses lignes, puis l’exigence, la tâche et le critère qui manquent.
+`python Scripts/agent/tasks.py check` refuse un ajout ou une correction sans suivi, une référence inconnue, une
+exigence que rien ne demande et un numéro de message sauté. Il ne juge pas si la reformulation est fidèle :
+cela demande une relecture (T139).
+
+| N° | Message | Type | Demande | Exigences | Suivi |
+|---|---|---|---|---|---|
+| D1 | 0, 1 | ajout | Plugins et compétences Anthropic pour Unreal et Unity, puis Unity désactivé | R1 | T001 |
+| D2 | 2 | ajout | Piloter Unreal (MCP, terminal) et terminer la planète procédurale explorable | R2, R3, R4 | T003, E7, A2 |
+| D3 | 3 | méthode | Sous-agents Haiku permis pour les petites tâches répétitives | R10 | AGENTS.md |
+| D4 | 4 | ajout | Trace écrite, cadre commun pour reprendre sans repartir de zéro | R11 | T002, F10 |
+| D5 | 5 | ajout | Qualité graphique comme Unrecord ; environnements comme The Forest, GTA 6, Genesis | R12, R13 | A1, A2, A3, B3, B15, T031, T120 |
+| D6 | 5 | ajout | Déplacements à la Apex, escalade, nage sous-marine, EVA en orbite | R5, R6, R7, R9, R14 | C1, C3, C7, C9, C10, T013, T016, T023 |
+| D7 | 5 | ajout | Critères de succès listés, notés et suivis | R15 | T041 |
+| D8 | 6 | ajout | Document complet, listes de fonctionnalités et de tâches, suivi ; interface simple | R16, R8 | T041, E1, T036 |
+| D9 | 7 | méthode | Spec, domaine et test d’abord, KISS, DRY, SMART, sécurité, performance, changelog, SemVer, une branche par agent | R17 | F1, F2, F3, F4, F5, F6, T043 |
+| D10 | 8 | ajout | Du système entier au grain de sable et au brin d’herbe : niveaux de détail, déchargement selon mémoire et images/s | R18 | A8, B10, E8, T047, T048, T049, T050 |
+| D11 | 9 | ajout | Clavier QWERTY ou AZERTY détecté | R19 | E9, T058 |
+| D12 | 9 | ajout | Dérapage au frein à main | R20 | D8, T059 |
+| D13 | 9 | ajout | Personnage installé et visible dans chaque véhicule | R21 | D9, T060 |
+| D14 | 9 | ajout | Vélo, moto, voiture, course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin, finis avec intérieur, repris des projets d’essai | R22 | D10, T056, T057 |
+| D15 | 9 | ajout | Océan dynamique : vagues, écume, reflets, lumière ; l’eau réagit au personnage, aux objets et au vent | R23 | G1, G2, T061, T062 |
+| D16 | 9 | ajout | Rivières, océans, cascades, grottes, falaises, déserts | R24 | B11, B12, B13, T067, T068, T069 |
+| D17 | 9 | ajout | Kits KitBash3D par Cargo (abonnement) et kits « game ready » | R25 | A9, T055 |
+| D18 | 9 | ajout | Traces dans la neige | R26 | G3, T063 |
+| D19 | 9 | ajout | Végétation qui bouge avec le vent et au passage du joueur | R27 | B5, G4, T025, T064 |
+| D20 | 9 | ajout | Plantes fauchées, arbres abîmés, rochers et falaises destructibles | R28 | G5, G6, T065, T066 |
+| D21 | 9 | ajout | Plus de vêtements et d’accessoires | R29 | C13, T070 |
+| D22 | 9 | méthode | Aucun asset sous le standard sauf mise à niveau facile ; agents explorateurs et critiques, images comparées | R30 | A9, F7, T052, T053, T054 |
+| D23 | 10, 11 | question | Un système d’empreintes existe-t-il déjà (projet, plugins, Fab) ? Regarder avant de construire | R26, R46 | T052, T063 |
+| D24 | 12, 13 | correction | Les cheveux ne se voient pas : en mettre, en cartes ou natifs | R31 | C14, T074 |
+| D25 | 13, 48 | question | Où en est-on, que reste-t-il (jeu, framework) ? | R16 | PROGRESS.md |
+| D26 | 14 | ajout | Cheveux longs avec inertie, déformés par mouvements, collisions et vent | R31 | C14, T074 |
+| D27 | 15 | ajout | Le même vent agit sur la végétation et les tissus | R32 | G4, C15, T051, T075 |
+| D28 | 16 | correction | Herbe et arbres bougent mal, à côté des cheveux | R32, R27 | B5, T025 |
+| D29 | 17 | ajout | Courants marins sur la houle, le rivage et l’écume, océans et rivières | R34 | G7, T077, T085 |
+| D30 | 18 | ajout | Eau transparente, trouble selon profondeur, courant et mouvements | R35 | G8, T078 |
+| D31 | 19 | méthode | Trouver les coûts avec les mesures détaillées d’Unreal | R36 | E10, T080 |
+| D32 | 20 | correction | Trop peu d’herbe au sol : en très grande quantité sans perte de performance | R33 | B14, T076 |
+| D33 | 21 | question | Landscape à l’échelle planétaire, plugins possédés, meilleurs outils ? (réponse : `veille/faune_biomes.md`, `veille/herbe.md`) | R46 | T093 |
+| D34 | 22 | ajout | Étudier la démo Unity (forêt dense, rochers) et des tutoriels transcrits, en tirer une compétence | R37 | B15, F8, T079, T120 |
+| D35 | 23 | ajout | Extensions utiles du marketplace Anthropic | R38 | F9, T082 |
+| D36 | 24 | ajout | Plusieurs agents sans se gêner ; reprendre après panne ou crédits épuisés | R39 | F10, F18, T081, T140 |
+| D37 | 25 | ajout | Cadre indépendant du fournisseur et de l’outil | R40 | F11, T081 |
+| D38 | 26 | correction | Vraiment une « herbe infinie » | R33 | B14, T083 |
+| D39 | 27, 28 | ajout | Recherche fournie sur l’herbe à grande distance : en tirer parti, comparer par la mesure avant d’adopter | R33, R46 | B14, T121 |
+| D40 | 29 | correction | Herbe parfois rase, pas plus haute que la chaussure | R41 | B14, T086 |
+| D41 | 30 | correction | Texture d’herbe au sol beaucoup trop étirée | R3 | A1, T032 |
+| D42 | 31 | ajout | Biomes : désert, marécage, savane, plaine, haute plaine, forêts tropicale, continentale et de montagne, glaciers, pics, océan, fosses, volcanique | R42 | G9, T088, T089 |
+| D43 | 31 | ajout | Climat : soleil, pluie, brouillard, température, neige | R43 | G10, T090, T122 |
+| D44 | 31 | ajout | Végétation sous-marine | R44 | G11, T091 |
+| D45 | 31 | ajout | Animaux marins, terrestres et volants, des insectes aux mastodontes, répartis selon les biomes | R45 | G12, G13, G14, T092, T124 |
+| D46 | 31 | méthode | Chercher plugins et contenus existants à ajouter ou dont s’inspirer | R46 | F8, T093 |
+| D47 | 32 | méthode | Confier des tâches à Codex et Claude par ACP ; paralléliser seulement si pertinent, jamais contre une mesure | R48 | INGENIERIE.md |
+| D48 | 33 | ajout | Essais par entrées clavier et souris minutées, avec métriques | R47 | F12, T094, T130 |
+| D49 | 33 | ajout | Outils cinématiques d’Unreal pour les essais et les prises de vue | R47 | F12, T123 |
+| D50 | 34 | ajout | Audit par Codex : toutes les fonctionnalités et dépendances, évaluation, mesures correctives en tâches ([spec](specs/audit/SPEC.md)) | R48 | T095, T128, T129, T130, T131 |
+| D51 | 35 | question | Arrêt involontaire de l’éditeur pendant un essai (information) | R47 | T094 |
+| D52 | 36, 37 | correction | Aucune note de co-auteur ni mention d’outil dans les commits | R17 | F3, AGENTS.md |
+| D53 | 38 | ajout | Vérifier que n’importe quel agent comprend le cadre et peut reprendre ou renforcer l’équipe | R39, R40 | F11, F18, T140 |
+| D54 | 39 | ajout | Eau et neige sur sol, végétation, animaux, personnes et objets, du desséché au noyé | R49 | G15, G16, G17, G18, T096, T097, T098, T099 |
+| D55 | 40 | ajout | Turbidité et teinte selon profondeur et lieu (marais, rivières, lacs) | R50 | G19, T100 |
+| D56 | 41 | ajout | Planète plus grande pour tous les biomes et reliefs (taille fixée ensuite par D62) | R51 | G20, T101 |
+| D57 | 42 | ajout | Lune et système solaire à tous types de planètes, procédural avec PCG | R52 | G21, G22, T104, T105, T106 |
+| D58 | 42 | ajout | Menu de lancement : graine et contrôles réglables ; la graine pilote tout, pour des essais fiables | R53 | E11, E12, E14, T102, T103, T119 |
+| D59 | 43 | ajout | HUD : humidité, température, déplacement, vent, pluie, neige, courants, luminosité | R54 | E13, T107 |
+| D60 | 44 | ajout | Orbites et rotations ; repère du corps dont on occupe la zone, en l’air, au sol et sous terre | R55 | G23, T108 |
+| D61 | 44 | ajout | Traînées de feu à l’entrée atmosphérique | R56 | G24, T109 |
+| D62 | 47 | correction | Corps à 1 % de leur taille et distances réduites (change D56) | R58 | D11, T115 |
+| D63 | 47 | ajout | Distances entre étoiles et galaxies très raccourcies, donc étoiles et galaxie à générer | R58 | G25, T126 |
+| D64 | 47 | ajout | Cartes à des échelles en puissances de dix (FastNoise2 ou mieux) comme niveaux de définition | R59 | D12, T113, T125 |
+| D65 | 47 | ajout | Origine flottante, par sauts ou continue | R60 | D13, T114, T127 |
+| D66 | 45 | méthode | Rapport fourni sur une usine Spec Kit : toute affirmation importante a une source, une preuve ou son incertitude | R57 | F13, T111 |
+| D67 | 46 | ajout | Preuves rattachées à tâche et révision, preuves brutes, `verify.sh` complet, clôture refusée sinon | R57 | F13, T111, T138 |
+| D68 | 46 | ajout | Relecture indépendante ; épreuves d’interruption, reprise, relais, concurrence et ressources | R57 | F17, F18, T139, T140 |
+| D69 | 46 | méthode | Reproduire avant de corriger, instrumenter le jeu réel, séparer hypothèse, observation et conclusion, backlog d’usine à part | R57 | FABRIQUE.md |
+| D70 | 46 | ajout | Vérifier le recentrage sur les transformations réelles (rayon 3 000 m) : verticale, physique, animations | R57 | T112 |
+| D71 | 49 | ajout | Framework : Spec Kit dans un projet existant et rétro-ingénierie complète de ses documents | R61 | F15, T116, T117, T118, T133, T134 |
+| D72 | 49 | ajout | Puis terminer l’implémentation ou ajouter des nouveautés par de nouvelles specs | R61 | F19, T135, T136 |
+| D73 | 50 | ajout | Framework exportable : démarrer un projet ou s’intégrer dans un projet existant | R61 | F14, T116, T132, T137 |
+| D74 | 51 | correction | Relire toutes les demandes, compléter et corriger la liste des tâches ; sert aussi au framework | R62 | F16, T141 |
+| D75 | 52 | question | Quel agent fait le jeu, la liste, le framework ; où en sont-ils ? | R39 | PROGRESS.md |

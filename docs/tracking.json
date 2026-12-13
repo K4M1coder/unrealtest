@@ -183,7 +183,7 @@
     "T010"
    ],
    "proof": "",
-   "note": "",
+   "note": "Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.",
    "updated": "2026-12-12"
   },
   {
@@ -199,7 +199,7 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "",
+   "note": "Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.",
    "updated": "2026-12-12"
   },
   {
@@ -217,7 +217,7 @@
     "T044"
    ],
    "proof": "",
-   "note": "",
+   "note": "Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.",
    "updated": "2026-12-12"
   },
   {
@@ -234,7 +234,7 @@
     "T044"
    ],
    "proof": "",
-   "note": "",
+   "note": "Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.",
    "updated": "2026-12-12"
   },
   {
@@ -252,7 +252,7 @@
     "T010"
    ],
    "proof": "",
-   "note": "",
+   "note": "Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.",
    "updated": "2026-12-12"
   },
   {
@@ -268,7 +268,7 @@
     "T012"
    ],
    "proof": "",
-   "note": "",
+   "note": "Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.",
    "updated": "2026-12-12"
   },
   {
@@ -321,7 +321,7 @@
     "T010"
    ],
    "proof": "",
-   "note": "",
+   "note": "Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.",
    "updated": "2026-12-12"
   },
   {
@@ -337,7 +337,7 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "",
+   "note": "Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.",
    "updated": "2026-12-12"
   },
   {
@@ -357,7 +357,7 @@
     "T010"
    ],
    "proof": "",
-   "note": "",
+   "note": "Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.",
    "updated": "2026-12-12"
   },
   {
@@ -422,7 +422,7 @@
     "T009"
    ],
    "proof": "",
-   "note": "",
+   "note": "R32 et demande du 12/12 : herbe et arbres doivent bouger aussi bien que les cheveux.",
    "updated": "2026-12-12"
   },
   {
@@ -911,7 +911,7 @@
   {
    "id": "T056",
    "milestone": "M8",
-   "title": "Véhicules terrestres finis avec intérieur : vélo, moto, voiture, course, buggy",
+   "title": "Véhicules terrestres finis avec intérieur : vélo, moto, voiture, course, buggy (repartir des véhicules bien finis, avec intérieur, des projets d’essai locaux)",
    "status": "todo",
    "agent": "",
    "criteria": [
@@ -942,14 +942,14 @@
    "id": "T058",
    "milestone": "M3",
    "title": "Disposition clavier détectée (QWERTY/AZERTY) à pied et en véhicule",
-   "status": "doing",
-   "agent": "Claude",
+   "status": "todo",
+   "agent": "",
    "criteria": [
     "E9"
    ],
    "depends": [],
    "proof": "",
-   "note": "",
+   "note": "Remise à faire le 13/12 : marquée en cours sans réservation active.",
    "updated": "2026-12-12"
   },
   {
@@ -970,14 +970,14 @@
    "id": "T060",
    "milestone": "M3",
    "title": "Personnage au volant : sièges, pose assise, entrée et sortie",
-   "status": "doing",
-   "agent": "Claude",
+   "status": "todo",
+   "agent": "",
    "criteria": [
     "D9"
    ],
    "depends": [],
    "proof": "",
-   "note": "",
+   "note": "Remise à faire le 13/12 : marquée en cours sans réservation active.",
    "updated": "2026-12-12"
   },
   {
@@ -1526,14 +1526,14 @@
    "id": "T099",
    "milestone": "M7",
    "title": "Personnes, animaux, véhicules et objets mouillés et enneigés",
-   "status": "doing",
-   "agent": "Claude",
+   "status": "todo",
+   "agent": "",
    "criteria": [
     "G18"
    ],
    "depends": [],
    "proof": "",
-   "note": "",
+   "note": "Remise à faire le 13/12 : marquée en cours sans réservation active.",
    "updated": "2026-12-13"
   },
   {
@@ -1559,9 +1559,11 @@
    "criteria": [
     "G20"
    ],
-   "depends": [],
+   "depends": [
+    "T115"
+   ],
    "proof": "",
-   "note": "",
+   "note": "Rayon fixé par R58 (1 %) : reste à mesurer les biomes et régler relief, atmosphère et nuages à 64 km.",
    "updated": "2026-12-13"
   },
   {
@@ -1635,7 +1637,7 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "",
+   "note": "R52 demande une génération « avec PCG » : dire ce qui passe par PCG et ce qui reste en C++.",
    "updated": "2026-12-13"
   },
   {
@@ -1683,7 +1685,7 @@
   {
    "id": "T110",
    "milestone": "M7",
-   "title": "Chute libre : le personnage reste en pose en T (animation de chute absente au-delà d'un saut ordinaire)",
+   "title": "Chute libre : pose en T signalée, non reproduite de face (animation de chute présente)",
    "status": "done",
    "agent": "claude",
    "criteria": [],
@@ -1749,7 +1751,7 @@
     "T104"
    ],
    "proof": "",
-   "note": "",
+   "note": "Défaut ouvert : avec un recentrage tous les 3 m, le personnage est projeté après un saut.",
    "updated": "2026-12-13"
   },
   {
@@ -1804,6 +1806,373 @@
    "agent": "",
    "criteria": [
     "F15"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T119",
+   "milestone": "M2",
+   "title": "Menu : réassigner les touches, sensibilité de la souris et manette ; essayer clic et réouverture F10",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E14",
+    "E6",
+    "E11"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T120",
+   "milestone": "M4",
+   "title": "Forêt dense et structures rocheuses au niveau des démos de référence (suite de l’étude Unity)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B15",
+    "B3"
+   ],
+   "depends": [
+    "T079"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T121",
+   "milestone": "M4",
+   "title": "Essayer l’herbe PCG sur GPU sans Landscape et la comparer à l’actuelle (stat gpu, Insights)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B14",
+    "E2"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T122",
+   "milestone": "M4",
+   "title": "Son de la pluie et écoute de contrôle des ambiances de chaque biome",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B8"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T123",
+   "milestone": "M5",
+   "title": "Prises de vue rejouables (Sequencer, Movie Render Queue) pour le contrôle visuel",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F12",
+    "A7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T124",
+   "milestone": "M7",
+   "title": "Faune : modèles et animations au standard visé (mer, terre, air, insectes), licences consignées",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G12",
+    "G13",
+    "G14",
+    "A9"
+   ],
+   "depends": [
+    "T092"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T125",
+   "milestone": "M7",
+   "title": "Niveaux de détail en puissances de dix : hiérarchie du corps au sol, chaque échelle calculée vite",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D12"
+   ],
+   "depends": [
+    "T113",
+    "T115"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T126",
+   "milestone": "M7",
+   "title": "Étoiles et galaxie déterministes, voyage entre étoiles (spec puis code)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G25",
+    "D11"
+   ],
+   "depends": [
+    "T106",
+    "T125"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T127",
+   "milestone": "M7",
+   "title": "Origine flottante continue dans l’espace entre les corps",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D13"
+   ],
+   "depends": [
+    "T105",
+    "T114"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T128",
+   "milestone": "M6",
+   "title": "Sécurité des outils : constructeurs à blanc avec liste, refus d’adresse non locale, rien en version livrée (audit S-002)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F5"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T129",
+   "milestone": "M6",
+   "title": "Retirer les plugins Mover, ChaosMover et MoverExamples après contrôle des références (audit S-003)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C1"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T130",
+   "milestone": "M6",
+   "title": "Mesures de référence : cinq scènes et douze scénarios, images/s, à-coups, mémoire (audit S-001)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E2",
+    "E3",
+    "E4",
+    "F6",
+    "F12"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T131",
+   "milestone": "M6",
+   "title": "Empaqueter une version jouable et la valider (audit S-018)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E15"
+   ],
+   "depends": [
+    "T039"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T132",
+   "milestone": "M0",
+   "title": "Usine : installer Spec Kit en mode new et adopt, sans écraser, désinstallable ; essai hors du dépôt",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F14"
+   ],
+   "depends": [
+    "T116"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T133",
+   "milestone": "M0",
+   "title": "Usine : examiner speckit-baseline, Brownfield et BrownKit avant d’écrire les étapes 2 à 4",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F15"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T134",
+   "milestone": "M0",
+   "title": "Usine : faits, constitution et rétro-spécifications de chaque fonctionnalité (étapes 2 à 4)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F15"
+   ],
+   "depends": [
+    "T118"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T135",
+   "milestone": "M0",
+   "title": "Usine : copie de travail, limites fixées à l’avance et revue par un autre fournisseur (étapes 0 et 7)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F14",
+    "F17"
+   ],
+   "depends": [
+    "T132"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T136",
+   "milestone": "M0",
+   "title": "Usine : achèvement puis nouveautés (converge, implement, nouvelle spec) sur un projet d’essai (étapes 8 et 9)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F19"
+   ],
+   "depends": [
+    "T134",
+    "T135"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T137",
+   "milestone": "M0",
+   "title": "Usine : second projet d’essai, peu documenté et sans Unreal",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F15",
+    "F19"
+   ],
+   "depends": [
+    "T132"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T138",
+   "milestone": "M0",
+   "title": "verify.sh : scénarios, matériaux, LFS et journaux bruts conservés ; commits liés à leur tâche",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F13",
+    "F17"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T139",
+   "milestone": "M0",
+   "title": "Relecture indépendante exigée avant de clore un changement important ; première application",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F17"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T140",
+   "milestone": "M0",
+   "title": "Épreuves de reprise : arrêt forcé, relais entre fournisseurs, accès simultanés, ressources",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F18",
+    "F10"
+   ],
+   "depends": [
+    "T081"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T141",
+   "milestone": "M0",
+   "title": "Registre des demandes du titulaire et son contrôle",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "F16"
    ],
    "depends": [],
    "proof": "",
@@ -1892,7 +2261,7 @@
   },
   {
    "id": "B5",
-   "text": "Végétation animée par le vent",
+   "text": "Végétation animée par le vent, avec un mouvement aussi crédible que celui des cheveux",
    "score": 0,
    "proof": ""
   },
@@ -2389,6 +2758,18 @@
    "proof": "vu à pied ; courant et véhicules non vus ; lux et humidité de l'air sont des estimations de jeu"
   },
   {
+   "id": "E14",
+   "text": "Touches, sensibilité de la souris et manette réglables depuis le menu, réglages conservés",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "E15",
+   "text": "Version empaquetée qui démarre hors de l’éditeur et passe les scénarios",
+   "score": 0,
+   "proof": ""
+  },
+  {
    "id": "G23",
    "text": "Orbites et rotations calculées depuis la graine et le temps ; repère du corps le plus influent, changement de repère sans à-coup",
    "score": 0,
@@ -2399,6 +2780,12 @@
    "text": "Échauffement à l’entrée atmosphérique selon vitesse et densité de l’air, avec traînée de feu (testé et vu en jeu)",
    "score": 2,
    "proof": "chute en PIE (captures) ; traits provisoires sans particules ni son, avion non essayé"
+  },
+  {
+   "id": "G25",
+   "text": "Plusieurs étoiles et leur galaxie, tirées de la graine, et voyage entre étoiles",
+   "score": 0,
+   "proof": ""
   },
   {
    "id": "F13",
@@ -2433,6 +2820,30 @@
   {
    "id": "F15",
    "text": "Rétro-ingénierie : tout fichier source couvert ou signalé, chaque exigence sourcée, aucune tâche cochée sans preuve (mesuré contre un projet à réponse connue)",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "F16",
+   "text": "Toute demande du titulaire est au registre (docs/DEMANDES.md), liée à une exigence, une tâche ou un critère (contrôlé)",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "F17",
+   "text": "Un changement important n’est clos qu’après la relecture d’un autre agent, et la preuve brute est conservée (contrôlé)",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "F18",
+   "text": "Arrêt forcé en cours de tâche, relais par un autre fournisseur et travail simultané : provoqués et réussis",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "F19",
+   "text": "Sur un projet d’essai, le framework termine une implémentation inachevée puis livre une nouveauté ; build et tests verts",
    "score": 0,
    "proof": ""
   }

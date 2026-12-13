@@ -4,18 +4,18 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**45 / 118 tâches vérifiées.**
+**45 / 141 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 10 / 14 |
+| M0 | Socle technique et suivi | 10 / 24 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 6 / 8 |
-| M2 | Déplacements (Apex, escalade, plongée) | 0 / 8 |
+| M2 | Déplacements (Apex, escalade, plongée) | 0 / 9 |
 | M3 | Véhicules, orbite et EVA | 1 / 8 |
-| M4 | Richesse des environnements | 4 / 18 |
-| M5 | Rendu photoréaliste | 1 / 12 |
-| M6 | Performance et finition | 2 / 8 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 20 / 36 |
+| M4 | Richesse des environnements | 4 / 21 |
+| M5 | Rendu photoréaliste | 1 / 13 |
+| M6 | Performance et finition | 2 / 12 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 20 / 40 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -34,6 +34,16 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T116 · Usine : dossier factory/ exportable, inventaire déterministe d'un projet (étape 1), testé hors du dépôt — F14
 - [ ] T117 · Usine : matrice de couverture et vérité des tâches (étapes 5 et 6), testées — F15
 - [ ] T118 · Usine : rétro-spécifier une fonctionnalité de ce projet sans donner docs/ à l'agent, comparer à la réponse attendue — F15
+- [ ] T132 · Usine : installer Spec Kit en mode new et adopt, sans écraser, désinstallable ; essai hors du dépôt — F14 (après T116)
+- [ ] T133 · Usine : examiner speckit-baseline, Brownfield et BrownKit avant d’écrire les étapes 2 à 4 — F15
+- [ ] T134 · Usine : faits, constitution et rétro-spécifications de chaque fonctionnalité (étapes 2 à 4) — F15 (après T118)
+- [ ] T135 · Usine : copie de travail, limites fixées à l’avance et revue par un autre fournisseur (étapes 0 et 7) — F14, F17 (après T132)
+- [ ] T136 · Usine : achèvement puis nouveautés (converge, implement, nouvelle spec) sur un projet d’essai (étapes 8 et 9) — F19 (après T134, T135)
+- [ ] T137 · Usine : second projet d’essai, peu documenté et sans Unreal — F15, F19 (après T132)
+- [ ] T138 · verify.sh : scénarios, matériaux, LFS et journaux bruts conservés ; commits liés à leur tâche — F13, F17
+- [ ] T139 · Relecture indépendante exigée avant de clore un changement important ; première application — F17
+- [ ] T140 · Épreuves de reprise : arrêt forcé, relais entre fournisseurs, accès simultanés, ressources — F18, F10 (après T081)
+- [~] T141 · Registre des demandes du titulaire et son contrôle — F16 **[claude]**
 
 ## M1 — Premier jouable : la planète se voit et se parcourt
 
@@ -42,36 +52,37 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T007 · Carte `PlanetExplorer` : ciel, nuages, lumière, Lumen, mode de jeu, carte par défaut — A2, A3, A4
 - [x] T009 · Vérifier en jeu relief, océan, biomes, végétation ; captures sol et orbite — A1, A4, A5, B1, B2, B3 (après T005)
 - [x] T010 · Vérifier en jeu marcher, courir, sauter, s’accroupir, traversée — C2, C6 (après T005)
-- [ ] T011 · Vérifier le tour de planète (recentrage, gravité, filet de sécurité) — D6 (après T010)
+- [ ] T011 · Vérifier le tour de planète (recentrage, gravité, filet de sécurité) — D6 (après T010) — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
 - [ ] T045 · Point de départ tempéré (loin de la limite des neiges) — B2
 - [x] T094 · Rejeu de scénarios clavier et souris à pas fixe, avec métriques — F12
 
 ## M2 — Déplacements (Apex, escalade, plongée)
 
-- [ ] T012 · Animations de nage, nage sur place, escalade, glissade (squelette UEFN, Python) — C7, C8, C12
-- [ ] T013 · Glissade à élan : pente, direction, slide-hop, contrôle aérien — C3, C4 (après T010, T044)
-- [ ] T014 · Rebond mural — C5 (après T010, T044)
-- [ ] T015 · Vérifier escalade, rétablissement et nage en surface — C7, C8 (après T012, T010)
-- [ ] T016 · Nage sous-marine : plongée 3D, souffle, animation — C9 (après T012)
+- [ ] T012 · Animations de nage, nage sur place, escalade, glissade (squelette UEFN, Python) — C7, C8, C12 — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
+- [ ] T013 · Glissade à élan : pente, direction, slide-hop, contrôle aérien — C3, C4 (après T010, T044) — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
+- [ ] T014 · Rebond mural — C5 (après T010, T044) — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
+- [ ] T015 · Vérifier escalade, rétablissement et nage en surface — C7, C8 (après T012, T010) — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
+- [ ] T016 · Nage sous-marine : plongée 3D, souffle, animation — C9 (après T012) — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
 - [ ] T017 · Ragdoll et relevé, vérifiés en jeu — C11 (après T010)
 - [ ] T018 · Passe de transitions entre tous les états — C12 (après T013, T014, T015, T016, T017)
 - [ ] T044 · Découper le composant personnage (actions, HUD) avec specs et tests — C1, F1, F2 (après T010)
+- [ ] T119 · Menu : réassigner les touches, sensibilité de la souris et manette ; essayer clic et réouverture F10 — E14, E6, E11
 
 ## M3 — Véhicules, orbite et EVA
 
-- [ ] T019 · Voitures Chaos : textures, collisions, montée et descente, conduite — D1, D5 (après T010)
-- [ ] T020 · Maillages bateau, avion et hybride (collisions simples) — D2, D3, D4
-- [ ] T021 · Vérifier bateau, avion, hybride en jeu — D2, D3, D4, D5 (après T020, T010)
+- [ ] T019 · Voitures Chaos : textures, collisions, montée et descente, conduite — D1, D5 (après T010) — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
+- [ ] T020 · Maillages bateau, avion et hybride (collisions simples) — D2, D3, D4 — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
+- [ ] T021 · Vérifier bateau, avion, hybride en jeu — D2, D3, D4, D5 (après T020, T010) — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
 - [ ] T022 · Sortie d’atmosphère et retour au sol sans chargement — D7, A4 (après T021)
 - [ ] T023 · EVA : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage — C10 (après T022)
-- [~] T058 · Disposition clavier détectée (QWERTY/AZERTY) à pied et en véhicule — E9 **[Claude]**
+- [ ] T058 · Disposition clavier détectée (QWERTY/AZERTY) à pied et en véhicule — E9 — Remise à faire le 13/12 : marquée en cours sans réservation active.
 - [x] T059 · Dérapage au frein à main (pneus arrière, couple, aide au contre-braquage) — D8
-- [~] T060 · Personnage au volant : sièges, pose assise, entrée et sortie — D9 **[Claude]**
+- [ ] T060 · Personnage au volant : sièges, pose assise, entrée et sortie — D9 — Remise à faire le 13/12 : marquée en cours sans réservation active.
 
 ## M4 — Richesse des environnements
 
 - [ ] T024 · Sol détaillé : cailloux, branches, troncs, souches, fleurs — B4 (après T009)
-- [ ] T025 · Vent sur la végétation — B5 (après T009)
+- [ ] T025 · Vent sur la végétation — B5 (après T009) — R32 et demande du 12/12 : herbe et arbres doivent bouger aussi bien que les cheveux.
 - [ ] T026 · Végétation et relief lointains (imposteurs ou HLOD maison) — B9 (après T009)
 - [ ] T027 · Fonds marins peuplés — B6 (après T016)
 - [ ] T028 · Points d’intérêt PCG : camp, quai, piste, ruines — B7, E7 (après T009)
@@ -88,6 +99,9 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T079 · Étude de la démo Unity et des tutoriels, compétence de veille — B15, F8
 - [x] T083 · Herbe à perte de vue : anneaux lointains — B14
 - [x] T086 · Herbe rase par plaques et ombres du feuillage figées (R41) — B14
+- [ ] T120 · Forêt dense et structures rocheuses au niveau des démos de référence (suite de l’étude Unity) — B15, B3 (après T079)
+- [ ] T121 · Essayer l’herbe PCG sur GPU sans Landscape et la comparer à l’actuelle (stat gpu, Insights) — B14, E2
+- [ ] T122 · Son de la pluie et écoute de contrôle des ambiances de chaque biome — B8
 
 ## M5 — Rendu photoréaliste
 
@@ -103,6 +117,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T072 · Sous l’eau : brouillard, teinte, collision de caméra — A5
 - [ ] T073 · Orbite : planète lisible et atmosphère en EVA — A5
 - [x] T078 · Eau transparente à turbidité variable — G8
+- [ ] T123 · Prises de vue rejouables (Sequencer, Movie Render Queue) pour le contrôle visuel — F12, A7
 
 ## M6 — Performance et finition
 
@@ -114,6 +129,10 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T040 · Documentation finale et bilan des critères — E5 (après T039)
 - [x] T080 · Profilage Unreal Insights outillé — E10
 - [ ] T112 · Mesurer le recentrage en jeu (rayon 3 km) : verticale, physique, animations
+- [ ] T128 · Sécurité des outils : constructeurs à blanc avec liste, refus d’adresse non locale, rien en version livrée (audit S-002) — F5
+- [ ] T129 · Retirer les plugins Mover, ChaosMover et MoverExamples après contrôle des références (audit S-003) — C1
+- [ ] T130 · Mesures de référence : cinq scènes et douze scénarios, images/s, à-coups, mémoire (audit S-001) — E2, E3, E4, F6, F12
+- [ ] T131 · Empaqueter une version jouable et la valider (audit S-018) — E15 (après T039)
 
 ## M7 — Monde vivant : eau, traces, végétation réactive, destruction
 
@@ -138,21 +157,25 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T096 · Règles d'humidité et de neige par matière (PlanetWetness, testées) — G15
 - [x] T097 · Sol mouillé, desséché et enneigé (matériau du terrain) — G16
 - [x] T098 · Végétation et roches mouillées, desséchées et enneigées — G17
-- [~] T099 · Personnes, animaux, véhicules et objets mouillés et enneigés — G18 **[Claude]**
+- [ ] T099 · Personnes, animaux, véhicules et objets mouillés et enneigés — G18 — Remise à faire le 13/12 : marquée en cours sans réservation active.
 - [x] T100 · Eau trouble et teintée selon la profondeur et le lieu — G19
-- [ ] T101 · Agrandir la planète : mesurer l'étendue de chaque biome, choisir le rayon, ajuster relief, atmosphère et nuages — G20
+- [ ] T101 · Agrandir la planète : mesurer l'étendue de chaque biome, choisir le rayon, ajuster relief, atmosphère et nuages — G20 (après T115) — Rayon fixé par R58 (1 %) : reste à mesurer les biomes et régler relief, atmosphère et nuages à 64 km.
 - [x] T102 · Graine de la partie : ligne de commande et un seul tirage pour tout le monde procédural — E12
 - [x] T103 · Menu de lancement : graine, contrôles, départ — E11
 - [x] T104 · Spec du système solaire (corps, échelles, voyage, types de planètes) avant tout code — G21, G22
 - [ ] T105 · Lune explorable : premier second corps, voyage et atterrissage — G21
-- [ ] T106 · Types de planètes générés par la graine et système solaire — G22, G21
+- [ ] T106 · Types de planètes générés par la graine et système solaire — G22, G21 — R52 demande une génération « avec PCG » : dire ce qui passe par PCG et ce qui reste en C++.
 - [x] T107 · Panneau d'informations du HUD : milieu, déplacement, vent, précipitations, courant, lumière — E13
 - [ ] T108 · Orbites, rotations et repères de référence (corps purs et testés) — G23
 - [x] T109 · Entrée atmosphérique : échauffement et traînée de feu — G24
-- [x] T110 · Chute libre : le personnage reste en pose en T (animation de chute absente au-delà d'un saut ordinaire)
+- [x] T110 · Chute libre : pose en T signalée, non reproduite de face (animation de chute présente)
 - [ ] T113 · Essai de bruit multi-échelle : C++ actuel contre FastNoise2 (vitesse, déterminisme) — D12 (après T104)
-- [~] T114 · Origine flottante : coordonnées à trois étages, sauts près d'un corps, continue dans l'espace — D13 (après T104) **[claude]**
+- [~] T114 · Origine flottante : coordonnées à trois étages, sauts près d'un corps, continue dans l'espace — D13 (après T104) **[claude]** — Défaut ouvert : avec un recentrage tous les 3 m, le personnage est projeté après un saut.
 - [ ] T115 · Échelle 1 % : rayons et distances des corps, planète de 64 km — D11 (après T104)
+- [ ] T124 · Faune : modèles et animations au standard visé (mer, terre, air, insectes), licences consignées — G12, G13, G14, A9 (après T092)
+- [ ] T125 · Niveaux de détail en puissances de dix : hiérarchie du corps au sol, chaque échelle calculée vite — D12 (après T113, T115)
+- [ ] T126 · Étoiles et galaxie déterministes, voyage entre étoiles (spec puis code) — G25, D11 (après T106, T125)
+- [ ] T127 · Origine flottante continue dans l’espace entre les corps — D13 (après T105, T114)
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 
@@ -160,5 +183,5 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T053 · Registre des assets (source, licence, note qualité) et règle d’admission — A9, F7
 - [ ] T054 · Critique visuelle : captures comparées à des références, garder ou écarter — A9
 - [ ] T055 · Importer les kits KitBash3D via Cargo et les convertir (Nanite, matériaux) — A9, B7
-- [ ] T056 · Véhicules terrestres finis avec intérieur : vélo, moto, voiture, course, buggy — D10
+- [ ] T056 · Véhicules terrestres finis avec intérieur : vélo, moto, voiture, course, buggy (repartir des véhicules bien finis, avec intérieur, des projets d’essai locaux) — D10
 - [ ] T057 · Hélicoptère, avion, vaisseau, bateau, sous-marin finis avec intérieur — D10, D2, D3
