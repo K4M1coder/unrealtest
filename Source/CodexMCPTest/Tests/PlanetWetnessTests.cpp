@@ -1,0 +1,94 @@
+#include "Misc/AutomationTest.h"
+#include "PlanetWetness.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+using namespace PlanetWetness;
+
+namespace
+{
+	FSurface Run(FSurface Surface, EMatter Matter, const FExposure& Exposure, double Seconds)
+	{
+		for (double Time = 0.0; Time < Seconds; Time += 1.0)
+		{
+			Surface = Step(Surface, Matter, Exposure, 1.0);
+		}
+		return Surface;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetWetnessTest, "CodexMCPTest.Wetness.SoaksDriesAndSnows",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+bool FPlanetWetnessTest::RunTest(const FString&)
+{
+	TestTrue(TEXT("parched"), Level(0.f, false) == ELevel::Parched);
+	TestTrue(TEXT("dry"), Level(0.1f, false) == ELevel::Dry);
+	TestTrue(TEXT("damp"), Level(0.3f, false) == ELevel::Damp);
+	TestTrue(TEXT("humid"), Level(0.5f, false) == ELevel::Humid);
+	TestTrue(TEXT("wet"), Level(0.7f, false) == ELevel::Wet);
+	TestTrue(TEXT("soaked"), Level(0.8f, false) == ELevel::Soaked);
+	TestTrue(TEXT("waterlogged"), Level(0.95f, false) == ELevel::Waterlogged);
+	TestTrue(TEXT("drowned whatever it held"), Level(0.f, true) == ELevel::Drowned);
+
+	FExposure Downpour;
+	Downpour.Rain = 1.f;
+	TestTrue(TEXT("three minutes of rain soak the ground"),
+		Level(Run(FSurface(), EMatter::Ground, Downpour, 180.0).Water, false) >= ELevel::Soaked);
+	const float Cloth = Run(FSurface(), EMatter::Cloth, Downpour, 30.0).Water;
+	const float Ground = Run(FSurface(), EMatter::Ground, Downpour, 30.0).Water;
+	TestTrue(TEXT("clothes soak faster than the ground"), Cloth > Ground);
+	TestTrue(TEXT("paint sheds most of it"), Run(FSurface(), EMatter::Hard, Downpour, 600.0).Water < 0.75f);
+
+	// Clothes drying in the sun go through every state, one after the other.
+	FExposure Fair;
+	Fair.TemperatureC = 30.0;
+	Fair.Sun = 1.f;
+	Fair.Baseline = 0.02f;
+	FSurface Shirt{ 0.89f, 0.f };
+	int32 Seen = 0;
+	ELevel Last = Level(Shirt.Water, false);
+	for (int32 Second = 0; Second < 900; ++Second)
+	{
+		Shirt = Step(Shirt, EMatter::Cloth, Fair, 1.0);
+		const ELevel Now = Level(Shirt.Water, false);
+		if (Now == Last) continue;
+		TestEqual(TEXT("one state at a time"), int32(Now), int32(Last) - 1);
+		Last = Now;
+		++Seen;
+	}
+	TestEqual(TEXT("down to parched"), Seen, 5);
+	FExposure Cold = Fair;
+	Cold.TemperatureC = 0.0;
+	Cold.Sun = 0.f;
+	TestTrue(TEXT("cold air dries slowly"),
+		Run({ 0.8f, 0.f }, EMatter::Cloth, Cold, 60.0).Water > Run({ 0.8f, 0.f }, EMatter::Cloth, Fair, 60.0).Water);
+
+	FExposure Blizzard;
+	Blizzard.Snow = 1.f;
+	Blizzard.TemperatureC = -5.0;
+	const FSurface White = Run(FSurface(), EMatter::Ground, Blizzard, 180.0);
+	TestTrue(TEXT("snow settles in the cold"), White.Snow > 0.9f);
+	FExposure Thaw;
+	Thaw.TemperatureC = 8.0;
+	const FSurface Melted = Run(White, EMatter::Ground, Thaw, 120.0);
+	TestTrue(TEXT("and melts above freezing"), Melted.Snow < 0.05f);
+	TestTrue(TEXT("leaving water behind"), Melted.Water > 0.3f);
+	Blizzard.TemperatureC = 6.0;
+	TestEqual(TEXT("no snow settles on warm ground"), Run(FSurface(), EMatter::Ground, Blizzard, 120.0).Snow, 0.f);
+
+	FExposure Under;
+	Under.bSubmerged = true;
+	const FSurface Sunk = Step(White, EMatter::Hard, Under, 0.1);
+	TestTrue(TEXT("water washes the snow off and fills everything"), Sunk.Snow == 0.f && Sunk.Water == 1.f);
+
+	TestTrue(TEXT("desert ground is parched"),
+		Level(GroundBaseline({ 30.0, 0.1 }, EPlanetBiome::Desert), false) == ELevel::Parched);
+	TestTrue(TEXT("plains are dry"), Level(GroundBaseline({ 15.0, 0.5 }, EPlanetBiome::Grassland), false) == ELevel::Dry);
+	TestTrue(TEXT("jungle ground is damp"),
+		Level(GroundBaseline({ 27.0, 0.85 }, EPlanetBiome::TropicalForest), false) == ELevel::Damp);
+	TestTrue(TEXT("a marsh is waterlogged"),
+		Level(GroundBaseline({ 15.0, 0.8 }, EPlanetBiome::Marsh), false) == ELevel::Waterlogged);
+	return true;
+}
+
+#endif

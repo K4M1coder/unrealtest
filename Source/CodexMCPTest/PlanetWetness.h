@@ -1,0 +1,39 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "PlanetShape.h"
+
+/**
+ * Water and snow on whatever is out in the open: ground, leaves, clothes, rock or paint. Pure rules, the same
+ * for every surface; the matter only changes how fast it soaks and dries (docs/specs/humidite.md).
+ */
+namespace PlanetWetness
+{
+	enum class ELevel : uint8 { Parched, Dry, Damp, Humid, Wet, Soaked, Waterlogged, Drowned };
+	enum class EMatter : uint8 { Ground, Foliage, Cloth, Hard };
+
+	/** What a surface carries. Water and Snow run from 0 to 1; 0.1 is the look the assets were made with. */
+	struct FSurface
+	{
+		float Water = 0.1f;
+		float Snow = 0.f;
+	};
+
+	/** What the surface is going through. */
+	struct FExposure
+	{
+		float Rain = 0.f;            // 0..1
+		float Snow = 0.f;            // 0..1, snow falling
+		double TemperatureC = 15.0;
+		float Sun = 0.f;             // 0..1
+		float WindCmS = 0.f;
+		bool bSubmerged = false;
+		float Baseline = 0.1f;       // the water this place settles back to
+	};
+
+	CODEXMCPTEST_API ELevel Level(float Water, bool bSubmerged);
+	CODEXMCPTEST_API const TCHAR* LevelName(ELevel Level);
+	CODEXMCPTEST_API FSurface Step(const FSurface& Before, EMatter Matter, const FExposure& Exposure, double Dt);
+	/** Water the ground of a place holds in fair weather: parched in deserts, waterlogged in marshes. */
+	CODEXMCPTEST_API float GroundBaseline(const FPlanetClimate& Climate, EPlanetBiome Biome);
+}

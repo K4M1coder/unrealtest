@@ -1,0 +1,87 @@
+#include "PlanetWetness.h"
+
+namespace PlanetWetness
+{
+	namespace
+	{
+		struct FMatterRates
+		{
+			double Soak;  // seconds of downpour from bone dry to full
+			double Dry;   // seconds from full to bone dry on a mild, still, overcast day
+			float Hold;   // most that rain alone leaves on it
+		};
+		// Ground, foliage, cloth, hard.
+		constexpr FMatterRates Rates[] = { { 150.0, 600.0, 1.f }, { 40.0, 150.0, 0.8f }, { 75.0, 300.0, 0.9f }, { 20.0, 90.0, 0.7f } };
+
+		/** Seconds of steady snowfall for a full cover, and of thaw at 9 degrees to lose it. */
+		constexpr double CoverSeconds = 120.0;
+		constexpr double ThawSeconds = 60.0;
+	}
+
+	ELevel Level(float Water, bool bSubmerged)
+	{
+		if (bSubmerged) return ELevel::Drowned;
+		constexpr float Floors[] = { 0.06f, 0.2f, 0.4f, 0.6f, 0.75f, 0.9f };
+		int32 Index = 0;
+		while (Index < UE_ARRAY_COUNT(Floors) && Water >= Floors[Index]) ++Index;
+		return ELevel(Index);
+	}
+
+	const TCHAR* LevelName(ELevel Level)
+	{
+		static const TCHAR* Names[] = { TEXT("parched"), TEXT("dry"), TEXT("damp"), TEXT("humid"), TEXT("wet"),
+			TEXT("soaked"), TEXT("waterlogged"), TEXT("drowned") };
+		return Names[int32(Level)];
+	}
+
+	FSurface Step(const FSurface& Before, EMatter Matter, const FExposure& Exposure, double Dt)
+	{
+		if (Exposure.bSubmerged) return { 1.f, 0.f };
+
+		const FMatterRates& Rate = Rates[int32(Matter)];
+		FSurface After = Before;
+
+		if (Exposure.TemperatureC <= 1.0)
+		{
+			After.Snow = FMath::Min(1.f, After.Snow + float(Exposure.Snow * Dt / CoverSeconds));
+		}
+		else
+		{
+			const float Melt = FMath::Min(After.Snow, float((Exposure.TemperatureC - 1.0) / 8.0 * Dt / ThawSeconds));
+			After.Snow -= Melt;
+			After.Water = FMath::Min(1.f, After.Water + Melt * 0.6f);
+		}
+
+		if (Exposure.Rain > 0.05f)
+		{
+			// Rain fills up to what the matter holds; it never takes water off.
+			const float Full = FMath::Max(After.Water, Rate.Hold);
+			After.Water = FMath::Min(Full, After.Water + float(Exposure.Rain * Dt / Rate.Soak));
+		}
+		else if (After.Water > Exposure.Baseline && After.Snow < 0.3f)
+		{
+			const double Warmth = FMath::Clamp((Exposure.TemperatureC + 10.0) / 30.0, 0.0, 2.0);
+			const double Air = (1.0 + Exposure.Sun) * (1.0 + Exposure.WindCmS / 600.0);
+			After.Water = FMath::Max(Exposure.Baseline, After.Water - float(Warmth * Air * Dt / Rate.Dry));
+		}
+		else if (After.Water < Exposure.Baseline)
+		{
+			After.Water = FMath::Min(Exposure.Baseline, After.Water + float(Dt / Rate.Dry));
+		}
+		return After;
+	}
+
+	float GroundBaseline(const FPlanetClimate& Climate, EPlanetBiome Biome)
+	{
+		switch (Biome)
+		{
+		case EPlanetBiome::Underwater:
+		case EPlanetBiome::Trench: return 1.f;
+		case EPlanetBiome::Marsh: return 0.93f;
+		case EPlanetBiome::Beach: return 0.45f;
+		case EPlanetBiome::Snow:
+		case EPlanetBiome::Glacier: return 0.3f;
+		default: return float(0.02 + 0.5 * FMath::Square(FMath::Clamp(Climate.Moisture, 0.0, 1.0)));
+		}
+	}
+}
