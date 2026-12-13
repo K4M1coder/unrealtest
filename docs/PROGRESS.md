@@ -8,7 +8,11 @@ Fait récemment : quinze biomes et climat, végétation et teinte par biome, mé
 audit complet (`docs/specs/audit/`, lire son README : réserves et ordre conseillé).
 
 Suite, dans cet ordre (`tasks.py next` liste d’abord T058 et T060, commencées avant et dont l’état est à
-revérifier) :
+revérifier). Demandes les plus récentes d’abord :
+- R49 (`docs/specs/humidite.md`) : règles faites et testées (`PlanetWetness`) ; restent le sol (T097), la
+  végétation (T098), les personnes et objets (T099).
+- R50 : eau trouble selon le lieu (T100, même spec). R51 : planète agrandie si utile (T101).
+Puis :
 1. Performance : environ 20 à 22 ms pour 16,7 visés au point de départ actuel (67 900 instances pour un budget
    de 60 000) ; mer et vol à remesurer avec `perf_scenes.py` lancé dans le jeu, machine au repos.
 2. Végétation sous-marine (T091).

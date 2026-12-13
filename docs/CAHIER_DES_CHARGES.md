@@ -56,6 +56,9 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R46 | Chercher les plugins et contenus existants à ajouter au projet ou dont s’inspirer | F8 |
 | R47 | Tests de déplacement et d’interaction par clavier et souris simulés selon une ligne de temps, avec métriques, reproductibles ; outils cinématiques d’Unreal pour les prises de vue | F12 |
 | R48 | Audit complet : liste intégrale des fonctionnalités et des dépendances, évaluation de chacune face à l’état de l’art, spec des corrections ; délégation à Codex et Claude par ACP | F8 |
+| R49 | L’eau et la neige agissent sur le sol, la végétation, les animaux, les personnes et tout objet exposé, avec des états distincts : desséché, sec, légèrement humide, très humide, mouillé, trempé, détrempé, noyé | G15, G16, G17, G18 |
+| R50 | L’eau est plus ou moins trouble selon la profondeur et le lieu : verdâtre ou boueuse dans les marais, les cours d’eau et les lacs | G19 |
+| R51 | La planète peut être plus grande si nécessaire pour faire tenir tous les biomes et la variété des reliefs | G20 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

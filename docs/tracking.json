@@ -1479,6 +1479,90 @@
    "proof": "docs/specs/audit : 140 sections, sbom 87 composants, 18 taches, matrice complete verifiee par script",
    "note": "",
    "updated": "2026-12-13"
+  },
+  {
+   "id": "T096",
+   "milestone": "M7",
+   "title": "Règles d'humidité et de neige par matière (PlanetWetness, testées)",
+   "status": "done",
+   "agent": "Claude",
+   "criteria": [
+    "G15"
+   ],
+   "depends": [],
+   "proof": "Test Wetness.SoaksDriesAndSnows, 29/29",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T097",
+   "milestone": "M7",
+   "title": "Sol mouillé, desséché et enneigé (matériau du terrain)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G16"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T098",
+   "milestone": "M7",
+   "title": "Végétation et roches mouillées, desséchées et enneigées",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G17"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T099",
+   "milestone": "M7",
+   "title": "Personnes, animaux, véhicules et objets mouillés et enneigés",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G18"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T100",
+   "milestone": "M7",
+   "title": "Eau trouble et teintée selon la profondeur et le lieu",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G19"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
+  },
+  {
+   "id": "T101",
+   "milestone": "M7",
+   "title": "Agrandir la planète : mesurer l'étendue de chaque biome, choisir le rayon, ajuster relief, atmosphère et nuages",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G20"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-13"
   }
  ],
  "criteria": [
@@ -1630,7 +1714,7 @@
    "id": "C1",
    "text": "Un seul système de déplacement (CharacterMovement + `SandboxCharacter_CMC`)",
    "score": 2,
-   "proof": "2026-12-12 : personnages Mover, modes de déplacement et niveaux de démonstration supprimés ; la carte charge 610 assets de moins ; essai scripté complet sans erreur ; restent des données d'animation inertes"
+   "proof": "2026-12-13 : le jeu n'utilise que CharacterMovement ; les extensions Mover, ChaosMover et MoverExamples restent activées (9 assets les référencent, voir audit S-003)"
   },
   {
    "id": "C2",
@@ -1846,13 +1930,13 @@
    "id": "F2",
    "text": "Tests automatisés du domaine qui passent (`test.sh`)",
    "score": 2,
-   "proof": "test.sh : 4/4"
+   "proof": "2026-12-13 : test.sh 29/29"
   },
   {
    "id": "F3",
    "text": "Une branche par agent, rebasée puis fusionnée ; `master` compile",
    "score": 2,
-   "proof": "branche agent/claude fusionnée dans master (avance rapide) ; build et tests 4/4"
+   "proof": "2026-12-13 : branches agent/claude avancées dans master et main ; build et tests 29/29"
   },
   {
    "id": "F4",
@@ -1900,7 +1984,7 @@
    "id": "F11",
    "text": "Cadre utilisable par tout fournisseur et outil d’agent",
    "score": 1,
-   "proof": "Fichiers et scripts neutres ; aucun essai avec un autre fournisseur"
+   "proof": "2026-12-13 : essai à froid par Codex, 4/10 : reprise lisible mais bootstrap, suivi des réservations et verify.sh à renforcer"
   },
   {
    "id": "G1",
@@ -1991,6 +2075,42 @@
    "text": "Scénarios rejouables : entrées clavier et souris minutées à pas de temps fixe, métriques vérifiées",
    "score": 2,
    "proof": "vraies touches AZERTY/QWERTY a pas fixe 60, releves identiques"
+  },
+  {
+   "id": "G15",
+   "text": "Huit états d’eau, de desséché à noyé, et couche de neige : règles par matière, mouillage, séchage, fonte (testés)",
+   "score": 2,
+   "proof": "test : huit états, pluie, séchage état par état, neige et fonte, fond par biome ; pas encore visible en jeu"
+  },
+  {
+   "id": "G16",
+   "text": "Le sol montre son état : pâli, assombri, brillant, flaques, neige déposée ; fond propre au lieu (désert, marais, berges)",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G17",
+   "text": "La végétation et les roches montrent pluie, neige et sécheresse",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G18",
+   "text": "Personnes, animaux, véhicules et objets se mouillent (jusqu’à la ligne d’eau), s’enneigent et sèchent",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G19",
+   "text": "Couleur et transparence de l’eau selon la profondeur et le lieu : limpide au large, trouble, verte ou brune en marais, rivière et lac",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G20",
+   "text": "Taille de la planète adaptée : chaque biome et chaque type de relief occupe une étendue praticable, sans perte de fluidité",
+   "score": 0,
+   "proof": ""
   }
  ],
  "history": [
@@ -2001,8 +2121,8 @@
   },
   {
    "date": "2026-12-13",
-   "got": 35,
-   "total": 85
+   "got": 36,
+   "total": 91
   }
  ]
 }

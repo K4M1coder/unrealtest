@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**35 / 85 critères acquis.**
+**36 / 91 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -45,7 +45,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
-| C1 | Un seul système de déplacement (CharacterMovement + `SandboxCharacter_CMC`) | 2 | 2026-12-12 : personnages Mover, modes de déplacement et niveaux de démonstration supprimés ; la carte charge 610 assets de moins ; essai scripté complet sans erreur ; restent des données d'animation inertes |
+| C1 | Un seul système de déplacement (CharacterMovement + `SandboxCharacter_CMC`) | 2 | 2026-12-13 : le jeu n'utilise que CharacterMovement ; les extensions Mover, ChaosMover et MoverExamples restent activées (9 assets les référencent, voir audit S-003) |
 | C2 | Marcher, courir, sprinter, s'accroupir, sauter avec animations fluides (motion matching) | 2 | PIE scripté : course, sprint, accroupi, saut (captures) ; fluidité non jugée en mouvement |
 | C3 | Glissade Apex : élan conservé, accélération en descente, direction contrôlable | 2 | playtest PIE 2026-12-12 : glissade à élan conservé, 823 puis 667 cm/s ; règle testée (Moves.Slide) |
 | C4 | Saut glissé et enchaînements conservant l'élan (slide-hop), contrôle aérien | 2 | playtest PIE 2026-12-12 : saut glissé conservant 749 cm/s |
@@ -96,8 +96,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
 | F1 | Chaque fonctionnalité a une spec avec critères d’acceptation avant son code | 1 | modèle et spec planète |
-| F2 | Tests automatisés du domaine qui passent (`test.sh`) | 2 | test.sh : 4/4 |
-| F3 | Une branche par agent, rebasée puis fusionnée ; `master` compile | 2 | branche agent/claude fusionnée dans master (avance rapide) ; build et tests 4/4 |
+| F2 | Tests automatisés du domaine qui passent (`test.sh`) | 2 | 2026-12-13 : test.sh 29/29 |
+| F3 | Une branche par agent, rebasée puis fusionnée ; `master` compile | 2 | 2026-12-13 : branches agent/claude avancées dans master et main ; build et tests 29/29 |
 | F4 | README, changelog et version sémantique tenus et cohérents | 2 | tasks.py check |
 | F5 | Sécurité : accès éditeur local seulement, aucun secret dans le dépôt | 2 | liaison 127.0.0.1 et TTL 0 (source UE) ; contrôle des secrets avant commit |
 | F6 | Budget de performance défini et mesuré à chaque version | 1 | budget écrit, rien de mesuré |
@@ -105,7 +105,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | F8 | Veille outillée : transcriptions et documentation, compétence réutilisable | 2 | yt.py : 6 transcriptions extraites ; docs/veille/herbe.md |
 | F9 | Extensions utiles installées | 2 | claude plugin list : 14 extensions installées et activées |
 | F10 | Travail parallèle et reprise sans conflit | 2 | test_coord.py 8/8 ; second agent refusé sur l'éditeur par ue.sh |
-| F11 | Cadre utilisable par tout fournisseur et outil d’agent | 1 | Fichiers et scripts neutres ; aucun essai avec un autre fournisseur |
+| F11 | Cadre utilisable par tout fournisseur et outil d’agent | 1 | 2026-12-13 : essai à froid par Codex, 4/10 : reprise lisible mais bootstrap, suivi des réservations et verify.sh à renforcer |
 | F12 | Scénarios rejouables : entrées clavier et souris minutées à pas de temps fixe, métriques vérifiées | 2 | vraies touches AZERTY/QWERTY a pas fixe 60, releves identiques |
 
 ## G. Monde vivant : eau, traces, destruction
@@ -126,10 +126,16 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G12 | Faune marine vivante, des petits bancs aux grands animaux, répartie par biome | 0 |  |
 | G13 | Faune terrestre, des insectes aux mastodontes, répartie par biome | 0 |  |
 | G14 | Faune volante (insectes, oiseaux, grands planeurs) répartie par biome | 0 |  |
+| G15 | Huit états d’eau, de desséché à noyé, et couche de neige : règles par matière, mouillage, séchage, fonte (testés) | 2 | test : huit états, pluie, séchage état par état, neige et fonte, fond par biome ; pas encore visible en jeu |
+| G16 | Le sol montre son état : pâli, assombri, brillant, flaques, neige déposée ; fond propre au lieu (désert, marais, berges) | 0 |  |
+| G17 | La végétation et les roches montrent pluie, neige et sécheresse | 0 |  |
+| G18 | Personnes, animaux, véhicules et objets se mouillent (jusqu’à la ligne d’eau), s’enneigent et sèchent | 0 |  |
+| G19 | Couleur et transparence de l’eau selon la profondeur et le lieu : limpide au large, trouble, verte ou brune en marais, rivière et lac | 0 |  |
+| G20 | Taille de la planète adaptée : chaque biome et chaque type de relief occupe une étendue praticable, sans perte de fluidité | 0 |  |
 
 ## Historique
 
 | Date | Acquis | Total |
 |---|---|---|
 | 2026-12-12 | 30 | 78 |
-| 2026-12-13 | 35 | 85 |
+| 2026-12-13 | 36 | 91 |
