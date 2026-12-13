@@ -156,6 +156,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|World")
 	float RecenterDegrees = 0.6f;
 
+	/** Distance from the world origin beyond which the world is moved back around the player, cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|World", meta = (ClampMin = "10000"))
+	double RebaseDistance = 200000.0;
+
+	/** Sum of those moves: where the world's starting origin is now. */
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Planet|World")
+	FVector OriginShift = FVector::ZeroVector;
+
 	/** Land vehicle (a Chaos wheeled vehicle). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")
 	TSubclassOf<APawn> CarClass;
@@ -226,7 +234,8 @@ public:
 	UFUNCTION(BlueprintCallable, CallInEditor, Category = "Planet")
 	void Regenerate();
 
-	/** Turns the planet around Pivot so that "up" at Pivot becomes the world Z axis. Gravity can then stay default. */
+	/** Turns the planet around Pivot so that "up" at Pivot becomes the world Z axis. Gravity can then stay default.
+	 * A pivot far from the world origin is brought back to it, with everything that lives on the planet. */
 	UFUNCTION(BlueprintCallable, Category = "Planet|World")
 	void Recenter(const FVector& Pivot);
 
@@ -362,6 +371,8 @@ private:
 	void SetCellSolid(FCell& Cell, bool bSolid);
 	void AttachExplorer();
 	void RecenterOnPlayer();
+	void HoldCameraLag(AActor* Actor);
+	double RebaseLimit() const;
 	void UpdateVehicles(const FVector& PlayerLocation);
 	APawn* SpawnCar(FParkedCar& Car);
 	FVector FindSiteNear(const FVector& Dir, double MinDistance, bool bWater, const TArray<FVector>& Taken) const;
