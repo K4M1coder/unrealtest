@@ -2290,17 +2290,18 @@
    "id": "T147",
    "milestone": "M0",
    "title": "Usine : une branche et un git worktree par agent, rebase et fusion contrôlés",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "F22"
    ],
    "depends": [
     "T132"
    ],
-   "proof": "",
+   "proof": "factory/tests/test_flow 7 essais (77/77) ; flow start puis finish réels sur un dépôt neuf : fusion en avance rapide, worktree retiré",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "af93fe5839d1913eb0b399e6c96793ec234005c7"
   },
   {
    "id": "T148",
