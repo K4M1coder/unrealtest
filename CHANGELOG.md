@@ -9,6 +9,9 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   et opaque. `start_editor.sh` signale désormais tout matériau du projet qui ne compile pas.
 - Sous l’eau, les jupes de mer ne forment plus de murs.
 
+- Texture du sol étirée : répétition ramenée à 1,5 m, la grande copie réservée au lointain ; la prairie n’est
+  plus délavée par un reste de neige.
+
 ### Supprimé
 - Personnages Mover (et ragdoll Mover), leurs modes de déplacement, les niveaux RagdollLevel et NPCLevel, deux
   notifications d’animation et la zone zéro-G de démonstration, anciennes sauvegardes du prototype.

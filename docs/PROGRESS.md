@@ -16,6 +16,10 @@ Essai complet : éditeur ouvert, PIE, `sh Scripts/agent/ue.sh Scripts/agent/play
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-13 — Claude (texture du sol, essais de performance)
+- Retour du titulaire : texture d’herbe au sol étirée. Corrigé dans `build_materials.py`, vu après redémarrage.
+- Essais proposés par Opus sur la performance : aucun gain utile (tableau dans `PERF.md`).
+
 ### 2026-12-13 — Claude (sons par biome)
 - Oiseaux et insectes synthétisés selon le biome sous la caméra (règles et signal testés). Non écoutés.
 
