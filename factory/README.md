@@ -44,6 +44,11 @@ personnels n’étant pas lus, un dépôt à fichiers LFS n’est pas pris en ch
 (Keep a Changelog) et la version (SemVer, fichier `VERSION`), puis publie : le numéro suivant se déduit des
 rubriques non publiées (retrait : majeur, mineur avant 1.0 ; ajout ou changement : mineur ; correction : correctif).
 
+`rules start CHEMIN` écrit les règles (DDD, SDD, TDD, SOLID, KISS, DRY, SMART, PDCA) dans
+`.specify/memory/engineering.md` sans rien remplacer ; `rules check CHEMIN [--since REV]` contrôle ce qu’un
+programme peut voir : spécification avec critères d’acceptation, tâches qui nomment un fichier, commits de code
+accompagnés d’un essai et d’une tâche. Le reste se juge par la relecture d’un autre agent, et l’outil le dit.
+
 `finish` copie code, documents et réglages (`--include` pour des données ou des ressources), fait travailler l’agent
 dans cette copie (`--agent "claude -p --permission-mode acceptEdits --strict-mcp-config"`),
 puis lance `--verify` sur une copie neuve où le correctif est appliqué, et rend `changes.patch`, à relire puis appliquer avec `git apply`. La vérification

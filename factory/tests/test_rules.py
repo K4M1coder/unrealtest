@@ -1,0 +1,82 @@
+"""python -m unittest discover -s tests   (from the factory folder)"""
+import pathlib
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
+from specfactory import rules  # noqa: E402
+
+
+def git(root, *args):
+    return subprocess.run(['git', '-C', str(root), *args], check=True, capture_output=True, text=True).stdout.strip()
+
+
+def write(root, files):
+    for name, text in files.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text, encoding='utf-8')
+
+
+def repository(files):
+    root = pathlib.Path(tempfile.mkdtemp())
+    git(root, 'init', '-q', '-b', 'main')
+    for key, value in (('user.name', 't'), ('user.email', 't@localhost'), ('commit.gpgsign', 'false')):
+        git(root, 'config', key, value)
+    write(root, files)
+    git(root, 'add', '-A')
+    git(root, 'commit', '-qm', 'chore: start', '--allow-empty')
+    return root
+
+
+def commit(root, message, files):
+    write(root, files)
+    git(root, 'add', '-A')
+    git(root, 'commit', '-qm', message)
+
+
+SOUND = {'specs/001-sum/spec.md': '# Sum\n\n## Critères d’acceptation\n- 1 + 1 = 2\n',
+         'specs/001-sum/tasks.md': '- [ ] T001 Add the sum in src/sum.py\n'}
+
+
+class Rules(unittest.TestCase):
+    def test_the_rules_are_written_once_and_say_what_is_not_checked(self):
+        root = pathlib.Path(tempfile.mkdtemp())
+        path = rules.start(root)
+        text = path.read_text(encoding='utf-8')
+        for word in ('DDD', 'SDD', 'TDD', 'SOLID', 'KISS', 'DRY', 'SMART', 'PDCA', 'relecture'):
+            self.assertIn(word, text)
+        with self.assertRaises(rules.Refused):
+            rules.start(root)
+
+    def test_a_sound_project_passes(self):
+        root = repository(SOUND)
+        since = git(root, 'rev-parse', 'HEAD')
+        commit(root, 'feat: sum (T001)', {'src/sum.py': 'x = 2\n', 'tests/test_sum.py': 'pass\n'})
+        self.assertEqual(rules.check(root, since), [])
+
+    def test_a_specification_must_exist_and_say_how_it_is_accepted(self):
+        root = repository({'specs/001-sum/spec.md': '# Sum\n', 'specs/002-other/tasks.md': '- [ ] T002 in a/b.py\n'})
+        found = rules.check(root)
+        self.assertIn('001-sum : aucun critère d’acceptation', found)
+        self.assertIn('001-sum : tasks.md absent', found)
+        self.assertIn('002-other : spec.md absent', found)
+
+    def test_a_task_names_what_it_changes(self):
+        root = repository(dict(SOUND, **{'specs/001-sum/tasks.md': '- [ ] T001 Make it better\n'}))
+        self.assertIn('001-sum T001 : aucun fichier nommé, donc rien de mesurable', rules.check(root))
+
+    def test_code_comes_with_its_test_and_its_task(self):
+        root = repository(SOUND)
+        since = git(root, 'rev-parse', 'HEAD')
+        commit(root, 'feat: sum (T001)', {'src/sum.py': 'x = 2\n'})
+        commit(root, 'fix: typo', {'src/sum.py': 'x = 3\n', 'tests/test_sum.py': 'pass\n'})
+        commit(root, 'docs: words', {'README.md': 'hello\n'})
+        found = rules.check(root, since)
+        self.assertEqual([f.split(' : ', 1)[1] for f in found], ['code sans essai', 'aucune tâche citée'])
+
+
+if __name__ == '__main__':
+    unittest.main()
