@@ -94,6 +94,8 @@ struct FPlanetChunkData
 struct FPlanetScatterData
 {
 	FVector Center = FVector::ZeroVector;
+	/** Water the leaves of this place hold in fair weather: only dry lands are below plain dry. */
+	float Water = 0.1f;
 	/** One array per species index, relative to Center. */
 	TArray<TArray<FTransform>> Instances;
 };
