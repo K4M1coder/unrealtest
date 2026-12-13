@@ -40,6 +40,11 @@ class ProofRevision(unittest.TestCase):
         git(self.root, 'commit', '-qam', 'two')
         self.assertEqual(tasks.changed_since(self.rev, self.root), ['Source/a.cpp'])
 
+    def test_the_factory_is_code_too(self):
+        (self.root / 'factory').mkdir()
+        (self.root / 'factory/a.py').write_text('1')
+        self.assertEqual(tasks.changed_since(self.rev, self.root), ['factory/a.py'])
+
     def test_an_unknown_revision_is_refused(self):
         self.assertIsNone(tasks.resolve('0' * 40, self.root))
         self.assertEqual(tasks.resolve(self.rev[:8], self.root), self.rev)
