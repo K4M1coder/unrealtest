@@ -40,6 +40,7 @@ def main():
     whole.add_argument('--without-docs', action='store_true')
     whole.add_argument('--exclude', action='append', default=[])
     whole.add_argument('--max-features', type=int, default=12)
+    whole.add_argument('--revisions', type=int, default=1, help='times the writer may correct a refused specification')
     whole.add_argument('--timeout', type=int, default=1800, help='seconds allowed to each agent call')
     end = commands.add_parser('finish', help='an agent finishes the open tasks in a copy; you get a patch')
     end.add_argument('project')
@@ -117,7 +118,7 @@ def main():
         try:
             if args.command == 'adopt':
                 report = adopt.adopt(args.project, args.agent, args.reviewer, args.out, not args.without_docs,
-                                     args.exclude, args.max_features, args.timeout)
+                                     args.exclude, args.max_features, args.timeout, args.revisions)
             else:
                 report = finish.finish(args.project, args.agent, args.verify, args.out, args.request, args.timeout,
                                        args.include)

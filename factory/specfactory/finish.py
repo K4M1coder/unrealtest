@@ -40,10 +40,21 @@ def state(folder):
             for f in folder.rglob('*') if f.is_file()}
 
 
+def tasks_of(root, marks):
+    """The tasks under specs/ whose box holds one of `marks`, as « feature T001 »."""
+    found = []
+    for tasks in sorted(root.glob('specs/*/tasks.md')):
+        text = tasks.read_text(encoding='utf-8-sig', errors='replace')
+        found += ['%s %s' % (tasks.parent.name, ident) for mark, ident, _ in coverage.TASK.findall(text)
+                  if mark in marks]
+    return found
+
+
 def finish(project, agent, verify, out, request='', timeout=3600, include=()):
     root, out = pathlib.Path(project).resolve(), pathlib.Path(out).resolve()
     if out.is_relative_to(root):
         raise describe.Refused('la sortie doit être hors du projet')
+    asked = tasks_of(root, ' ')
     with tempfile.TemporaryDirectory() as shared, tempfile.TemporaryDirectory() as private:
         # The agent is started in `shared`; the history lives elsewhere, under a name it is never given. It runs
         # as the same user and could still find it: the history is checked before Git reads it again.
@@ -93,11 +104,11 @@ def finish(project, agent, verify, out, request='', timeout=3600, include=()):
         if refused:
             problems.append(refused)
         problems += [p for p in report['problems'] if 'vérification' not in p]
-        still_open = []
-        for tasks in sorted(judged.glob('specs/*/tasks.md')):
-            text = tasks.read_text(encoding='utf-8-sig', errors='replace')
-            still_open += ['%s %s' % (tasks.parent.name, ident) for mark, ident, _ in coverage.TASK.findall(text)
-                           if mark == ' ']
+        still_open = tasks_of(judged, ' ')
+        # A task erased or renamed is not a task done.
+        gone = sorted(set(asked) - set(still_open) - set(tasks_of(judged, 'xX')))
+        if gone:
+            problems.append('tâches disparues : ' + ', '.join(gone))
         if still_open:
             problems.append('tâches encore ouvertes : ' + ', '.join(still_open))
         fresh.cleanup()
