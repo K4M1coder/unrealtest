@@ -4,18 +4,18 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**45 / 141 tâches vérifiées.**
+**48 / 141 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 10 / 24 |
+| M0 | Socle technique et suivi | 12 / 24 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 6 / 8 |
 | M2 | Déplacements (Apex, escalade, plongée) | 0 / 9 |
 | M3 | Véhicules, orbite et EVA | 1 / 8 |
 | M4 | Richesse des environnements | 4 / 21 |
 | M5 | Rendu photoréaliste | 1 / 13 |
 | M6 | Performance et finition | 2 / 12 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 20 / 40 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 21 / 40 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -31,7 +31,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T082 · Extensions du marketplace Anthropic — F9
 - [x] T095 · Audit complet : fonctionnalités, SBOM, évaluation et spec (R48) — F8
 - [x] T111 · Usine P1 : preuve et réservation rattachées à une révision Git — F13
-- [ ] T116 · Usine : dossier factory/ exportable, inventaire déterministe d'un projet (étape 1), testé hors du dépôt — F14
+- [x] T116 · Usine : dossier factory/ exportable, inventaire déterministe d'un projet (étape 1), testé hors du dépôt — F14
 - [ ] T117 · Usine : matrice de couverture et vérité des tâches (étapes 5 et 6), testées — F15
 - [ ] T118 · Usine : rétro-spécifier une fonctionnalité de ce projet sans donner docs/ à l'agent, comparer à la réponse attendue — F15
 - [ ] T132 · Usine : installer Spec Kit en mode new et adopt, sans écraser, désinstallable ; essai hors du dépôt — F14 (après T116)
@@ -43,7 +43,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T138 · verify.sh : scénarios, matériaux, LFS et journaux bruts conservés ; commits liés à leur tâche — F13, F17
 - [ ] T139 · Relecture indépendante exigée avant de clore un changement important ; première application — F17
 - [ ] T140 · Épreuves de reprise : arrêt forcé, relais entre fournisseurs, accès simultanés, ressources — F18, F10 (après T081)
-- [~] T141 · Registre des demandes du titulaire et son contrôle — F16 **[claude]**
+- [x] T141 · Registre des demandes du titulaire et son contrôle — F16
 
 ## M1 — Premier jouable : la planète se voit et se parcourt
 
@@ -170,7 +170,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T109 · Entrée atmosphérique : échauffement et traînée de feu — G24
 - [x] T110 · Chute libre : pose en T signalée, non reproduite de face (animation de chute présente)
 - [ ] T113 · Essai de bruit multi-échelle : C++ actuel contre FastNoise2 (vitesse, déterminisme) — D12 (après T104)
-- [~] T114 · Origine flottante : coordonnées à trois étages, sauts près d'un corps, continue dans l'espace — D13 (après T104) **[claude]** — Défaut ouvert : avec un recentrage tous les 3 m, le personnage est projeté après un saut.
+- [x] T114 · Origine flottante : coordonnées à trois étages, sauts près d'un corps, continue dans l'espace — D13 (après T104)
 - [ ] T115 · Échelle 1 % : rayons et distances des corps, planète de 64 km — D11 (après T104)
 - [ ] T124 · Faune : modèles et animations au standard visé (mer, terre, air, insectes), licences consignées — G12, G13, G14, A9 (après T092)
 - [ ] T125 · Niveaux de détail en puissances de dix : hiérarchie du corps au sol, chaque échelle calculée vite — D12 (après T113, T115)
