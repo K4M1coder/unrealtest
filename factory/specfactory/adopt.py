@@ -38,7 +38,7 @@ Réponds uniquement par une ligne par écart, ou par la seule ligne « Aucun éc
 Spécification à relire :
 """
 FEATURE = re.compile(r'^- (F\d+) \[([^\]]+)\] ([^:\n]+?)\s*(?::(.*))?$', re.M)
-FINDING = re.compile(r'^- (A\d+) \[(bloquant|mineur)\]', re.M)
+FINDING = re.compile(r'^(?:- )?(A\d+) \[(bloquant|mineur)\]', re.M)
 
 
 def slug(text):

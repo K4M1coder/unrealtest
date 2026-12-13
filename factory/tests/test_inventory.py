@@ -1,6 +1,8 @@
 """python -m unittest discover -s tests   (from the factory folder)"""
 import json
 import pathlib
+from unittest import mock
+import os
 import shutil
 import subprocess
 import sys
@@ -113,6 +115,18 @@ class Inventory(unittest.TestCase):
         start = time.monotonic()
         inventory.take(root)
         self.assertLess(time.monotonic() - start, 5)
+
+    def test_tools_are_never_taken_from_the_current_folder(self):
+        hostile = project({'git.exe': '', 'git': '', 'git.bat': ''})
+        for name in ('git', 'git.exe'):
+            os.chmod(hostile / name, 0o755)
+        here = os.getcwd()
+        os.chdir(hostile)
+        self.addCleanup(os.chdir, here)
+        with mock.patch.dict(os.environ, PATH=os.pathsep.join(['.', '', str(hostile), os.environ['PATH']])):
+            found = pathlib.Path(inventory.executable('git'))
+        self.assertNotEqual(found.parent.resolve(), hostile.resolve())
+        self.assertTrue(found.is_absolute())
 
     def test_works_once_copied_away(self):
         away = pathlib.Path(tempfile.mkdtemp()) / 'factory'

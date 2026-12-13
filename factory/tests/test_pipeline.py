@@ -73,6 +73,10 @@ class Adopt(unittest.TestCase):
         report, *_ = self.run_adopt(reviewer=OBJECTS)
         self.assertEqual(report['problems'], ['001-addition A1 : écart bloquant'])
 
+    def test_findings_written_without_a_dash_are_read(self):
+        report, *_ = self.run_adopt(reviewer=agent('print("A1 [bloquant] E1 est faux (calc.py:1)")\n'))
+        self.assertEqual(report['problems'], ['001-addition A1 : écart bloquant'])
+
     def test_an_unreadable_review_does_not_pass_silently(self):
         report, *_ = self.run_adopt(reviewer=agent('print("tout va bien je pense")\n'))
         self.assertEqual(report['problems'], ['001-addition : relecture illisible'])
