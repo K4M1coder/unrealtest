@@ -1,0 +1,5 @@
+A1 [bloquant] E2 est faux pour tout fichier déjà refusé : il est écarté puis la boucle continue, donc aucun cas n’est recréé, même s’il est secret désigné ou code non désigné (specfactory/designation.py:151-162)
+A2 [mineur] E3 et E4 ne tiennent pas pour une valeur égale à un mot-clé : le masquage conserve `password`, `token`, etc. même lorsqu’ils sont dans la valeur secrète, qui est alors transmise à l’évaluateur (specfactory/designation.py:112-123)
+A3 [mineur] E4 omet des données effectivement transmises : la requête contient aussi la règle de détection et le numéro de ligne, pas seulement les cinq champs annoncés (specfactory/evaluation.py:22-24)
+A4 [mineur] E12 est faux sans évaluateur : `evaluate()` ne crée aucun avis, et l’invite interactive n’affiche alors ni avis ni raison (specfactory/evaluation.py:29,44-47)
+A5 [bloquant] E17 minimise un risque réel : si le répertoire temporaire est dans le projet, sa création le modifie et l’évaluateur, lancé dans ce répertoire, peut remonter vers le projet ; aucune vérification analogue à `describe.temporary()` ne l’empêche (specfactory/evaluation.py:31-33, specfactory/describe.py:41-46)

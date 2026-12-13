@@ -1,0 +1,5 @@
+A1 [bloquant] Le contrôle ne vérifie jamais que les lignes citées prouvent la phrase ; il vérifie seulement leur existence et leurs bornes (specfactory/describe.py:54-72, README.md:50)
+A1 [bloquant] L’agent n’est pas isolé : il peut encore lire ou modifier le disque et hérite de presque tout l’environnement ; le projet n’est donc pas garanti « jamais modifié » (specfactory/describe.py:83-84, README.md:50-53)
+A2 [mineur] Le nom autorisé n’est pas limité à des « mots en minuscules » : il accepte chiffres, tirets consécutifs ou finaux, et des chiffres Unicode (specfactory/describe.py:98)
+A2 [mineur] Les fins de ligne ne sont normalisées que pour `\r\n` ; un `\r` isolé est conservé (specfactory/describe.py:90)
+A2 [mineur] Le format annoncé de `spec.md` (titre et sections) n’est pas contrôlé : toute sortie contenant une exigence reconnue est acceptée (specfactory/describe.py:61-75)

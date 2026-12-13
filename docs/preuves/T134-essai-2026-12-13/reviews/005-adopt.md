@@ -1,0 +1,5 @@
+A1 [bloquant] E2 est faux : `strip()` ne supprime que les espaces en début/fin, pas les espaces internes ; deux commandes sémantiquement identiques peuvent donc passer, et E12 ne garantit pas un second agent (specfactory/adopt.py:78)
+A2 [mineur] E4 omet les fichiers exclus par `--exclude` ou explicitement refusés : ils sont retirés sans cas ni problème, donc le rapport ne signale pas tout code absent de la copie (specfactory/designation.py:147-155)
+A1 [bloquant] E9 est faux pour une valeur négative de `--max-features`, acceptée par la CLI : le slicing décrit alors des fonctionnalités malgré la limite et le nombre signalé est erroné (specfactory/__main__.py:42, specfactory/adopt.py:101-104)
+A1 [bloquant] E19 surestime la couverture : tout chemin de code simplement mentionné dans n’importe quel fichier Markdown sous `specs/NNN-*` est considéré couvert, y compris hors `spec.md` et sans exigence associée (specfactory/coverage.py:49-59)
+A2 [mineur] La question ouverte sur une collision de dossier est erronée : le préfixe ordinal `NNN-` diffère pour chaque fonctionnalité, même si leurs résumés donnent le même slug (specfactory/adopt.py:104-106)

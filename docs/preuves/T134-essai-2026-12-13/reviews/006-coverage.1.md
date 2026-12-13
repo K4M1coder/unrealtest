@@ -1,0 +1,3 @@
+- A1 [bloquant] E7–E9 sont faux pour un fichier à la racine : `app.py` est accepté car il est directement dans `kinds`, couvre une spécification et prouve une tâche cochée ; il n’est pas écarté comme simple nom court (project/specfactory/coverage.py:57)
+- A2 [bloquant] Le contrôle n’examine que `specs/<fonctionnalité>/tasks.md` ; un `tasks.md` placé dans un sous-dossier, bien qu’inclus parmi les documents Markdown, est ignoré pour les tâches cochées (project/specfactory/coverage.py:60)
+- A3 [mineur] E17 affirme que l’environnement est privé des variables `OP_*`, mais le code réintroduit `OP_BIOMETRIC_UNLOCK_ENABLED` après avoir filtré ce préfixe (project/specfactory/inventory.py:58)

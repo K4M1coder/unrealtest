@@ -1,0 +1,4 @@
+A1 [bloquant] Le correctif n’est pas limité aux fichiers désignés : l’agent peut créer tout chemin dans sa copie, puis `git add -A` l’intègre au correctif sans contrôle de périmètre (specfactory/finish.py:45,66-67,82-85)
+A1 [bloquant] Aucune intégrité du projet d’origine n’est vérifiée après l’agent ; une modification directe de celui-ci peut alimenter la copie jugée créée ultérieurement et rendre le rapport favorable malgré l’altération (specfactory/finish.py:45,63-65,82)
+A1 [bloquant] La tâche initiale n’est identifiée que par dossier de spécification et identifiant : l’agent peut remplacer son texte en conservant `T001`, la cocher, et éviter « tâches disparues » sans accomplir la demande d’origine (specfactory/finish.py:26-33,40,95-101)
+A2 [mineur] E11 est trop générale : les fichiers ignorés situés dans `__pycache__` sont explicitement exclus du signalement (specfactory/finish.py:68-77)
