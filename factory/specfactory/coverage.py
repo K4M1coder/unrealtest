@@ -30,21 +30,30 @@ def verification(root, command, timeout):
     return 'vérification en échec (code %d)' % code if code else None
 
 
-def check(root, verify=None, timeout=1800):
+def check(root, verify=None, timeout=1800, specs=None):
+    """`specs` holds the feature folders when they are not (yet) in the project."""
     root = pathlib.Path(root).resolve()
     kinds = {f['path']: f['kind'] for f in inventory.take(root)['files']}
     features, covered, claimed = {}, set(), []
-    specs = root / 'specs'
-    documents = [p for p in kinds if p.startswith('specs/') and p.endswith('.md') and p.count('/') >= 2]
-    for name in sorted({p.split('/')[1] for p in documents}):
+    specs = pathlib.Path(specs).resolve() if specs else root / 'specs'
+    documents = {}
+    if specs == root / 'specs':
+        for path in sorted(kinds):
+            if path.startswith('specs/') and path.endswith('.md') and path.count('/') >= 2:
+                documents.setdefault(path.split('/')[1], []).append(root / path)
+    elif specs.is_dir():
+        for path in sorted(specs.rglob('*.md')):
+            if path.parent != specs:
+                documents.setdefault(path.relative_to(specs).parts[0], []).append(path)
+    for name in sorted(documents):
         cited = set()
-        for document in (p for p in documents if p.split('/')[1] == name):
-            text = (root / document).read_text(encoding='utf-8-sig', errors='replace')
+        for document in documents[name]:
+            text = document.read_text(encoding='utf-8-sig', errors='replace')
             cited.update(t for t in tokens(text) if t in kinds)
         features[name] = {kind: sorted(p for p in cited if kinds[p] == kind) for kind in ('source', 'test')}
         covered.update(cited)
         tasks = specs / name / 'tasks.md'
-        if 'specs/%s/tasks.md' % name in kinds:
+        if tasks in documents[name]:
             text = tasks.read_text(encoding='utf-8-sig', errors='replace')
             claimed += [(name, ident, rest) for mark, ident, rest in TASK.findall(text) if mark != ' ']
 

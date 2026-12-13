@@ -3,7 +3,7 @@ import json
 import pathlib
 import sys
 
-from . import coverage, describe, install, inventory
+from . import adopt, coverage, describe, finish, install, inventory
 
 
 def main():
@@ -32,6 +32,22 @@ def main():
     tell.add_argument('--without-docs', action='store_true', help='blind run: the agent sees code only')
     tell.add_argument('--exclude', action='append', default=[], help='path prefix left out of the copy')
     tell.add_argument('--timeout', type=int, default=1800)
+    whole = commands.add_parser('adopt', help='features, rules and reviewed specifications of a whole project')
+    whole.add_argument('project')
+    whole.add_argument('--agent', required=True, help='writes; reads the request on stdin, answers on stdout')
+    whole.add_argument('--reviewer', required=True, help='another agent command, tries to refute each spec')
+    whole.add_argument('--out', required=True, help='folder outside the project; run again to resume')
+    whole.add_argument('--without-docs', action='store_true')
+    whole.add_argument('--exclude', action='append', default=[])
+    whole.add_argument('--max-features', type=int, default=12)
+    whole.add_argument('--timeout', type=int, default=1800, help='seconds allowed to each agent call')
+    end = commands.add_parser('finish', help='an agent finishes the open tasks in a copy; you get a patch')
+    end.add_argument('project')
+    end.add_argument('--agent', required=True, help='must be allowed to edit files in its folder')
+    end.add_argument('--verify', required=True, help='command that proves the project works, run in the copy')
+    end.add_argument('--out', required=True, help='folder outside the project')
+    end.add_argument('--request', default='', help='something new to specify, then implement')
+    end.add_argument('--timeout', type=int, default=3600)
     args = parser.parse_args()
 
     if args.command in ('install', 'uninstall'):
@@ -43,6 +59,19 @@ def main():
         sys.stdout.reconfigure(encoding='utf-8')
         print(json.dumps(report, ensure_ascii=False, indent=1))
         return 0
+
+    if args.command in ('adopt', 'finish'):
+        try:
+            if args.command == 'adopt':
+                report = adopt.adopt(args.project, args.agent, args.reviewer, args.out, not args.without_docs,
+                                     args.exclude, args.max_features, args.timeout)
+            else:
+                report = finish.finish(args.project, args.agent, args.verify, args.out, args.request, args.timeout)
+        except describe.Refused as why:
+            sys.exit(str(why))
+        sys.stdout.reconfigure(encoding='utf-8')
+        print(json.dumps(report, ensure_ascii=False, indent=1))
+        return 1 if report['problems'] else 0
 
     if args.command == 'describe':
         try:
