@@ -1,0 +1,69 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "PlanetShape.h"
+
+/**
+ * Wildlife as data and pure rules: which species a species table is built from, which of them can live in
+ * a given cell (biome, temperature, sea depth), and where one individual of a group (school, flock, herd)
+ * sits relative to its centre at a given time. No rendering, no actor: ProceduralPlanet turns this into
+ * spawns and Niagara/skeletal instances.
+ */
+namespace PlanetFauna
+{
+	enum class EMedium : uint8 { Land, Air, Sea };
+
+	/** Where in the water column a sea species is found; meaningless for Land/Air. */
+	enum class EDepth : uint8 { Surface, Seabed, Trench };
+
+	/** When a species is out and about; a temperature band narrows this further. */
+	enum class EActivity : uint8 { AllDay, Day, Night, Dawn };
+
+	constexpr uint32 BiomeBit(EPlanetBiome Biome) { return 1u << uint8(Biome); }
+	constexpr uint8 DepthBit(EDepth Depth) { return uint8(1u << uint8(Depth)); }
+
+	/** One species: plain data, the same on every machine for a given table index. */
+	struct FSpecies
+	{
+		const TCHAR* Name = TEXT("");
+		EMedium Medium = EMedium::Land;
+
+		/** Bit BiomeBit(B) set for every EPlanetBiome the species can be found in. */
+		uint32 BiomeMask = 0;
+
+		/** Bit DepthBit(D) set for every EDepth it is found at; Sea species only. */
+		uint8 DepthMask = 0;
+
+		double SizeCm = 10.0;          // adult body length (wingspan for fliers), cm
+		int32 GroupSize = 1;           // individuals typically together; 1 = solitary
+		double CruiseSpeedCms = 50.0;  // unhurried travel speed, cm/s
+		double FleeSpeedCms = 100.0;   // speed fleeing a threat, cm/s
+		EActivity Activity = EActivity::AllDay;
+		double MinTemperatureC = -60.0;
+		double MaxTemperatureC = 60.0;
+		float Abundance = 0.3f;        // 0..1, how often it turns up where it can live
+	};
+
+	CODEXMCPTEST_API int32 NumSpecies();
+	CODEXMCPTEST_API const FSpecies& GetSpecies(int32 Index);
+
+	/** Depth bracket of a cell under water: Trench is whatever PlanetShape already called Trench, otherwise
+	 *  Seabed below six tenths of the ocean's depth, Surface above. Land/Air callers can ignore the result. */
+	CODEXMCPTEST_API EDepth DepthAt(EPlanetBiome Biome, double HeightCm, double OceanDepthCm);
+
+	/** Whether Species could live in a cell with this biome, temperature and (for sea species) depth. */
+	CODEXMCPTEST_API bool CanInhabit(const FSpecies& Species, EPlanetBiome Biome, double TemperatureC, EDepth Depth);
+
+	/**
+	 * Which species occupy a cell: every species that CanInhabit it, kept or dropped by a hash of
+	 * Seed, CellId and the species index against its Abundance. Same inputs, same answer, anywhere.
+	 */
+	CODEXMCPTEST_API void SpeciesInCell(int32 Seed, int64 CellId, EPlanetBiome Biome, double TemperatureC, EDepth Depth, TArray<int32>& OutSpeciesIndices);
+
+	/**
+	 * Position of group member Member (of GroupSize, 0-based) relative to its group's centre at TimeSeconds.
+	 * No state kept between calls: GroupSeed (e.g. derived from the cell) picks the group, Member its own
+	 * orbit, so an individual's place in the world is a pure function of (GroupSeed, Member, Time).
+	 */
+	CODEXMCPTEST_API FVector MemberOffset(const FSpecies& Species, int32 GroupSeed, int32 Member, double TimeSeconds);
+}

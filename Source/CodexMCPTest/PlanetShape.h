@@ -95,6 +95,9 @@ struct FPlanetShape
 	/** Multiplies the ground colour of the biome; white leaves it as the textures are. */
 	static FLinearColor GroundTint(EPlanetBiome Biome);
 
+	/** Middle of a wide patch of the biome, zero if the planet has none. */
+	FVector FindBiomeDirection(EPlanetBiome Wanted) const;
+
 	/** A dry, fairly flat spot near a coast, searched from the north pole downwards. */
 	FVector FindSpawnDirection() const;
 };

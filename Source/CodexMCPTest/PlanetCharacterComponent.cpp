@@ -961,8 +961,8 @@ void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, boo
 	if (Kind == EKind::None) return;
 
 	// Size of the unit plane (1 m) and colour of each kind.
-	const float Size = Kind == EKind::Leaves ? 0.09f : Kind == EKind::Snow ? 0.025f : 0.014f;
-	const FLinearColor Colour = Kind == EKind::Leaves ? FLinearColor(0.22f, 0.13f, 0.02f)
+	const float Size = Kind == EKind::Leaves ? 0.045f : Kind == EKind::Snow ? 0.025f : 0.014f;
+	const FLinearColor Colour = Kind == EKind::Leaves ? FLinearColor(0.09f, 0.07f, 0.015f)
 		: Kind == EKind::Snow ? FLinearColor(0.85f, 0.87f, 0.9f) : FLinearColor(0.75f, 0.65f, 0.25f);
 	MoteMaterial->SetVectorParameterValue(TEXT("Colour"), Colour);
 
@@ -973,7 +973,9 @@ void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, boo
 	for (int32 i = 0; i < Count; ++i)
 	{
 		const float Spin = float(Time) * (40.f + i % 90) + i * 37.f;
-		Transforms.Emplace(FRotator(Spin, i * 53.f, Spin * 0.6f), Position(Kind, i, Time, Eye, Wind), FVector(Size));
+		// Leaves are narrower than long.
+		const FVector Scale(Size, Kind == EKind::Leaves ? Size * 0.55f : Size, Size);
+		Transforms.Emplace(FRotator(Spin, i * 53.f, Spin * 0.6f), Position(Kind, i, Time, Eye, Wind), Scale);
 	}
 	Motes->BatchUpdateInstancesTransforms(0, Transforms, true, true, true);
 }

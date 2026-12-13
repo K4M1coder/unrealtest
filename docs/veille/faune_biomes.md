@@ -13,6 +13,8 @@ compatibilité 5.8 sont à vérifier sur chaque page avant tout ajout**. Rien n�
 | Cactus, palmiers, coraux, algues | rien |
 
 Les plugins Water et Landmass supposent un monde plat : non retenus sur la planète sphérique.
+`Plugins/Marketplace/TerrainDesigner` (déjà dans le projet) génère des terrains dans l’éditeur et exporte vers
+Landscape et Water : même limite, inutilisable tel quel sur la sphère.
 
 ## Pistes externes
 

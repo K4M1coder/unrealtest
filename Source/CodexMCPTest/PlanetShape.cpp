@@ -282,9 +282,45 @@ FLinearColor FPlanetShape::GroundTint(EPlanetBiome Biome)
 	case EPlanetBiome::TropicalForest: return FLinearColor(0.70f, 1.00f, 0.60f);
 	case EPlanetBiome::MountainForest: return FLinearColor(0.82f, 0.90f, 0.85f);
 	case EPlanetBiome::Glacier: return FLinearColor(0.80f, 0.95f, 1.12f);
-	case EPlanetBiome::Volcanic: return FLinearColor(0.22f, 0.20f, 0.20f);
+	case EPlanetBiome::Volcanic: return FLinearColor(0.11f, 0.09f, 0.085f);
 	default: return FLinearColor::White;
 	}
+}
+
+FVector FPlanetShape::FindBiomeDirection(EPlanetBiome Wanted) const
+{
+	auto At = [this](const FVector& Dir)
+	{
+		const double H = Height(Dir);
+		const double Slope = FVector::DotProduct(Normal(Dir, 300.0), Dir);
+		return Biome(Dir, H, Weights(Dir, H, Slope), Slope);
+	};
+	const double Golden = PI * (3.0 - FMath::Sqrt(5.0));
+	constexpr int32 Count = 20000;
+	FVector Best = FVector::ZeroVector;
+	int32 BestScore = -1;
+	for (int32 i = 0; i < Count && BestScore < 8; ++i)
+	{
+		const double Z = 1.0 - 2.0 * (i + 0.5) / Count;
+		const double R = FMath::Sqrt(FMath::Max(0.0, 1.0 - Z * Z));
+		const FVector Dir(FMath::Cos(Golden * i) * R, FMath::Sin(Golden * i) * R, Z);
+		if (At(Dir) != Wanted) continue;
+		// How much of the ground 30 m around is the same.
+		FVector T, B;
+		Dir.FindBestAxisVectors(T, B);
+		int32 Score = 0;
+		for (int32 k = 0; k < 8; ++k)
+		{
+			const double Angle = k * PI / 4.0;
+			Score += At((Dir + (T * FMath::Cos(Angle) + B * FMath::Sin(Angle)) * (3000.0 / Radius)).GetSafeNormal()) == Wanted ? 1 : 0;
+		}
+		if (Score > BestScore)
+		{
+			BestScore = Score;
+			Best = Dir;
+		}
+	}
+	return Best;
 }
 
 FVector FPlanetShape::FindSpawnDirection() const

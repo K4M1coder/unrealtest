@@ -302,6 +302,15 @@ void AProceduralPlanet::Initialise()
 	bInitialised = true;
 }
 
+FVector AProceduralPlanet::FindBiome(const FString& Name) const
+{
+	for (int32 b = 0; b < int32(EPlanetBiome::Count); ++b)
+	{
+		if (Name == FPlanetShape::BiomeName(EPlanetBiome(b))) return Shape.FindBiomeDirection(EPlanetBiome(b));
+	}
+	return FVector::ZeroVector;
+}
+
 void AProceduralPlanet::Clear()
 {
 	for (auto& Pair : Chunks)
