@@ -1336,6 +1336,20 @@
    "proof": "test RiversCutTheLowlands ; captures PIE après redémarrage",
    "note": "",
    "updated": "2026-12-13"
+  },
+  {
+   "id": "T086",
+   "milestone": "M4",
+   "title": "Herbe rase par plaques et ombres du feuillage figées (R41)",
+   "status": "done",
+   "agent": "",
+   "criteria": [
+    "B14"
+   ],
+   "depends": [],
+   "proof": "test GrassIsShortInPlaces ; capture PIE d'un gazon ras ; 19,6 ms en jeu seul",
+   "note": "",
+   "updated": "2026-12-13"
   }
  ],
  "criteria": [

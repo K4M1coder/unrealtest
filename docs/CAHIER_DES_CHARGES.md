@@ -48,6 +48,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R38 | Installer les extensions utiles du marketplace Anthropic (jeu, Unreal, automatisation, agents) | F9 |
 | R39 | Plusieurs agents en parallèle sans se gêner ; reprise d’un agent arrêté (panne, crédits épuisés) | F10 |
 | R40 | Cadre de travail indépendant du modèle et de l’outil (Anthropic, OpenAI, Google, Qwen) | F11 |
+| R41 | Herbe de hauteur variable : par endroits rase, pas plus haute que la chaussure | B14 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

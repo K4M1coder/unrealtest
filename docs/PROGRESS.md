@@ -16,6 +16,11 @@ Essai complet : éditeur ouvert, PIE, `sh Scripts/agent/ue.sh Scripts/agent/play
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-13 — Claude (herbe rase, ombres du feuillage)
+- Demande du titulaire : l’herbe n’est pas toujours haute. `FPlanetShape::GrassGrowth` (testée) : plaques rases
+  d’au plus 11 cm, touffes triplées dans le tapis pour couvrir le sol. Vu en jeu.
+- Ombres du feuillage figées pendant le vent : -0,5 ms.
+
 ### 2026-12-13 — Claude (rivières ; océan réparé)
 - **Correction.** Depuis c90d75d, `M_PlanetOcean` ne compilait plus au chargement : la mer était dessinée avec le
   matériau par défaut. Les captures « eau transparente » venaient de la session de construction, et la barre

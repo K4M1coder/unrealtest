@@ -14,6 +14,8 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   notifications d’animation et la zone zéro-G de démonstration, anciennes sauvegardes du prototype.
 
 ### Ajouté
+- Herbe rase par plaques : pas plus haute que la chaussure, avec transition vers les hautes herbes.
+- Les ombres du feuillage ne sont plus redessinées à chaque image (ombres : 2,19 à 1,63 ms).
 - Rivières : chenaux sinueux creusés dans les basses terres, à 2,5 m sous le niveau de la mer (nage,
   courants et bateau comme en mer). Elles ne coulent pas depuis les hauteurs.
 - Ambiance sonore synthétisée, sans fichier audio : vent (renforcé par la vitesse), ressac près de l’eau,
