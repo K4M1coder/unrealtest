@@ -166,6 +166,9 @@ for (int o = 0; o < 2; ++o)
 }
 float filled = smoothstep(0.75, 1.0, water);
 float puddle = saturate(filled * 4.0) * saturate((level - 0.97) * 60.0) * smoothstep(0.02, -0.04, hollow - 0.3 - filled * 0.18);
+// The sea covers what lies below it: no puddle there, and nothing to shine like one.
+float sunk = saturate(-altitude / 40.0);
+puddle *= 1.0 - sunk;
 ground *= 1.0 - puddle * 0.35;
 float cover = SnowCover * saturate((level - 0.55) * 3.0);
 ground = lerp(ground, snow * 1.15, cover);
@@ -191,6 +194,7 @@ Roughness = lerp(0.92, 0.78, rockAmount);
 Roughness = lerp(Roughness, 0.3, smoothstep(0.45, 0.85, water));
 Roughness = lerp(Roughness, 0.55, snowAmount);
 Roughness = lerp(Roughness, 0.04, puddle * (1.0 - cover));
+Roughness = lerp(Roughness, 0.9, sunk);
 NormalOut = normalize(lerp(NormalOut, n, puddle * (1.0 - cover)));
 return ground;
 '''

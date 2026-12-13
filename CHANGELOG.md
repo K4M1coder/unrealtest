@@ -5,6 +5,8 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Corrigé
+- Sous l’eau, une grande zone noire à arête franche : le soleil était coupé sous le sol de l’atmosphère, et le fond
+  reflétait le ciel comme un miroir.
 - Au repos dans l’eau, la mer arrive aux omoplates. La neige et la pluie ne blanchissent plus le crâne.
 - Le matériau de l’océan ne compilait plus après redémarrage (nœuds de sortie en double) : la mer était grise
   et opaque. `start_editor.sh` signale désormais tout matériau du projet qui ne compile pas.

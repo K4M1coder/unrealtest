@@ -15,6 +15,7 @@
 #include "Engine/World.h"
 #include "Engine/DirectionalLight.h"
 #include "Components/SkyAtmosphereComponent.h"
+#include "PlanetAir.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "PlanetUniverse.h"
@@ -373,6 +374,23 @@ void AProceduralPlanet::BeginPlay()
 	GetWorld()->GetWorldSettings()->bEnableWorldBoundsChecks = false;
 	Seed = FPlanetShape::ChooseSeed(Seed, FCommandLine::Get(), GetWorld()->URL.GetOption(TEXT("Seed="), nullptr));
 	Regenerate();
+	SinkAtmosphereGround();
+}
+
+void AProceduralPlanet::SinkAtmosphereGround()
+{
+	// Below the ground of its atmosphere the sun does not shine: it has to lie under the deepest sea bed.
+	for (TActorIterator<ASkyAtmosphere> It(GetWorld()); It; ++It)
+	{
+		USkyAtmosphereComponent* Sky = It->GetComponent();
+		const PlanetAir::FAir Deep = PlanetAir::Sunk({ Sky->BottomRadius, Sky->AtmosphereHeight, Sky->RayleighScatteringScale,
+			Sky->RayleighExponentialDistribution, Sky->MieScatteringScale, Sky->MieExponentialDistribution },
+			(Radius - OceanDepth - 1000.0) / 100000.0);
+		Sky->SetBottomRadius(float(Deep.BottomKm));
+		Sky->SetAtmosphereHeight(float(Deep.HeightKm));
+		Sky->SetRayleighScatteringScale(float(Deep.Rayleigh));
+		Sky->SetMieScatteringScale(float(Deep.Mie));
+	}
 }
 
 void AProceduralPlanet::EndPlay(const EEndPlayReason::Type Reason)
