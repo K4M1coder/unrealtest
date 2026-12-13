@@ -116,8 +116,30 @@ def digest(path):
     return value.hexdigest()
 
 
+def rules_for(path):
+    named = [('clé ou jeton', SECRET_CONTENT), ('valeur entre guillemets', QUOTED),
+             ('adresse avec mot de passe', ADDRESS), ('jeton Bearer', BEARER)]
+    return named + ([('valeur nue', BARE)] if path.suffix.lower() in SETTINGS else [])
+
+
+def findings(path):
+    """Where a file looks secret: (rule, line number, line, span in the line). Empty when only its name does."""
+    data, found = path.read_bytes(), []
+    for rule, pattern in rules_for(path):
+        match = pattern.search(data)
+        if match:
+            first = data.rfind(b'\n', 0, match.start()) + 1
+            last = data.find(b'\n', match.start())
+            whole = data[first:last if last >= 0 else len(data)]
+            text = lambda part: part.decode('utf-8', 'replace')
+            start = len(text(data[first:match.start()]))
+            end = start + len(text(data[match.start():match.end()]))
+            found.append((rule, data.count(b'\n', 0, first) + 1, text(whole).rstrip('\r'), (start, end)))
+    return sorted(found, key=lambda item: item[1])
+
+
 def holds_secret(path):
-    wanted = [SECRET_CONTENT, QUOTED, ADDRESS, BEARER] + ([BARE] if path.suffix.lower() in SETTINGS else [])
+    wanted = [pattern for _, pattern in rules_for(path)]
     tail = b''
     with path.open('rb') as stream:
         for block in iter(lambda: stream.read(1 << 20), b''):

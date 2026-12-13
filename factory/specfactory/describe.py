@@ -7,11 +7,10 @@ that exist.
 import collections
 import pathlib
 import re
-import shutil
 import subprocess
 import tempfile
 
-from . import inventory
+from . import designation, inventory
 
 REQUIREMENT = re.compile(r'^- ([EC]\d+)\b\s*(?:\[([^\]]*)\])?(.*)$', re.M)
 EVIDENCE = re.compile(r'([\w.\-/\\]+\.\w+):(\d+)(?:-(\d+))?')
@@ -36,8 +35,7 @@ ce que le code ne permet pas de savoir.
 """
 
 
-class Refused(Exception):
-    pass
+Refused = designation.Refused
 
 
 def temporary(root):
@@ -46,29 +44,6 @@ def temporary(root):
     if pathlib.Path(tempfile.gettempdir()).resolve().is_relative_to(root):
         raise Refused('le dossier temporaire est dans le projet analysé : changez TMPDIR (TEMP sous Windows)')
     return tempfile.TemporaryDirectory()
-
-
-def copy(project, target, with_docs=True, exclude=()):
-    """Step 0: the agent's own copy. Code and documents only: no secrets, settings or binaries.
-    Returns the files held back as secrets: the guess can be wrong, so the caller can say which."""
-    root = pathlib.Path(project).resolve()
-    wanted = {'source', 'test', 'build'} | ({'doc'} if with_docs else set())
-    withheld = []
-    for entry in inventory.take(root)['files']:
-        name = entry['path']
-        if name.startswith(tuple(exclude)):
-            continue
-        if entry['kind'] == 'secret':
-            withheld.append(name)
-        if entry['kind'] not in wanted:
-            continue
-        # A document that is not text (images, PDF) is of no use to the request.
-        if entry['kind'] == 'doc' and pathlib.PurePosixPath(name).suffix.lower() not in ('.md', '.txt', '.json'):
-            continue
-        destination = target / name
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(root / name, destination)
-    return withheld
 
 
 def control(text, root):
@@ -123,11 +98,11 @@ def describe(project, feature, name, agent, out, with_docs=True, exclude=(), tim
         raise Refused('nom attendu : NNN-mots-en-minuscules')
     with temporary(root) as folder:
         work = pathlib.Path(folder).resolve() / 'project'
-        work.mkdir()
-        copy(root, work, with_docs, exclude)
+        cases, withheld = designation.copy(root, work, with_docs, exclude)
         text = ask(agent, work, REQUEST.format(feature=feature), timeout)
         counts, problems = control(text, work)
     spec = out / 'specs' / name / 'spec.md'
     spec.parent.mkdir(parents=True, exist_ok=True)
     spec.write_text(text, encoding='utf-8', newline='\n')
-    return {'spec': str(spec), 'requirements': counts, 'problems': problems}
+    return {'spec': str(spec), 'requirements': counts, 'cases': cases, 'withheld': withheld,
+            'problems': problems + designation.problems(cases)}
