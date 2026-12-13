@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**29 / 94 tâches vérifiées.**
+**32 / 94 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 4 / 18 |
 | M5 | Rendu photoréaliste | 1 / 12 |
 | M6 | Performance et finition | 2 / 7 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 6 / 18 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 9 / 18 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -122,13 +122,13 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T077 · Courants marins : houle, rivages, écume — G7
 - [x] T084 · Ambiance sonore synthétisée : vent, ressac, grondement sous-marin — B8
 - [x] T085 · Rivières au niveau de la mer et réparation de l'océan — B11, G7
-- [ ] T087 · Particules en suspension : pollen, feuilles, neige — B8
+- [x] T087 · Particules en suspension : pollen, feuilles, neige — B8
 - [x] T088 · Climat et quatorze biomes dans la forme de la planète (testés) — G9, G10
-- [ ] T089 · Sol, relief et végétation propres à chaque biome — G9
+- [x] T089 · Sol, relief et végétation propres à chaque biome — G9
 - [ ] T090 · Météo en jeu : ciel, pluie, brouillard, neige, température — G10
 - [ ] T091 · Végétation sous-marine — G11
 - [ ] T092 · Faune : table des espèces et déplacements (mer, terre, air) — G12, G13, G14
-- [ ] T093 · Veille plugins et contenus : biomes, météo, faune — F8
+- [x] T093 · Veille plugins et contenus : biomes, météo, faune — F8
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 

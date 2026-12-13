@@ -1355,13 +1355,13 @@
    "id": "T087",
    "milestone": "M7",
    "title": "Particules en suspension : pollen, feuilles, neige",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "B8"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "test Motes ; flocons et feuilles vus en PIE ; cout mesure 0,7 ms",
    "note": "",
    "updated": "2026-12-13"
   },
@@ -1384,13 +1384,13 @@
    "id": "T089",
    "milestone": "M7",
    "title": "Sol, relief et végétation propres à chaque biome",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "G9"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "captures PIE de 13 biomes ; teinte de sol et especes par biome",
    "note": "",
    "updated": "2026-12-13"
   },
@@ -1442,13 +1442,13 @@
    "id": "T093",
    "milestone": "M7",
    "title": "Veille plugins et contenus : biomes, météo, faune",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "F8"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/veille/faune_biomes.md",
    "note": "",
    "updated": "2026-12-13"
   },
