@@ -6,7 +6,6 @@ was already written is asked again, so an interrupted run resumes by being start
 """
 import pathlib
 import re
-import tempfile
 import unicodedata
 
 from . import coverage, describe, inventory
@@ -78,8 +77,8 @@ def adopt(project, writer, reviewer, out, with_docs=True, exclude=(), max_featur
     if writer.strip() == reviewer.strip():
         raise Refused('la relecture demande un autre agent que celui qui écrit')
     problems, features = [], {}
-    with tempfile.TemporaryDirectory() as temporary:
-        work = pathlib.Path(temporary).resolve() / 'project'
+    with describe.temporary(root) as scratch:
+        work = pathlib.Path(scratch).resolve() / 'project'
         work.mkdir()
         withheld = describe.copy(root, work, with_docs, exclude)
         # Nothing else would show them: coverage only looks at the copy.

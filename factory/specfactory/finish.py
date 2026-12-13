@@ -55,7 +55,7 @@ def finish(project, agent, verify, out, request='', timeout=3600, include=()):
     if out.is_relative_to(root):
         raise describe.Refused('la sortie doit être hors du projet')
     asked = tasks_of(root, ' ')
-    with tempfile.TemporaryDirectory() as shared, tempfile.TemporaryDirectory() as private:
+    with describe.temporary(root) as shared, describe.temporary(root) as private:
         # The agent is started in `shared`; the history lives elsewhere, under a name it is never given. It runs
         # as the same user and could still find it: the history is checked before Git reads it again.
         work, private = pathlib.Path(shared).resolve() / 'project', pathlib.Path(private).resolve()

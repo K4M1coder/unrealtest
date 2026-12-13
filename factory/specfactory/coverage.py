@@ -16,7 +16,10 @@ def tokens(text):
 
 def looks_like_path(token):
     suffix = pathlib.PurePosixPath(token).suffix.lower()
-    return '/' in token and (suffix in inventory.LANGUAGES or suffix in inventory.CONFIG)
+    if suffix not in inventory.LANGUAGES and suffix not in inventory.CONFIG:
+        return False
+    # « Node.js », « Vue.js » : a capitalised .js without a folder names a library, not a file.
+    return '/' in token or not (suffix == '.js' and token[0].isupper())
 
 
 def verification(root, command, timeout):
@@ -59,11 +62,13 @@ def check(root, verify=None, timeout=1800, specs=None):
             text = tasks.read_text(encoding='utf-8-sig', errors='replace')
             claimed += [(name, ident, rest) for mark, ident, rest in TASK.findall(text) if mark != ' ']
 
+    # A file may be named without its folder: such a name is missing only if no file of the project bears it.
+    bare = {pathlib.PurePosixPath(p).name for p in kinds}
     refused = verification(root, verify, timeout) if claimed else None
     problems = []
     for name, ident, rest in claimed:
         where = '%s %s : ' % (name, ident)
-        named = [t for t in tokens(rest) if t in kinds or looks_like_path(t)]
+        named = [t for t in tokens(rest) if t in kinds or looks_like_path(t) and ('/' in t or t not in bare)]
         missing = [t for t in named if t not in kinds]
         problems += [where + 'fichier absent ' + t for t in missing]
         if not named:

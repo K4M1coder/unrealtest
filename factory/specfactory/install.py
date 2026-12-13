@@ -63,8 +63,11 @@ def recorded(root):
 def save(root, files):
     path = record(root)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({'project': str(root), 'folder': identity(root), 'files': files}, indent=1, sort_keys=True) + '\n',
+    # Written aside then renamed: an interruption never leaves half a record.
+    part = path.with_name(path.name + '.part')
+    part.write_text(json.dumps({'project': str(root), 'folder': identity(root), 'files': files}, indent=1, sort_keys=True) + '\n',
                     encoding='utf-8')
+    part.replace(path)
 
 
 def install(project, mode, prepare):
@@ -88,14 +91,16 @@ def install(project, mode, prepare):
             blocked = not target or target.exists() or any(
                 parent.is_file() for parent in target.parents if parent.is_relative_to(root))
             if blocked:
-                # What we added earlier and is still there stays ours.
-                if name not in files:
+                # What we added earlier and is still as we wrote it stays ours, and needs no mention.
+                if not (target and target.is_file() and files.get(name) == digest(target)):
                     kept.append(name)
                 continue
+            # Recorded before it is written: whatever stops us, no file of ours is left unknown to uninstall.
+            files[name] = digest(source)
+            save(root, files)
             target.parent.mkdir(parents=True, exist_ok=True)
             with source.open('rb') as read, target.open('xb') as write:   # 'x': never over an existing file
                 shutil.copyfileobj(read, write)
-            files[name] = digest(target)
             added.append(name)
         save(root, files)
     return {'added': added, 'kept': kept}

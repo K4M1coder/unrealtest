@@ -40,6 +40,14 @@ class Refused(Exception):
     pass
 
 
+def temporary(root):
+    """A temporary folder for the copies. TMPDIR (TEMP on Windows) may point inside the project: refused, or
+    the project would be written and the agent would work within it."""
+    if pathlib.Path(tempfile.gettempdir()).resolve().is_relative_to(root):
+        raise Refused('le dossier temporaire est dans le projet analysé : changez TMPDIR (TEMP sous Windows)')
+    return tempfile.TemporaryDirectory()
+
+
 def copy(project, target, with_docs=True, exclude=()):
     """Step 0: the agent's own copy. Code and documents only: no secrets, settings or binaries.
     Returns the files held back as secrets: the guess can be wrong, so the caller can say which."""
@@ -113,8 +121,8 @@ def describe(project, feature, name, agent, out, with_docs=True, exclude=(), tim
         raise Refused('la sortie doit être hors du projet analysé')
     if not re.fullmatch(r'\d{3}-[a-z0-9-]+', name):
         raise Refused('nom attendu : NNN-mots-en-minuscules')
-    with tempfile.TemporaryDirectory() as temporary:
-        work = pathlib.Path(temporary).resolve() / 'project'
+    with temporary(root) as folder:
+        work = pathlib.Path(folder).resolve() / 'project'
         work.mkdir()
         copy(root, work, with_docs, exclude)
         text = ask(agent, work, REQUEST.format(feature=feature), timeout)
