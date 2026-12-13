@@ -2432,6 +2432,21 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-13"
+  },
+  {
+   "id": "T156",
+   "milestone": "M5",
+   "title": "La pellicule mouillée recouvre les particules de pluie et de neige (matériau gris, erreurs en boucle)",
+   "status": "done",
+   "agent": "claude",
+   "criteria": [
+    "A8"
+   ],
+   "depends": [],
+   "proof": "41/41 tests ; PIE sous pluie et neige forcees : aucune erreur d'overlay (537 avant)",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "16bedea48e06629c7a1d02db916746e1c2e5a4c2"
   }
  ],
  "criteria": [
