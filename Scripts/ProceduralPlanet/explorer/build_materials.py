@@ -12,6 +12,11 @@ def new_material(name):
     if unreal.EditorAssetLibrary.does_asset_exist(path):
         material = unreal.load_asset(path)
         MEL.delete_all_material_expressions(material)
+        # "Delete all" leaves custom output nodes behind; a second water output stops the compilation.
+        for output in list(unreal.ObjectIterator(unreal.MaterialExpressionSingleLayerWaterMaterialOutput)):
+            if output.get_outer() == material:
+                unreal.log('MATERIAL %s: removing a leftover water output' % name)
+                MEL.delete_material_expression(material, output)
     else:
         tools = unreal.AssetToolsHelpers.get_asset_tools()
         material = tools.create_asset(name, FOLDER, unreal.Material, unreal.MaterialFactoryNew())

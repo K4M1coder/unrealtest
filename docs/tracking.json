@@ -1321,6 +1321,21 @@
    "proof": "test Ambience.Mix ; enregistrement en jeu autonome : efficace 0,014, crête 0,13",
    "note": "",
    "updated": "2026-12-13"
+  },
+  {
+   "id": "T085",
+   "milestone": "M7",
+   "title": "Rivières au niveau de la mer et réparation de l'océan",
+   "status": "done",
+   "agent": "",
+   "criteria": [
+    "B11",
+    "G7"
+   ],
+   "depends": [],
+   "proof": "test RiversCutTheLowlands ; captures PIE après redémarrage",
+   "note": "",
+   "updated": "2026-12-13"
   }
  ],
  "criteria": [
@@ -1441,8 +1456,8 @@
   {
    "id": "B11",
    "text": "Rivières et cascades",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "Chenaux sinueux au niveau de la mer vus en jeu ; pas d'écoulement depuis les hauteurs, pas de cascades"
   },
   {
    "id": "B12",
@@ -1784,13 +1799,13 @@
    "id": "G7",
    "text": "Courants marins : houle, vagues de rivage et écume cohérentes",
    "score": 1,
-   "proof": "Courants testés, écume et dérive ; vagues de rivage inchangées, rivières absentes"
+   "proof": "Courants, écume et rivières en jeu ; vagues de rivage inchangées"
   },
   {
    "id": "G8",
    "text": "Eau transparente à turbidité variable",
    "score": 2,
-   "proof": "PIE bateau et nage ; barre sombre visible sous l'eau"
+   "proof": "PIE après redémarrage : fond visible en rivière et sous l'eau ; matériau réparé"
   }
  ],
  "history": [

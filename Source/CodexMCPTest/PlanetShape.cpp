@@ -37,6 +37,8 @@ namespace
 	/** Room left under the relief limits for hills and small detail, cm. */
 	constexpr double DetailReserve = 450.0;
 	constexpr double HillReserve = 4200.0;
+
+	constexpr double RiverDepth = 250.0;
 }
 
 void FPlanetShape::Init(int32 InSeed, double InRadius, double InMountainHeight, double InOceanDepth)
@@ -85,12 +87,27 @@ double FPlanetShape::Height(const FVector& Dir) const
 			const double Terrace = (FMath::FloorToDouble(Level) + Smooth(0.42, 0.58, FMath::Frac(Level))) * Step;
 			H = FMath::Lerp(H, Terrace, Cliffs);
 		}
+
+		if (bRivers)
+		{
+			// Highlands stay dry: a channel there would be a deep gorge holding sea water.
+			const double Lowland = 1.0 - Smooth(1400.0, 3200.0, H);
+			if (Lowland > 0.0) H = FMath::Lerp(H, -RiverDepth, River(Dir) * Lowland);
+		}
 	}
 
 	// Small relief, faded out near the shore to keep beaches walkable.
 	const double Shore = 0.3 + 0.7 * Smooth(0.0, 600.0, FMath::Abs(H));
 	H += (Fbm(Dir * 90.0 + Offset[7], 3) * 420.0 + Noise(Dir * 420.0 + Offset[0]) * 22.0) * Shore;
 	return FMath::Clamp(H, -OceanDepth, MountainHeight);
+}
+
+double FPlanetShape::River(const FVector& Dir) const
+{
+	// The channels follow the zero line of a noise field, bent by a second one so they meander.
+	const FVector Bend(Noise(Dir * 14.0 + Offset[2]), Noise(Dir * 14.0 + Offset[3]), Noise(Dir * 14.0 + Offset[4]));
+	const double Distance = FMath::Abs(Noise(Dir * 7.0 + Bend * 0.25 + Offset[6]));
+	return 1.0 - Smooth(0.022, 0.085, Distance);
 }
 
 FVector FPlanetShape::Normal(const FVector& Dir, double StepCm) const

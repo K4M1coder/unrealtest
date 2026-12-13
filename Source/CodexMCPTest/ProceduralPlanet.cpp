@@ -52,8 +52,9 @@ namespace
 
 	double KeySize(const FPlanetKey& K, double Radius) { return Radius * (PI / 2.0) / double(1 << K.Level); }
 
-	/** Adds a grid plus a skirt that hides the cracks between levels of detail. */
-	void BuildGrid(FPlanetSection& S, int32 Quads, double SkirtDepth, const FVector& Center,
+	/** Adds a grid plus a skirt that hides the cracks between levels of detail. With a SkirtReach the skirt
+	 *  is a flap slid under the neighbour instead of a wall (a wall of water shows when seen from below). */
+	void BuildGrid(FPlanetSection& S, int32 Quads, double SkirtDepth, double SkirtReach, const FVector& Center,
 		TFunctionRef<void(int32, int32, FVector&, FVector&, FLinearColor&)> Vertex)
 	{
 		const int32 N = Quads + 1;
@@ -113,14 +114,16 @@ namespace
 				const FVector Down = -(P + Center).GetSafeNormal();
 				const FVector Nm = S.Normals[Src];
 				const FLinearColor C = S.Colors[Src];
-				S.Vertices.Add(P + Down * SkirtDepth);
+				S.Vertices.Add(P + Down * SkirtDepth + FVector::VectorPlaneProject(P - Middle, Down).GetSafeNormal() * SkirtReach);
 				S.Normals.Add(Nm);
 				S.Colors.Add(C);
 			}
 			for (int32 k = 0; k < Quads; ++k)
 			{
 				const int32 A = Index(k), B = Index(k + 1);
-				const FVector Out = (S.Vertices[A] + S.Vertices[B]) * 0.5 - Middle;
+				// A flap faces the sky like the sea it extends; a wall faces away from the square.
+					const FVector Out = SkirtReach > 0.0 ? (S.Vertices[A] + Center).GetSafeNormal()
+						: (S.Vertices[A] + S.Vertices[B]) * 0.5 - Middle;
 				AddTri(A, B, First + k, Out);
 				AddTri(B, First + k + 1, First + k, Out);
 			}
@@ -153,7 +156,7 @@ namespace
 			}
 		}
 
-		BuildGrid(Data->Land, LandQuads, Size * 0.04 + 200.0, Data->Center,
+		BuildGrid(Data->Land, LandQuads, Size * 0.04 + 200.0, 0.0, Data->Center,
 			[&](int32 i, int32 j, FVector& P, FVector& Nm, FLinearColor& C)
 			{
 				const int32 I = (j + 1) * N + i + 1;
@@ -167,7 +170,7 @@ namespace
 		{
 			// The sea is see-through: its skirts only cover the gap between two levels of detail (the sag of
 			// one quad) plus the swell, or they show as walls from below.
-			BuildGrid(Data->Water, WaterQuads, FMath::Square(Size / WaterQuads) / (8.0 * Shape.Radius) + PlanetWaves::MaxHeight, Data->Center,
+			BuildGrid(Data->Water, WaterQuads, FMath::Square(Size / WaterQuads) / (8.0 * Shape.Radius) + PlanetWaves::MaxHeight, Size / WaterQuads, Data->Center,
 				[&](int32 i, int32 j, FVector& P, FVector& Nm, FLinearColor& C)
 				{
 					const FVector Dir = KeyDir(Key, double(i) / WaterQuads, double(j) / WaterQuads);

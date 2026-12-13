@@ -35,7 +35,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | B8 | Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière) | 1 | Vent, ressac et grondement sous-marin synthétisés (non écoutés par le titulaire) ; pas de sons propres aux biomes ni d'effets Niagara |
 | B9 | Végétation et terrain lointains visibles (pas de « calvitie » au-delà de 700 m) | 0 |  |
 | B10 | Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers | 0 |  |
-| B11 | Rivières et cascades | 0 |  |
+| B11 | Rivières et cascades | 1 | Chenaux sinueux au niveau de la mer vus en jeu ; pas d'écoulement depuis les hauteurs, pas de cascades |
 | B12 | Grottes explorables | 0 |  |
 | B13 | Déserts et falaises marqués, identifiables comme des lieux distincts | 0 |  |
 | B14 | Tapis d’herbe dense autour du joueur, dans le budget d’image | 2 | Prairie dense jusqu'à 150 m puis couleur du sol (captures PIE) ; 19,5 ms pour 16,7 visés ; non mesuré en déplacement |
@@ -117,8 +117,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G4 | Végétation qui s’écarte au passage du joueur et des véhicules | 2 | PIE : touffe couchée sous le joueur et champ entier plié par vent forcé ; arbres non observés séparément |
 | G5 | Plantes fauchées par les véhicules, arbres abîmés ou abattus | 0 |  |
 | G6 | Certains rochers et falaises destructibles (Chaos) | 0 |  |
-| G7 | Courants marins : houle, vagues de rivage et écume cohérentes | 1 | Courants testés, écume et dérive ; vagues de rivage inchangées, rivières absentes |
-| G8 | Eau transparente à turbidité variable | 2 | PIE bateau et nage ; barre sombre visible sous l'eau |
+| G7 | Courants marins : houle, vagues de rivage et écume cohérentes | 1 | Courants, écume et rivières en jeu ; vagues de rivage inchangées |
+| G8 | Eau transparente à turbidité variable | 2 | PIE après redémarrage : fond visible en rivière et sous l'eau ; matériau réparé |
 
 ## Historique
 

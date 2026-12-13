@@ -4,11 +4,18 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 
 ## [Non publié]
 
+### Corrigé
+- Le matériau de l’océan ne compilait plus après redémarrage (nœuds de sortie en double) : la mer était grise
+  et opaque. `start_editor.sh` signale désormais tout matériau du projet qui ne compile pas.
+- Sous l’eau, les jupes de mer ne forment plus de murs.
+
 ### Supprimé
 - Personnages Mover (et ragdoll Mover), leurs modes de déplacement, les niveaux RagdollLevel et NPCLevel, deux
   notifications d’animation et la zone zéro-G de démonstration, anciennes sauvegardes du prototype.
 
 ### Ajouté
+- Rivières : chenaux sinueux creusés dans les basses terres, à 2,5 m sous le niveau de la mer (nage,
+  courants et bateau comme en mer). Elles ne coulent pas depuis les hauteurs.
 - Ambiance sonore synthétisée, sans fichier audio : vent (renforcé par la vitesse), ressac près de l’eau,
   grondement sous l’eau, silence dans le vide.
 - Variable de console `planet.HairSimulation` : 0 fige les cheveux (1,4 ms de moins par image).

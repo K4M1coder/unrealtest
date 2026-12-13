@@ -16,6 +16,14 @@ Essai complet : éditeur ouvert, PIE, `sh Scripts/agent/ue.sh Scripts/agent/play
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-13 — Claude (rivières ; océan réparé)
+- **Correction.** Depuis c90d75d, `M_PlanetOcean` ne compilait plus au chargement : la mer était dessinée avec le
+  matériau par défaut. Les captures « eau transparente » venaient de la session de construction, et la barre
+  sombre venait surtout de là. `delete_all_material_expressions` laisse les nœuds de sortie personnalisés.
+  Toujours vérifier un matériau après redémarrage.
+- Rivières (`FPlanetShape::River`, test `RiversCutTheLowlands`) : vues en jeu, eau transparente, nage.
+- Mer : 19,5 ms (et non 17,0). Une trace discrète reste visible sous l’eau près d’une jointure.
+
 ### 2026-12-13 — Claude (mesures en mer et en vol)
 - `perf_scenes.py` : mer 17,0 ms (95e centile 18,8), vol 16,7 ms (18,6). Pires images 55 et 38 ms : à-coups
   à analyser avec Insights.
