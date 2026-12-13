@@ -1,8 +1,10 @@
 """Put Spec Kit in a project without ever replacing one of its files.
 
 Spec Kit is first set up in an empty folder of our own; only files the project does not have are then copied,
-and their fingerprints are recorded so that uninstalling removes exactly those, if nobody changed them.
+and their fingerprints are recorded so that uninstalling removes exactly those, if nobody changed them. The
+record is kept outside the project: a project must not be able to tell us what to delete.
 """
+import hashlib
 import json
 import os
 import pathlib
@@ -12,7 +14,6 @@ import tempfile
 
 from .inventory import digest
 
-RECORD = '.specify/specfactory.json'
 
 
 class Refused(Exception):
@@ -40,18 +41,21 @@ def inside(root, name):
     return path if path.resolve() == path and path.is_relative_to(root) else None
 
 
+def record(root):
+    state = os.environ.get('SPECFACTORY_STATE') or pathlib.Path.home() / '.specfactory'
+    return pathlib.Path(state) / (hashlib.sha256(os.path.normcase(str(root)).encode()).hexdigest() + '.json')
+
+
 def recorded(root):
-    record = inside(root, RECORD)
-    if not record or not record.is_file():
-        return {}
-    return dict(json.loads(record.read_text(encoding='utf-8')).get('files', {}))
+    path = record(root)
+    return dict(json.loads(path.read_text(encoding='utf-8')).get('files', {})) if path.is_file() else {}
 
 
 def save(root, files):
-    record = inside(root, RECORD)
-    if record:
-        record.parent.mkdir(parents=True, exist_ok=True)
-        record.write_text(json.dumps({'files': files}, indent=1, sort_keys=True) + '\n', encoding='utf-8')
+    path = record(root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({'project': str(root), 'files': files}, indent=1, sort_keys=True) + '\n',
+                    encoding='utf-8')
 
 
 def install(project, mode, prepare):
@@ -69,7 +73,7 @@ def install(project, mode, prepare):
         files = recorded(root)
         for source in sorted(p for p in kit.rglob('*') if p.is_file()):
             name = source.relative_to(kit).as_posix()
-            if name.split('/')[0] == '.git' or name == RECORD:
+            if name.split('/')[0] == '.git':
                 continue
             target = inside(root, name)
             blocked = not target or target.exists() or any(
@@ -107,9 +111,5 @@ def uninstall(project):
     if kept:
         save(root, kept)
     else:
-        record = inside(root, RECORD)
-        if record and record.is_file():
-            record.unlink()
-            if not any(record.parent.iterdir()):
-                record.parent.rmdir()
+        record(root).unlink(missing_ok=True)
     return {'removed': removed, 'kept': sorted(kept)}

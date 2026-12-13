@@ -17,7 +17,8 @@ Spec Kit.
     python -m unittest discover -s tests
 
 `install` demande la commande `specify` (Spec Kit). Il prépare Spec Kit à part, puis ne copie que les fichiers
-absents du projet et les inscrit dans `.specify/specfactory.json` ; `uninstall` retire ceux que personne n’a
+absents du projet et les inscrit dans `~/.specfactory/` (hors du projet, qui ne peut donc pas dicter quoi
+supprimer ; variable `SPECFACTORY_STATE` pour un autre dossier) ; `uninstall` retire ceux que personne n’a
 changés depuis. Un fichier existant (`CLAUDE.md`, par exemple) est laissé tel quel et listé dans `kept`.
 
 `describe` copie le code (ni secrets, ni réglages, ni binaires) dans un dossier temporaire et lance votre agent
@@ -33,8 +34,9 @@ conteneur isolé.
 les fichiers de code qu’aucune spec ne couvre. Ce qui est déjà écrit n’est pas redemandé : après un arrêt, relancez
 la même commande. Un écart « bloquant » du relecteur donne le code de sortie 1.
 
-`finish` fait travailler l’agent dans une copie (`--agent "claude -p --permission-mode acceptEdits --strict-mcp-config"`),
-lance `--verify` dans cette copie et rend `changes.patch`, à relire puis appliquer avec `git apply`. La vérification
+`finish` copie code, documents et réglages (`--include` pour des données ou des ressources), fait travailler l’agent
+dans cette copie (`--agent "claude -p --permission-mode acceptEdits --strict-mcp-config"`),
+puis lance `--verify` sur une copie neuve où le correctif est appliqué, et rend `changes.patch`, à relire puis appliquer avec `git apply`. La vérification
 exécute le code écrit par l’agent : sur un projet ou un agent douteux, utilisez une machine isolée. `plan.md` et
 `tasks.md` rétrospectifs ne sont pas encore produits.
 
@@ -44,5 +46,6 @@ code de sortie 1 sinon. La commande de `--verify` est donnée par vous et s’ex
 projet inconnu, travaillez sur une copie isolée. Ces contrôles ne disent pas qu’une tâche est bien faite, seulement
 que ses fichiers existent et que la vérification passe.
 
-Le framework ne modifie pas le projet analysé (la commande de `--verify`, elle, peut le faire). Les fichiers qui ressemblent à des secrets sont listés mais pas lus.
+Le framework ne modifie pas le projet analysé (la commande de `--verify`, elle, peut le faire). Les fichiers qui ressemblent à des secrets (nom, clé ou jeton dans le contenu) sont listés mais jamais copiés
+vers un agent. Cette reconnaissance n’est pas complète : sur un projet sensible, vérifiez avant.
 Les commandes trouvées par l’inventaire sont rapportées, jamais exécutées.

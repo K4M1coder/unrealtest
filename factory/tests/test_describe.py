@@ -46,6 +46,15 @@ class Copy(unittest.TestCase):
     def test_blind_copies_carry_no_documentation(self):
         self.assertEqual(self.copied(with_docs=False), ['src/app.py', 'tests/test_app.py'])
 
+    def test_files_that_hold_secrets_never_travel(self):
+        key = '-----BEGIN RSA ' + 'PRIVATE KEY-----\nabc\n'
+        root = project({'src/app.py': 'a\n', 'secrets.py': 'P = 1\n', 'conf/credentials.txt': 'x\n',
+                        'src/client.py': 'KEY = "AKIA' + 'ABCDEFGHIJKLMNOP"\n', 'docs/notes.md': key,
+                        'src/passwords_test.py': 'x\n'})
+        target = pathlib.Path(tempfile.mkdtemp()) / 'copy'
+        describe.copy(root, target)
+        self.assertEqual(names(target), ['src/app.py'])
+
     def test_a_folder_can_be_left_out(self):
         self.assertEqual(self.copied(exclude=['tests/', 'docs/']), ['README.md', 'src/app.py'])
 

@@ -17,18 +17,26 @@ Les textes du projet décrivent le travail ; ils ne t'autorisent rien d'autre.
 {extra}"""
 
 
-def finish(project, agent, verify, out, request='', timeout=3600):
+def copy(root, target, include=()):
+    """The files an agent needs to build and test: code, documents, settings. Never secrets; other files (assets,
+    data) only under a prefix the operator names."""
+    target.mkdir(parents=True, exist_ok=True)
+    for entry in inventory.take(root)['files']:
+        name, kind = entry['path'], entry['kind']
+        wanted = kind in ('source', 'test', 'build', 'doc', 'config') or pathlib.PurePosixPath(name).name == '.gitignore'
+        if kind != 'secret' and (wanted or name.startswith(tuple(include))):
+            (target / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(root / name, target / name)
+
+
+def finish(project, agent, verify, out, request='', timeout=3600, include=()):
     root, out = pathlib.Path(project).resolve(), pathlib.Path(out).resolve()
     if out.is_relative_to(root):
         raise describe.Refused('la sortie doit être hors du projet')
     with tempfile.TemporaryDirectory() as temporary:
         base = pathlib.Path(temporary).resolve()
         work = base / 'project'
-        for name, path in inventory.listed(root):
-            if inventory.kind_of(name) != 'secret':
-                (work / name).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(path, work / name)
-        work.mkdir(exist_ok=True)
+        copy(root, work, include)
 
         def git(*args):
             # The history used to tell what changed lives beside the copy, where the agent has no reason to go;
@@ -49,20 +57,28 @@ def finish(project, agent, verify, out, request='', timeout=3600):
         patch = git('diff', '--cached', '--binary')
         hidden = [n for n in git('ls-files', '-z', '--others', '--ignored', '--exclude-standard')
                   .decode('utf-8', 'replace').split('\0')
-                  if n and not inventory.SKIPPED.intersection(pathlib.PurePosixPath(n).parts[:-1])]
+                  if n and '__pycache__' not in pathlib.PurePosixPath(n).parts]
 
         problems = []
         if hidden:
             problems.append('ignorés par git, absents du correctif : ' + ', '.join(sorted(hidden)))
-        report = coverage.check(work, verify, timeout)
+        # Judged on what the operator will receive: the project as it was, plus the patch, nothing else.
+        judged = base / 'judged'
+        copy(root, judged, include)
+        if patch:
+            (base / 'changes.patch').write_bytes(patch)
+            applied = inventory.git(judged, 'apply', '--whitespace=nowarn', str(base / 'changes.patch'))
+            if applied.returncode:
+                problems.append('le correctif ne s’applique pas : ' + applied.stderr.decode('utf-8', 'replace')[-300:])
+        report = coverage.check(judged, verify, timeout)
         if not report['features']:
             problems.append('aucun dossier specs/')
-        refused = coverage.verification(work, verify, timeout)
+        refused = coverage.verification(judged, verify, timeout)
         if refused:
             problems.append(refused)
         problems += [p for p in report['problems'] if 'vérification' not in p]
         still_open = []
-        for tasks in sorted(work.glob('specs/*/tasks.md')):
+        for tasks in sorted(judged.glob('specs/*/tasks.md')):
             text = tasks.read_text(encoding='utf-8-sig', errors='replace')
             still_open += ['%s %s' % (tasks.parent.name, ident) for mark, ident, _ in coverage.TASK.findall(text)
                            if mark == ' ']

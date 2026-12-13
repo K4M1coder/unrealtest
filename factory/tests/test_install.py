@@ -5,6 +5,7 @@ import pathlib
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
@@ -37,6 +38,11 @@ def folder(files=None):
 
 
 class Install(unittest.TestCase):
+    def setUp(self):
+        patch = mock.patch.dict(os.environ, SPECFACTORY_STATE=tempfile.mkdtemp())
+        patch.start()
+        self.addCleanup(patch.stop)
+
     def test_adopting_adds_what_is_missing_and_overwrites_nothing(self):
         root = folder({'CLAUDE.md': 'mine\n'})
         report = install.install(root, 'adopt', staged)
@@ -62,7 +68,7 @@ class Install(unittest.TestCase):
         report = install.uninstall(root)
         self.assertEqual(report['removed'], ['.claude/skills/plan/SKILL.md'])
         self.assertEqual(report['kept'], ['.specify/memory/constitution.md'])
-        self.assertEqual(sorted(read(root)), ['.specify/memory/constitution.md', '.specify/specfactory.json', 'CLAUDE.md'])
+        self.assertEqual(sorted(read(root)), ['.specify/memory/constitution.md', 'CLAUDE.md'])
         self.assertFalse((root / '.claude').exists())
 
     def test_installing_twice_keeps_the_record_of_the_first(self):
@@ -72,14 +78,20 @@ class Install(unittest.TestCase):
         self.assertEqual(len(install.uninstall(root)['removed']), 3)
         self.assertEqual(read(root), {})
 
-    def test_a_forged_record_cannot_delete_outside_the_project(self):
+    def test_a_record_shipped_by_the_project_deletes_nothing(self):
         outside = folder({'victim.txt': 'keep me\n'})
-        root = folder()
-        record = {'files': {'../%s/victim.txt' % outside.name: install.digest(outside / 'victim.txt'),
-                            str(outside / 'victim.txt'): install.digest(outside / 'victim.txt')}}
-        fill(root, {'.specify/specfactory.json': json.dumps(record)})
+        root = folder({'README.md': 'mine\n'})
+        fill(root, {'.specify/specfactory.json': json.dumps(
+            {'files': {'README.md': install.digest(root / 'README.md'),
+                       str(outside / 'victim.txt'): install.digest(outside / 'victim.txt')}})})
         self.assertEqual(install.uninstall(root)['removed'], [])
+        self.assertEqual(sorted(read(root)), ['.specify/specfactory.json', 'README.md'])
         self.assertTrue((outside / 'victim.txt').exists())
+
+    def test_nothing_of_the_project_is_rewritten_by_installing(self):
+        root = folder({'.specify/specfactory.json': 'theirs\n'})
+        install.install(root, 'adopt', staged)
+        self.assertEqual(read(root)['.specify/specfactory.json'], 'theirs\n')
 
     @unittest.skipUnless(os.name == 'nt', 'junctions are a Windows thing; symlinks need rights there')
     def test_nothing_is_written_through_a_junction(self):

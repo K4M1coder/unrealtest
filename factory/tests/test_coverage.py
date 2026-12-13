@@ -1,9 +1,11 @@
 """python -m unittest discover -s tests   (from the factory folder)"""
+import os
 import pathlib
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
@@ -70,6 +72,16 @@ class TaskTruth(unittest.TestCase):
     def test_a_failing_verification_refutes_every_checked_task(self):
         self.assertEqual(self.problems('- [x] T001 Ecrire src/app.py', verify=FAILS),
                          ['001-thing T001 : vérification en échec (code 3)'])
+
+
+class Verification(unittest.TestCase):
+    @unittest.skipUnless(os.name == 'nt', 'cmd.exe looks in the current folder first')
+    def test_a_file_of_the_project_cannot_stand_in_for_the_test_command(self):
+        root = project(files=())
+        (root / 'zzcheck.bat').write_text('@exit /b 0\n')
+        with mock.patch.dict(os.environ):
+            os.environ.pop('NODEFAULTCURRENTDIRECTORYINEXEPATH', None)
+            self.assertIsNotNone(coverage.verification(root, 'zzcheck', 60))
 
 
 class CommandLine(unittest.TestCase):
