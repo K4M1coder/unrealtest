@@ -1597,16 +1597,17 @@
    "id": "T104",
    "milestone": "M7",
    "title": "Spec du système solaire (corps, échelles, voyage, types de planètes) avant tout code",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "G21",
     "G22"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "spec docs/specs/systeme-solaire.md écrite (R52, R55, R58 à R60) ; chiffres à confirmer signalés ; non relue",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "d9ea97820b99a3d89fde071dee1cd5cc6204eb13"
   },
   {
    "id": "T105",
