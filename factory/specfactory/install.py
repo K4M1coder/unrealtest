@@ -12,7 +12,7 @@ import shutil
 import subprocess
 import tempfile
 
-from .inventory import digest
+from .inventory import digest, executable
 
 
 
@@ -23,7 +23,7 @@ class Refused(Exception):
 def spec_kit(integration):
     """Sets up Spec Kit, through its own command, in the folder it is given."""
     def run(folder):
-        command = shutil.which('specify')
+        command = executable('specify')
         if not command:
             raise Refused('la commande specify (Spec Kit) est introuvable')
         done = subprocess.run([command, 'init', str(folder), '--integration', integration,

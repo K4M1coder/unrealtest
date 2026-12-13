@@ -35,13 +35,31 @@ ADDRESS = re.compile(rb'[A-Za-z][A-Za-z0-9+.-]{1,30}://[^/\s:@"\'${}]{0,128}:[^/
 SETTINGS = {'.yml', '.yaml', '.toml', '.ini', '.cfg'}
 
 
+def executable(name):
+    """A tool of this machine, by its full path. Windows also looks in the current folder for a bare name, and
+    that folder may be a project nobody trusts: it, and relative entries of PATH, are passed over."""
+    here = pathlib.Path.cwd().resolve()
+    endings = os.environ.get('PATHEXT', '.EXE;.BAT;.CMD').split(os.pathsep) if os.name == 'nt' else ['']
+    for folder in os.environ.get('PATH', '').split(os.pathsep):
+        if not os.path.isabs(folder) or pathlib.Path(folder).resolve() == here:
+            continue
+        for ending in endings:
+            found = os.path.join(folder, name + ending)
+            if os.path.isfile(found) and os.access(found, os.X_OK):
+                return found
+    return None
+
+
 def git(root, *args):
     """Git on a project that is not trusted: its settings can name commands for Git to run."""
     env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
     env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull, GIT_OPTIONAL_LOCKS='0')
     safe = ['-c', 'core.fsmonitor=false', '-c', 'core.untrackedCache=false', '-c', 'core.hooksPath=' + os.devnull,
             '-c', 'protocol.allow=never']
-    return subprocess.run(['git', *safe, '-C', str(root), *args], capture_output=True, env=env)
+    command = executable('git')
+    if not command:
+        raise FileNotFoundError('git est introuvable')
+    return subprocess.run([command, *safe, '-C', str(root), *args], capture_output=True, env=env)
 
 
 def listed(root):
