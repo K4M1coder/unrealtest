@@ -20,6 +20,10 @@ Spec Kit.
 absents du projet et les inscrit dans `~/.specfactory/` (hors du projet, qui ne peut donc pas dicter quoi
 supprimer ; variable `SPECFACTORY_STATE` pour un autre dossier) ; `uninstall` retire ceux que personne n’a
 changés depuis. Un fichier existant (`CLAUDE.md`, par exemple) est laissé tel quel et listé dans `kept`.
+Limites : ne modifiez pas le projet pendant `install` ou `uninstall` (un lien posé ou un fichier changé entre le
+contrôle et l’écriture ou le retrait n’est pas revu) ; un dossier est reconnu à ce que le système en dit, et un
+dossier recréé au même chemin peut reprendre le même numéro (surtout sous Linux) : `uninstall` retirerait alors les
+fichiers identiques à ceux qu’il avait ajoutés.
 
 `describe` copie le code (ni secrets, ni réglages, ni binaires) dans un dossier temporaire et lance votre agent
 juste au-dessus (la demande sur son entrée, la spec sur sa sortie), puis contrôle que chaque exigence a un statut
@@ -28,12 +32,12 @@ et des preuves `fichier:ligne` qui existent. Exemple, lecture seule et sans serv
 Limites : le contrôle vérifie que la ligne existe, pas qu’elle prouve la phrase ; la copie n’est pas une prison
 (un agent qui peut lire tout le disque le peut encore, avec vos variables d’environnement et vos réglages
 personnels) ; le code copié part chez le fournisseur de l’agent. Sur un projet hostile, utilisez une machine ou un
-conteneur isolé.
+conteneur isolé. `describe`, `adopt` et `finish` refusent un dossier temporaire (`TMPDIR`, `TEMP`) situé dans le
+projet.
 
 `adopt` écrit hors du projet : `features.md`, `memory/constitution.md`, `specs/NNN-nom/spec.md`, `reviews/`, `revisions/` (versions refusées puis corrigées, `--revisions` fois au plus), et dit
-`withheld` nomme les fichiers pris pour des secrets et non copiés ; un fichier de code retenu ainsi fait échouer
-le passage.
-les fichiers de code qu’aucune spec ne couvre. Ce qui est déjà écrit n’est pas redemandé : après un arrêt, relancez
+les fichiers de code qu’aucune spec ne couvre. `withheld` nomme les fichiers pris pour des secrets et non copiés ;
+un fichier de code retenu ainsi fait échouer le passage. Ce qui est déjà écrit n’est pas redemandé : après un arrêt, relancez
 la même commande. Un écart « bloquant » du relecteur donne le code de sortie 1.
 
 `flow start CHEMIN --agent claude --task T001` ouvre la branche `agent/claude/T001` dans un `git worktree` à côté
@@ -54,11 +58,14 @@ accompagnés d’un essai et d’une tâche. Le reste se juge par la relecture d
 `finish` copie code, documents et réglages (`--include` pour des données ou des ressources), fait travailler l’agent
 dans cette copie (`--agent "claude -p --permission-mode acceptEdits --strict-mcp-config"`),
 puis lance `--verify` sur une copie neuve où le correctif est appliqué, et rend `changes.patch`, à relire puis appliquer avec `git apply`. La vérification
-exécute le code écrit par l’agent : sur un projet ou un agent douteux, utilisez une machine isolée. `plan.md` et
+exécute le code écrit par l’agent. Ni l’agent ni la vérification ne sont enfermés dans la copie : ils tournent sous
+votre compte et peuvent modifier le projet d’origine ; sur un projet ou un agent douteux, utilisez une machine isolée. `plan.md` et
 `tasks.md` rétrospectifs ne sont pas encore produits.
 
 `check` lit `specs/NNN-nom/*.md`. Un fichier de code est couvert quand un de ces documents le nomme par son
-chemin complet. Une tâche cochée doit nommer des fichiers présents dans le projet, et `--verify` doit réussir ;
+chemin complet. Une tâche cochée doit nommer des fichiers présents dans le projet (un nom sans dossier vaut pour
+tout fichier de ce nom ; « Node.js » et autres `.js` à majuscule sans dossier sont pris pour des bibliothèques),
+et `--verify` doit réussir ;
 code de sortie 1 sinon. La commande de `--verify` est donnée par vous et s’exécute dans le projet : sur un
 projet inconnu, travaillez sur une copie isolée. Ces contrôles ne disent pas qu’une tâche est bien faite, seulement
 que ses fichiers existent et que la vérification passe.

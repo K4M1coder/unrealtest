@@ -102,6 +102,32 @@ class Install(unittest.TestCase):
         install.install(root, 'adopt', staged)
         self.assertEqual(read(root)['.specify/specfactory.json'], 'theirs\n')
 
+    def test_a_failure_midway_leaves_no_file_unrecorded(self):
+        root, copy, calls = folder(), shutil.copyfileobj, []
+
+        def fails_at_the_second_file(read_from, write_to):
+            calls.append(1)
+            if len(calls) == 2:
+                raise OSError('disk full')
+            copy(read_from, write_to)
+
+        with mock.patch.object(shutil, 'copyfileobj', fails_at_the_second_file), self.assertRaises(OSError):
+            install.install(root, 'adopt', staged)
+        left = sorted(read(root))
+        # Installing again does not pass over the half written file in silence.
+        self.assertIn('.specify/memory/constitution.md', install.install(root, 'adopt', staged)['kept'])
+        (root / 'CLAUDE.md').unlink()
+        report = install.uninstall(root)
+        # Whole files go; the half written one is said to stay.
+        self.assertEqual(sorted(report['removed'] + report['kept']), left)
+        self.assertEqual(len(report['removed']), 1)
+
+    def test_nothing_is_added_when_it_cannot_be_recorded(self):
+        root, blocker = folder(), folder({'file': 'x'}) / 'file'
+        with mock.patch.dict(os.environ, SPECFACTORY_STATE=str(blocker)), self.assertRaises(OSError):
+            install.install(root, 'adopt', staged)
+        self.assertEqual(read(root), {})
+
     @unittest.skipUnless(os.name == 'nt', 'junctions are a Windows thing; symlinks need rights there')
     def test_nothing_is_written_through_a_junction(self):
         import _winapi

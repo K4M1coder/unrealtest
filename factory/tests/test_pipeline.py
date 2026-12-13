@@ -301,5 +301,22 @@ git.mkdir(exist_ok=True)
         self.assertFalse(marker.exists())
 
 
+class TemporaryFolder(unittest.TestCase):
+    def test_a_temporary_folder_inside_the_project_is_refused(self):
+        root, out = project(WITH_TASK), pathlib.Path(tempfile.mkdtemp())
+        (root / 'tmp').mkdir()
+        ran = out / 'ran'
+        marks = agent('pathlib.Path(%r).write_text("x")\n' % str(ran))
+        calls = (lambda: describe.describe(root, 'x', '001-x', marks, out),
+                 lambda: adopt.adopt(root, marks, APPROVES, out),
+                 lambda: finish.finish(root, marks, CHECK, out))
+        with mock.patch.object(tempfile, 'tempdir', str(root / 'tmp')):
+            for call in calls:
+                with self.assertRaisesRegex(describe.Refused, 'temporaire'):
+                    call()
+        self.assertFalse(ran.exists())
+        self.assertEqual(list((root / 'tmp').iterdir()), [])
+
+
 if __name__ == '__main__':
     unittest.main()
