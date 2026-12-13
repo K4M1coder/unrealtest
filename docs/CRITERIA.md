@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**38 / 98 critères acquis.**
+**39 / 98 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -91,7 +91,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E9 | Commandes adaptées automatiquement aux claviers QWERTY et AZERTY (pied et véhicules) | 1 | règle testée (Keys.Layout) ; pas encore essayé sur clavier AZERTY réel |
 | E10 | Coûts identifiés par Unreal Insights, fonction par fonction | 2 | Trace Insights exportée et triée par Scripts/agent/insights.ps1 |
 | E11 | Menu de lancement : graine réglable, rappel et réglage des contrôles, départ du jeu | 0 |  |
-| E12 | Une même graine redonne le même monde (relief, végétation, météo, placements), aussi depuis la ligne de commande des essais | 0 |  |
+| E12 | Une même graine redonne le même monde (relief, végétation, météo, placements), aussi depuis la ligne de commande des essais | 2 | test et scenario a graine imposee ; faune et placements futurs a brancher ; la meteo depend du temps ecoule |
 | E13 | Panneau d’informations affichable : humidité (air et surfaces), température, déplacement (direction, vitesse), vent, pluie, neige et courant (direction, force), luminosité ; valeurs exactes et testées | 2 | vu à pied ; courant et véhicules non vus ; lux et humidité de l'air sont des estimations de jeu |
 
 ## F. Ingénierie
@@ -145,4 +145,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | Date | Acquis | Total |
 |---|---|---|
 | 2026-12-12 | 30 | 78 |
-| 2026-12-13 | 38 | 98 |
+| 2026-12-13 | 39 | 98 |

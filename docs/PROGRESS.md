@@ -2,27 +2,29 @@
 
 ## Reprendre ici
 
-État au 2026-12-13 : compilation et 28 tests sur 28 réussis, météo vue en jeu. Branche
-`agent/claude/T088-climat-biomes` (elle porte aussi T090), `master` et `main` au même point.
-Fait récemment : quinze biomes et climat, végétation et teinte par biome, météo (T090), scénarios rejouables,
-audit complet (`docs/specs/audit/`, lire son README : réserves et ordre conseillé).
+État au 2026-12-13 (04 h) : compilation et 31 tests sur 31 réussis. Branche `agent/claude/T088-climat-biomes`
+(elle porte tout le travail du jour), `master` et `main` au même point. Éditeur fermé, aucune réservation utile.
 
-Suite, dans cet ordre (`tasks.py next` liste d’abord T058 et T060, commencées avant et dont l’état est à
-revérifier). Demandes les plus récentes d’abord :
-- R49 (`docs/specs/humidite.md`) : règles faites et testées (`PlanetWetness`) ; restent le sol (T097), la
-  végétation (T098), les personnes et objets (T099).
-- R50 : eau trouble selon le lieu (T100, même spec). R51 : planète agrandie si utile (T101).
-Puis :
-1. Performance : environ 20 à 22 ms pour 16,7 visés au point de départ actuel (67 900 instances pour un budget
-   de 60 000) ; mer et vol à remesurer avec `perf_scenes.py` lancé dans le jeu, machine au repos.
-2. Végétation sous-marine (T091).
-3. Faune visible en jeu (T092) : formes de remplacement, les modèles réalistes restant à fournir.
-4. Spec de l’audit : S-001 (mesures de référence), S-002 (accès de développement), S-003 (plugins ; retirer
-   Mover demande de modifier 9 Blueprints, à ne pas désactiver tel quel).
+Fait le plus récemment : météo (T090), règles d’humidité et de neige (T096), sol qui en tient compte (T097),
+panneau d’informations touche I (T107), graine au lancement `-PlanetSeed=N` (T102).
+
+Demandes récentes encore ouvertes, ordre proposé (`tasks.py next` liste d’abord T058 et T060, plus anciennes
+et dont l’état est à revérifier) :
+1. R49 : végétation et roches (T098, `FoliageSoak` et `SnowCover` sont déjà envoyés aux matériaux), puis
+   personnes, animaux, véhicules et objets (T099). Spec : `docs/specs/humidite.md`.
+2. R50 : eau trouble et teintée selon le lieu (T100, même spec).
+3. R53 : menu de lancement avec graine et contrôles (T103 ; l’option de niveau `Seed=` est déjà lue).
+4. R56 : traînées de feu à l’entrée atmosphérique (T109).
+5. R52, R55, R51 : système solaire. Écrire la spec (T104, ébauche `docs/specs/systeme-solaire.md`) avant le code.
+6. Performance (environ 20 à 22 ms pour 16,7), végétation sous-marine (T091), faune visible (T092), audit S-001.
+
+Cadre de reprise : essai à froid par un Codex noté 4/10. Restent à traiter : `verify.sh` incomplet (LFS,
+scénarios, matériaux), réservations non liées à une tâche et une branche, amorçage sur une autre machine.
 
 Questions posées au titulaire, sans réponse : modèles animaux et véhicules (Fab) ou remplacements ; priorité
 fluidité ou détail ; cible prototype solo Windows sans réseau.
-Non vérifié : sons de biome jamais écoutés, pluie sans son, feuilles en suspension et volcan à revoir.
+Non vérifié : sons de biome jamais écoutés, pluie sans son, feuilles en suspension et volcan à revoir, coût du
+sol humide non mesuré.
 
 ## Entrées (la plus récente en haut)
 

@@ -354,6 +354,7 @@ void AProceduralPlanet::PostEditChangeProperty(FPropertyChangedEvent& Event)
 void AProceduralPlanet::BeginPlay()
 {
 	Super::BeginPlay();
+	Seed = FPlanetShape::ChooseSeed(Seed, FCommandLine::Get(), GetWorld()->URL.GetOption(TEXT("Seed="), nullptr));
 	Regenerate();
 }
 

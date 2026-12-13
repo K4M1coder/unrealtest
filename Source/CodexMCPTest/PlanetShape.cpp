@@ -346,3 +346,11 @@ FVector FPlanetShape::FindSpawnDirection() const
 	}
 	return FVector::UpVector;
 }
+
+int32 FPlanetShape::ChooseSeed(int32 MapSeed, const TCHAR* CommandLine, const TCHAR* LevelOption)
+{
+	if (LevelOption && FCString::IsNumeric(LevelOption)) return FCString::Atoi(LevelOption);
+	int32 Asked = MapSeed;
+	FParse::Value(CommandLine, TEXT("PlanetSeed="), Asked);
+	return Asked;
+}

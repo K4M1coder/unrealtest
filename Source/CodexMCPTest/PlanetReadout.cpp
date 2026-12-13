@@ -46,7 +46,8 @@ namespace PlanetReadout
 				*Going(Data.Wind * PlanetMotes::WindDrag));
 		};
 
-		FString Text = FString::Printf(TEXT("Température %d °C\nHumidité de l’air %.0f %%\nSol %s (%.0f %%), neige %.0f %%\n"),
+		FString Text = FString::Printf(TEXT("Graine %d\n"), Data.Seed);
+		Text += FString::Printf(TEXT("Température %d °C\nHumidité de l’air %.0f %%\nSol %s (%.0f %%), neige %.0f %%\n"),
 			FMath::RoundToInt32(Data.TemperatureC), Data.AirHumidity, Data.Ground, Data.GroundWater * 100.f, Data.SnowCover * 100.f);
 		Text += FString::Printf(TEXT("Déplacement %s, vertical %+.1f m/s\n"), *Going(Data.Velocity),
 			FVector::DotProduct(Data.Velocity, Data.Up) / 100.0);

@@ -55,6 +55,8 @@ struct FPlanetShape
 	bool bRivers = true;
 
 	void Init(int32 InSeed, double InRadius, double InMountainHeight, double InOceanDepth);
+	/** The seed of a game: the level option "Seed" (launch menu), else -PlanetSeed=, else the map's own. */
+	static int32 ChooseSeed(int32 MapSeed, const TCHAR* CommandLine, const TCHAR* LevelOption);
 
 	/** Height relative to sea level, in cm, for a unit direction from the planet centre. */
 	double Height(const FVector& Dir) const;
