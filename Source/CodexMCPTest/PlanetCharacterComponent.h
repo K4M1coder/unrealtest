@@ -5,6 +5,7 @@
 #include "PlanetHud.h"
 #include "PlanetInput.h"
 #include "PlanetMenu.h"
+#include "PlanetSwim.h"
 #include "PlanetCharacterComponent.generated.h"
 
 class AProceduralPlanet;
@@ -157,6 +158,9 @@ public:
 private:
 	bool bUnderwater = false;
 	double Breath = 1.0;
+	PlanetSwim::FState Stroke;
+	FVector StrokeHeading = FVector::ForwardVector;
+	bool bTilted = false;
 	double LastBounce = -10.0;
 	double JumpHeld = 0.0;
 	float DefaultGravity = 1.f;
@@ -170,6 +174,8 @@ private:
 	void EndSlide();
 	void UpdateSlide(const FPlanetIntent& In, float Dt);
 	void UpdateSwim(const FPlanetIntent& In, const APlayerController* PC, float Dt);
+	/** Turns the body as it swims, and brings it back upright once out of the water. */
+	void PoseSwimmer(float Dt);
 	void UpdateSpace(const FPlanetIntent& In, const APlayerController* PC, float Dt);
 	bool TryWallBounce(const FPlanetIntent& In);
 	bool FindWall(FHitResult& Hit, double HeightOffset) const;

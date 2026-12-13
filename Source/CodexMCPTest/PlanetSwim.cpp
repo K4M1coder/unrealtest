@@ -3,8 +3,10 @@
 PlanetSwim::FState PlanetSwim::Step(const FState& Before, const FInput& In, double Dt)
 {
 	const double Speed = In.Velocity.Size();
-	const double Vertical = FVector::DotProduct(In.Velocity, In.Up);
+	double Vertical = FVector::DotProduct(In.Velocity, In.Up);
 	const double Level = (In.Velocity - In.Up * Vertical).Size();
+	// At the surface the body bobs; only a real dive or a climb out of the depths tips it.
+	if (!In.bHeadUnder && FMath::Abs(Vertical) < DiveSpeed) Vertical = 0.0;
 
 	FState After = Before;
 	After.bStroking = Speed > (Before.bStroking ? StrokeStop : StrokeStart);
@@ -25,4 +27,16 @@ PlanetSwim::FState PlanetSwim::Step(const FState& Before, const FInput& In, doub
 	After.SurfaceRoll = FMath::Lerp(Before.SurfaceRoll, SurfaceRoll, Blend);
 	After.Phase = FMath::Frac(Before.Phase + FMath::Max(TreadingRate, Speed / CycleLength) * Dt);
 	return After;
+}
+
+double PlanetSwim::PlayRate(double Speed, double Length)
+{
+	return FMath::Clamp(Speed / CycleLength * Length, 0.7, 1.6);
+}
+
+FTransform PlanetSwim::Tilted(const FState& State, const FTransform& Base, const FVector& Pivot)
+{
+	// A positive roll drops the right side; a swell rising to the right lifts it.
+	const FQuat Turn = FRotator(State.Pitch + State.SurfacePitch, 0.0, State.Roll - State.SurfaceRoll).Quaternion();
+	return FTransform(Turn * Base.GetRotation(), Pivot + Turn.RotateVector(Base.GetLocation() - Pivot), Base.GetScale3D());
 }

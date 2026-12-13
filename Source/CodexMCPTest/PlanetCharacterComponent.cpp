@@ -346,7 +346,24 @@ void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlaye
 	Move->Velocity = FMath::VInterpTo(Move->Velocity, Wish, Dt, 3.f);
 
 	const FVector Planar = FVector::VectorPlaneProject(Move->Velocity, Up);
-	const bool bStroking = Planar.Size() > 60.0 || (bHeadUnder && Move->Velocity.Size() > 80.0);
+	// What the body should do, from its speed through the water, its turn and the swell under it.
+	const FVector Heading = Character->GetActorForwardVector();
+	const FVector Across = Character->GetActorRightVector();
+	PlanetSwim::FInput Water;
+	Water.Velocity = Move->Velocity;
+	Water.Up = Up;
+	Water.bHeadUnder = bHeadUnder;
+	Water.SlopeForward = (Planet->SeaHeightAt(Location + Heading * 100.0) - Planet->SeaHeightAt(Location - Heading * 100.0)) / 200.0;
+	Water.SlopeRight = (Planet->SeaHeightAt(Location + Across * 100.0) - Planet->SeaHeightAt(Location - Across * 100.0)) / 200.0;
+	if (Dt > 0.f)
+	{
+		const double Turned = FMath::Atan2(FVector::DotProduct(FVector::CrossProduct(StrokeHeading, Heading), Up),
+			FVector::DotProduct(StrokeHeading, Heading));
+		Water.TurnRate = FMath::RadiansToDegrees(Turned) / Dt;
+	}
+	StrokeHeading = Heading;
+	Stroke = PlanetSwim::Step(Stroke, Water, Dt);
+	const bool bStroking = Stroke.bStroking;
 	if (Planar.Size() > 60.0)
 	{
 		Character->SetActorRotation(FMath::RInterpTo(Character->GetActorRotation(), Planar.Rotation(), Dt, 5.f));
@@ -359,6 +376,34 @@ void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlaye
 		StopAction(0.4f);
 		PlayAction(bStroking ? Planet->SwimAnimation : Planet->SwimIdleAnimation, 1.f, 0.4f);
 	}
+	UAnimInstance* Anim = Character->GetMesh()->GetAnimInstance();
+	if (bStroking && Anim && ActionMontage && Planet->SwimAnimation)
+	{
+		Anim->Montage_SetPlayRate(ActionMontage,
+			float(PlanetSwim::PlayRate(Move->Velocity.Size(), Planet->SwimAnimation->GetPlayLength())));
+	}
+}
+
+void UPlanetCharacterComponent::PoseSwimmer(float Dt)
+{
+	ACharacter* Character = GetCharacter();
+	if (Action != EPlanetAction::Swim)
+	{
+		if (!bTilted || Action == EPlanetAction::Ragdoll) return;
+		Stroke = PlanetSwim::Step(Stroke, PlanetSwim::FInput(), Dt);
+		bTilted = FMath::Abs(Stroke.Pitch) + FMath::Abs(Stroke.Roll) + FMath::Abs(Stroke.SurfacePitch)
+			+ FMath::Abs(Stroke.SurfaceRoll) > 0.5;
+		if (!bTilted) Stroke = PlanetSwim::FState();
+	}
+	else
+	{
+		bTilted = true;
+	}
+	const FTransform Base(Character->GetBaseRotationOffset(), Character->GetBaseTranslationOffset(),
+		Character->GetMesh()->GetRelativeScale3D());
+	// The hips of the flat stroke are a little above the middle of the capsule.
+	const FTransform Posed = PlanetSwim::Tilted(Stroke, Base, FVector(0.0, 0.0, 10.0));
+	Character->GetMesh()->SetRelativeLocationAndRotation(Posed.GetLocation(), Posed.GetRotation());
 }
 
 void UPlanetCharacterComponent::UpdateSpace(const FPlanetIntent& In, const APlayerController* PC, float Dt)
@@ -872,6 +917,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 			Character->SetActorLocation(Character->GetActorLocation() + Up * (Ground - Feet + 40.0), false, nullptr, ETeleportType::TeleportPhysics);
 		}
 	}
+	PoseSwimmer(DeltaTime);
 	FVector Eye;
 	FRotator Unused;
 	PC->GetPlayerViewPoint(Eye, Unused);

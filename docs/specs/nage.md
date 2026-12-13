@@ -13,7 +13,7 @@ l’avant et vers la droite, tête sous l’eau ou non, vitesse de virage.
 |---|---|
 | Nage engagée | au-dessus de 80 cm/s ; abandonnée sous 40 cm/s (pas d’oscillation au seuil) |
 | Allure | 0 sur place, 1 brasse (jusqu’à 260 cm/s), 2 nage rapide (à partir de 420 cm/s) |
-| Tangage | angle de la vitesse avec l’horizontale : la tête plonge la première ; 0 sur place |
+| Tangage | angle de la vitesse avec l’horizontale : la tête plonge la première ; 0 sur place ; en surface, le rebond (moins de 120 cm/s) ne compte pas |
 | Roulis | penché vers l’intérieur du virage, 30° au plus ; 0 sur place |
 | Inclinaison de surface | suit la pente de la houle ; nulle quand la tête est sous l’eau |
 | Phase du cycle | un cycle tous les 220 cm parcourus, et au moins un demi-cycle par seconde (on bat l’eau sur place) |
