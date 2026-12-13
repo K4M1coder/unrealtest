@@ -11,9 +11,14 @@ import pathlib
 import shutil
 import subprocess
 import tempfile
+import uuid
 
 from .inventory import digest, executable
 
+
+
+# Written in the project: a folder put later at the same place does not carry it.
+MARKER = '.specify/specfactory.id'
 
 
 class Refused(Exception):
@@ -52,21 +57,42 @@ def identity(root):
     return [stat.st_dev, stat.st_ino, getattr(stat, 'st_birthtime_ns', None)]
 
 
+def mark(root):
+    """The identifier of this installation, or None."""
+    path = inside(root, MARKER)
+    return path.read_text(encoding='utf-8', errors='replace').strip() if path and path.is_file() else None
+
+
+def marked(root, files):
+    """Records the installation under its identifier, then writes it in the project: nothing is added to a
+    project whose installation cannot be recorded."""
+    path = inside(root, MARKER)
+    if not path:
+        raise Refused('%s mènerait hors du projet : rien n’est installé' % MARKER)
+    ident = mark(root) or uuid.uuid4().hex
+    save(root, files, ident)
+    if not path.is_file():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open('x', encoding='utf-8', newline='\n') as stream:
+            stream.write(ident + '\n')
+
+
 def recorded(root):
     path = record(root)
     if not path.is_file() or not root.is_dir():
         return {}
     held = json.loads(path.read_text(encoding='utf-8'))
-    return dict(held.get('files', {})) if held.get('folder') == identity(root) else {}
+    ours = held.get('folder') == identity(root) and held.get('marker') == mark(root)
+    return dict(held.get('files', {})) if ours else {}
 
 
-def save(root, files):
+def save(root, files, ident=None):
     path = record(root)
     path.parent.mkdir(parents=True, exist_ok=True)
     # Written aside then renamed: an interruption never leaves half a record.
     part = path.with_name(path.name + '.part')
-    part.write_text(json.dumps({'project': str(root), 'folder': identity(root), 'files': files}, indent=1, sort_keys=True) + '\n',
-                    encoding='utf-8')
+    held = {'project': str(root), 'folder': identity(root), 'marker': ident or mark(root), 'files': files}
+    part.write_text(json.dumps(held, indent=1, sort_keys=True) + '\n', encoding='utf-8')
     part.replace(path)
 
 
@@ -83,6 +109,7 @@ def install(project, mode, prepare):
         prepare(kit)
         root.mkdir(parents=True, exist_ok=True)
         files = recorded(root)
+        marked(root, files)
         for source in sorted(p for p in kit.rglob('*') if p.is_file()):
             name = source.relative_to(kit).as_posix()
             if name.split('/')[0] == '.git':
@@ -116,7 +143,18 @@ def uninstall(project):
         if digest(path) != fingerprint:
             kept[name] = fingerprint
             continue
-        path.unlink()
+        # Moved aside, then read again: what another program wrote meanwhile is not lost.
+        aside = path.with_name(path.name + '.specfactory-removing')
+        if aside.exists():
+            kept[name] = fingerprint
+            continue
+        path.rename(aside)
+        if digest(aside) != fingerprint:
+            if not path.exists():
+                aside.rename(path)
+            kept[name] = fingerprint
+            continue
+        aside.unlink()
         removed.append(name)
         for parent in path.parents:
             if parent == root or not parent.is_relative_to(root) or any(parent.iterdir()):
@@ -125,5 +163,10 @@ def uninstall(project):
     if kept:
         save(root, kept)
     else:
-        record(root).unlink(missing_ok=True)
+        stored, marker = record(root), inside(root, MARKER)
+        if stored.is_file() and marker and marker.is_file():
+            marker.unlink()
+            if marker.parent != root and not any(marker.parent.iterdir()):
+                marker.parent.rmdir()
+        stored.unlink(missing_ok=True)
     return {'removed': removed, 'kept': sorted(kept)}

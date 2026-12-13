@@ -77,6 +77,8 @@ def adopt(project, writer, reviewer, out, with_docs=True, exclude=(), max_featur
         raise Refused('la sortie doit être hors du projet analysé')
     if writer.strip() == reviewer.strip():
         raise Refused('la relecture demande un autre agent que celui qui écrit')
+    if max_features < 0:
+        raise Refused('--max-features ne peut pas être négatif')
     problems, features = [], {}
     with describe.temporary(root) as scratch:
         work = pathlib.Path(scratch).resolve() / 'project'
@@ -131,4 +133,4 @@ def adopt(project, writer, reviewer, out, with_docs=True, exclude=(), max_featur
 
         uncovered = coverage.check(work, specs=out / 'specs')['uncovered']
     return {'features': features, 'uncovered': uncovered, 'cases': cases, 'withheld': withheld,
-            'problems': problems}
+            'excluded': designation.excluded(root, exclude), 'problems': problems}

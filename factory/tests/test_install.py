@@ -62,6 +62,29 @@ class Install(unittest.TestCase):
         with self.assertRaises(install.Refused):
             install.install(folder() / 'absent', 'adopt', staged)
 
+    def test_a_file_changed_while_being_removed_is_put_back(self):
+        root = folder()
+        install.install(root, 'adopt', staged)
+        move = pathlib.Path.rename
+
+        def changed_just_before(path, target):
+            if path.name == 'CLAUDE.md':
+                path.write_text('written meanwhile\n')
+            return move(path, target)
+
+        with mock.patch.object(pathlib.Path, 'rename', changed_just_before):
+            report = install.uninstall(root)
+        self.assertEqual(report['kept'], ['CLAUDE.md'])
+        self.assertEqual(read(root)['CLAUDE.md'], 'written meanwhile\n')
+        self.assertFalse([name for name in read(root) if 'removing' in name])
+
+    def test_another_project_put_in_the_same_folder_keeps_its_files(self):
+        root = folder()
+        install.install(root, 'adopt', staged)
+        (root / install.MARKER).unlink()   # the folder has the same number, its content is another project
+        self.assertEqual(install.uninstall(root)['removed'], [])
+        self.assertEqual(read(root)['CLAUDE.md'], 'kit\n')
+
     def test_uninstall_removes_only_untouched_additions(self):
         root = folder({'CLAUDE.md': 'mine\n'})
         install.install(root, 'adopt', staged)
@@ -69,7 +92,8 @@ class Install(unittest.TestCase):
         report = install.uninstall(root)
         self.assertEqual(report['removed'], ['.claude/skills/plan/SKILL.md'])
         self.assertEqual(report['kept'], ['.specify/memory/constitution.md'])
-        self.assertEqual(sorted(read(root)), ['.specify/memory/constitution.md', 'CLAUDE.md'])
+        # The identifier stays as long as something of ours does.
+        self.assertEqual(sorted(read(root)), ['.specify/memory/constitution.md', install.MARKER, 'CLAUDE.md'])
         self.assertFalse((root / '.claude').exists())
 
     def test_installing_twice_keeps_the_record_of_the_first(self):
@@ -113,7 +137,7 @@ class Install(unittest.TestCase):
 
         with mock.patch.object(shutil, 'copyfileobj', fails_at_the_second_file), self.assertRaises(OSError):
             install.install(root, 'adopt', staged)
-        left = sorted(read(root))
+        left = sorted(set(read(root)) - {install.MARKER})
         # Installing again does not pass over the half written file in silence.
         self.assertIn('.specify/memory/constitution.md', install.install(root, 'adopt', staged)['kept'])
         (root / 'CLAUDE.md').unlink()

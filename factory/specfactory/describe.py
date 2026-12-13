@@ -109,4 +109,4 @@ def describe(project, feature, name, agent, out, with_docs=True, exclude=(), tim
     spec.parent.mkdir(parents=True, exist_ok=True)
     spec.write_text(text, encoding='utf-8', newline='\n')
     return {'spec': str(spec), 'requirements': counts, 'cases': cases, 'withheld': withheld,
-            'problems': problems + designation.problems(cases)}
+            'excluded': designation.excluded(root, exclude), 'problems': problems + designation.problems(cases)}

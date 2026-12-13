@@ -23,25 +23,28 @@ Spec Kit.
 absents du projet et les inscrit dans `~/.specfactory/` (hors du projet, qui ne peut donc pas dicter quoi
 supprimer ; variable `SPECFACTORY_STATE` pour un autre dossier) ; `uninstall` retire ceux que personne n’a
 changés depuis. Un fichier existant (`CLAUDE.md`, par exemple) est laissé tel quel et listé dans `kept`.
-Limites : ne modifiez pas le projet pendant `install` ou `uninstall` (un lien posé ou un fichier changé entre le
-contrôle et l’écriture ou le retrait n’est pas revu) ; un dossier est reconnu à ce que le système en dit, et un
-dossier recréé au même chemin peut reprendre le même numéro (surtout sous Linux) : `uninstall` retirerait alors les
-fichiers identiques à ceux qu’il avait ajoutés.
+`install` écrit aussi `.specify/specfactory.id` : un dossier recréé au même chemin, qui ne le porte pas, n’est pas
+touché par `uninstall`. `uninstall` met chaque fichier de côté et le relit avant de l’effacer : ce qu’un autre
+programme y a écrit entre-temps est remis en place.
+Limite : ne modifiez pas le projet pendant `install` (un lien posé entre le contrôle et l’écriture n’est pas revu).
+
 
 **Les agents ne reçoivent que les fichiers désignés** dans `specfactory.files`, à la racine du projet : un chemin ou
 un motif par ligne (`*` dans un dossier, `**/` à toute profondeur, `dossier/` tout son contenu, `#` commentaire).
 Sans cette liste, rien n’est copié. `files` en propose une première, à relire. Un fichier désigné qui ressemble à un
 secret est retenu. Il devient un « cas », comme tout fichier de code non désigné.
 
-`cases` montre les cas ; `--evaluator` y ajoute l’avis d’un agent, qui ne reçoit que le chemin, la règle et la ligne
-masquée, dans un dossier vide (au mieux « exception » ou « refus » ; il ne décide rien). Au clavier, `cases` vous
-demande votre réponse, sinon utilisez `allow` ou `deny`. La réponse est écrite dans `specfactory.decisions.json` et
-vaut pour le contenu actuel du fichier : modifié, la question revient. Un cas sur du code fait échouer `describe`,
-`adopt` et `finish` ; un correctif qui modifie la liste ou les décisions est signalé.
+`cases` montre les cas ; `--evaluator` y ajoute l’avis d’un agent, qui ne reçoit que le chemin, le type, la règle et
+le numéro de ligne, jamais un texte du fichier, dans un dossier vide (au mieux « exception » ou « refus » ; il ne
+décide rien). Au clavier, `cases` vous demande votre réponse : ouvrez le fichier à la ligne indiquée avant de
+répondre. Sinon utilisez `allow` ou `deny`. La réponse est écrite dans `specfactory.decisions.json` et vaut pour le
+contenu actuel du fichier : modifié, la question revient. Un cas sur du code fait échouer `describe`, `adopt` et
+`finish` ; un correctif qui modifie la liste ou les décisions est signalé. Ce que `--exclude` retire est nommé dans
+`excluded`, sans faire échouer.
 
-Limites : le masquage garde les mots simples hors de la valeur suspecte (un mot de passe d’un seul mot, écrit sans
-guillemets ailleurs sur la ligne, resterait lisible) ; le chemin du fichier est montré. Changer la liste ne refait
-pas les documents qu’`adopt` a déjà écrits : utilisez un autre `--out`.
+Limites : un secret d’une forme inconnue, dans un fichier désigné, est copié ; la protection est votre liste.
+L’évaluateur, ne voyant rien du contenu, conseille souvent le refus par prudence. Changer la liste ne refait pas
+les documents qu’`adopt` a déjà écrits : utilisez un autre `--out`.
 
 `describe` copie les fichiers désignés dans un dossier temporaire et lance votre agent
 juste au-dessus (la demande sur son entrée, la spec sur sa sortie), puis contrôle que chaque exigence a un statut

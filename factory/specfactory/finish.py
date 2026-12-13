@@ -85,7 +85,7 @@ def finish(project, agent, verify, out, request='', timeout=3600, evaluator=None
             applied = inventory.git(judged, 'apply', '--whitespace=nowarn', str(judged.parent / 'changes.patch'))
             if applied.returncode:
                 problems.append('le correctif ne s’applique pas : ' + applied.stderr.decode('utf-8', 'replace')[-300:])
-        report = coverage.check(judged, verify, timeout)
+        report = coverage.check(judged)   # the verification is run once, below
         if not report['features']:
             problems.append('aucun dossier specs/')
         refused = coverage.verification(judged, verify, timeout)
