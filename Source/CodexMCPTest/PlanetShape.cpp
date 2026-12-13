@@ -156,6 +156,13 @@ double FPlanetShape::Height(const FVector& Dir) const
 			if (Marsh > 0.0) H = FMath::Lerp(H, 55.0 + Noise(Dir * 900.0 + Offset[8]) * 130.0, Marsh);
 		}
 
+		// Lakes: round basins scattered over the inland lowlands.
+		if (H < 3000.0)
+		{
+			const double Basin = LakeMask(Dir) * (1.0 - Smooth(2000.0, 3000.0, H));
+			if (Basin > 0.0) H = FMath::Lerp(H, -350.0, Basin);
+		}
+
 		if (bRivers)
 		{
 			// Highlands stay dry: a channel there would be a deep gorge holding sea water.
@@ -177,6 +184,12 @@ double FPlanetShape::Height(const FVector& Dir) const
 	const double Shore = 0.3 + 0.7 * Smooth(0.0, 600.0, FMath::Abs(H));
 	H += (Fbm(Dir * 90.0 + Offset[7], 3) * 420.0 + Noise(Dir * 420.0 + Offset[0]) * 22.0) * Shore;
 	return FMath::Clamp(H, -OceanDepth, MountainHeight);
+}
+
+double FPlanetShape::LakeMask(const FVector& Dir) const
+{
+	const double Inland = Smooth(0.08, 0.14, Continent(Dir));
+	return Inland <= 0.0 ? 0.0 : Inland * Smooth(0.36, 0.52, Noise(Dir * 13.0 + Offset[9]));
 }
 
 double FPlanetShape::River(const FVector& Dir) const
@@ -353,4 +366,42 @@ int32 FPlanetShape::ChooseSeed(int32 MapSeed, const TCHAR* CommandLine, const TC
 	int32 Asked = MapSeed;
 	FParse::Value(CommandLine, TEXT("PlanetSeed="), Asked);
 	return Asked;
+}
+
+FVector2f FPlanetShape::WaterLook(const FVector& Dir) const
+{
+	// Water inside a land mass is a lake or a river; off the coasts it is the sea, left clear.
+	const double Inland = Smooth(0.02, 0.1, Continent(Dir));
+	const double Running = River(Dir);
+	const double Bog = MarshMask(Dir);
+	const double Turbidity = FMath::Max(Smooth(0.0, 0.3, Bog), Inland * FMath::Lerp(0.2, 0.3, Running));
+	const double Brown = Bog > 0.0 ? 0.3 : FMath::Lerp(0.1, 0.8, Running);
+	return FVector2f(float(Turbidity), float(Brown));
+}
+
+double FPlanetShape::WaterVisibility(FVector2f Look)
+{
+	// Extinction of green light per centimetre: absorption plus scattering.
+	const double Clear = 0.0009 + 0.00016;
+	const double Thick = FMath::Lerp(0.0045 + 0.006, 0.009 + 0.0045, double(Look.Y));
+	return 0.01 / FMath::Lerp(Clear, Thick, double(Look.X));
+}
+
+FVector FPlanetShape::FindWaterDirection(const FString& Kind) const
+{
+	FRandomStream Rng(Seed + 17);
+	for (int32 i = 0; i < 200000; ++i)
+	{
+		const FVector Dir = Rng.GetUnitVector();
+		const double H = Height(Dir);
+		if (H > -60.0) continue;
+		const double Inland = Continent(Dir), Running = River(Dir), Bog = MarshMask(Dir);
+		const bool bMatch = Kind == TEXT("marsh") ? Bog > 0.3
+			: Bog > 0.0 ? false
+			: Kind == TEXT("river") ? Inland > 0.1 && Running > 0.9
+			: Kind == TEXT("lake") ? Inland > 0.1 && Running < 0.1
+			: Kind == TEXT("sea") && Inland < -0.03 && H > -900.0;
+		if (bMatch) return Dir;
+	}
+	return FVector::ZeroVector;
 }

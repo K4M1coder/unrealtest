@@ -63,6 +63,14 @@ struct FPlanetShape
 
 	/** 1 in a river bed, 0 away from it, whatever the altitude. */
 	double River(const FVector& Dir) const;
+	/** 1 at the bottom of a lake basin, 0 elsewhere; only inland lowlands hold one. */
+	double LakeMask(const FVector& Dir) const;
+	/** Water standing or running at Dir: X how clouded (0 clear sea, 1 bog), Y how brown rather than green. */
+	FVector2f WaterLook(const FVector& Dir) const;
+	/** How far one sees into such water, metres (same coefficients as the ocean material). */
+	static double WaterVisibility(FVector2f Look);
+	/** A swimmable spot of one kind of water, "sea", "river", "lake" or "marsh"; zero when the planet has none. */
+	FVector FindWaterDirection(const FString& Kind) const;
 
 	/** Tallest grass of the short patches, cm: about the height of a shoe. */
 	static constexpr double ShortGrass = 11.0;

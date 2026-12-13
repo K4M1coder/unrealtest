@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**40 / 98 critères acquis.**
+**41 / 98 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -133,7 +133,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G16 | Le sol montre son état : pâli, assombri, brillant, flaques, neige déposée ; fond propre au lieu (désert, marais, berges) | 2 | vu en jeu, états forcés ; sous l'herbe haute le sol se voit peu ; coût non mesuré |
 | G17 | La végétation et les roches montrent pluie, neige et sécheresse | 2 | vu en jeu, états forcés ; reflets bleutés sur le tapis bas en trempé ; coût non mesuré |
 | G18 | Personnes, animaux, véhicules et objets se mouillent (jusqu’à la ligne d’eau), s’enneigent et sèchent | 1 | personnages : mouillé et enneigé vus en jeu, ligne d'eau testée (pas vue en jeu) ; véhicules : effet faible, rien sur les maillages Nanite (sportive, hybride) ; pas encore d'animaux |
-| G19 | Couleur et transparence de l’eau selon la profondeur et le lieu : limpide au large, trouble, verte ou brune en marais, rivière et lac | 0 |  |
+| G19 | Couleur et transparence de l’eau selon la profondeur et le lieu : limpide au large, trouble, verte ou brune en marais, rivière et lac | 2 | vu en jeu ; visibilite mesuree par la regle, pas a l'ecran ; lacs au niveau de la mer |
 | G20 | Taille de la planète adaptée : chaque biome et chaque type de relief occupe une étendue praticable, sans perte de fluidité | 0 |  |
 | G21 | Système solaire explorable : étoile, planètes en orbite, au moins une lune, voyage de l’une à l’autre et atterrissage | 0 |  |
 | G22 | Types de planètes connus (tellurique, désertique, océanique, glacée, volcanique, à atmosphère dense, géante gazeuse, géante de glace, naine, lune) distincts et tirés de la graine | 0 |  |
@@ -145,4 +145,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | Date | Acquis | Total |
 |---|---|---|
 | 2026-12-12 | 30 | 78 |
-| 2026-12-13 | 40 | 98 |
+| 2026-12-13 | 41 | 98 |

@@ -4,6 +4,7 @@ Start the editor and Play In Editor first (start_editor.sh, then pie_start.py), 
 (coord.py claim editor).
 
     python Scripts/agent/visit.py biomes Desert Marsh Glacier
+    python Scripts/agent/visit.py waters       # sea, river, lake, marsh: from above and from below
     python Scripts/agent/visit.py weather
     python Scripts/agent/visit.py water       # forced states of the surfaces, parched to waterlogged, then snow
 
@@ -41,6 +42,13 @@ def noon():
 """)
 
 
+def settle():
+    """After a jump: the planet turns under the player (and its sun with it), then the ground streams in."""
+    time.sleep(9)
+    noon()
+    time.sleep(5)
+
+
 def shot(name):
     console('HighResShot 960x540 filename=%s' % name)
     time.sleep(3)
@@ -52,11 +60,26 @@ def main(argv):
             ue("""c = unreal.GameplayStatics.get_player_character(w, 0)
 p = unreal.GameplayStatics.get_all_actors_of_class(w, unreal.ProceduralPlanet)[0]
 d = p.find_biome('%s')
+if d.length() < 0.5: raise RuntimeError('not found on this planet')
 c.set_actor_location(p.surface_point(d, 200.0), False, True)
 """ % name)
-            noon()
-            time.sleep(12)
+            settle()
             shot('biome_' + name)
+    elif argv == ['waters']:
+        for name in ('sea', 'river', 'lake', 'marsh'):
+            ue("""c = unreal.GameplayStatics.get_player_character(w, 0)
+p = unreal.GameplayStatics.get_all_actors_of_class(w, unreal.ProceduralPlanet)[0]
+d = p.find_biome('water:%s')
+if d.length() < 0.5: raise RuntimeError('no such water on this planet')
+c.set_actor_location(p.surface_point(d, 100.0), False, True)
+""" % name)
+            settle()
+            for view, pitch in (('above', -28.0), ('below', 45.0)):
+                ue("""c = unreal.GameplayStatics.get_player_character(w, 0)
+c.get_controller().set_control_rotation(unreal.Rotator(roll=0.0, pitch=%s, yaw=0.0))
+""" % pitch)
+                time.sleep(4)
+                shot('%s_%s' % (view, name))
     elif argv == ['weather']:
         for value, name in enumerate(WEATHERS):
             console('planet.Weather %d' % value)

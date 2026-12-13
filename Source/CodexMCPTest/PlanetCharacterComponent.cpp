@@ -955,6 +955,7 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	Planet->ForcedWater = UPlanetSky::ForcedWater();
 	Planet->ForcedSnow = UPlanetSky::ForcedSnow();
 	UPlanetExposure::Watch(GetOwner(), Planet, PlanetWetness::EMatter::Cloth);
+	if (bEyeUnder) Sky->Underwater(Shape.WaterLook(Below), Eye.Z);
 
 	UpdateMotes(Eye, uint8(Around.Biome), Around.Medium == PlanetHair::EMedium::Air, Height, Sky->Shown().Rain, Sky->Shown().Snow);
 }

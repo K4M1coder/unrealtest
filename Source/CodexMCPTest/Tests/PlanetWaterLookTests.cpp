@@ -1,0 +1,66 @@
+#include "Misc/AutomationTest.h"
+#include "PlanetShape.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetWaterLookTest, "CodexMCPTest.Water.CloudsByPlace",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+bool FPlanetWaterLookTest::RunTest(const FString&)
+{
+	TestTrue(TEXT("the open sea is clear"), FPlanetShape::WaterVisibility({ 0.f, 0.f }) > 8.0);
+	TestTrue(TEXT("a marsh hides its bed within a metre"), FPlanetShape::WaterVisibility({ 1.f, 0.3f }) < 1.0);
+	TestTrue(TEXT("brown water is thicker than green"),
+		FPlanetShape::WaterVisibility({ 0.3f, 1.f }) < FPlanetShape::WaterVisibility({ 0.3f, 0.f }));
+
+	FPlanetShape Shape;
+	Shape.Init(1337, 300000.0, 45000.0, 20000.0);
+	const FVector Marsh = Shape.FindBiomeDirection(EPlanetBiome::Marsh);
+	TestTrue(TEXT("marsh water is murky"), Shape.WaterLook(Marsh).X > 0.7f);
+
+	int32 Sea = 0, ClearSea = 0, River = 0, MuddyRiver = 0;
+	FRandomStream Rng(3);
+	for (int32 i = 0; i < 40000 && (Sea < 100 || River < 20); ++i)
+	{
+		const FVector Dir = Rng.GetUnitVector();
+		const double Height = Shape.Height(Dir);
+		if (Height >= -20.0 || Shape.MarshMask(Dir) > 0.0) continue;
+		if (Height < -3000.0)
+		{
+			++Sea;
+			ClearSea += FPlanetShape::WaterVisibility(Shape.WaterLook(Dir)) > 8.0 ? 1 : 0;
+		}
+		else if (Shape.River(Dir) > 0.9 && Shape.Continent(Dir) > 0.1)
+		{
+			++River;
+			const double Seen = FPlanetShape::WaterVisibility(Shape.WaterLook(Dir));
+			MuddyRiver += Seen > 1.5 && Seen < 5.0 ? 1 : 0;
+		}
+	}
+	TestTrue(TEXT("deep sea found and clear"), Sea > 0 && ClearSea > Sea * 0.9);
+	TestTrue(TEXT("rivers found and clouded"), River > 0 && MuddyRiver > River * 0.9);
+
+	for (const int32 Seed : { 1, 42, 1337 })
+	{
+		FPlanetShape World;
+		World.Init(Seed, 300000.0, 45000.0, 20000.0);
+		for (const TCHAR* Kind : { TEXT("sea"), TEXT("river"), TEXT("lake"), TEXT("marsh") })
+		{
+			const FVector Spot = World.FindWaterDirection(Kind);
+			TestTrue(FString::Printf(TEXT("seed %d has a %s"), Seed, Kind), !Spot.IsNearlyZero() && World.Height(Spot) < 0.0);
+		}
+		int32 Land = 0, Lakes = 0;
+		for (int32 i = 0; i < 8000; ++i)
+		{
+			const FVector Dir = Rng.GetUnitVector();
+			if (World.Continent(Dir) < 0.1) continue;
+			++Land;
+			Lakes += World.Height(Dir) < 0.0 && World.LakeMask(Dir) > 0.9 ? 1 : 0;
+		}
+		const float Share = float(Lakes) / FMath::Max(1, Land);
+		TestTrue(FString::Printf(TEXT("seed %d: lakes cover %.1f %% of the inland, expected 0.5 to 10"), Seed, Share * 100.f),
+			Share > 0.005f && Share < 0.1f);
+	}
+	return true;
+}
+
+#endif

@@ -1,6 +1,7 @@
 #include "ProceduralPlanet.h"
 #include "PlanetWetness.h"
 #include "PlanetExposure.h"
+#include "GameFramework/WorldSettings.h"
 #include "PlanetWaves.h"
 #include "Components/DecalComponent.h"
 #include "PlanetCharacterComponent.h"
@@ -188,7 +189,8 @@ namespace
 					P = Dir * Shape.Radius;
 					Nm = Dir;
 					const double Depth = FMath::Clamp(-Shape.Height(Dir) / 1500.0, 0.0, 1.0);
-					C = FLinearColor(float(Depth), 0.f, 0.f, 1.f);
+					const FVector2f Look = Shape.WaterLook(Dir);
+					C = FLinearColor(float(Depth), Look.X, Look.Y, 1.f);
 				});
 		}
 		return Data;
@@ -312,6 +314,9 @@ void AProceduralPlanet::Initialise()
 
 FVector AProceduralPlanet::FindBiome(const FString& Name) const
 {
+	// "water:river" and the like aim at a swimmable spot, for visits and tests.
+	FString Water;
+	if (Name.Split(TEXT("water:"), nullptr, &Water)) return Shape.FindWaterDirection(Water);
 	for (int32 b = 0; b < int32(EPlanetBiome::Count); ++b)
 	{
 		if (Name == FPlanetShape::BiomeName(EPlanetBiome(b))) return Shape.FindBiomeDirection(EPlanetBiome(b));
@@ -359,6 +364,9 @@ void AProceduralPlanet::PostEditChangeProperty(FPropertyChangedEvent& Event)
 void AProceduralPlanet::BeginPlay()
 {
 	Super::BeginPlay();
+	// The planet turns under the player, so the world height of a place means nothing: long trips and jumps
+	// carry it kilometres down, where the engine would destroy the character (10 km by default).
+	GetWorld()->GetWorldSettings()->bEnableWorldBoundsChecks = false;
 	Seed = FPlanetShape::ChooseSeed(Seed, FCommandLine::Get(), GetWorld()->URL.GetOption(TEXT("Seed="), nullptr));
 	Regenerate();
 }
