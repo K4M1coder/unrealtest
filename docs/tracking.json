@@ -2537,16 +2537,17 @@
    "id": "T162",
    "milestone": "M0",
    "title": "Secrets des agents dans 1Password : coffre dédié, compte de service, jeton déposé chiffré, jamais transmis aux sous-agents de l'usine",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "F5",
     "F11"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "op user get --me : SERVICE_ACCOUNT agents-pc, seul coffre visible Agents (0 élément) ; factory/tests 97/97 dont test_the_keys_of_the_secret_store_reach_neither_agent_nor_verification (rouge puis vert)",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-13",
+   "rev": "a8e27bd636364ee8c41adb5a70230a30f0bb5997"
   }
  ],
  "criteria": [

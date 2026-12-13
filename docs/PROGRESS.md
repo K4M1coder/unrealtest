@@ -2,7 +2,7 @@
 
 ## Reprendre ici
 
-État au 2026-12-13 (après-midi) : 41 tests du jeu et 96 tests de l’usine réussis. Branche
+État au 2026-12-13 (après-midi) : 41 tests du jeu et 97 tests de l’usine réussis. Branche
 `agent/claude/T088-climat-biomes`, `master` et `main` au même point.
 
 ### Jeu (ordre tiré de `docs/veille/samples-ue.md`)
@@ -23,6 +23,10 @@
   sur `docs/specs/usine-fichiers-designes.md` ; T136 après T161.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-13 — Claude (1Password en place, T162)
+- Compte de service `agents-pc` vérifié : seul le coffre `Agents`. Jeton chiffré hors du dépôt, à renouveler vers
+  le 2027-03-13 (`docs/procedures/secrets-1password.md`). L’usine ne transmet plus les variables `OP_*`.
 
 ### 2026-12-13 — Claude (R71, secrets des agents)
 - Procédure écrite (`docs/procedures/secrets-1password.md`), `op` absent de la machine. Attend le titulaire
