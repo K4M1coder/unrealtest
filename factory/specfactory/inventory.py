@@ -57,6 +57,8 @@ def environment():
     and no search of the current folder for programs on Windows."""
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith('OP_')}
     env['NoDefaultCurrentDirectoryInExePath'] = '1'
+    # Without the token, `op` would turn to the desktop application and ask the operator to unlock it.
+    env['OP_BIOMETRIC_UNLOCK_ENABLED'] = 'false'
     return env
 
 
