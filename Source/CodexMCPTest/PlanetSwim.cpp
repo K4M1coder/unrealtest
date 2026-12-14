@@ -1,5 +1,19 @@
 #include "PlanetSwim.h"
 
+#include "GameFramework/CharacterMovementComponent.h"
+
+FRotator PlanetSwim::Facing(const FRotator& Body, const FVector& Velocity, const FVector& Up, double Dt)
+{
+	const FVector Planar = FVector::VectorPlaneProject(Velocity, Up);
+	return Planar.Size() > HeadingSpeed ? FMath::RInterpTo(Body, Planar.Rotation(), float(Dt), 5.f) : Body;
+}
+
+void PlanetSwim::ReleaseFromView(UCharacterMovementComponent& Move)
+{
+	Move.bUseControllerDesiredRotation = false;
+	Move.bOrientRotationToMovement = false;
+}
+
 PlanetSwim::FState PlanetSwim::Step(const FState& Before, const FInput& In, double Dt)
 {
 	double Vertical = FVector::DotProduct(In.Velocity, In.Up);

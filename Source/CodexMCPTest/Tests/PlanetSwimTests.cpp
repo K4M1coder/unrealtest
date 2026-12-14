@@ -1,6 +1,11 @@
 // Acceptance tests of docs/specs/nage.md
 #include "Misc/AutomationTest.h"
 #include "PlanetSwim.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -219,6 +224,52 @@ bool FPlanetSwimLayerTest::RunTest(const FString&)
 	const FQuat Local = FRotator(-10.0, 15.0, 40.0).Quaternion();
 	const FQuat Turn(FVector(1.0, 2.0, 3.0).GetSafeNormal(), 0.5);
 	TestTrue(TEXT("turned in mesh space"), (Parent * Turned(Local, Parent, Turn)).Equals(Turn * Parent * Local, 0.001));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSwimHeadingTest, "CodexMCPTest.Swim.HeadingFollowsSpeed", SwimTestFlags)
+bool FPlanetSwimHeadingTest::RunTest(const FString&)
+{
+	using namespace PlanetSwim;
+	const FRotator Ahead = FRotator::ZeroRotator;
+	auto After = [](FRotator Body, const FVector& Velocity, double Seconds)
+	{
+		for (double T = 0.0; T < Seconds; T += 0.05) Body = Facing(Body, Velocity, FVector::UpVector, 0.05);
+		return Body;
+	};
+	TestTrue(TEXT("sideways: turned to the speed"), FMath::IsNearlyEqual(After(Ahead, FVector(0.0, 250.0, 0.0), 2.0).Yaw, 90.0, 1.0));
+	TestTrue(TEXT("and to the other side"), FMath::IsNearlyEqual(After(Ahead, FVector(0.0, -250.0, 0.0), 2.0).Yaw, -90.0, 1.0));
+	TestTrue(TEXT("backwards: turned round"), FMath::Abs(After(Ahead, FVector(-250.0, 1.0, 0.0), 2.0).Yaw) > 178.0);
+	TestTrue(TEXT("not at once"), Facing(Ahead, FVector(0.0, 250.0, 0.0), FVector::UpVector, 0.05).Yaw < 45.0);
+	TestTrue(TEXT("too slow to turn"), After(Ahead, FVector(0.0, 50.0, 0.0), 2.0).Equals(Ahead));
+	TestTrue(TEXT("rising with the swell is no heading"), After(Ahead, FVector(0.0, 0.0, 200.0), 2.0).Equals(Ahead));
+	TestTrue(TEXT("diving sideways keeps the body level"),
+		FMath::IsNearlyZero(After(Ahead, FVector(0.0, 200.0, -200.0), 2.0).Pitch, 0.01));
+	return true;
+}
+
+// The character blueprint asks the movement component to face the view: it must not win over the swim.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSwimViewTest, "CodexMCPTest.Swim.ViewDoesNotTurnBody", SwimTestFlags)
+bool FPlanetSwimViewTest::RunTest(const FString&)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+	GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+	ACharacter* Swimmer = World->SpawnActor<ACharacter>();
+	APlayerController* Player = World->SpawnActor<APlayerController>();
+	UCharacterMovementComponent* Move = Swimmer->GetCharacterMovement();
+	Player->Possess(Swimmer);
+	Player->SetControlRotation(FRotator::ZeroRotator);
+	Swimmer->SetActorRotation(FRotator(0.0, 90.0, 0.0));
+	Move->bUseControllerDesiredRotation = true;
+	Move->RotationRate = FRotator(0.0, -1.0, 0.0);
+
+	PlanetSwim::ReleaseFromView(*Move);
+	Move->PhysicsRotation(0.016f);
+	TestTrue(TEXT("the body keeps its heading against the view"),
+		FMath::IsNearlyEqual(Swimmer->GetActorRotation().Yaw, 90.0, 0.1));
+
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
 	return true;
 }
 

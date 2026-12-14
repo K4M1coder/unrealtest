@@ -2,6 +2,8 @@
 
 #include "CoreMinimal.h"
 
+class UCharacterMovementComponent;
+
 /** What the swimming body should be doing (docs/specs/nage.md). Units: cm, s, degrees. */
 namespace PlanetSwim
 {
@@ -20,6 +22,7 @@ namespace PlanetSwim
 	constexpr double MaxLookYaw = 50.0;
 	constexpr double MaxLookPitch = 30.0;
 	constexpr double MaxLegSwing = 15.0;
+	constexpr double HeadingSpeed = 60.0;      // cm/s over the water: slower, the body keeps its heading
 
 	struct FInput
 	{
@@ -77,6 +80,15 @@ namespace PlanetSwim
 	CODEXMCPTEST_API FQuat Turned(const FQuat& Local, const FQuat& Parent, const FQuat& Turn);
 
 	CODEXMCPTEST_API FState Step(const FState& Before, const FInput& In, double Dt);
+
+	/** Heading of the swimmer: turns towards the speed over the water, wherever the view looks. */
+	CODEXMCPTEST_API FRotator Facing(const FRotator& Body, const FVector& Velocity, const FVector& Up, double Dt);
+
+	/**
+	 * Stops the movement component turning the body with the view. The character blueprint asks for it again
+	 * every frame, so the swimmer repeats this after it; out of the water the blueprint has its way back.
+	 */
+	CODEXMCPTEST_API void ReleaseFromView(UCharacterMovementComponent& Move);
 
 	/**
 	 * Play rate of a clip holding Cycles stroke cycles in Length seconds, one cycle for each Reach travelled,
