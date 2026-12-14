@@ -84,6 +84,13 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R74 | Rattacher les branches locales à la racine de public/main sans publication et préserver les copies de travail | F3, F10 |
 | R75 | Aucune jonction ni artefact visible sur la mer : surface vue de dessous, et océan vu d'avion en traversant la planète (raccords, bandes noires, ombres, reflets) | A5, A7 |
 | R76 | La partie immergée ne porte aucun effet d'eau ni de neige. Ce qui est mouillé sèche avec le temps en repassant par les mêmes états, jusqu'au niveau que l'apport d'eau entretient (détrempé sous la seule bruine : redescend à humide). Valable pour sols, végétaux, rochers, objets, relief et personnage, qui finissent tous couverts de neige, jamais sous l'eau | G15, G16, G17, G18 |
+| R77 | La neige s'accumule progressivement sur le décor, les objets et le personnage, par stades comparables à des photos de référence (saupoudrage, plaques, couverture, épaisseur), recherchées puis reproduites en jeu | G15, G17, G18 |
+| R78 | La surface des océans, rivières et lacs garde du relief visible (pas de miroir lisse) ; les ombres sur l'eau restent discrètes | A5, A7 |
+| R79 | La nage emploie de bonnes animations (dont celles de la bibliothèque du titulaire), crawl compris ; aucune animation de nage ne disparaît | C8, C16 |
+| R80 | Vagues en rouleaux au bord de mer, dont la taille et la forme dépendent du relief et de la taille du plan d'eau | A5, G7 |
+| R81 | Houle la plus forte en haute mer et au-dessus des abysses | A5, G7 |
+| R82 | Des cascades existent et se trouvent facilement | B11 |
+| R83 | Planète de 200 km de diamètre (remplace les 64 km de rayon de R58 pour la planète de départ) | D11, G20 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

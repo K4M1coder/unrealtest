@@ -1563,7 +1563,7 @@
    "id": "T101",
    "milestone": "M7",
    "title": "Agrandir la planète : mesurer l'étendue de chaque biome, choisir le rayon, ajuster relief, atmosphère et nuages",
-   "status": "todo",
+   "status": "blocked",
    "agent": "",
    "criteria": [
     "G20"
@@ -1572,8 +1572,8 @@
     "T115"
    ],
    "proof": "",
-   "note": "Rayon fixé par R58 (1 %) : reste à mesurer les biomes et régler relief, atmosphère et nuages à 64 km.",
-   "updated": "2026-12-13"
+   "note": "Remplacee par T178 : le titulaire fixe 200 km de diametre (R83)",
+   "updated": "2026-12-14"
   },
   {
    "id": "T102",
@@ -2714,6 +2714,97 @@
    "criteria": [
     "A5",
     "A7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-14"
+  },
+  {
+   "id": "T173",
+   "milestone": "M7",
+   "title": "Neige progressive : references photo par stade (decor, objet, personnage), puis accumulation reproduite en jeu (R77)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G15",
+    "G17",
+    "G18"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-14"
+  },
+  {
+   "id": "T174",
+   "milestone": "M2",
+   "title": "Eau : rendre du relief aux surfaces (mer, rivieres, lacs) et adoucir les ombres sur l'eau, sans ramener le moire ni les escaliers (R78)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A5",
+    "A7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-14"
+  },
+  {
+   "id": "T175",
+   "milestone": "M2",
+   "title": "Nage : animations de la bibliotheque du titulaire (Game Kit Controller) converties et jugees en mouvement avant branchement, dont le crawl (R79)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C8",
+    "C16"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-14"
+  },
+  {
+   "id": "T176",
+   "milestone": "M2",
+   "title": "Rouleaux de bord de mer : taille et forme selon le relief et la taille du plan d'eau (R80)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A5",
+    "G7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-14"
+  },
+  {
+   "id": "T177",
+   "milestone": "M2",
+   "title": "Houle selon la profondeur et l'etendue : maximale au large et sur les abysses (R81)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A5",
+    "G7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-14"
+  },
+  {
+   "id": "T178",
+   "milestone": "M2",
+   "title": "Planete de 200 km de diametre : relief, niveaux de detail, atmosphere, nuages, deplacements et precision mesures (R83, remplace T101)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D11",
+    "G20"
    ],
    "depends": [],
    "proof": "",
