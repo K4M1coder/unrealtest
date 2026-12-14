@@ -2,7 +2,9 @@
 
 Demandes : R78 · Critères : A5, A7 · Tâches : T174
 
-**État : proposition préparée par lecture du code, rien n'est essayé en jeu.** `build_materials.py` n'est pas modifié.
+**État : réalisée et essayée en jeu, voir `docs/preuves/T174.md`.** Le texte ci-dessous est la proposition d'origine ;
+écarts retenus : la houle garde `SEEN` (sans lui, rayures à 2 km), pas de modulation par groupes, abri × 0,75, et la
+lumière qui échappe à l'ombre vient de l'atmosphère (nœuds du matériau), pas de C++. Surcoût mesuré : 1,2 à 1,7 ms.
 
 ## But
 La mer, les rivières et les lacs gardent un relief visible de près comme de loin, sans bandes ni grilles (T170), et les
