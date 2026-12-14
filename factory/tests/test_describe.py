@@ -90,6 +90,14 @@ class Control(unittest.TestCase):
         self.assertEqual(self.problems('- E1 a (src/app.py:1)\n'), ['E1 : sans statut', 'aucune exigence lisible'])
 
 
+    def test_a_requirement_written_in_another_form_does_not_slip_through(self):
+        good = '- E1 [observé] a (src/app.py:1)\n'
+        for line in ('- **E2** [observé] b', '  - E2 [observé] b', 'E2 [observé] b', '* E2 [observé] b',
+                     '1. E2 [observé] b', '- **E2** : b'):
+            self.assertEqual(self.problems(good + line + '\n'), ['E2 : forme illisible'], line)
+        self.assertEqual(self.problems(good + 'E1 et E2 sont liées.\n| E2 | tableau |\n'), [])
+
+
 class Describe(unittest.TestCase):
     def test_writes_the_spec_and_report_outside_the_project(self):
         root, out = project(), pathlib.Path(tempfile.mkdtemp())
@@ -130,6 +138,21 @@ class Describe(unittest.TestCase):
         with self.assertRaises(describe.Refused):
             describe.describe(project(), 'x', '001-x', '"%s" -c "raise SystemExit(2)"' % sys.executable,
                               pathlib.Path(tempfile.mkdtemp()))
+
+    def test_what_a_failing_agent_says_on_its_output_is_kept(self):
+        # `claude -p` writes « session limit » on its output, and nothing on its error stream.
+        for stream in ('stdout', 'stderr'):
+            script = pathlib.Path(tempfile.mkdtemp()) / 'agent.py'
+            script.write_text('import sys\nsys.%s.write("quota depasse")\nsys.exit(1)\n' % stream)
+            with self.assertRaisesRegex(describe.Refused, r'code 1\) : quota depasse'):
+                describe.ask('"%s" "%s"' % (sys.executable, script), pathlib.Path(tempfile.mkdtemp()), 'x', 60)
+
+    def test_paths_written_from_above_the_copy_are_brought_back(self):
+        out = pathlib.Path(tempfile.mkdtemp())
+        report = describe.describe(project(), 'x', '001-x',
+                                   agent('- E1 [observé] a (project/src/app.py:1, project\\src/ghost.py:1)\n'), out)
+        self.assertEqual(report['problems'], ['E1 : preuve introuvable project/src/ghost.py:1'])
+        self.assertIn('(src/app.py:1,', (out / 'specs/001-x/spec.md').read_text(encoding='utf-8'))
 
     def test_output_inside_the_project_or_a_strange_name_is_refused(self):
         root = project()

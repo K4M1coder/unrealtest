@@ -1,0 +1,12 @@
+- F1 [inventaire] Inventaire du projet : specfactory/inventory.py, tests/test_inventory.py
+- F2 [designation] Choix des fichiers transmis aux agents (`files`, `allow`, `deny`) : specfactory/designation.py, tests/test_designation.py
+- F3 [cas-sensibles] Repérage des fichiers sensibles et avis d'un évaluateur (`cases`) : specfactory/evaluation.py
+- F4 [describe] Rétro-spécification d'une fonctionnalité unique avec contrôle des preuves : specfactory/describe.py, tests/test_describe.py
+- F5 [adopt] Rétro-spécification complète du projet (constitution, features, relecture) : specfactory/adopt.py
+- F6 [coverage] Couverture du code par les specs et vérité des tâches cochées : specfactory/coverage.py, tests/test_coverage.py, tests/test_pipeline.py
+- F7 [finish] Achèvement des tâches ouvertes sous forme de correctif (`finish`) : specfactory/finish.py
+- F8 [install] Installation et désinstallation de Spec Kit : specfactory/install.py, tests/test_install.py
+- F9 [flow] Branche et worktree Git par agent (`flow start|finish`) : specfactory/flow.py, tests/test_flow.py
+- F10 [changelog] Changelog (Keep a Changelog) et version SemVer (`changelog`) : specfactory/release.py, tests/test_release.py
+- F11 [rules] Règles d'ingénierie écrites puis vérifiées (`rules`) : specfactory/rules.py, tests/test_rules.py
+- F12 [cli] Interface en ligne de commande et point d'entrée : specfactory/__main__.py, specfactory/__init__.py

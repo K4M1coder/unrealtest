@@ -1,0 +1,3 @@
+- A1 [bloquant] Un nom court seul ne prouve ni une tâche ni une couverture : il est ignoré comme chemin connu, donc la tâche reçoit « cochée sans fichier » ; l’unicité n’est jamais vérifiée (specfactory/coverage.py:57,65-75)
+- A2 [bloquant] Une tâche cochée peut être validée en ne citant qu’un document, une configuration ou un fichier de build existant, sans aucun fichier source ou test ; cela ne prouve pas du code existant (specfactory/coverage.py:41,71-77)
+- A3 [mineur] Un fichier absent d’extension non répertoriée est ignoré et produit « cochée sans fichier » plutôt que « fichier absent <chemin> » (specfactory/coverage.py:17-22,71-75)

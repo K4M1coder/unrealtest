@@ -1,8 +1,8 @@
 {
  "specfactory/inventory.py": {
   "allow": true,
-  "reason": "ligne 36 : commentaire, aucune valeur (accord du titulaire, 2026-12-13)",
-  "sha256": "041785aed9db0cc9d17e3a476c137128c8113dd02ee1e11c4a030086d74c7eaa"
+  "reason": "ligne 36 : commentaire, aucune valeur (accord du titulaire, 2026-12-14)",
+  "sha256": "622cd0d2c1d5882b9f9b875298ce0e501ad6c130d7a98bcbd181048bfc2e494f"
  },
  "tests/test_inventory.py": {
   "allow": true,

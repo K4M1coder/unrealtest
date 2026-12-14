@@ -1,0 +1,3 @@
+A1 [bloquant] E3/E4 sont faux : le masquage laisse en clair les mots ordinaires hors des zones détectées, donc un contenu sensible peut être transmis à l’évaluateur (specfactory/designation.py:112).
+A1 [bloquant] Le besoin affirme que l’évaluateur ne peut jamais voir le contenu réel et que seul l’utilisateur décide, mais l’évaluateur est une commande shell non isolée pouvant lire ou modifier le projet accessible sur le système (specfactory/describe.py:83).
+A2 [mineur] Le besoin omet que les secrets non désignés qui ne sont pas des fichiers de code sont seulement ajoutés à `withheld`, sans cas, avis ni question à l’utilisateur (specfactory/designation.py:155).

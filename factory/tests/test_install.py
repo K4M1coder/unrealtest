@@ -159,6 +159,24 @@ class Install(unittest.TestCase):
             install.install(root, 'adopt', staged)
         self.assertEqual(read(root), {})
 
+    def test_a_record_inside_the_project_is_refused(self):
+        root = folder({'README.md': 'mine\n'})
+        with mock.patch.dict(os.environ, SPECFACTORY_STATE=str(root / 'state')):
+            for call in (lambda: install.install(root, 'adopt', staged), lambda: install.uninstall(root)):
+                with self.assertRaisesRegex(install.Refused, 'dans le projet'):
+                    call()
+        self.assertEqual(read(root), {'README.md': 'mine\n'})
+
+    def test_uninstall_leaves_the_folders_it_did_not_make(self):
+        root = folder()
+        (root / '.claude').mkdir()
+        (root / '.specify/memory').mkdir(parents=True)
+        install.install(root, 'adopt', staged)
+        install.install(root, 'adopt', staged)
+        install.uninstall(root)
+        self.assertEqual(sorted(p.relative_to(root).as_posix() for p in root.rglob('*')),
+                         ['.claude', '.specify', '.specify/memory'])
+
     @unittest.skipUnless(os.name == 'nt', 'junctions are a Windows thing; symlinks need rights there')
     def test_nothing_is_written_through_a_junction(self):
         import _winapi
