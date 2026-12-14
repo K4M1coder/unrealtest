@@ -96,6 +96,9 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R86 | Les agents travaillent à tour de rôle, un seul à la fois, chacun sur son périmètre | F11 |
 | R87 | En cas d’arbitrage, les images par seconde sont sacrifiées avant la distance d’affichage et la qualité visuelle | E3 |
 | R88 | Hydrographie procédurale : des rivières partent des sommets vers les océans, avec calcul des pentes et érosion ; lacs et cascades en découlent | B1, B11 |
+| R89 | Chaque véhicule a les effets de particules et le comportement qui lui correspondent (pas de bulles de jet-ski hors de l'eau) | D1, D2, D3, D4 |
+| R90 | La voiture de sport démarre normalement | D1 |
+| R91 | L'effet d'entrée atmosphérique est physiquement juste et épouse la forme de l'objet, dans le sens de la pénétration | D7 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

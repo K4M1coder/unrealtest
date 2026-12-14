@@ -2810,6 +2810,51 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-14"
+  },
+  {
+   "id": "T179",
+   "milestone": "M3",
+   "title": "Vehicules : effets de particules et comportement propres a chacun (R89)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D1",
+    "D2",
+    "D3",
+    "D4"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-14"
+  },
+  {
+   "id": "T180",
+   "milestone": "M3",
+   "title": "Voiture de sport : comportement anormal au demarrage (R90)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D1"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-14"
+  },
+  {
+   "id": "T181",
+   "milestone": "M3",
+   "title": "Entree atmospherique : calcul juste, effet epousant la forme de l'objet dans le sens du deplacement (R91)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-14"
   }
  ],
  "criteria": [

@@ -4,14 +4,14 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**82 / 178 tâches vérifiées.**
+**82 / 181 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 27 / 34 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
 | M2 | Déplacements (Apex, escalade, plongée) | 11 / 30 |
-| M3 | Véhicules, orbite et EVA | 3 / 8 |
+| M3 | Véhicules, orbite et EVA | 3 / 11 |
 | M4 | Richesse des environnements | 5 / 22 |
 | M5 | Rendu photoréaliste | 4 / 16 |
 | M6 | Performance et finition | 2 / 12 |
@@ -109,6 +109,9 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T058 · Disposition clavier détectée (QWERTY/AZERTY) à pied et en véhicule — E9 — Remise à faire le 13/12 : marquée en cours sans réservation active.
 - [x] T059 · Dérapage au frein à main (pneus arrière, couple, aide au contre-braquage) — D8
 - [ ] T060 · Personnage au volant : sièges, pose assise, entrée et sortie — D9 — Remise à faire le 13/12 : marquée en cours sans réservation active.
+- [ ] T179 · Vehicules : effets de particules et comportement propres a chacun (R89) — D1, D2, D3, D4
+- [ ] T180 · Voiture de sport : comportement anormal au demarrage (R90) — D1
+- [ ] T181 · Entree atmospherique : calcul juste, effet epousant la forme de l'objet dans le sens du deplacement (R91) — D7
 
 ## M4 — Richesse des environnements
 
