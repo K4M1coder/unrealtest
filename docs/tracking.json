@@ -2740,7 +2740,7 @@
    "id": "T174",
    "milestone": "M2",
    "title": "Eau : rendre du relief aux surfaces (mer, rivieres, lacs) et adoucir les ombres sur l'eau, sans ramener le moire ni les escaliers (R78)",
-   "status": "todo",
+   "status": "blocked",
    "agent": "",
    "criteria": [
     "A5",
@@ -2748,7 +2748,7 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "",
+   "note": "Corrige (1d0c95e, docs/preuves/T174.md), a juger en jeu par le titulaire : force du relief, douceur des ombres, scintillement en mouvement ; +1,2 a +1,7 ms GPU",
    "updated": "2026-12-14"
   },
   {
