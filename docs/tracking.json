@@ -2755,7 +2755,7 @@
    "id": "T175",
    "milestone": "M2",
    "title": "Nage : animations de la bibliotheque du titulaire (Game Kit Controller) converties et jugees en mouvement avant branchement, dont le crawl (R79)",
-   "status": "todo",
+   "status": "blocked",
    "agent": "",
    "criteria": [
     "C8",
@@ -2763,7 +2763,7 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "",
+   "note": "Session Unity expiree : connexion du titulaire requise, puis sh H:/ue5.8/AnimSources/GKC/render.sh (jamais execute) ; rien n'est branche",
    "updated": "2026-12-14"
   },
   {
