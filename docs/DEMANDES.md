@@ -115,3 +115,7 @@ cela demande une relecture (T139).
 | D99 | 70 | ajout | Houle la plus forte en haute mer et sur les abysses | R81 | A5, G7, T177 |
 | D100 | 70 | correction | Aucune cascade trouvable | R82 | B11, T067 |
 | D101 | 70 | changement | Agrandir la planète à 200 km de diamètre | R83 | D11, G20, T178 |
+| D102 | 71 | changement | Relancer les agents chacun leur tour sur leur périmètre, sans travail parallèle | R86 | F11 |
+| D103 | 72 | correction | Un relief qui s'étire avec le rayon est un défaut : taille, hauteur et profondeur maximales, atmosphère et relief procéduraux et cohérents | R84 | B1, D11, G20, T178 |
+| D104 | 72 | ajout | Voyage rapide (vol suborbital et au-delà), en vue de visiter l'univers | R85 | D11, G25, T178 |
+| D105 | 73 | changement | S’il faut arbitrer, sacrifier les images par seconde plutôt que la distance d’affichage ou la qualité | R87 | E3, T178 |

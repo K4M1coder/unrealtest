@@ -84,16 +84,19 @@ Les étapes 1 à 3 se font à 3 km sans rien changer à l'aspect. Le rayon ne ch
 ## Tests
 Automatiques : forme aux deux rayons, découpe et niveaux (fonctions pures). En jeu : les vérifications des étapes.
 
-## Décisions qui reviennent au titulaire
-1. **Hauteur du relief et profondeur des mers** : garder 200 m et 60 m, ou grandir (montagnes de 1 à 2 km, abysses de
-   quelques centaines de mètres, utiles à R81 et R82) ?
-2. **Le monde change** : avec la même graine, les grandes côtes restent mais tout le détail est nouveau. D'accord ?
-3. **Trajets** : une heure et demie en avion pour faire le demi-tour est-elle voulue ? Sinon avion plus rapide, vol
-   suborbital ou voyage instantané depuis la carte.
-4. **Atmosphère et espace** : épaisseur (800 m aujourd'hui), altitude de l'apesanteur et plafond des engins.
-5. **Images par seconde** : voir six fois plus loin coûte ; que sacrifier en premier (distance des arbres, ombres,
-   cheveux, résolution) ?
-6. **Règle des 1 %** (R58) : 100 km de rayon fait une « Terre » à 1,6 %. Les autres corps restent-ils à 1 % ?
+## Décisions du titulaire (2026-12-14)
+- **Relief** (R84) : tout est paramétrique. Rayon, hauteur maximale, profondeur maximale et épaisseur de l'atmosphère se
+  choisissent ; le relief en découle en mètres réels. Conséquence : les formes du terrain sont définies par leur taille
+  en mètres (montagne, colline, rivière, falaise) et leur nombre suit la surface. Aucune constante liée aux 3 km ni aux
+  hauteurs actuelles ne reste dans la forme, les matériaux ou la carte. Les essais passent à plusieurs jeux de
+  paramètres. L'étape 2 ci-dessous est à réécrire dans ce sens (le facteur `k` ne suffit pas).
+- **Trajets** (R85) : un voyage rapide est voulu, en vue de visiter l'univers.
+- **Images par seconde** (R87) : elles sont sacrifiées avant la distance d’affichage et la qualité.
+
+## Décisions qui restent au titulaire
+1. **Valeurs de départ** : montagnes et abysses à 100 km (proposé : 1 à 2 km, quelques centaines de mètres).
+2. **Cascades** : une à moins de 1 km du départ (proposé).
+3. **Règle des 1 %** (R58) : 100 km de rayon fait une « Terre » à 1,6 %. Les autres corps restent-ils à 1 % ?
 
 ## Hors périmètre
 Lune et système solaire, secteurs de galaxie, autre bruit (T113).
