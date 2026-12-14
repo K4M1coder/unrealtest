@@ -68,8 +68,8 @@ def check(root, verify=None, timeout=1800, specs=None):
     problems = []
     for name, ident, rest in claimed:
         where = '%s %s : ' % (name, ident)
-        named = [t for t in tokens(rest) if t in kinds or looks_like_path(t) and ('/' in t or t not in bare)]
-        missing = [t for t in named if t not in kinds]
+        named = [t for t in tokens(rest) if t in kinds or looks_like_path(t)]
+        missing = [t for t in named if t not in kinds and ('/' in t or t not in bare)]
         problems += [where + 'fichier absent ' + t for t in missing]
         if not named:
             problems.append(where + 'cochée sans fichier')

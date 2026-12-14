@@ -1,0 +1,4 @@
+- A1 [bloquant] L’état n’est pas garanti hors du projet : `SPECFACTORY_STATE` peut désigner un dossier du projet, permettant à ses fichiers d’influencer la désinstallation (specfactory/install.py:45)
+- A2 [bloquant] La désinstallation supprime tout parent vide, sans savoir s’il avait été créé par Spec Kit ; elle peut donc retirer un dossier vide préexistant du projet (specfactory/install.py:121)
+- A3 [bloquant] E11 affirme une protection contre un dossier recréé au même chemin, mais l’identité repose sur des valeurs réutilisables ; la documentation reconnaît qu’un inode peut être repris et provoquer une suppression (specfactory/install.py:49, README.md:26)
+- A4 [mineur] E21 est trop forte : `PYTHONIOENCODING` n’impose UTF-8 qu’aux programmes Python qui l’honorent ; la sortie de `specify` est seulement décodée en UTF-8 avec remplacement (specfactory/install.py:29)

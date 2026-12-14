@@ -1,0 +1,1 @@
+A1 [bloquant] `ls-files --cached --others --exclude-standard` inclut aussi les fichiers non suivis non ignorés ; la preuve ne permet donc pas d’affirmer qu’il ne liste que les fichiers suivis (specfactory/inventory.py:77)

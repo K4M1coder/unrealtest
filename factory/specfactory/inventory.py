@@ -77,8 +77,10 @@ def git(root, *args):
 
 def listed(root):
     """Files of the project: what Git tracks or would track, else everything outside the usual fetched folders."""
-    tracked = git(root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard')
-    if tracked.returncode == 0 and (root / '.git').exists():
+    # Without a history there is nothing to ask Git, which the machine may not have.
+    tracked = (git(root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard')
+               if (root / '.git').exists() else None)
+    if tracked and tracked.returncode == 0:
         paths = [root / name for name in tracked.stdout.decode('utf-8', 'surrogateescape').split('\0') if name]
     else:
         paths = root.rglob('*')
@@ -94,7 +96,7 @@ def listed(root):
 def kind_of(name):
     path = pathlib.PurePosixPath(name)
     low = path.name.lower()
-    if (path.name in SECRET_NAMES or path.suffix.lower() in SECRET_SUFFIXES or low.startswith('.env.')
+    if (low in SECRET_NAMES or path.suffix.lower() in SECRET_SUFFIXES or low.startswith('.env.')
             or SECRET_STEMS.match(low.lstrip('.'))):
         return 'secret'
     if path.name in BUILD_FILES or path.suffix in ('.uproject', '.sln', '.csproj'):
@@ -151,6 +153,8 @@ def commands_of(name, path):
             scripts = json.loads(path.read_text(encoding='utf-8-sig')).get('scripts', {})
         except (ValueError, AttributeError, OSError):
             return []
+        if not isinstance(scripts, dict):
+            return []
         return [{'kind': kind, 'command': 'npm run ' + kind, 'source': name} for kind in ('build', 'test') if kind in scripts]
     known = {'Cargo.toml': ('cargo build', 'cargo test'), 'go.mod': ('go build ./...', 'go test ./...')}
     if base not in known:
@@ -174,9 +178,9 @@ def take(root):
             commands += commands_of(name, path)
         if language:
             summary[language] += 1
-    head = git(root, 'rev-parse', 'HEAD')
+    head = git(root, 'rev-parse', 'HEAD') if (root / '.git').exists() else None
     return {'version': 1,
-            'revision': head.stdout.decode().strip() if head.returncode == 0 and (root / '.git').exists() else None,
+            'revision': head.stdout.decode().strip() if head and head.returncode == 0 else None,
             'speckit': (root / '.specify').is_dir(),
             'summary': dict(sorted(summary.items())),
             'commands': commands,

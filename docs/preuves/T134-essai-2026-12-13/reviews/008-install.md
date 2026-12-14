@@ -1,0 +1,3 @@
+A1 [bloquant] E18 est faux : un échec du `save` final survient après des copies déjà réussies et laisse donc des fichiers ajoutés au projet (specfactory/install.py:105)
+A1 [bloquant] E13 est faux pour un fichier installé puis remplacé par un répertoire, un lien ou supprimé : il n’est pas mis dans `kept`, puis son enregistrement peut être effacé (specfactory/install.py:114,127-128)
+A1 [bloquant] E16 n’est pas garanti : la vérification anti-lien précède la création et l’ouverture du fichier, laissant une course où un parent peut devenir un lien ou une jonction avant l’écriture ou la suppression (specfactory/install.py:90-102,115-120)

@@ -3,6 +3,7 @@
 The list and the decisions belong to the project and are always read from it, never from an agent's copy.
 Only the user decides: nothing here lets an agent grant itself an exception.
 """
+import hashlib
 import json
 import pathlib
 import re
@@ -15,6 +16,11 @@ DECISIONS = 'specfactory.decisions.json'
 OWN = (LIST, DECISIONS)
 class Refused(Exception):
     pass
+
+
+def own(name):
+    """The list or the decisions, in any case: Windows reads `SpecFactory.Files` as the list."""
+    return name.lower() in OWN
 
 
 def patterns(root):
@@ -54,7 +60,7 @@ def propose(root):
         text = pathlib.PurePosixPath(name).suffix.lower() in ('.md', '.txt', '.json')
         wanted = (kind in ('source', 'test', 'build', 'config') or kind == 'doc' and text
                   or pathlib.PurePosixPath(name).name == '.gitignore')
-        if wanted and name not in OWN:
+        if wanted and not own(name):
             names.append(name)
     try:
         with (root / LIST).open('x', encoding='utf-8', newline='\n') as stream:
@@ -76,14 +82,22 @@ def decisions(root):
         raise Refused('%s illisible' % DECISIONS)
 
 
+def fingerprint(path):
+    """What an answer is tied to: the content, whatever line endings the working copy wrote."""
+    data = path.read_bytes()
+    if b'\0' not in data:
+        data = data.replace(b'\r\n', b'\n')
+    return hashlib.sha256(data).hexdigest()
+
+
 def decide(root, name, allow, reason):
     """The user's answer about one file, valid for its present content."""
     root = pathlib.Path(root).resolve()
     name = name.replace('\\', '/')
-    if name in OWN or name not in {entry['path'] for entry in inventory.take(root)['files']}:
+    if own(name) or name not in {entry['path'] for entry in inventory.take(root)['files']}:
         raise Refused('ce n’est pas un fichier du projet : ' + name)
     known = decisions(root)
-    known[name] = {'sha256': inventory.digest(root / name), 'allow': bool(allow), 'reason': reason}
+    known[name] = {'sha256': fingerprint(root / name), 'allow': bool(allow), 'reason': reason}
     (root / DECISIONS).write_text(json.dumps(known, ensure_ascii=False, indent=1, sort_keys=True) + '\n',
                                   encoding='utf-8', newline='\n')
     if allow and (not (root / LIST).is_file() or not matches(name, patterns(root))):
@@ -124,10 +138,10 @@ def inspect(root, with_docs=True, exclude=()):
     names, cases, withheld, seen = [], [], [], {}
     for entry in inventory.take(root)['files']:
         name, secret = entry['path'], entry['kind'] == 'secret'
-        if name in OWN or name.startswith(tuple(exclude)):
+        if own(name) or name.startswith(tuple(exclude)):
             continue
         answer = known.get(name)
-        if answer and answer.get('sha256') != inventory.digest(root / name):
+        if answer and answer.get('sha256') != fingerprint(root / name):
             answer = None
         allowed = bool(answer and answer.get('allow'))
         if answer and not allowed:
@@ -142,7 +156,7 @@ def inspect(root, with_docs=True, exclude=()):
             cases.append(case(len(cases) + 1, name, 'non désigné', root / name if secret else None))
         elif designated and (with_docs or entry['kind'] != 'doc'):
             names.append(name)
-            seen[name] = answer['sha256'] if allowed else entry['sha256']
+            seen[name] = (fingerprint, answer['sha256']) if allowed else (inventory.digest, entry['sha256'])
     return names, cases, withheld, seen
 
 
@@ -155,7 +169,8 @@ def copy(project, target, with_docs=True, exclude=()):
         (target / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / name, target / name)
         # Read again where it landed: a file or a link put there meanwhile is not what was inspected.
-        if inventory.digest(target / name) != seen[name]:
+        of, expected = seen[name]
+        if of(target / name) != expected:
             (target / name).unlink()
             raise Refused('%s a changé pendant la copie : relancez' % name)
     return cases, withheld

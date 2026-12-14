@@ -1,0 +1,8 @@
+A1 [bloquant] E5 est faux : un `.txt` hors d’un dossier `docs/` est classé `other` et n’est donc pas proposé, contrairement aux documents `.txt` annoncés (specfactory/designation.py:64-66 ; specfactory/inventory.py:101-108)
+A1 [bloquant] E7 généralise abusivement : après modification, un refus périmé sur un fichier désigné non secret le fait copier sans le transformer en cas (specfactory/designation.py:149-164)
+A1 [bloquant] E10 omet le refus explicite : un secret désigné ayant reçu `deny` est seulement retenu et ne génère aucun cas ni extrait (specfactory/designation.py:153-160 ; tests/test_designation.py:99-102)
+A1 [bloquant] E11 omet le refus explicite : un fichier de code non désigné ayant reçu `deny` est retenu sans devenir un cas (specfactory/designation.py:153-162 ; tests/test_designation.py:168-173)
+A1 [bloquant] E12 est faux : après `=`, seul le premier fragment non blanc est masqué ; une valeur non quotée comportant des espaces peut révéler sa suite (specfactory/designation.py:21,114-123)
+A1 [bloquant] E13 n’est pas garanti sous Windows : l’exclusion des deux fichiers de désignation compare les noms avec casse, alors que le système de fichiers peut résoudre `SPECFACTORY.FILES` comme la liste active et le recopier (specfactory/designation.py:13-15,147)
+A1 [bloquant] E14 omet que `copy()` ne nettoie pas une cible existante : tout fichier non sélectionné déjà présent dans `target` y reste, donc la copie peut contenir davantage que `select()` (specfactory/designation.py:171-175)
+A2 [mineur] E10 promet un extrait masqué pour toute détection de secret, mais une détection par le seul nom produit un extrait vide, sans ligne associée (specfactory/designation.py:131-137 ; specfactory/inventory.py:96-98)
