@@ -120,3 +120,5 @@ cela demande une relecture (T139).
 | D104 | 72 | ajout | Voyage rapide (vol suborbital et au-delà), en vue de visiter l'univers | R85 | D11, G25, T178 |
 | D105 | 73 | changement | S’il faut arbitrer, sacrifier les images par seconde plutôt que la distance d’affichage ou la qualité | R87 | E3, T178 |
 | D106 | 74 | changement | Cascades procédurales : rivières des sommets aux océans, érosion et calcul des pentes | R88 | B1, B11, T067, T178 |
+| D107 | 75 | ajout | Se renseigner sur le cycle de l’eau, les sources et l’organisation des lacs, rivières, fleuves, affluents, océans et montagnes | R88 | B11, T067 |
+| D108 | 76 | changement | Hydrographie : commencer par une version bien plus simple | R88 | B11, T067 |

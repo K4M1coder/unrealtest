@@ -12,8 +12,22 @@ Rien n'existe : toute l'eau est la nappe de mer au rayon de la planète. Les « 
 des chenaux creusés à -2,5 m suivant un bruit ; elles ne coulent pas. La forme actuelle est une somme de bruits évaluée
 point par point, qui ne peut savoir ni d'où vient l'eau ni où elle va.
 
-## Approche
-1. **Relief brut** en mètres réels (montagnes, plaines, fonds), d'après les paramètres.
+## Première version (demande du titulaire : commencer bien plus simple)
+C'est elle qu'on développe. Le reste de cette spec est la cible possible, par étapes, sans engagement.
+
+1. Une vingtaine de **sources** déterministes en altitude.
+2. De chacune, un **tracé** par plus forte pente jusqu'à la mer ou un cours existant.
+3. Dans un creux : un **petit lac**, puis reprise au point le plus bas de son bord.
+4. **Lit et vallée** creusés le long du tracé, plus larges et profonds vers l'aval.
+5. **Cascade** là où le lit perd au moins 3 m sur 5 m.
+6. Ruban d'eau, nage et niveau d'eau local (`WaterLevel`).
+
+Hors de cette version : grille hydrologique planétaire, érosion simulée, pluie selon le vent, débit, lacs salés, deltas.
+
+Acceptation : même graine, mêmes cours ; un cours ne remonte jamais ; il finit dans la mer, un autre cours ou un lac
+qui en ressort ; une cascade visible près du départ.
+
+## Approche1. **Relief brut** en mètres réels (montagnes, plaines, fonds), d'après les paramètres.
 2. **Grille hydrologique** grossière sur la sphère (cube-sphère), calculée à la génération de la planète :
    - remplissage des creux (« priority-flood ») : chaque case a un écoulement jusqu'à la mer, les creux deviennent des
      lacs avec un déversoir ;
