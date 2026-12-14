@@ -10,7 +10,9 @@ UNRELEASED = ('Unreleased', 'Non publié')
 # What each heading of Keep a Changelog, in English or French, is worth: 2 breaks, 1 adds, 0 repairs.
 HEADINGS = {'Removed': 2, 'Supprimé': 2, 'Added': 1, 'Ajouté': 1, 'Changed': 1, 'Modifié': 1, 'Deprecated': 1,
             'Déprécié': 1, 'Fixed': 0, 'Corrigé': 0, 'Security': 0, 'Sécurité': 0}
-SECTION = re.compile(r'^## +\[?([^\]\n]+?)\]?(?: +- +(\S+))? *$', re.M)
+SECTION = re.compile(r'^## +\[?([^\]\n]+?)\]?(?: +- +(\S+)(?: +\[YANKED\])?)? *$', re.M)
+# A line meant as a section title: one that SECTION does not read would be passed over.
+TITLE = re.compile(r'^##(?!#).*$', re.M)
 VERSION = re.compile(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)')
 START = '''# Changelog
 
@@ -47,6 +49,10 @@ def check(project):
     parts = sections(text)
     if not parts or parts[0][0] not in UNRELEASED:
         problems.append('section « Unreleased » absente')
+    if sum(title in UNRELEASED for title, _, _ in parts) > 1:
+        problems.append('plusieurs sections non publiées')
+    problems += ['titre de section illisible : ' + line.strip() for line in TITLE.findall(text)
+                 if not SECTION.match(line)]
     for title, date, body in parts:
         problems += ['rubrique inconnue : ' + h for h in re.findall(r'^### +(.+?) *$', body, re.M) if h not in HEADINGS]
         if title in UNRELEASED:
@@ -66,6 +72,8 @@ def check(project):
     stated = read(place(project, 'VERSION'))
     if stated is not None and released and stated.strip() != released[0][1]:
         problems.append('VERSION (%s) ne correspond pas au changelog (%s)' % (stated.strip(), released[0][1]))
+    elif stated is not None and not released and not VERSION.fullmatch(stated.strip()):
+        problems.append('VERSION non sémantique : ' + stated.strip())
     return problems
 
 
@@ -89,7 +97,9 @@ def release(project, today=None):
     weights = [HEADINGS[h] for h in re.findall(r'^### +(.+?) *$', body, re.M)]
     if not weights or not re.search(r'^\s*[-*] +\S', body, re.M):
         raise Refused('rien à publier')
-    major, minor, patch = map(int, older[0][0].split('.')) if older else (0, 0, 0)
+    # Without a released section, the number the project already states is the one to follow.
+    last = older[0][0] if older else (read(place(project, 'VERSION')) or '0.0.0').strip()
+    major, minor, patch = map(int, last.split('.'))
     weight = max(weights)
     if weight == 2 and major:
         number = (major + 1, 0, 0)
