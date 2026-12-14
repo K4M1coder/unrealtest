@@ -943,7 +943,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	FVector Eye;
 	FRotator Unused;
 	PC->GetPlayerViewPoint(Eye, Unused);
-	const bool bEyeUnder = Planet->AltitudeAt(Eye) < Planet->SeaHeightAt(Eye) && Planet->GroundAt(Eye) < 0.0;
+	const bool bEyeUnder = Planet->IsUnderSea(Eye);
 	if (Underwater) Underwater->BlendWeight = bEyeUnder ? 1.f : 0.f;
 	// Strands leave no depth behind: the water pass would wash them away as something far off. Cards do.
 	if (Hair.IsValid() && Hair->bUseCards != bEyeUnder) Hair->SetUseCards(bEyeUnder);
