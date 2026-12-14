@@ -28,6 +28,17 @@ point par point, qui ne peut savoir ni d'où vient l'eau ni où elle va.
    « eau = altitude 0 » passe par `WaterLevel(Dir)` : nage, courant, caméra, bateau, humidité et neige, véhicules,
    végétation, matériau du sol.
 
+## Règles tirées du cycle de l'eau (voir `docs/veille/hydrographie.md`)
+- **Climat** : l'humidité vient du vent et de la mer ; un versant au vent est arrosé, sous le vent il est sec. Le débit
+  dépend de cette pluie, pas d'un tirage au hasard.
+- **Sources** : affleurement de nappe en pied de versant, tête de vallon, fonte des neiges et glaciers, déversoir de lac,
+  tourbière d'altitude. La neige alimente davantage au printemps et en journée ; les nappes soutiennent le débit à sec.
+- **Réseau** : un arbre (ordres de Strahler) ; largeur, profondeur et débit croissent avec l'aire drainée ; crêtes entre
+  bassins ; fleuve jusqu'à la mer.
+- **Profil** : concave ; gorges, rapides et cascades en amont, méandres et bras morts au milieu, plaine, delta ou
+  estuaire en aval.
+- **Lacs** : avec déversoir (eau douce) ou fermés en région sèche (salés, rivage blanchi).
+
 ## Coût et limite
 À 100 km de rayon, des cases de 150 m font environ 6 millions de cases : quelques secondes de calcul sur plusieurs
 cœurs et une centaine de mégaoctets, à mesurer. Des cases plus fines imposent un calcul par bassin à la demande. À
@@ -38,6 +49,8 @@ décider sur mesure à 3 km puis 30 km.
 - Étant donné un cours quelconque, alors son niveau ne remonte jamais et il finit dans la mer ou dans un lac qui déborde
   vers elle.
 - Étant donné la planète de départ, alors les grands fleuves naissent à plus de la moitié de la hauteur maximale.
+- Étant donné deux versants d'une chaîne, alors celui au vent porte plus de cours que celui sous le vent.
+- Étant donné un lac sans déversoir, alors il se trouve en région sèche et son eau est salée.
 - Étant donné l'érosion activée, alors les vallées sont plus basses que leurs crêtes voisines le long des cours, et la
   pente moyenne du lit diminue de la source à l'embouchure.
 - Étant donné un nageur dans une rivière d'altitude, alors il nage, le courant l'entraîne et la neige ne le couvre pas.
