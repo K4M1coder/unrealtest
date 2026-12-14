@@ -91,6 +91,10 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R81 | Houle la plus forte en haute mer et au-dessus des abysses | A5, G7 |
 | R82 | Des cascades existent et se trouvent facilement | B11 |
 | R83 | Planète de 200 km de diamètre (remplace les 64 km de rayon de R58 pour la planète de départ) | D11, G20 |
+| R84 | La planète est entièrement paramétrique : rayon, hauteur maximale, profondeur maximale et épaisseur de l'atmosphère se choisissent, et le relief, l'eau, la végétation et l'atmosphère en découlent à l'échelle réelle, sans étirement | B1, D11, G20 |
+| R85 | Des voyages rapides, le joueur devant à terme pouvoir visiter l'univers | D11, G25 |
+| R86 | Les agents travaillent à tour de rôle, un seul à la fois, chacun sur son périmètre | F11 |
+| R87 | En cas d’arbitrage, les images par seconde sont sacrifiées avant la distance d’affichage et la qualité visuelle | E3 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 
