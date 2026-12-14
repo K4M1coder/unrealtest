@@ -251,31 +251,70 @@ OCEAN = r'''
 float3 up = normalize(P);
 float t = Time;
 float3 slope = 0;
-// A wave a few pixels long only draws a moire, in straight dark bands seen from a plane (T170): it fades
-// out as its period nears two pixels, and the slope it takes away widens the reflection instead. It also fades
-// once so many of its periods are in view that their repetition shows.
-#define SEEN(len) saturate((16.0 - dist / (len)) / 12.0)
+// Wind ripples: seven octaves of gradient noise. They have no period, so nothing lines up from a plane (T170)
+// and they need no fading with distance, which left a smooth sea (T174): an octave fades only when its cells
+// become a few pixels wide, and the slopes it takes away widen the reflection instead.
+struct FWaterNoise
+{
+    uint3 Hash(uint3 v)   // pcg3d: exact at large coordinates, unlike frac(sin())
+    {
+        v = v * 1664525u + 1013904223u;
+        v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+        v ^= v >> 16u;
+        v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+        return v;
+    }
+    // Gradient of 3D Perlin noise; its tangential standard deviation is 0.705.
+    float3 Slope(float3 q)
+    {
+        int3 c = int3(floor(q));
+        float3 f = frac(q);
+        float3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+        float3 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+        float3 sum = 0;
+        for (int k = 0; k < 8; ++k)
+        {
+            int3 o = int3(k & 1, (k >> 1) & 1, (k >> 2) & 1);
+            float3 g = float3(Hash(asuint(c + o))) / 2147483647.5 - 1.0;
+            float v = dot(g, f - float3(o));
+            float3 w = lerp(1.0 - u, u, float3(o));
+            float3 dw = du * (float3(o) * 2.0 - 1.0);
+            sum += g * (w.x * w.y * w.z) + v * dw * w.yzx * w.zxy;
+        }
+        return sum;
+    }
+};
+FWaterNoise Ripple;
 #if PIXELSHADER
 #define KEPT(along, len) saturate((0.35 - fwidth(along) / (len)) * 5.0)
+// The width of the pixel on the water: between its two axes, the long one counted at four times the short at most.
+float wideA = length(ddx(P)), wideB = length(ddy(P));
+float footprint = max(sqrt(wideA * wideB), max(wideA, wideB) / 4.0);
 #else
 #define KEPT(along, len) 1.0
+float footprint = 0.0;
 #endif
+// The four swell waves below are periodic: they also fade once so many of their periods are in view that the
+// lattice they draw shows from a plane (T170). The noise ripples need no such thing.
+#define SEEN(len) saturate((16.0 - dist / (len)) / 12.0)
 float lost = 0;   // variance of the slopes no longer drawn
-@BEND@// Twelve travelling waves; their analytic gradient gives the normal.
-float3 dirs[6] = { float3(0.82,0.33,0.47), float3(-0.41,0.79,0.45), float3(0.21,-0.55,0.81),
-                   float3(-0.76,-0.28,-0.59), float3(0.55,0.60,-0.58), float3(-0.12,0.95,-0.29) };
-float dist = length(Camera);
-for (int i = 0; i < 12; ++i)
+@BEND@float dist = length(Camera);
+float breeze = 1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17);
+// Rivers and lakes (tinted water) are more sheltered than the sea.
+float sheltered = lerp(1.0, 0.75, saturate(Turbid * 6.0));
+const float3x3 Turn = float3x3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
+float3x3 R = Turn;
+for (int i = 0; i < 7; ++i)
 {
-    float3 d = dirs[i % 6];
-    if (i >= 6) d = normalize(d.zxy * float3(1, -1, 1) + d * 0.3);
-    float len = 2600.0 * pow(0.72, i);
-    float k = 6.28318 / len;
-    float along = dot(Q, d);
-    float phase = along * k + t * sqrt(980.0 * k) + i * 1.7;
-    float keep = KEPT(along, len) * SEEN(len);
-    slope += d * cos(phase) * 0.055 * keep;
-    lost += 0.5 * 0.055 * 0.055 * (1.0 - keep * keep);
+    float cell = 800.0 * pow(0.5, i);
+    float speed = sqrt(980.0 * 2.0 * cell / 6.28318);   // deep water dispersion, a wave about two cells long
+    float3 way = normalize(float3(sin(i * 2.4), cos(i * 1.7), sin(i * 3.1 + 1.0)));
+    float keep = saturate((cell / max(footprint, 0.001) - 1.5) / 3.0);
+    float rms = @RMS@ * breeze * sheltered;
+    if (keep > 0.0)
+        slope += mul(Ripple.Slope(mul(R, P - way * speed * t) / cell), R) * (rms / 0.705 * keep);
+    lost += rms * rms * (1.0 - keep * keep);
+    R = mul(Turn, R);
 }
 slope -= up * dot(slope, up);
 NormalOut = normalize(up - slope);
@@ -344,8 +383,8 @@ float caps = lerp(saturate((height - 42.0) / 22.0), saturate((gust - 0.68) * 7.0
 foam = max(foam, caps * saturate(breakup * 1.6) * saturate(1.0 - dist / 40000.0));
 // Streaks of foam where the current runs fast.
 foam = max(foam, saturate((speed - 0.55) * 2.0) * saturate(breakup * 1.3 - 0.25) * saturate(1.0 - dist / 30000.0));
-// GGX: alpha is roughness squared, and alpha squared grows by twice the variance of the unseen slopes.
-Roughness = lerp(pow(pow(0.07, 4.0) + 2.0 * lost, 0.25), 0.6, foam);
+// GGX: alpha is roughness squared, and alpha squared grows by the variance of the unseen slopes.
+Roughness = lerp(pow(pow(0.07, 4.0) + lost, 0.25), 0.6, foam);
 
 // Murk: sand lifted by the surf, the current over shallows, and whatever moves through the water.
 float wake = saturate(1.0 - length(World - Walker.xyz) / 160.0);
@@ -357,6 +396,17 @@ Scattering = lerp(float3(0.00006, 0.00016, 0.00020), float3(0.0042, 0.0050, 0.00
 // The body of water itself: green in lakes and bogs, brown in rivers (same table as FPlanetShape::WaterVisibility).
 Absorption = lerp(Absorption, lerp(float3(0.009, 0.0045, 0.012), float3(0.006, 0.009, 0.016), Mud), Turbid);
 Scattering = lerp(Scattering, lerp(float3(0.002, 0.006, 0.002), float3(0.006, 0.0045, 0.002), Mud), Turbid);
+// A shadow on water darkens less than on the ground: light entering the lit water around it scatters into the
+// shaded column. The engine takes all the scattered sunlight away, so a share of it (Spread) is moved out of the
+// water body and given back as emissive light, which no shadow touches. Lit water keeps the same brightness.
+float3 spread = Scattering * Spread * saturate(Side);   // nothing changes seen from below
+Absorption += spread;   // the same extinction: the water is not clearer
+Scattering -= spread;
+float3 extinction = max(Absorption + Scattering, 0.00001);
+float fresnel = 0.02 + 0.98 * pow(1.0 - saturate(dot(-normalize(Camera), WorldUp)), 5.0);
+// Deep water sends it all back, shallows only what their column holds. Sun and sky light the water, as in the engine.
+Glow = (SunLight + 3.14159 * SkyLight) * spread / extinction * (1.0 - exp(-extinction * depth * 3000.0))
+       * (1.0 - fresnel) / 12.56637 * (1.0 - foam);
 // Only the foam covers the surface; elsewhere one looks through it.
 Coverage = foam;
 return float3(0.75, 0.78, 0.80);
@@ -377,7 +427,12 @@ float height = 0;
 height *= (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(saturate(Depth) * 1500.0 / 400.0);
 return up * height;
 '''
-OCEAN, SWELL = OCEAN.replace('@BEND@', BEND), SWELL.replace('@BEND@', BEND)
+# Slope each ripple octave adds (standard deviation).
+RIPPLE_RMS = 0.07
+# Share of the sunlight scattered by the water that shadows do not take away (T174).
+SHADOW_SPREAD = 0.5
+OCEAN = OCEAN.replace('@BEND@', BEND).replace('@RMS@', str(RIPPLE_RMS))
+SWELL = SWELL.replace('@BEND@', BEND)
 
 ocean = new_material('M_PlanetOcean')
 ocean.set_editor_property('two_sided', True)   # the surface is also seen from below
@@ -393,12 +448,23 @@ time = node(ocean, unreal.MaterialExpressionTime, -1000, 500)
 ocean.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_SINGLE_LAYER_WATER)
 walker = node(ocean, unreal.MaterialExpressionCollectionParameter, -1000, 650,
               collection=unreal.load_asset(FOLDER + '/MPC_PlanetWind'), parameter_name='Walker')
-shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud'],
+sunlight = node(ocean, unreal.MaterialExpressionSkyAtmosphereLightIlluminance, -1000, 800)
+skylight = node(ocean, unreal.MaterialExpressionSkyAtmosphereDistantLightScatteredLuminance, -1000, 850)
+side = node(ocean, unreal.MaterialExpressionTwoSidedSign, -1000, 900)
+world_up = node(ocean, unreal.MaterialExpressionVertexNormalWS, -1000, 960)
+spread = node(ocean, unreal.MaterialExpressionScalarParameter, -1000, 1020, parameter_name='ShadowSpread',
+              default_value=SHADOW_SPREAD)
+shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud',
+                               'SunLight', 'SkyLight', 'Side', 'WorldUp', 'Spread'],
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
                  ('Scattering', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Absorption', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
-                 ('Coverage', unreal.CustomMaterialOutputType.CMOT_FLOAT1)], -600, 0)
+                 ('Coverage', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
+                 ('Glow', unreal.CustomMaterialOutputType.CMOT_FLOAT3)], -600, 0)
+for pin, source in (('SunLight', sunlight), ('SkyLight', skylight), ('Side', side), ('WorldUp', world_up), ('Spread', spread)):
+    assert MEL.connect_material_expressions(source, '', shader, pin), pin
+assert MEL.connect_material_property(shader, 'Glow', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
 MEL.connect_material_property(shader, 'Coverage', unreal.MaterialProperty.MP_OPACITY)
 MEL.connect_material_expressions(world, '', shader, 'World')
 MEL.connect_material_expressions(walker, '', shader, 'Walker')
