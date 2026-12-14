@@ -2,27 +2,34 @@
 
 ## Reprendre ici
 
-État au 2026-12-13 (soir) : 43 tests du jeu et 134 tests de l’usine réussis, `verify.sh` vert sur `bd2c8c2`.
-Branche `agent/claude/T088-climat-biomes`.
+T168 — Greffe Git locale uniquement. Les branches privées restent confidentielles malgré la racine commune avec public/main.
 
-### Jeu (ordre tiré de `docs/veille/samples-ue.md`)
-1. Nage : T152 close (couche procédurale). Restent la nage de côté et en arrière (corps tourné vers la vue),
-   l’IK des pieds à l’escalade et à l’assise, et T151, à revoir avec T160.
-2. Eau : T034 et T072 faites. Restent T154 (caustiques), T155 (cheveux flottants effacés par la passe sous-marine)
-   et l’image à cheval sur la surface (caméra au ras de l’eau).
-3. T130 : mesures, avec les réglages de l’eau ; aucun autre agent ni éditeur pendant la mesure.
-- Animations nautiques (R69) : T157 à T159 closes, surplace et brasse Mixamo en jeu (`docs/preuves/T158.md`).
-  T160 bloquée : le titulaire juge la nage en mouvement, puis décide d’acheter ou non d’autres clips. Restent à
-  brancher la sortie au bord (`Swimming To Edge`) et la pagaie. Revoir T151 après cette décision.
+Publication T167 vérifiée le 2026-12-13 (main c377c4d, 154 commits). Pour les mises à jour de K4M1coder/unrealtest, repartir de la branche publique main et sélectionner les fichiers redistribuables. Ne pas pousser l’historique de développement.
+
+État au 2026-12-14 (nuit) : anciennes animations rétablies (`7695329`), `verify.sh` vert à cette occasion ; 153
+tests de l’usine réussis. Branche `agent/claude/T088-climat-biomes`.
+
+### Jeu
+1. Eau, demandes du titulaire (agent eau) : T169 jonctions vues de dessous, T170 océan vu d’avion, T171 humidité et
+   neige (R76, `docs/specs/humidite.md`).
+2. Animations : essai Mixamo refusé (T158, T160 bloquées). T163 corrigée, à juger par le titulaire. T164 (IK des pieds
+   à l’escalade et à l’assise) confirmée, à faire après l’agent eau. Ne brancher aucune animation sans l’avoir vue
+   en mouvement et fait juger.
+3. Ensuite : T154, T155, T130 (mesures, aucun autre agent).
 
 ### Usine
-- T134 en cours : écarts triés et défauts réels corrigés (`docs/preuves/T134.md`) ; un nouvel essai `adopt` reste à
-  faire, avec une liste `specfactory.files` désormais obligatoire.
-- T161 close (copie sur liste désignée, évaluateur ; relecture acceptée). Décisions : `docs/preuves/A-VALIDER.md` ;
-  reste T165 avant tout projet non fiable.
-- T162 close (1Password). Restent : T149 (après T136), T137, T140 ; T136 attend T134.
+- T134 : second essai dépouillé, défauts corrigés, décisions du titulaire consignées (`docs/preuves/T134.md`). Reste :
+  essai `adopt` après corrections ; `changelog`, `rules`, `cli` jamais relus (quota atteint au premier essai).
+- Restent : T165 avant tout projet non fiable ; T149 (après T136), T137, T140 ; T136 attend T134.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-14 — Claude (essai Mixamo refusé, nage de côté, eau)
+- Le titulaire refuse les animations (« avant c’était mieux ») : carte et code d’avant rétablis (`7695329`), assets
+  Mixamo gardés mais non joués. Leçon : ne pas brancher un clip jugé sur images fixes ; le faire voir en mouvement.
+- T163 : le Blueprint du personnage ramenait le corps sur la vue (`5074850`) ; en attente de jugement.
+- T164 confirmé : `AS_Climb` et `AS_Sit` n’animent pas les os d’IK (48 et 76 cm).
+- En cours, agent eau : T169, T170, T171 (R76). Exceptions de l’usine redonnées, branche T134 fusionnée.
 
 ### 2026-12-13 — Claude (animations Mixamo : T158, T159)
 - Téléchargées par l’extension Claude dans Edge, session du titulaire (`@browser`) : Y Bot et quatre clips, dans
@@ -257,3 +264,15 @@ Branche `agent/claude/T088-climat-biomes`.
   Vu en PIE ; les clips restent ceux générés par script.
 - Usine : une branche et un worktree par agent (`flow`), changelog et version (`changelog`), règles
   d’ingénierie (`rules`), chacun testé puis essayé en réel.
+
+### 2026-12-13 — Publication publique (R72, T166)
+
+Copie de e16840b publiée sur https://github.com/K4M1coder/unrealtest (main, df38c41). Sources, scripts, configuration, documentation filtrée et carte PlanetExplorer. Les contenus tiers et dérivés restent locaux. Clone anonyme vérifié, git fsck et 4 tests de sécurité réussis. Les preuves historiques du suivi ne se résolvent que localement. Aucun essai PIE du clone.
+
+### 2026-12-13 — Historique public filtré (R73, T167)
+
+153 commits de développement jusqu’à e16840b, puis publication c377c4d. Identité GitHub publique, dates et messages vérifiés, trois commits vides. Ancien jeton Android retiré. Seul README.md diffère de df38c41 au sommet. Sauvegarde locale .git/unrealtest-before-history.bundle et correspondance .git/unrealtest-commit-map.tsv. Clone anonyme, fsck et 4 tests de sécurité réussis.
+
+### 2026-12-13 — Racine commune locale (R74, T168)
+
+Après sauvegarde vérifiée .git/T168-local-before.bundle, git replace --graft c7c30f3 2fd4efd. Base commune vérifiée sur 23 branches locales et dans les deux copies de travail. Références, index et fichiers de travail préservés pendant la greffe. Les 153 objets signés restent intacts, le remplacement local du premier est non signé. Les outils ignorant refs/replace voient les deux racines originales. Annulation locale par git replace -d c7c30f3. Aucune publication.

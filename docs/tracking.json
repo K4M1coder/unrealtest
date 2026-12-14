@@ -2470,7 +2470,7 @@
    "id": "T158",
    "milestone": "M2",
    "title": "Animations nautiques 2/4 : comparer les clips sur le personnage, à côté des actuels, et consigner le choix",
-   "status": "done",
+   "status": "blocked",
    "agent": "claude",
    "criteria": [
     "C16",
@@ -2480,8 +2480,8 @@
     "T157"
    ],
    "proof": "docs/preuves/T158.md (planches et choix) ; Saved/Verify/20261213-195000-bd2c8c2 tout vert",
-   "note": "",
-   "updated": "2026-12-13",
+   "note": "Comparaison faite sur images fixes, choix refusé par le titulaire en jeu (2026-12-14) : anciens clips rétablis (7695329). À refaire avec un jugement en mouvement.",
+   "updated": "2026-12-14",
    "rev": "bd2c8c2d2851b9616dee72b42c9ce109ba215a14"
   },
   {
@@ -2519,8 +2519,8 @@
     "T159"
    ],
    "proof": "",
-   "note": "Surplace et brasse branchés avec la couche procédurale (bd2c8c2). Pas de motion matching : trop peu de clips. Attend le titulaire : juger la nage en mouvement, puis garder ce montage ou acheter Ursa « Swimming - Animations » (32,43 € HT). Sortie au bord non branchée.",
-   "updated": "2026-12-13"
+   "note": "Essai Mixamo refusé par le titulaire et retiré (7695329). Attend des clips meilleurs ou sa décision d'achat.",
+   "updated": "2026-12-14"
   },
   {
    "id": "T161",
@@ -2566,16 +2566,16 @@
    "id": "T163",
    "milestone": "M2",
    "title": "Nage de côté et en arrière : le corps reste tourné vers la vue au lieu de la vitesse (et vérifier le lacet de tête en jeu)",
-   "status": "todo",
-   "agent": "",
+   "status": "blocked",
+   "agent": "claude",
    "criteria": [
     "C16",
     "C12"
    ],
    "depends": [],
    "proof": "",
-   "note": "",
-   "updated": "2026-12-13"
+   "note": "Corrigé et vu en PIE (5074850, docs/preuves/T163.md). Attend le jugement du titulaire : le nouvel ordre de mise à jour vaut aussi à terre.",
+   "updated": "2026-12-14"
   },
   {
    "id": "T164",
@@ -2605,6 +2605,103 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-13"
+  },
+  {
+   "id": "T166",
+   "milestone": "M0",
+   "title": "Publier une copie publique du projet sur GitHub (R72) et vérifier le clonage",
+   "status": "done",
+   "agent": "codex",
+   "criteria": [
+    "F5",
+    "F7"
+   ],
+   "depends": [],
+   "proof": "GitHub K4M1coder/unrealtest public, main df38c41, clone sans identifiants, git fsck, PlanetExplorer 74037 octets, 4 tests de sécurité réussis.",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "e16840bc2c153ba99c4b273aef0dfa556bdd64d5"
+  },
+  {
+   "id": "T167",
+   "milestone": "M0",
+   "title": "Reconstruire et contrôler l’historique public filtré (R73)",
+   "status": "done",
+   "agent": "codex",
+   "criteria": [
+    "F5",
+    "F11"
+   ],
+   "depends": [],
+   "proof": "Clone anonyme de main c377c4d, 154 commits, 153 dates et messages comparés, git fsck et 4 tests de sécurité réussis.",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "e16840bc2c153ba99c4b273aef0dfa556bdd64d5"
+  },
+  {
+   "id": "T168",
+   "milestone": "M0",
+   "title": "Rattacher localement les branches à la racine publique (R74)",
+   "status": "done",
+   "agent": "codex",
+   "criteria": [
+    "F3",
+    "F10"
+   ],
+   "depends": [],
+   "proof": "23 branches locales, base commune avec public/main 2fd4efd, deux worktrees et références inchangés, sauvegarde vérifiée.",
+   "note": "",
+   "updated": "2026-12-13",
+   "rev": "e16840bc2c153ba99c4b273aef0dfa556bdd64d5"
+  },
+  {
+   "id": "T169",
+   "milestone": "M2",
+   "title": "Mer vue de dessous : les jonctions entre tuiles de la surface se voient, les supprimer",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A5",
+    "A7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-14"
+  },
+  {
+   "id": "T170",
+   "milestone": "M2",
+   "title": "Océan vu d'avion : jonctions visibles, bandes noires, ombres et reflets parasites à supprimer",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A5",
+    "A7"
+   ],
+   "depends": [
+    "T169"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-14"
+  },
+  {
+   "id": "T171",
+   "milestone": "M7",
+   "title": "Humidité et neige : rien sur la partie immergée, séchage jusqu'au niveau entretenu par l'apport d'eau, neige sur tout sauf sous l'eau",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G15",
+    "G16",
+    "G17",
+    "G18"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-14"
   }
  ],
  "criteria": [
@@ -2845,8 +2942,8 @@
   {
    "id": "C16",
    "text": "Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant",
-   "score": 1,
-   "proof": "docs/preuves/T158.md : surplace, brasse et crawl distincts en PIE ; mouvement non jugé, motion matching absent"
+   "score": 0,
+   "proof": "Essai Mixamo refusé par le titulaire (2026-12-14), anciens clips rétablis"
   },
   {
    "id": "D1",
@@ -3307,6 +3404,11 @@
   },
   {
    "date": "2026-12-13",
+   "got": 47,
+   "total": 115
+  },
+  {
+   "date": "2026-12-14",
    "got": 47,
    "total": 115
   }

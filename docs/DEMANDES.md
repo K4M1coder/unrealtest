@@ -100,3 +100,11 @@ cela demande une relecture (T139).
 | D84 | 60 | ajout | Nage : étudier, comparer, récupérer puis intégrer des animations nautiques au système du Game Animation Sample | R69 | C16, T157, T158, T159, T160 |
 | D85 | 60 | correction | Secrets : copie des seuls fichiers désignés, et un agent qui évalue les cas pour demander des exceptions | R70 | F5, F19, T161 |
 | D86 | 61 | ajout | Les agents gèrent leurs secrets avec 1Password, avec un jeton de compte de service généré et déposé avec l’aide de l’agent | R71 | F5, F11, T162 |
+| D87 | 62 | ajout | Créer le dépôt public unrealtest | R72 | F5, T166 |
+| D88 | 63 | ajout | Publier le projet sur ce dépôt | R72 | F5, F7, T166 |
+| D89 | 64 | correction | Expliquer la divergence et le commit unique de la publication | R72 | F5, T166 |
+| D90 | 65 | ajout | Reconstruire l’historique public filtré | R73 | F5, F11, T167 |
+| D91 | 66 | ajout | Racine commune pour toutes les branches, uniquement en local | R74 | F3, F10, T168 |
+| D92 | 67 | correction | Sous l'eau, les jonctions de la surface se voient | R75 | A5, A7, T169 |
+| D93 | 67 | correction | En avion, jonctions d'océan visibles, bandes noires, ombres et reflets parasites | R75 | A5, A7, T170 |
+| D94 | 68 | correction | Pas d'effets d'eau sur la partie immergée ; séchage progressif selon l'apport d'eau ; tout finit couvert de neige, jamais sous l'eau | R76 | G15, G16, G17, G18, T171 |
