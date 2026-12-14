@@ -6,16 +6,20 @@ T168 — Greffe Git locale uniquement. Les branches privées restent confidentie
 
 Publication T167 vérifiée le 2026-12-13 (main c377c4d, 154 commits). Pour les mises à jour de K4M1coder/unrealtest, repartir de la branche publique main et sélectionner les fichiers redistribuables. Ne pas pousser l’historique de développement.
 
-État au 2026-12-14 (nuit) : anciennes animations rétablies (`7695329`), `verify.sh` vert à cette occasion ; 153
-tests de l’usine réussis. Branche `agent/claude/T088-climat-biomes`.
+État au 2026-12-14 (matin) : eau et humidité commitées (`cb9aaa0`, `7dcb776`, `4627c11`), `verify.sh` vert sur
+`4627c11`. Branche `agent/claude/T088-climat-biomes`.
 
-### Jeu
-1. Eau, demandes du titulaire (agent eau) : T169 jonctions vues de dessous, T170 océan vu d’avion, T171 humidité et
-   neige (R76, `docs/specs/humidite.md`).
-2. Animations : essai Mixamo refusé (T158, T160 bloquées). T163 corrigée, à juger par le titulaire. T164 (IK des pieds
-   à l’escalade et à l’assise) confirmée, à faire après l’agent eau. Ne brancher aucune animation sans l’avoir vue
-   en mouvement et fait juger.
-3. Ensuite : T154, T155, T130 (mesures, aucun autre agent).
+**Consigne du titulaire : travail séquentiel, un seul agent ou l’agent principal à la fois.** Le cadre de
+spécification (l’usine) et le jeu avancent tous les deux, en alternance.
+
+### Ordre
+1. Usine T134 (correction des specs sur les écarts, relecture).
+2. Jeu T164 (IK des pieds à l’escalade et à l’assise).
+3. Ensuite, en alternance : T172 (restes de la mer), puis T154, T155, T130 (mesures).
+
+### Attend le titulaire
+- T163 (nage de côté et transitions) et T170 (mer vue d’avion) à juger en jeu ; T158 et T160 bloquées (Mixamo
+  refusé). Ne brancher aucune animation sans l’avoir vue en mouvement et fait juger.
 
 ### Usine
 - T134 : second essai dépouillé, défauts corrigés, décisions du titulaire consignées (`docs/preuves/T134.md`). Reste :
@@ -23,6 +27,13 @@ tests de l’usine réussis. Branche `agent/claude/T088-climat-biomes`.
 - Restent : T165 avant tout projet non fiable ; T149 (après T136), T137, T140 ; T136 attend T134.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-14 — Claude (eau et humidité : T169, T170, T171)
+- Jonctions sous l’eau : les rabats entre carrés de mer passaient devant la surface ; masqués quand l’œil est sous
+  la mer. Mer vue d’avion : moiré des vagues planes et ombre lue sans filtrage (deux réglages moteur).
+- Humidité (R76) : niveau d’eau entretenu par chaque pluie, rien sous la surface de la mer, neige qui revient.
+- Pas vu : séchage sous la bruine (tests seuls), véhicules à demi immergés. Restes de la mer : T172. Mer à 150 m :
+  17,7 ms de GPU, au-dessus du budget (15,7 à 16 ms déjà avant).
 
 ### 2026-12-14 — Claude (essai Mixamo refusé, nage de côté, eau)
 - Le titulaire refuse les animations (« avant c’était mieux ») : carte et code d’avant rétablis (`7695329`), assets

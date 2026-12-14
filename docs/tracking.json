@@ -2658,22 +2658,23 @@
    "id": "T169",
    "milestone": "M2",
    "title": "Mer vue de dessous : les jonctions entre tuiles de la surface se voient, les supprimer",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "A5",
     "A7"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T169.md : plus d'arete vue de dessous a 1,5, 2 et 6 m en PIE, revue avec la configuration finale ; verify.sh passe sur 4627c11",
    "note": "",
-   "updated": "2026-12-14"
+   "updated": "2026-12-14",
+   "rev": "4627c11143840f03cd70659f895951a6e14acba7"
   },
   {
    "id": "T170",
    "milestone": "M2",
    "title": "Océan vu d'avion : jonctions visibles, bandes noires, ombres et reflets parasites à supprimer",
-   "status": "todo",
+   "status": "blocked",
    "agent": "",
    "criteria": [
     "A5",
@@ -2683,20 +2684,36 @@
     "T169"
    ],
    "proof": "",
-   "note": "",
+   "note": "Corrige (7dcb776, docs/preuves/T170.md), a juger en jeu par le titulaire ; vue d'avion non refaite apres T171 ; restes en T172",
    "updated": "2026-12-14"
   },
   {
    "id": "T171",
    "milestone": "M7",
    "title": "Humidité et neige : rien sur la partie immergée, séchage jusqu'au niveau entretenu par l'apport d'eau, neige sur tout sauf sous l'eau",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "G15",
     "G16",
     "G17",
     "G18"
+   ],
+   "depends": [],
+   "proof": "docs/preuves/T171.md : rien sous l'eau sur fond et corps (PIE), sechage par paliers par tests ; vehicules non vus",
+   "note": "",
+   "updated": "2026-12-14",
+   "rev": "4627c11143840f03cd70659f895951a6e14acba7"
+  },
+  {
+   "id": "T172",
+   "milestone": "M2",
+   "title": "Mer, restes apres T170 : rayures et dents de scie d'ecume sur les hauts-fonds, forme pale a bords droits vers 150 m, bande grise horizontale du ciel par temps bouche",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A5",
+    "A7"
    ],
    "depends": [],
    "proof": "",
