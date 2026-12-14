@@ -13,9 +13,9 @@ Publication T167 vérifiée le 2026-12-13 (main c377c4d, 154 commits). Pour les 
 spécification (l’usine) et le jeu avancent tous les deux, en alternance.
 
 ### Ordre
-1. Usine T134 (correction des specs sur les écarts, relecture).
-2. Jeu T164 (IK des pieds à l’escalade et à l’assise).
-3. Ensuite, en alternance : T172 (restes de la mer), puis T154, T155, T130 (mesures).
+1. Eau : T174 (relief et ombres ; R78), puis, après la planète de 200 km (T178), T067, T176, T177.
+2. Nage T175 (après connexion à Unity) ; neige T173 ; escalade T164.
+3. Usine : commit signé à faire, puis relecture du code corrigé.
 
 ### Attend le titulaire
 - T163 (nage de côté et transitions) et T170 (mer vue d’avion) à juger en jeu ; T158 et T160 bloquées (Mixamo
@@ -27,6 +27,16 @@ spécification (l’usine) et le jeu avancent tous les deux, en alternance.
 - Restent : T165 avant tout projet non fiable ; T149 (après T136), T137, T140 ; T136 attend T134.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-14 soir — Claude (agents à tour de rôle : nage, usine)
+- Nage (T175) : onze clips du Game Kit Controller copiés dans `H:\ue5.8\AnimSources\GKC` (hors dépôt, licence Asset
+  Store) ; bloqué par la session Unity expirée. La brasse et le surplace disparus sont les clips Mixamo retirés par
+  `7695329` ; le crawl généré joue depuis à toute vitesse.
+- Usine (T134) : `changelog`, `rules`, `cli` relus, défauts corrigés, 168 essais réussis. **Non commité** : 1Password
+  refuse de signer ; 44 fichiers indexés dans `H:\ue5.8\CodexMCPTest-usine`. À relire par un second agent.
+  Préversions SemVer : à décider.
+- Éditeur Unreal du titulaire ouvert : aucun travail d’agent dans l’éditeur. Erreur du matin : lancer des commandes
+  sans vérifier quel éditeur répondait (ouverture d’une partie dans le sien).
 
 ### 2026-12-14 — Claude (eau et humidité : T169, T170, T171)
 - Jonctions sous l’eau : les rabats entre carrés de mer passaient devant la surface ; masqués quand l’œil est sous
