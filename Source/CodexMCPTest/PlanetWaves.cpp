@@ -33,13 +33,23 @@ FVector PlanetWaves::Current(const FVector& Local)
 		+ FVector::CrossProduct(Up, B) * (60.0 * FMath::Cos(FVector::DotProduct(Local, B) * Kb + 1.3));
 }
 
+FVector PlanetWaves::Bent(const FVector& Local)
+{
+	// Same table as the OCEAN shaders.
+	return Local + 1200.0 * FVector(
+		FMath::Sin(FVector::DotProduct(Local, FVector(0.000231, 0.000147, -0.000309))),
+		FMath::Sin(FVector::DotProduct(Local, FVector(-0.000283, 0.000197, 0.000119))),
+		FMath::Sin(FVector::DotProduct(Local, FVector(0.000101, -0.000337, 0.000173))));
+}
+
 double PlanetWaves::Height(const FVector& Local, double Time, double DepthCm)
 {
+	const FVector Read = Bent(Local);
 	double Sum = 0.0;
 	for (int32 i = 0; i < 4; ++i)
 	{
 		const double K = 2.0 * UE_DOUBLE_PI / Lengths[i];
-		Sum += Amplitudes[i] * FMath::Sin(FVector::DotProduct(Local, Directions[i]) * K + Time * FMath::Sqrt(980.0 * K) + i * 1.7);
+		Sum += Amplitudes[i] * FMath::Sin(FVector::DotProduct(Read, Directions[i]) * K + Time * FMath::Sqrt(980.0 * K) + i * 1.7);
 	}
 	return Sum * WindGain(Time) * FMath::Clamp(DepthCm / ShoreFade, 0.0, 1.0);
 }

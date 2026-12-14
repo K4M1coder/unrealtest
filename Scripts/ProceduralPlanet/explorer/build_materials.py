@@ -236,11 +236,28 @@ to_world_normal(terrain, shader, 'NormalOut', -200, 250)
 MEL.recompile_material(terrain)
 
 # ---------------------------------------------------------------- ocean
+# Where the waves are read (same table as PlanetWaves::Bent): four straight plane waves would draw a lattice
+# seen from a plane (T170), slow undulations bend their fronts.
+BEND = '''float3 Q = P + 1200.0 * float3(sin(dot(P, float3(0.000231, 0.000147, -0.000309))),
+                              sin(dot(P, float3(-0.000283, 0.000197, 0.000119))),
+                              sin(dot(P, float3(0.000101, -0.000337, 0.000173))));
+'''
+
 OCEAN = r'''
 float3 up = normalize(P);
 float t = Time;
 float3 slope = 0;
-// Twelve travelling waves; their analytic gradient gives the normal.
+// A wave a few pixels long only draws a moire, in straight dark bands seen from a plane (T170): it fades
+// out as its period nears two pixels, and the slope it takes away widens the reflection instead. It also fades
+// once so many of its periods are in view that their repetition shows.
+#define SEEN(len) saturate((16.0 - dist / (len)) / 12.0)
+#if PIXELSHADER
+#define KEPT(along, len) saturate((0.35 - fwidth(along) / (len)) * 5.0)
+#else
+#define KEPT(along, len) 1.0
+#endif
+float lost = 0;   // variance of the slopes no longer drawn
+@BEND@// Twelve travelling waves; their analytic gradient gives the normal.
 float3 dirs[6] = { float3(0.82,0.33,0.47), float3(-0.41,0.79,0.45), float3(0.21,-0.55,0.81),
                    float3(-0.76,-0.28,-0.59), float3(0.55,0.60,-0.58), float3(-0.12,0.95,-0.29) };
 float dist = length(Camera);
@@ -250,9 +267,11 @@ for (int i = 0; i < 12; ++i)
     if (i >= 6) d = normalize(d.zxy * float3(1, -1, 1) + d * 0.3);
     float len = 2600.0 * pow(0.72, i);
     float k = 6.28318 / len;
-    float phase = dot(P, d) * k + t * sqrt(980.0 * k) + i * 1.7;
-    float amp = 0.055 * saturate(1.0 - dist / (len * 90.0));
-    slope += d * cos(phase) * amp;
+    float along = dot(Q, d);
+    float phase = along * k + t * sqrt(980.0 * k) + i * 1.7;
+    float keep = KEPT(along, len) * SEEN(len);
+    slope += d * cos(phase) * 0.055 * keep;
+    lost += 0.5 * 0.055 * 0.055 * (1.0 - keep * keep);
 }
 slope -= up * dot(slope, up);
 NormalOut = normalize(up - slope);
@@ -268,10 +287,16 @@ float3 tilt = 0;
 for (int j = 0; j < 4; ++j)
 {
     float k = 6.28318530718 / lengths[j];
-    float phase = dot(P, swellDirs[j]) * k + t * sqrt(980.0 * k) + j * 1.7;
+    float along = dot(Q, swellDirs[j]);
+    float phase = along * k + t * sqrt(980.0 * k) + j * 1.7;
+    float keep = KEPT(along, lengths[j]) * SEEN(lengths[j]);
+    float steep = amps[j] * gain * k;
     height += amps[j] * gain * sin(phase);
-    tilt += swellDirs[j] * (amps[j] * gain * k * cos(phase));
+    tilt += swellDirs[j] * (steep * cos(phase) * keep);
+    lost += 0.5 * steep * steep * (1.0 - keep * keep);
 }
+#undef KEPT
+#undef SEEN
 NormalOut = normalize(NormalOut - (tilt - up * dot(tilt, up)));
 
 // Sea current (same table as PlanetWaves::Current).
@@ -280,7 +305,9 @@ float3 current = cross(up, gyreA) * 90.0 * cos(dot(P, gyreA) * 6.28318530718 / 9
                + cross(up, gyreB) * 60.0 * cos(dot(P, gyreB) * 6.28318530718 / 37000.0 + 1.3);
 float speed = saturate(length(current) / 150.0);
 
-float surf = sin(depth * 160.0 - t * 1.8 + sin(dot(P, float3(0.011, 0.013, 0.009))) * 2.0);
+// The stripes of the surf follow the depth of each triangle: from afar they would draw the mesh.
+float surf = sin(depth * 160.0 - t * 1.8 + sin(dot(P, float3(0.011, 0.013, 0.009))) * 2.0)
+             * saturate(1.0 - (dist - 3000.0) / 9000.0);
 // Two octaves of drifting value noise: irregular foam, never a grid.
 float breakup = 0;
 // Foam rides the current: two half-cycle copies, cross-faded, so the pattern never stretches.
@@ -300,11 +327,21 @@ for (int o = 0; o < 4; ++o)
     breakup += (n - 0.5) * (fine ? 0.8 : 1.4) * (o < 2 ? 1.0 - blend : blend);
 }
 float foam = saturate((0.07 - depth) * 20.0) * saturate(surf * 0.5 + breakup * 0.8 + 0.35);
-// Whitecaps on the highest crests when the wind picks up.
-foam = max(foam, saturate((height - 42.0) / 22.0) * saturate(breakup * 1.6) * saturate(1.0 - dist / 40000.0));
+// Whitecaps on the highest crests when the wind picks up. The crests of four waves meet on a regular lattice,
+// which shows from a plane (T170): from further away, where no crest can be told apart, they fall in gusts.
+float3 gq = P / 3700.0 + t * float3(0.03, -0.02, 0.015);
+float3 gc = floor(gq), gf = frac(gq);
+gf = gf * gf * (3.0 - 2.0 * gf);
+#define H3(v) frac(sin(dot(v, float3(12.9898, 78.233, 37.719))) * 43758.5453)
+float gust = lerp(lerp(lerp(H3(gc), H3(gc + float3(1,0,0)), gf.x), lerp(H3(gc + float3(0,1,0)), H3(gc + float3(1,1,0)), gf.x), gf.y),
+                  lerp(lerp(H3(gc + float3(0,0,1)), H3(gc + float3(1,0,1)), gf.x), lerp(H3(gc + float3(0,1,1)), H3(gc + float3(1,1,1)), gf.x), gf.y), gf.z);
+#undef H3
+float caps = lerp(saturate((height - 42.0) / 22.0), saturate((gust - 0.68) * 7.0), saturate((dist - 4000.0) / 6000.0));
+foam = max(foam, caps * saturate(breakup * 1.6) * saturate(1.0 - dist / 40000.0));
 // Streaks of foam where the current runs fast.
 foam = max(foam, saturate((speed - 0.55) * 2.0) * saturate(breakup * 1.3 - 0.25) * saturate(1.0 - dist / 30000.0));
-Roughness = lerp(0.07, 0.6, foam) + saturate(dist / 200000.0) * 0.18;
+// GGX: alpha is roughness squared, and alpha squared grows by twice the variance of the unseen slopes.
+Roughness = lerp(pow(pow(0.07, 4.0) + 2.0 * lost, 0.25), 0.6, foam);
 
 // Murk: sand lifted by the surf, the current over shallows, and whatever moves through the water.
 float wake = saturate(1.0 - length(World - Walker.xyz) / 160.0);
@@ -328,14 +365,15 @@ float lengths[4] = { 5200.0, 3100.0, 1900.0, 1100.0 };
 float amps[4] = { 38.0, 22.0, 12.0, 7.0 };
 float t = Time;
 float height = 0;
-for (int i = 0; i < 4; ++i)
+@BEND@for (int i = 0; i < 4; ++i)
 {
     float k = 6.28318530718 / lengths[i];
-    height += amps[i] * sin(dot(P, dirs[i]) * k + t * sqrt(980.0 * k) + i * 1.7);
+    height += amps[i] * sin(dot(Q, dirs[i]) * k + t * sqrt(980.0 * k) + i * 1.7);
 }
 height *= (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(saturate(Depth) * 1500.0 / 400.0);
 return up * height;
 '''
+OCEAN, SWELL = OCEAN.replace('@BEND@', BEND), SWELL.replace('@BEND@', BEND)
 
 ocean = new_material('M_PlanetOcean')
 ocean.set_editor_property('two_sided', True)   # the surface is also seen from below

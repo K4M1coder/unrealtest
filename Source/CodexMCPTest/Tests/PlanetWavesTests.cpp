@@ -25,6 +25,20 @@ bool FPlanetWavesTest::RunTest(const FString&)
 		const FVector W = PlanetWaves::Wind(T);
 		TestTrue(TEXT("wind stays a breeze along the ground"), W.Z == 0.0 && W.Size() > 20.0 && W.Size() < 400.0);
 	}
+	// The fronts of the longest swell are bent: four straight plane waves draw a lattice seen from a plane (T170).
+	const FVector Direction = FVector(0.82, 0.33, 0.47).GetSafeNormal();
+	const FVector Along = FVector::CrossProduct(Direction, FVector::UpVector).GetSafeNormal();
+	double Least = 0.0, Most = 0.0;
+	for (int32 i = 0; i < 100; ++i)
+	{
+		const FVector P = FVector(300000.0, 0.0, 0.0) + Along * (i * 500.0);
+		const double Phase = FVector::DotProduct(PlanetWaves::Bent(P), Direction);
+		TestTrue(TEXT("bending stays local"), FVector::Dist(PlanetWaves::Bent(P), P) <= 2100.0);
+		if (i == 0) Least = Most = Phase;
+		Least = FMath::Min(Least, Phase);
+		Most = FMath::Max(Most, Phase);
+	}
+	TestTrue(TEXT("a front strays by more than a quarter of the longest wave"), Most - Least > 1300.0);
 	double Fastest = 0.0;
 	for (int32 i = 0; i < 200; ++i)
 	{
