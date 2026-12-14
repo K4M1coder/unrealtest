@@ -12,9 +12,6 @@ namespace PlanetSwim
 	constexpr double CruiseSpeed = 260.0;
 	constexpr double SprintSpeed = 420.0;
 	constexpr double CycleLength = 220.0;      // travelled in one stroke cycle
-	constexpr double BreastReach = 300.0;      // a breaststroke glides further
-	constexpr double CrawlStart = 360.0;       // cm/s: between cruising and sprinting
-	constexpr double CrawlStop = 300.0;
 	constexpr double TreadingRate = 0.5;       // cycles per second at least
 	constexpr double MaxRoll = 30.0;
 	constexpr double DiveSpeed = 120.0;        // vertical speed that tips the body at the surface
@@ -39,7 +36,6 @@ namespace PlanetSwim
 	struct FState
 	{
 		bool bStroking = false;
-		bool bCrawling = false;     // the fast stroke, at the surface only
 		double Gait = 0.0;          // 0 treading, 1 cruising, 2 sprinting
 		double Pitch = 0.0;         // head down is negative
 		double Roll = 0.0;
@@ -90,11 +86,8 @@ namespace PlanetSwim
 	 */
 	CODEXMCPTEST_API void ReleaseFromView(UCharacterMovementComponent& Move);
 
-	/**
-	 * Play rate of a clip holding Cycles stroke cycles in Length seconds, one cycle for each Reach travelled,
-	 * so the arms keep pace with the speed.
-	 */
-	CODEXMCPTEST_API double PlayRate(double Speed, double Length, int32 Cycles = 1, double Reach = CycleLength);
+	/** Play rate of a clip holding one stroke cycle in Length seconds, so the arms keep pace with the speed. */
+	CODEXMCPTEST_API double PlayRate(double Speed, double Length);
 
 	/** The mesh placement (Base, in the body's space) turned about Pivot as the body dives, leans and rides. */
 	CODEXMCPTEST_API FTransform Tilted(const FState& State, const FTransform& Base, const FVector& Pivot);

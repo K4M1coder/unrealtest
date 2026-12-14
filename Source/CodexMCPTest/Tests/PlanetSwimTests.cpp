@@ -47,26 +47,6 @@ bool FPlanetSwimGaitTest::RunTest(const FString&)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSwimStrokeTest, "CodexMCPTest.Swim.CrawlOrBreaststroke", SwimTestFlags)
-bool FPlanetSwimStrokeTest::RunTest(const FString&)
-{
-	using namespace PlanetSwim;
-	TestFalse(TEXT("cruising is a breaststroke"), Step(FState(), Moving(260.0), 0.05).bCrawling);
-	const FState Fast = Step(FState(), Moving(420.0), 0.05);
-	TestTrue(TEXT("sprinting is a crawl"), Fast.bCrawling);
-	TestTrue(TEXT("which holds while slowing to 320"), Step(Fast, Moving(320.0), 0.05).bCrawling);
-	TestFalse(TEXT("and ends below 300"), Step(Fast, Moving(290.0), 0.05).bCrawling);
-	TestFalse(TEXT("320 does not start it"), Step(FState(), Moving(320.0), 0.05).bCrawling);
-	FInput Under = Moving(420.0);
-	Under.bHeadUnder = true;
-	TestFalse(TEXT("no crawl under water"), Step(Fast, Under, 0.05).bCrawling);
-	TestFalse(TEXT("nor when stopped"), Step(Fast, Moving(0.0), 0.05).bCrawling);
-
-	// A clip holding two cycles in 4.5 s, one cycle for each 300 cm, at 200 cm/s.
-	TestTrue(TEXT("two cycles in the clip"), FMath::IsNearlyEqual(PlayRate(200.0, 4.5, 2, 300.0), 1.5, 0.001));
-	return true;
-}
-
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSwimBodyTest, "CodexMCPTest.Swim.PitchRollAndSwell", SwimTestFlags)
 bool FPlanetSwimBodyTest::RunTest(const FString&)
 {

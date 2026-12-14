@@ -40,13 +40,13 @@ tourner le corps vers la vue. En nage, `UPlanetCharacterComponent` s’exécute 
 
 | Situation | Clip | Cadence |
 |---|---|---|
-| Sur place (et en apesanteur) | Mixamo `Treading Water` reciblé | celle du clip |
-| Nage jusqu’à 360 cm/s, et toute nage sous l’eau | Mixamo `Swimming` (brasse, deux cycles) | un cycle tous les 300 cm, lecture 0,7 à 1,6 |
-| Sprint en surface (au-dessus de 360 cm/s, fin sous 300) | `AS_Swim` généré (crawl) | un cycle tous les 220 cm |
+| Sur place (et en apesanteur) | `AS_SwimIdle` généré | celle du clip |
+| Toute nage | `AS_Swim` généré (crawl) | un cycle tous les 220 cm, lecture 0,7 à 1,6 |
 
-`import_mixamo.py` importe et recible (FBX hors dépôt, `H:\ue5.8\AnimSources\Mixamo`), recale le bassin sur le clip
-remplacé (la ligne d’eau reste aux omoplates) et fait suivre les os d’IK aux pieds, sans quoi l’IK ramène les jambes.
-Sans ces clips, `build_map.py` reprend les clips générés.
+Essai refusé par le titulaire (2026-12-14) : les clips Mixamo (surplace et brasse, crawl réservé au sprint, T158 et
+T159, commit `bd2c8c2`) rendaient les animations et les transitions moins bonnes qu’avant. L’état précédent est rétabli.
+`import_mixamo.py` et les assets de `ThirdParty/Mixamo` sont conservés, mais rien ne les joue. Ne pas les rebrancher
+sans son accord, jugé en mouvement et non sur images fixes.
 
 ## Critères d’acceptation
 Essais `CodexMCPTest.Swim.*`, un par ligne du tableau, et `ViewDoesNotTurnBody` (la vue ne tourne pas le corps).
