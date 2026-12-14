@@ -122,3 +122,6 @@ cela demande une relecture (T139).
 | D106 | 74 | changement | Cascades procédurales : rivières des sommets aux océans, érosion et calcul des pentes | R88 | B1, B11, T067, T178 |
 | D107 | 75 | ajout | Se renseigner sur le cycle de l’eau, les sources et l’organisation des lacs, rivières, fleuves, affluents, océans et montagnes | R88 | B11, T067 |
 | D108 | 76 | changement | Hydrographie : commencer par une version bien plus simple | R88 | B11, T067 |
+| D109 | 77 | correction | Tous les véhicules font des bulles de jet-ski en avançant : revoir effets et comportements de chacun | R89 | D1, D2, D3, D4, T179 |
+| D110 | 77 | correction | La voiture de sport a un comportement bizarre au démarrage | R90 | D1, T180 |
+| D111 | 77 | correction | Entrée atmosphérique mal calculée ; elle doit suivre la forme de l'objet dans le sens de la pénétration | R91 | D7, T181 |
