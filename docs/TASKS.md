@@ -4,18 +4,18 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**78 / 165 tâches vérifiées.**
+**80 / 171 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 24 / 31 |
+| M0 | Socle technique et suivi | 27 / 34 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
-| M2 | Déplacements (Apex, escalade, plongée) | 11 / 22 |
+| M2 | Déplacements (Apex, escalade, plongée) | 10 / 24 |
 | M3 | Véhicules, orbite et EVA | 3 / 8 |
 | M4 | Richesse des environnements | 5 / 22 |
 | M5 | Rendu photoréaliste | 4 / 16 |
 | M6 | Performance et finition | 2 / 12 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 21 / 40 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 21 / 41 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -51,6 +51,9 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T161 · Usine : copie limitée aux fichiers désignés, et agent qui évalue les cas pour demander des exceptions — F5, F19
 - [x] T162 · Secrets des agents dans 1Password : coffre dédié, compte de service, jeton déposé chiffré, jamais transmis aux sous-agents de l'usine — F5, F11
 - [ ] T165 · Usine : avant tout projet non fiable, ne transmettre aux agents que des variables d'environnement autorisées (limite 2 acceptée pour ce projet) — F5
+- [x] T166 · Publier une copie publique du projet sur GitHub (R72) et vérifier le clonage — F5, F7
+- [x] T167 · Reconstruire et contrôler l’historique public filtré (R73) — F5, F11
+- [x] T168 · Rattacher localement les branches à la racine publique (R74) — F3, F10
 
 ## M1 — Premier jouable : la planète se voit et se parcourt
 
@@ -82,11 +85,13 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T152 · Nage 3/3 : CR_PlanetSwim, couche procédurale (corps orienté, roulis des bras, houle, tête, jambes) — C16
 - [!] T153 · Nage : choisir un pack de clips réalistes (Fab) ou accepter les clips générés ; licence consignée — C16, A9 — Remplacée par R69 : sources gratuites à étudier (T157 à T160, docs/veille/animations-nautiques.md).
 - [x] T157 · Animations nautiques 1/4 : étudier les sources proposées (licence, disponibilité, qualité, couverture) — C16, A9, F7
-- [x] T158 · Animations nautiques 2/4 : comparer les clips sur le personnage, à côté des actuels, et consigner le choix — C16, A9 (après T157)
+- [!] T158 · Animations nautiques 2/4 : comparer les clips sur le personnage, à côté des actuels, et consigner le choix — C16, A9 (après T157) — Comparaison faite sur images fixes, choix refusé par le titulaire en jeu (2026-12-14) : anciens clips rétablis (7695329). À refaire avec un jugement en mouvement.
 - [x] T159 · Animations nautiques 3/4 : récupérer les clips retenus, retargeter sur le squelette UEFN, consigner les licences — C16, A9, F7 (après T158)
-- [!] T160 · Animations nautiques 4/4 : intégrer à l'animation du Game Animation Sample (motion matching), avec la couche procédurale — C16, C12, C8, C9 (après T159) — Surplace et brasse branchés avec la couche procédurale (bd2c8c2). Pas de motion matching : trop peu de clips. Attend le titulaire : juger la nage en mouvement, puis garder ce montage ou acheter Ursa « Swimming - Animations » (32,43 € HT). Sortie au bord non branchée.
-- [ ] T163 · Nage de côté et en arrière : le corps reste tourné vers la vue au lieu de la vitesse (et vérifier le lacet de tête en jeu) — C16, C12
+- [!] T160 · Animations nautiques 4/4 : intégrer à l'animation du Game Animation Sample (motion matching), avec la couche procédurale — C16, C12, C8, C9 (après T159) — Essai Mixamo refusé par le titulaire et retiré (7695329). Attend des clips meilleurs ou sa décision d'achat.
+- [!] T163 · Nage de côté et en arrière : le corps reste tourné vers la vue au lieu de la vitesse (et vérifier le lacet de tête en jeu) — C16, C12 — Corrigé et vu en PIE (5074850, docs/preuves/T163.md). Attend le jugement du titulaire : le nouvel ordre de mise à jour vaut aussi à terre.
 - [ ] T164 · Escalade et assise : vérifier que l'IK des pieds de l'ABP ne tire pas les pieds au sol (AS_Climb, AS_Sit) — C7, D9
+- [ ] T169 · Mer vue de dessous : les jonctions entre tuiles de la surface se voient, les supprimer — A5, A7
+- [ ] T170 · Océan vu d'avion : jonctions visibles, bandes noires, ombres et reflets parasites à supprimer — A5, A7 (après T169)
 
 ## M3 — Véhicules, orbite et EVA
 
@@ -200,6 +205,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T125 · Niveaux de détail en puissances de dix : hiérarchie du corps au sol, chaque échelle calculée vite — D12 (après T113, T115)
 - [ ] T126 · Étoiles et galaxie déterministes, voyage entre étoiles (spec puis code) — G25, D11 (après T106, T125)
 - [ ] T127 · Origine flottante continue dans l’espace entre les corps — D13 (après T105, T114)
+- [ ] T171 · Humidité et neige : rien sur la partie immergée, séchage jusqu'au niveau entretenu par l'apport d'eau, neige sur tout sauf sous l'eau — G15, G16, G17, G18
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 

@@ -16,7 +16,7 @@ Un asset entre dans le projet seulement si :
 | Bateau, avion, hybride (`SM_Boat`, `SM_Plane`, `SM_Hybrid`) | Générés par script | **Provisoires, sous le standard** : à remplacer (T056, T057) |
 | Rochers génériques à facettes visibles en jeu | Déjà dans le projet | À vérifier et remplacer (T054) |
 | MetaHuman Kellan, GASP | Epic | Gardés |
-| Y Bot et 4 clips d'eau (`ProceduralPlanet/ThirdParty/Mixamo` : surplace, brasse sous l'eau, arrivée au bord, pagaie) | mixamo.com, téléchargés le 2026-12-13 avec le compte du titulaire ; licence Adobe : usage libre dans un produit, **pas de diffusion des fichiers seuls** | Surplace et brasse en jeu ; les deux autres importés, non branchés. Contrôle : `docs/preuves/T158.md`. Mouvement à juger par le titulaire. **À retirer, historique compris, avant toute publication du dépôt** |
+| Y Bot et 4 clips d'eau (`ProceduralPlanet/ThirdParty/Mixamo` : surplace, brasse sous l'eau, arrivée au bord, pagaie) | mixamo.com, téléchargés le 2026-12-13 avec le compte du titulaire ; licence Adobe : usage libre dans un produit, **pas de diffusion des fichiers seuls** | **Importés mais non joués** : essai refusé par le titulaire (2026-12-14). Contrôle : `docs/preuves/T158.md`. **À retirer, historique compris, avant toute publication du dépôt** |
 
 ## Disponible sur la machine (inventaire du 2026-12-12)
 
