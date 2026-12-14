@@ -96,6 +96,15 @@ class Cases(unittest.TestCase):
         (root / 'login.py').write_text(LOGIN + '\nx = 1\n', encoding='utf-8')
         self.assertEqual(paths(designation.select(root)[1]), ['login.py'])
 
+    def test_an_exception_survives_a_change_of_line_endings_only(self):
+        root = project({'login.py': LOGIN + '\n'}, ['login.py'])
+        designation.decide(root, 'login.py', True, 'essai')
+        (root / 'login.py').write_bytes((LOGIN + '\r\n').encode())
+        self.assertEqual(designation.select(root)[:2], (['login.py'], []))
+        target = empty() / 'copy'
+        designation.copy(root, target)
+        self.assertEqual((target / 'login.py').read_bytes(), (LOGIN + '\r\n').encode())
+
     def test_a_refusal_keeps_the_file_out_and_stops_asking(self):
         root = project({'login.py': LOGIN + '\n'}, ['login.py'])
         designation.decide(root, 'login.py', False, 'vrai secret')
