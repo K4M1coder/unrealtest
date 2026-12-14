@@ -20,6 +20,10 @@ namespace PlanetWaves
 	/** Surface current at a planet space position: large gyres along the sphere. Same formula as the ocean shader. */
 	CODEXMCPTEST_API FVector Current(const FVector& Local);
 
+	/** Where the waves are read for a planet space position: slow undulations bend their straight fronts, which
+	 *  would draw a lattice seen from above. Same formula as the ocean shader. */
+	CODEXMCPTEST_API FVector Bent(const FVector& Local);
+
 	/** Wave height above sea level at a planet space position. Waves die out in shallow water. */
 	CODEXMCPTEST_API double Height(const FVector& Local, double Time, double DepthCm);
 }
