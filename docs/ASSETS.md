@@ -32,3 +32,9 @@ Un asset entre dans le projet seulement si :
 
 **Rien en local** : moto, vélo, hélicoptère, vaisseau, sous-marin, cascades, objets destructibles, grottes dédiées.
 Ces véhicules doivent venir de Fab ou de KitBash3D (téléchargement par le titulaire du compte), ou être produits.
+
+## Importés localement, jamais commités
+
+| Source | Contenu | Emplacement | Licence et statut |
+|---|---|---|---|
+| Game Kit Controller (Unity Asset Store), bibliothèque du titulaire | 10 clips de nage, personnage Ethan, clips reciblés UEFN (T175) | `Content/ProceduralPlanet/ThirdParty/GKC/` (exclu par `.git/info/exclude`) | Asset Store Unity ; usage hors Unity à confirmer ; ni fichiers ni conversions dans le dépôt ; non joués |
