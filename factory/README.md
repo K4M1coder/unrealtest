@@ -51,8 +51,11 @@ les documents qu’`adopt` a déjà écrits : utilisez un autre `--out`.
 juste au-dessus (la demande sur son entrée, la spec sur sa sortie), puis contrôle que chaque exigence a un statut
 et des preuves `fichier:ligne` qui existent ; une
 exigence écrite sous une autre forme (grasse, indentée) est signalée « illisible », et un chemin écrit depuis le
-dossier au-dessus de la copie (`project/…`) est ramené au projet. Exemple, lecture seule et sans serveur MCP :
-`--agent "claude -p --allowedTools Read,Glob,Grep --strict-mcp-config"`.
+dossier au-dessus de la copie (`project/…`) est ramené au projet. Une exigence coupée sur des lignes indentées est lue
+en entier, et ce qui entoure la spécification dans la réponse (phrase d’introduction, bloc de code) n’est pas gardé.
+Exemple, lecture seule et sans serveur MCP :
+`--agent "claude -p --tools Read,Glob,Grep --allowedTools Read,Glob,Grep --strict-mcp-config"`
+(`--allowedTools` seul n’enlève pas les autres outils : des commandes Bash de lecture ont été exécutées à l’essai).
 Limites : le contrôle vérifie que la ligne existe, pas qu’elle prouve la phrase ; la copie n’est pas une prison
 (un agent qui peut lire tout le disque le peut encore, avec vos variables d’environnement et vos réglages
 personnels) ; le code copié part chez le fournisseur de l’agent. Sur un projet hostile, utilisez une machine ou un
@@ -62,7 +65,8 @@ projet.
 `adopt` écrit hors du projet : `features.md`, `memory/constitution.md`, `specs/NNN-nom/spec.md`, `reviews/`, `revisions/` (versions refusées puis corrigées, `--revisions` fois au plus), et dit
 les fichiers de code qu’aucune spec ne couvre. `cases` et `withheld` disent ce qui n’a pas été copié (`--evaluator` pour l’avis).
 Ce qui est déjà écrit n’est pas redemandé : après un arrêt, relancez
-la même commande. Un écart « bloquant » du relecteur donne le code de sortie 1.
+la même commande. Un texte redemandé parce que son fichier manque perd ses anciennes relectures ; si vous copiez
+un `--out`, copiez aussi `revisions/`, sinon les corrections sont refaites. Un écart « bloquant » du relecteur donne le code de sortie 1.
 
 `flow start CHEMIN --agent claude --task T001` ouvre la branche `agent/claude/T001` dans un `git worktree` à côté
 du projet ; `flow finish … --verify "test"` la rebase sur la branche de départ, lance la vérification puis
@@ -71,13 +75,15 @@ Contrairement au reste, `flow` écrit dans le dépôt : à employer sur un dép�
 personnels n’étant pas lus, un dépôt à fichiers LFS n’est pas pris en charge.
 
 `changelog start|check|release CHEMIN` crée un `CHANGELOG.md` sans en remplacer un, contrôle son format
-(Keep a Changelog) et la version (SemVer, fichier `VERSION`), puis publie : le numéro suivant se déduit des
+(Keep a Changelog) et la version (SemVer, numéros `X.Y.Z` seuls : ni préversion ni métadonnées ; fichier `VERSION`),
+puis publie : le numéro suivant se déduit des
 rubriques non publiées (retrait : majeur, mineur avant 1.0 ; ajout ou changement : mineur ; correction : correctif).
 
 `rules start CHEMIN` écrit les règles (DDD, SDD, TDD, SOLID, KISS, DRY, SMART, PDCA) dans
 `.specify/memory/engineering.md` sans rien remplacer ; `rules check CHEMIN [--since REV]` contrôle ce qu’un
 programme peut voir : spécification avec critères d’acceptation, tâches qui nomment un fichier, commits de code
-accompagnés d’un essai et d’une tâche. Le reste se juge par la relecture d’un autre agent, et l’outil le dit.
+accompagnés d’un essai (retirer un essai n’en est pas un) et d’une tâche qui existe dans un `tasks.md`. Un projet sans
+spécification ne passe pas. Le reste se juge par la relecture d’un autre agent, et l’outil le dit.
 
 `finish` copie les fichiers désignés (désignez aussi `specs/`, les réglages et les données que les essais lisent),
 fait travailler l’agent dans cette copie (`--agent "claude -p --permission-mode acceptEdits --strict-mcp-config"`),

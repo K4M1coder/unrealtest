@@ -93,6 +93,9 @@ def adopt(project, writer, reviewer, out, with_docs=True, exclude=(), max_featur
         def written(request):
             return describe.rooted(describe.ask(writer, work, request, timeout), work)
 
+        def specified(request):
+            return describe.document(written(request))
+
         cut = kept(out / 'features.md', lambda: written(CUT))
         found = FEATURE.findall(cut)
         if not found:
@@ -104,7 +107,7 @@ def adopt(project, writer, reviewer, out, with_docs=True, exclude=(), max_featur
                     if not (work / name).resolve().is_relative_to(work) or not (work / name).is_file():
                         problems.append('%s : fichier absent %s' % (ident, name))
 
-        rules = kept(out / 'memory/constitution.md', lambda: written(RULES))
+        rules = kept(out / 'memory/constitution.md', lambda: specified(RULES))
         problems += ['constitution ' + p for p in describe.control(rules, work)[1]]
 
         if len(found) > max_features:
@@ -115,7 +118,11 @@ def adopt(project, writer, reviewer, out, with_docs=True, exclude=(), max_featur
             folder = out / 'specs' / name
             wanted = '%s. Fichiers probables :%s' % (title, files)
             request = describe.REQUEST.format(feature=wanted)
-            spec = kept(folder / 'spec.md', lambda: written(request))
+            # A review is about one text: what is asked again takes the judgements of the old text with it.
+            if not (folder / 'spec.md').is_file():
+                for old in [out / 'reviews' / (name + '.md'), *(out / 'revisions').glob(name + '.*.md')]:
+                    old.unlink(missing_ok=True)
+            spec = kept(folder / 'spec.md', lambda: specified(request))
             # Reviews and refused versions are not documents of the feature: they must not count as covering anything.
             review = kept(out / 'reviews' / (name + '.md'),
                           lambda: describe.ask(reviewer, work, REVIEW + spec, timeout))
@@ -123,9 +130,11 @@ def adopt(project, writer, reviewer, out, with_docs=True, exclude=(), max_featur
                 if not blocking(review):
                     break
                 kept(out / 'revisions' / ('%s.%d.md' % (name, turn - 1)), lambda: spec)
+                if not (out / 'revisions' / ('%s.%d.md' % (name, turn))).is_file():
+                    (out / 'reviews' / ('%s.%d.md' % (name, turn))).unlink(missing_ok=True)
                 asked = '%s\n%s\nSpécification refusée :\n%s\nÉcarts :\n%s' % (REVISE, request, spec, review)
                 spec = kept(out / 'revisions' / ('%s.%d.md' % (name, turn)),
-                            lambda: written(asked))
+                            lambda: specified(asked))
                 review = kept(out / 'reviews' / ('%s.%d.md' % (name, turn)),
                               lambda: describe.ask(reviewer, work, REVIEW + spec, timeout))
             if spec != (folder / 'spec.md').read_text(encoding='utf-8'):

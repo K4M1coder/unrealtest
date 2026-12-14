@@ -1,0 +1,5 @@
+A1 [bloquant] Le contrôle accepte des changelogs sans en-tête Keep a Changelog, et ignore entièrement les rubriques `##` qui ne correspondent pas à son expression régulière ; un format invalide peut donc être déclaré cohérent (specfactory/release.py:13,37-49).
+A1 [bloquant] La conformité SemVer annoncée exclut les versions prépubliées ou avec métadonnées, pourtant valides en SemVer, telles que `1.2.3-rc.1` (specfactory/release.py:14,54-57).
+A1 [bloquant] `check` accepte plusieurs sections `Unreleased` et `release` ne publie que la première, laissant les autres non publiées sans erreur (specfactory/release.py:48-53,88-89).
+A2 [mineur] E4 est trop générale : un sous-titre vide `###` n’est pas détecté comme rubrique inconnue, car la recherche exige au moins un caractère après les dièses (specfactory/release.py:51).
+A1 [bloquant] Le comportement de `check` lorsque `VERSION` est absent, ou présent alors qu’aucune version publiée n’existe, reste non spécifié et passe sans problème ; `release` peut alors écraser ce `VERSION` avec une version calculée depuis `0.0.0` (specfactory/release.py:66-68,92-104).
