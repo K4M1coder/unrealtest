@@ -26,7 +26,7 @@ namespace PlanetWetness
 	/** What the surface is going through. */
 	struct FExposure
 	{
-		float Rain = 0.f;            // 0..1
+		float Rain = 0.f;            // 0..1; each intensity keeps its own level of water
 		float Snow = 0.f;            // 0..1, snow falling
 		double TemperatureC = 15.0;
 		float Sun = 0.f;             // 0..1
@@ -35,12 +35,12 @@ namespace PlanetWetness
 		float Baseline = 0.1f;       // the water this place settles back to
 	};
 
-	/** Something standing up, which may wade: wet by the sky above, and from the feet to the line it reached. */
+	/** Something standing up, which may wade: wet by the sky above, and apart from the feet to the line it reached. */
 	struct FBody
 	{
 		FSurface Top;
 		float LineCm = 0.f;      // height above the feet that the water reached
-		float LineWater = 0.f;   // water still held below that line
+		FSurface Low{ 0.f, 0.f }; // what the part below that line still carries
 	};
 
 	CODEXMCPTEST_API ELevel Level(float Water, bool bSubmerged);

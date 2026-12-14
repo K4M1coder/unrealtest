@@ -37,8 +37,11 @@ void UPlanetExposure::TickComponent(float Dt, ELevelTick TickType, FActorCompone
 
 	const float Water = Planet->ForcedWater >= 0.f ? Planet->ForcedWater : State.Top.Water;
 	const float Snow = Planet->ForcedSnow >= 0.f ? Planet->ForcedSnow : State.Top.Snow;
-	const float Below = State.LineCm > 0.f ? State.LineWater : 0.f;
-	const bool bShows = Water > 0.2f || Snow > 0.02f || Below > 0.2f;
+	const float Below = State.LineCm > 0.f ? State.Low.Water : 0.f;
+	const float SnowBelow = State.LineCm > 0.f ? State.Low.Snow : 0.f;
+	const bool bShows = Water > 0.2f || Snow > 0.02f || Below > 0.2f || SnowBelow > 0.02f;
+	// Nothing shows on what the sea covers: the water around it does the rendering.
+	const float SeaZ = Immersed > 0.0 ? float(Feet.Z + Immersed) : -1.0e9f; // the shader overflows on larger ones
 	SinceCover += Dt;
 	// Parts attach late (the MetaHuman, what is picked up): look again now and then.
 	if (bShows != bCovered || (bShows && SinceCover > 2.f)) Cover(bShows);
@@ -49,6 +52,8 @@ void UPlanetExposure::TickComponent(float Dt, ELevelTick TickType, FActorCompone
 		Each->SetScalarParameterValue(TEXT("Snow"), Snow);
 		Each->SetScalarParameterValue(TEXT("LineZ"), float(Feet.Z + State.LineCm));
 		Each->SetScalarParameterValue(TEXT("LineWater"), Below);
+		Each->SetScalarParameterValue(TEXT("LineSnow"), SnowBelow);
+		Each->SetScalarParameterValue(TEXT("SeaZ"), SeaZ);
 	}
 }
 

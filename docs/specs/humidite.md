@@ -1,6 +1,6 @@
 # Spec : eau et neige sur tout ce qui est exposé
 
-Demandes : R49 · Critères : G15 à G18 · Tâches : voir `tracking.json`
+Demandes : R49, R76 · Critères : G15 à G18 · Tâches : voir `tracking.json`
 
 ## But
 La pluie, la neige et l’immersion laissent une trace visible sur le sol, la végétation, les personnes, les
@@ -18,9 +18,18 @@ Une surface porte une quantité d’eau (0 à 1) et une couche de neige (0 à 1)
 | mouillé | 0,6 à 0,75 | film d’eau, brillant |
 | trempé | 0,75 à 0,9 | très sombre et brillant |
 | détrempé | 0,9 et plus | flaques sur le plat, boue |
-| noyé | sous l’eau | sous la surface, quel que soit le reste |
+| noyé | sous l’eau | aucun effet : ni film, ni brillance, ni assombrissement, ni gouttes, ni neige |
 
 - La pluie mouille ; la neige se dépose quand il fait 1 °C ou moins, fond au-dessus et mouille en fondant.
+- **Chaque apport d’eau entretient un niveau** (R76). La bruine entretient moins que l’averse. Sous ce niveau la
+  surface s’imbibe ; au-dessus elle sèche, en repassant par chaque état, jusqu’à ce niveau : une surface détrempée
+  qui ne reçoit plus qu’une bruine redevient humide. Sans apport, le niveau est le fond du lieu.
+- La règle est la même pour le sol, le relief, la végétation, les rochers, les objets, les personnes, les animaux
+  et les véhicules.
+- **Sous la ligne d’eau, aucun effet** : ce qui est immergé (fond, rocher, plante, personne, véhicule) garde son
+  aspect d’origine, l’eau autour fait le rendu. L’eau retenue apparaît quand la partie émerge, puis sèche.
+- **Sous la neige, tout finit par se couvrir**, personnage compris. Jamais de neige sous l’eau : la neige immergée
+  disparaît et ne revient pas à l’émersion ; il faut qu’il neige de nouveau.
 - Le séchage accélère avec la chaleur, le soleil et le vent.
 - Chaque matière réagit à sa façon : le sol boit lentement et sèche lentement ; le feuillage retient peu ;
   le tissu s’imbibe vite ; le dur (roche, carrosserie) ruisselle et sèche vite.
@@ -46,7 +55,12 @@ La même règle sert à la surface vue d’en haut et à la vue sous l’eau. Te
 - Étant donné un vêtement trempé, quand le soleil chauffe, alors il repasse par chaque état jusqu’à sec.
 - Étant donné de la neige à -5 °C, quand elle tombe, alors le sol et les dessus blanchissent ; à +8 °C elle fond
   et laisse du mouillé.
-- Étant donné un personnage qui traverse un gué, alors seules ses jambes sont mouillées.
+- Étant donné un personnage qui traverse un gué, alors seules ses jambes sont mouillées, une fois sorties de l’eau.
+- Étant donné une surface détrempée sous une bruine, quand le temps passe, alors elle redescend état par état
+  jusqu’au niveau de la bruine et y reste.
+- Étant donné un corps enneigé qui entre dans l’eau jusqu’à la taille, alors la partie immergée n’a ni neige ni
+  film, et elle ressort mouillée, sans neige.
+- Étant donné le fond marin, alors il n’est ni assombri ni brillant du fait de l’humidité, et jamais enneigé.
 
 ## Tests
 Automatiques : états, mouillage, séchage, neige, fond par biome. En jeu : captures par état sur le sol, la

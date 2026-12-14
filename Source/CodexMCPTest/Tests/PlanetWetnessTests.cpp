@@ -93,7 +93,7 @@ bool FPlanetWetnessTest::RunTest(const FString&)
 	Mild.TemperatureC = 25.0;
 	Mild.Sun = 1.f;
 	FBody Walker = StepBody(FBody(), EMatter::Cloth, Mild, 50.f, 180.f, 0.1);
-	TestTrue(TEXT("legs wet to the line"), Walker.LineCm == 50.f && Walker.LineWater == 1.f);
+	TestTrue(TEXT("legs wet to the line"), Walker.LineCm == 50.f && Walker.Low.Water == 1.f);
 	TestTrue(TEXT("the rest stays dry"), Level(Walker.Top.Water, false) == ELevel::Dry);
 	Walker = StepBody(Walker, EMatter::Cloth, Mild, 20.f, 180.f, 0.1);
 	TestEqual(TEXT("the line remembers the deepest"), Walker.LineCm, 50.f);
@@ -114,6 +114,56 @@ bool FPlanetWetnessTest::RunTest(const FString&)
 	TestTrue(TEXT("the head is skin"), FilmOn(EMatter::Cloth, TEXT("Face"), false, false) == EFilm::Skin);
 	TestTrue(TEXT("clothes take everything"), FilmOn(EMatter::Cloth, TEXT("Torso"), false, false) == EFilm::Full);
 	TestTrue(TEXT("a vehicle body is not skin"), FilmOn(EMatter::Hard, TEXT("Body"), false, false) == EFilm::Full);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetWetnessSupplyTest, "CodexMCPTest.Wetness.SuppliesAndWaterline",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+bool FPlanetWetnessSupplyTest::RunTest(const FString&)
+{
+	// Each supply keeps its own level: drenched ground under a drizzle dries back to it, one state at a time.
+	FExposure Drizzle;
+	Drizzle.Rain = 0.2f;
+	Drizzle.TemperatureC = 15.0;
+	FSurface Mud{ 0.97f, 0.f };
+	ELevel Last = Level(Mud.Water, false);
+	for (int32 Second = 0; Second < 1200; ++Second)
+	{
+		Mud = Step(Mud, EMatter::Ground, Drizzle, 1.0);
+		const ELevel Now = Level(Mud.Water, false);
+		if (Now == Last) continue;
+		TestEqual(TEXT("one state at a time"), int32(Now), int32(Last) - 1);
+		Last = Now;
+	}
+	TestTrue(TEXT("a drizzle leaves drenched ground humid"), Level(Mud.Water, false) == ELevel::Humid);
+	TestTrue(TEXT("and brings dry ground to the same"),
+		FMath::IsNearlyEqual(Run(FSurface(), EMatter::Ground, Drizzle, 1200.0).Water, Mud.Water, 0.01f));
+	FExposure Downpour;
+	Downpour.Rain = 1.f;
+	TestTrue(TEXT("a downpour keeps it waterlogged"),
+		Level(Run({ 0.97f, 0.f }, EMatter::Ground, Downpour, 600.0).Water, false) == ELevel::Waterlogged);
+
+	// Whatever the matter, what stays out in the snow ends up covered.
+	FExposure Blizzard;
+	Blizzard.Snow = 1.f;
+	Blizzard.TemperatureC = -5.0;
+	for (const EMatter Matter : { EMatter::Ground, EMatter::Foliage, EMatter::Cloth, EMatter::Hard })
+	{
+		TestTrue(TEXT("covered"), Run(FSurface(), Matter, Blizzard, 180.0).Snow > 0.9f);
+	}
+
+	// A snowed body wading to the waist: no snow below the line, and none comes back until it snows again.
+	FBody Body;
+	for (int32 i = 0; i < 180; ++i) Body = StepBody(Body, EMatter::Cloth, Blizzard, 0.f, 180.f, 1.0);
+	FExposure Frost;
+	Frost.TemperatureC = -5.0;
+	Body = StepBody(Body, EMatter::Cloth, Frost, 90.f, 180.f, 0.1);
+	TestTrue(TEXT("the water takes the snow off the legs"), Body.Low.Snow == 0.f && Body.Low.Water == 1.f);
+	TestTrue(TEXT("not off the shoulders"), Body.Top.Snow > 0.9f);
+	for (int32 i = 0; i < 600; ++i) Body = StepBody(Body, EMatter::Cloth, Frost, 0.f, 180.f, 1.0);
+	TestTrue(TEXT("out of the water they stay bare of snow"), Body.LineCm == 90.f && Body.Low.Snow == 0.f);
+	for (int32 i = 0; i < 300; ++i) Body = StepBody(Body, EMatter::Cloth, Blizzard, 0.f, 180.f, 1.0);
+	TestTrue(TEXT("fresh snow covers them again"), Body.Low.Snow > 0.9f);
 	return true;
 }
 

@@ -6,14 +6,16 @@ FOLDER = '/Game/ProceduralPlanet/Explorer'
 MEL = unreal.MaterialEditingLibrary
 
 CODE = """
-// Water below the line the body waded to, the rest as the sky left it.
-float water = max(Water, World.z < LineZ ? LineWater : 0.0);
+// Below the line the body waded to, its own water and snow; above, what the sky left.
+bool low = World.z < LineZ;
+float water = max(Water, low ? LineWater : 0.0);
 float wet = saturate((water - 0.2) / 0.6);
-float cover = Snow * saturate((Normal.z - 0.15) * 1.8);
+float cover = (low ? LineSnow : Snow) * saturate((Normal.z - 0.15) * 1.8);
 float film = wet * 0.38;
 // Skin is warm and keeps no snow; the top of the head is under the hair and takes no film at all.
 if (Skin > 0.5) { cover = 0.0; film *= 1.0 - smoothstep(0.35, 0.75, Normal.z); }
-Opacity = saturate(max(film, cover * 0.92));
+// Under the sea surface nothing shows: neither film nor snow.
+Opacity = saturate(max(film, cover * 0.92)) * saturate((World.z - SeaZ) / 3.0);
 Roughness = lerp(0.18, 0.65, saturate(cover * 2.0));
 return lerp(float3(0.0, 0.0, 0.0), float3(0.78, 0.8, 0.85), saturate(cover / max(Opacity, 0.001)));
 """
@@ -42,9 +44,9 @@ def main():
 
     sources = {'World': node(material, unreal.MaterialExpressionWorldPosition, -700, -200),
                'Normal': node(material, unreal.MaterialExpressionVertexNormalWS, -700, -80)}
-    for row, name in enumerate(('Water', 'Snow', 'LineZ', 'LineWater', 'Skin')):
+    for row, name in enumerate(('Water', 'Snow', 'LineZ', 'LineWater', 'LineSnow', 'SeaZ', 'Skin')):
         sources[name] = node(material, unreal.MaterialExpressionScalarParameter, -700, 60 + row * 100,
-                             parameter_name=name, default_value=0.0)
+                             parameter_name=name, default_value=-1.0e9 if name == 'SeaZ' else 0.0)
     custom = node(material, unreal.MaterialExpressionCustom, -300, 0, code=CODE,
                   output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3)
     pins = []
