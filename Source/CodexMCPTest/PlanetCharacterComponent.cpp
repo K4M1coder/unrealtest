@@ -76,6 +76,12 @@ void UPlanetCharacterComponent::BeginPlay()
 
 	UCharacterMovementComponent* Move = Character->GetCharacterMovement();
 	Move->AddTickPrerequisiteComponent(this);
+	// The character blueprint rewrites the movement settings from this component every frame: run after it,
+	// so what the swim and the slide set is what the movement reads. Found by name, no asset referenced.
+	for (UActorComponent* Part : Character->GetComponents())
+	{
+		if (Part && Part->GetClass()->GetName() == TEXT("AC_PreCMCTick_C")) AddTickPrerequisiteComponent(Part);
+	}
 	DefaultFriction = Move->GroundFriction;
 	DefaultBraking = Move->BrakingDecelerationWalking;
 
@@ -353,7 +359,6 @@ void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlaye
 	Move->BrakingDecelerationFlying = 0.f;
 	Move->Velocity = FMath::VInterpTo(Move->Velocity, Wish, Dt, 3.f);
 
-	const FVector Planar = FVector::VectorPlaneProject(Move->Velocity, Up);
 	// What the body should do, from its speed through the water, its turn and the swell under it.
 	const FVector Heading = Character->GetActorForwardVector();
 	const FVector Across = Character->GetActorRightVector();
@@ -376,10 +381,9 @@ void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlaye
 	StrokeHeading = Heading;
 	Stroke = PlanetSwim::Step(Stroke, Water, Dt);
 	const bool bStroking = Stroke.bStroking;
-	if (Planar.Size() > 60.0)
-	{
-		Character->SetActorRotation(FMath::RInterpTo(Character->GetActorRotation(), Planar.Rotation(), Dt, 5.f));
-	}
+	// The body follows its own speed, not the view: only the head looks around.
+	PlanetSwim::ReleaseFromView(*Move);
+	Character->SetActorRotation(PlanetSwim::Facing(Character->GetActorRotation(), Move->Velocity, Up, Dt));
 	// Switch between treading water, the breaststroke and the crawl.
 	const bool bCrawl = Stroke.bCrawling && Planet->SwimFastAnimation;
 	UAnimSequenceBase* Clip = !bStroking ? Planet->SwimIdleAnimation.Get()
