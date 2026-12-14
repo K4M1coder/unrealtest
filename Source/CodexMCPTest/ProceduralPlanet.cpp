@@ -197,6 +197,7 @@ namespace
 					const FVector2f Look = Shape.WaterLook(Dir);
 					C = FLinearColor(float(Depth), Look.X, Look.Y, 1.f);
 				});
+			Data->WaterSkirt = PlanetSea::TakeSkirt(Data->Water, WaterQuads);
 		}
 		return Data;
 	}
@@ -292,6 +293,42 @@ namespace
 		}
 		return Data;
 	}
+}
+
+bool PlanetSea::IsEyeUnder(double Altitude, double SeaHeight, double Ground)
+{
+	return Altitude < SeaHeight && Ground < 0.0;
+}
+
+FPlanetSection PlanetSea::TakeSkirt(FPlanetSection& Sea, int32 Quads)
+{
+	const int32 GridIndices = Quads * Quads * 6, GridVertices = (Quads + 1) * (Quads + 1);
+	FPlanetSection Skirt;
+	TMap<int32, int32> Moved;
+	for (int32 i = GridIndices; i < Sea.Triangles.Num(); ++i)
+	{
+		const int32 From = Sea.Triangles[i];
+		const int32* To = Moved.Find(From);
+		if (!To)
+		{
+			To = &Moved.Add(From, Skirt.Vertices.Add(Sea.Vertices[From]));
+			// The other attributes follow their vertex, when the section carries them.
+			if (Sea.Normals.IsValidIndex(From)) Skirt.Normals.Add(Sea.Normals[From]);
+			if (Sea.Colors.IsValidIndex(From)) Skirt.Colors.Add(Sea.Colors[From]);
+		}
+		Skirt.Triangles.Add(*To);
+	}
+	// The skirt vertices were all added after the grid.
+	Sea.Triangles.SetNum(FMath::Min(Sea.Triangles.Num(), GridIndices));
+	Sea.Vertices.SetNum(FMath::Min(Sea.Vertices.Num(), GridVertices));
+	Sea.Normals.SetNum(FMath::Min(Sea.Normals.Num(), GridVertices));
+	Sea.Colors.SetNum(FMath::Min(Sea.Colors.Num(), GridVertices));
+	return Skirt;
+}
+
+bool AProceduralPlanet::IsUnderSea(const FVector& World) const
+{
+	return PlanetSea::IsEyeUnder(AltitudeAt(World), SeaHeightAt(World), GroundAt(World));
 }
 
 AProceduralPlanet::AProceduralPlanet()
@@ -577,6 +614,16 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 	FVector View;
 	if (!GetViewLocation(View)) return;
 	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(View);
+	const bool bUnder = IsUnderSea(View);
+	if (bUnder != bEyeUnderSea)
+	{
+		bEyeUnderSea = bUnder;
+		for (auto& Pair : Chunks)
+		{
+			UProceduralMeshComponent* Mesh = Pair.Value.Mesh.Get();
+			if (Mesh && Mesh->GetNumSections() > 2) Mesh->SetMeshSectionVisible(2, !bUnder);
+		}
+	}
 	UpdateTerrain(Local);
 	UpdateScatter(Local);
 }
@@ -950,6 +997,11 @@ void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const FPlan
 		Mesh->CreateMeshSection_LinearColor(1, Data.Water.Vertices, Data.Water.Triangles, Data.Water.Normals,
 			TArray<FVector2D>(), Data.Water.Colors, TArray<FProcMeshTangent>(), false, false);
 		Mesh->SetMaterial(1, OceanMaterial);
+		const FPlanetSection& Skirt = Data.WaterSkirt;
+		Mesh->CreateMeshSection_LinearColor(2, Skirt.Vertices, Skirt.Triangles, Skirt.Normals,
+			TArray<FVector2D>(), Skirt.Colors, TArray<FProcMeshTangent>(), false, false);
+		Mesh->SetMaterial(2, OceanMaterial);
+		Mesh->SetMeshSectionVisible(2, !bEyeUnderSea);
 	}
 	Chunk.Mesh = Mesh;
 	Chunk.bBuilt = true;

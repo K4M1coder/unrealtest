@@ -90,7 +90,17 @@ struct FPlanetChunkData
 	FVector Center = FVector::ZeroVector;
 	FPlanetSection Land;
 	FPlanetSection Water;
+	/** The flaps that close the sea between two levels of detail, apart so they can be hidden. */
+	FPlanetSection WaterSkirt;
 };
+
+namespace PlanetSea
+{
+	/** Moves the skirt of a sea section (every triangle after its Quads x Quads grid) into a section of its own. */
+	CODEXMCPTEST_API FPlanetSection TakeSkirt(FPlanetSection& Sea, int32 Quads);
+	/** True when the eye is under the sea. The flaps under the surface then show as seams across it. */
+	CODEXMCPTEST_API bool IsEyeUnder(double Altitude, double SeaHeight, double Ground);
+}
 
 struct FPlanetScatterData
 {
@@ -282,6 +292,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet|World")
 	FVector SurfacePoint(const FVector& Direction, float Above = 0.f) const;
 
+	/** True when this world position is under the sea, waves included. */
+	bool IsUnderSea(const FVector& World) const;
+
 	/** Builds, immediately, the finest terrain around a direction (spawn and teleport). */
 	void BuildNow(const FVector& Dir);
 
@@ -358,6 +371,8 @@ private:
 	int32 InFlight = 0;
 	int32 HorizonCulled = 0;
 	bool bInitialised = false;
+	/** The sea skirts are hidden while the eye is under water. */
+	bool bEyeUnderSea = false;
 
 	void Initialise();
 	void Clear();

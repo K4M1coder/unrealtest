@@ -1,0 +1,41 @@
+#include "Misc/AutomationTest.h"
+#include "ProceduralPlanet.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSeaSkirtTest, "CodexMCPTest.Sea.SkirtsHideFromBelow",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+bool FPlanetSeaSkirtTest::RunTest(const FString&)
+{
+	// One square: its grid of four corners, then one skirt edge hanging from the first two.
+	FPlanetSection Sea;
+	for (int32 i = 0; i < 6; ++i)
+	{
+		Sea.Vertices.Add(FVector(i, 0.0, 0.0));
+		Sea.Normals.Add(FVector::UpVector);
+		Sea.Colors.Add(FLinearColor(float(i), 0.f, 0.f));
+	}
+	Sea.Triangles = { 0, 1, 2, 1, 3, 2, 0, 1, 4, 1, 5, 4 };
+
+	const FPlanetSection Skirt = PlanetSea::TakeSkirt(Sea, 1);
+
+	TestEqual(TEXT("the sea keeps its grid only"), Sea.Triangles.Num(), 6);
+	TestEqual(TEXT("and its four corners"), Sea.Vertices.Num(), 4);
+	TestEqual(TEXT("normals follow"), Sea.Normals.Num(), 4);
+	TestEqual(TEXT("colours follow"), Sea.Colors.Num(), 4);
+	TestEqual(TEXT("the skirt takes the rest"), Skirt.Triangles.Num(), 6);
+	TestEqual(TEXT("with the vertices it uses, once"), Skirt.Vertices.Num(), 4);
+	for (const int32 Index : Skirt.Triangles) TestTrue(TEXT("skirt indices are its own"), Skirt.Vertices.IsValidIndex(Index));
+	if (Skirt.Triangles.Num() == 6 && Skirt.Vertices.Num() == 4)
+	{
+		TestEqual(TEXT("first corner"), Skirt.Vertices[Skirt.Triangles[0]].X, 0.0);
+		TestEqual(TEXT("first hanging point"), Skirt.Vertices[Skirt.Triangles[2]].X, 4.0);
+		TestEqual(TEXT("its colour came along"), Skirt.Colors[Skirt.Triangles[2]].R, 4.f);
+	}
+
+	TestTrue(TEXT("an eye under a wave is under the sea"), PlanetSea::IsEyeUnder(20.0, 60.0, -2000.0));
+	TestFalse(TEXT("above the trough it is not"), PlanetSea::IsEyeUnder(20.0, -40.0, -2000.0));
+	TestFalse(TEXT("low ground inland holds no sea"), PlanetSea::IsEyeUnder(-20.0, 0.0, 50.0));
+	return true;
+}
+#endif
