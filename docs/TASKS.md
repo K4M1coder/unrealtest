@@ -4,18 +4,18 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**80 / 171 tâches vérifiées.**
+**82 / 172 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 27 / 34 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
-| M2 | Déplacements (Apex, escalade, plongée) | 10 / 24 |
+| M2 | Déplacements (Apex, escalade, plongée) | 11 / 25 |
 | M3 | Véhicules, orbite et EVA | 3 / 8 |
 | M4 | Richesse des environnements | 5 / 22 |
 | M5 | Rendu photoréaliste | 4 / 16 |
 | M6 | Performance et finition | 2 / 12 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 21 / 41 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 22 / 41 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -90,8 +90,9 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [!] T160 · Animations nautiques 4/4 : intégrer à l'animation du Game Animation Sample (motion matching), avec la couche procédurale — C16, C12, C8, C9 (après T159) — Essai Mixamo refusé par le titulaire et retiré (7695329). Attend des clips meilleurs ou sa décision d'achat.
 - [!] T163 · Nage de côté et en arrière : le corps reste tourné vers la vue au lieu de la vitesse (et vérifier le lacet de tête en jeu) — C16, C12 — Corrigé et vu en PIE (5074850, docs/preuves/T163.md). Attend le jugement du titulaire : le nouvel ordre de mise à jour vaut aussi à terre.
 - [ ] T164 · Escalade et assise : vérifier que l'IK des pieds de l'ABP ne tire pas les pieds au sol (AS_Climb, AS_Sit) — C7, D9
-- [ ] T169 · Mer vue de dessous : les jonctions entre tuiles de la surface se voient, les supprimer — A5, A7
-- [ ] T170 · Océan vu d'avion : jonctions visibles, bandes noires, ombres et reflets parasites à supprimer — A5, A7 (après T169)
+- [x] T169 · Mer vue de dessous : les jonctions entre tuiles de la surface se voient, les supprimer — A5, A7
+- [!] T170 · Océan vu d'avion : jonctions visibles, bandes noires, ombres et reflets parasites à supprimer — A5, A7 (après T169) — Corrige (7dcb776, docs/preuves/T170.md), a juger en jeu par le titulaire ; vue d'avion non refaite apres T171 ; restes en T172
+- [ ] T172 · Mer, restes apres T170 : rayures et dents de scie d'ecume sur les hauts-fonds, forme pale a bords droits vers 150 m, bande grise horizontale du ciel par temps bouche — A5, A7
 
 ## M3 — Véhicules, orbite et EVA
 
@@ -205,7 +206,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T125 · Niveaux de détail en puissances de dix : hiérarchie du corps au sol, chaque échelle calculée vite — D12 (après T113, T115)
 - [ ] T126 · Étoiles et galaxie déterministes, voyage entre étoiles (spec puis code) — G25, D11 (après T106, T125)
 - [ ] T127 · Origine flottante continue dans l’espace entre les corps — D13 (après T105, T114)
-- [ ] T171 · Humidité et neige : rien sur la partie immergée, séchage jusqu'au niveau entretenu par l'apport d'eau, neige sur tout sauf sous l'eau — G15, G16, G17, G18
+- [x] T171 · Humidité et neige : rien sur la partie immergée, séchage jusqu'au niveau entretenu par l'apport d'eau, neige sur tout sauf sous l'eau — G15, G16, G17, G18
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 
