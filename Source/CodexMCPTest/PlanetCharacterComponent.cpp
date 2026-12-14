@@ -1218,7 +1218,7 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 		static const TCHAR* States[] = { TEXT("desséché"), TEXT("sec"), TEXT("légèrement humide"), TEXT("très humide"),
 			TEXT("mouillé"), TEXT("trempé"), TEXT("détrempé"), TEXT("noyé") };
 		Data.Ground = States[int32(PlanetWetness::Level(Data.GroundWater, Ground < 0.0))];
-		Data.SnowCover = Sky->GroundSurface().Snow;
+		Data.SnowCover = Ground < 0.0 ? 0.f : Sky->GroundSurface().Snow;
 		Data.Rain = Weather.Rain;
 		Data.Snow = Weather.Snow;
 		Data.Up = Planet->UpAt(Where);

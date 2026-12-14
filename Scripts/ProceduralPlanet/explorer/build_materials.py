@@ -133,13 +133,17 @@ ground = lerp(ground, sand * float3(1.20, 1.05, 0.82), sandAmount);
 
 // Rock strata follow the altitude.
 float altitude = length(P) - PlanetRadius;
+// Under the sea nothing shows: the bed keeps its own look, neither darkened by water nor ever snowed on.
+float sunk = saturate(-altitude / 40.0);
+// The swell washes the foot of the shore: no snow holds there either.
+float washed = 1.0 - saturate((altitude - 10.0) / 70.0);
 float strata = 0.82 + 0.3 * frac(sin(floor(altitude / 260.0) * 12.9898) * 43758.5453);
 float steep = saturate((1.0 - dot(n, normalize(P))) * 5.0 - 0.45);
 float rockAmount = saturate(max(Weights.r * 1.2, steep));
 ground = lerp(ground, rock * strata * float3(1.02, 0.94, 0.85), rockAmount);
 
 // A trace of snow weight must not bleach the meadow: it starts to show where the grass thins out.
-float snowAmount = saturate(smoothstep(0.18, 0.6, Snow) - steep * 0.8);
+float snowAmount = saturate(smoothstep(0.18, 0.6, Snow) - steep * 0.8) * (1.0 - washed);
 // Fresh snow is nearly uniform: keep only a hint of the texture's dark pebbles.
 snow = lerp(float3(0.74, 0.76, 0.80), snow, 0.4);
 ground = lerp(ground, snow * 1.15, snowAmount);
@@ -149,6 +153,7 @@ ground *= float3(TintRG, TintB.x);
 
 // Water and snow (docs/specs/humidite.md): what the place holds (TintB.y), plus what the weather added.
 float water = Forced >= 0.0 ? saturate(Forced) : saturate(TintB.y + Soak);
+water = lerp(water, 0.1, sunk);
 float parched = 1.0 - smoothstep(0.02, 0.1, water);
 ground = lerp(ground, dot(ground, float3(0.3, 0.59, 0.11)) * float3(1.35, 1.2, 0.98), parched * 0.7);
 ground *= 1.0 - saturate((water - 0.2) / 0.65) * 0.55;
@@ -167,10 +172,9 @@ for (int o = 0; o < 2; ++o)
 float filled = smoothstep(0.75, 1.0, water);
 float puddle = saturate(filled * 4.0) * saturate((level - 0.97) * 60.0) * smoothstep(0.02, -0.04, hollow - 0.3 - filled * 0.18);
 // The sea covers what lies below it: no puddle there, and nothing to shine like one.
-float sunk = saturate(-altitude / 40.0);
 puddle *= 1.0 - sunk;
 ground *= 1.0 - puddle * 0.35;
-float cover = SnowCover * saturate((level - 0.55) * 3.0);
+float cover = SnowCover * saturate((level - 0.55) * 3.0) * (1.0 - washed);
 ground = lerp(ground, snow * 1.15, cover);
 snowAmount = max(snowAmount, cover);
 

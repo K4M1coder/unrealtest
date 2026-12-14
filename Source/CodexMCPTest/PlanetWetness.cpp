@@ -52,21 +52,20 @@ namespace PlanetWetness
 			After.Water = FMath::Min(1.f, After.Water + Melt * 0.6f);
 		}
 
-		if (Exposure.Rain > 0.05f)
+		// Each supply keeps its own level: the harder it rains, the higher. Below it the surface soaks, above it
+		// it dries, through every state.
+		const bool bRain = Exposure.Rain > 0.05f;
+		const float Kept = bRain ? FMath::Max(Exposure.Baseline, Rate.Hold * (0.4f + 0.6f * Exposure.Rain)) : Exposure.Baseline;
+		if (After.Water < Kept)
 		{
-			// Rain fills up to what the matter holds; it never takes water off.
-			const float Full = FMath::Max(After.Water, Rate.Hold);
-			After.Water = FMath::Min(Full, After.Water + float(Exposure.Rain * Dt / Rate.Soak));
+			const double Gain = bRain ? Exposure.Rain * Dt / Rate.Soak : Dt / Rate.Dry;
+			After.Water = FMath::Min(Kept, After.Water + float(Gain));
 		}
-		else if (After.Water > Exposure.Baseline && After.Snow < 0.3f)
+		else if (After.Water > Kept && After.Snow < 0.3f)
 		{
 			const double Warmth = FMath::Clamp((Exposure.TemperatureC + 10.0) / 30.0, 0.0, 2.0);
 			const double Air = (1.0 + Exposure.Sun) * (1.0 + Exposure.WindCmS / 600.0);
-			After.Water = FMath::Max(Exposure.Baseline, After.Water - float(Warmth * Air * Dt / Rate.Dry));
-		}
-		else if (After.Water < Exposure.Baseline)
-		{
-			After.Water = FMath::Min(Exposure.Baseline, After.Water + float(Dt / Rate.Dry));
+			After.Water = FMath::Max(Kept, After.Water - float(Warmth * Air * Dt / Rate.Dry));
 		}
 		return After;
 	}
@@ -81,15 +80,14 @@ namespace PlanetWetness
 		if (ImmersedCm > 0.f)
 		{
 			After.LineCm = FMath::Min(HeightCm, FMath::Max(After.LineCm, ImmersedCm));
-			After.LineWater = 1.f;
+			After.Low = { 1.f, 0.f };
 		}
 		else if (After.LineCm > 0.f)
 		{
-			FExposure Air = Exposure;
-			Air.Rain = 0.f;
-			Air.Snow = 0.f;
-			After.LineWater = Step({ After.LineWater, 0.f }, Matter, Air, Dt).Water;
-			if (Level(After.LineWater, false) <= ELevel::Dry) After.LineCm = 0.f;
+			// Out of the water the low part lives under the same sky; once it looks like the rest, forget the line.
+			After.Low = Step(After.Low, Matter, Exposure, Dt);
+			const bool bDried = Level(After.Low.Water, false) <= FMath::Max(ELevel::Dry, Level(After.Top.Water, false));
+			if (bDried && After.Top.Snow - After.Low.Snow < 0.02f) After.LineCm = 0.f;
 		}
 		return After;
 	}
