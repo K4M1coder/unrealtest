@@ -78,5 +78,28 @@ class Rules(unittest.TestCase):
         self.assertEqual([f.split(' : ', 1)[1] for f in found], ['code sans essai', 'aucune tâche citée'])
 
 
+    def test_a_project_without_any_specification_does_not_pass(self):
+        self.assertEqual(rules.check(repository({'src/sum.py': 'x = 2\n'})), ['aucune spécification dans specs/'])
+
+    def test_the_task_a_commit_cites_exists(self):
+        root = repository(SOUND)
+        since = git(root, 'rev-parse', 'HEAD')
+        commit(root, 'feat: sum (T999)', {'src/sum.py': 'x = 2\n', 'tests/test_sum.py': 'pass\n'})
+        self.assertEqual([f.split(' : ', 1)[1] for f in rules.check(root, since)], ['tâche inconnue T999'])
+
+    def test_removing_a_test_is_not_bringing_one(self):
+        root = repository(dict(SOUND, **{'tests/test_sum.py': 'pass\n'}))
+        since = git(root, 'rev-parse', 'HEAD')
+        (root / 'tests/test_sum.py').unlink()
+        commit(root, 'feat: sum (T001)', {'src/sum.py': 'x = 2\n'})
+        self.assertEqual([f.split(' : ', 1)[1] for f in rules.check(root, since)], ['code sans essai'])
+
+    def test_a_name_git_would_escape_is_still_seen(self):
+        root = repository(SOUND)
+        since = git(root, 'rev-parse', 'HEAD')
+        commit(root, 'feat: sum (T001)', {'src/été.py': 'x = 2\n'})
+        self.assertEqual([f.split(' : ', 1)[1] for f in rules.check(root, since)], ['code sans essai'])
+
+
 if __name__ == '__main__':
     unittest.main()

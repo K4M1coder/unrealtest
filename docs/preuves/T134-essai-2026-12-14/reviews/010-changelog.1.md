@@ -1,0 +1,4 @@
+A1 [bloquant] E3 : `check` examine la première section reconnue par `SECTION`, pas la première ligne `##` ; un titre `##` mal formé placé avant `## [Unreleased]` est ignoré et ne déclenche pas l’erreur annoncée (specfactory/release.py:37-39,48-49)
+A1 [bloquant] E6 : `SECTION` accepte aussi `## Titre` sans crochets ; ce titre ne respecte pas le format décrit `## [Titre]`, mais il est bien reconnu comme rubrique (specfactory/release.py:13)
+A1 [bloquant] E10 : une date invalide accolée à `## [Unreleased]` n’est jamais contrôlée, car le traitement saute cette section avant `datetime.date.fromisoformat` (specfactory/release.py:52-61)
+A1 [bloquant] E14 : une seconde section `Unreleased` ne reste pas simplement inchangée sans erreur : après un `check` valide, `release` tente de convertir son titre en version et lève `ValueError` (specfactory/release.py:88,92)

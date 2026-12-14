@@ -108,6 +108,26 @@ class Revision(unittest.TestCase):
         self.assertEqual(calls, [])
         self.assertEqual(second['problems'], first['problems'])
 
+    def test_a_review_is_not_reused_for_a_text_written_anew(self):
+        self.run_adopt(WANTS_SUBTRACTION, self.out, self.root, revisions=1)
+        (self.out / 'revisions/001-addition.1.md').unlink()
+        # This writer does not add the subtraction: the kept « Aucun écart. » was about another text.
+        report = adopt.adopt(self.root, make_writer()[0], WANTS_SUBTRACTION, self.out, revisions=1)
+        self.assertEqual(report['problems'], ['001-addition A1 : écart bloquant'])
+
+    def test_a_specification_asked_again_is_reviewed_again(self):
+        self.run_adopt(OBJECTS, self.out, self.root, revisions=1)
+        (self.out / 'specs/001-addition/spec.md').unlink()
+        report, calls = self.run_adopt(APPROVES, self.out, self.root, revisions=1)
+        self.assertEqual(report['problems'], [])
+        self.assertEqual(calls, ['spec'])
+
+    def test_old_corrections_do_not_replace_a_specification_asked_again(self):
+        self.run_adopt(OBJECTS, self.out, self.root, revisions=1)
+        (self.out / 'specs/001-addition/spec.md').unlink()
+        _, calls = self.run_adopt(OBJECTS, self.out, self.root, revisions=1)
+        self.assertEqual(calls, ['spec', 'revision'])
+
     def test_no_revision_unless_asked_for(self):
         report, calls = self.run_adopt(WANTS_SUBTRACTION, self.out, self.root)
         self.assertEqual(calls.count('revision'), 0)
@@ -201,6 +221,19 @@ class Answers(unittest.TestCase):
         with self.assertRaisesRegex(adopt.Refused, 'vide'):
             adopt.adopt(project(), agent('pass\n'), APPROVES, out)
         self.assertFalse((out / 'features.md').exists())
+
+    def test_the_specification_is_kept_without_what_surrounds_it(self):
+        writer = agent('''
+if "DECOUPAGE" in request:
+    print("- F1 [addition] Additionner : calc.py, test_calc.py")
+elif "CONSTITUTION" in request:
+    print("- C1 [inconnu] r")
+else:
+    print("Voici.\\n\\n```markdown\\n# Somme\\n- E1 [inconnu] r\\n```")
+''')
+        out = pathlib.Path(tempfile.mkdtemp())
+        adopt.adopt(project(), writer, APPROVES, out)
+        self.assertEqual((out / 'specs/001-addition/spec.md').read_text(encoding='utf-8'), '# Somme\n- E1 [inconnu] r\n')
 
     def test_a_missing_build_file_of_the_cut_is_reported(self):
         cut = agent('''

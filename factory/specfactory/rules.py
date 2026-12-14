@@ -42,8 +42,9 @@ def start(project):
 
 
 def specifications(root):
-    problems = []
-    for folder in sorted(p for p in (root / 'specs').glob('*') if p.is_dir()):
+    folders = sorted(p for p in (root / 'specs').glob('*') if p.is_dir())
+    problems = [] if folders else ['aucune spécification dans specs/']
+    for folder in folders:
         name = folder.name
         spec, tasks = folder / 'spec.md', folder / 'tasks.md'
         if not spec.is_file():
@@ -59,21 +60,30 @@ def specifications(root):
     return problems
 
 
+def tasks(root):
+    return {ident for path in root.glob('specs/*/tasks.md')
+            for _, ident, _ in coverage.TASK.findall(path.read_text(encoding='utf-8-sig', errors='replace'))}
+
+
 def commits(root, since):
-    done = inventory.git(root, 'log', '--reverse', '--no-merges', '--name-only', '--format=%x01%h%x09%s',
-                         '%s..HEAD' % since, '--')
+    # Unescaped names (an accent would hide a file), and what was done to each: a removed test proves nothing.
+    done = inventory.git(root, '-c', 'core.quotepath=false', 'log', '--reverse', '--no-merges', '--no-renames',
+                         '--name-status', '--format=%x01%h%x09%s', '%s..HEAD' % since, '--')
     if done.returncode:
         raise Refused('historique illisible depuis %s' % since)
-    problems = []
+    problems, known = [], tasks(root)
     for entry in done.stdout.decode('utf-8', 'replace').split('\x01')[1:]:
         head, *files = [line for line in entry.split('\n') if line]
         short, subject = head.split('\t', 1)
         if not BEHAVIOUR.match(subject):
             continue
-        if not re.search(r'\bT\d{3,}\b', subject):
+        cited = re.findall(r'\bT\d{3,}\b', subject)
+        if not cited:
             problems.append('%s : aucune tâche citée' % short)
-        kinds = {inventory.kind_of(name) for name in files}
-        if 'source' in kinds and 'test' not in kinds:
+        problems += ['%s : tâche inconnue %s' % (short, ident) for ident in cited if ident not in known]
+        changes = [(line[0], inventory.kind_of(line.split('\t', 1)[1])) for line in files]
+        if any(kind == 'source' for _, kind in changes) and not any(
+                kind == 'test' and done_to != 'D' for done_to, kind in changes):
             problems.append('%s : code sans essai' % short)
     return problems
 

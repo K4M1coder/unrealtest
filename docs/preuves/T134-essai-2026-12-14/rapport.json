@@ -1,0 +1,195 @@
+{
+ "features": {
+  "001-inventaire": {
+   "requirements": {
+    "observé": 18,
+    "documenté": 1
+   },
+   "findings": 5
+  },
+  "002-designation": {
+   "requirements": {
+    "observé": 17,
+    "déduit": 2,
+    "documenté": 2
+   },
+   "findings": 4
+  },
+  "003-cas-sensibles": {
+   "requirements": {
+    "observé": 16,
+    "déduit": 1
+   },
+   "findings": 3
+  },
+  "004-describe": {
+   "requirements": {
+    "observé": 24
+   },
+   "findings": 5
+  },
+  "005-adopt": {
+   "requirements": {
+    "observé": 24,
+    "déduit": 1
+   },
+   "findings": 4
+  },
+  "006-coverage": {
+   "requirements": {
+    "observé": 21,
+    "déduit": 1
+   },
+   "findings": 3
+  },
+  "007-finish": {
+   "requirements": {
+    "observé": 25,
+    "déduit": 1
+   },
+   "findings": 4
+  },
+  "008-install": {
+   "requirements": {
+    "observé": 23,
+    "déduit": 1,
+    "inconnu": 1
+   },
+   "findings": 4
+  },
+  "009-flow": {
+   "requirements": {
+    "observé": 17,
+    "déduit": 1,
+    "documenté": 2
+   },
+   "findings": 1
+  },
+  "010-changelog": {
+   "requirements": {
+    "observé": 22,
+    "documenté": 1,
+    "déduit": 1
+   },
+   "findings": 4
+  },
+  "011-rules": {
+   "requirements": {
+    "observé": 14,
+    "documenté": 1
+   },
+   "findings": 4
+  },
+  "012-cli": {
+   "requirements": {
+    "observé": 14,
+    "documenté": 1,
+    "déduit": 2
+   },
+   "findings": 2
+  }
+ },
+ "uncovered": [
+  "tests/test_coverage.py"
+ ],
+ "cases": [],
+ "withheld": [],
+ "excluded": [],
+ "problems": [
+  "001-inventaire A1 : écart bloquant",
+  "001-inventaire A1 : écart bloquant",
+  "001-inventaire A1 : écart bloquant",
+  "001-inventaire A1 : écart bloquant",
+  "001-inventaire A1 : écart bloquant",
+  "002-designation A1 : écart bloquant",
+  "002-designation A1 : écart bloquant",
+  "002-designation A1 : écart bloquant",
+  "002-designation A1 : écart bloquant",
+  "003-cas-sensibles A1 : écart bloquant",
+  "003-cas-sensibles A1 : écart bloquant",
+  "004-describe A1 : écart bloquant",
+  "004-describe A1 : écart bloquant",
+  "005-adopt A1 : écart bloquant",
+  "005-adopt A1 : écart bloquant",
+  "005-adopt A1 : écart bloquant",
+  "006-coverage E1 : preuve introuvable project/specfactory/coverage.py:38",
+  "006-coverage E1 : preuve introuvable project/specfactory/inventory.py:93",
+  "006-coverage E2 : preuve introuvable project/specfactory/coverage.py:43",
+  "006-coverage E2 : preuve introuvable project/specfactory/adopt.py:132",
+  "006-coverage E3 : preuve introuvable project/specfactory/coverage.py:12",
+  "006-coverage E3 : preuve introuvable project/tests/test_coverage.py:41",
+  "006-coverage E4 : preuve introuvable project/specfactory/coverage.py:8",
+  "006-coverage E4 : preuve introuvable project/tests/test_coverage.py:37",
+  "006-coverage E5 : preuve introuvable project/specfactory/coverage.py:58",
+  "006-coverage E5 : preuve introuvable project/tests/test_coverage.py:35",
+  "006-coverage E6 : preuve introuvable project/specfactory/coverage.py:9",
+  "006-coverage E6 : preuve introuvable project/tests/test_coverage.py:53",
+  "006-coverage E7 : preuve introuvable project/specfactory/coverage.py:12",
+  "006-coverage E8 : preuve introuvable project/specfactory/coverage.py:66",
+  "006-coverage E9 : preuve introuvable project/specfactory/coverage.py:66",
+  "006-coverage E10 : preuve introuvable project/specfactory/coverage.py:21",
+  "006-coverage E10 : preuve introuvable project/tests/test_coverage.py:72",
+  "006-coverage E11 : preuve introuvable project/specfactory/coverage.py:74",
+  "006-coverage E11 : preuve introuvable project/tests/test_coverage.py:56",
+  "006-coverage E12 : preuve introuvable project/specfactory/coverage.py:71",
+  "006-coverage E12 : preuve introuvable project/tests/test_coverage.py:60",
+  "006-coverage E13 : preuve introuvable project/specfactory/coverage.py:17",
+  "006-coverage E13 : preuve introuvable project/specfactory/inventory.py:13",
+  "006-coverage E14 : preuve introuvable project/specfactory/coverage.py:41",
+  "006-coverage E14 : preuve introuvable project/specfactory/inventory.py:93",
+  "006-coverage E15 : preuve introuvable project/specfactory/coverage.py:25",
+  "006-coverage E15 : preuve introuvable project/tests/test_coverage.py:75",
+  "006-coverage E16 : preuve introuvable project/specfactory/coverage.py:76",
+  "006-coverage E17 : preuve introuvable project/specfactory/coverage.py:31",
+  "006-coverage E17 : preuve introuvable project/specfactory/inventory.py:55",
+  "006-coverage E17 : preuve introuvable project/tests/test_coverage.py:85",
+  "006-coverage E18 : preuve introuvable project/specfactory/coverage.py:58",
+  "006-coverage E19 : preuve introuvable project/specfactory/__main__.py:169",
+  "006-coverage E19 : preuve introuvable project/tests/test_coverage.py:99",
+  "006-coverage E20 : preuve introuvable project/specfactory/__main__.py:169",
+  "006-coverage E21 : preuve introuvable project/specfactory/adopt.py:132",
+  "006-coverage E21 : preuve introuvable project/specfactory/finish.py:88",
+  "006-coverage E22 : preuve introuvable project/specfactory/coverage.py:1",
+  "006-coverage E22 : preuve introuvable project/specfactory/inventory.py:1",
+  "006-coverage A1 : écart bloquant",
+  "006-coverage A2 : écart bloquant",
+  "007-finish E20 : preuve introuvable specfactory/designation.py:179",
+  "007-finish A1 : écart bloquant",
+  "007-finish A1 : écart bloquant",
+  "007-finish A1 : écart bloquant",
+  "008-install A1 : écart bloquant",
+  "008-install A2 : écart bloquant",
+  "008-install A3 : écart bloquant",
+  "009-flow A1 : écart bloquant",
+  "010-changelog E1 : observé sans preuve",
+  "010-changelog E2 : observé sans preuve",
+  "010-changelog E3 : observé sans preuve",
+  "010-changelog E4 : observé sans preuve",
+  "010-changelog E5 : observé sans preuve",
+  "010-changelog E6 : observé sans preuve",
+  "010-changelog E7 : observé sans preuve",
+  "010-changelog E8 : observé sans preuve",
+  "010-changelog E9 : observé sans preuve",
+  "010-changelog E10 : observé sans preuve",
+  "010-changelog E11 : observé sans preuve",
+  "010-changelog E12 : observé sans preuve",
+  "010-changelog E13 : observé sans preuve",
+  "010-changelog E14 : observé sans preuve",
+  "010-changelog E15 : observé sans preuve",
+  "010-changelog E16 : observé sans preuve",
+  "010-changelog E17 : observé sans preuve",
+  "010-changelog E18 : observé sans preuve",
+  "010-changelog E19 : observé sans preuve",
+  "010-changelog E20 : observé sans preuve",
+  "010-changelog E21 : observé sans preuve",
+  "010-changelog E22 : observé sans preuve",
+  "010-changelog E23 : documenté sans preuve",
+  "010-changelog E24 : déduit sans preuve",
+  "010-changelog A1 : écart bloquant",
+  "010-changelog A1 : écart bloquant",
+  "010-changelog A1 : écart bloquant",
+  "010-changelog A1 : écart bloquant",
+  "011-rules A1 : écart bloquant",
+  "011-rules A1 : écart bloquant"
+ ]
+}
