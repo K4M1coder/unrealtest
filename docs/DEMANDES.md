@@ -108,3 +108,10 @@ cela demande une relecture (T139).
 | D92 | 67 | correction | Sous l'eau, les jonctions de la surface se voient | R75 | A5, A7, T169 |
 | D93 | 67 | correction | En avion, jonctions d'océan visibles, bandes noires, ombres et reflets parasites | R75 | A5, A7, T170 |
 | D94 | 68 | correction | Pas d'effets d'eau sur la partie immergée ; séchage progressif selon l'apport d'eau ; tout finit couvert de neige, jamais sous l'eau | R76 | G15, G16, G17, G18, T171 |
+| D95 | 69 | ajout | Étudier comment un décor, un objet, un personnage se couvrent de neige, garder des images à différents stades et le reproduire en jeu | R77 | G15, G17, G18, T173 |
+| D96 | 70 | correction | Surface des océans, rivières et lacs devenue trop lisse ; ombres de surface trop marquées | R78 | A5, A7, T174 |
+| D97 | 70 | correction | Des animations de nage ont disparu, crawl mauvais : prendre celles de ma bibliothèque | R79 | C8, C16, T175 |
+| D98 | 70 | ajout | Rouleaux en bord de mer selon le relief et la taille du plan d'eau | R80 | A5, G7, T176 |
+| D99 | 70 | ajout | Houle la plus forte en haute mer et sur les abysses | R81 | A5, G7, T177 |
+| D100 | 70 | correction | Aucune cascade trouvable | R82 | B11, T067 |
+| D101 | 70 | changement | Agrandir la planète à 200 km de diamètre | R83 | D11, G20, T178 |

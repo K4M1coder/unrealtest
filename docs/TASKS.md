@@ -4,18 +4,18 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**82 / 172 tâches vérifiées.**
+**82 / 178 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 27 / 34 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
-| M2 | Déplacements (Apex, escalade, plongée) | 11 / 25 |
+| M2 | Déplacements (Apex, escalade, plongée) | 11 / 30 |
 | M3 | Véhicules, orbite et EVA | 3 / 8 |
 | M4 | Richesse des environnements | 5 / 22 |
 | M5 | Rendu photoréaliste | 4 / 16 |
 | M6 | Performance et finition | 2 / 12 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 22 / 41 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 22 / 42 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -93,6 +93,11 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T169 · Mer vue de dessous : les jonctions entre tuiles de la surface se voient, les supprimer — A5, A7
 - [!] T170 · Océan vu d'avion : jonctions visibles, bandes noires, ombres et reflets parasites à supprimer — A5, A7 (après T169) — Corrige (7dcb776, docs/preuves/T170.md), a juger en jeu par le titulaire ; vue d'avion non refaite apres T171 ; restes en T172
 - [ ] T172 · Mer, restes apres T170 : rayures et dents de scie d'ecume sur les hauts-fonds, forme pale a bords droits vers 150 m, bande grise horizontale du ciel par temps bouche — A5, A7
+- [ ] T174 · Eau : rendre du relief aux surfaces (mer, rivieres, lacs) et adoucir les ombres sur l'eau, sans ramener le moire ni les escaliers (R78) — A5, A7
+- [ ] T175 · Nage : animations de la bibliotheque du titulaire (Game Kit Controller) converties et jugees en mouvement avant branchement, dont le crawl (R79) — C8, C16
+- [ ] T176 · Rouleaux de bord de mer : taille et forme selon le relief et la taille du plan d'eau (R80) — A5, G7
+- [ ] T177 · Houle selon la profondeur et l'etendue : maximale au large et sur les abysses (R81) — A5, G7
+- [ ] T178 · Planete de 200 km de diametre : relief, niveaux de detail, atmosphere, nuages, deplacements et precision mesures (R83, remplace T101) — D11, G20
 
 ## M3 — Véhicules, orbite et EVA
 
@@ -189,7 +194,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T098 · Végétation et roches mouillées, desséchées et enneigées — G17
 - [ ] T099 · Personnes, animaux, véhicules et objets mouillés et enneigés — G18 — Remise à faire le 13/12 : marquée en cours sans réservation active.
 - [x] T100 · Eau trouble et teintée selon la profondeur et le lieu — G19
-- [ ] T101 · Agrandir la planète : mesurer l'étendue de chaque biome, choisir le rayon, ajuster relief, atmosphère et nuages — G20 (après T115) — Rayon fixé par R58 (1 %) : reste à mesurer les biomes et régler relief, atmosphère et nuages à 64 km.
+- [!] T101 · Agrandir la planète : mesurer l'étendue de chaque biome, choisir le rayon, ajuster relief, atmosphère et nuages — G20 (après T115) — Remplacee par T178 : le titulaire fixe 200 km de diametre (R83)
 - [x] T102 · Graine de la partie : ligne de commande et un seul tirage pour tout le monde procédural — E12
 - [x] T103 · Menu de lancement : graine, contrôles, départ — E11
 - [x] T104 · Spec du système solaire (corps, échelles, voyage, types de planètes) avant tout code — G21, G22
@@ -207,6 +212,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T126 · Étoiles et galaxie déterministes, voyage entre étoiles (spec puis code) — G25, D11 (après T106, T125)
 - [ ] T127 · Origine flottante continue dans l’espace entre les corps — D13 (après T105, T114)
 - [x] T171 · Humidité et neige : rien sur la partie immergée, séchage jusqu'au niveau entretenu par l'apport d'eau, neige sur tout sauf sous l'eau — G15, G16, G17, G18
+- [ ] T173 · Neige progressive : references photo par stade (decor, objet, personnage), puis accumulation reproduite en jeu (R77) — G15, G17, G18
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 
