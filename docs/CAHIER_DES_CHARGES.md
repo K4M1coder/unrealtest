@@ -95,6 +95,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R85 | Des voyages rapides, le joueur devant à terme pouvoir visiter l'univers | D11, G25 |
 | R86 | Les agents travaillent à tour de rôle, un seul à la fois, chacun sur son périmètre | F11 |
 | R87 | En cas d’arbitrage, les images par seconde sont sacrifiées avant la distance d’affichage et la qualité visuelle | E3 |
+| R88 | Hydrographie procédurale : des rivières partent des sommets vers les océans, avec calcul des pentes et érosion ; lacs et cascades en découlent | B1, B11 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 
