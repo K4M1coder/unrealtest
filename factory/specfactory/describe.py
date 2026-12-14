@@ -59,6 +59,33 @@ def rooted(text, work):
     return ABOVE.sub(shorter, text)
 
 
+def document(answer):
+    """The specification within an answer: from its title, without the words or the code fence around it."""
+    title = re.search(r'^# ', answer, re.M)
+    # A heading that comes after requirements is a section, not the title: nothing is dropped.
+    if not title or REQUIREMENT.search(answer, 0, title.start()):
+        return answer
+    before, text = answer[:title.start()], answer[title.start():]
+    if re.search(r'^```', before, re.M):
+        # The fence that was opened before the title closes at the last one; what follows it is talk.
+        closed = list(re.finditer(r'^``` *$', text, re.M))
+        text = text[:closed[-1].start()] if closed else text
+    return text
+
+
+def unwrapped(text):
+    """One line per item: the indented lines that continue one are joined to it."""
+    lines = []
+    for line in text.splitlines():
+        continues = (lines and lines[-1].strip() and line[:1] in (' ', '\t') and line.strip()
+                     and not re.match(r'\s*(?:[-*+]|\d+\.)\s', line) and not LOOSE.match(line))
+        if continues:
+            lines[-1] += ' ' + line.strip()
+        else:
+            lines.append(line)
+    return '\n'.join(lines)
+
+
 def control(text, root):
     """How many requirements of each status, and what is wrong with them."""
     root = pathlib.Path(root).resolve()
@@ -71,6 +98,7 @@ def control(text, root):
                              if path.is_relative_to(root) and path.is_file() else 0)
         return lengths[name]
 
+    text = unwrapped(text)
     for ident, status, rest in REQUIREMENT.findall(text):
         if status not in STATUSES:
             problems.append(ident + ' : sans statut')
@@ -119,7 +147,7 @@ def describe(project, feature, name, agent, out, with_docs=True, exclude=(), tim
     with temporary(root) as folder:
         work = pathlib.Path(folder).resolve() / 'project'
         cases, withheld = designation.copy(root, work, with_docs, exclude)
-        text = rooted(ask(agent, work, REQUEST.format(feature=feature), timeout), work)
+        text = document(rooted(ask(agent, work, REQUEST.format(feature=feature), timeout), work))
         counts, problems = control(text, work)
     # Imported here: the evaluator is itself asked through this module.
     from . import evaluation

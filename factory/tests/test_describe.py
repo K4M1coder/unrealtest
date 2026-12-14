@@ -90,6 +90,13 @@ class Control(unittest.TestCase):
         self.assertEqual(self.problems('- E1 a (src/app.py:1)\n'), ['E1 : sans statut', 'aucune exigence lisible'])
 
 
+    def test_a_requirement_wrapped_over_lines_is_read_whole(self):
+        counts, problems = describe.control('- E1 [observé] a\n  b (src/app.py:1,\n  src/ghost.py:1).\n', project())
+        self.assertEqual((counts, problems), ({'observé': 1}, ['E1 : preuve introuvable src/ghost.py:1']))
+        # A line that is not indented, or a new item, is not part of it.
+        for after in ('Voir (src/app.py:1).', '  - voir (src/app.py:1)', '\n  (src/app.py:1)'):
+            self.assertEqual(self.problems('- E1 [observé] a\n' + after + '\n'), ['E1 : observé sans preuve'], after)
+
     def test_a_requirement_written_in_another_form_does_not_slip_through(self):
         good = '- E1 [observé] a (src/app.py:1)\n'
         for line in ('- **E2** [observé] b', '  - E2 [observé] b', 'E2 [observé] b', '* E2 [observé] b',
@@ -153,6 +160,17 @@ class Describe(unittest.TestCase):
                                    agent('- E1 [observé] a (project/src/app.py:1, project\\src/ghost.py:1)\n'), out)
         self.assertEqual(report['problems'], ['E1 : preuve introuvable project/src/ghost.py:1'])
         self.assertIn('(src/app.py:1,', (out / 'specs/001-x/spec.md').read_text(encoding='utf-8'))
+
+    def test_what_surrounds_the_specification_in_an_answer_is_not_kept(self):
+        spec = '# Titre\n\n## Exigences\n- E1 [inconnu] x\n```\ncode\n```\n'
+        for answer in (spec, 'Voici la spécification.\n\n```markdown\n' + spec + '```\n', 'J’ai vérifié.\n\n' + spec):
+            out = pathlib.Path(tempfile.mkdtemp())
+            describe.describe(project(), 'x', '001-x', agent(answer), out)
+            self.assertEqual((out / 'specs/001-x/spec.md').read_text(encoding='utf-8'), spec, answer)
+
+    def test_a_section_heading_after_the_rules_drops_nothing(self):
+        answer = '- C1 [inconnu] a\n# Essais\n- C2 [inconnu] b\n'
+        self.assertEqual(describe.document(answer), answer)
 
     def test_output_inside_the_project_or_a_strange_name_is_refused(self):
         root = project()
