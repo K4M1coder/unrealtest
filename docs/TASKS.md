@@ -109,9 +109,9 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T058 · Disposition clavier détectée (QWERTY/AZERTY) à pied et en véhicule — E9 — Remise à faire le 13/12 : marquée en cours sans réservation active.
 - [x] T059 · Dérapage au frein à main (pneus arrière, couple, aide au contre-braquage) — D8
 - [ ] T060 · Personnage au volant : sièges, pose assise, entrée et sortie — D9 — Remise à faire le 13/12 : marquée en cours sans réservation active.
-- [ ] T179 · Vehicules : effets de particules et comportement propres a chacun (R89) — D1, D2, D3, D4
-- [ ] T180 · Voiture de sport : comportement anormal au demarrage (R90) — D1
-- [ ] T181 · Entree atmospherique : calcul juste, effet epousant la forme de l'objet dans le sens du deplacement (R91) — D7
+- [!] T179 · Vehicules : effets de particules et comportement propres a chacun (R89) — D1, D2, D3, D4 — Corrige (027533c, docs/preuves/T179.md), a juger en jeu par le titulaire
+- [!] T180 · Voiture de sport : comportement anormal au demarrage (R90) — D1 — Corrige (4fb5fed, docs/preuves/T180.md), a juger en jeu par le titulaire
+- [!] T181 · Entree atmospherique : calcul juste, effet epousant la forme de l'objet dans le sens du deplacement (R91) — D7 — Corrige (eda5b4a, docs/preuves/T181.md), a juger en jeu par le titulaire
 
 ## M4 — Richesse des environnements
 

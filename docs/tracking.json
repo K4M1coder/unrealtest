@@ -2815,7 +2815,7 @@
    "id": "T179",
    "milestone": "M3",
    "title": "Vehicules : effets de particules et comportement propres a chacun (R89)",
-   "status": "todo",
+   "status": "blocked",
    "agent": "",
    "criteria": [
     "D1",
@@ -2825,36 +2825,36 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "",
-   "updated": "2026-12-14"
+   "note": "Corrige (027533c, docs/preuves/T179.md), a juger en jeu par le titulaire",
+   "updated": "2026-12-15"
   },
   {
    "id": "T180",
    "milestone": "M3",
    "title": "Voiture de sport : comportement anormal au demarrage (R90)",
-   "status": "todo",
+   "status": "blocked",
    "agent": "",
    "criteria": [
     "D1"
    ],
    "depends": [],
    "proof": "",
-   "note": "",
-   "updated": "2026-12-14"
+   "note": "Corrige (4fb5fed, docs/preuves/T180.md), a juger en jeu par le titulaire",
+   "updated": "2026-12-15"
   },
   {
    "id": "T181",
    "milestone": "M3",
    "title": "Entree atmospherique : calcul juste, effet epousant la forme de l'objet dans le sens du deplacement (R91)",
-   "status": "todo",
+   "status": "blocked",
    "agent": "",
    "criteria": [
     "D7"
    ],
    "depends": [],
    "proof": "",
-   "note": "",
-   "updated": "2026-12-14"
+   "note": "Corrige (eda5b4a, docs/preuves/T181.md), a juger en jeu par le titulaire",
+   "updated": "2026-12-15"
   }
  ],
  "criteria": [
