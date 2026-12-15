@@ -8,7 +8,7 @@ cascades en sont la conséquence, et non des formes posées à la main. Tout dé
 planète (R84).
 
 ## Constat
-Rien n'existe : toute l'eau est la nappe de mer au rayon de la planète. Les « rivières » de `PlanetShape::Height` sont
+Avant la première version (réalisée le 2026-12-15, preuve `docs/preuves/T067.md`), rien n'existait : toute l'eau est la nappe de mer au rayon de la planète. Les « rivières » de `PlanetShape::Height` sont
 des chenaux creusés à -2,5 m suivant un bruit ; elles ne coulent pas. La forme actuelle est une somme de bruits évaluée
 point par point, qui ne peut savoir ni d'où vient l'eau ni où elle va.
 
@@ -27,7 +27,8 @@ Hors de cette version : grille hydrologique planétaire, érosion simulée, plui
 Acceptation : même graine, mêmes cours ; un cours ne remonte jamais ; il finit dans la mer, un autre cours ou un lac
 qui en ressort ; une cascade visible près du départ.
 
-## Approche1. **Relief brut** en mètres réels (montagnes, plaines, fonds), d'après les paramètres.
+## Approche
+1. **Relief brut** en mètres réels (montagnes, plaines, fonds), d'après les paramètres.
 2. **Grille hydrologique** grossière sur la sphère (cube-sphère), calculée à la génération de la planète :
    - remplissage des creux (« priority-flood ») : chaque case a un écoulement jusqu'à la mer, les creux deviennent des
      lacs avec un déversoir ;
