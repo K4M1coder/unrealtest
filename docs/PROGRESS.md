@@ -12,19 +12,18 @@ Publication T167 vérifiée le 2026-12-13 (main c377c4d, 154 commits). Pour les 
 **Consigne du titulaire : travail séquentiel, un seul agent ou l’agent principal à la fois.** Le cadre de
 spécification (l’usine) et le jeu avancent tous les deux, en alternance.
 
-### Ordre
-1. Eau : T174 (relief et ombres ; R78), puis, après la planète de 200 km (T178), T067, T176, T177.
-2. Nage T175 (après connexion à Unity) ; neige T173 ; escalade T164.
-3. Usine : commit signé à faire, puis relecture du code corrigé.
+### Ordre (un seul agent à la fois)
+1. **Jeu, en cours** : véhicules et entrée atmosphérique (T179 à T181).
+2. **Framework** : relecture par un second agent du code corrigé de l’usine (T134), puis la suite de l’usine.
+3. **Jeu** : rivières et cascades, version simple (T067, `docs/specs/cascades.md`), puis planète paramétrique (T178),
+   houle et rouleaux (T177, T176), neige (T173), escalade (T164).
+Ensuite, alterner jeu et framework.
 
 ### Attend le titulaire
-- T163 (nage de côté et transitions) et T170 (mer vue d’avion) à juger en jeu ; T158 et T160 bloquées (Mixamo
-  refusé). Ne brancher aucune animation sans l’avoir vue en mouvement et fait juger.
-
-### Usine
-- T134 : second essai dépouillé, défauts corrigés, décisions du titulaire consignées (`docs/preuves/T134.md`). Reste :
-  essai `adopt` après corrections ; `changelog`, `rules`, `cli` jamais relus (quota atteint au premier essai).
-- Restent : T165 avant tout projet non fiable ; T149 (après T136), T137, T140 ; T136 attend T134.
+- À juger en jeu : eau (T174, T170), nage de côté (T163). Clips de nage à choisir (T175), crawl à trouver.
+- Véhicules : les fichiers `Content/Vehicles/SportsCar/*` modifiés le 13/12 sont-ils de lui ?
+- Framework : faut-il accepter les préversions SemVer ?
+- Planète : hauteurs de départ ; les autres corps restent-ils à 1 % ?
 
 ## Entrées (la plus récente en haut)
 
