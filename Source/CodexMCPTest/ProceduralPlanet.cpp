@@ -330,7 +330,9 @@ FPlanetSection PlanetSea::TakeSkirt(FPlanetSection& Sea, int32 Quads)
 
 bool AProceduralPlanet::IsUnderSea(const FVector& World) const
 {
-	return PlanetSea::IsEyeUnder(AltitudeAt(World), SeaHeightAt(World), GroundAt(World));
+	// Heights counted from the local water: a lake lies well above the sea.
+	const double Level = WaterLevelAt(World);
+	return PlanetSea::IsEyeUnder(AltitudeAt(World) - Level, SeaHeightAt(World) - Level, GroundAt(World) - Level);
 }
 
 AProceduralPlanet::AProceduralPlanet()
@@ -381,8 +383,39 @@ void AProceduralPlanet::Clear()
 	}
 	Chunks.Empty();
 	Cells.Empty();
+	for (const TWeakObjectPtr<UProceduralMeshComponent>& Sheet : WaterSheets)
+	{
+		if (Sheet.IsValid()) Sheet->DestroyComponent();
+	}
+	WaterSheets.Empty();
+	bWaterLaid = false;
 	InFlight = 0;
 	bInitialised = false;
+}
+
+void AProceduralPlanet::LayWater()
+{
+	bWaterLaid = true;
+	if (!Shape.Hydrology) return;
+	UMaterialInterface* River = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_PlanetRiver.M_PlanetRiver"));
+	const TArray<FPlanetSheet> Sheets = Shape.Hydrology->Sheets([this](const FVector& Dir) { return Shape.Height(Dir); },
+		[this](const FVector& Dir) { return Shape.WaterLook(Dir); });
+	for (const FPlanetSheet& Sheet : Sheets)
+	{
+		UProceduralMeshComponent* Mesh = NewObject<UProceduralMeshComponent>(this, NAME_None, RF_Transient);
+		Mesh->SetMobility(EComponentMobility::Movable);
+		Mesh->SetupAttachment(GetRootComponent());
+		Mesh->SetRelativeLocation(Sheet.Center);
+		Mesh->SetCustomPrimitiveDataVector3(0, Sheet.Center);
+		Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Mesh->SetCanEverAffectNavigation(false);
+		Mesh->SetCastShadow(false);
+		Mesh->RegisterComponent();
+		Mesh->CreateMeshSection_LinearColor(0, Sheet.Vertices, Sheet.Triangles, Sheet.Normals,
+			TArray<FVector2D>(), Sheet.FlowXY, Sheet.FlowZ, TArray<FVector2D>(), Sheet.Colors, TArray<FProcMeshTangent>(), false, false);
+		Mesh->SetMaterial(0, River ? River : OceanMaterial.Get());
+		WaterSheets.Add(Mesh);
+	}
 }
 
 void AProceduralPlanet::Regenerate()
@@ -599,6 +632,7 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (!bInitialised) Initialise();
+	if (!bWaterLaid) LayWater();
 	++Frame;
 
 	if (GetWorld()->IsGameWorld())
@@ -693,13 +727,22 @@ FVector AProceduralPlanet::FindSiteNear(const FVector& Dir, double MinDistance, 
 float AProceduralPlanet::SeaHeightAt(const FVector& World) const
 {
 	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(World);
+	// A course or a lake lies flat at its own level; the swell belongs to the sea.
+	const double Level = Shape.WaterLevel(Local.GetSafeNormal());
+	if (Level > 1.0) return float(Level);
 	return float(PlanetWaves::Height(Local, GetWorld()->GetTimeSeconds(), -Shape.Height(Local.GetSafeNormal())));
 }
 
 FVector AProceduralPlanet::CurrentAt(const FVector& World) const
 {
 	const FTransform& Here = GetActorTransform();
-	return Here.TransformVectorNoScale(PlanetWaves::Current(Here.InverseTransformPositionNoScale(World)));
+	const FVector Local = Here.InverseTransformPositionNoScale(World);
+	FPlanetHydrology::FWaterAt Water;
+	if (Shape.Hydrology && Shape.Hydrology->Water(Local.GetSafeNormal(), Water) && Water.Level > 1.0)
+	{
+		return Here.TransformVectorNoScale(Water.Flow);
+	}
+	return Here.TransformVectorNoScale(PlanetWaves::Current(Local));
 }
 
 bool AProceduralPlanet::FindSeat(const APawn* Vehicle, FVector& Seat) const
@@ -1018,6 +1061,7 @@ void AProceduralPlanet::BuildNow(const FVector& Dir)
 {
 	if (!bInitialised) Initialise();
 
+	if (!bWaterLaid) LayWater();
 	const FVector View = Dir * (Shape.Radius + Shape.Height(Dir) + 200.0);
 	for (int32 Pass = 0; Pass < 256; ++Pass)
 	{

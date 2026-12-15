@@ -31,7 +31,7 @@ void UPlanetExposure::TickComponent(float Dt, ELevelTick TickType, FActorCompone
 	const FVector Up = Planet->UpAt(Middle);
 	const double Half = FMath::Abs(Extent.Z);
 	const FVector Feet = Middle - Up * Half;
-	const bool bOverWater = Planet->GroundAt(Feet) < 0.0;
+	const bool bOverWater = Planet->GroundAt(Feet) < Planet->WaterLevelAt(Feet);
 	const double Immersed = bOverWater ? Planet->SeaHeightAt(Feet) - Planet->AltitudeAt(Feet) : 0.0;
 	State = PlanetWetness::StepBody(State, Matter, Planet->Air, float(Immersed), float(Half * 2.0), Dt);
 

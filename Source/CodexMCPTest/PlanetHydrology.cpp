@@ -252,7 +252,12 @@ bool FPlanetHydrology::Trace(FRelief Height, const FVector& Source)
 		if (Lake[i] != INDEX_NONE)
 		{
 			Level[i] = Lakes[Lake[i]].Level;
-			for (int32 j = i - 1; j >= 0 && Level[j] < Level[i]; --j) Level[j] = Level[i];
+			for (int32 j = i - 1; j >= 0 && Level[j] < Level[i]; --j)
+			{
+				Level[j] = Level[i];
+				// What the lake raised lies in it.
+				Lake[j] = Lake[i];
+			}
 		}
 		else
 		{
@@ -363,11 +368,13 @@ const TArray<FPlanetHydrology::FSegment>* FPlanetHydrology::Near(const FVector& 
 
 int32 FPlanetHydrology::LakeAt(const FVector& Dir) const
 {
+	// A small lake may lie inside a bigger one filled later: the highest water wins.
+	int32 Best = INDEX_NONE;
 	for (int32 i = 0; i < Lakes.Num(); ++i)
 	{
-		if (InCells(Lakes[i], Dir, Radius)) return i;
+		if ((Best == INDEX_NONE || Lakes[i].Level > Lakes[Best].Level) && InCells(Lakes[i], Dir, Radius)) Best = i;
 	}
-	return INDEX_NONE;
+	return Best;
 }
 
 bool FPlanetHydrology::Project(const FSegment& Segment, const FVector& P, double& Distance, double& Along) const
@@ -377,10 +384,11 @@ bool FPlanetHydrology::Project(const FSegment& Segment, const FVector& P, double
 	const FVector A = Nodes[n].Dir * Radius, AB = Nodes[n + 1].Dir * Radius - A;
 	const double Length = AB.SizeSquared();
 	const double T = Length > 1.0 ? FVector::DotProduct(P - A, AB) / Length : 0.0;
-	// The two levels of a fall must not reach past its lip: no round ends there.
+	// The two levels of a fall must not reach past its lip: no round ends there (30 cm of play for the bends).
 	const bool bFromLip = Nodes[n].bFall || (n > 0 && Nodes[n - 1].bFall);
 	const bool bToLip = Nodes[n].bFall || Nodes[n + 1].bFall;
-	if ((T < 0.0 && bFromLip) || (T > 1.0 && bToLip)) return false;
+	const double Play = Length > 1.0 ? 30.0 / FMath::Sqrt(Length) : 0.0;
+	if ((T < -Play && bFromLip) || (T > 1.0 + Play && bToLip)) return false;
 	Along = FMath::Clamp(T, 0.0, 1.0);
 	Distance = FVector::Dist(P, A + AB * Along);
 	return true;
@@ -391,30 +399,55 @@ double FPlanetHydrology::Carve(const FVector& Dir, double Height) const
 	const TArray<FSegment>* Segments = Near(Dir);
 	if (!Segments) return Height;
 	const FVector P = Dir * Radius;
-	double Cut = Height, Levee = -UE_BIG_NUMBER;
-	bool bChannel = false;
+	// The nearest reach shapes its bed and banks: on a steep course the next one, lower, would eat them.
+	double Nearest = UE_BIG_NUMBER, Level = 0.0, Half = 0.0, Depth = 0.0, Valley = UE_BIG_NUMBER;
+	auto Side = [](double At, double Beside)
+	{
+		// Gentle by the water, then so steep that nothing is cut at the edge of its reach.
+		return At + Beside * 0.6 + FMath::Square(FMath::Square(Beside / 1500.0)) * 200.0;
+	};
 	for (const FSegment& Segment : *Segments)
 	{
 		double Distance, T;
 		if (!Project(Segment, P, Distance, T)) continue;
 		const FPlanetRiverNode& A = Courses[Segment.Course].Nodes[Segment.Node];
 		const FPlanetRiverNode& B = Courses[Segment.Course].Nodes[Segment.Node + 1];
-		const double Level = FMath::Lerp(A.Level, B.Level, T);
-		const double Half = FMath::Lerp(A.HalfWidth, B.HalfWidth, T);
-		if (Distance < Half)
-		{
-			bChannel = true;
-			Cut = FMath::Min(Cut, Level - FMath::Lerp(A.Depth, B.Depth, T) * (1.0 - FMath::Square(Distance / Half)));
-			continue;
-		}
-		const double Beside = Distance - Half;
-		if (Beside > Influence) continue;
-		// The valley side: gentle by the water, then so steep that nothing is cut at the edge of its reach.
-		Cut = FMath::Min(Cut, Level + Beside * 0.6 + FMath::Square(FMath::Square(Beside / 1500.0)) * 200.0);
-		if (Beside < 300.0 && Level > 20.0) Levee = FMath::Max(Levee, Level + FMath::Min(Beside * 0.5, 60.0));
+		const double Here = FMath::Lerp(A.Level, B.Level, T);
+		const double Wide = FMath::Lerp(A.HalfWidth, B.HalfWidth, T);
+		if (Distance >= Wide && Distance - Wide <= Influence) Valley = FMath::Min(Valley, Side(Here, Distance - Wide));
+		if (Distance >= Nearest) continue;
+		Nearest = Distance;
+		Level = Here;
+		Half = Wide;
+		Depth = FMath::Lerp(A.Depth, B.Depth, T);
 	}
+	if (Nearest == UE_BIG_NUMBER) return Height;
+	if (Nearest < Half) return FMath::Min(Height, Level - Depth * (1.0 - FMath::Square(Nearest / Half)));
+	const double Beside = Nearest - Half;
+	if (Beside > Influence) return FMath::Min(Height, Valley);
+
+	double Banked = FMath::Min(Height, Side(Level, Beside));
 	// Where the ground falls away beside the water, a low bank holds it.
-	return !bChannel && Levee > Cut && LakeAt(Dir) == INDEX_NONE ? Levee : Cut;
+	const double Levee = Level + FMath::Min(Beside * 0.5, 60.0);
+	if (Level > 20.0 && Levee > Banked && LakeAt(Dir) == INDEX_NONE) Banked = Levee;
+	// Further out the whole valley takes over, without a step.
+	return FMath::Lerp(Banked, FMath::Min(Height, Valley), FMath::SmoothStep(200.0, 700.0, Beside));
+}
+
+bool FPlanetHydrology::ReachLevel(const FVector& Dir, double& Level) const
+{
+	const TArray<FSegment>* Segments = Near(Dir);
+	if (!Segments) return false;
+	const FVector P = Dir * Radius;
+	double Nearest = UE_BIG_NUMBER;
+	for (const FSegment& Segment : *Segments)
+	{
+		double Distance, T;
+		if (!Project(Segment, P, Distance, T) || Distance >= Nearest) continue;
+		Nearest = Distance;
+		Level = FMath::Lerp(Courses[Segment.Course].Nodes[Segment.Node].Level, Courses[Segment.Course].Nodes[Segment.Node + 1].Level, T);
+	}
+	return Nearest < UE_BIG_NUMBER;
 }
 
 bool FPlanetHydrology::Water(const FVector& Dir, FWaterAt& Out) const
@@ -471,4 +504,176 @@ double FPlanetHydrology::BankDistance(const FVector& Dir) const
 		}
 	}
 	return Best;
+}
+
+namespace
+{
+	/** Adds a triangle facing Outward (Unreal's front face normal is (V1-V2)x(V0-V2)). */
+	void AddFace(FPlanetSheet& Sheet, int32 A, int32 B, int32 C, const FVector& Outward)
+	{
+		const FVector Face = FVector::CrossProduct(Sheet.Vertices[B] - Sheet.Vertices[C], Sheet.Vertices[A] - Sheet.Vertices[C]);
+		if (FVector::DotProduct(Face, Outward) < 0.0) Swap(B, C);
+		Sheet.Triangles.Append({ A, B, C });
+	}
+
+	int32 AddWaterVertex(FPlanetSheet& Sheet, const FVector& P, const FVector& Normal, const FLinearColor& Color, const FVector& Flow, double Speed)
+	{
+		Sheet.Normals.Add(Normal);
+		Sheet.Colors.Add(Color);
+		Sheet.FlowXY.Emplace(Flow.X, Flow.Y);
+		Sheet.FlowZ.Emplace(Flow.Z, Speed);
+		return Sheet.Vertices.Add(P - Sheet.Center);
+	}
+}
+
+TArray<FPlanetSheet> FPlanetHydrology::Sheets(FRelief Height, TFunctionRef<FVector2f(const FVector&)> Look) const
+{
+	TArray<FPlanetSheet> Out;
+	for (const FPlanetCourse& Course : Courses)
+	{
+		const TArray<FPlanetRiverNode>& Nodes = Course.Nodes;
+		const int32 Count = Nodes.Num();
+		if (Count < 2) continue;
+		FPlanetSheet Sheet;
+		Sheet.bRibbon = true;
+		Sheet.Center = Nodes[Count / 2].Dir * (Radius + Nodes[Count / 2].Level);
+		auto At = [&](int32 i) { return Nodes[i].Dir * (Radius + Nodes[i].Level); };
+		constexpr int32 Across = 5;
+		for (int32 i = 0; i < Count; ++i)
+		{
+			const FPlanetRiverNode& Node = Nodes[i];
+			const int32 Before = FMath::Max(0, i - 1), After = FMath::Min(Count - 1, i + 1);
+			const FVector Along = At(After) - At(Before);
+			// Across the course, measured on the ground: at a fall the line between two points is almost vertical.
+			FVector Run2 = Nodes[After].Dir - Nodes[Before].Dir;
+			if (Node.bFall && i > 0) Run2 = Node.Dir - Nodes[Before].Dir;
+			else if (i > 0 && Nodes[i - 1].bFall) Run2 = Nodes[After].Dir - Node.Dir;
+			const FVector Side = FVector::CrossProduct(Node.Dir, Run2).GetSafeNormal();
+			FVector Normal = FVector::CrossProduct(Along, Side).GetSafeNormal();
+			if (FVector::DotProduct(Normal, Node.Dir) < 0.0) Normal = -Normal;
+
+			// The reach leaving this point gives the speed and the white of the water.
+			const int32 From = FMath::Min(i, Count - 2);
+			const FVector Run = At(From + 1) - At(From);
+			const double Slope = (Nodes[From].Level - Nodes[From + 1].Level) / FMath::Max(1.0, FVector::Dist(Nodes[From].Dir, Nodes[From + 1].Dir) * Radius);
+			const bool bStill = Node.Lake != INDEX_NONE;
+			double White = FMath::Clamp((Slope - 0.15) / 0.45, 0.0, 1.0);
+			double Speed = bStill ? 0.0 : FMath::Min(3.0, 0.9 + Slope * 4.0);
+			if (Node.bFall)
+			{
+				White = 1.0;
+				Speed = 6.0;
+			}
+			else if (i > 0 && Nodes[i - 1].bFall) White = 1.0;       // the foot
+			else if (i > 1 && Nodes[i - 2].bFall) White = FMath::Max(White, 0.55);
+			const FVector2f Water = Look(Node.Dir);
+			const FLinearColor Color(float(White), Water.X, Water.Y, 1.f);
+
+			// Past the channel on each side, so that the bank hides the edge.
+			const double Offsets[Across] = { -(Node.HalfWidth + 180.0), -Node.HalfWidth * 0.6, 0.0, Node.HalfWidth * 0.6, Node.HalfWidth + 180.0 };
+			const bool bByFall = Node.bFall || (i > 0 && Nodes[i - 1].bFall);
+			for (const double Offset : Offsets)
+			{
+				const FVector Dir = (Node.Dir + Side * (Offset / Radius)).GetSafeNormal();
+				// On a bend of a steep course the banks follow the reach nearest the point, a little lower.
+				double Level = Node.Level, Reach;
+				if (!bByFall && ReachLevel(Dir, Reach)) Level = FMath::Min(Level, Reach);
+				AddWaterVertex(Sheet, Dir * (Radius + Level), Normal, Color, Run.GetSafeNormal(), Speed);
+			}
+		}
+		for (int32 i = 0; i + 1 < Count; ++i)
+		{
+			// The sea takes over near its level, a lake draws its own face, and a fall its own sheet.
+			if (Nodes[i].bFall || FMath::Max(Nodes[i].Level, Nodes[i + 1].Level) < 40.0) continue;
+			if (Nodes[i].Lake != INDEX_NONE && Nodes[i + 1].Lake != INDEX_NONE) continue;
+			const FVector Outward = Sheet.Normals[i * Across + 2];
+			for (int32 k = 0; k + 1 < Across; ++k)
+			{
+				const int32 A = i * Across + k, B = A + Across;
+				AddFace(Sheet, A, A + 1, B, Outward);
+				AddFace(Sheet, A + 1, B + 1, B, Outward);
+			}
+		}
+		if (Sheet.Triangles.Num() > 0) Out.Add(MoveTemp(Sheet));
+
+		// The falling water: thrown over the lip, so it curves in front of the rock, and drawn in at the sides.
+		for (int32 i = 0; i + 1 < Count; ++i)
+		{
+			const FPlanetRiverNode& Lip = Nodes[i];
+			if (!Lip.bFall) continue;
+			const FPlanetRiverNode& Foot = Nodes[i + 1];
+			FPlanetSheet Nappe;
+			Nappe.Center = Lip.Dir * (Radius + Lip.Level);
+			FVector Ahead = Foot.Dir - Lip.Dir;
+			Ahead = (Ahead - Lip.Dir * FVector::DotProduct(Ahead, Lip.Dir)).GetSafeNormal();
+			const FVector Side = FVector::CrossProduct(Lip.Dir, Ahead).GetSafeNormal();
+			const double Drop = Lip.Level - Foot.Level;
+			const double Reach = FVector::Dist(Lip.Dir, Foot.Dir) * Radius + 80.0;
+			const FVector2f Water = Look(Lip.Dir);
+			const FLinearColor Color(1.f, Water.X, Water.Y, 1.f);
+			constexpr int32 Rows = 8;
+			for (int32 Row = 0; Row <= Rows; ++Row)
+			{
+				const double S = double(Row) / Rows;
+				const FVector Flow = (Ahead * Reach - Lip.Dir * (2.0 * S * Drop)).GetSafeNormal();
+				for (int32 k = 0; k < Across; ++k)
+				{
+					// From -1 to 1 across; the middle bulges forward.
+					const double Aside = k * 0.5 - 1.0;
+					const double Forward = Reach * S + 60.0 * (1.0 - Aside * Aside) * S;
+					const FVector Dir = (Lip.Dir + (Ahead * Forward + Side * (Aside * Lip.HalfWidth * (0.65 - 0.1 * S))) / Radius).GetSafeNormal();
+					AddWaterVertex(Nappe, Dir * (Radius + Lip.Level - Drop * S * S), Ahead, Color, Flow, 6.0);
+				}
+			}
+			for (int32 Row = 0; Row < Rows; ++Row)
+			{
+				for (int32 k = 0; k + 1 < Across; ++k)
+				{
+					const int32 A = Row * Across + k, B = A + Across;
+					AddFace(Nappe, A, A + 1, B, Ahead + Lip.Dir);
+					AddFace(Nappe, A + 1, B + 1, B, Ahead + Lip.Dir);
+				}
+			}
+			Out.Add(MoveTemp(Nappe));
+		}
+	}
+
+	for (const FPlanetLake& Lake : Lakes)
+	{
+		FPlanetSheet Sheet;
+		Sheet.Center = Lake.Dir * (Radius + Lake.Level);
+		auto DirOf = [&](double X, double Y) { return (Lake.Dir + (Lake.East * X + Lake.North * Y) * (Lake.Cell / Radius)).GetSafeNormal(); };
+		// The flooded cells, plus a ring reaching the shore wherever the ground there stands about as high.
+		TSet<FIntPoint> Face = Lake.Cells;
+		for (const FIntPoint& Cell : Lake.Cells)
+		{
+			for (int32 y = -1; y <= 1; ++y)
+			{
+				for (int32 x = -1; x <= 1; ++x)
+				{
+					const FIntPoint Next = Cell + FIntPoint(x, y);
+					if (!Face.Contains(Next) && Height(DirOf(Next.X, Next.Y)) >= Lake.Level - 50.0) Face.Add(Next);
+				}
+			}
+		}
+		const FVector2f Water = Look(Lake.Dir);
+		const FLinearColor Color(0.f, Water.X, Water.Y, 1.f);
+		TMap<FIntPoint, int32> Corners;
+		auto Corner = [&](int32 X, int32 Y)
+		{
+			if (const int32* Known = Corners.Find(FIntPoint(X, Y))) return *Known;
+			const FVector Dir = DirOf(X - 0.5, Y - 0.5);
+			return Corners.Add(FIntPoint(X, Y), AddWaterVertex(Sheet, Dir * (Radius + Lake.Level), Dir, Color, FVector::ZeroVector, 0.0));
+		};
+		for (const FIntPoint& Cell : Face)
+		{
+			const int32 Top = LakeAt(DirOf(Cell.X, Cell.Y));
+			if (Top != INDEX_NONE && Lakes[Top].Level > Lake.Level + 1.0 && Lake.Cells.Contains(Cell)) continue;
+			const int32 A = Corner(Cell.X, Cell.Y), B = Corner(Cell.X + 1, Cell.Y), C = Corner(Cell.X, Cell.Y + 1), D = Corner(Cell.X + 1, Cell.Y + 1);
+			AddFace(Sheet, A, B, C, Lake.Dir);
+			AddFace(Sheet, B, D, C, Lake.Dir);
+		}
+		if (Sheet.Triangles.Num() > 0) Out.Add(MoveTemp(Sheet));
+	}
+	return Out;
 }

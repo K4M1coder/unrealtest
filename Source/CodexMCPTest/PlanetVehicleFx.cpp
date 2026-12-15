@@ -156,7 +156,7 @@ void UPlanetVehicleFx::Gather(TArray<FSource>& Sources)
 		const double Height = Shape.Height(Dir);
 		const float Water = Planet->ForcedWater >= 0.f ? Planet->ForcedWater
 			: FMath::Max(PlanetWetness::ShoreBaseline(Shape.Climate(Dir, Height), Shape.Biome(Dir, Height, Shape.Weights(Dir, Height, 1.0)), Height), Rained);
-		const double Depth = Height < 0.0 ? -Height : 0.0;
+		const double Depth = FMath::Max(0.0, Shape.WaterLevel(Dir) - Height);
 		return GroundKind(Shape.Weights(Dir, Height, 1.0), Water, Settled, Depth);
 	};
 
@@ -176,7 +176,7 @@ void UPlanetVehicleFx::Gather(TArray<FSource>& Sources)
 		Drive.Vehicle = Craft->Kind == EPlanetCraftKind::Boat ? EVehicle::Boat
 			: Craft->Kind == EPlanetCraftKind::Plane ? EVehicle::Plane : EVehicle::Hybrid;
 		const double Ground = Planet->GroundAt(Pawn->GetActorLocation());
-		const double Surface = Ground < 0.0 ? Planet->SeaHeightAt(Pawn->GetActorLocation()) : Ground;
+		const double Surface = Ground < Planet->WaterLevelAt(Pawn->GetActorLocation()) ? Planet->SeaHeightAt(Pawn->GetActorLocation()) : Ground;
 		Drive.ClearanceCm = Planet->AltitudeAt(Pawn->GetActorLocation()) - Craft->GetKeel() - Surface;
 		Drive.bTouching = Drive.ClearanceCm < (Drive.Vehicle == EVehicle::Boat ? 90.0 : Drive.Vehicle == EVehicle::Plane ? 150.0 : 600.0);
 		Drive.Ground = Under(Pawn->GetActorLocation());
@@ -188,7 +188,7 @@ void UPlanetVehicleFx::Gather(TArray<FSource>& Sources)
 			const FVector World = Here.TransformPosition(Local);
 			const FVector Dir = Planet->DirectionAt(World);
 			const double H = Planet->GroundAt(World);
-			return Planet->GetActorTransform().TransformPosition(Dir * (Shape.Radius + (H < 0.0 ? Planet->SeaHeightAt(World) : H) + 8.0));
+			return Planet->GetActorTransform().TransformPosition(Dir * (Shape.Radius + (H < Planet->WaterLevelAt(World) ? Planet->SeaHeightAt(World) : H) + 8.0));
 		};
 		const double Middle = Bounds.Origin.Z;
 		FSource Tail;

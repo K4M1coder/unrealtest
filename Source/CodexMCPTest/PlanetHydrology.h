@@ -35,6 +35,18 @@ struct FPlanetLake
 	TSet<FIntPoint> Cells;
 };
 
+/** One piece of water surface to draw: a ribbon along a course, or the face of a lake. */
+struct FPlanetSheet
+{
+	bool bRibbon = false;                   // five vertices per point of a course, in order
+	FVector Center = FVector::ZeroVector;   // planet space
+	TArray<FVector> Vertices;               // relative to Center
+	TArray<int32> Triangles;
+	TArray<FVector> Normals;
+	TArray<FLinearColor> Colors;            // R white water, G turbidity, B brown
+	TArray<FVector2D> FlowXY, FlowZ;        // direction of the flow in planet space, then its speed in m/s
+};
+
 struct FPlanetFall
 {
 	FVector Dir = FVector::UpVector;
@@ -80,6 +92,9 @@ public:
 	/** Distance to the nearest channel edge, cm, negative inside it; Influence or more when far. */
 	double BankDistance(const FVector& Dir) const;
 
+	/** The water surfaces to draw over the carved ground Height; Look gives turbidity and brownness of a place. */
+	TArray<FPlanetSheet> Sheets(FRelief Height, TFunctionRef<FVector2f(const FVector&)> Look) const;
+
 	double GetRadius() const { return Radius; }
 
 private:
@@ -94,4 +109,6 @@ private:
 	/** Nearest point of a segment to P: distance and place along it; false before the lip of a fall. */
 	bool Project(const FSegment& Segment, const FVector& P, double& Distance, double& Along) const;
 	int32 LakeAt(const FVector& Dir) const;
+	/** Level of the reach nearest Dir, the one that shapes the ground there. */
+	bool ReachLevel(const FVector& Dir, double& Level) const;
 };

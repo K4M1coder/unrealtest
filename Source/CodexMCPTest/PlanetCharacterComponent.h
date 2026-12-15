@@ -57,6 +57,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	void TeleportToDirection(FVector Direction);
 
+	/** Goes to a named place (AProceduralPlanet::FindBiome), facing the waterfall when it is one. */
+	void Visit(const FString& Place);
+
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	bool EnterVehicle(APawn* Vehicle);
 
