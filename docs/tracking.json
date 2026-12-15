@@ -2855,6 +2855,20 @@
    "proof": "",
    "note": "Corrige (eda5b4a, docs/preuves/T181.md), a juger en jeu par le titulaire",
    "updated": "2026-12-15"
+  },
+  {
+   "id": "T182",
+   "milestone": "M0",
+   "title": "Usine (securite, haute) : inventory.git laisse la configuration d'un depot non fiable lancer une commande par telechargement a la demande (protocol.ext.allow, promisor) ; poser GIT_ALLOW_PROTOCOL='' et GIT_NO_LAZY_FETCH=1, essai d'abord ; fera tomber l'exception d'inventory.py, a redemander au titulaire",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F5"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-15"
   }
  ],
  "criteria": [
