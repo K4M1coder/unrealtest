@@ -39,8 +39,9 @@ que le terrain (`PlanetWetness`, `planet.Water`, `planet.SnowCover`).
 | Hybride | plane à environ 1 m, décolle à la verticale sur changement de mode | conforme |
 
 ## Démarrage (T180)
-Une pièce de carrosserie attachée à une voiture ne gêne jamais la voiture : la collision du châssis est celle du
-squelette. Règle appliquée à l’apparition, quelle que soit la collision que portent les maillages.
+Une pièce de carrosserie attachée à une voiture ne touche ni le sol ni la voiture elle-même (`WorldStatic`,
+`WorldDynamic`, `Vehicle` ignorés) ; elle arrête toujours le personnage. Règle appliquée à l’apparition, quelle que
+soit la collision que portent les maillages.
 
 ## Entrée atmosphérique (T181)
 - Une rentrée ne commence qu’après être sorti de l’air (au-dessus de 600 m, `SpaceAltitude`). Elle dure tant que

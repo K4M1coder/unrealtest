@@ -113,10 +113,16 @@ bool FPlanetVehicleBodyworkTest::RunTest(const FString&)
 	UStaticMeshComponent* Panel = NewObject<UStaticMeshComponent>(Car);
 	Panel->SetupAttachment(Chassis);
 	Car->AddOwnedComponent(Panel);
-	Panel->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	Panel->SetCollisionProfileName(TEXT("BlockAllDynamic"));
 
 	QuietBodywork(*Car);
-	TestTrue(TEXT("bodywork is silent"), Panel->GetCollisionEnabled() == ECollisionEnabled::NoCollision);
+	// The wheels carry a vehicle: a hull hung on it that reaches the ground, or its own wheels, throws it in the air.
+	TestTrue(TEXT("the bodywork never touches the ground"), Panel->GetCollisionResponseToChannel(ECC_WorldStatic) == ECR_Ignore
+		&& Panel->GetCollisionResponseToChannel(ECC_WorldDynamic) == ECR_Ignore);
+	TestTrue(TEXT("nor pushes its own vehicle"), Panel->GetCollisionResponseToChannel(ECC_Vehicle) == ECR_Ignore);
+	// Whoever walks up to the car still meets it: the offroad's hull is what holds the character off it.
+	TestTrue(TEXT("the bodywork still stops a pawn"), Panel->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Block
+		&& Panel->GetCollisionEnabled() == ECollisionEnabled::QueryAndPhysics);
 	TestTrue(TEXT("the chassis keeps its collision"), Chassis->GetCollisionEnabled() == ECollisionEnabled::QueryAndPhysics);
 	return true;
 }
