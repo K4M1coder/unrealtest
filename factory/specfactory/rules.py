@@ -69,7 +69,9 @@ def commits(root, since):
     # Unescaped names (an accent would hide a file), and what was done to each: a removed test proves nothing.
     # Only what is under the project, named from it: it may be one folder of a repository. A file moved as it is
     # keeps both its names on the line.
-    done = inventory.git(root, '-c', 'core.quotepath=false', 'log', '--reverse', '--no-merges', '--full-history',
+    # Showing a signature would run the program the repository names to check it.
+    done = inventory.git(root, '-c', 'core.quotepath=false', '-c', 'log.showSignature=false', 'log',
+                         '--no-show-signature', '--reverse', '--no-merges', '--full-history',
                          '--relative', '--find-renames=100%', '--name-status', '--format=%x01%h%x09%s',
                          '%s..HEAD' % since, '--', '.')
     if done.returncode:

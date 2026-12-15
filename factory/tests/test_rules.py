@@ -51,6 +51,32 @@ class Rules(unittest.TestCase):
         with self.assertRaises(rules.Refused):
             rules.start(root)
 
+    def test_reading_the_history_runs_no_program_named_by_the_project(self):
+        root = repository(SOUND)
+        since = git(root, 'rev-parse', 'HEAD')
+        marker = root.parent / (root.name + '.ran')
+        helper = root / '.git' / 'helper.sh'
+        helper.write_text('#!/bin/sh\necho ran > "%s"\n' % marker.as_posix(), encoding='utf-8', newline='\n')
+        helper.chmod(0o755)
+        # A commit that carries a signature: showing it makes Git run the program the repository names.
+        commit(root, 'feat: sum (T001)', {'src/sum.py': 'x = 2\n', 'tests/test_sum.py': 'pass\n'})
+        head = git(root, 'cat-file', 'commit', 'HEAD')
+        tree, rest = head.split('\n', 1)
+        headers, message = rest.split('\n\n', 1)
+        signed = '\n'.join([tree, *headers.split('\n'),
+                            'gpgsig -----BEGIN PGP SIGNATURE-----', ' x', ' -----END PGP SIGNATURE-----',
+                            '', message]) + '\n'
+        made = subprocess.run(['git', '-C', str(root), 'hash-object', '-t', 'commit', '-w', '--stdin'],
+                              input=signed.encode('utf-8'), check=True, capture_output=True).stdout.decode().strip()
+        git(root, 'update-ref', 'HEAD', made)
+        for key, value in (('log.showSignature', 'true'), ('gpg.program', helper.as_posix())):
+            git(root, 'config', key, value)
+        git(root, 'log', '-1')
+        self.assertTrue(marker.exists(), 'the trap itself does not work, the test would prove nothing')
+        marker.unlink()
+        rules.check(root, since)
+        self.assertFalse(marker.exists())
+
     def test_a_sound_project_passes(self):
         root = repository(SOUND)
         since = git(root, 'rev-parse', 'HEAD')
