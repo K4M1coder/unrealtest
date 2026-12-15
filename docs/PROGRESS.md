@@ -14,18 +14,25 @@ spécification (l’usine) et le jeu avancent tous les deux, en alternance.
 
 ### Ordre (un seul agent à la fois)
 1. Fait, à juger : véhicules et entrée atmosphérique (T179 à T181).
-2. **Framework, en cours** : relecture par un second agent du code corrigé de l’usine (T134), puis la suite de l’usine.
-3. **Jeu** : rivières et cascades, version simple (T067, `docs/specs/cascades.md`), puis planète paramétrique (T178),
+2. Fait : relecture du code corrigé de l’usine (T134). La suite de l’usine reprend après le prochain passage jeu.
+3. **Jeu, suivant** : rivières et cascades, version simple (T067, `docs/specs/cascades.md`), puis planète paramétrique (T178),
    houle et rouleaux (T177, T176), neige (T173), escalade (T164).
 Ensuite, alterner jeu et framework.
 
 ### Attend le titulaire
 - À juger en jeu : eau (T174, T170), nage de côté (T163). Clips de nage à choisir (T175), crawl à trouver.
 - Véhicules à juger (T179 à T181) ; garde-t-il sa réimportation de `Content/Vehicles/SportsCar/*` ?
-- Framework : faut-il accepter les préversions SemVer ?
+- Framework : préversions SemVer ? première version quand `VERSION` existe sans changelog ?
 - Planète : hauteurs de départ ; les autres corps restent-ils à 1 % ?
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-15 — Claude (framework : relecture du code corrigé, T134)
+- Second agent : défauts bien corrigés mais plusieurs corrections contournables (`9b04846`, 176 essais).
+- Revue de sécurité : `rules check` lançait le `gpg.program` d’un dépôt non fiable à la lecture de l’historique ;
+  essai vu en échec puis corrigé dans `rules.py` (177 essais). `inventory.py` intact, son exception tient.
+- Restes dans `docs/preuves/T134.md`. Au titulaire : préversions SemVer ; publier tel quel un `VERSION` sans version
+  au changelog, ou l’incrémenter ?
 
 ### 2026-12-15 — Claude (véhicules et entrée atmosphérique : T179 à T181)
 - Bulles : bateau, avion et hybride jouaient le même gabarit « fontaine » ; effets propres à chaque engin et à chaque sol.
