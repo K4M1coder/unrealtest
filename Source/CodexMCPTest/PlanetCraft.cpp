@@ -8,8 +8,6 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "InputCoreTypes.h"
-#include "NiagaraComponent.h"
-#include "NiagaraSystem.h"
 
 APlanetCraft::APlanetCraft()
 {
@@ -35,7 +33,7 @@ APlanetCraft::APlanetCraft()
 	AutoPossessAI = EAutoPossessAI::Disabled;
 }
 
-void APlanetCraft::Setup(AProceduralPlanet* InPlanet, EPlanetCraftKind InKind, UStaticMesh* Mesh, float Scale, UNiagaraSystem* Trail)
+void APlanetCraft::Setup(AProceduralPlanet* InPlanet, EPlanetCraftKind InKind, UStaticMesh* Mesh, float Scale)
 {
 	Planet = InPlanet;
 	Kind = InKind;
@@ -47,18 +45,6 @@ void APlanetCraft::Setup(AProceduralPlanet* InPlanet, EPlanetCraftKind InKind, U
 		Keel = FMath::Max(0.0, (Bounds.BoxExtent.Z - Bounds.Origin.Z) * Scale);
 		Boom->TargetArmLength = float(FMath::Max(600.0, Bounds.SphereRadius * Scale * 2.6));
 		Boom->SocketOffset = FVector(0.0, 0.0, Bounds.SphereRadius * Scale * 0.5);
-	}
-	if (Trail)
-	{
-		Exhaust = NewObject<UNiagaraComponent>(this, TEXT("Exhaust"));
-		Exhaust->SetupAttachment(Body);
-		Exhaust->SetAsset(Trail);
-		Exhaust->SetAutoActivate(false);
-		Exhaust->RegisterComponent();
-		if (Mesh)
-		{
-			Exhaust->SetRelativeLocation(FVector(Mesh->GetBounds().Origin.X - Mesh->GetBounds().BoxExtent.X, 0.0, 0.0));
-		}
 	}
 	Planet->AddRider(this);
 }
@@ -103,7 +89,6 @@ void APlanetCraft::SetDriven(bool bNewDriven)
 			Park();
 		}
 	}
-	if (Exhaust) Exhaust->Deactivate();
 }
 
 FVector APlanetCraft::GetVelocity() const
@@ -248,10 +233,4 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	View.Roll = 0.0;
 	Boom->SetWorldRotation(View);
 	PC->SetControlRotation(View);
-
-	if (Exhaust)
-	{
-		const bool bThrust = FMath::Abs(Speed) > 300.0 || (Kind == EPlanetCraftKind::Hybrid);
-		if (bThrust != Exhaust->IsActive()) bThrust ? Exhaust->Activate() : Exhaust->Deactivate();
-	}
 }

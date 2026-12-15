@@ -395,10 +395,4 @@ add_boxes(hybrid, [((o.x, o.y, o.z), (e.x * 1.9, e.y * 1.9, e.z * 1.6))])
 EAL.save_loaded_asset(hybrid)
 print('SM_Hybrid ready', e)
 
-wake = FOLDER + '/NS_Spray'
-if not EAL.does_asset_exist(wake):
-    source = '/Niagara/DefaultAssets/Templates/Systems/FountainLightweight'
-    EAL.duplicate_asset(source, wake)
-EAL.save_asset(wake, only_if_is_dirty=False)
-print('spray', EAL.does_asset_exist(wake))
 print('done')

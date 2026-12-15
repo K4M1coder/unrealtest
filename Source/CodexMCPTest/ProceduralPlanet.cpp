@@ -2,6 +2,7 @@
 #include "PlanetWetness.h"
 #include "PlanetExposure.h"
 #include "PlanetReentry.h"
+#include "PlanetVehicleFx.h"
 #include "GameFramework/WorldSettings.h"
 #include "PlanetWaves.h"
 #include "Components/DecalComponent.h"
@@ -786,11 +787,11 @@ void AProceduralPlanet::SpawnVehicles()
 		Offset += 500.0;
 	}
 
-	struct FCraftSpec { EPlanetCraftKind Kind; UStaticMesh* Mesh; double Distance; bool bWater; UNiagaraSystem* Effect; };
+	struct FCraftSpec { EPlanetCraftKind Kind; UStaticMesh* Mesh; double Distance; bool bWater; };
 	const FCraftSpec Specs[] = {
-		{ EPlanetCraftKind::Hybrid, HybridMesh, 1500.0, false, ThrusterEffect },
-		{ EPlanetCraftKind::Plane, PlaneMesh, 2500.0, false, ThrusterEffect },
-		{ EPlanetCraftKind::Boat, BoatMesh, 600.0, true, WakeEffect },
+		{ EPlanetCraftKind::Hybrid, HybridMesh, 1500.0, false },
+		{ EPlanetCraftKind::Plane, PlaneMesh, 2500.0, false },
+		{ EPlanetCraftKind::Boat, BoatMesh, 600.0, true },
 	};
 	for (const FCraftSpec& Spec : Specs)
 	{
@@ -798,8 +799,9 @@ void AProceduralPlanet::SpawnVehicles()
 		const FVector Site = Taken.Add_GetRef(FindSiteNear(Home, Spec.Distance, Spec.bWater, Taken));
 		APlanetCraft* Craft = GetWorld()->SpawnActor<APlanetCraft>(APlanetCraft::StaticClass(), Place(Site, 200.0), Params);
 		if (!Craft) continue;
-		Craft->Setup(this, Spec.Kind, Spec.Mesh, 1.f, Spec.Effect);
+		Craft->Setup(this, Spec.Kind, Spec.Mesh, 1.f);
 		Craft->Park();
+		UPlanetVehicleFx::Watch(Craft, this);
 		Vehicles.Add(Craft);
 	}
 }
@@ -822,6 +824,7 @@ APawn* AProceduralPlanet::SpawnCar(FParkedCar& Car)
 	if (Pawn)
 	{
 		AddRider(Pawn);
+		UPlanetVehicleFx::Watch(Pawn, this);
 		SetVehicleActive(Pawn, false);
 	}
 	return Pawn;
