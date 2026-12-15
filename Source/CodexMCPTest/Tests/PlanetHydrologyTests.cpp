@@ -8,17 +8,17 @@
 namespace
 {
 	constexpr auto HydroTestFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter;
-	constexpr double R = 300000.0;
+	constexpr double HydroR = 300000.0;
 
 	/** Distance along the ground from the north pole, cm. */
-	double FromPole(const FVector& Dir) { return FMath::Acos(FMath::Clamp(Dir.Z, -1.0, 1.0)) * R; }
+	double FromPole(const FVector& Dir) { return FMath::Acos(FMath::Clamp(Dir.Z, -1.0, 1.0)) * HydroR; }
 
 	/** A dome falling 1 m in 10 to the sea, 2 km from the pole. */
 	double Dome(const FVector& Dir) { return (200000.0 - FromPole(Dir)) * 0.1; }
 
 	FVector At(double Distance, double Bearing)
 	{
-		const double A = Distance / R;
+		const double A = Distance / HydroR;
 		return FVector(FMath::Sin(A) * FMath::Cos(Bearing), FMath::Sin(A) * FMath::Sin(Bearing), FMath::Cos(A));
 	}
 
@@ -36,7 +36,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHydroSeaTest, "CodexMCPTest.Hydrology.ReachesS
 bool FHydroSeaTest::RunTest(const FString&)
 {
 	FPlanetHydrology Water;
-	Water.Build(Dome, R, { At(20000.0, 0.3) });
+	Water.Build(Dome, HydroR, { At(20000.0, 0.3) });
 	if (!TestEqual(TEXT("one course"), Water.Courses.Num(), 1)) return false;
 	const FPlanetCourse& C = Water.Courses[0];
 	TestTrue(TEXT("ends in the sea"), C.End == EPlanetCourseEnd::Sea);
@@ -54,11 +54,11 @@ bool FHydroLakeTest::RunTest(const FString&)
 	const FVector Hollow = At(60000.0, 0.0);
 	auto Relief = [&Hollow](const FVector& Dir)
 	{
-		const double D = FVector::Dist(Dir, Hollow) * R;
+		const double D = FVector::Dist(Dir, Hollow) * HydroR;
 		return Dome(Dir) - 1500.0 * FMath::Max(0.0, 1.0 - FMath::Square(D / 6000.0));
 	};
 	FPlanetHydrology Water;
-	Water.Build(Relief, R, { At(20000.0, 0.0) });
+	Water.Build(Relief, HydroR, { At(20000.0, 0.0) });
 	if (!TestEqual(TEXT("one lake"), Water.Lakes.Num(), 1)) return false;
 	const FPlanetLake& Lake = Water.Lakes[0];
 	TestTrue(TEXT("filled above its bottom"), Lake.Level > Relief(Hollow) + 100.0);
@@ -76,9 +76,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHydroJoinTest, "CodexMCPTest.Hydrology.Courses
 bool FHydroJoinTest::RunTest(const FString&)
 {
 	// A valley along bearing 0: both courses end up in it.
-	auto Valley = [](const FVector& Dir) { return Dome(Dir) + FMath::Min(3000.0, FMath::Abs(Dir.Y) * R * 0.2); };
+	auto Valley = [](const FVector& Dir) { return Dome(Dir) + FMath::Min(3000.0, FMath::Abs(Dir.Y) * HydroR * 0.2); };
 	FPlanetHydrology Water;
-	Water.Build(Valley, R, { At(20000.0, 0.0), At(50000.0, 0.15) });
+	Water.Build(Valley, HydroR, { At(20000.0, 0.0), At(50000.0, 0.15) });
 	if (!TestEqual(TEXT("two courses"), Water.Courses.Num(), 2)) return false;
 	const FPlanetCourse& Second = Water.Courses[1];
 	TestTrue(TEXT("the second joins the first"), Second.End == EPlanetCourseEnd::Course && Second.Joins == 0);
@@ -94,7 +94,7 @@ bool FHydroFallTest::RunTest(const FString&)
 	// A ten metre scarp 600 m from the pole.
 	auto Scarp = [](const FVector& Dir) { return Dome(Dir) + (FromPole(Dir) < 60000.0 ? 1000.0 : 0.0); };
 	FPlanetHydrology Water;
-	Water.Build(Scarp, R, { At(20000.0, 1.0) });
+	Water.Build(Scarp, HydroR, { At(20000.0, 1.0) });
 	if (!TestEqual(TEXT("one fall"), Water.Falls.Num(), 1)) return false;
 	const FPlanetFall& Fall = Water.Falls[0];
 	TestTrue(TEXT("at least 3 m"), Fall.Top - Fall.Bottom >= FPlanetHydrology::FallDrop);
@@ -103,7 +103,7 @@ bool FHydroFallTest::RunTest(const FString&)
 	const FPlanetRiverNode& Foot = Water.Courses[0].Nodes[Fall.Node + 1];
 	TestTrue(TEXT("marked on the course"), Lip.bFall);
 	TestTrue(TEXT("steeper than 3 m over 5 m"),
-		(Lip.Level - Foot.Level) / (FVector::Dist(Lip.Dir, Foot.Dir) * R) >= FPlanetHydrology::FallSlope);
+		(Lip.Level - Foot.Level) / (FVector::Dist(Lip.Dir, Foot.Dir) * HydroR) >= FPlanetHydrology::FallSlope);
 	TestTrue(TEXT("a pool at the foot"), Foot.Depth > Lip.Depth + 50.0);
 	return Descends(*this, Water.Courses[0]);
 }
@@ -112,10 +112,10 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHydroCarveTest, "CodexMCPTest.Hydrology.BedAnd
 bool FHydroCarveTest::RunTest(const FString&)
 {
 	FPlanetHydrology Water;
-	Water.Build(Dome, R, { At(20000.0, 0.3) });
+	Water.Build(Dome, HydroR, { At(20000.0, 0.3) });
 	const FPlanetRiverNode& N = Water.Courses[0].Nodes[150];
 	const FVector Side = FVector::CrossProduct(N.Dir, Water.Courses[0].Nodes[151].Dir - N.Dir).GetSafeNormal();
-	auto Aside = [&](double Distance) { return (N.Dir + Side * (Distance / R)).GetSafeNormal(); };
+	auto Aside = [&](double Distance) { return (N.Dir + Side * (Distance / HydroR)).GetSafeNormal(); };
 
 	const double Bed = Water.Carve(N.Dir, Dome(N.Dir));
 	TestTrue(TEXT("the bed lies under the water"), Bed < N.Level - 50.0);
@@ -150,7 +150,7 @@ bool FHydroSheetTest::RunTest(const FString&)
 {
 	auto Scarp = [](const FVector& Dir) { return Dome(Dir) + (FromPole(Dir) < 60000.0 ? 1000.0 : 0.0); };
 	FPlanetHydrology Water;
-	Water.Build(Scarp, R, { At(20000.0, 1.0) });
+	Water.Build(Scarp, HydroR, { At(20000.0, 1.0) });
 	const TArray<FPlanetSheet> Sheets = Water.Sheets([&](const FVector& Dir) { return Water.Carve(Dir, Scarp(Dir)); },
 		[](const FVector&) { return FVector2f(0.2f, 0.1f); });
 	if (!TestEqual(TEXT("a ribbon and the falling sheet"), Sheets.Num(), 2)) return false;
@@ -162,7 +162,7 @@ bool FHydroSheetTest::RunTest(const FString&)
 	double Lowest = UE_BIG_NUMBER, Highest = -UE_BIG_NUMBER;
 	for (int32 i = 0; i < Nappe.Vertices.Num(); ++i)
 	{
-		const double Level = (Nappe.Center + Nappe.Vertices[i]).Size() - R;
+		const double Level = (Nappe.Center + Nappe.Vertices[i]).Size() - HydroR;
 		Lowest = FMath::Min(Lowest, Level);
 		Highest = FMath::Max(Highest, Level);
 		TestEqual(TEXT("white water"), Nappe.Colors[i].R, 1.f);
@@ -181,7 +181,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHydroPlanetTest, "CodexMCPTest.Hydrology.Start
 bool FHydroPlanetTest::RunTest(const FString&)
 {
 	FPlanetShape Shape;
-	Shape.Init(1337, R, 20000.0, 6000.0);
+	Shape.Init(1337, HydroR, 20000.0, 6000.0);
 	if (!TestTrue(TEXT("the planet has water courses"), Shape.Hydrology.IsValid())) return false;
 	const FPlanetHydrology& Water = *Shape.Hydrology;
 	TestTrue(TEXT("about twenty of them"), Water.Courses.Num() >= 15);
@@ -199,7 +199,7 @@ bool FHydroPlanetTest::RunTest(const FString&)
 		for (int32 i = 1; i < Course.Nodes.Num(); ++i)
 		{
 			const FPlanetRiverNode& Node = Course.Nodes[i];
-			Length += FVector::Dist(Node.Dir, Course.Nodes[i - 1].Dir) * R;
+			Length += FVector::Dist(Node.Dir, Course.Nodes[i - 1].Dir) * HydroR;
 			if (Node.Level < 30.0 || Node.bFall || Course.Nodes[i - 1].bFall) continue;
 			++Points;
 			const double Level = Shape.WaterLevel(Node.Dir);
@@ -222,7 +222,7 @@ bool FHydroPlanetTest::RunTest(const FString&)
 	for (const FPlanetFall& Fall : Water.Falls)
 	{
 		TestTrue(TEXT("a fall loses at least 3 m"), Fall.Top - Fall.Bottom >= FPlanetHydrology::FallDrop);
-		Closest = FMath::Min(Closest, FVector::Dist(Fall.Dir, Spawn) * R);
+		Closest = FMath::Min(Closest, FVector::Dist(Fall.Dir, Spawn) * HydroR);
 	}
 	AddInfo(FString::Printf(TEXT("nearest fall %.0f m from the landing site"), Closest / 100.0));
 	TestTrue(TEXT("a fall near the start"), Closest < 80000.0);
@@ -230,11 +230,11 @@ bool FHydroPlanetTest::RunTest(const FString&)
 	// The same seed gives the same rivers, traced anew.
 	FPlanetShape Raw;
 	Raw.bHydrology = false;
-	Raw.Init(1337, R, 20000.0, 6000.0);
+	Raw.Init(1337, HydroR, 20000.0, 6000.0);
 	FPlanetHydrology Again;
 	TArray<FVector> Sources;
 	for (const FPlanetCourse& Course : Water.Courses) Sources.Add(Course.Nodes[0].Dir);
-	Again.Build([&Raw](const FVector& Dir) { return Raw.RawHeight(Dir); }, R, Sources);
+	Again.Build([&Raw](const FVector& Dir) { return Raw.RawHeight(Dir); }, HydroR, Sources);
 	TestEqual(TEXT("same falls"), Again.Falls.Num(), Water.Falls.Num());
 	TestEqual(TEXT("same lakes"), Again.Lakes.Num(), Water.Lakes.Num());
 
@@ -251,9 +251,11 @@ bool FHydroPlanetTest::RunTest(const FString&)
 				const FVector P = Sheet.Center + Sheet.Vertices[Side];
 				FPlanetHydrology::FWaterAt There;
 				// The sea and the lakes cover their own edges.
-				if (P.Size() - R < 40.0 || (Water.Water(P.GetSafeNormal(), There) && There.bLake)) continue;
+				// Inside the channel the bed lies under it by design.
+				if (Water.BankDistance(P.GetSafeNormal()) < 0.0) continue;
+				if (P.Size() - HydroR < 40.0 || (Water.Water(P.GetSafeNormal(), There) && There.bLake)) continue;
 				++Edges;
-				Hanging += Shape.Height(P.GetSafeNormal()) < P.Size() - R - 60.0;
+				Hanging += Shape.Height(P.GetSafeNormal()) < P.Size() - HydroR - 60.0;
 			}
 		}
 	}
@@ -272,7 +274,7 @@ bool FHydroPlanetTest::RunTest(const FString&)
 	}
 	const FPlanetFall* Seen = Shape.LandingFall();
 	if (!TestNotNull(TEXT("a fall to see"), Seen)) return false;
-	TestTrue(TEXT("seen from close by"), FVector::Dist(Shape.FindWaterDirection(TEXT("fall-view")), Seen->Dir) * R < 3500.0);
+	TestTrue(TEXT("seen from close by"), FVector::Dist(Shape.FindWaterDirection(TEXT("fall-view")), Seen->Dir) * HydroR < 3500.0);
 	AddInfo(FString::Printf(TEXT("landing fall: %.1f m, lip at %s, view from %s"), (Seen->Top - Seen->Bottom) / 100.0,
 		*Seen->Dir.ToString(), *Shape.FindWaterDirection(TEXT("fall-view")).ToString()));
 
