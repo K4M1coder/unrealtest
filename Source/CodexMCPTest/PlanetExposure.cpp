@@ -77,6 +77,7 @@ void UPlanetExposure::Cover(bool bOn)
 		TInlineComponentArray<UMeshComponent*> Meshes(Part);
 		for (UMeshComponent* Mesh : Meshes)
 		{
+			if (Mesh->ComponentHasTag(TEXT("PlanetFx"))) continue;   // glows and specks take no film
 			const PlanetWetness::EFilm Kind = PlanetWetness::FilmOn(Matter, Mesh->GetFName(), Mesh->IsA<UGroomComponent>(), Mesh->IsA<UInstancedStaticMeshComponent>());
 			UMaterialInstanceDynamic* Lay = Kind == PlanetWetness::EFilm::Full ? Film.Get()
 				: Kind == PlanetWetness::EFilm::Skin ? SkinFilm.Get() : nullptr;

@@ -15,7 +15,6 @@ class UMaterialInterface;
 class UStaticMesh;
 class UAnimSequenceBase;
 class UInputMappingContext;
-class UNiagaraSystem;
 
 USTRUCT(BlueprintType)
 struct FPlanetSpecies
@@ -189,12 +188,6 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")
 	TObjectPtr<UStaticMesh> HybridMesh;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")
-	TObjectPtr<UNiagaraSystem> ThrusterEffect;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")
-	TObjectPtr<UNiagaraSystem> WakeEffect;
 
 	/** Mapping contexts added while driving a Chaos vehicle. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")

@@ -9,8 +9,6 @@ class UCameraComponent;
 class USpringArmComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
-class UNiagaraComponent;
-class UNiagaraSystem;
 
 UENUM(BlueprintType)
 enum class EPlanetCraftKind : uint8
@@ -34,7 +32,7 @@ public:
 	APlanetCraft();
 
 	/** Must be called right after spawning. */
-	void Setup(AProceduralPlanet* InPlanet, EPlanetCraftKind InKind, UStaticMesh* Mesh, float Scale, UNiagaraSystem* Trail);
+	void Setup(AProceduralPlanet* InPlanet, EPlanetCraftKind InKind, UStaticMesh* Mesh, float Scale);
 
 	/** Puts the craft at rest on the ground or the water, level with the local surface. */
 	UFUNCTION(BlueprintCallable, Category = "Planet")
@@ -45,6 +43,9 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Planet")
 	bool IsAirborne() const { return bFlying; }
+
+	/** Distance from the pivot down to the lowest point of the mesh, cm. */
+	double GetKeel() const { return Keel; }
 
 	UPROPERTY(BlueprintReadOnly, Category = "Planet")
 	EPlanetCraftKind Kind = EPlanetCraftKind::Boat;
@@ -61,9 +62,6 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Planet")
 	TObjectPtr<UCameraComponent> Camera;
-
-	UPROPERTY()
-	TObjectPtr<UNiagaraComponent> Exhaust;
 
 	UPROPERTY()
 	TObjectPtr<AProceduralPlanet> Planet;
