@@ -4,11 +4,11 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**82 / 181 tâches vérifiées.**
+**82 / 182 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 27 / 34 |
+| M0 | Socle technique et suivi | 27 / 35 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
 | M2 | Déplacements (Apex, escalade, plongée) | 11 / 30 |
 | M3 | Véhicules, orbite et EVA | 3 / 11 |
@@ -54,6 +54,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T166 · Publier une copie publique du projet sur GitHub (R72) et vérifier le clonage — F5, F7
 - [x] T167 · Reconstruire et contrôler l’historique public filtré (R73) — F5, F11
 - [x] T168 · Rattacher localement les branches à la racine publique (R74) — F3, F10
+- [ ] T182 · Usine (securite, haute) : inventory.git laisse la configuration d'un depot non fiable lancer une commande par telechargement a la demande (protocol.ext.allow, promisor) ; poser GIT_ALLOW_PROTOCOL='' et GIT_NO_LAZY_FETCH=1, essai d'abord ; fera tomber l'exception d'inventory.py, a redemander au titulaire — F5
 
 ## M1 — Premier jouable : la planète se voit et se parcourt
 
