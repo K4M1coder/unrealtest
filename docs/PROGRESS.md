@@ -13,19 +13,26 @@ Publication T167 vérifiée le 2026-12-13 (main c377c4d, 154 commits). Pour les 
 spécification (l’usine) et le jeu avancent tous les deux, en alternance.
 
 ### Ordre (un seul agent à la fois)
-1. **Jeu, en cours** : véhicules et entrée atmosphérique (T179 à T181).
-2. **Framework** : relecture par un second agent du code corrigé de l’usine (T134), puis la suite de l’usine.
+1. Fait, à juger : véhicules et entrée atmosphérique (T179 à T181).
+2. **Framework, en cours** : relecture par un second agent du code corrigé de l’usine (T134), puis la suite de l’usine.
 3. **Jeu** : rivières et cascades, version simple (T067, `docs/specs/cascades.md`), puis planète paramétrique (T178),
    houle et rouleaux (T177, T176), neige (T173), escalade (T164).
 Ensuite, alterner jeu et framework.
 
 ### Attend le titulaire
 - À juger en jeu : eau (T174, T170), nage de côté (T163). Clips de nage à choisir (T175), crawl à trouver.
-- Véhicules : les fichiers `Content/Vehicles/SportsCar/*` modifiés le 13/12 sont-ils de lui ?
+- Véhicules à juger (T179 à T181) ; garde-t-il sa réimportation de `Content/Vehicles/SportsCar/*` ?
 - Framework : faut-il accepter les préversions SemVer ?
 - Planète : hauteurs de départ ; les autres corps restent-ils à 1 % ?
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-15 — Claude (véhicules et entrée atmosphérique : T179 à T181)
+- Bulles : bateau, avion et hybride jouaient le même gabarit « fontaine » ; effets propres à chaque engin et à chaque sol.
+- Voiture de sport : les assets `SportsCar` modifiés sur le disque (pas par un agent) ajoutent une collision qui passe
+  sous le sol et projetait la voiture ; la carrosserie ignore désormais le sol et sa voiture.
+- Entrée : densité de l'air et vitesse, en retombant seulement ; gaine sur la forme de l'objet. `verify.sh` vert.
+- Attend le jugement du titulaire ; restes dans `docs/preuves/T179.md` à `T181.md`.
 
 ### 2026-12-14 soir — Claude (agents à tour de rôle : nage, usine)
 - Nage (T175) : onze clips du Game Kit Controller copiés dans `H:\ue5.8\AnimSources\GKC` (hors dépôt, licence Asset
