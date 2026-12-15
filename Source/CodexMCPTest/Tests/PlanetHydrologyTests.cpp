@@ -1,6 +1,7 @@
 // Acceptance tests of docs/specs/cascades.md, first version
 #include "Misc/AutomationTest.h"
 #include "PlanetHydrology.h"
+#include "PlanetShape.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -141,6 +142,74 @@ bool FHydroCarveTest::RunTest(const FString&)
 	TestTrue(TEXT("it flows down the course"), FVector::DotProduct(Here.Flow, Water.Courses[0].Nodes[151].Dir - N.Dir) > 0.0);
 	TestFalse(TEXT("none far away"), Water.Water(Far, Here));
 	TestTrue(TEXT("bank distance"), Water.BankDistance(N.Dir) < 0.0 && Water.BankDistance(Far) >= FPlanetHydrology::Influence);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHydroPlanetTest, "CodexMCPTest.Hydrology.StartingPlanet", HydroTestFlags)
+bool FHydroPlanetTest::RunTest(const FString&)
+{
+	FPlanetShape Shape;
+	Shape.Init(1337, R, 20000.0, 6000.0);
+	if (!TestTrue(TEXT("the planet has water courses"), Shape.Hydrology.IsValid())) return false;
+	const FPlanetHydrology& Water = *Shape.Hydrology;
+	TestTrue(TEXT("about twenty of them"), Water.Courses.Num() >= 15);
+
+	int32 ToSea = 0, ToCourse = 0, ToLake = 0, Wet = 0, Points = 0;
+	double Longest = 0.0;
+	for (const FPlanetCourse& Course : Water.Courses)
+	{
+		if (!Descends(*this, Course)) return false;
+		ToSea += Course.End == EPlanetCourseEnd::Sea;
+		ToCourse += Course.End == EPlanetCourseEnd::Course;
+		ToLake += Course.End == EPlanetCourseEnd::Lake;
+		TestTrue(TEXT("springs from high ground"), Shape.RawHeight(Course.Nodes[0].Dir) > 2000.0);
+		double Length = 0.0;
+		for (int32 i = 1; i < Course.Nodes.Num(); ++i)
+		{
+			const FPlanetRiverNode& Node = Course.Nodes[i];
+			Length += FVector::Dist(Node.Dir, Course.Nodes[i - 1].Dir) * R;
+			if (Node.Level < 30.0 || Node.bFall || Course.Nodes[i - 1].bFall) continue;
+			++Points;
+			const double Level = Shape.WaterLevel(Node.Dir);
+			Wet += Shape.Height(Node.Dir) < Level - 30.0;
+		}
+		Longest = FMath::Max(Longest, Length);
+	}
+	AddInfo(FString::Printf(TEXT("%d courses (%d to the sea, %d into another, %d into a lake), longest %.0f m, %d lakes, %d falls, %d of %d points under water"),
+		Water.Courses.Num(), ToSea, ToCourse, ToLake, Longest / 100.0, Water.Lakes.Num(), Water.Falls.Num(), Wet, Points));
+	TestTrue(TEXT("most reach the sea or another course"), ToSea + ToCourse > Water.Courses.Num() / 2);
+	TestTrue(TEXT("their beds hold water"), Points > 200 && Wet > Points * 98 / 100);
+	TestTrue(TEXT("some are deep enough to swim"), Water.Courses.ContainsByPredicate([&](const FPlanetCourse& C)
+		{ return C.Nodes.ContainsByPredicate([&](const FPlanetRiverNode& N) { return N.Level > 100.0 && N.Level - Shape.Height(N.Dir) > 150.0; }); }));
+
+	const FVector Spawn = Shape.FindSpawnDirection();
+	TestEqual(TEXT("one lands on dry ground"), Shape.WaterLevel(Spawn), 0.0);
+	double Closest = UE_BIG_NUMBER;
+	for (const FPlanetFall& Fall : Water.Falls)
+	{
+		TestTrue(TEXT("a fall loses at least 3 m"), Fall.Top - Fall.Bottom >= FPlanetHydrology::FallDrop);
+		Closest = FMath::Min(Closest, FVector::Dist(Fall.Dir, Spawn) * R);
+	}
+	AddInfo(FString::Printf(TEXT("nearest fall %.0f m from the landing site"), Closest / 100.0));
+	TestTrue(TEXT("a fall near the start"), Closest < 80000.0);
+
+	// The same seed gives the same rivers, traced anew.
+	FPlanetShape Raw;
+	Raw.bHydrology = false;
+	Raw.Init(1337, R, 20000.0, 6000.0);
+	FPlanetHydrology Again;
+	TArray<FVector> Sources;
+	for (const FPlanetCourse& Course : Water.Courses) Sources.Add(Course.Nodes[0].Dir);
+	Again.Build([&Raw](const FVector& Dir) { return Raw.RawHeight(Dir); }, R, Sources);
+	TestEqual(TEXT("same falls"), Again.Falls.Num(), Water.Falls.Num());
+	TestEqual(TEXT("same lakes"), Again.Lakes.Num(), Water.Lakes.Num());
+
+	// Neither snow nor grass in the beds.
+	for (const FPlanetRiverNode& Node : Water.Courses[0].Nodes)
+	{
+		const FLinearColor W = Shape.Weights(Node.Dir, Shape.Height(Node.Dir), 1.0);
+		if (Shape.Height(Node.Dir) < Shape.WaterLevel(Node.Dir) && !TestTrue(TEXT("bare bed"), W.A == 0.f && W.G == 0.f)) return false;
+	}
 	return true;
 }
 

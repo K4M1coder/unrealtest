@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "PlanetHydrology.h"
 
 namespace PlanetWater
 {
@@ -63,12 +64,22 @@ struct FPlanetShape
 	/** Lowland channels cut below sea level, so the sea, its currents and swimming fill them. */
 	bool bRivers = true;
 
+	/** Courses running down from the heights, their lakes and falls, cut into the relief (R88). Shared, read only. */
+	bool bHydrology = true;
+	TSharedPtr<const FPlanetHydrology> Hydrology;
+
+	/** Water surface at Dir, cm above sea level: that of a course or a lake, else the sea's (0). */
+	double WaterLevel(const FVector& Dir) const;
+
 	void Init(int32 InSeed, double InRadius, double InMountainHeight, double InOceanDepth);
 	/** The seed of a game: the level option "Seed" (launch menu), else -PlanetSeed=, else the map's own. */
 	static int32 ChooseSeed(int32 MapSeed, const TCHAR* CommandLine, const TCHAR* LevelOption);
 
 	/** Height relative to sea level, in cm, for a unit direction from the planet centre. */
 	double Height(const FVector& Dir) const;
+
+	/** The same before any water course was cut into it. */
+	double RawHeight(const FVector& Dir) const;
 
 	/** 1 in a river bed, 0 away from it, whatever the altitude. */
 	double River(const FVector& Dir) const;
@@ -121,4 +132,7 @@ struct FPlanetShape
 
 	/** A dry, fairly flat spot near a coast, searched from the north pole downwards. */
 	FVector FindSpawnDirection() const;
+
+private:
+	void BuildHydrology();
 };
