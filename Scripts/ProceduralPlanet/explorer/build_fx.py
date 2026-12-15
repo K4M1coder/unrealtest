@@ -111,13 +111,15 @@ float rim = 1.0 - abs(dot(N3, V));
 if (Stretch > 0.0)
 {
 	// The tail: only what was drawn out behind, orange turning red, torn by the noise.
-	float tail = saturate(0.3 - facing) * Noise * Noise;
-	return lerp(float3(1.0, 0.12, 0.01), float3(1.0, 0.42, 0.06), Noise) * tail * (0.25 + 0.75 * rim) * Heat * 3.0;
+	// and fading out towards its tip, so the body stays readable inside it.
+	float fade = saturate(1.1 - dot(O - P, W.xyz) / (Stretch * 0.9 + 60.0));
+	float tail = saturate(0.3 - facing) * Noise * Noise * fade * fade;
+	return lerp(float3(1.0, 0.1, 0.01), float3(1.0, 0.38, 0.05), Noise) * tail * (0.2 + 0.8 * rim) * Heat * 1.4;
 }
 // The sheath: white hot where the air is met head on, fading round the sides.
 float front = saturate(facing);
 float3 colour = lerp(float3(1.0, 0.2, 0.02), float3(1.0, 0.75, 0.4), front * front);
-return colour * (front * front * 2.2 + pow(rim, 3.0) * saturate(facing + 0.45) * 2.5) * (0.6 + 0.8 * Noise) * Heat * 2.5;''',
+return colour * (front * front * 2.2 + pow(rim, 3.0) * saturate(facing + 0.45) * 2.0) * (0.6 + 0.8 * Noise) * Heat * 1.3;''',
                [('P', place, ''), ('O', origin, ''), ('W', wind, ''), ('T', time, ''), ('N', pixel, ''), ('V', camera, ''),
                 ('Stretch', stretch, ''), ('Heat', heat, '')], 3, -600, 0)
 MEL.connect_material_property(light, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)

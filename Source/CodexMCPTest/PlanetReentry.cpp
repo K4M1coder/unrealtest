@@ -1,35 +1,59 @@
 #include "PlanetReentry.h"
+#include "PlanetMoves.h"
 #include "ProceduralPlanet.h"
 
 #include "Camera/PlayerCameraManager.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
 namespace
 {
-	constexpr int32 Tongues = 700;
-	/** A tongue closer to the eye than this would fill the screen, cm. */
-	constexpr double EyeClearance = 250.0;
-	/** Below this speed nothing heats up, cm/s. */
-	constexpr double Spark = 3000.0;
+	static TAutoConsoleVariable<float> CVarEntryHeat(TEXT("planet.EntryHeat"), -1.f,
+		TEXT("Forces the entry glow on the player and the vehicles, 0 to 1, to look at it; -1 follows the flight."));
+
+	/** Speed the heat flux is counted against, cm/s: a game scale, nothing glows that slowly in reality. */
+	constexpr double EntrySpeed = 4000.0;
 	/** Height over which the air thins by e, cm. */
 	constexpr double ScaleHeight = 30000.0;
+	/** Coming down slower than this is no longer entering, cm/s; after that long the entry is over, s. */
+	constexpr double Sinking = 500.0;
+	constexpr float Patience = 2.f;
 }
 
 UPlanetReentry::UPlanetReentry()
 {
 	PrimaryComponentTick.bCanEverTick = true;
+	PrimaryComponentTick.TickGroup = TG_PostUpdateWork;
 }
 
 float UPlanetReentry::Glow(double Speed, double Altitude)
 {
-	if (Speed <= Spark || Altitude >= 100000.0) return 0.f;
+	if (Altitude >= 100000.0) return 0.f;
+	// Sutton-Graves: the flux goes as the square root of the density and the cube of the speed.
 	const double Density = FMath::Exp(-FMath::Max(0.0, Altitude) / ScaleHeight);
-	const double Excess = (Speed - Spark) / 1000.0;
-	return float(FMath::SmoothStep(0.5, 10.0, Density * Excess * Excess * Excess));
+	const double Flux = FMath::Sqrt(Density) * FMath::Cube(Speed / EntrySpeed);
+	return float(FMath::SmoothStep(0.25, 1.5, Flux));
+}
+
+bool UPlanetReentry::StepEntry(FEntry& Entry, double Altitude, double DownSpeed, bool bGrounded, double Dt)
+{
+	if (bGrounded)
+	{
+		Entry = FEntry();
+		return false;
+	}
+	if (Altitude >= PlanetMoves::SpaceAltitude) Entry.bActive = true;
+	if (!Entry.bActive) return false;
+	// Floating up there is not coming down: the wait only counts inside the air.
+	Entry.Level = DownSpeed > Sinking || Altitude >= PlanetMoves::SpaceAltitude ? 0.f : Entry.Level + float(Dt);
+	if (Entry.Level > Patience) Entry = FEntry();
+	return Entry.bActive;
 }
 
 void UPlanetReentry::Watch(AActor* Actor, AProceduralPlanet* Planet)
@@ -56,6 +80,90 @@ bool UPlanetDiveCamera::ModifyCamera(float Dt, FMinimalViewInfo& View)
 	return false;
 }
 
+bool UPlanetReentry::Shows(const UMeshComponent* Mesh) const
+{
+	if (!Mesh->IsVisible() || Mesh->bHiddenInGame) return false;
+	// Hiding an actor does not touch what hangs on it: walk up to the owner.
+	for (const AActor* Part = Mesh->GetOwner(); Part; Part = Part->GetAttachParentActor())
+	{
+		if (Part->IsHidden()) return false;
+		if (Part == GetOwner()) return true;
+		// A passenger glows with their own component, not with the vehicle's.
+		if (Part->FindComponentByClass<UPlanetReentry>()) return false;
+	}
+	return true;
+}
+
+void UPlanetReentry::Clear()
+{
+	for (UMeshComponent* Shell : Shells)
+	{
+		if (Shell) Shell->DestroyComponent();
+	}
+	Shells.Reset();
+	Followed.Reset();
+}
+
+void UPlanetReentry::Build()
+{
+	UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_Entry.M_Entry"));
+	if (!Material) return;
+	Sheath = UMaterialInstanceDynamic::Create(Material, this);
+	Tail = UMaterialInstanceDynamic::Create(Material, this);
+
+	TArray<AActor*> Parts;
+	GetOwner()->GetAttachedActors(Parts, true, true);
+	Parts.Insert(GetOwner(), 0);
+	for (const AActor* Part : Parts)
+	{
+		TInlineComponentArray<UMeshComponent*> Meshes(Part);
+		for (UMeshComponent* Mesh : Meshes)
+		{
+			if (!Shows(Mesh) || Mesh->ComponentHasTag(TEXT("PlanetFx"))) continue;
+			UMeshComponent* Copies[2] = {};
+			const UStaticMeshComponent* Static = Cast<UStaticMeshComponent>(Mesh);
+			const USkeletalMeshComponent* Skinned = Cast<USkeletalMeshComponent>(Mesh);
+			if (Mesh->IsA<UInstancedStaticMeshComponent>() || (!Static && !Skinned)) continue;
+			for (UMeshComponent*& Copy : Copies)
+			{
+				if (Static && Static->GetStaticMesh())
+				{
+					UStaticMeshComponent* Shell = NewObject<UStaticMeshComponent>(GetOwner());
+					Shell->SetStaticMesh(Static->GetStaticMesh());
+					// Nanite draws no translucent material: the copy uses the plain mesh.
+					Shell->bDisallowNanite = true;
+					Copy = Shell;
+				}
+				else if (Skinned && Skinned->GetSkeletalMeshAsset())
+				{
+					USkeletalMeshComponent* Shell = NewObject<USkeletalMeshComponent>(GetOwner());
+					Shell->SetSkeletalMeshAsset(Skinned->GetSkeletalMeshAsset());
+					Copy = Shell;
+				}
+				if (!Copy) break;
+				Copy->ComponentTags.Add(TEXT("PlanetFx"));
+				Copy->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Copy->SetCastShadow(false);
+				Copy->SetVisibleInRayTracing(false);
+				Copy->bAffectDynamicIndirectLighting = false;
+				Copy->bAffectDistanceFieldLighting = false;
+				// The tail reaches far past the mesh.
+				Copy->SetBoundsScale(6.f);
+				Copy->SetupAttachment(Mesh);
+				Copy->RegisterComponent();
+				if (USkeletalMeshComponent* Shell = Cast<USkeletalMeshComponent>(Copy))
+				{
+					Shell->SetLeaderPoseComponent(const_cast<USkeletalMeshComponent*>(Skinned));
+				}
+				UMaterialInstanceDynamic* Look = &Copy == &Copies[0] ? Sheath.Get() : Tail.Get();
+				for (int32 Slot = 0; Slot < Mesh->GetNumMaterials(); ++Slot) Copy->SetMaterial(Slot, Look);
+				Shells.Add(Copy);
+				Followed.Add(Mesh);
+			}
+		}
+	}
+}
+
 void UPlanetReentry::TickComponent(float Dt, ELevelTick TickType, FActorComponentTickFunction* Tick)
 {
 	Super::TickComponent(Dt, TickType, Tick);
@@ -68,57 +176,37 @@ void UPlanetReentry::TickComponent(float Dt, ELevelTick TickType, FActorComponen
 	}
 	const FVector Velocity = GetOwner()->GetVelocity();
 	const FVector Body = GetOwner()->GetActorLocation();
-	const float Heat = Glow(Velocity.Size(), Planet->AltitudeAt(Body));
-	if (Heat <= 0.01f)
+	const double Altitude = Planet->AltitudeAt(Body);
+	const ACharacter* Character = Cast<ACharacter>(Pawn);
+	const bool bGrounded = Character ? Character->GetCharacterMovement()->IsMovingOnGround() || Character->GetCharacterMovement()->IsSwimming()
+		: Altitude - FMath::Max(0.0, double(Planet->GroundAt(Body))) < 300.0;
+	const double DownSpeed = -FVector::DotProduct(Velocity, Planet->UpAt(Body));
+	// Riding, the passenger is part of the vehicle: nothing of their own.
+	const bool bRiding = GetOwner()->GetAttachParentActor() != nullptr;
+	const bool bEntering = !bRiding && StepEntry(Entry, Altitude, DownSpeed, bGrounded, Dt);
+	const float Forced = CVarEntryHeat.GetValueOnGameThread();
+	const float Wanted = Forced >= 0.f && !bRiding ? Forced : bEntering && DownSpeed > 0.0 ? Glow(Velocity.Size(), Altitude) : 0.f;
+	// Fades in and out in the air; on landing it is gone at once.
+	Heat = bGrounded && Forced < 0.f ? 0.f : FMath::FInterpTo(Heat, Wanted, Dt, 4.f);
+
+	if (Heat <= 0.02f)
 	{
-		if (Flames) Flames->SetVisibility(false);
+		if (!Shells.IsEmpty()) Clear();
 		return;
 	}
-	if (!Flames)
+	if (Shells.IsEmpty()) Build();
+	if (!Sheath || !Tail) return;
+	// The relative wind: the air meets the faces turned towards the way the body goes.
+	// Standing still (forced to be looked at), the wind is that of a fall.
+	const FLinearColor Wind(FVector3f(Velocity.SizeSquared() > 100.0 ? Velocity.GetSafeNormal() : -Planet->UpAt(Body)));
+	for (UMaterialInstanceDynamic* Each : { Sheath.Get(), Tail.Get() })
 	{
-		UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
-		UMaterialInterface* Material = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_Mote.M_Mote"));
-		if (!Plane || !Material) return;
-		Flames = NewObject<UInstancedStaticMeshComponent>(GetOwner());
-		Flames->SetStaticMesh(Plane);
-		Flames->SetUsingAbsoluteLocation(true);
-		Flames->SetUsingAbsoluteRotation(true);
-		Flames->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Flames->SetCastShadow(false);
-		Flames->bAffectDistanceFieldLighting = false;
-		UMaterialInstanceDynamic* Fire = UMaterialInstanceDynamic::Create(Material, Flames);
-		// Far brighter than white: the material glows with a quarter of it, and bloom does the rest.
-		Fire->SetVectorParameterValue(TEXT("Colour"), FLinearColor(5.f, 0.35f, 0.01f));
-		Flames->SetMaterial(0, Fire);
-		Flames->RegisterComponent();
-		TArray<FTransform> Hidden;
-		Hidden.Init(FTransform(FQuat::Identity, Body, FVector::ZeroVector), Tongues);
-		Flames->AddInstances(Hidden, false, true);
+		Each->SetVectorParameterValue(TEXT("Wind"), Wind);
+		Each->SetScalarParameterValue(TEXT("Heat"), Heat);
 	}
-	Flames->SetVisibility(true);
-
-	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
-	FVector Eye = Body;
-	FRotator Unused;
-	if (PC) PC->GetPlayerViewPoint(Eye, Unused);
-	const FVector Back = -Velocity.GetSafeNormal();
-	FVector Side, Over;
-	Back.FindBestAxisVectors(Side, Over);
-	const double Length = 250.0 + 900.0 * Heat;
-	const double Time = GetWorld()->GetTimeSeconds();
-	TArray<FTransform> Transforms;
-	Transforms.Reserve(Tongues);
-	for (int32 i = 0; i < Tongues; ++i)
+	Tail->SetScalarParameterValue(TEXT("Stretch"), 40.f + 240.f * Heat);
+	for (int32 i = 0; i < Shells.Num(); ++i)
 	{
-		FRandomStream Rng(i * 733 + 7);
-		// Each tongue runs down the trail and starts again at the body.
-		const double T = FMath::Frac(Rng.FRand() + Time * (1.6 + Rng.FRand()));
-		const double Angle = Rng.FRand() * 2.0 * UE_DOUBLE_PI + Time * 3.0;
-		const double Spread = (35.0 + 70.0 * T) * FMath::Sqrt(0.4 + 0.6 * Rng.FRand());
-		const FVector Place = Body + Back * (T * Length - 40.0) + (Side * FMath::Cos(Angle) + Over * FMath::Sin(Angle)) * Spread;
-		const double Width = FVector::Dist(Eye, Place) < EyeClearance ? 0.0 : 0.028 * (1.0 - T) * Heat * (0.5 + Rng.FRand());
-		const FVector Across = FVector::CrossProduct(Back, Eye - Place).GetSafeNormal();
-		Transforms.Emplace(FRotationMatrix::MakeFromXY(Back, Across).ToQuat(), Place, FVector(Width * 18.0, Width, 1.0));
+		if (Shells[i] && Followed[i]) Shells[i]->SetVisibility(Shows(Followed[i]));
 	}
-	Flames->BatchUpdateInstancesTransforms(0, Transforms, true, true, true);
 }
