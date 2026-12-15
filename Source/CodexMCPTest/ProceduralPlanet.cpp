@@ -823,6 +823,8 @@ APawn* AProceduralPlanet::SpawnCar(FParkedCar& Car)
 	Car.Actor = Pawn;
 	if (Pawn)
 	{
+		// The car model hangs its bodywork on the chassis: it must never push against it (R90).
+		PlanetVehicleFx::QuietBodywork(*Pawn);
 		AddRider(Pawn);
 		UPlanetVehicleFx::Watch(Pawn, this);
 		SetVehicleActive(Pawn, false);
