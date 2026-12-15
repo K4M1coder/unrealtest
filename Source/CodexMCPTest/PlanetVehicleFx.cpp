@@ -90,7 +90,12 @@ namespace PlanetVehicleFx
 		TInlineComponentArray<UStaticMeshComponent*> Panels(&Vehicle);
 		for (UStaticMeshComponent* Panel : Panels)
 		{
-			if (Panel != Vehicle.GetRootComponent()) Panel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			if (Panel == Vehicle.GetRootComponent()) continue;
+			// Neither the ground nor the vehicle itself; a pawn still walks into it.
+			for (const ECollisionChannel Channel : { ECC_WorldStatic, ECC_WorldDynamic, ECC_Vehicle })
+			{
+				Panel->SetCollisionResponseToChannel(Channel, ECR_Ignore);
+			}
 		}
 	}
 }
@@ -175,7 +180,6 @@ void UPlanetVehicleFx::Gather(TArray<FSource>& Sources)
 		Drive.ClearanceCm = Planet->AltitudeAt(Pawn->GetActorLocation()) - Craft->GetKeel() - Surface;
 		Drive.bTouching = Drive.ClearanceCm < (Drive.Vehicle == EVehicle::Boat ? 90.0 : Drive.Vehicle == EVehicle::Plane ? 150.0 : 600.0);
 		Drive.Ground = Under(Pawn->GetActorLocation());
-		// The boat beached on a shore is not on the water, however close the sea.
 		const FEmission E = Emission(Drive);
 
 		// Where each thing comes out, on the surface or at the tail.
@@ -201,13 +205,13 @@ void UPlanetVehicleFx::Gather(TArray<FSource>& Sources)
 				Sources.Add(Nozzle);
 			}
 		}
-		FSource Ground0;
-		Ground0.Emission = E;
-		Ground0.Emission.Exhaust = Ground0.Emission.Jet = Ground0.Emission.Spray = 0.f;
+		FSource Below;
+		Below.Emission = E;
+		Below.Emission.Exhaust = Below.Emission.Jet = Below.Emission.Spray = 0.f;
 		if (Drive.Vehicle == EVehicle::Boat)
 		{
-			Ground0.Place = Down(FVector(Low.X, 0.0, 0.0));
-			Sources.Add(Ground0);
+			Below.Place = Down(FVector(Low.X, 0.0, 0.0));
+			Sources.Add(Below);
 			for (double Side : { -0.75, 0.75 })
 			{
 				FSource Bows;
@@ -224,7 +228,7 @@ void UPlanetVehicleFx::Gather(TArray<FSource>& Sources)
 			const int32 Count = Drive.Vehicle == EVehicle::Plane ? 2 : 4;
 			for (int32 i = 0; i < Count; ++i)
 			{
-				FSource Each = Ground0;
+				FSource Each = Below;
 				const double A = 2.0 * UE_DOUBLE_PI * (i + Random.FRand()) / Count;
 				const FVector At = Drive.Vehicle == EVehicle::Plane
 					? FVector(Bounds.Origin.X - 60.0, (i ? 1.0 : -1.0) * 120.0, 0.0)
@@ -272,7 +276,6 @@ void UPlanetVehicleFx::Gather(TArray<FSource>& Sources)
 	Last.Exhaust = Exhaust.Exhaust;
 	FSource Pipe;
 	Pipe.Emission.Exhaust = Exhaust.Exhaust;
-	const FBox Box = Pawn->GetComponentsBoundingBox(false);
 	Pipe.Place = Pawn->GetActorLocation() - Pawn->GetActorForwardVector() * 240.0 + Pawn->GetActorUpVector() * 35.0;
 	Sources.Add(Pipe);
 }
@@ -478,7 +481,7 @@ void UPlanetVehicleFx::Draw(float Dt)
 			const FVector Flight = World.TransformVectorNoScale(S.Speed);
 			const FVector Along = S.Stretch > 0.f ? FVector::VectorPlaneProject(Flight, ToEye) : Up;
 			Turn = FRotationMatrix::MakeFromZX(ToEye, Along.IsNearlyZero() ? Up : Along).ToQuat();
-			Scale.X += S.Stretch * Along.Size() / 100.0 * (S.Stretch > 0.f ? 1.0 : 0.0);
+			if (S.Stretch > 0.f) Scale.X += S.Stretch * Along.Size() / 100.0;
 		}
 		// Nothing fills the eye.
 		if (FVector::DistSquared(Place, Eye) < FMath::Square(120.0)) continue;
@@ -518,7 +521,7 @@ void UPlanetVehicleFx::TickComponent(float Dt, ELevelTick TickType, FActorCompon
 	{
 		TArray<FSource> Sources;
 		Gather(Sources);
-		// Each emitter's rate is shared out by the sources that feed it.
+		// Rates are per source: what a sub-speck is owed carries over from one source and tick to the next.
 		const FVector Velocity = Pawn->GetVelocity();
 		for (const FSource& Source : Sources) Throw(Source, Velocity, Step);
 	}

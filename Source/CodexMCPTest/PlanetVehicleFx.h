@@ -46,7 +46,7 @@ namespace PlanetVehicleFx
 
 	CODEXMCPTEST_API FEmission Emission(const FDrive& Drive);
 
-	/** The bodywork hung on a vehicle never pushes the vehicle: its collision is that of its root alone. */
+	/** The bodywork hung on a vehicle meets neither the ground nor that vehicle; it still stops whoever walks into it. */
 	CODEXMCPTEST_API void QuietBodywork(AActor& Vehicle);
 }
 
