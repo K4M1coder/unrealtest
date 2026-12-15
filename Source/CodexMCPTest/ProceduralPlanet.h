@@ -279,6 +279,8 @@ public:
 
 	/** Terrain height (cm above sea level) under a world position. */
 	UFUNCTION(BlueprintPure, Category = "Planet|World")
+	/** Water surface under World, cm above sea level: that of a course or a lake, else the sea's (0). */
+	float WaterLevelAt(const FVector& World) const { return float(Shape.WaterLevel(DirectionAt(World))); }
 	float GroundAt(const FVector& World) const { return float(Shape.Height(DirectionAt(World))); }
 
 	/** World position on the ground (or sea) for a planet space direction. */
@@ -302,6 +304,10 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	float GetHeightAt(FVector Direction) const { return float(Shape.Height(Direction.GetSafeNormal())); }
+
+	/** Water surface in a direction, cm above sea level: a course or a lake, else 0. */
+	UFUNCTION(BlueprintPure, Category = "Planet")
+	float GetWaterLevelAt(FVector Direction) const { return float(Shape.WaterLevel(Direction.GetSafeNormal())); }
 
 	UFUNCTION(BlueprintPure, Category = "Planet")
 	int32 GetInstanceCount() const;
@@ -366,6 +372,11 @@ private:
 	bool bInitialised = false;
 	/** The sea skirts are hidden while the eye is under water. */
 	bool bEyeUnderSea = false;
+
+	/** Surfaces of the courses and lakes (R88): laid once for the whole planet, whatever the terrain detail. */
+	TArray<TWeakObjectPtr<UProceduralMeshComponent>> WaterSheets;
+	bool bWaterLaid = false;
+	void LayWater();
 
 	void Initialise();
 	void Clear();

@@ -491,6 +491,143 @@ MEL.connect_material_expressions(swell, '', offset, '')
 MEL.connect_material_property(offset, '', unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET)
 MEL.recompile_material(ocean)
 
+# ---------------------------------------------------------------- rivers, lakes and waterfalls (R88)
+# The surfaces laid by FPlanetHydrology::Sheets: vertex colour R white water, G turbidity, B brown;
+# texture coordinates 1 and 2 hold the direction of the flow in planet space and its speed in m/s.
+RIVER = r'''
+struct FFlowNoise
+{
+    uint3 Hash(uint3 v)
+    {
+        v = v * 1664525u + 1013904223u;
+        v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+        v ^= v >> 16u;
+        v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+        return v;
+    }
+    float3 Corner(int3 c) { return float3(Hash(asuint(c))) / 2147483647.5 - 1.0; }
+    // Value of 3D Perlin noise in xyz's gradient (returned) and itself (in value).
+    float3 Slope(float3 q, out float value)
+    {
+        int3 c = int3(floor(q));
+        float3 f = frac(q);
+        float3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+        float3 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+        float3 sum = 0;
+        value = 0;
+        for (int k = 0; k < 8; ++k)
+        {
+            int3 o = int3(k & 1, (k >> 1) & 1, (k >> 2) & 1);
+            float3 g = Corner(c + o);
+            float v = dot(g, f - float3(o));
+            float3 w = lerp(1.0 - u, u, float3(o));
+            float3 dw = du * (float3(o) * 2.0 - 1.0);
+            sum += g * (w.x * w.y * w.z) + v * dw * w.yzx * w.zxy;
+            value += v * w.x * w.y * w.z;
+        }
+        return sum;
+    }
+};
+FFlowNoise Noise;
+float3 face = normalize(N);
+float3 flow = float3(FlowXY, FlowZ.x);
+float speed = FlowZ.y * 100.0;
+#if PIXELSHADER
+float wideA = length(ddx(P)), wideB = length(ddy(P));
+float footprint = max(sqrt(wideA * wideB), max(wideA, wideB) / 4.0);
+#else
+float footprint = 0.0;
+#endif
+// The water carries its ripples: two copies half a cycle apart, cross-faded, so that they never stretch.
+float cycle = frac(Time / 1.6);
+float blend = abs(cycle * 2.0 - 1.0);
+float3 slope = 0;
+float lost = 0;
+float froth = 0;
+const float3x3 Turn = float3x3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
+for (int c = 0; c < 2; ++c)
+{
+    float3 carried = P - flow * speed * (frac(cycle + 0.5 * c) - 0.5) * 1.6 + c * 317.0;
+    float weight = c == 0 ? 1.0 - blend : blend;
+    float3x3 R = Turn;
+    for (int i = 0; i < 4; ++i)
+    {
+        float cell = 180.0 * pow(0.45, i);
+        float keep = saturate((cell / max(footprint, 0.001) - 1.5) / 3.0);
+        // Faster water is rougher.
+        float rms = 0.045 + 0.02 * saturate(speed / 300.0) + 0.12 * White;
+        float value;
+        float3 g = Noise.Slope(mul(R, carried + Time * float3(3.0, -2.0, 2.5) * (i + 1)) / cell, value);
+        slope += mul(g, R) * (rms / 0.705 * keep * weight);
+        lost += 0.5 * rms * rms * (1.0 - keep * keep);
+        R = mul(Turn, R);
+    }
+    // Foam drawn out along the flow.
+    float3 drawn = carried - flow * dot(carried, flow) * 0.75;
+    float a, b;
+    Noise.Slope(drawn / 55.0, a);
+    Noise.Slope(drawn / 17.0 + 5.1, b);
+    froth += (a * 1.3 + b * 0.7) * weight;
+}
+slope -= face * dot(slope, face);
+NormalOut = normalize(face - slope);
+// Still water wears no foam; white water is almost covered.
+float foam = saturate(White * 0.85 - 0.35 + froth * 2.2 * White) * saturate(White * 3.0);
+Roughness = lerp(pow(pow(0.07, 4.0) + lost, 0.25), 0.65, foam);
+Absorption = lerp(float3(0.0045, 0.0009, 0.0006), lerp(float3(0.009, 0.0045, 0.012), float3(0.006, 0.009, 0.016), Mud), Turbid);
+Scattering = lerp(float3(0.00006, 0.00016, 0.00020), lerp(float3(0.002, 0.006, 0.002), float3(0.006, 0.0045, 0.002), Mud), Turbid);
+// As on the sea (T174): a share of the scattered sunlight escapes the shadows.
+float3 spread = Scattering * @SPREAD@ * saturate(Side);
+Absorption += spread;
+Scattering -= spread;
+float3 extinction = max(Absorption + Scattering, 0.00001);
+float fresnel = 0.02 + 0.98 * pow(1.0 - saturate(dot(-normalize(Camera), WorldUp)), 5.0);
+Glow = (SunLight + 3.14159 * SkyLight) * spread / extinction * (1.0 - exp(-extinction * 250.0))
+       * (1.0 - fresnel) / 12.56637 * (1.0 - foam);
+Coverage = foam;
+return float3(0.75, 0.78, 0.80);
+'''.replace('@SPREAD@', str(SHADOW_SPREAD))
+
+river = new_material('M_PlanetRiver')
+river.set_editor_property('two_sided', True)
+river.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_SINGLE_LAYER_WATER)
+position, normal = planet_space(river)
+vertex = node(river, unreal.MaterialExpressionVertexColor, -1250, 200)
+camera = node(river, unreal.MaterialExpressionSubtract, -1000, 350)
+world = node(river, unreal.MaterialExpressionWorldPosition, -1250, 400)
+eye = node(river, unreal.MaterialExpressionCameraPositionWS, -1250, 520)
+MEL.connect_material_expressions(world, '', camera, 'A')
+MEL.connect_material_expressions(eye, '', camera, 'B')
+sources = {
+    'P': (position, ''), 'N': (normal, ''), 'Camera': (camera, ''),
+    'Time': (node(river, unreal.MaterialExpressionTime, -1000, 500), ''),
+    'White': (vertex, 'R'), 'Turbid': (vertex, 'G'), 'Mud': (vertex, 'B'),
+    'FlowXY': (node(river, unreal.MaterialExpressionTextureCoordinate, -1000, 600, coordinate_index=1), ''),
+    'FlowZ': (node(river, unreal.MaterialExpressionTextureCoordinate, -1000, 660, coordinate_index=2), ''),
+    'SunLight': (node(river, unreal.MaterialExpressionSkyAtmosphereLightIlluminance, -1000, 800), ''),
+    'SkyLight': (node(river, unreal.MaterialExpressionSkyAtmosphereDistantLightScatteredLuminance, -1000, 850), ''),
+    'Side': (node(river, unreal.MaterialExpressionTwoSidedSign, -1000, 900), ''),
+    'WorldUp': (node(river, unreal.MaterialExpressionVertexNormalWS, -1000, 960), ''),
+}
+shader = custom(river, RIVER, list(sources),
+                [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
+                 ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
+                 ('Scattering', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
+                 ('Absorption', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
+                 ('Coverage', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
+                 ('Glow', unreal.CustomMaterialOutputType.CMOT_FLOAT3)], -600, 0)
+for pin, (source, output) in sources.items():
+    assert MEL.connect_material_expressions(source, output, shader, pin), pin
+water = node(river, unreal.MaterialExpressionSingleLayerWaterMaterialOutput, -100, 100)
+assert MEL.connect_material_expressions(shader, 'Scattering', water, 'ScatteringCoefficients')
+assert MEL.connect_material_expressions(shader, 'Absorption', water, 'AbsorptionCoefficients')
+assert MEL.connect_material_property(shader, 'Glow', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+MEL.connect_material_property(shader, '', unreal.MaterialProperty.MP_BASE_COLOR)
+MEL.connect_material_property(shader, 'Coverage', unreal.MaterialProperty.MP_OPACITY)
+MEL.connect_material_property(shader, 'Roughness', unreal.MaterialProperty.MP_ROUGHNESS)
+to_world_normal(river, shader, 'NormalOut', -200, 250)
+MEL.recompile_material(river)
+
 # ---------------------------------------------------------------- footprints and ruts (deferred decal)
 mark = new_material('M_PlanetMark')
 mark.set_editor_property('material_domain', unreal.MaterialDomain.MD_DEFERRED_DECAL)
@@ -515,7 +652,7 @@ MEL.connect_material_property(shape, 'Opacity', unreal.MaterialProperty.MP_OPACI
 MEL.connect_material_property(shape, 'NormalOut', unreal.MaterialProperty.MP_NORMAL)
 MEL.recompile_material(mark)
 
-for material in (terrain, ocean, mark):
+for material in (terrain, ocean, river, mark):
     unreal.EditorAssetLibrary.save_loaded_asset(material)
     stats = MEL.get_statistics(material)
     print(material.get_name(), 'ps instructions', stats.num_pixel_shader_instructions, 'samplers', stats.num_samplers)

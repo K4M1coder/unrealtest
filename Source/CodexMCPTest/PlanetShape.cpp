@@ -460,6 +460,12 @@ int32 FPlanetShape::ChooseSeed(int32 MapSeed, const TCHAR* CommandLine, const TC
 
 FVector2f FPlanetShape::WaterLook(const FVector& Dir) const
 {
+	// The water of the heights is clear: torrents more than the lakes where it rests.
+	FPlanetHydrology::FWaterAt Course;
+	if (Hydrology && Hydrology->Water(Dir, Course) && Course.Level > 100.0)
+	{
+		return Course.bLake ? FVector2f(0.1f, 0.15f) : FVector2f(0.04f, 0.2f);
+	}
 	// Water inside a land mass is a lake or a river; off the coasts it is the sea, left clear.
 	const double Inland = Smooth(0.02, 0.1, Continent(Dir));
 	const double Running = River(Dir);
@@ -485,8 +491,64 @@ double FPlanetShape::WaterVisibility(FVector2f Look)
 	return 0.01 / double(Water.Absorption.Y + Water.Scattering.Y);
 }
 
+const FPlanetFall* FPlanetShape::LandingFall() const
+{
+	const FPlanetFall* Best = nullptr;
+	if (!Hydrology) return Best;
+	const FVector Spawn = FindSpawnDirection();
+	for (const FPlanetFall& Fall : Hydrology->Falls)
+	{
+		if (!Best || FVector::DistSquared(Fall.Dir, Spawn) < FVector::DistSquared(Best->Dir, Spawn)) Best = &Fall;
+	}
+	return Best;
+}
+
 FVector FPlanetShape::FindWaterDirection(const FString& Kind) const
 {
+	if (Hydrology && Hydrology->Courses.Num() > 0)
+	{
+		// The first course is the one that starts near the landing site.
+		const TArray<FPlanetRiverNode>& First = Hydrology->Courses[0].Nodes;
+		if (Kind == TEXT("source")) return First[0].Dir;
+		if (Kind == TEXT("torrent"))
+		{
+			for (int32 i = First.Num() / 2; i < First.Num(); ++i)
+			{
+				if (First[i].Level > 100.0 && First[i].Lake == INDEX_NONE && !First[i].bFall && !First[i - 1].bFall) return First[i].Dir;
+			}
+			return FVector::ZeroVector;
+		}
+		if (Kind == TEXT("tarn"))
+		{
+			// The lake of some size nearest the landing site.
+			const FVector Spawn = FindSpawnDirection();
+			const FPlanetLake* Best = nullptr;
+			for (const FPlanetLake& Lake : Hydrology->Lakes)
+			{
+				if (Lake.Cells.Num() < 8) continue;
+				if (!Best || FVector::DistSquared(Lake.Dir, Spawn) < FVector::DistSquared(Best->Dir, Spawn)) Best = &Lake;
+			}
+			return Best ? Best->Dir : FVector::ZeroVector;
+		}
+		if (Kind == TEXT("fall") || Kind == TEXT("fall-view"))
+		{
+			const FPlanetFall* Fall = LandingFall();
+			if (!Fall) return FVector::ZeroVector;
+			const TArray<FPlanetRiverNode>& Nodes = Hydrology->Courses[Fall->Course].Nodes;
+			if (Kind == TEXT("fall")) return Nodes[Fall->Node + 1].Dir;
+			int32 i = Fall->Node + 1;
+			while (i + 1 < Nodes.Num() && FVector::Dist(Nodes[i].Dir, Fall->Dir) * Radius < 1500.0) ++i;
+			// On the bank, whichever side stands lower above the water.
+			const FVector Side = FVector::CrossProduct(Nodes[i].Dir, Nodes[i].Dir - Nodes[i - 1].Dir).GetSafeNormal();
+			const double Aside = (Nodes[i].HalfWidth + 150.0) / Radius;
+			const FVector Left = (Nodes[i].Dir + Side * Aside).GetSafeNormal(), Right = (Nodes[i].Dir - Side * Aside).GetSafeNormal();
+			return Height(Left) < Height(Right) ? Left : Right;
+		}
+	}
+	else if (Kind == TEXT("source") || Kind == TEXT("torrent") || Kind == TEXT("tarn") || Kind.StartsWith(TEXT("fall")))
+	{
+		return FVector::ZeroVector;
+	}
 	FRandomStream Rng(Seed + 17);
 	for (int32 i = 0; i < 200000; ++i)
 	{

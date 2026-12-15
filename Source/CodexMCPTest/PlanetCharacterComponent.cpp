@@ -134,6 +134,38 @@ static FAutoConsoleCommandWithWorldAndArgs PlanetMenuPlay(TEXT("planet.MenuPlay"
 		if (Character) Character->SubmitMenu(Args.Num() ? Args[0] : FString());
 	}));
 
+static FAutoConsoleCommandWithWorldAndArgs PlanetVisit(TEXT("planet.Visit"),
+	TEXT("Goes to a place: water:fall-view, water:fall, water:source, water:torrent, water:tarn, or a biome name."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		const APlayerController* PC = World ? World->GetFirstPlayerController() : nullptr;
+		const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+		UPlanetCharacterComponent* Character = Pawn ? Pawn->FindComponentByClass<UPlanetCharacterComponent>() : nullptr;
+		if (Character && Args.Num()) Character->Visit(Args[0]);
+	}));
+
+void UPlanetCharacterComponent::Visit(const FString& Place)
+{
+	if (!Planet) return;
+	const FVector Direction = Planet->FindBiome(Place);
+	if (Direction.IsZero())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("planet.Visit: nothing called %s here"), *Place);
+		return;
+	}
+	if (Action == EPlanetAction::Driving) ExitVehicle();
+	TeleportToDirection(Direction);
+
+	// Turn to the waterfall.
+	const FPlanetFall* Fall = Place.StartsWith(TEXT("water:fall")) ? Planet->GetShape().LandingFall() : nullptr;
+	ACharacter* Character = GetCharacter();
+	APlayerController* PC = Character ? Cast<APlayerController>(Character->GetController()) : nullptr;
+	if (!Fall || !PC) return;
+	const FVector Middle = Planet->GetActorTransform().TransformPositionNoScale(
+		Fall->Dir * (Planet->Radius + 0.5 * (Fall->Top + Fall->Bottom)));
+	PC->SetControlRotation((Middle - Character->GetActorLocation()).Rotation());
+}
+
 void UPlanetCharacterComponent::NewPlanet(int32 Seed)
 {
 	SetOrbitView(false);
@@ -293,7 +325,8 @@ void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlaye
 	const double HalfHeight = Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 	// Heights are relative to the moving sea surface, so the swimmer rides the swell.
 	const double Feet = Planet->AltitudeAt(Location) - HalfHeight - Planet->SeaHeightAt(Location);
-	const double Ground = Planet->GroundAt(Location);
+	// Both counted from the local water, sea or mountain lake.
+	const double Ground = Planet->GroundAt(Location) - Planet->WaterLevelAt(Location);
 	constexpr double Draft = PlanetMoves::SwimDraft;
 
 	if (Action != EPlanetAction::Swim)
@@ -1213,22 +1246,23 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 		Data.TemperatureC = Climate.TemperatureC;
 		Data.AirHumidity = PlanetReadout::AirHumidity(Climate.Moisture, Weather.Rain, Weather.Fog);
 		// What the place holds plus what the weather added, as the terrain material shows it.
+		const double Level = Planet->WaterLevelAt(Where);
 		Data.GroundWater = FMath::Clamp(PlanetWetness::ShoreBaseline(Climate, Biome, Ground)
 			+ FMath::Max(0.f, Sky->GroundSurface().Water - 0.1f), 0.f, 1.f);
 		static const TCHAR* States[] = { TEXT("desséché"), TEXT("sec"), TEXT("légèrement humide"), TEXT("très humide"),
 			TEXT("mouillé"), TEXT("trempé"), TEXT("détrempé"), TEXT("noyé") };
-		Data.Ground = States[int32(PlanetWetness::Level(Data.GroundWater, Ground < 0.0))];
-		Data.SnowCover = Ground < 0.0 ? 0.f : Sky->GroundSurface().Snow;
+		Data.Ground = States[int32(PlanetWetness::Level(Data.GroundWater, Ground < Level))];
+		Data.SnowCover = Ground < Level ? 0.f : Sky->GroundSurface().Snow;
 		Data.Rain = Weather.Rain;
 		Data.Snow = Weather.Snow;
 		Data.Up = Planet->UpAt(Where);
 		Data.North = Planet->GetActorUpVector();
 		Data.Velocity = Pawn->GetVelocity();
 		Data.Wind = PlanetWaves::Wind(GetWorld()->GetTimeSeconds());
-		Data.bAtWater = Ground < 0.0;
+		Data.bAtWater = Ground < Level;
 		const FTransform Turn = Planet->GetActorTransform();
-		Data.Current = Turn.TransformVectorNoScale(PlanetWaves::Current(Turn.InverseTransformPositionNoScale(Where)));
-		Data.Lux = PlanetReadout::Lux(Sky->SunUp(Data.Up), Weather.Cloud, Ground < 0.0 ? Depth : 0.0);
+		Data.Current = Planet->CurrentAt(Where);
+		Data.Lux = PlanetReadout::Lux(Sky->SunUp(Data.Up), Weather.Cloud, Ground < Level ? Depth : 0.0);
 		Info = PlanetReadout::Format(Data);
 	}
 	Hud.SetInfo(Info);

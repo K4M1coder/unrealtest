@@ -91,8 +91,13 @@ struct FPlanetShape
 	static PlanetWater::FWater WaterCoefficients(FVector2f Look);
 	/** How far one sees into such water, metres. */
 	static double WaterVisibility(FVector2f Look);
-	/** A swimmable spot of one kind of water, "sea", "river", "lake" or "marsh"; zero when the planet has none. */
+	/** A swimmable spot of one kind of water, "sea", "river", "lake" or "marsh"; zero when the planet has none.
+	 *  On the courses (R88): "source", "torrent", "tarn" (a lake), "fall" (the pool under the waterfall nearest
+	 *  the landing site) and "fall-view" (a spot downstream of it, to look back at it). */
 	FVector FindWaterDirection(const FString& Kind) const;
+
+	/** The waterfall nearest the landing site, null when there is none. */
+	const FPlanetFall* LandingFall() const;
 
 	/** Tallest grass of the short patches, cm: about the height of a shoe. */
 	static constexpr double ShortGrass = 11.0;

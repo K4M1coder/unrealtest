@@ -145,6 +145,38 @@ bool FHydroCarveTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHydroSheetTest, "CodexMCPTest.Hydrology.WaterToDraw", HydroTestFlags)
+bool FHydroSheetTest::RunTest(const FString&)
+{
+	auto Scarp = [](const FVector& Dir) { return Dome(Dir) + (FromPole(Dir) < 60000.0 ? 1000.0 : 0.0); };
+	FPlanetHydrology Water;
+	Water.Build(Scarp, R, { At(20000.0, 1.0) });
+	const TArray<FPlanetSheet> Sheets = Water.Sheets([&](const FVector& Dir) { return Water.Carve(Dir, Scarp(Dir)); },
+		[](const FVector&) { return FVector2f(0.2f, 0.1f); });
+	if (!TestEqual(TEXT("a ribbon and the falling sheet"), Sheets.Num(), 2)) return false;
+	const FPlanetSheet& S = Sheets[0];
+	const FPlanetSheet& Nappe = Sheets[1];
+	TestTrue(TEXT("faces to draw"), S.Triangles.Num() > 1000 && S.Triangles.Num() % 3 == 0);
+	TestEqual(TEXT("one colour and one flow per vertex"), S.Colors.Num() + S.FlowZ.Num(), 2 * S.Vertices.Num());
+	const FPlanetFall& Fall = Water.Falls[0];
+	double Lowest = UE_BIG_NUMBER, Highest = -UE_BIG_NUMBER;
+	for (int32 i = 0; i < Nappe.Vertices.Num(); ++i)
+	{
+		const double Level = (Nappe.Center + Nappe.Vertices[i]).Size() - R;
+		Lowest = FMath::Min(Lowest, Level);
+		Highest = FMath::Max(Highest, Level);
+		TestEqual(TEXT("white water"), Nappe.Colors[i].R, 1.f);
+	}
+	TestEqual(TEXT("from the lip"), Highest, Fall.Top, 2.0);
+	TestEqual(TEXT("to the foot"), Lowest, Fall.Bottom, 2.0);
+	// Every triangle keeps its corners close: no sheet stretched across the planet.
+	for (int32 i = 0; i < S.Triangles.Num(); i += 3)
+	{
+		if (!TestTrue(TEXT("small faces"), FVector::Dist(S.Vertices[S.Triangles[i]], S.Vertices[S.Triangles[i + 1]]) < 3000.0)) return false;
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHydroPlanetTest, "CodexMCPTest.Hydrology.StartingPlanet", HydroTestFlags)
 bool FHydroPlanetTest::RunTest(const FString&)
 {
@@ -175,8 +207,10 @@ bool FHydroPlanetTest::RunTest(const FString&)
 		}
 		Longest = FMath::Max(Longest, Length);
 	}
-	AddInfo(FString::Printf(TEXT("%d courses (%d to the sea, %d into another, %d into a lake), longest %.0f m, %d lakes, %d falls, %d of %d points under water"),
-		Water.Courses.Num(), ToSea, ToCourse, ToLake, Longest / 100.0, Water.Lakes.Num(), Water.Falls.Num(), Wet, Points));
+	int32 Widest = 0;
+	for (const FPlanetLake& Lake : Water.Lakes) Widest = FMath::Max(Widest, Lake.Cells.Num());
+	AddInfo(FString::Printf(TEXT("%d courses (%d to the sea, %d into another, %d into a lake), longest %.0f m, %d lakes (widest %d cells), %d falls, %d of %d points under water"),
+		Water.Courses.Num(), ToSea, ToCourse, ToLake, Longest / 100.0, Water.Lakes.Num(), Widest, Water.Falls.Num(), Wet, Points));
 	TestTrue(TEXT("most reach the sea or another course"), ToSea + ToCourse > Water.Courses.Num() / 2);
 	TestTrue(TEXT("their beds hold water"), Points > 200 && Wet > Points * 98 / 100);
 	TestTrue(TEXT("some are deep enough to swim"), Water.Courses.ContainsByPredicate([&](const FPlanetCourse& C)
@@ -203,6 +237,44 @@ bool FHydroPlanetTest::RunTest(const FString&)
 	Again.Build([&Raw](const FVector& Dir) { return Raw.RawHeight(Dir); }, R, Sources);
 	TestEqual(TEXT("same falls"), Again.Falls.Num(), Water.Falls.Num());
 	TestEqual(TEXT("same lakes"), Again.Lakes.Num(), Water.Lakes.Num());
+
+	// The edges of the ribbons go into the banks: no water hanging in the air.
+	int32 Edges = 0, Hanging = 0;
+	for (const FPlanetSheet& Sheet : Water.Sheets([&](const FVector& Dir) { return Shape.Height(Dir); },
+		[](const FVector&) { return FVector2f::ZeroVector; }))
+	{
+		if (!Sheet.bRibbon) continue;
+		for (int32 i = 0; i + 4 < Sheet.Vertices.Num(); i += 5)
+		{
+			for (const int32 Side : { i, i + 4 })
+			{
+				const FVector P = Sheet.Center + Sheet.Vertices[Side];
+				FPlanetHydrology::FWaterAt There;
+				// The sea and the lakes cover their own edges.
+				if (P.Size() - R < 40.0 || (Water.Water(P.GetSafeNormal(), There) && There.bLake)) continue;
+				++Edges;
+				Hanging += Shape.Height(P.GetSafeNormal()) < P.Size() - R - 60.0;
+			}
+		}
+	}
+	AddInfo(FString::Printf(TEXT("%d of %d ribbon edge points hang over lower ground"), Hanging, Edges));
+	TestTrue(TEXT("few edges hang"), Edges > 500 && Hanging < Edges / 10);
+
+	// Places to go and see.
+	for (const TCHAR* Kind : { TEXT("source"), TEXT("torrent"), TEXT("tarn"), TEXT("fall"), TEXT("fall-view") })
+	{
+		TestFalse(FString::Printf(TEXT("a place called %s"), Kind), Shape.FindWaterDirection(Kind).IsZero());
+	}
+	for (const TCHAR* Kind : { TEXT("torrent"), TEXT("tarn"), TEXT("fall") })
+	{
+		const FVector Dir = Shape.FindWaterDirection(Kind);
+		TestTrue(FString::Printf(TEXT("%s is in water"), Kind), Shape.Height(Dir) < Shape.WaterLevel(Dir));
+	}
+	const FPlanetFall* Seen = Shape.LandingFall();
+	if (!TestNotNull(TEXT("a fall to see"), Seen)) return false;
+	TestTrue(TEXT("seen from close by"), FVector::Dist(Shape.FindWaterDirection(TEXT("fall-view")), Seen->Dir) * R < 3500.0);
+	AddInfo(FString::Printf(TEXT("landing fall: %.1f m, lip at %s, view from %s"), (Seen->Top - Seen->Bottom) / 100.0,
+		*Seen->Dir.ToString(), *Shape.FindWaterDirection(TEXT("fall-view")).ToString()));
 
 	// Neither snow nor grass in the beds.
 	for (const FPlanetRiverNode& Node : Water.Courses[0].Nodes)

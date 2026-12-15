@@ -55,7 +55,8 @@ void APlanetCraft::Park()
 	const FVector Dir = Planet->DirectionAt(GetActorLocation());
 	const double Ground = Planet->GetShape().Height(Dir);
 	const double Draft = Kind == EPlanetCraftKind::Boat ? 30.0 : 0.0;
-	const double Rest = Kind == EPlanetCraftKind::Boat && Ground < -Draft ? -Draft : FMath::Max(0.0, Ground) + Keel + 5.0;
+	const double Level = Planet->GetShape().WaterLevel(Dir);
+	const double Rest = Kind == EPlanetCraftKind::Boat && Ground < Level - Draft ? Level - Draft : FMath::Max(Level, Ground) + Keel + 5.0;
 
 	const FVector Up = Planet->UpAt(GetActorLocation());
 	const FVector Location = Planet->GetActorLocation() + Up * (Planet->Radius + Rest);
@@ -110,9 +111,10 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	const FVector Up = Planet->UpAt(GetActorLocation());
 	const double Altitude = Planet->AltitudeAt(GetActorLocation());
 	const double Ground = Planet->GroundAt(GetActorLocation());
-	const double Surface = FMath::Max(0.0, Ground);
+	const double WaterTop = Planet->WaterLevelAt(GetActorLocation());
+	const double Surface = FMath::Max(WaterTop, Ground);
 	const double Clearance = Altitude - Keel - Surface;
-	const bool bOverWater = Ground < -30.0;
+	const bool bOverWater = Ground < WaterTop - 30.0;
 
 	FVector Heading = FVector::VectorPlaneProject(GetActorForwardVector(), Up).GetSafeNormal();
 	if (Heading.IsNearlyZero()) Heading = FVector::ForwardVector;
@@ -131,7 +133,7 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	{
 	case EPlanetCraftKind::Boat:
 	{
-		const bool bAfloat = bOverWater && Altitude < 150.0;
+		const bool bAfloat = bOverWater && Altitude - WaterTop < 150.0;
 		TargetSpeed = bAfloat ? Throttle * (bBoost ? 2600.0 : 1500.0) : 0.0;
 		Accel = bAfloat ? 500.0 : 1400.0;
 		TurnRate = 40.0 * FMath::Clamp(FMath::Abs(Speed) / 500.0, 0.15, 1.0);
