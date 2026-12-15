@@ -2,7 +2,7 @@
 
 namespace
 {
-	constexpr double Bank = 40.0;          // the water runs this far under the ground it found, cm
+	constexpr double UnderGround = 40.0;          // the water runs this far under the ground it found, cm
 	constexpr double FloodCell = 600.0;
 	constexpr int32 FloodLimit = 4000;     // cells: a lake some 400 m across
 	constexpr double LakeMin = 100.0;      // a shallower hollow is just cut through
@@ -10,7 +10,7 @@ namespace
 	constexpr double PoolDepth = 150.0;
 	constexpr int32 MaxSteps = 1500;
 
-	FVector Offset(const FVector& Dir, const FVector& T, const FVector& B, double X, double Y, double Radius)
+	FVector Aside(const FVector& Dir, const FVector& T, const FVector& B, double X, double Y, double Radius)
 	{
 		return (Dir + (T * X + B * Y) / Radius).GetSafeNormal();
 	}
@@ -40,7 +40,7 @@ namespace
 		FFlood Out;
 		FVector T, B;
 		Pit.FindBestAxisVectors(T, B);
-		auto DirOf = [&](FIntPoint P) { return Offset(Pit, T, B, P.X * FloodCell, P.Y * FloodCell, Radius); };
+		auto DirOf = [&](FIntPoint P) { return Aside(Pit, T, B, P.X * FloodCell, P.Y * FloodCell, Radius); };
 
 		const double Bottom = Height(Pit);
 		double Level = Bottom;
@@ -197,7 +197,7 @@ bool FPlanetHydrology::Trace(FRelief Height, const FVector& Source)
 		for (int32 k = 0; k < 16; ++k)
 		{
 			const double A = k * UE_DOUBLE_PI / 8.0;
-			const FVector Next = Offset(Dir, T, B, Step * FMath::Cos(A), Step * FMath::Sin(A), Radius);
+			const FVector Next = Aside(Dir, T, B, Step * FMath::Cos(A), Step * FMath::Sin(A), Radius);
 			const double H = Height(Next);
 			if (H < Lowest)
 			{
@@ -256,7 +256,7 @@ bool FPlanetHydrology::Trace(FRelief Height, const FVector& Source)
 		}
 		else
 		{
-			Level[i] = Height(Path[i]) - Bank;
+			Level[i] = Height(Path[i]) - UnderGround;
 			if (i > 0) Level[i] = FMath::Min(Level[i], Level[i - 1]);
 		}
 	}
@@ -407,11 +407,11 @@ double FPlanetHydrology::Carve(const FVector& Dir, double Height) const
 			Cut = FMath::Min(Cut, Level - FMath::Lerp(A.Depth, B.Depth, T) * (1.0 - FMath::Square(Distance / Half)));
 			continue;
 		}
-		const double Aside = Distance - Half;
-		if (Aside > Influence) continue;
+		const double Beside = Distance - Half;
+		if (Beside > Influence) continue;
 		// The valley side: gentle by the water, then so steep that nothing is cut at the edge of its reach.
-		Cut = FMath::Min(Cut, Level + Aside * 0.6 + FMath::Square(FMath::Square(Aside / 1500.0)) * 200.0);
-		if (Aside < 300.0 && Level > 20.0) Levee = FMath::Max(Levee, Level + FMath::Min(Aside * 0.5, 60.0));
+		Cut = FMath::Min(Cut, Level + Beside * 0.6 + FMath::Square(FMath::Square(Beside / 1500.0)) * 200.0);
+		if (Beside < 300.0 && Level > 20.0) Levee = FMath::Max(Levee, Level + FMath::Min(Beside * 0.5, 60.0));
 	}
 	// Where the ground falls away beside the water, a low bank holds it.
 	return !bChannel && Levee > Cut && LakeAt(Dir) == INDEX_NONE ? Levee : Cut;

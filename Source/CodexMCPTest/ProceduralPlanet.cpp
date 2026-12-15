@@ -243,7 +243,8 @@ namespace
 
 			const FVector Dir = KeyDir(Key, S01, T01);
 			const double H = Shape.Height(Dir);
-			if (H < 40.0) continue;
+			// Nothing grows in the sea, nor in the bed of a course or a lake.
+			if (H < 40.0 || H < Shape.WaterLevel(Dir) + 40.0) continue;
 			const FVector Nm = Shape.Normal(Dir, 150.0);
 			const double Slope = FVector::DotProduct(Nm, Dir);
 			const FLinearColor Ground = Shape.Weights(Dir, H, Slope);

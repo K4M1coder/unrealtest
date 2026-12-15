@@ -87,6 +87,79 @@ void FPlanetShape::Init(int32 InSeed, double InRadius, double InMountainHeight, 
 		}
 		if (bApart) Volcanoes[VolcanoCount++] = Dir;
 	}
+	BuildHydrology();
+}
+
+void FPlanetShape::BuildHydrology()
+{
+	Hydrology.Reset();
+	if (!bHydrology) return;
+
+	// Tracing takes a second or so: once per planet, however often the world is laid out again.
+	static FCriticalSection Guard;
+	static TMap<FString, TSharedPtr<const FPlanetHydrology>> Built;
+	const FString Key = FString::Printf(TEXT("%d %.0f %.0f %.0f %d"), Seed, Radius, MountainHeight, OceanDepth, int32(bRivers));
+	FScopeLock Lock(&Guard);
+	if (const TSharedPtr<const FPlanetHydrology>* Known = Built.Find(Key))
+	{
+		Hydrology = *Known;
+		return;
+	}
+
+	const double Began = FPlatformTime::Seconds();
+	auto Relief = [this](const FVector& Dir) { return RawHeight(Dir); };
+	constexpr int32 Wanted = 22;
+	TArray<FVector> Sources;
+
+	// One course starts near the landing site: among the heights around it, the one whose fall is closest.
+	const FVector Spawn = FindSpawnDirection();
+	FRandomStream Rng(Seed + 31);
+	double Closest = UE_BIG_NUMBER;
+	FVector Near = FVector::ZeroVector;
+	FPlanetHydrology Trial;
+	int32 Tried = 0;
+	for (int32 i = 0; i < 4000 && Tried < 40 && Closest > 30000.0; ++i)
+	{
+		FVector T, B;
+		Spawn.FindBestAxisVectors(T, B);
+		const double Angle = Rng.FRandRange(0.f, 2.f * PI), Distance = Rng.FRandRange(15000.f, 90000.f);
+		const FVector Dir = (Spawn + (T * FMath::Cos(Angle) + B * FMath::Sin(Angle)) * (Distance / Radius)).GetSafeNormal();
+		if (RawHeight(Dir) < 2500.0) continue;
+		++Tried;
+		Trial.Build(Relief, Radius, { Dir });
+		for (const FPlanetFall& Fall : Trial.Falls)
+		{
+			const double Away = FVector::Dist(Fall.Dir, Spawn) * Radius;
+			if (Away < Closest)
+			{
+				Closest = Away;
+				Near = Dir;
+			}
+		}
+	}
+	if (!Near.IsZero()) Sources.Add(Near);
+
+	// The others spread over the heights.
+	for (int32 i = 0; i < 40000 && Sources.Num() < Wanted; ++i)
+	{
+		const FVector Dir = Rng.GetUnitVector();
+		if (RawHeight(Dir) < FMath::Max(3000.0, 0.2 * MountainHeight)) continue;
+		if (Sources.ContainsByPredicate([&](const FVector& Other) { return FVector::Dist(Dir, Other) * Radius < 20000.0; })) continue;
+		Sources.Add(Dir);
+	}
+
+	TSharedPtr<FPlanetHydrology> Traced = MakeShared<FPlanetHydrology>();
+	Traced->Build(Relief, Radius, Sources);
+	Hydrology = Traced;
+	Built.Add(Key, Hydrology);
+	UE_LOG(LogTemp, Log, TEXT("Hydrology of seed %d: %d courses, %d lakes, %d falls in %.2f s"),
+		Seed, Traced->Courses.Num(), Traced->Lakes.Num(), Traced->Falls.Num(), FPlatformTime::Seconds() - Began);
+}
+
+double FPlanetShape::WaterLevel(const FVector& Dir) const
+{
+	FPlanetHydrology::FWaterAt Water;
+	return Hydrology && Hydrology->Water(Dir, Water) ? FMath::Max(0.0, Water.Level) : 0.0;
 }
 
 double FPlanetShape::Continent(const FVector& Dir) const
@@ -114,6 +187,12 @@ double FPlanetShape::VolcanoDistance(const FVector& Dir) const
 }
 
 double FPlanetShape::Height(const FVector& Dir) const
+{
+	const double Raw = RawHeight(Dir);
+	return Hydrology ? FMath::Clamp(Hydrology->Carve(Dir, Raw), -OceanDepth, MountainHeight) : Raw;
+}
+
+double FPlanetShape::RawHeight(const FVector& Dir) const
 {
 	const FVector P = Warped(*this, Dir);
 	const double Continent = Fbm(P * 1.9 + Offset[3], 6) + 0.03;
@@ -233,11 +312,20 @@ FLinearColor FPlanetShape::Weights(const FVector& Dir, double HeightCm, double S
 	double Temperature, Moisture, Jitter;
 	Air(*this, Dir, HeightCm, Temperature, Moisture, Jitter);
 
-	const double Snow = 1.0 - Smooth(0.10, 0.20, Temperature);
+	double Snow = 1.0 - Smooth(0.10, 0.20, Temperature);
 	const double Rock = FMath::Max(1.0 - Smooth(0.74, 0.86, SlopeCos + Jitter * 0.06), Smooth(0.55, 0.75, Alt + Jitter * 0.2));
-	const double Beach = 1.0 - Smooth(90.0, 260.0, HeightCm + Jitter * 160.0);
+	double Beach = 1.0 - Smooth(90.0, 260.0, HeightCm + Jitter * 160.0);
 	const double Desert = Smooth(0.60, 0.75, Temperature) * (1.0 - Smooth(0.30, 0.45, Moisture));
-	const double Lush = Smooth(0.42, 0.66, Moisture);
+	double Lush = Smooth(0.42, 0.66, Moisture);
+
+	// The bed and the edge of a course or a lake: bare shingle and sand, where neither snow nor grass holds.
+	FPlanetHydrology::FWaterAt Water;
+	if (Hydrology && Hydrology->Water(Dir, Water) && HeightCm < Water.Level + 50.0)
+	{
+		Snow = 0.0;
+		Lush = 0.0;
+		Beach = 1.0;
+	}
 
 	return FLinearColor(
 		float(FMath::Clamp(Rock, 0.0, 1.0)),
@@ -249,6 +337,7 @@ FLinearColor FPlanetShape::Weights(const FVector& Dir, double HeightCm, double S
 EPlanetBiome FPlanetShape::Biome(const FVector& Dir, double HeightCm, const FLinearColor& W, double SlopeCos) const
 {
 	if (HeightCm < 30.0) return HeightCm < -0.75 * OceanDepth ? EPlanetBiome::Trench : EPlanetBiome::Underwater;
+	if (HeightCm < WaterLevel(Dir)) return EPlanetBiome::Underwater;
 	if (VolcanoDistance(Dir) < 0.85) return EPlanetBiome::Volcanic;
 	if (W.A > 0.5f)
 	{
@@ -347,6 +436,7 @@ FVector FPlanetShape::FindSpawnDirection() const
 		const FVector Dir(FMath::Cos(Golden * i) * R, FMath::Sin(Golden * i) * R, Z);
 		const double H = Height(Dir);
 		if (H < 350.0 || H > 1800.0) continue;
+		if (Hydrology && Hydrology->BankDistance(Dir) < 500.0) continue;
 		const double Slope = FVector::DotProduct(Normal(Dir, 300.0), Dir);
 		if (Slope < 0.97) continue;
 		const FLinearColor W = Weights(Dir, H, Slope);
