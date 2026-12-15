@@ -300,7 +300,7 @@ bool FPlanetHydrology::Trace(FRelief Height, const FVector& Source)
 		FPlanetRiverNode Node;
 		Node.Dir = At;
 		Node.Level = AtLevel;
-		Node.HalfWidth = FMath::Min(800.0, 150.0 + Root * 18.0);
+		Node.HalfWidth = FMath::Min(800.0, 200.0 + Root * 16.0);
 		Node.Depth = FMath::Min(350.0, 80.0 + Root * 8.0);
 		Node.Lake = InLake;
 		Course.Nodes.Add(Node);
@@ -428,7 +428,7 @@ double FPlanetHydrology::Carve(const FVector& Dir, double Height) const
 
 	double Banked = FMath::Min(Height, Side(Level, Beside));
 	// Where the ground falls away beside the water, a low bank holds it.
-	const double Levee = Level + FMath::Min(Beside * 0.5, 60.0);
+	const double Levee = Level + FMath::Min(Beside * 0.4, 35.0);
 	if (Level > 20.0 && Levee > Banked && LakeAt(Dir) == INDEX_NONE) Banked = Levee;
 	// Further out the whole valley takes over, without a step.
 	return FMath::Lerp(Banked, FMath::Min(Height, Valley), FMath::SmoothStep(200.0, 700.0, Beside));
@@ -570,7 +570,10 @@ TArray<FPlanetSheet> FPlanetHydrology::Sheets(FRelief Height, TFunctionRef<FVect
 			const FLinearColor Color(float(White), Water.X, Water.Y, 1.f);
 
 			// Past the channel on each side, so that the bank hides the edge.
-			const double Offsets[Across] = { -(Node.HalfWidth + 180.0), -Node.HalfWidth * 0.6, 0.0, Node.HalfWidth * 0.6, Node.HalfWidth + 180.0 };
+			// The first metres of a spring are a thread of water.
+			const double Grown = FMath::Min(1.0, 0.15 + 0.2 * i);
+			const double Edge = (Node.HalfWidth + 60.0) * Grown, Inner = Node.HalfWidth * 0.6 * Grown;
+			const double Offsets[Across] = { -Edge, -Inner, 0.0, Inner, Edge };
 			const bool bByFall = Node.bFall || (i > 0 && Nodes[i - 1].bFall);
 			for (const double Offset : Offsets)
 			{

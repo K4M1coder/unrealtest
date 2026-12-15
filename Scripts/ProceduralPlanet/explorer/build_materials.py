@@ -563,16 +563,16 @@ for (int c = 0; c < 2; ++c)
         R = mul(Turn, R);
     }
     // Foam drawn out along the flow.
-    float3 drawn = carried - flow * dot(carried, flow) * 0.75;
+    float3 drawn = carried - flow * dot(carried, flow) * 0.5;
     float a, b;
-    Noise.Slope(drawn / 55.0, a);
-    Noise.Slope(drawn / 17.0 + 5.1, b);
+    Noise.Slope(drawn / 90.0, a);
+    Noise.Slope(drawn / 31.0 + 5.1, b);
     froth += (a * 1.3 + b * 0.7) * weight;
 }
 slope -= face * dot(slope, face);
 NormalOut = normalize(face - slope);
 // Still water wears no foam; white water is almost covered.
-float foam = saturate(White * 0.85 - 0.35 + froth * 2.2 * White) * saturate(White * 3.0);
+float foam = saturate(White * 1.15 - 0.35 + froth * 1.3 * White) * saturate(White * 3.0);
 Roughness = lerp(pow(pow(0.07, 4.0) + lost, 0.25), 0.65, foam);
 Absorption = lerp(float3(0.0045, 0.0009, 0.0006), lerp(float3(0.009, 0.0045, 0.012), float3(0.006, 0.009, 0.016), Mud), Turbid);
 Scattering = lerp(float3(0.00006, 0.00016, 0.00020), lerp(float3(0.002, 0.006, 0.002), float3(0.006, 0.0045, 0.002), Mud), Turbid);

@@ -320,7 +320,7 @@ FLinearColor FPlanetShape::Weights(const FVector& Dir, double HeightCm, double S
 
 	// The bed and the edge of a course or a lake: bare shingle and sand, where neither snow nor grass holds.
 	FPlanetHydrology::FWaterAt Water;
-	if (Hydrology && Hydrology->Water(Dir, Water) && HeightCm < Water.Level + 50.0)
+	if (Hydrology && Hydrology->Water(Dir, Water) && HeightCm < Water.Level + 15.0)
 	{
 		Snow = 0.0;
 		Lush = 0.0;
@@ -525,7 +525,7 @@ FVector FPlanetShape::FindWaterDirection(const FString& Kind) const
 			const FPlanetLake* Best = nullptr;
 			for (const FPlanetLake& Lake : Hydrology->Lakes)
 			{
-				if (Lake.Cells.Num() < 8) continue;
+				if (Lake.Cells.Num() < 40) continue;
 				if (!Best || FVector::DistSquared(Lake.Dir, Spawn) < FVector::DistSquared(Best->Dir, Spawn)) Best = &Lake;
 			}
 			return Best ? Best->Dir : FVector::ZeroVector;
