@@ -1,0 +1,147 @@
+// Acceptance tests of docs/specs/cascades.md, first version
+#include "Misc/AutomationTest.h"
+#include "PlanetHydrology.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+namespace
+{
+	constexpr auto HydroTestFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter;
+	constexpr double R = 300000.0;
+
+	/** Distance along the ground from the north pole, cm. */
+	double FromPole(const FVector& Dir) { return FMath::Acos(FMath::Clamp(Dir.Z, -1.0, 1.0)) * R; }
+
+	/** A dome falling 1 m in 10 to the sea, 2 km from the pole. */
+	double Dome(const FVector& Dir) { return (200000.0 - FromPole(Dir)) * 0.1; }
+
+	FVector At(double Distance, double Bearing)
+	{
+		const double A = Distance / R;
+		return FVector(FMath::Sin(A) * FMath::Cos(Bearing), FMath::Sin(A) * FMath::Sin(Bearing), FMath::Cos(A));
+	}
+
+	bool Descends(FAutomationTestBase& Test, const FPlanetCourse& Course)
+	{
+		for (int32 i = 1; i < Course.Nodes.Num(); ++i)
+		{
+			if (!Test.TestTrue(TEXT("a course never climbs"), Course.Nodes[i].Level <= Course.Nodes[i - 1].Level + 0.01)) return false;
+		}
+		return true;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHydroSeaTest, "CodexMCPTest.Hydrology.ReachesSea", HydroTestFlags)
+bool FHydroSeaTest::RunTest(const FString&)
+{
+	FPlanetHydrology Water;
+	Water.Build(Dome, R, { At(20000.0, 0.3) });
+	if (!TestEqual(TEXT("one course"), Water.Courses.Num(), 1)) return false;
+	const FPlanetCourse& C = Water.Courses[0];
+	TestTrue(TEXT("ends in the sea"), C.End == EPlanetCourseEnd::Sea);
+	TestTrue(TEXT("runs for 1.8 km"), C.Nodes.Num() > 250);
+	TestEqual(TEXT("at sea level"), C.Nodes.Last().Level, 0.0, 0.01);
+	TestTrue(TEXT("wider downstream"), C.Nodes.Last().HalfWidth > 2.0 * C.Nodes[0].HalfWidth);
+	TestTrue(TEXT("deeper downstream"), C.Nodes.Last().Depth > C.Nodes[0].Depth + 50.0);
+	TestEqual(TEXT("no fall on a gentle slope"), Water.Falls.Num(), 0);
+	return Descends(*this, C);
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHydroLakeTest, "CodexMCPTest.Hydrology.HollowMakesALake", HydroTestFlags)
+bool FHydroLakeTest::RunTest(const FString&)
+{
+	const FVector Hollow = At(60000.0, 0.0);
+	auto Relief = [&Hollow](const FVector& Dir)
+	{
+		const double D = FVector::Dist(Dir, Hollow) * R;
+		return Dome(Dir) - 1500.0 * FMath::Max(0.0, 1.0 - FMath::Square(D / 6000.0));
+	};
+	FPlanetHydrology Water;
+	Water.Build(Relief, R, { At(20000.0, 0.0) });
+	if (!TestEqual(TEXT("one lake"), Water.Lakes.Num(), 1)) return false;
+	const FPlanetLake& Lake = Water.Lakes[0];
+	TestTrue(TEXT("filled above its bottom"), Lake.Level > Relief(Hollow) + 100.0);
+	TestTrue(TEXT("but not above the dome at its upper shore"), Lake.Level < Dome(At(54000.0, 0.0)));
+	TestTrue(TEXT("holds several cells"), Lake.Cells.Num() > 20);
+	const FPlanetCourse& C = Water.Courses[0];
+	TestTrue(TEXT("flows out and on to the sea"), C.End == EPlanetCourseEnd::Sea);
+	FPlanetHydrology::FWaterAt Here;
+	TestTrue(TEXT("water in the hollow"), Water.Water(Hollow, Here));
+	TestEqual(TEXT("at the lake level"), Here.Level, Lake.Level, 1.0);
+	return Descends(*this, C);
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHydroJoinTest, "CodexMCPTest.Hydrology.CoursesJoin", HydroTestFlags)
+bool FHydroJoinTest::RunTest(const FString&)
+{
+	// A valley along bearing 0: both courses end up in it.
+	auto Valley = [](const FVector& Dir) { return Dome(Dir) + FMath::Min(3000.0, FMath::Abs(Dir.Y) * R * 0.2); };
+	FPlanetHydrology Water;
+	Water.Build(Valley, R, { At(20000.0, 0.0), At(50000.0, 0.15) });
+	if (!TestEqual(TEXT("two courses"), Water.Courses.Num(), 2)) return false;
+	const FPlanetCourse& Second = Water.Courses[1];
+	TestTrue(TEXT("the second joins the first"), Second.End == EPlanetCourseEnd::Course && Second.Joins == 0);
+	if (Second.Joins != 0) return false;
+	const FPlanetRiverNode& Into = Water.Courses[0].Nodes[Second.JoinNode];
+	TestEqual(TEXT("level with it"), Second.Nodes.Last().Level, Into.Level, 1.0);
+	return Descends(*this, Second) && Descends(*this, Water.Courses[0]);
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHydroFallTest, "CodexMCPTest.Hydrology.CliffMakesAFall", HydroTestFlags)
+bool FHydroFallTest::RunTest(const FString&)
+{
+	// A ten metre scarp 600 m from the pole.
+	auto Scarp = [](const FVector& Dir) { return Dome(Dir) + (FromPole(Dir) < 60000.0 ? 1000.0 : 0.0); };
+	FPlanetHydrology Water;
+	Water.Build(Scarp, R, { At(20000.0, 1.0) });
+	if (!TestEqual(TEXT("one fall"), Water.Falls.Num(), 1)) return false;
+	const FPlanetFall& Fall = Water.Falls[0];
+	TestTrue(TEXT("at least 3 m"), Fall.Top - Fall.Bottom >= FPlanetHydrology::FallDrop);
+	TestEqual(TEXT("at the scarp"), FromPole(Fall.Dir), 60000.0, 1500.0);
+	const FPlanetRiverNode& Lip = Water.Courses[0].Nodes[Fall.Node];
+	const FPlanetRiverNode& Foot = Water.Courses[0].Nodes[Fall.Node + 1];
+	TestTrue(TEXT("marked on the course"), Lip.bFall);
+	TestTrue(TEXT("steeper than 3 m over 5 m"),
+		(Lip.Level - Foot.Level) / (FVector::Dist(Lip.Dir, Foot.Dir) * R) >= FPlanetHydrology::FallSlope);
+	TestTrue(TEXT("a pool at the foot"), Foot.Depth > Lip.Depth + 50.0);
+	return Descends(*this, Water.Courses[0]);
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHydroCarveTest, "CodexMCPTest.Hydrology.BedAndValley", HydroTestFlags)
+bool FHydroCarveTest::RunTest(const FString&)
+{
+	FPlanetHydrology Water;
+	Water.Build(Dome, R, { At(20000.0, 0.3) });
+	const FPlanetRiverNode& N = Water.Courses[0].Nodes[150];
+	const FVector Side = FVector::CrossProduct(N.Dir, Water.Courses[0].Nodes[151].Dir - N.Dir).GetSafeNormal();
+	auto Aside = [&](double Distance) { return (N.Dir + Side * (Distance / R)).GetSafeNormal(); };
+
+	const double Bed = Water.Carve(N.Dir, Dome(N.Dir));
+	TestTrue(TEXT("the bed lies under the water"), Bed < N.Level - 50.0);
+	for (const double Sign : { -1.0, 1.0 })
+	{
+		const FVector Bank = Aside(Sign * (N.HalfWidth + 150.0));
+		TestTrue(TEXT("the banks hold the water"), Water.Carve(Bank, Dome(Bank)) >= N.Level);
+	}
+	const FVector Far = Aside(FPlanetHydrology::Influence + 1000.0);
+	TestEqual(TEXT("far ground is untouched"), Water.Carve(Far, Dome(Far)), Dome(Far), 0.01);
+
+	// High ground beside the course is cut into a valley, without a step where the course stops acting.
+	auto Cut = [&](double Distance) { return Water.Carve(Aside(Distance), Dome(Aside(Distance)) + 3000.0); };
+	double Previous = Cut(N.HalfWidth);
+	for (double D = N.HalfWidth + 100.0; D < FPlanetHydrology::Influence + 500.0; D += 100.0)
+	{
+		const double Here = Cut(D);
+		if (!TestTrue(TEXT("the valley side has no step"), FMath::Abs(Here - Previous) < 700.0)) return false;
+		Previous = Here;
+	}
+
+	FPlanetHydrology::FWaterAt Here;
+	TestTrue(TEXT("water over the bed"), Water.Water(N.Dir, Here) && FMath::Abs(Here.Level - N.Level) < 30.0);
+	TestTrue(TEXT("it flows down the course"), FVector::DotProduct(Here.Flow, Water.Courses[0].Nodes[151].Dir - N.Dir) > 0.0);
+	TestFalse(TEXT("none far away"), Water.Water(Far, Here));
+	TestTrue(TEXT("bank distance"), Water.BankDistance(N.Dir) < 0.0 && Water.BankDistance(Far) >= FPlanetHydrology::Influence);
+	return true;
+}
+
+#endif

@@ -1,0 +1,97 @@
+#pragma once
+
+#include "CoreMinimal.h"
+
+/** One point of a water course, from its source downwards. */
+struct FPlanetRiverNode
+{
+	FVector Dir = FVector::UpVector;
+	double Level = 0.0;       // water surface, cm above sea level
+	double Depth = 80.0;      // of the bed under the surface, cm
+	double HalfWidth = 150.0; // cm
+	int32 Lake = INDEX_NONE;  // the lake this point crosses
+	bool bFall = false;       // the water falls between this point and the next
+};
+
+enum class EPlanetCourseEnd : uint8 { Sea, Course, Lake };
+
+struct FPlanetCourse
+{
+	TArray<FPlanetRiverNode> Nodes;
+	EPlanetCourseEnd End = EPlanetCourseEnd::Sea;
+	int32 Joins = INDEX_NONE;     // the course this one flows into
+	int32 JoinNode = INDEX_NONE;  // and where
+};
+
+/** A filled hollow: the cells under water on a flat grid laid at its deepest point. */
+struct FPlanetLake
+{
+	FVector Dir = FVector::UpVector;
+	FVector East = FVector::ForwardVector;
+	FVector North = FVector::RightVector;
+	double Level = 0.0;
+	double Cell = 600.0;
+	double Reach = 0.0;       // farthest cell from Dir, cm
+	TSet<FIntPoint> Cells;
+};
+
+struct FPlanetFall
+{
+	FVector Dir = FVector::UpVector;
+	double Top = 0.0, Bottom = 0.0;
+	int32 Course = 0, Node = 0;
+};
+
+/**
+ * Rivers, lakes and waterfalls of a planet (R88, first version of docs/specs/cascades.md): from each source
+ * the water follows the steepest way down until the sea, another course or a lake. Deterministic, built once
+ * from the relief and then read only, so worker threads may share it.
+ */
+class CODEXMCPTEST_API FPlanetHydrology
+{
+public:
+	using FRelief = TFunctionRef<double(const FVector&)>;
+
+	static constexpr double Step = 600.0;          // between two points of a course, cm
+	static constexpr double FallDrop = 300.0;      // a waterfall loses at least this, cm
+	static constexpr double FallSlope = 0.6;       // 3 m over 5 m
+	static constexpr double Influence = 4000.0;    // how far a course shapes the ground, cm
+
+	TArray<FPlanetCourse> Courses;
+	TArray<FPlanetLake> Lakes;
+	TArray<FPlanetFall> Falls;
+
+	/** Traces one course per source over Height (cm above sea level) on a planet of this radius. */
+	void Build(FRelief Height, double Radius, const TArray<FVector>& Sources);
+
+	/** The ground once the bed, the banks and the valley are cut into it. */
+	double Carve(const FVector& Dir, double Height) const;
+
+	struct FWaterAt
+	{
+		double Level = 0.0;              // water surface, cm above sea level
+		FVector Flow = FVector::ZeroVector;  // planet space, cm/s
+		bool bLake = false;
+		bool bFall = false;
+	};
+	/** Whether a course or a lake covers Dir. Ground above the returned level stays dry. */
+	bool Water(const FVector& Dir, FWaterAt& Out) const;
+
+	/** Distance to the nearest channel edge, cm, negative inside it; Influence or more when far. */
+	double BankDistance(const FVector& Dir) const;
+
+	double GetRadius() const { return Radius; }
+
+private:
+	struct FSegment { int32 Course; int32 Node; };
+
+	double Radius = 300000.0;
+	TMap<FIntVector, TArray<FSegment>> Index;
+
+	bool Trace(FRelief Height, const FVector& Source);
+	void Finish();
+	const TArray<FSegment>* Near(const FVector& Dir) const;
+	/** Nearest point of a segment to P: distance and place along it; false before the lip of a fall. */
+	bool Project(const FSegment& Segment, const FVector& P, double& Distance, double& Along) const;
+	int32 LakeAt(const FVector& Dir) const;
+};
