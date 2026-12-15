@@ -184,10 +184,10 @@ void UPlanetReentry::TickComponent(float Dt, ELevelTick TickType, FActorComponen
 	// Riding, the passenger is part of the vehicle: nothing of their own.
 	const bool bRiding = GetOwner()->GetAttachParentActor() != nullptr;
 	const bool bEntering = !bRiding && StepEntry(Entry, Altitude, DownSpeed, bGrounded, Dt);
-	const float Forced = CVarEntryHeat.GetValueOnGameThread();
-	const float Wanted = Forced >= 0.f && !bRiding ? Forced : bEntering && DownSpeed > 0.0 ? Glow(Velocity.Size(), Altitude) : 0.f;
+	const float ForcedHeat = CVarEntryHeat.GetValueOnGameThread();
+	const float Wanted = ForcedHeat >= 0.f && !bRiding ? ForcedHeat : bEntering && DownSpeed > 0.0 ? Glow(Velocity.Size(), Altitude) : 0.f;
 	// Fades in and out in the air; on landing it is gone at once.
-	Heat = bGrounded && Forced < 0.f ? 0.f : FMath::FInterpTo(Heat, Wanted, Dt, 4.f);
+	Heat = bGrounded && ForcedHeat < 0.f ? 0.f : FMath::FInterpTo(Heat, Wanted, Dt, 4.f);
 
 	if (Heat <= 0.02f)
 	{
