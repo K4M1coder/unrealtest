@@ -172,6 +172,17 @@ class Describe(unittest.TestCase):
         answer = '- C1 [inconnu] a\n# Essais\n- C2 [inconnu] b\n'
         self.assertEqual(describe.document(answer), answer)
 
+    def test_a_code_block_of_the_specification_is_never_cut(self):
+        spec = '# T\n\n```\na\n```\n\n## Exigences\n- E1 [inconnu] x\n'
+        # A block quoted and closed before the title wraps nothing.
+        self.assertEqual(describe.document('Lu :\n```\nls\n```\n\n' + spec), spec)
+        # A wrapper that was never closed has no closing to look for.
+        self.assertEqual(describe.document('```markdown\n' + spec), spec)
+
+    def test_a_badly_written_rule_before_a_heading_is_not_dropped(self):
+        answer = '- **C1** [observé] a\n# Essais\n- C2 [inconnu] b\n'
+        self.assertEqual(describe.document(answer), answer)
+
     def test_output_inside_the_project_or_a_strange_name_is_refused(self):
         root = project()
         with self.assertRaises(describe.Refused):

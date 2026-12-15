@@ -52,7 +52,8 @@ juste au-dessus (la demande sur son entrée, la spec sur sa sortie), puis contr�
 et des preuves `fichier:ligne` qui existent ; une
 exigence écrite sous une autre forme (grasse, indentée) est signalée « illisible », et un chemin écrit depuis le
 dossier au-dessus de la copie (`project/…`) est ramené au projet. Une exigence coupée sur des lignes indentées est lue
-en entier, et ce qui entoure la spécification dans la réponse (phrase d’introduction, bloc de code) n’est pas gardé.
+en entier, et ce qui précède le titre `# …` de la spécification (phrase d’introduction, ouverture d’un bloc de code)
+n’est pas gardé, ni ce qui suit la fermeture de ce bloc.
 Exemple, lecture seule et sans serveur MCP :
 `--agent "claude -p --tools Read,Glob,Grep --allowedTools Read,Glob,Grep --strict-mcp-config"`
 (`--allowedTools` seul n’enlève pas les autres outils : des commandes Bash de lecture ont été exécutées à l’essai).
@@ -65,7 +66,7 @@ projet.
 `adopt` écrit hors du projet : `features.md`, `memory/constitution.md`, `specs/NNN-nom/spec.md`, `reviews/`, `revisions/` (versions refusées puis corrigées, `--revisions` fois au plus), et dit
 les fichiers de code qu’aucune spec ne couvre. `cases` et `withheld` disent ce qui n’a pas été copié (`--evaluator` pour l’avis).
 Ce qui est déjà écrit n’est pas redemandé : après un arrêt, relancez
-la même commande. Un texte redemandé parce que son fichier manque perd ses anciennes relectures ; si vous copiez
+la même commande. Un texte redemandé parce que son fichier manque perd ses anciennes relectures et les corrections qui en découlaient ; si vous copiez
 un `--out`, copiez aussi `revisions/`, sinon les corrections sont refaites. Un écart « bloquant » du relecteur donne le code de sortie 1.
 
 `flow start CHEMIN --agent claude --task T001` ouvre la branche `agent/claude/T001` dans un `git worktree` à côté
@@ -82,8 +83,9 @@ rubriques non publiées (retrait : majeur, mineur avant 1.0 ; ajout ou changemen
 `rules start CHEMIN` écrit les règles (DDD, SDD, TDD, SOLID, KISS, DRY, SMART, PDCA) dans
 `.specify/memory/engineering.md` sans rien remplacer ; `rules check CHEMIN [--since REV]` contrôle ce qu’un
 programme peut voir : spécification avec critères d’acceptation, tâches qui nomment un fichier, commits de code
-accompagnés d’un essai (retirer un essai n’en est pas un) et d’une tâche qui existe dans un `tasks.md`. Un projet sans
-spécification ne passe pas. Le reste se juge par la relecture d’un autre agent, et l’outil le dit.
+accompagnés d’un essai (retirer un essai, ou le renommer sans le changer, n’en est pas un) et d’une tâche qui existe
+dans un `specs/*/tasks.md`. Seuls comptent les fichiers sous `CHEMIN`, même s’il n’est qu’un dossier du dépôt. Un
+projet sans spécification ne passe pas. Le reste se juge par la relecture d’un autre agent, et l’outil le dit.
 
 `finish` copie les fichiers désignés (désignez aussi `specs/`, les réglages et les données que les essais lisent),
 fait travailler l’agent dans cette copie (`--agent "claude -p --permission-mode acceptEdits --strict-mcp-config"`),

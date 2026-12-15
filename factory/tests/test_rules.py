@@ -94,6 +94,22 @@ class Rules(unittest.TestCase):
         commit(root, 'feat: sum (T001)', {'src/sum.py': 'x = 2\n'})
         self.assertEqual([f.split(' : ', 1)[1] for f in rules.check(root, since)], ['code sans essai'])
 
+    def test_renaming_a_test_as_it_is_brings_none(self):
+        root = repository(dict(SOUND, **{'tests/test_sum.py': 'pass\n'}))
+        since = git(root, 'rev-parse', 'HEAD')
+        git(root, 'mv', 'tests/test_sum.py', 'tests/test_other.py')
+        commit(root, 'feat: sum (T001)', {'src/sum.py': 'x = 2\n'})
+        self.assertEqual([f.split(' : ', 1)[1] for f in rules.check(root, since)], ['code sans essai'])
+
+    def test_a_project_in_a_folder_of_a_repository_is_checked_on_its_commits_only(self):
+        root = repository({'sub/' + name: text for name, text in SOUND.items()})
+        since = git(root, 'rev-parse', 'HEAD')
+        commit(root, 'feat: elsewhere (T500)', {'other/a.py': 'x = 1\n'})
+        self.assertEqual(rules.check(root / 'sub', since), [])
+        # The folders above the project do not make its code a test.
+        commit(root, 'feat: sum (T001)', {'sub/src/sum.py': 'x = 2\n'})
+        self.assertEqual([f.split(' : ', 1)[1] for f in rules.check(root / 'sub', since)], ['code sans essai'])
+
     def test_a_name_git_would_escape_is_still_seen(self):
         root = repository(SOUND)
         since = git(root, 'rev-parse', 'HEAD')

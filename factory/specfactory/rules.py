@@ -67,8 +67,11 @@ def tasks(root):
 
 def commits(root, since):
     # Unescaped names (an accent would hide a file), and what was done to each: a removed test proves nothing.
-    done = inventory.git(root, '-c', 'core.quotepath=false', 'log', '--reverse', '--no-merges', '--no-renames',
-                         '--name-status', '--format=%x01%h%x09%s', '%s..HEAD' % since, '--')
+    # Only what is under the project, named from it: it may be one folder of a repository. A file moved as it is
+    # keeps both its names on the line.
+    done = inventory.git(root, '-c', 'core.quotepath=false', 'log', '--reverse', '--no-merges', '--full-history',
+                         '--relative', '--find-renames=100%', '--name-status', '--format=%x01%h%x09%s',
+                         '%s..HEAD' % since, '--', '.')
     if done.returncode:
         raise Refused('historique illisible depuis %s' % since)
     problems, known = [], tasks(root)
@@ -81,9 +84,9 @@ def commits(root, since):
         if not cited:
             problems.append('%s : aucune tâche citée' % short)
         problems += ['%s : tâche inconnue %s' % (short, ident) for ident in cited if ident not in known]
-        changes = [(line[0], inventory.kind_of(line.split('\t', 1)[1])) for line in files]
-        if any(kind == 'source' for _, kind in changes) and not any(
-                kind == 'test' and done_to != 'D' for done_to, kind in changes):
+        changes = [line.split('\t') for line in files]
+        if any(inventory.kind_of(name) == 'source' for _, *names in changes for name in names) and not any(
+                inventory.kind_of(names[-1]) == 'test' and done_to[0] not in 'DR' for done_to, *names in changes):
             problems.append('%s : code sans essai' % short)
     return problems
 

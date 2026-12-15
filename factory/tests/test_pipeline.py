@@ -128,6 +128,29 @@ class Revision(unittest.TestCase):
         _, calls = self.run_adopt(OBJECTS, self.out, self.root, revisions=1)
         self.assertEqual(calls, ['spec', 'revision'])
 
+    def test_a_revision_asked_again_takes_the_later_ones_with_it(self):
+        self.run_adopt(OBJECTS, self.out, self.root, revisions=2)
+        (self.out / 'revisions/001-addition.1.md').unlink()
+        _, calls = self.run_adopt(OBJECTS, self.out, self.root, revisions=2)
+        self.assertEqual(calls, ['revision', 'revision'])
+
+    def test_a_correction_asked_again_starts_from_the_version_that_was_refused(self):
+        self.run_adopt(OBJECTS, self.out, self.root, revisions=1)
+        (self.out / 'revisions/001-addition.1.md').unlink()
+        log = pathlib.Path(tempfile.mkdtemp()) / 'asked'
+        writer = agent('''
+pathlib.Path(%r).write_text(request, encoding="utf-8")
+print("- E1 [inconnu] r")
+''' % str(log))
+        adopt.adopt(self.root, writer, OBJECTS, self.out, revisions=1)
+        # The kept specification is the corrected one: the review was not about it.
+        self.assertNotIn('E2 [inconnu]', log.read_text(encoding='utf-8'))
+
+    def test_kept_corrections_are_read_back_under_a_lower_limit(self):
+        self.run_adopt(WANTS_SUBTRACTION, self.out, self.root, revisions=1)
+        report, calls = self.run_adopt(WANTS_SUBTRACTION, self.out, self.root)
+        self.assertEqual((report['problems'], calls), ([], []))
+
     def test_no_revision_unless_asked_for(self):
         report, calls = self.run_adopt(WANTS_SUBTRACTION, self.out, self.root)
         self.assertEqual(calls.count('revision'), 0)

@@ -12,7 +12,7 @@ HEADINGS = {'Removed': 2, 'Supprimé': 2, 'Added': 1, 'Ajouté': 1, 'Changed': 1
             'Déprécié': 1, 'Fixed': 0, 'Corrigé': 0, 'Security': 0, 'Sécurité': 0}
 SECTION = re.compile(r'^## +\[?([^\]\n]+?)\]?(?: +- +(\S+)(?: +\[YANKED\])?)? *$', re.M)
 # A line meant as a section title: one that SECTION does not read would be passed over.
-TITLE = re.compile(r'^##(?!#).*$', re.M)
+TITLE = re.compile(r'^ {0,3}##(?!#).*$', re.M)
 VERSION = re.compile(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)')
 START = '''# Changelog
 
