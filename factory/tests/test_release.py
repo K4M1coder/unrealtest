@@ -55,6 +55,11 @@ class Release(unittest.TestCase):
         with self.assertRaises(release.Refused):
             release.release(project(log), DAY)
 
+    def test_an_indented_title_is_not_passed_over(self):
+        # Markdown reads up to three spaces before « ## » as the same title.
+        log = LOG.replace('## [1.2.3]', '   ## [1.2.3]')
+        self.assertIn('titre de section illisible : ## [1.2.3] - 2026-01-01', release.check(project(log)))
+
     def test_a_withdrawn_version_is_still_a_version(self):
         root = project(LOG.replace('2026-01-01', '2026-01-01 [YANKED]'))
         self.assertEqual(release.check(root), [])

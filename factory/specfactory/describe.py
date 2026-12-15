@@ -62,12 +62,15 @@ def rooted(text, work):
 def document(answer):
     """The specification within an answer: from its title, without the words or the code fence around it."""
     title = re.search(r'^# ', answer, re.M)
-    # A heading that comes after requirements is a section, not the title: nothing is dropped.
-    if not title or REQUIREMENT.search(answer, 0, title.start()):
+    if not title:
         return answer
     before, text = answer[:title.start()], answer[title.start():]
-    if re.search(r'^```', before, re.M):
-        # The fence that was opened before the title closes at the last one; what follows it is talk.
+    # A heading that comes after requirements, well written or not, is a section: nothing is dropped.
+    if any(REQUIREMENT.match(line) or LOOSE.match(line) for line in before.splitlines()):
+        return answer
+    # An odd number of fence lines leaves one open. Opened before the title, it closes at the last one, and what
+    # follows is talk. A text that does not close it has an even number: its last block is its own.
+    if all(len(re.findall(r'^```', part, re.M)) % 2 for part in (before, text)):
         closed = list(re.finditer(r'^``` *$', text, re.M))
         text = text[:closed[-1].start()] if closed else text
     return text

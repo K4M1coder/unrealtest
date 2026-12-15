@@ -61,6 +61,12 @@ def kept(path, produce):
     return text
 
 
+def numbered(folder, name):
+    """The corrections, or their reviews, that `folder` keeps for a feature, by their number."""
+    found = ((path.name[len(name) + 1:-len('.md')], path) for path in folder.glob(name + '.*.md'))
+    return {int(number): path for number, path in found if number.isdigit()}
+
+
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     # Written aside then renamed: an interruption leaves no half document to be taken for a whole one.
@@ -126,12 +132,21 @@ def adopt(project, writer, reviewer, out, with_docs=True, exclude=(), max_featur
             # Reviews and refused versions are not documents of the feature: they must not count as covering anything.
             review = kept(out / 'reviews' / (name + '.md'),
                           lambda: describe.ask(reviewer, work, REVIEW + spec, timeout))
-            for turn in range(1, revisions + 1):
+            # Corrections already kept are read back even beyond the limit: the review of an earlier text would
+            # otherwise be reported against the specification they led to.
+            for turn in range(1, max([revisions, *numbered(out / 'revisions', name)]) + 1):
                 if not blocking(review):
                     break
-                kept(out / 'revisions' / ('%s.%d.md' % (name, turn - 1)), lambda: spec)
                 if not (out / 'revisions' / ('%s.%d.md' % (name, turn))).is_file():
-                    (out / 'reviews' / ('%s.%d.md' % (name, turn))).unlink(missing_ok=True)
+                    if turn > revisions:
+                        break
+                    # Asked again, it takes with it its reviews and everything that was derived from it.
+                    for folder_of in ('revisions', 'reviews'):
+                        for number, old in numbered(out / folder_of, name).items():
+                            if number >= turn:
+                                old.unlink()
+                # What is corrected is the version the review is about, not the last one written in spec.md.
+                spec = kept(out / 'revisions' / ('%s.%d.md' % (name, turn - 1)), lambda: spec)
                 asked = '%s\n%s\nSpécification refusée :\n%s\nÉcarts :\n%s' % (REVISE, request, spec, review)
                 spec = kept(out / 'revisions' / ('%s.%d.md' % (name, turn)),
                             lambda: specified(asked))
