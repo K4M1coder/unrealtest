@@ -31,6 +31,11 @@ int32 PlanetDetail::FinestLevel(double Radius, double MaxSpacing, int32 RootLeve
 	return FMath::Max(RootLevel, FMath::CeilToInt32(FMath::Log2(Squares) - 1e-9));
 }
 
+int32 PlanetDetail::ScatterShift(double Radius)
+{
+	return FMath::Max(0, FMath::RoundToInt32(FMath::Log2(Radius / 300000.0)));
+}
+
 void PlanetDetail::FGovernor::Update(double FrameMs, double Dt)
 {
 	// Between the two thresholds nothing accumulates, which prevents oscillation.

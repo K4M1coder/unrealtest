@@ -111,6 +111,22 @@ bool FPlanetFinestLevelTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetScatterShiftTest, "CodexMCPTest.Detail.ScatterShift", DetailTestFlags)
+bool FPlanetScatterShiftTest::RunTest(const FString&)
+{
+	TestEqual(TEXT("3 km"), PlanetDetail::ScatterShift(300000.0), 0);
+	TestEqual(TEXT("30 km"), PlanetDetail::ScatterShift(3000000.0), 3);
+	TestEqual(TEXT("100 km"), PlanetDetail::ScatterShift(10000000.0), 5);
+	TestEqual(TEXT("a smaller planet is not coarser"), PlanetDetail::ScatterShift(100000.0), 0);
+	// A cell keeps about its size in metres (a quarter of the circumference, over two to the level), whatever the radius.
+	for (const double Radius : { 300000.0, 1000000.0, 3000000.0, 10000000.0, 20000000.0 })
+	{
+		const double Cell = Radius / double(1 << PlanetDetail::ScatterShift(Radius));
+		TestTrue(TEXT("the cell stays within 1.5 of its size at 3 km"), Cell > 300000.0 / 1.5 && Cell < 300000.0 * 1.5);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetGovernorTest, "CodexMCPTest.Detail.Governor", DetailTestFlags)
 bool FPlanetGovernorTest::RunTest(const FString&)
 {

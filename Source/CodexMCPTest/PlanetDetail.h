@@ -36,6 +36,13 @@ namespace PlanetDetail
 	 */
 	int32 FinestLevel(double Radius, double MaxSpacing = 240.0, int32 RootLevel = 3);
 
+	/**
+	 * Levels the vegetation cells go deeper by on a bigger planet, so that a cell keeps its size in metres and the
+	 * plants their density per hectare (docs/specs/planete-100km.md, step 5): the radius over 3 km, as a power of two.
+	 * 0 at 3 km, 3 at 30 km, 5 at 100 km.
+	 */
+	int32 ScatterShift(double Radius);
+
 	/** Lowers the detail factor when frames are too slow, raises it back slowly. */
 	struct FGovernor
 	{

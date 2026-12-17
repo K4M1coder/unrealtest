@@ -214,7 +214,8 @@ namespace
 			Shape.Biome(Middle, Lift, Shape.Weights(Middle, Lift, 1.0))));
 
 		// Several tiers may share a cell size: the cell then holds all of them.
-		auto Here = [&Key](const FPlanetSpecies& S) { return S.Mesh && S.Tier >= 0 && S.Tier < TierCount && TierLevel[S.Tier] == Key.Level; };
+		const int32 Shift = PlanetDetail::ScatterShift(Shape.Radius);
+		auto Here = [&Key, Shift](const FPlanetSpecies& S) { return S.Mesh && S.Tier >= 0 && S.Tier < TierCount && TierLevel[S.Tier] + Shift == Key.Level; };
 
 		// Highest summed density over the biomes decides how many candidates to draw.
 		constexpr int32 BiomeCount = int32(EPlanetBiome::Count);
@@ -1165,6 +1166,8 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 
 	TSet<FPlanetKey> Wanted;
 	TArray<TPair<double, FPlanetKey>> Ordered;
+	// On a bigger planet the cells go deeper, to keep their size in metres.
+	const int32 Shift = PlanetDetail::ScatterShift(Shape.Radius);
 	for (int32 Tier = 0; Tier < TierCount && Tier < TierRadius.Num() && Species.Num() > 0; ++Tier)
 	{
 		// Grass that stops a few metres away reads as a bug: the governor may only trim it.
@@ -1181,7 +1184,7 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 			const double Distance = FVector::Dist(Anchor, KeyDir(Key, 0.5, 0.5) * (Shape.Radius + Ground));
 			const double Reach = Key.Level == 0 ? Shape.Radius * 1.2 : Size * 0.75;
 			if (Distance - Reach > Range) continue;
-			if (Key.Level < TierLevel[Tier])
+			if (Key.Level < TierLevel[Tier] + Shift)
 			{
 				for (int32 i = 0; i < 4; ++i) Stack.Add(Key.Child(i));
 			}
