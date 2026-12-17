@@ -389,7 +389,7 @@ for (int o = 0; o < 4; ++o)
     float3 q = (P - current * drift) / (fine ? 47.0 : 190.0) + t * float3(0.04, -0.03, 0.02) * (fine + 1.0) + (o < 2 ? 0.0 : 7.3);
     float3 c = floor(q), f = frac(q);
     f = f * f * (3.0 - 2.0 * f);
-    #define H3(v) frac(sin(dot(v, float3(12.9898, 78.233, 37.719))) * 43758.5453)
+    #define H3(v) (float(Ripple.Hash(asuint(int3(v))).x >> 8u) / 16777215.0)
     float n = lerp(lerp(lerp(H3(c), H3(c + float3(1,0,0)), f.x), lerp(H3(c + float3(0,1,0)), H3(c + float3(1,1,0)), f.x), f.y),
                    lerp(lerp(H3(c + float3(0,0,1)), H3(c + float3(1,0,1)), f.x), lerp(H3(c + float3(0,1,1)), H3(c + float3(1,1,1)), f.x), f.y), f.z);
     #undef H3
@@ -401,7 +401,7 @@ float foam = saturate((0.07 - depth) * 20.0) * saturate(surf * 0.5 + breakup * 0
 float3 gq = P / 3700.0 + t * float3(0.03, -0.02, 0.015);
 float3 gc = floor(gq), gf = frac(gq);
 gf = gf * gf * (3.0 - 2.0 * gf);
-#define H3(v) frac(sin(dot(v, float3(12.9898, 78.233, 37.719))) * 43758.5453)
+#define H3(v) (float(Ripple.Hash(asuint(int3(v))).x >> 8u) / 16777215.0)
 float gust = lerp(lerp(lerp(H3(gc), H3(gc + float3(1,0,0)), gf.x), lerp(H3(gc + float3(0,1,0)), H3(gc + float3(1,1,0)), gf.x), gf.y),
                   lerp(lerp(H3(gc + float3(0,0,1)), H3(gc + float3(1,0,1)), gf.x), lerp(H3(gc + float3(0,1,1)), H3(gc + float3(1,1,1)), gf.x), gf.y), gf.z);
 #undef H3

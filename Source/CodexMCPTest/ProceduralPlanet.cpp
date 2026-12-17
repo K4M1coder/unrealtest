@@ -425,8 +425,12 @@ void AProceduralPlanet::Regenerate()
 {
 	Clear();
 	Initialise();
-	// A planet resized in play (tests, tools) takes its sky along.
-	if (UWorld* World = GetWorld(); World && World->IsGameWorld() && HasActorBegunPlay()) SinkAtmosphereGround();
+	// A planet resized in play (tests, tools) takes its sky and its parked vehicles along: they were set down on the old ground.
+	if (UWorld* World = GetWorld(); World && World->IsGameWorld() && HasActorBegunPlay())
+	{
+		SinkAtmosphereGround();
+		SpawnVehicles();
+	}
 }
 
 void AProceduralPlanet::PostRegisterAllComponents()
