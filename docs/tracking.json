@@ -2725,7 +2725,7 @@
    "id": "T173",
    "milestone": "M7",
    "title": "Neige progressive : references photo par stade (decor, objet, personnage), puis accumulation reproduite en jeu (R77)",
-   "status": "todo",
+   "status": "blocked",
    "agent": "",
    "criteria": [
     "G15",
@@ -2734,8 +2734,8 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "",
-   "updated": "2026-12-14"
+   "note": "Fait (2584194), a juger en jeu : neige progressive (stades 0,02/0,25/0,55/0,85, orientation, abri, canopee), 5 photos locales Saved/SnowRefs (hors depot), preuves docs/preuves/T173.md ; restes : sol sous toit non protege, pas d'epaisseur geometrique, epaisseur voiture/rochers non vue",
+   "updated": "2026-12-17"
   },
   {
    "id": "T174",

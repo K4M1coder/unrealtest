@@ -216,7 +216,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T126 · Étoiles et galaxie déterministes, voyage entre étoiles (spec puis code) — G25, D11 (après T106, T125)
 - [ ] T127 · Origine flottante continue dans l’espace entre les corps — D13 (après T105, T114)
 - [x] T171 · Humidité et neige : rien sur la partie immergée, séchage jusqu'au niveau entretenu par l'apport d'eau, neige sur tout sauf sous l'eau — G15, G16, G17, G18
-- [ ] T173 · Neige progressive : references photo par stade (decor, objet, personnage), puis accumulation reproduite en jeu (R77) — G15, G17, G18
+- [!] T173 · Neige progressive : references photo par stade (decor, objet, personnage), puis accumulation reproduite en jeu (R77) — G15, G17, G18 — Fait (2584194), a juger en jeu : neige progressive (stades 0,02/0,25/0,55/0,85, orientation, abri, canopee), 5 photos locales Saved/SnowRefs (hors depot), preuves docs/preuves/T173.md ; restes : sol sous toit non protege, pas d'epaisseur geometrique, epaisseur voiture/rochers non vue
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 

@@ -20,12 +20,16 @@ spécification (l’usine) et le jeu avancent tous les deux, en alternance.
 Ensuite, alterner jeu et framework.
 
 ### Attend le titulaire
-- À juger en jeu : houle et rouleaux (T177, T176), eau (T174, T170), nage de côté (T163). Clips de nage à choisir (T175), crawl à trouver.
+- À juger en jeu : neige (T173), houle et rouleaux (T177, T176), eau (T174, T170), nage de côté (T163). Clips de nage à choisir (T175), crawl à trouver.
 - Véhicules à juger (T179 à T181) ; garde-t-il sa réimportation de `Content/Vehicles/SportsCar/*` ?
 - Framework : préversions SemVer ? première version quand `VERSION` existe sans changelog ?
 - Planète : hauteurs de départ ; les autres corps restent-ils à 1 % ?
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-17 (nuit, suite) — Claude (neige progressive T173)
+- `2584194` loi `PlanetSnow` (C++ et `snow.hlsl`) : stades, orientation, abri (toit < 6 m, canopée −30 %), épaisseur jusqu'à 30 cm ; 10 matériaux de décor et `M_PlanetWet` reconstruits ; essais `Snow.*`. Références : 5 photos CC en local (`Saved/SnowRefs`, hors dépôt), notes dans `docs/veille/neige.md`.
+- Restes : sol sous toit non protégé, pas d'épaisseur géométrique, motif fixé au monde sur la végétation, épaisseur voiture/rochers non vue. `M_PlanetOcean`, `M_PlanetRiver`, `M_PlanetMark` reconstruits par le script mais non commités.
 
 ### 2026-12-17 (nuit) — Claude (houle T177, rouleaux T176)
 - `6c89282` houle selon l'exposition (0,65 distance à la côte + 0,35 profondeur), même formule en C++ et dans `M_PlanetOcean` ; eau ouverte 26/84/90 % à 3/30/100 km ; 14 sphères suivent la surface.
