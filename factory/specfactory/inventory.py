@@ -66,7 +66,10 @@ def environment():
 def git(root, *args):
     """Git on a project that is not trusted: its settings can name commands for Git to run."""
     env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
-    env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull, GIT_OPTIONAL_LOCKS='0')
+    # An empty whitelist beats any protocol.<name>.allow the repository sets; a partial clone could otherwise fetch
+    # a missing object through a command it names.
+    env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull, GIT_OPTIONAL_LOCKS='0',
+               GIT_ALLOW_PROTOCOL='', GIT_NO_LAZY_FETCH='1')
     safe = ['-c', 'core.fsmonitor=false', '-c', 'core.untrackedCache=false', '-c', 'core.hooksPath=' + os.devnull,
             '-c', 'protocol.allow=never']
     command = executable('git')

@@ -154,3 +154,33 @@ class Inventory(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class UntrustedGit(unittest.TestCase):
+    def test_a_missing_object_never_makes_git_run_the_command_a_repository_names(self):
+        import subprocess, tempfile, pathlib
+        root = pathlib.Path(tempfile.mkdtemp())
+        marker = root.parent / (root.name + '.ran')
+
+        def plain(*args):
+            return subprocess.run(['git', '-C', str(root), *args], capture_output=True, text=True)
+
+        plain('init', '-q', '-b', 'main')
+        (root / 'a.txt').write_text('hello\n', encoding='utf-8')
+        plain('add', '-A')
+        plain('-c', 'user.name=t', '-c', 'user.email=t@localhost', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'x')
+        blob = plain('rev-parse', 'HEAD:a.txt').stdout.strip()
+        loose = root / '.git' / 'objects' / blob[:2] / blob[2:]
+        loose.chmod(0o666)
+        loose.unlink()
+        # A partial clone: the missing object is fetched from the promisor remote, here a command.
+        command = 'ext::touch %s' % marker.as_posix()
+        for key, value in (('core.repositoryformatversion', '1'), ('extensions.partialClone', 'origin'),
+                           ('remote.origin.url', command), ('remote.origin.promisor', 'true'),
+                           ('protocol.ext.allow', 'always')):
+            plain('config', key, value)
+        plain('cat-file', '-p', blob)
+        self.assertTrue(marker.exists(), 'the trap itself does not work, the test would prove nothing')
+        marker.unlink()
+        inventory.git(root, 'cat-file', '-p', blob)
+        self.assertFalse(marker.exists())
+
