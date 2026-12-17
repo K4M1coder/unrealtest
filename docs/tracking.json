@@ -2868,7 +2868,7 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "Corrige dans l'arbre (GIT_ALLOW_PROTOCOL vide, GIT_NO_LAZY_FETCH, essai vu en echec puis 178 reussis), indexe mais NON commite : 1Password verrouille ; les deux exceptions d'inventory.py (ligne 36) et de tests/test_inventory.py (ligne 98) sont tombees, a redonner par le titulaire",
+   "note": "Corrige et commite (5eedded, 178 essais) ; reste : les exceptions d'inventory.py (ligne 36) et de tests/test_inventory.py (ligne 98) sont tombees, a redonner par le titulaire (cases .",
    "updated": "2026-12-17"
   }
  ],
