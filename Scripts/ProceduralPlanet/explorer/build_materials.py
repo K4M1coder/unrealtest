@@ -102,7 +102,9 @@ TEXTURES = {
     'SnowC': BRUSH + 'Snow/T_Snow_D', 'SnowN': BRUSH + 'Snow/T_Snow_N',
 }
 
-TERRAIN = r'''
+SNOW = open('h:/ue5.8/CodexMCPTest/Scripts/ProceduralPlanet/explorer/snow.hlsl', encoding='utf-8').read()
+
+TERRAIN = SNOW + r'''
 float3 n = normalize(N);
 float3 w = pow(abs(n), 4.0);
 w /= (w.x + w.y + w.z);
@@ -191,9 +193,13 @@ float puddle = saturate(filled * 4.0) * saturate((level - 0.97) * 60.0) * smooth
 // The sea covers what lies below it: no puddle there, and nothing to shine like one.
 puddle *= 1.0 - sunk;
 ground *= 1.0 - puddle * 0.35;
-float cover = SnowCover * saturate((level - 0.55) * 3.0) * (1.0 - washed);
+// Settled snow by stage: dusting, patches, blanket, deep. The forest canopy keeps part of it off the floor.
+float snowDepth;
+float cover = SnowLaw.Mask(SnowCover, level, 0.3 * smoothstep(0.55, 0.95, lush), PT, snowDepth) * (1.0 - washed) * (1.0 - sunk);
 ground = lerp(ground, snow * 1.15, cover);
 snowAmount = max(snowAmount, cover);
+// Thick snow rounds the ground off: the detail normals fade.
+float smoothing = saturate(snowDepth / 18.0) * cover;
 
 // Detail normals, same projections (whiteout blend).
 #define NRM(T, S, U) (Texture2DSample(T, T##Sampler, U / (S)).rg * 2.0 - 1.0)
@@ -209,7 +215,7 @@ detail = lerp(detail, sN, sandAmount);
 detail = lerp(detail, rN * 1.4, rockAmount);
 detail = lerp(detail, nN * 0.6, snowAmount);
 float fade = 1.0 - saturate((dist - 4000.0) / 20000.0) * 0.7;
-NormalOut = normalize(n + detail * 0.9 * fade);
+NormalOut = normalize(n + detail * 0.9 * fade * (1.0 - 0.8 * smoothing));
 
 Roughness = lerp(0.92, 0.78, rockAmount);
 Roughness = lerp(Roughness, 0.3, smoothstep(0.45, 0.85, water));

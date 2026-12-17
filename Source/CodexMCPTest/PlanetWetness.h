@@ -33,6 +33,7 @@ namespace PlanetWetness
 		float WindCmS = 0.f;
 		bool bSubmerged = false;
 		float Baseline = 0.1f;       // the water this place settles back to
+		float Shelter = 0.f;         // 0 open sky .. 1 roofed: how much of the falling snow is kept off
 	};
 
 	/** Something standing up, which may wade: wet by the sky above, and apart from the feet to the line it reached. */
@@ -53,4 +54,23 @@ namespace PlanetWetness
 	CODEXMCPTEST_API float GroundBaseline(const FPlanetClimate& Climate, EPlanetBiome Biome);
 	/** The same at a given height above sea level: banks and shores stay wet. */
 	CODEXMCPTEST_API float ShoreBaseline(const FPlanetClimate& Climate, EPlanetBiome Biome, double HeightCm);
+}
+
+/**
+ * How snow settles, from photographs of every stage (docs/veille/neige.md): a dusting speckles the tops, patches
+ * leave bare spots, a blanket joins them, deep snow rounds everything and clings to walls. The same law is
+ * written in the materials (M_PlanetTerrain, vegetation, M_PlanetWet): keep them equal.
+ */
+namespace PlanetSnow
+{
+	enum class EStage : uint8 { Clear, Dusting, Patches, Blanket, Deep };
+
+	/** Stage of a cover from 0 to 1. */
+	CODEXMCPTEST_API EStage StageOf(float Cover);
+	/** Settled thickness in cm on a surface whose normal has Up (-1..1) along the vertical. */
+	CODEXMCPTEST_API float DepthCm(float Cover, float Up);
+	/** What a surface can hold of the cover: tops first, slopes sooner shed, walls only when deep, roofs keep it off. */
+	CODEXMCPTEST_API float Reach(float Cover, float Up, float Shelter);
+	/** 1 where snow lies, 0 where the surface shows, for a noise sample from 0 to 1 (soft edge). */
+	CODEXMCPTEST_API float Mask(float Reach, float Noise);
 }

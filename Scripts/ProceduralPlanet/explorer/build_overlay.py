@@ -5,12 +5,15 @@ import unreal
 FOLDER = '/Game/ProceduralPlanet/Explorer'
 MEL = unreal.MaterialEditingLibrary
 
-CODE = """
+SNOW = open('h:/ue5.8/CodexMCPTest/Scripts/ProceduralPlanet/explorer/snow.hlsl', encoding='utf-8').read()
+
+CODE = SNOW + """
 // Below the line the body waded to, its own water and snow; above, what the sky left.
 bool low = World.z < LineZ;
 float water = max(Water, low ? LineWater : 0.0);
 float wet = saturate((water - 0.2) / 0.6);
-float cover = (low ? LineSnow : Snow) * saturate((Normal.z - 0.15) * 1.8);
+float depth;
+float cover = SnowLaw.Mask(low ? LineSnow : Snow, Normal.z, 0.0, World - Origin, depth);
 float film = wet * 0.38;
 // Skin is warm and keeps no snow; the top of the head is under the hair and takes no film at all.
 if (Skin > 0.5) { cover = 0.0; film *= 1.0 - smoothstep(0.35, 0.75, Normal.z); }
@@ -43,6 +46,7 @@ def main():
     material.set_editor_property('used_with_morph_targets', True)
 
     sources = {'World': node(material, unreal.MaterialExpressionWorldPosition, -700, -200),
+               'Origin': node(material, unreal.MaterialExpressionObjectPositionWS, -700, -320),
                'Normal': node(material, unreal.MaterialExpressionVertexNormalWS, -700, -80)}
     for row, name in enumerate(('Water', 'Snow', 'LineZ', 'LineWater', 'LineSnow', 'SeaZ', 'Skin')):
         sources[name] = node(material, unreal.MaterialExpressionScalarParameter, -700, 60 + row * 100,

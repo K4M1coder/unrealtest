@@ -12,7 +12,8 @@ MEL = unreal.MaterialEditingLibrary
 TAG = 'PlanetWetness'
 PLACE_SLOT = 8
 
-WATER = 'float water = Forced >= 0.0 ? saturate(Forced) : saturate(Place + Soak);\n'
+SNOW = open('h:/ue5.8/CodexMCPTest/Scripts/ProceduralPlanet/explorer/snow.hlsl', encoding='utf-8').read()
+WATER = SNOW + 'float water = Forced >= 0.0 ? saturate(Forced) : saturate(Place + Soak);\n'
 
 COLOUR = WATER + """
 float3 colour = Original.rgb;
@@ -20,13 +21,17 @@ float parched = 1.0 - smoothstep(0.02, 0.1, water);
 colour = lerp(colour, dot(colour, float3(0.3, 0.59, 0.11)) * float3(1.7, 1.3, 0.65), parched * 0.8);
 colour *= 1.0 - saturate((water - 0.2) / 0.65) * 0.4;
 // Snow rests on what faces the sky; blades and leaf cards keep a dusting.
-float cover = SnowCover * saturate(abs(Normal.z) * 1.1 + 0.3);
+float depth;
+float cover = SnowLaw.Mask(SnowCover, Normal.z, 0.0, LWCToFloat(GetWorldPosition(Parameters)), depth);
+// Blades, leaf cards and thin branches catch a share on every face.
+cover = max(cover, SnowCover * 0.35 * saturate(1.0 - abs(Normal.z)) * smoothstep(0.1, 0.6, SnowCover));
 return lerp(colour, float3(0.74, 0.76, 0.80), cover);
 """
 
 ROUGHNESS = WATER + """
 float rough = lerp(Original, min(Original, 0.42), smoothstep(0.4, 0.85, water));
-return lerp(rough, 0.6, SnowCover * saturate(abs(Normal.z) * 1.1 + 0.3));
+float depth;
+return lerp(rough, 0.6, SnowLaw.Mask(SnowCover, Normal.z, 0.0, LWCToFloat(GetWorldPosition(Parameters)), depth));
 """
 
 

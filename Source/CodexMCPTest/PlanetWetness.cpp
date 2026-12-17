@@ -43,7 +43,7 @@ namespace PlanetWetness
 
 		if (Exposure.TemperatureC <= 1.0)
 		{
-			After.Snow = FMath::Min(1.f, After.Snow + float(Exposure.Snow * Dt / CoverSeconds));
+			After.Snow = FMath::Min(1.f, After.Snow + float(Exposure.Snow * (1.f - Exposure.Shelter) * Dt / CoverSeconds));
 		}
 		else
 		{
@@ -121,4 +121,43 @@ PlanetWetness::EFilm PlanetWetness::FilmOn(EMatter Matter, FName Mesh, bool bHai
 	// The names MetaHuman gives the meshes that are bare skin.
 	const bool bSkin = Matter == EMatter::Cloth && (Mesh == TEXT("Face") || Mesh == TEXT("Body"));
 	return bSkin ? EFilm::Skin : EFilm::Full;
+}
+
+namespace PlanetSnow
+{
+	EStage StageOf(float Cover)
+	{
+		if (Cover < 0.02f) return EStage::Clear;
+		if (Cover < 0.25f) return EStage::Dusting;
+		if (Cover < 0.55f) return EStage::Patches;
+		if (Cover < 0.85f) return EStage::Blanket;
+		return EStage::Deep;
+	}
+
+	namespace
+	{
+		float Smooth(float A, float B, float X) { const float T = FMath::Clamp((X - A) / (B - A), 0.f, 1.f); return T * T * (3.f - 2.f * T); }
+
+		/** Share of the cover a face can keep: flat is 1, a wall only clings once the snow is deep. */
+		float Lean(float Cover, float Up)
+		{
+			const float Cling = 0.35f * Smooth(0.85f, 1.f, Cover);
+			return FMath::Max(Smooth(0.1f, 0.9f, Up), Up > -0.2f ? Cling : 0.f);
+		}
+	}
+
+	float DepthCm(float Cover, float Up)
+	{
+		return 30.f * Cover * Cover * Cover * Lean(Cover, Up);
+	}
+
+	float Reach(float Cover, float Up, float Shelter)
+	{
+		return Cover * Lean(Cover, Up) * (1.f - FMath::Clamp(Shelter, 0.f, 1.f));
+	}
+
+	float Mask(float ReachValue, float Noise)
+	{
+		return FMath::Clamp((ReachValue - Noise * 0.9f) / 0.1f, 0.f, 1.f);
+	}
 }

@@ -33,6 +33,8 @@ private:
 	PlanetWetness::EMatter Matter = PlanetWetness::EMatter::Hard;
 	bool bCovered = false;
 	float SinceCover = 0.f;
+	float SinceRoof = 1.f;
+	float Roofed = 0.f;
 
 	UPROPERTY()
 	TObjectPtr<class AProceduralPlanet> Planet;

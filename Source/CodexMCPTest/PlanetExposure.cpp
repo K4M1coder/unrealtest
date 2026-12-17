@@ -33,7 +33,21 @@ void UPlanetExposure::TickComponent(float Dt, ELevelTick TickType, FActorCompone
 	const FVector Feet = Middle - Up * Half;
 	const bool bOverWater = Planet->GroundAt(Feet) < Planet->WaterLevelAt(Feet);
 	const double Immersed = bOverWater ? Planet->SeaHeightAt(Feet) - Planet->AltitudeAt(Feet) : 0.0;
-	State = PlanetWetness::StepBody(State, Matter, Planet->Air, float(Immersed), float(Half * 2.0), Dt);
+	// Under a roof, a bridge or a canopy the snow does not settle: look up now and then (6 m is the reach).
+	SinceRoof += Dt;
+	if (SinceRoof > 0.5f)
+	{
+		SinceRoof = 0.f;
+		FCollisionQueryParams Query(SCENE_QUERY_STAT(SnowRoof), false, GetOwner());
+		TArray<AActor*> Parts;
+		GetOwner()->GetAttachedActors(Parts, true, true);
+		Query.AddIgnoredActors(Parts);
+		const FVector Top = Middle + Up * Half;
+		Roofed = GetWorld()->LineTraceTestByChannel(Top + Up * 5.0, Top + Up * 600.0, ECC_Visibility, Query) ? 1.f : 0.f;
+	}
+	PlanetWetness::FExposure Sky = Planet->Air;
+	Sky.Shelter = Roofed;
+	State = PlanetWetness::StepBody(State, Matter, Sky, float(Immersed), float(Half * 2.0), Dt);
 
 	const float Water = Planet->ForcedWater >= 0.f ? Planet->ForcedWater : State.Top.Water;
 	const float Snow = Planet->ForcedSnow >= 0.f ? Planet->ForcedSnow : State.Top.Snow;
