@@ -27,6 +27,10 @@ Ensuite, alterner jeu et framework.
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-18 (suite) — Claude (escalade et assis T164)
+- `55335fe` : cause = `AS_Climb` et `AS_Sit` n'animaient pas `ik_foot_l/r`, l'IK de l'ABP ramenait les pieds à la pose debout. `free_feet=True` ; écart du pied 35,6 → 0,4 cm (escalade), 76,3 → 0 cm (assis). Films avant/après de l'escalade.
+- Reste : à juger sur une vraie paroi et assis en voiture ; l'assise n'est pas filmée. `M_PlanetOcean`, `M_PlanetRiver`, `M_PlanetMark` toujours modifiés (reconstruits par le script, non commités).
+
 ### 2026-12-18 — Claude (usine T165)
 - `13e1a6a` : `inventory.environment()` ne transmet plus qu'une liste blanche de variables (`ALLOWED_ENVIRONMENT`) ; 179 essais OK. Les clés d'API par variable (ANTHROPIC_API_KEY…) ne passent plus : à ajouter si un agent en a besoin.
 - **L'exception de `specfactory/inventory.py` (ligne 36) est retombée** car le fichier a changé (empreinte). Seul le titulaire la redonne : `python -m specfactory cases .` dans `factory/`.

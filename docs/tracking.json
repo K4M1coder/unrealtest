@@ -2582,7 +2582,7 @@
    "id": "T164",
    "milestone": "M2",
    "title": "Escalade et assise : vérifier que l'IK des pieds de l'ABP ne tire pas les pieds au sol (AS_Climb, AS_Sit)",
-   "status": "todo",
+   "status": "blocked",
    "agent": "",
    "criteria": [
     "C7",
@@ -2590,8 +2590,8 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "",
-   "updated": "2026-12-13"
+   "note": "Corrige (55335fe) : AS_Climb/AS_Sit sans os ik_foot animes (free_feet=True), ecart du pied 35,6 -> 0,4 cm et 76,3 -> 0 cm ; a juger sur une vraie escalade et assis (non filme) ; preuves docs/preuves/T164.md",
+   "updated": "2026-12-18"
   },
   {
    "id": "T165",
