@@ -184,3 +184,18 @@ class UntrustedGit(unittest.TestCase):
         inventory.git(root, 'cat-file', '-p', blob)
         self.assertFalse(marker.exists())
 
+
+
+class EnvironmentAllowList(unittest.TestCase):
+    def test_only_allowed_variables_reach_agents(self):
+        fake = {'PATH': '/bin', 'HOME': '/h', 'SystemRoot': 'C:\\Windows', 'OP_SERVICE_ACCOUNT_TOKEN': 'x',
+                'GITHUB_TOKEN': 'y', 'AWS_SECRET_ACCESS_KEY': 'z', 'ANTHROPIC_API_KEY': 'k', 'MY_PASSWORD': 'p'}
+        with mock.patch.dict(os.environ, fake, clear=True):
+            env = inventory.environment()
+        for name in ('GITHUB_TOKEN', 'AWS_SECRET_ACCESS_KEY', 'ANTHROPIC_API_KEY', 'MY_PASSWORD',
+                     'OP_SERVICE_ACCOUNT_TOKEN'):
+            self.assertNotIn(name, env)
+        self.assertEqual(env['PATH'], '/bin')
+        self.assertEqual(env['HOME'], '/h')
+        self.assertEqual({k.upper(): v for k, v in env.items()}['SYSTEMROOT'], 'C:\\Windows')
+        self.assertEqual(env['OP_BIOMETRIC_UNLOCK_ENABLED'], 'false')

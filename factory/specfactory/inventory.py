@@ -53,10 +53,20 @@ def executable(name):
     return None
 
 
+# Variables a command started for an untrusted project may inherit (white list, compared in upper case).
+# Anything else, secrets and OP_* included, is left out.
+ALLOWED_ENVIRONMENT = frozenset('''
+    PATH PATHEXT SYSTEMROOT SYSTEMDRIVE WINDIR COMSPEC OS PROCESSOR_ARCHITECTURE NUMBER_OF_PROCESSORS
+    HOME USERPROFILE HOMEDRIVE HOMEPATH APPDATA LOCALAPPDATA PROGRAMDATA PROGRAMFILES PROGRAMFILES(X86)
+    PROGRAMW6432 COMMONPROGRAMFILES USERNAME USER LOGNAME SHELL TERM LANG LANGUAGE LC_ALL LC_CTYPE TZ
+    TEMP TMP TMPDIR PYTHONIOENCODING PYTHONUTF8 XDG_CONFIG_HOME XDG_DATA_HOME XDG_CACHE_HOME
+'''.split())
+
+
 def environment():
-    """What a command started for a project inherits: not the keys of the operator's secret store (1Password),
-    and no search of the current folder for programs on Windows."""
-    env = {k: v for k, v in os.environ.items() if not k.upper().startswith('OP_')}
+    """What a command started for a project inherits: only variables of a white list (no secret, no key of the
+    operator's secret store 1Password), and no search of the current folder for programs on Windows."""
+    env = {k: v for k, v in os.environ.items() if k.upper() in ALLOWED_ENVIRONMENT}
     env['NoDefaultCurrentDirectoryInExePath'] = '1'
     # Without the token, `op` would turn to the desktop application and ask the operator to unlock it.
     env['OP_BIOMETRIC_UNLOCK_ENABLED'] = 'false'
