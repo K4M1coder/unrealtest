@@ -10,6 +10,14 @@ bool PlanetDetail::IsBelowHorizon(const FVector& PatchDir, double PatchHalfAngle
 	return Angle - PatchHalfAngle > Reach;
 }
 
+double PlanetDetail::TileDistance(const FVector& View, const FVector& TileDir, double Radius, double LowestGround,
+	double HighestGround, double TileSize)
+{
+	const double Altitude = View.Size() - Radius;
+	const FVector Centre = TileDir * (Radius + FMath::Clamp(Altitude, LowestGround, HighestGround));
+	return FMath::Max(0.0, FVector::Dist(View, Centre) - TileSize * 0.75);
+}
+
 void PlanetDetail::FGovernor::Update(double FrameMs, double Dt)
 {
 	// Between the two thresholds nothing accumulates, which prevents oscillation.

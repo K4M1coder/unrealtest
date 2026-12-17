@@ -12,6 +12,15 @@ namespace PlanetDetail
 	bool IsBelowHorizon(const FVector& PatchDir, double PatchHalfAngle, const FVector& ViewerDir,
 		double ViewerHeight, double MaxRelief, double Radius);
 
+	/**
+	 * Distance from the viewer to a square of the ground, taken at the square's true height: the viewer is
+	 * level with it when his altitude lies between its lowest and highest ground (docs/specs/planete-100km.md,
+	 * step 1). Measured to the sea-level centre, a summit stood on would count its own height as distance and
+	 * the ground under the feet would stay coarse, without collision. TileSize is the side of the square.
+	 */
+	double TileDistance(const FVector& View, const FVector& TileDir, double Radius, double LowestGround,
+		double HighestGround, double TileSize);
+
 	/** Lowers the detail factor when frames are too slow, raises it back slowly. */
 	struct FGovernor
 	{

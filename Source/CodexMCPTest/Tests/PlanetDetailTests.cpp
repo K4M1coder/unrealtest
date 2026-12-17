@@ -32,6 +32,38 @@ bool FPlanetHorizonTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetTileDistanceTest, "CodexMCPTest.Detail.TileDistance", DetailTestFlags)
+bool FPlanetTileDistanceTest::RunTest(const FString&)
+{
+	constexpr double Radius = 300000.0, Size = 1000.0;
+	const FVector Up = FVector::UpVector;
+
+	// Over the sea nothing changes: the square lies at sea level.
+	const FVector Over(0.0, 0.0, Radius + 5000.0);
+	TestTrue(TEXT("flat sea is the old distance"),
+		FMath::IsNearlyEqual(PlanetDetail::TileDistance(Over, Up, Radius, 0.0, 0.0, Size), 5000.0 - Size * 0.75, 0.01));
+
+	// On a summit of 200 m, eyes 2 m up: the square under the feet is at hand, and so should split.
+	const FVector Summit(0.0, 0.0, Radius + 20200.0);
+	const double Old = FMath::Max(0.0, 20200.0 - Size * 0.75);
+	TestTrue(TEXT("the old rule left the summit coarse"), Old > Size * 1.4);
+	TestEqual(TEXT("standing on the ground, the square is at hand"),
+		PlanetDetail::TileDistance(Summit, Up, Radius, 19000.0, 20100.0, Size), 0.0);
+	TestTrue(TEXT("splits at every detail factor"), PlanetDetail::TileDistance(Summit, Up, Radius, 19000.0, 20100.0, Size) < Size * 1.4 * PlanetDetail::FGovernor::MinFactor);
+
+	// Above the highest ground of the square, the gap to it counts; below the lowest too.
+	TestTrue(TEXT("above"), FMath::IsNearlyEqual(PlanetDetail::TileDistance(Over, Up, Radius, 0.0, 1000.0, Size), 4000.0 - Size * 0.75, 0.01));
+	const FVector Under(0.0, 0.0, Radius - 3000.0);
+	TestTrue(TEXT("below"), FMath::IsNearlyEqual(PlanetDetail::TileDistance(Under, Up, Radius, -500.0, 0.0, Size), 2500.0 - Size * 0.75, 0.01));
+
+	// Sideways it is the ordinary distance.
+	const FVector Aside = FVector(FMath::Sin(0.1), 0.0, FMath::Cos(0.1)) * (Radius + 100.0);
+	const double Lateral = FVector::Dist(Aside, Up * (Radius + 100.0)) - Size * 0.75;
+	TestTrue(TEXT("beside a square at the viewer's height"),
+		FMath::IsNearlyEqual(PlanetDetail::TileDistance(Aside, Up, Radius, 0.0, 200.0, Size), Lateral, 0.01));
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetGovernorTest, "CodexMCPTest.Detail.Governor", DetailTestFlags)
 bool FPlanetGovernorTest::RunTest(const FString&)
 {

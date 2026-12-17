@@ -383,6 +383,7 @@ void AProceduralPlanet::Clear()
 	}
 	Chunks.Empty();
 	Cells.Empty();
+	TileGround.Empty();
 	for (const TWeakObjectPtr<UProceduralMeshComponent>& Sheet : WaterSheets)
 	{
 		if (Sheet.IsValid()) Sheet->DestroyComponent();
@@ -603,6 +604,25 @@ int32 AProceduralPlanet::GetVisibleTileCount() const
 	int32 Total = 0;
 	for (const auto& Pair : Chunks) Total += Pair.Value.bVisible ? 1 : 0;
 	return Total;
+}
+
+int32 AProceduralPlanet::GetTileLevelAt(FVector Direction) const
+{
+	const FVector Dir = Direction.GetSafeNormal();
+	int32 Level = -1;
+	double Best = UE_BIG_NUMBER;
+	for (const auto& Pair : Chunks)
+	{
+		if (!Pair.Value.bVisible) continue;
+		// Nearest in units of its own size, so that a big square holding the point beats a small one beside it.
+		const double Away = FVector::Dist(KeyDir(Pair.Key, 0.5, 0.5), Dir) * double(1 << Pair.Key.Level);
+		if (Away < Best)
+		{
+			Best = Away;
+			Level = Pair.Key.Level;
+		}
+	}
+	return Level;
 }
 
 int32 AProceduralPlanet::GetInstanceCount() const
@@ -938,13 +958,29 @@ void AProceduralPlanet::Request(const FPlanetKey& Key)
 	}
 }
 
+FVector2D AProceduralPlanet::GroundOf(const FPlanetKey& Key)
+{
+	if (const FVector2D* Known = TileGround.Find(Key)) return *Known;
+	// Nine samples: the corners, the middles and the centre. Cheap, and exact for the small squares that matter.
+	double Low = TNumericLimits<double>::Max(), High = -Low;
+	for (int32 j = 0; j < 3; ++j)
+	{
+		for (int32 i = 0; i < 3; ++i)
+		{
+			const double H = Shape.Height(KeyDir(Key, i * 0.5, j * 0.5));
+			Low = FMath::Min(Low, H);
+			High = FMath::Max(High, H);
+		}
+	}
+	// A bounded cache: squares come and go as the viewer moves.
+	if (TileGround.Num() > 50000) TileGround.Empty();
+	return TileGround.Add(Key, FVector2D(Low, High));
+}
+
 /** Fills Visible with the squares covering Key. Returns false while something is missing. */
 bool AProceduralPlanet::Resolve(const FPlanetKey& Key, const FVector& LocalView, TArray<FPlanetKey>& Visible)
 {
 	const double Size = KeySize(Key, Shape.Radius);
-	const FVector Center = KeyDir(Key, 0.5, 0.5) * Shape.Radius;
-	const double Distance = FMath::Max(0.0, FVector::Dist(LocalView, Center) - Size * 0.75);
-
 	// Nothing is generated or shown beyond the horizon, mountains included.
 	const double ViewHeight = LocalView.Size() - Shape.Radius;
 	if (PlanetDetail::IsBelowHorizon(KeyDir(Key, 0.5, 0.5), Size * 0.75 / Shape.Radius, LocalView.GetSafeNormal(),
@@ -953,6 +989,10 @@ bool AProceduralPlanet::Resolve(const FPlanetKey& Key, const FVector& LocalView,
 		++HorizonCulled;
 		return true;
 	}
+
+	// At the true height of the square: standing on a summit, the ground under the feet is at hand.
+	const FVector2D Ground = GroundOf(Key);
+	const double Distance = PlanetDetail::TileDistance(LocalView, KeyDir(Key, 0.5, 0.5), Shape.Radius, Ground.X, Ground.Y, Size);
 
 	if (Key.Level < MaxLevel && Distance < Size * SplitDistance * Governor.Factor)
 	{

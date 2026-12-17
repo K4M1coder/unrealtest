@@ -319,6 +319,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
 	int32 GetVisibleTileCount() const;
 
+	/** Level of the square shown nearest to a direction (finest is MaxLevel), -1 when none is shown yet. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
+	int32 GetTileLevelAt(FVector Direction) const;
+
 	/** 1 = full detail; lower when the frame budget is exceeded. */
 	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
 	float GetDetailFactor() const { return float(Governor.Factor); }
@@ -371,6 +375,9 @@ private:
 	FPlanetShape Shape;
 	TMap<FPlanetKey, FChunk> Chunks;
 	TMap<FPlanetKey, FCell> Cells;
+	/** Lowest and highest ground sampled over a square, cm above sea level: the level of detail follows the ground, not the sea. */
+	TMap<FPlanetKey, FVector2D> TileGround;
+	FVector2D GroundOf(const FPlanetKey& Key);
 	uint64 Frame = 0;
 	/** Sheds detail when frames are too slow (game only). */
 	PlanetDetail::FGovernor Governor;
