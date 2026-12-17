@@ -22,10 +22,14 @@ Ensuite, alterner jeu et framework.
 ### Attend le titulaire
 - À juger en jeu : neige (T173), houle et rouleaux (T177, T176), eau (T174, T170), nage de côté (T163). Clips de nage à choisir (T175), crawl à trouver.
 - Véhicules à juger (T179 à T181) ; garde-t-il sa réimportation de `Content/Vehicles/SportsCar/*` ?
-- Framework : préversions SemVer ? première version quand `VERSION` existe sans changelog ?
+- Framework : redonner l'exception de `inventory.py` (retombée après T165) ; préversions SemVer ? première version quand `VERSION` existe sans changelog ?
 - Planète : hauteurs de départ ; les autres corps restent-ils à 1 % ?
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-18 — Claude (usine T165)
+- `13e1a6a` : `inventory.environment()` ne transmet plus qu'une liste blanche de variables (`ALLOWED_ENVIRONMENT`) ; 179 essais OK. Les clés d'API par variable (ANTHROPIC_API_KEY…) ne passent plus : à ajouter si un agent en a besoin.
+- **L'exception de `specfactory/inventory.py` (ligne 36) est retombée** car le fichier a changé (empreinte). Seul le titulaire la redonne : `python -m specfactory cases .` dans `factory/`.
 
 ### 2026-12-17 (nuit, suite) — Claude (neige progressive T173)
 - `2584194` loi `PlanetSnow` (C++ et `snow.hlsl`) : stades, orientation, abri (toit < 6 m, canopée −30 %), épaisseur jusqu'à 30 cm ; 10 matériaux de décor et `M_PlanetWet` reconstruits ; essais `Snow.*`. Références : 5 photos CC en local (`Saved/SnowRefs`, hors dépôt), notes dans `docs/veille/neige.md`.

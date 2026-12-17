@@ -2597,15 +2597,16 @@
    "id": "T165",
    "milestone": "M0",
    "title": "Usine : avant tout projet non fiable, ne transmettre aux agents que des variables d'environnement autorisées (limite 2 acceptée pour ce projet)",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "F5"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "13e1a6a : liste blanche ALLOWED_ENVIRONMENT, essai EnvironmentAllowList RED puis GREEN, 179 essais OK",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-18",
+   "rev": "13e1a6a075b5ed443b1c821b26d75954b6b49b91"
   },
   {
    "id": "T166",

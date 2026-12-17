@@ -4,11 +4,11 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**84 / 182 tâches vérifiées.**
+**85 / 182 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 28 / 35 |
+| M0 | Socle technique et suivi | 29 / 35 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
 | M2 | Déplacements (Apex, escalade, plongée) | 11 / 30 |
 | M3 | Véhicules, orbite et EVA | 3 / 11 |
@@ -50,7 +50,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T149 · Usine : boucle autonome multi-fournisseur (spécifier, réaliser, relire, corriger) avec limites fixées à l'avance — F20 (après T136, T146, T147)
 - [x] T161 · Usine : copie limitée aux fichiers désignés, et agent qui évalue les cas pour demander des exceptions — F5, F19
 - [x] T162 · Secrets des agents dans 1Password : coffre dédié, compte de service, jeton déposé chiffré, jamais transmis aux sous-agents de l'usine — F5, F11
-- [ ] T165 · Usine : avant tout projet non fiable, ne transmettre aux agents que des variables d'environnement autorisées (limite 2 acceptée pour ce projet) — F5
+- [x] T165 · Usine : avant tout projet non fiable, ne transmettre aux agents que des variables d'environnement autorisées (limite 2 acceptée pour ce projet) — F5
 - [x] T166 · Publier une copie publique du projet sur GitHub (R72) et vérifier le clonage — F5, F7
 - [x] T167 · Reconstruire et contrôler l’historique public filtré (R73) — F5, F11
 - [x] T168 · Rattacher localement les branches à la racine publique (R74) — F3, F10
