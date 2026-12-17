@@ -1079,15 +1079,16 @@
    "id": "T067",
    "milestone": "M4",
    "title": "Rivières, lacs et cascades déterministes (tests d’abord)",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "B11"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T067.md : 22 cours finissant a la mer, 39 lacs, 91 chutes, cascade vue et nage en jeu (PIE), verify.sh vert ; premiere version simple, a juger par le titulaire",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-17",
+   "rev": "3f8c97f2a8f0da34120dd5d957a3b1258059856d"
   },
   {
    "id": "T068",
@@ -2800,8 +2801,8 @@
    "id": "T178",
    "milestone": "M2",
    "title": "Planete de 200 km de diametre : relief, niveaux de detail, atmosphere, nuages, deplacements et precision mesures (R83, remplace T101)",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "D11",
     "G20"
@@ -2809,7 +2810,7 @@
    "depends": [],
    "proof": "",
    "note": "",
-   "updated": "2026-12-14"
+   "updated": "2026-12-17"
   },
   {
    "id": "T179",
@@ -2860,15 +2861,15 @@
    "id": "T182",
    "milestone": "M0",
    "title": "Usine (securite, haute) : inventory.git laisse la configuration d'un depot non fiable lancer une commande par telechargement a la demande (protocol.ext.allow, promisor) ; poser GIT_ALLOW_PROTOCOL='' et GIT_NO_LAZY_FETCH=1, essai d'abord ; fera tomber l'exception d'inventory.py, a redemander au titulaire",
-   "status": "todo",
+   "status": "blocked",
    "agent": "",
    "criteria": [
     "F5"
    ],
    "depends": [],
    "proof": "",
-   "note": "",
-   "updated": "2026-12-15"
+   "note": "Corrige dans l'arbre (GIT_ALLOW_PROTOCOL vide, GIT_NO_LAZY_FETCH, essai vu en echec puis 178 reussis), indexe mais NON commite : 1Password verrouille ; les deux exceptions d'inventory.py (ligne 36) et de tests/test_inventory.py (ligne 98) sont tombees, a redonner par le titulaire",
+   "updated": "2026-12-17"
   }
  ],
  "criteria": [
@@ -2989,8 +2990,8 @@
   {
    "id": "B11",
    "text": "Rivières et cascades",
-   "score": 1,
-   "proof": "Chenaux sinueux au niveau de la mer vus en jeu ; pas d'écoulement depuis les hauteurs, pas de cascades"
+   "score": 2,
+   "proof": "docs/preuves/T067.md : cours des sources a la mer, lacs et cascades en jeu ; commande planet.Visit water:fall-view ; sans embruns ni son"
   },
   {
    "id": "B12",
@@ -3577,6 +3578,11 @@
   {
    "date": "2026-12-14",
    "got": 47,
+   "total": 115
+  },
+  {
+   "date": "2026-12-17",
+   "got": 48,
    "total": 115
   }
  ]

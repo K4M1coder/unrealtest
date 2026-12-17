@@ -15,7 +15,7 @@ spécification (l’usine) et le jeu avancent tous les deux, en alternance.
 ### Ordre (un seul agent à la fois)
 1. Fait, à juger : véhicules et entrée atmosphérique (T179 à T181).
 2. Fait : relecture du code corrigé de l’usine (T134). La suite de l’usine reprend après le prochain passage jeu.
-3. **Jeu, suivant** : rivières et cascades, version simple (T067, `docs/specs/cascades.md`), puis planète paramétrique (T178),
+3. **Jeu, suivant** : planète paramétrique, étapes 5 à 10 (T178, avec l’hydrographie riche de `docs/specs/cascades.md`),
    houle et rouleaux (T177, T176), neige (T173), escalade (T164).
 Ensuite, alterner jeu et framework.
 
@@ -26,6 +26,30 @@ Ensuite, alterner jeu et framework.
 - Planète : hauteurs de départ ; les autres corps restent-ils à 1 % ?
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-17 — Claude (planète paramétrique : T178, étapes 0 à 4)
+- Référence figée à 3 km (`Planet.Reference3km`) ; découpe et collision à la hauteur réelle ; relief exprimé en mètres
+  (`Scale`, `Rise`, identique au bit près à 3 km) ; sol précis loin du centre ; niveau le plus fin déduit du rayon.
+  Chaque étape : `verify.sh` vert, commit signé (`98600f1` à `80bf8db`), chiffres dans `docs/preuves/T178.md`.
+- Mesures (éditeur) 3 / 30 / 100 km : tuiles 104 / 135-168 / 167-207, `BuildNow` 0,40 / 0,59 / 0,79 s, image moyenne
+  21,7 / 18,5 / 16,7 ms, aucune image au-dessus de 50 ms en marche.
+- Valeurs de départ proposées (non confirmées) : montagnes 1,5 km et abysses 300 m à 100 km ; 600 m et 200 m à 30 km.
+- Reste constaté à 100 km : végétation (niveaux absolus, 6 696 instances contre 80 724), eau (bandes et hauteur près
+  des côtes), **plantage éditeur** `ContainsNaN` dans `AnimNode_FootPlacement` au deuxième téléport, atmosphère et
+  nuages non recalés, bruit répété tous les 8 km. Étapes 5 à 10 non faites.
+
+### 2026-12-17 — Claude (framework : faille de téléchargement à la demande, T182)
+- Un dépôt « clone partiel » non fiable pouvait faire lancer une commande par `git` : essai vu en échec, puis
+  `inventory.git` pose `GIT_ALLOW_PROTOCOL` vide et `GIT_NO_LAZY_FETCH` (178 essais réussis).
+- **Indexé, non commité** (1Password verrouillé). Les exceptions d’`inventory.py` et de son essai sont tombées : le
+  titulaire doit les redonner (`python -m specfactory cases .` les montre).
+
+### 2026-12-17 — Claude (rivières et cascades, première version : T067)
+- 22 cours tirés de la graine, tous finis à la mer (le plus long : 1 186 m), 39 lacs, 91 chutes ; lit et vallée creusés,
+  eau visible et nageable. Pour voir une cascade : console, `planet.Visit water:fall-view`.
+- Limites : nappe sans embruns ni son, bords anguleux, 50 points de ruban sur 1 278 au-dessus d’un terrain plus bas,
+  aucun confluent sur la graine, coût GPU non mesuré, mouvement non jugé. À juger par le titulaire.
+- Reste : hydrographie plus riche (grille, érosion, pluie selon le vent) avec la planète paramétrique (T178).
 
 ### 2026-12-15 — Claude (framework : relecture du code corrigé, T134)
 - Second agent : défauts bien corrigés mais plusieurs corrections contournables (`9b04846`, 176 essais).

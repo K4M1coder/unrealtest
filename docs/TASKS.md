@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**82 / 182 tâches vérifiées.**
+**83 / 182 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
 | M2 | Déplacements (Apex, escalade, plongée) | 11 / 30 |
 | M3 | Véhicules, orbite et EVA | 3 / 11 |
-| M4 | Richesse des environnements | 5 / 22 |
+| M4 | Richesse des environnements | 6 / 22 |
 | M5 | Rendu photoréaliste | 4 / 16 |
 | M6 | Performance et finition | 2 / 12 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 22 / 42 |
@@ -54,7 +54,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T166 · Publier une copie publique du projet sur GitHub (R72) et vérifier le clonage — F5, F7
 - [x] T167 · Reconstruire et contrôler l’historique public filtré (R73) — F5, F11
 - [x] T168 · Rattacher localement les branches à la racine publique (R74) — F3, F10
-- [ ] T182 · Usine (securite, haute) : inventory.git laisse la configuration d'un depot non fiable lancer une commande par telechargement a la demande (protocol.ext.allow, promisor) ; poser GIT_ALLOW_PROTOCOL='' et GIT_NO_LAZY_FETCH=1, essai d'abord ; fera tomber l'exception d'inventory.py, a redemander au titulaire — F5
+- [!] T182 · Usine (securite, haute) : inventory.git laisse la configuration d'un depot non fiable lancer une commande par telechargement a la demande (protocol.ext.allow, promisor) ; poser GIT_ALLOW_PROTOCOL='' et GIT_NO_LAZY_FETCH=1, essai d'abord ; fera tomber l'exception d'inventory.py, a redemander au titulaire — F5 — Corrige dans l'arbre (GIT_ALLOW_PROTOCOL vide, GIT_NO_LAZY_FETCH, essai vu en echec puis 178 reussis), indexe mais NON commite : 1Password verrouille ; les deux exceptions d'inventory.py (ligne 36) et de tests/test_inventory.py (ligne 98) sont tombees, a redonner par le titulaire
 
 ## M1 — Premier jouable : la planète se voit et se parcourt
 
@@ -98,7 +98,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [!] T175 · Nage : animations de la bibliotheque du titulaire (Game Kit Controller) converties et jugees en mouvement avant branchement, dont le crawl (R79) — C8, C16 — Clips rendus, importes et recibles (H:/ue5.8/AnimSources/GKC/videos_ue/00_tous_les_clips.mp4) : a juger par le titulaire ; aucun crawl dans le paquet ; rien n'est branche
 - [ ] T176 · Rouleaux de bord de mer : taille et forme selon le relief et la taille du plan d'eau (R80) — A5, G7
 - [ ] T177 · Houle selon la profondeur et l'etendue : maximale au large et sur les abysses (R81) — A5, G7
-- [ ] T178 · Planete de 200 km de diametre : relief, niveaux de detail, atmosphere, nuages, deplacements et precision mesures (R83, remplace T101) — D11, G20
+- [~] T178 · Planete de 200 km de diametre : relief, niveaux de detail, atmosphere, nuages, deplacements et precision mesures (R83, remplace T101) — D11, G20 **[claude]**
 
 ## M3 — Véhicules, orbite et EVA
 
@@ -126,7 +126,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T047 · `PlanetDetail` : horizon, paliers et délestage (tests d’abord) — E4, E8
 - [ ] T048 · Brancher horizon, budgets et cache sur le monde ; compteurs à l’écran — E2, E8 (après T047)
 - [ ] T049 · Paliers P4-P5 : sol à 30 cm près du joueur, galets, coquillages — B4, B10 (après T047)
-- [ ] T067 · Rivières, lacs et cascades déterministes (tests d’abord) — B11
+- [x] T067 · Rivières, lacs et cascades déterministes (tests d’abord) — B11
 - [ ] T068 · Grottes : entrées dans les falaises et volumes intérieurs — B12
 - [ ] T069 · Déserts, dunes et canyons identifiables — B13
 - [ ] T070 · Tenues et accessoires du personnage — C13

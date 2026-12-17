@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**47 / 115 critères acquis.**
+**48 / 115 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -35,7 +35,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | B8 | Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière) | 1 | Vent, ressac, grondement, oiseaux et insectes par biome synthétisés (testés, non écoutés) ; pas d'effets Niagara d'ambiance |
 | B9 | Végétation et terrain lointains visibles (pas de « calvitie » au-delà de 700 m) | 0 |  |
 | B10 | Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers | 0 |  |
-| B11 | Rivières et cascades | 1 | Chenaux sinueux au niveau de la mer vus en jeu ; pas d'écoulement depuis les hauteurs, pas de cascades |
+| B11 | Rivières et cascades | 2 | docs/preuves/T067.md : cours des sources a la mer, lacs et cascades en jeu ; commande planet.Visit water:fall-view ; sans embruns ni son |
 | B12 | Grottes explorables | 0 |  |
 | B13 | Déserts et falaises marqués, identifiables comme des lieux distincts | 0 |  |
 | B14 | Tapis d’herbe dense autour du joueur, dans le budget d’image | 2 | Prairie dense jusqu'à 150 m puis couleur du sol (captures PIE) ; 19,5 ms pour 16,7 visés ; non mesuré en déplacement |
@@ -164,3 +164,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-12 | 30 | 78 |
 | 2026-12-13 | 47 | 115 |
 | 2026-12-14 | 47 | 115 |
+| 2026-12-17 | 48 | 115 |
