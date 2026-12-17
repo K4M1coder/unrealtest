@@ -109,9 +109,13 @@ w /= (w.x + w.y + w.z);
 float dist = length(Camera);
 
 // Triplanar albedo at two scales so tiling never reads from a distance.
-#define TRI(T, S) (Texture2DSample(T, T##Sampler, P.yz / (S)).rgb * w.x + Texture2DSample(T, T##Sampler, P.xz / (S)).rgb * w.y + Texture2DSample(T, T##Sampler, P.xy / (S)).rgb * w.z)
+// PT is the position wrapped by the period of the textures (a whole number of 150, 220, 600 and 900 cm): far from
+// the planet centre P has coarse 32-bit digits, PT keeps the fine ones and lines up from one square to the next.
+// The larger copies and the macro colour are too coarse to care and use P.
+#define TRIP(T, S, Q) (Texture2DSample(T, T##Sampler, Q.yz / (S)).rgb * w.x + Texture2DSample(T, T##Sampler, Q.xz / (S)).rgb * w.y + Texture2DSample(T, T##Sampler, Q.xy / (S)).rgb * w.z)
+#define TRI(T, S) TRIP(T, S, P)
 // Up close only the true-size copy: a much larger one underfoot reads as stretched blades.
-#define BLEND(T, S) lerp(TRI(T, S), TRI(T, (S) * 7.3), saturate((dist - 700.0) / 3500.0) * 0.8)
+#define BLEND(T, S) lerp(TRIP(T, S, PT), TRI(T, (S) * 7.3), saturate((dist - 700.0) / 3500.0) * 0.8)
 
 float3 grass = BLEND(GrassC, 150.0);
 float3 forest = BLEND(ForestC, 220.0);
@@ -159,12 +163,25 @@ ground = lerp(ground, dot(ground, float3(0.3, 0.59, 0.11)) * float3(1.35, 1.2, 0
 ground *= 1.0 - saturate((water - 0.2) / 0.65) * 0.55;
 float level = dot(n, normalize(P));
 // Hollows: two octaves of value noise; they widen as the ground takes more water.
+// Integer hash: frac(sin()) degenerates into patterns far from the origin.
+struct FGroundHash
+{
+    uint3 Hash(uint3 v)   // pcg3d
+    {
+        v = v * 1664525u + 1013904223u;
+        v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+        v ^= v >> 16u;
+        v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+        return v;
+    }
+};
+FGroundHash Pcg;
 float hollow = 0;
 for (int o = 0; o < 2; ++o)
 {
     float3 q = P / (o ? 67.0 : 210.0), c = floor(q), f = frac(q);
     f = f * f * (3.0 - 2.0 * f);
-    #define H3(v) frac(sin(dot(v, float3(12.9898, 78.233, 37.719))) * 43758.5453)
+    #define H3(v) (float(Pcg.Hash(asuint(int3(v))).x >> 8u) / 16777215.0)
     hollow += (o ? 0.35 : 0.65) * lerp(lerp(lerp(H3(c), H3(c + float3(1,0,0)), f.x), lerp(H3(c + float3(0,1,0)), H3(c + float3(1,1,0)), f.x), f.y),
                                       lerp(lerp(H3(c + float3(0,0,1)), H3(c + float3(1,0,1)), f.x), lerp(H3(c + float3(0,1,1)), H3(c + float3(1,1,1)), f.x), f.y), f.z);
     #undef H3
@@ -180,7 +197,7 @@ snowAmount = max(snowAmount, cover);
 
 // Detail normals, same projections (whiteout blend).
 #define NRM(T, S, U) (Texture2DSample(T, T##Sampler, U / (S)).rg * 2.0 - 1.0)
-#define TRIN(T, S, OUT) { float2 a = NRM(T, S, P.yz); float2 b = NRM(T, S, P.xz); float2 c = NRM(T, S, P.xy); OUT = float3(0, a.x, a.y) * w.x + float3(b.x, 0, b.y) * w.y + float3(c.x, c.y, 0) * w.z; }
+#define TRIN(T, S, OUT) { float2 a = NRM(T, S, PT.yz); float2 b = NRM(T, S, PT.xz); float2 c = NRM(T, S, PT.xy); OUT = float3(0, a.x, a.y) * w.x + float3(b.x, 0, b.y) * w.y + float3(c.x, c.y, 0) * w.z; }
 float3 gN, rN, sN, nN, fN;
 TRIN(GrassN, 150.0, gN);
 TRIN(ForestN, 220.0, fN);
@@ -211,13 +228,22 @@ world = node(terrain, unreal.MaterialExpressionWorldPosition, -1250, 400)
 eye = node(terrain, unreal.MaterialExpressionCameraPositionWS, -1250, 520)
 MEL.connect_material_expressions(world, '', camera, 'A')
 MEL.connect_material_expressions(eye, '', camera, 'B')
-radius = node(terrain, unreal.MaterialExpressionScalarParameter, -1000, 500, parameter_name='PlanetRadius', default_value=300000.0)
+# The radius and the wrapped texture offset come with each square (primitive data 3 and 4 to 6, set by the C++).
+radius = node(terrain, unreal.MaterialExpressionScalarParameter, -1000, 500, parameter_name='PlanetRadius', default_value=300000.0,
+              use_custom_primitive_data=True, primitive_data_index=3)
+local_texture = node(terrain, unreal.MaterialExpressionLocalPosition, -1500, -550)
+texture_offset = node(terrain, unreal.MaterialExpressionVectorParameter, -1500, -400, parameter_name='TextureOffset',
+                      use_custom_primitive_data=True, primitive_data_index=4)
+texture_position = node(terrain, unreal.MaterialExpressionAdd, -1250, -450)
+MEL.connect_material_expressions(local_texture, '', texture_position, 'A')
+MEL.connect_material_expressions(texture_offset, '', texture_position, 'B')
 
-names = ['P', 'N', 'Weights', 'Snow', 'Camera', 'PlanetRadius', 'TintRG', 'TintB', 'Soak', 'SnowCover', 'Forced'] + list(TEXTURES)
+names = ['P', 'PT', 'N', 'Weights', 'Snow', 'Camera', 'PlanetRadius', 'TintRG', 'TintB', 'Soak', 'SnowCover', 'Forced'] + list(TEXTURES)
 shader = custom(terrain, TERRAIN, names,
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1)], -600, 0)
 MEL.connect_material_expressions(position, '', shader, 'P')
+MEL.connect_material_expressions(texture_position, '', shader, 'PT')
 MEL.connect_material_expressions(normal, '', shader, 'N')
 MEL.connect_material_expressions(vertex, '', shader, 'Weights')
 MEL.connect_material_expressions(vertex, 'A', shader, 'Snow')

@@ -64,6 +64,34 @@ bool FPlanetTileDistanceTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetTextureOffsetTest, "CodexMCPTest.Detail.TextureOffset", DetailTestFlags)
+bool FPlanetTextureOffsetTest::RunTest(const FString&)
+{
+	for (const double Scale : { 150.0, 220.0, 600.0, 900.0 })
+	{
+		TestEqual(*FString::Printf(TEXT("the period holds whole textures of %.0f cm"), Scale), FMath::Fmod(PlanetDetail::TexturePeriod, Scale), 0.0);
+	}
+	const FVector Far(9876543.21, -5300000.5, 2234567.89), Near(123.0, -45.5, 6.0);
+	const FVector Offset = PlanetDetail::TextureOffset(Far);
+	for (const double Axis : { Offset.X, Offset.Y, Offset.Z })
+	{
+		TestTrue(TEXT("within one period"), Axis >= 0.0 && Axis < PlanetDetail::TexturePeriod);
+	}
+	// The square stays where it is: only whole periods are dropped.
+	for (const double Gone : { Far.X - Offset.X, Far.Y - Offset.Y, Far.Z - Offset.Z })
+	{
+		TestTrue(TEXT("a whole number of periods"), FMath::Abs(Gone / PlanetDetail::TexturePeriod - FMath::RoundToDouble(Gone / PlanetDetail::TexturePeriod)) < 1e-9);
+	}
+	TestTrue(TEXT("a small centre is moved by a period at most"), PlanetDetail::TextureOffset(Near).Equals(FVector(123.0, PlanetDetail::TexturePeriod - 45.5, 6.0), 1e-9));
+	// What the shader gets, in 32 bits: the sum with a point 50 m off keeps a hundredth of a centimetre; the plain
+	// centre in 32 bits lost almost a centimetre.
+	const double Local = 5000.0;
+	const double Reduced = double(float(Offset.X)) + double(float(Local));
+	TestTrue(TEXT("fine digits kept"), FMath::Abs(double(float(Reduced)) - (Offset.X + Local)) < 0.01);
+	TestTrue(TEXT("the plain 32-bit sum could not"), FMath::Abs(double(float(double(float(Far.X)) + double(float(Local)))) - (Far.X + Local)) > 0.1);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetGovernorTest, "CodexMCPTest.Detail.Governor", DetailTestFlags)
 bool FPlanetGovernorTest::RunTest(const FString&)
 {

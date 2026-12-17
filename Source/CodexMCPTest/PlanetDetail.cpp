@@ -18,6 +18,12 @@ double PlanetDetail::TileDistance(const FVector& View, const FVector& TileDir, d
 	return FMath::Max(0.0, FVector::Dist(View, Centre) - TileSize * 0.75);
 }
 
+FVector PlanetDetail::TextureOffset(const FVector& Centre)
+{
+	auto Wrap = [](double X) { return X - FMath::FloorToDouble(X / TexturePeriod) * TexturePeriod; };
+	return FVector(Wrap(Centre.X), Wrap(Centre.Y), Wrap(Centre.Z));
+}
+
 void PlanetDetail::FGovernor::Update(double FrameMs, double Dt)
 {
 	// Between the two thresholds nothing accumulates, which prevents oscillation.

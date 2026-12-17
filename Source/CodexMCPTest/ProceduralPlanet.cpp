@@ -1079,6 +1079,9 @@ void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const FPlan
 	Mesh->SetRelativeRotation(FQuat::Identity);
 	// Materials texture in planet space: local position plus this offset.
 	Mesh->SetCustomPrimitiveDataVector3(0, Data.Center);
+	// The ground material reads the radius (altitude, strata) and a small texture offset that keeps 32-bit digits.
+	Mesh->SetCustomPrimitiveDataFloat(3, float(Shape.Radius));
+	Mesh->SetCustomPrimitiveDataVector3(4, PlanetDetail::TextureOffset(Data.Center));
 	Mesh->SetCollisionProfileName(TEXT("BlockAll"));
 	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Mesh->SetCanEverAffectNavigation(false);

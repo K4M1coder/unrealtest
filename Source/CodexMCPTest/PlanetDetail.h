@@ -21,6 +21,15 @@ namespace PlanetDetail
 	double TileDistance(const FVector& View, const FVector& TileDir, double Radius, double LowestGround,
 		double HighestGround, double TileSize);
 
+	/**
+	 * Ground textures repeat every 150, 220, 600 and 900 cm; 19 800 cm is a whole number of each of them. A square
+	 * far from the planet centre hands its shader the centre modulo this period (docs/specs/planete-100km.md,
+	 * step 3): the sum with the local position stays small, so a 32-bit float keeps its fine digits (at 100 km it
+	 * would have 1 cm steps) and the textures stay seamless from one square to the next.
+	 */
+	constexpr double TexturePeriod = 19800.0;
+	FVector TextureOffset(const FVector& Centre);
+
 	/** Lowers the detail factor when frames are too slow, raises it back slowly. */
 	struct FGovernor
 	{
