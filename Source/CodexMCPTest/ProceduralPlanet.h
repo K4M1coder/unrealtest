@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "Async/Future.h"
 #include "PlanetShape.h"
+#include "PlanetAir.h"
 #include "PlanetWetness.h"
 #include "PlanetTrails.h"
 #include "PlanetDetail.h"
@@ -133,6 +134,10 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet")
 	float OceanDepth = 6000.f;
+
+	/** How far above sea level the sky atmosphere reaches, cm. Its air is that of the map, whatever the radius. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet")
+	float AtmosphereHeight = 79000.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Detail", meta = (ClampMin = 2, ClampMax = 4))
 	int32 RootLevel = 3;
@@ -389,6 +394,8 @@ private:
 	FVector2D GroundOf(const FPlanetKey& Key);
 	uint64 Frame = 0;
 	int32 FinestLevel = 6;
+	/** The sky as the map made it, kept before the first fit. */
+	TOptional<PlanetAir::FAir> MapAir;
 	/** Sheds detail when frames are too slow (game only). */
 	PlanetDetail::FGovernor Governor;
 	int32 InFlight = 0;

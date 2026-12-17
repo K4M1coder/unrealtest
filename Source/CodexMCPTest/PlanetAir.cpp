@@ -12,3 +12,12 @@ PlanetAir::FAir PlanetAir::Sunk(const FAir& Air, double FloorKm)
 	Deep.Mie *= FMath::Exp(Drop / Air.MieScaleKm);
 	return Deep;
 }
+
+PlanetAir::FAir PlanetAir::Fitted(const FAir& Map, double RadiusKm, double ThicknessKm)
+{
+	constexpr double GroundUnderSeaKm = 0.01;
+	FAir Air = Map;
+	Air.BottomKm = RadiusKm - GroundUnderSeaKm;
+	Air.HeightKm = ThicknessKm + GroundUnderSeaKm;
+	return Air;
+}

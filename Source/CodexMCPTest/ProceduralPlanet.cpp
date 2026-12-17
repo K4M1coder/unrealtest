@@ -425,6 +425,8 @@ void AProceduralPlanet::Regenerate()
 {
 	Clear();
 	Initialise();
+	// A planet resized in play (tests, tools) takes its sky along.
+	if (UWorld* World = GetWorld(); World && World->IsGameWorld() && HasActorBegunPlay()) SinkAtmosphereGround();
 }
 
 void AProceduralPlanet::PostRegisterAllComponents()
@@ -454,17 +456,24 @@ void AProceduralPlanet::BeginPlay()
 
 void AProceduralPlanet::SinkAtmosphereGround()
 {
-	// Below the ground of its atmosphere the sun does not shine: it has to lie under the deepest sea bed.
+	// The sky is made for one planet on the map: its ground follows the radius, its top the chosen thickness, and the
+	// ground goes under the deepest sea bed (below it the sun does not shine).
 	for (TActorIterator<ASkyAtmosphere> It(GetWorld()); It; ++It)
 	{
 		USkyAtmosphereComponent* Sky = It->GetComponent();
-		const PlanetAir::FAir Deep = PlanetAir::Sunk({ Sky->BottomRadius, Sky->AtmosphereHeight, Sky->RayleighScatteringScale,
-			Sky->RayleighExponentialDistribution, Sky->MieScatteringScale, Sky->MieExponentialDistribution },
-			(Radius - OceanDepth - 1000.0) / 100000.0);
+		if (!MapAir.IsSet())
+		{
+			MapAir = PlanetAir::FAir{ Sky->BottomRadius, Sky->AtmosphereHeight, Sky->RayleighScatteringScale,
+				Sky->RayleighExponentialDistribution, Sky->MieScatteringScale, Sky->MieExponentialDistribution };
+		}
+		const PlanetAir::FAir Fit = PlanetAir::Fitted(MapAir.GetValue(), Radius / 100000.0, AtmosphereHeight / 100000.0);
+		const PlanetAir::FAir Deep = PlanetAir::Sunk(Fit, (Radius - OceanDepth - 1000.0) / 100000.0);
 		Sky->SetBottomRadius(float(Deep.BottomKm));
 		Sky->SetAtmosphereHeight(float(Deep.HeightKm));
 		Sky->SetRayleighScatteringScale(float(Deep.Rayleigh));
 		Sky->SetMieScatteringScale(float(Deep.Mie));
+		// Its centre is the planet's.
+		It->SetActorLocation(GetActorLocation(), false, nullptr, ETeleportType::TeleportPhysics);
 	}
 }
 

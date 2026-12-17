@@ -18,6 +18,13 @@ namespace PlanetAir
 		double MieScaleKm = 1.0;
 	};
 
+	/**
+	 * The air of the map, on a planet of another size (docs/specs/planete-100km.md, step 6): the ground lies 10 m
+	 * under the sea and the sky ends ThicknessKm above it, scattering unchanged since it depends on the height
+	 * above the ground. RadiusKm is the sea level. At the radius the map was made for, the map's own air.
+	 */
+	CODEXMCPTEST_API FAir Fitted(const FAir& Map, double RadiusKm, double ThicknessKm);
+
 	/** The same air over a ground brought down to FloorKm. A ground already lower is left as it is. */
 	CODEXMCPTEST_API FAir Sunk(const FAir& Air, double FloorKm);
 }
