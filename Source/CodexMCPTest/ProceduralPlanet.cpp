@@ -31,6 +31,7 @@ namespace
 {
 	constexpr int32 LandQuads = 32;
 	constexpr int32 WaterQuads = 32;   // waves down to 10 m need vertices every 2-3 m
+	constexpr double SurfDepth = PlanetSurf::FadeDepth;   // the bed under the rollers is read down to here
 	constexpr int32 MaxInFlight = 24;
 	constexpr int32 MaxUploadsPerFrame = 12;
 	// Ground cover, bushes, trees, then grass in rings: a dense carpet around the viewer (small cells)
@@ -170,6 +171,14 @@ namespace
 			}
 		}
 
+		// Slope of the bed at a grid point, cm per cm, pointing uphill (towards the shore).
+		auto Gradient = [&](int32 I) -> FVector
+		{
+			const FVector Across = Pos[I + 1] - Pos[I - 1], Along = Pos[I + N] - Pos[I - N];
+			const double Ls = FMath::Max(Across.Size(), 1.0), Ln = FMath::Max(Along.Size(), 1.0);
+			return Across / Ls * ((Heights[I + 1] - Heights[I - 1]) / Ls) + Along / Ln * ((Heights[I + N] - Heights[I - N]) / Ln);
+		};
+
 		BuildGrid(Data->Land, LandQuads, Size * 0.04 + 200.0, 0.0, Data->Center,
 			[&](int32 i, int32 j, FVector& P, FVector& Nm, FLinearColor& C, FLinearColor& Tint)
 			{
@@ -189,18 +198,49 @@ namespace
 			// The sea is see-through: its skirts only cover the gap between two levels of detail (the sag of
 			// one quad) plus the swell, or they show as walls from below.
 			BuildGrid(Data->Water, WaterQuads, FMath::Square(Size / WaterQuads) / (8.0 * Shape.Radius) + PlanetWaves::MaxHeight, Size / WaterQuads, Data->Center,
-				[&](int32 i, int32 j, FVector& P, FVector& Nm, FLinearColor& C, FLinearColor&)
+				[&](int32 i, int32 j, FVector& P, FVector& Nm, FLinearColor& C, FLinearColor& Tint)
 				{
 					const FVector Dir = KeyDir(Key, double(i) / WaterQuads, double(j) / WaterQuads);
 					P = Dir * Shape.Radius;
 					Nm = Dir;
-					const double Ground = Shape.Height(Dir);
+					const double Ground = Heights[(j + 1) * N + i + 1];
+					// The slope of the bed (uphill, planet space) carries the rollers: their crests run along the isobaths.
+					// Everywhere: the slope is interpolated across the shoreline and must stay smooth there.
+					const FVector G = Gradient((j + 1) * N + i + 1);
+					Tint = FLinearColor(float(G.X), float(G.Y), float(G.Z), 0.f);
 					const double Depth = FMath::Clamp(-Ground / 1500.0, 0.0, 1.0);
 					const FVector2f Look = Shape.WaterLook(Dir);
 					// The alpha carries how open the sea is here: the swell grows with it (spec houle).
 					C = FLinearColor(float(Depth), Look.X, Look.Y, float(Shape.Exposure(Dir, Ground)));
 				});
 			Data->WaterSkirt = PlanetSea::TakeSkirt(Data->Water, WaterQuads);
+
+			// The waves of the shores of this square: the sea they cross is the stretch of water out from the coast.
+			FVector Shoreward = FVector::ZeroVector;
+			double Slopes = 0.0;
+			int32 Shore = 0;
+			for (int32 j = 1; j <= WaterQuads + 1; ++j)
+			{
+				for (int32 i = 1; i <= WaterQuads + 1; ++i)
+				{
+					const int32 I = j * N + i;
+					if (Heights[I] > -SurfDepth && Heights[I] < 0.0) { const FVector G = Gradient(I); Shoreward += G; Slopes += G.Size(); ++Shore; }
+				}
+			}
+			if (Shore > 8 && !Shoreward.IsNearlyZero(1.e-9))
+			{
+				const FVector Centre = KeyDir(Key, 0.5, 0.5);
+				const FVector Seaward = FVector::VectorPlaneProject(-Shoreward, Centre).GetSafeNormal();
+				double Fetch = FMath::Min(PI * Shape.Radius, 2.0e7);
+				for (double S = 5000.0; S < Fetch; S *= 1.6)
+				{
+					const double A = S / Shape.Radius;
+					if (Shape.Height((Centre * FMath::Cos(A) + Seaward * FMath::Sin(A)).GetSafeNormal()) >= 0.0) { Fetch = S; break; }
+				}
+				Data->SurfSlope = float(FMath::Clamp(Slopes / Shore, 0.005, 1.0));
+				Data->SurfHs = float(PlanetSurf::FetchHeight(Fetch / 100.0, PlanetSurf::Wind) * 100.0);
+				Data->SurfPeriod = float(PlanetSurf::FetchPeriod(Fetch / 100.0, PlanetSurf::Wind));
+			}
 		}
 		return Data;
 	}
@@ -320,6 +360,8 @@ FPlanetSection PlanetSea::TakeSkirt(FPlanetSection& Sea, int32 Quads)
 			// The other attributes follow their vertex, when the section carries them.
 			if (Sea.Normals.IsValidIndex(From)) Skirt.Normals.Add(Sea.Normals[From]);
 			if (Sea.Colors.IsValidIndex(From)) Skirt.Colors.Add(Sea.Colors[From]);
+			if (Sea.TintRG.IsValidIndex(From)) Skirt.TintRG.Add(Sea.TintRG[From]);
+			if (Sea.TintB.IsValidIndex(From)) Skirt.TintB.Add(Sea.TintB[From]);
 		}
 		Skirt.Triangles.Add(*To);
 	}
@@ -328,6 +370,8 @@ FPlanetSection PlanetSea::TakeSkirt(FPlanetSection& Sea, int32 Quads)
 	Sea.Vertices.SetNum(FMath::Min(Sea.Vertices.Num(), GridVertices));
 	Sea.Normals.SetNum(FMath::Min(Sea.Normals.Num(), GridVertices));
 	Sea.Colors.SetNum(FMath::Min(Sea.Colors.Num(), GridVertices));
+	Sea.TintRG.SetNum(FMath::Min(Sea.TintRG.Num(), GridVertices));
+	Sea.TintB.SetNum(FMath::Min(Sea.TintB.Num(), GridVertices));
 	return Skirt;
 }
 
@@ -1122,12 +1166,16 @@ void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const FPlan
 	Mesh->SetMaterial(0, TerrainMaterial);
 	if (Data.Water.Vertices.Num() > 0)
 	{
+		// The slope of the bed rides in two texture coordinates; the size and period of the rollers with the square.
 		Mesh->CreateMeshSection_LinearColor(1, Data.Water.Vertices, Data.Water.Triangles, Data.Water.Normals,
-			TArray<FVector2D>(), Data.Water.Colors, TArray<FProcMeshTangent>(), false, false);
+			Data.Water.TintRG, Data.Water.TintB, TArray<FVector2D>(), TArray<FVector2D>(), Data.Water.Colors, TArray<FProcMeshTangent>(), false, false);
+		Mesh->SetCustomPrimitiveDataFloat(7, Data.SurfHs);
+		Mesh->SetCustomPrimitiveDataFloat(8, Data.SurfPeriod);
+		Mesh->SetCustomPrimitiveDataFloat(9, Data.SurfSlope);
 		Mesh->SetMaterial(1, OceanMaterial);
 		const FPlanetSection& Skirt = Data.WaterSkirt;
 		Mesh->CreateMeshSection_LinearColor(2, Skirt.Vertices, Skirt.Triangles, Skirt.Normals,
-			TArray<FVector2D>(), Skirt.Colors, TArray<FProcMeshTangent>(), false, false);
+			Skirt.TintRG, Skirt.TintB, TArray<FVector2D>(), TArray<FVector2D>(), Skirt.Colors, TArray<FProcMeshTangent>(), false, false);
 		Mesh->SetMaterial(2, OceanMaterial);
 		Mesh->SetMeshSectionVisible(2, !bEyeUnderSea);
 	}

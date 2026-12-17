@@ -92,6 +92,11 @@ struct FPlanetChunkData
 	FPlanetSection Water;
 	/** The flaps that close the sea between two levels of detail, apart so they can be hidden. */
 	FPlanetSection WaterSkirt;
+	/** Offshore height (cm) and period (s) of the rollers on the shores of this square: from the fetch (spec rouleaux). 0: none. */
+	float SurfHs = 0.f;
+	float SurfPeriod = 5.f;
+	/** Mean slope of the bed on the shores of this square, the rollers' phase keeps near it. */
+	float SurfSlope = 0.05f;
 };
 
 /** The mesh of one square of the planet (what the ground collides with). */

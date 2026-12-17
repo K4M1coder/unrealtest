@@ -146,4 +146,70 @@ bool FPlanetExposureShapeTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSurfTest, "CodexMCPTest.Waves.Surf",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetSurfTest::RunTest(const FString&)
+{
+	using namespace PlanetSurf;
+	// Size by fetch, the numbers of the spec for a 7 m/s wind: 4 cm over 100 m, 16 cm over 2 km, 1.1 m over 100 km.
+	TestTrue(TEXT("100 m: 4 cm"), FMath::IsNearlyEqual(FetchHeight(100.0, 7.0), 0.036, 0.004));
+	TestTrue(TEXT("2 km: 16 cm"), FMath::IsNearlyEqual(FetchHeight(2000.0, 7.0), 0.16, 0.01));
+	TestTrue(TEXT("100 km: 1.1 m"), FMath::IsNearlyEqual(FetchHeight(100000.0, 7.0), 1.13, 0.05));
+	TestTrue(TEXT("a longer fetch makes longer, taller waves"), FetchHeight(5000.0, 7.0) > FetchHeight(500.0, 7.0) && FetchPeriod(5000.0, 7.0) > FetchPeriod(500.0, 7.0));
+	TestTrue(TEXT("a stronger wind raises more sea"), FetchHeight(5000.0, 12.0) > FetchHeight(5000.0, 7.0));
+	TestTrue(TEXT("period at 100 km is a few seconds"), FetchPeriod(100000.0, 7.0) > 4.0 && FetchPeriod(100000.0, 7.0) < 8.0);
+	TestEqual(TEXT("no fetch, no wave"), FetchHeight(0.0, 7.0), 0.0);
+	// Form by the Iribarren number.
+	const double L = DeepLength(5.0), H = 1.0;
+	TestEqual(TEXT("a flat beach spills"), BreakerKind(Iribarren(0.02, H, L)) == EBreaker::Spilling, true);
+	TestEqual(TEXT("a medium slope plunges"), BreakerKind(Iribarren(0.1, H, L)) == EBreaker::Plunging, true);
+	TestEqual(TEXT("a wall surges"), BreakerKind(Iribarren(1.0, H, L)) == EBreaker::Surging, true);
+	TestEqual(TEXT("thresholds"), int32(BreakerKind(0.49)) + 10 * int32(BreakerKind(0.5)) + 100 * int32(BreakerKind(3.3)) + 1000 * int32(BreakerKind(3.31)), 0 + 10 + 100 + 2000);
+	// The depth limits the height: it follows 0.78 of the depth from the break to the shore.
+	for (const double D : { 0.1, 0.5, 1.0, 2.0, 4.0, 8.0, 14.0 })
+	{
+		TestTrue(TEXT("never above 0.78 of the depth"), HeightAtDepth(1.5, D) <= 0.78 * D + 1.0e-9);
+	}
+	TestEqual(TEXT("deep water keeps the offshore height"), HeightAtDepth(0.8, 40.0), 0.8);
+	TestTrue(TEXT("it shoals before it breaks"), HeightAtDepth(0.8, 6.0) > HeightAtDepth(0.8, 15.0));
+	TestEqual(TEXT("it dies on the shore"), HeightAtDepth(0.8, 0.0), 0.0);
+	TestTrue(TEXT("it breaks in shallow water, not in deep"), IsBreaking(0.8, 0.8) && !IsBreaking(0.8, 12.0));
+	// A lake of 200 m: no roller; a coast facing the open sea: at least 50 cm.
+	double Lake = 0.0, Open = 0.0;
+	const double LakeHs = FetchHeight(200.0, Wind) * 100.0, LakeT = FetchPeriod(200.0, Wind);
+	const double OpenHs = FetchHeight(100000.0, Wind) * 100.0, OpenT = FetchPeriod(100000.0, Wind);
+	for (double D = 20.0; D < 400.0; D += 5.0)
+	{
+		for (double T = 0.0; T < 20.0; T += 0.3)
+		{
+			Lake = FMath::Max(Lake, FMath::Abs(Height(D, 0.05, LakeHs, LakeT, T)));
+			Open = FMath::Max(Open, 2.0 * FMath::Abs(Height(D, 0.05, OpenHs, OpenT, T)));
+		}
+	}
+	TestEqual(TEXT("a small lake has no roller"), Lake, 0.0);
+	TestTrue(TEXT("an open coast has rollers of 50 cm at least (crest to trough)"), Open >= 50.0);
+	// The height obeys the depth: crest to trough never exceeds 0.78 of the depth.
+	for (double D = 10.0; D < 900.0; D += 17.0)
+	{
+		for (double T = 0.0; T < 15.0; T += 0.37)
+		{
+			TestTrue(TEXT("crest within the limit"), FMath::Abs(Height(D, 0.05, OpenHs, OpenT, T)) <= 0.5 * 0.78 * D + 0.01);
+		}
+	}
+	TestEqual(TEXT("nothing under the sea bed"), Height(0.0, 0.05, OpenHs, OpenT, 1.0), 0.0);
+	TestEqual(TEXT("nothing in the open"), Height(1500.0, 0.05, OpenHs, OpenT, 1.0), 0.0);
+	// A flat beach spills, a steeper coast does not: their profiles differ in the front of the crest.
+	double FrontFlat = 0.0, FrontPlunging = 0.0;
+	for (double P = 0.0; P < 6.2832; P += 0.01)
+	{
+		FrontFlat = FMath::Max(FrontFlat, FMath::Abs(Profile(P + 0.01, 0.2) - Profile(P, 0.2)));
+		FrontPlunging = FMath::Max(FrontPlunging, FMath::Abs(Profile(P + 0.01, 1.5) - Profile(P, 1.5)));
+	}
+	TestTrue(TEXT("a plunging face is steeper than a spilling one"), FrontPlunging > FrontFlat);
+	// Crests run to the shore: phase falls as the depth falls (it grows with depth) at a fixed time.
+	TestTrue(TEXT("phase grows with depth"), Phase(300.0, 0.05, 5.0, 0.0) > Phase(100.0, 0.05, 5.0, 0.0));
+	TestTrue(TEXT("and the crests move shoreward in time"), Phase(200.0, 0.05, 5.0, 1.0) > Phase(200.0, 0.05, 5.0, 0.0));
+	return true;
+}
+
 #endif

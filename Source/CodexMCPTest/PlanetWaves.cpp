@@ -70,3 +70,73 @@ double PlanetWaves::Height(const FVector& Local, double Time, double DepthCm, do
 	Sum += LongAmplitude * LongShare(Exposure) * FMath::Sin(FVector::DotProduct(Read, LongDirection) * KL + Time * FMath::Sqrt(980.0 * KL) + 4 * 1.7);
 	return Sum * WindGain(Time) * FMath::Clamp(DepthCm / ShoreFade, 0.0, 1.0);
 }
+
+double PlanetSurf::FetchHeight(double FetchM, double WindMs)
+{
+	constexpr double G = 9.81;
+	const double U2 = WindMs * WindMs;
+	return 0.0016 * FMath::Sqrt(G * FMath::Max(FetchM, 0.0) / U2) * U2 / G;
+}
+
+double PlanetSurf::FetchPeriod(double FetchM, double WindMs)
+{
+	constexpr double G = 9.81;
+	return 0.286 * FMath::Pow(G * FMath::Max(FetchM, 0.0) / (WindMs * WindMs), 1.0 / 3.0) * WindMs / G;
+}
+
+double PlanetSurf::Iribarren(double TanBeta, double HeightM, double LengthM)
+{
+	return TanBeta / FMath::Sqrt(FMath::Max(HeightM, 1.0e-4) / FMath::Max(LengthM, 1.0e-3));
+}
+
+PlanetSurf::EBreaker PlanetSurf::BreakerKind(double Xi)
+{
+	return Xi < 0.5 ? EBreaker::Spilling : Xi <= 3.3 ? EBreaker::Plunging : EBreaker::Surging;
+}
+
+double PlanetSurf::DeepLength(double PeriodS)
+{
+	return 1.56 * PeriodS * PeriodS;
+}
+
+double PlanetSurf::HeightAtDepth(double OffshoreM, double DepthM)
+{
+	const double D = FMath::Max(DepthM, 0.0);
+	const double Shoaled = OffshoreM * FMath::Pow(15.0 / FMath::Max(D, 0.05), 0.25);
+	return FMath::Min(D >= 15.0 ? OffshoreM : Shoaled, 0.78 * D);
+}
+
+bool PlanetSurf::IsBreaking(double OffshoreM, double DepthM)
+{
+	const double D = FMath::Max(DepthM, 0.0);
+	return D < 15.0 && OffshoreM * FMath::Pow(15.0 / FMath::Max(D, 0.05), 0.25) >= 0.78 * D;
+}
+
+double PlanetSurf::Profile(double Phase, double Xi)
+{
+	// 0.3 of skew on a spilling wave, 0.85 on a plunging one (its front steepens), none once it only surges.
+	const double Skew = FMath::Lerp(0.3, 0.85, FMath::SmoothStep(0.4, 0.8, Xi)) * (1.0 - FMath::SmoothStep(3.3, 4.5, Xi));
+	return FMath::Sin(Phase + Skew * FMath::Sin(Phase));
+}
+
+double PlanetSurf::Phase(double DepthCm, double TanBeta, double PeriodS, double Time)
+{
+	// The crests slow down as the water shallows (speed sqrt(g d)); summing their phase along the bed gives 2 w sqrt(d / g) / tan(beta).
+	const double Omega = 2.0 * UE_DOUBLE_PI / FMath::Max(PeriodS, 0.5);
+	return 2.0 * Omega * FMath::Sqrt(FMath::Max(DepthCm, 0.0) / 981.0) / FMath::Max(TanBeta, 1.0e-3) + Omega * Time;
+}
+
+double PlanetSurf::Height(double DepthCm, double TanBeta, double HsCm, double PeriodS, double Time)
+{
+	if (DepthCm <= 0.0 || DepthCm >= FadeDepth || TanBeta < 2.0e-3) return 0.0;
+	const double HsM = HsCm / 100.0;
+	const double Roll = FMath::SmoothStep(MinRoller, 1.4 * MinRoller, HsM);
+	if (Roll <= 0.0) return 0.0;
+	const double Xi = Iribarren(TanBeta, HsM, DeepLength(PeriodS));
+	const double Fade = 1.0 - FMath::SmoothStep(0.6 * FadeDepth, FadeDepth, DepthCm);
+	// Trains: the height swells and falls over a few waves.
+	const double Omega = 2.0 * UE_DOUBLE_PI / FMath::Max(PeriodS, 0.5);
+	const double Group = 0.8 + 0.2 * FMath::Sin(Omega * Time / 6.0);
+	const double H = HeightAtDepth(HsM, DepthCm / 100.0) * 100.0 * Group;
+	return 0.5 * H * Fade * Roll * Profile(Phase(DepthCm, TanBeta, PeriodS, Time), Xi);
+}

@@ -370,6 +370,47 @@ for (int j = 0; j < 5; ++j)
     tilt += swellDirs[j] * (steep * cos(phase) * keep);
     lost += 0.5 * steep * steep * (1.0 - keep * keep);
 }
+
+// Rollers on the shores (same function as PlanetSurf in PlanetWaves.cpp): crests parallel to the isobaths, running to the shore,
+// sized by the fetch (primitive data), shaped by the slope of the bed and broken where the depth no longer holds them.
+struct FSurf
+{
+    float Height(float depthCm, float tanB, float hsCm, float period, float time, out float foam)
+    {
+        foam = 0;
+        float hsM = hsCm / 100.0;
+        float roll = smoothstep(0.10, 0.14, hsM);
+        if (depthCm <= 0.0 || depthCm >= 1000.0 || tanB < 0.002 || roll <= 0.0) return 0;
+        float xi = tanB / sqrt(max(hsM, 0.0001) / (1.56 * period * period));
+        float skew = lerp(0.3, 0.85, smoothstep(0.4, 0.8, xi)) * (1.0 - smoothstep(3.3, 4.5, xi));
+        float fade = 1.0 - smoothstep(600.0, 1000.0, depthCm);
+        float omega = 6.28318530718 / max(period, 0.5);
+        float group = 0.8 + 0.2 * sin(omega * time / 6.0);
+        float dM = depthCm / 100.0;
+        float shoaled = hsM * pow(15.0 / max(dM, 0.05), 0.25);
+        float hM = min(dM >= 15.0 ? hsM : shoaled, 0.78 * dM) * 100.0 * group;
+        float phase = 2.0 * omega * sqrt(depthCm / 981.0) / max(tanB, 0.001) + omega * time;
+        float prof = sin(phase + skew * sin(phase));
+        // Breaking: where the wave the shoaling asks for is taller than the water allows; foam rides the crest.
+        float broken = saturate((shoaled / max(0.78 * dM, 0.001) - 0.9) * 4.0);
+        foam = broken * saturate(prof * 1.2) * 0.85 * (1.0 - smoothstep(3.3, 4.5, xi)) * roll * fade;
+        return 0.5 * hM * fade * roll * prof;
+    }
+};
+FSurf Surf;
+float3 bedSlope = float3(UV0.x, UV0.y, UV1.x);
+float bedTan = clamp(length(bedSlope), 0.4 * SurfSlope, 2.5 * SurfSlope);
+float3 bedDown = -normalize(bedSlope + 0.000001) * bedTan;
+float surfFoam = 0;
+if (bedTan > 0.002 && SurfHs > 0.0)
+{
+    float depthCm = depth * 1500.0, unused;
+    float h0 = Surf.Height(depthCm, bedTan, SurfHs, SurfPeriod, t, surfFoam);
+    float h1 = Surf.Height(depthCm + 4.0, bedTan, SurfHs, SurfPeriod, t, unused);
+    height += h0;
+    // The surface falls away from the shore as the water deepens: its gradient is (dh/dd) times the downhill slope.
+    tilt += bedDown * ((h1 - h0) / 4.0) * saturate(1.0 - dist / 9000.0);
+}
 #undef KEPT
 #undef SEEN
 NormalOut = normalize(NormalOut - (tilt - up * dot(tilt, up)));
@@ -402,6 +443,7 @@ for (int o = 0; o < 4; ++o)
     breakup += (n - 0.5) * (fine ? 0.8 : 1.4) * (o < 2 ? 1.0 - blend : blend);
 }
 float foam = saturate((0.07 - depth) * 20.0) * saturate(surf * 0.5 + breakup * 0.8 + 0.35);
+foam = max(foam, surfFoam * saturate(0.3 + breakup * 0.9));
 // Whitecaps on the highest crests when the wind picks up. The crests of four waves meet on a regular lattice,
 // which shows from a plane (T170): from further away, where no crest can be told apart, they fall in gusts.
 float3 gq = P / 3700.0 + t * float3(0.03, -0.02, 0.015);
@@ -459,7 +501,38 @@ float longShare = saturate(2.0 * openness - 1.0);
     float k = 6.28318530718 / lengths[i];
     height += amps[i] * (i < 4 ? swellScale : longShare) * sin(dot(Q, dirs[i]) * k + t * sqrt(980.0 * k) + i * 1.7);
 }
+
+// Rollers on the shores (same function as PlanetSurf in PlanetWaves.cpp): crests parallel to the isobaths, running to the shore,
+// sized by the fetch (primitive data), shaped by the slope of the bed and broken where the depth no longer holds them.
+struct FSurf
+{
+    float Height(float depthCm, float tanB, float hsCm, float period, float time, out float foam)
+    {
+        foam = 0;
+        float hsM = hsCm / 100.0;
+        float roll = smoothstep(0.10, 0.14, hsM);
+        if (depthCm <= 0.0 || depthCm >= 1000.0 || tanB < 0.002 || roll <= 0.0) return 0;
+        float xi = tanB / sqrt(max(hsM, 0.0001) / (1.56 * period * period));
+        float skew = lerp(0.3, 0.85, smoothstep(0.4, 0.8, xi)) * (1.0 - smoothstep(3.3, 4.5, xi));
+        float fade = 1.0 - smoothstep(600.0, 1000.0, depthCm);
+        float omega = 6.28318530718 / max(period, 0.5);
+        float group = 0.8 + 0.2 * sin(omega * time / 6.0);
+        float dM = depthCm / 100.0;
+        float shoaled = hsM * pow(15.0 / max(dM, 0.05), 0.25);
+        float hM = min(dM >= 15.0 ? hsM : shoaled, 0.78 * dM) * 100.0 * group;
+        float phase = 2.0 * omega * sqrt(depthCm / 981.0) / max(tanB, 0.001) + omega * time;
+        float prof = sin(phase + skew * sin(phase));
+        // Breaking: where the wave the shoaling asks for is taller than the water allows; foam rides the crest.
+        float broken = saturate((shoaled / max(0.78 * dM, 0.001) - 0.9) * 4.0);
+        foam = broken * saturate(prof * 1.6) * (1.0 - smoothstep(3.3, 4.5, xi)) * roll * fade;
+        return 0.5 * hM * fade * roll * prof;
+    }
+};
+FSurf Surf;
 height *= (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(saturate(Depth) * 1500.0 / 400.0);
+float3 bedSlope = float3(UV0.x, UV0.y, UV1.x);
+float surfFoam;
+height += Surf.Height(saturate(Depth) * 1500.0, clamp(length(bedSlope), 0.4 * SurfSlope, 2.5 * SurfSlope), SurfHs, SurfPeriod, t, surfFoam);
 return up * height;
 '''
 # Slope each ripple octave adds (standard deviation).
@@ -489,7 +562,7 @@ side = node(ocean, unreal.MaterialExpressionTwoSidedSign, -1000, 900)
 world_up = node(ocean, unreal.MaterialExpressionVertexNormalWS, -1000, 960)
 spread = node(ocean, unreal.MaterialExpressionScalarParameter, -1000, 1020, parameter_name='ShadowSpread',
               default_value=SHADOW_SPREAD)
-shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud', 'Exposure',
+shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope',
                                'SunLight', 'SkyLight', 'Side', 'WorldUp', 'Spread'],
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
@@ -511,15 +584,34 @@ MEL.connect_material_expressions(vertex, 'R', shader, 'Depth')
 MEL.connect_material_expressions(vertex, 'G', shader, 'Turbid')
 MEL.connect_material_expressions(vertex, 'B', shader, 'Mud')
 MEL.connect_material_expressions(vertex, 'A', shader, 'Exposure')
+uv0 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1250, 700, coordinate_index=0)
+uv1 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1250, 800, coordinate_index=1)
+surf_hs = node(ocean, unreal.MaterialExpressionScalarParameter, -1250, 900, parameter_name='SurfHs', default_value=0.0,
+               use_custom_primitive_data=True, primitive_data_index=7)
+surf_period = node(ocean, unreal.MaterialExpressionScalarParameter, -1250, 1000, parameter_name='SurfPeriod', default_value=5.0,
+                   use_custom_primitive_data=True, primitive_data_index=8)
+surf_slope = node(ocean, unreal.MaterialExpressionScalarParameter, -1250, 1100, parameter_name='SurfSlope', default_value=0.05,
+                  use_custom_primitive_data=True, primitive_data_index=9)
+for target in (shader,):
+    MEL.connect_material_expressions(uv0, '', target, 'UV0')
+    MEL.connect_material_expressions(uv1, '', target, 'UV1')
+    MEL.connect_material_expressions(surf_hs, '', target, 'SurfHs')
+    MEL.connect_material_expressions(surf_period, '', target, 'SurfPeriod')
+    MEL.connect_material_expressions(surf_slope, '', target, 'SurfSlope')
 MEL.connect_material_expressions(camera, '', shader, 'Camera')
 MEL.connect_material_expressions(time, '', shader, 'Time')
 MEL.connect_material_property(shader, '', unreal.MaterialProperty.MP_BASE_COLOR)
 MEL.connect_material_property(shader, 'Roughness', unreal.MaterialProperty.MP_ROUGHNESS)
 to_world_normal(ocean, shader, 'NormalOut', -200, 250)
-swell = custom(ocean, SWELL, ['P', 'Depth', 'Time', 'Exposure'], [], -600, 500)
+swell = custom(ocean, SWELL, ['P', 'Depth', 'Time', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope'], [], -600, 500)
 MEL.connect_material_expressions(position, '', swell, 'P')
 MEL.connect_material_expressions(vertex, 'R', swell, 'Depth')
 MEL.connect_material_expressions(vertex, 'A', swell, 'Exposure')
+MEL.connect_material_expressions(uv0, '', swell, 'UV0')
+MEL.connect_material_expressions(uv1, '', swell, 'UV1')
+MEL.connect_material_expressions(surf_hs, '', swell, 'SurfHs')
+MEL.connect_material_expressions(surf_period, '', swell, 'SurfPeriod')
+MEL.connect_material_expressions(surf_slope, '', swell, 'SurfSlope')
 MEL.connect_material_expressions(time, '', swell, 'Time')
 offset = node(ocean, unreal.MaterialExpressionTransform, -200, 500,
               transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL,

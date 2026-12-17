@@ -34,3 +34,35 @@ namespace PlanetWaves
 	/** Wave height above sea level at a planet space position. Waves die out in shallow water. */
 	CODEXMCPTEST_API double Height(const FVector& Local, double Time, double DepthCm, double Exposure = 1.0);
 }
+
+/** Waves at the shore (spec rouleaux, T176): their size follows the stretch of water the wind blows over, their shape the slope of the bed. */
+namespace PlanetSurf
+{
+	/** The wind of the formulas, m/s. */
+	constexpr double Wind = 7.0;
+	/** Under this height (m) there is no roller, only chop. */
+	constexpr double MinRoller = 0.10;
+	/** The bed is read down to this depth (cm) and the rollers fade in under 10 m of water. */
+	constexpr double FadeDepth = 1000.0;
+	enum class EBreaker : uint8 { Spilling, Plunging, Surging };
+
+	/** Significant height (m) and period (s) over a fetch (m) with a wind (m/s): JONSWAP, limited by the fetch. */
+	CODEXMCPTEST_API double FetchHeight(double FetchM, double WindMs);
+	CODEXMCPTEST_API double FetchPeriod(double FetchM, double WindMs);
+	/** Iribarren number: bed slope over the root of the steepness. */
+	CODEXMCPTEST_API double Iribarren(double TanBeta, double HeightM, double LengthM);
+	/** Spilling under 0.5, plunging up to 3.3, surging above. */
+	CODEXMCPTEST_API EBreaker BreakerKind(double Xi);
+	/** Wavelength in deep water, m. */
+	CODEXMCPTEST_API double DeepLength(double PeriodS);
+	/** Height (m) of a wave of offshore height H0 over DepthM of water: it grows as it shoals (Green's law from 15 m), and never exceeds 0.78 of the depth. */
+	CODEXMCPTEST_API double HeightAtDepth(double OffshoreM, double DepthM);
+	/** True when the wave would be taller than the water allows: it is breaking. */
+	CODEXMCPTEST_API bool IsBreaking(double OffshoreM, double DepthM);
+	/** Crest shape (-1 to 1) of a wave at a phase: steeper on its front as the break goes from spilling to plunging, a plain swell when surging. */
+	CODEXMCPTEST_API double Profile(double Phase, double Xi);
+	/** Phase at a depth: the crests run along the isobaths and travel to the shore (radians). */
+	CODEXMCPTEST_API double Phase(double DepthCm, double TanBeta, double PeriodS, double Time);
+	/** Surface above sea level, cm, of the rollers at a depth (cm) in front of a bed of slope TanBeta, for offshore height Hs (cm) and period (s). */
+	CODEXMCPTEST_API double Height(double DepthCm, double TanBeta, double HsCm, double PeriodS, double Time);
+}
