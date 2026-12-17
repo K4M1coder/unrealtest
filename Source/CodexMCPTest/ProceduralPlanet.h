@@ -334,6 +334,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	float GetHeightAt(FVector Direction) const { return float(Shape.Height(Direction.GetSafeNormal())); }
 
+	/** How open the sea is in a direction, 0 (land, shelter) to 1 (above the abysses): sets the swell. */
+	UFUNCTION(BlueprintPure, Category = "Planet|World")
+	float GetExposureAt(FVector Direction) const { return float(Shape.Exposure(Direction.GetSafeNormal())); }
+
 	/** Water surface in a direction, cm above sea level: a course or a lake, else 0. */
 	UFUNCTION(BlueprintPure, Category = "Planet")
 	float GetWaterLevelAt(FVector Direction) const { return float(Shape.WaterLevel(Direction.GetSafeNormal())); }

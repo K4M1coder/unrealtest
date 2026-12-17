@@ -172,6 +172,22 @@ double FPlanetShape::Continent(const FVector& Dir) const
 	return Fbm(Warped(*this, Dir) * 1.9 + Offset[3], ContinentOctaves()) + 0.03;
 }
 
+double FPlanetShape::CoastDistance(const FVector& Dir) const
+{
+	// The continent field is zero on the coast and falls away to sea at about CoastSlope per unit of the unit sphere.
+	constexpr double CoastSlope = 2.2;
+	return FMath::Max(0.0, -Continent(Dir)) * Radius / CoastSlope;
+}
+
+double FPlanetShape::Exposure(const FVector& Dir, double Ground) const
+{
+	if (Ground >= 0.0) return 0.0;   // lakes, rivers and marshes lie above the sea
+	constexpr double FullFetch = 40000.0;   // 400 m from the coast the sea is fully open
+	const double Fetch = Smooth(0.0, 1.0, CoastDistance(Dir) / FullFetch);
+	const double Deep = FMath::Clamp(-Ground / FMath::Max(1.0, OceanDepth), 0.0, 1.0);
+	return FMath::Clamp(0.65 * Fetch + 0.35 * Deep, 0.0, 1.0);
+}
+
 int32 FPlanetShape::ContinentOctaves() const
 {
 	// A bigger planet keeps the ragged coasts of the small one: one octave more each time the scale doubles.

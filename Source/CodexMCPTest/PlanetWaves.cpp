@@ -6,6 +6,10 @@ namespace
 	const FVector Directions[4] = { FVector(0.82, 0.33, 0.47), FVector(-0.41, 0.79, 0.45), FVector(0.21, -0.55, 0.81), FVector(-0.76, -0.28, -0.59) };
 	const double Lengths[4] = { 5200.0, 3100.0, 1900.0, 1100.0 };
 	const double Amplitudes[4] = { 38.0, 22.0, 12.0, 7.0 };
+	// The long swell of the open sea, absent near the coasts. Its length is fixed: only its amplitude varies from place to place.
+	const FVector LongDirection(0.62, -0.35, 0.70);
+	constexpr double LongLength = 15000.0;
+	constexpr double LongAmplitude = 24.0;
 	constexpr double ShoreFade = 400.0;
 	constexpr double BreezeSpeed = 130.0;
 }
@@ -42,14 +46,27 @@ FVector PlanetWaves::Bent(const FVector& Local)
 		FMath::Sin(FVector::DotProduct(Local, FVector(0.000101, -0.000337, 0.000173))));
 }
 
-double PlanetWaves::Height(const FVector& Local, double Time, double DepthCm)
+double PlanetWaves::ExposureScale(double Exposure)
+{
+	return Calm + (1.0 - Calm) * FMath::Clamp(Exposure, 0.0, 1.0);
+}
+
+double PlanetWaves::LongShare(double Exposure)
+{
+	return FMath::Clamp(2.0 * Exposure - 1.0, 0.0, 1.0);
+}
+
+double PlanetWaves::Height(const FVector& Local, double Time, double DepthCm, double Exposure)
 {
 	const FVector Read = Bent(Local);
+	const double Scale = ExposureScale(Exposure);
 	double Sum = 0.0;
 	for (int32 i = 0; i < 4; ++i)
 	{
 		const double K = 2.0 * UE_DOUBLE_PI / Lengths[i];
-		Sum += Amplitudes[i] * FMath::Sin(FVector::DotProduct(Read, Directions[i]) * K + Time * FMath::Sqrt(980.0 * K) + i * 1.7);
+		Sum += Amplitudes[i] * Scale * FMath::Sin(FVector::DotProduct(Read, Directions[i]) * K + Time * FMath::Sqrt(980.0 * K) + i * 1.7);
 	}
+	const double KL = 2.0 * UE_DOUBLE_PI / LongLength;
+	Sum += LongAmplitude * LongShare(Exposure) * FMath::Sin(FVector::DotProduct(Read, LongDirection) * KL + Time * FMath::Sqrt(980.0 * KL) + 4 * 1.7);
 	return Sum * WindGain(Time) * FMath::Clamp(DepthCm / ShoreFade, 0.0, 1.0);
 }

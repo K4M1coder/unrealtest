@@ -1,5 +1,7 @@
 #include "Misc/AutomationTest.h"
 #include "PlanetWaves.h"
+#include "PlanetShape.h"
+#include "PlanetDetail.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -49,6 +51,98 @@ bool FPlanetWavesTest::RunTest(const FString&)
 		Fastest = FMath::Max(Fastest, V.Size());
 	}
 	TestTrue(TEXT("some water actually moves"), Fastest > 60.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSwellExposureTest, "CodexMCPTest.Waves.Exposure",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetSwellExposureTest::RunTest(const FString&)
+{
+	// The swell grows with the exposure, in every way: size of the short waves, the long wave, the highest crest.
+	double PreviousRms = 0.0, PreviousScale = 0.0, PreviousLong = 0.0;
+	for (double E = 0.0; E <= 1.0001; E += 0.1)
+	{
+		double Sum = 0.0, Highest = 0.0;
+		int32 N = 0;
+		for (int32 i = 0; i < 3000; ++i, ++N)
+		{
+			const FVector P = FVector(300000.0, i * 211.0, i * 97.0);
+			const double H = PlanetWaves::Height(P, i * 0.41, 2000.0, E);
+			Sum += H * H;
+			Highest = FMath::Max(Highest, FMath::Abs(H));
+		}
+		const double Rms = FMath::Sqrt(Sum / N);
+		TestTrue(TEXT("a more exposed sea is rougher"), Rms >= PreviousRms - 0.01);
+		TestTrue(TEXT("the highest crest stays under MaxHeight"), Highest <= PlanetWaves::MaxHeight);
+		TestTrue(TEXT("the scale never decreases"), PlanetWaves::ExposureScale(E) >= PreviousScale);
+		TestTrue(TEXT("the long wave never decreases"), PlanetWaves::LongShare(E) >= PreviousLong);
+		PreviousRms = Rms; PreviousScale = PlanetWaves::ExposureScale(E); PreviousLong = PlanetWaves::LongShare(E);
+	}
+	TestEqual(TEXT("no long wave on a sheltered sea"), PlanetWaves::LongShare(0.4), 0.0);
+	TestEqual(TEXT("sheltered water keeps a third of the swell"), PlanetWaves::ExposureScale(0.0), PlanetWaves::Calm);
+	TestEqual(TEXT("open water has all of it"), PlanetWaves::ExposureScale(1.0), 1.0);
+	// A wave never rises above a share of the water under it, whatever the exposure.
+	for (const double Depth : { 20.0, 50.0, 100.0, 200.0, 399.0 })
+	{
+		for (int32 i = 0; i < 400; ++i)
+		{
+			const double H = PlanetWaves::Height(FVector(300000.0, i * 311.0, i * 53.0), i * 0.9, Depth, 1.0);
+			TestTrue(TEXT("under 0.78 of the depth"), FMath::Abs(H) <= 0.78 * Depth);
+		}
+	}
+	// Heights differ gently from one vertex to the next: no jump along a line from the beach out to sea.
+	double Worst = 0.0;
+	for (int32 i = 0; i < 400; ++i)
+	{
+		const double A = i / 400.0, B = (i + 1) / 400.0;
+		const FVector P = FVector(300000.0, 1000.0 + i * 25.0, 0.0);
+		Worst = FMath::Max(Worst, FMath::Abs(PlanetWaves::Height(P, 5.0, 2000.0, A) - PlanetWaves::Height(P, 5.0, 2000.0, B)));
+	}
+	TestTrue(TEXT("a small change of exposure is a small change of height"), Worst < 2.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetExposureShapeTest, "CodexMCPTest.Waves.ExposureOnPlanets",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FPlanetExposureShapeTest::RunTest(const FString&)
+{
+	// On each planet the exposure follows the distance to the coast in metres and the depth: the share of open sea is
+	// that of its size, never a function of the radius.
+	for (const double Radius : { 300000.0, 3000000.0, 10000000.0 })
+	{
+		double Mountains = 0, Depth = 0;
+		PlanetDetail::ReliefFromRadius(Radius, Mountains, Depth);
+		FPlanetShape Shape;
+		Shape.Init(1337, Radius, Mountains, Depth);
+		int32 Sea = 0, Land = 0, Open = 0, Sheltered = 0, Bad = 0;
+		double AbyssSum = 0, AbyssN = 0, ShoreSum = 0, ShoreN = 0, MaxSeen = 0;
+		for (int32 i = 0; i < 6000; ++i)
+		{
+			const double Z = 1.0 - 2.0 * (i + 0.5) / 6000.0, R = FMath::Sqrt(1.0 - Z * Z), A = i * 2.399963;
+			const FVector Dir(R * FMath::Cos(A), R * FMath::Sin(A), Z);
+			const double Ground = Shape.Height(Dir);
+			const double E = Shape.Exposure(Dir, Ground);
+			if (E < 0.0 || E > 1.0 || FMath::IsNaN(E)) ++Bad;
+			if (Ground >= 0.0)
+			{
+				++Land;
+				if (E != 0.0) ++Bad;
+				continue;
+			}
+			++Sea;
+			MaxSeen = FMath::Max(MaxSeen, E);
+			if (E > 0.5) ++Open;
+			if (E < 0.2) ++Sheltered;
+			if (Ground < -0.8 * Depth) { AbyssSum += E; ++AbyssN; }
+			if (Ground > -0.1 * Depth) { ShoreSum += E; ++ShoreN; }
+		}
+		const FString Name = FString::Printf(TEXT("%.0f km"), Radius / 100000.0);
+		AddInfo(FString::Printf(TEXT("%s: sea %d land %d, open (>0.5) %.2f, sheltered (<0.2) %.2f, abysses %.2f over %.0f, shores %.2f over %.0f, max %.2f"),
+			*Name, Sea, Land, double(Open) / FMath::Max(1, Sea), double(Sheltered) / FMath::Max(1, Sea), AbyssN > 0 ? AbyssSum / AbyssN : -1.0, AbyssN, ShoreN > 0 ? ShoreSum / ShoreN : -1.0, ShoreN, MaxSeen));
+		TestEqual(*(Name + ": exposure is a number from 0 to 1, and 0 on land"), Bad, 0);
+		TestTrue(*(Name + ": some sea is open"), Open > 0);
+		if (AbyssN > 5 && ShoreN > 5) TestTrue(*(Name + ": abysses are rougher than shores"), AbyssSum / AbyssN > ShoreSum / ShoreN + 0.2);
+	}
 	return true;
 }
 

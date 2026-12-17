@@ -346,21 +346,27 @@ slope -= up * dot(slope, up);
 NormalOut = normalize(up - slope);
 
 // The geometric swell (same table as PlanetWaves.cpp) tilts the normal too.
-float3 swellDirs[4] = { float3(0.82,0.33,0.47), float3(-0.41,0.79,0.45), float3(0.21,-0.55,0.81), float3(-0.76,-0.28,-0.59) };
-float lengths[4] = { 5200.0, 3100.0, 1900.0, 1100.0 };
-float amps[4] = { 38.0, 22.0, 12.0, 7.0 };
+float3 swellDirs[5] = { float3(0.82,0.33,0.47), float3(-0.41,0.79,0.45), float3(0.21,-0.55,0.81), float3(-0.76,-0.28,-0.59), float3(0.62,-0.35,0.70) };
+float lengths[5] = { 5200.0, 3100.0, 1900.0, 1100.0, 15000.0 };
+float amps[5] = { 38.0, 22.0, 12.0, 7.0, 24.0 };
+// How open the sea is here (vertex alpha, PlanetShape::Exposure): the short waves keep 0.35 of their height in sheltered
+// water, the long one only comes with the open sea (PlanetWaves::ExposureScale and LongShare).
+float openness = saturate(Exposure);
+float swellScale = 0.35 + 0.65 * openness;
+float longShare = saturate(2.0 * openness - 1.0);
 float depth = saturate(Depth);
 float gain = (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(depth * 1500.0 / 400.0);
 float height = 0;
 float3 tilt = 0;
-for (int j = 0; j < 4; ++j)
+for (int j = 0; j < 5; ++j)
 {
     float k = 6.28318530718 / lengths[j];
     float along = dot(Q, swellDirs[j]);
     float phase = along * k + t * sqrt(980.0 * k) + j * 1.7;
     float keep = KEPT(along, lengths[j]) * SEEN(lengths[j]);
-    float steep = amps[j] * gain * k;
-    height += amps[j] * gain * sin(phase);
+    float amp = amps[j] * (j < 4 ? swellScale : longShare);
+    float steep = amp * gain * k;
+    height += amp * gain * sin(phase);
     tilt += swellDirs[j] * (steep * cos(phase) * keep);
     lost += 0.5 * steep * steep * (1.0 - keep * keep);
 }
@@ -440,15 +446,18 @@ return float3(0.75, 0.78, 0.80);
 
 SWELL = r'''
 float3 up = normalize(P);
-float3 dirs[4] = { float3(0.82,0.33,0.47), float3(-0.41,0.79,0.45), float3(0.21,-0.55,0.81), float3(-0.76,-0.28,-0.59) };
-float lengths[4] = { 5200.0, 3100.0, 1900.0, 1100.0 };
-float amps[4] = { 38.0, 22.0, 12.0, 7.0 };
+float3 dirs[5] = { float3(0.82,0.33,0.47), float3(-0.41,0.79,0.45), float3(0.21,-0.55,0.81), float3(-0.76,-0.28,-0.59), float3(0.62,-0.35,0.70) };
+float lengths[5] = { 5200.0, 3100.0, 1900.0, 1100.0, 15000.0 };
+float amps[5] = { 38.0, 22.0, 12.0, 7.0, 24.0 };
 float t = Time;
 float height = 0;
-@BEND@for (int i = 0; i < 4; ++i)
+float openness = saturate(Exposure);
+float swellScale = 0.35 + 0.65 * openness;
+float longShare = saturate(2.0 * openness - 1.0);
+@BEND@for (int i = 0; i < 5; ++i)
 {
     float k = 6.28318530718 / lengths[i];
-    height += amps[i] * sin(dot(Q, dirs[i]) * k + t * sqrt(980.0 * k) + i * 1.7);
+    height += amps[i] * (i < 4 ? swellScale : longShare) * sin(dot(Q, dirs[i]) * k + t * sqrt(980.0 * k) + i * 1.7);
 }
 height *= (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(saturate(Depth) * 1500.0 / 400.0);
 return up * height;
@@ -480,7 +489,7 @@ side = node(ocean, unreal.MaterialExpressionTwoSidedSign, -1000, 900)
 world_up = node(ocean, unreal.MaterialExpressionVertexNormalWS, -1000, 960)
 spread = node(ocean, unreal.MaterialExpressionScalarParameter, -1000, 1020, parameter_name='ShadowSpread',
               default_value=SHADOW_SPREAD)
-shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud',
+shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud', 'Exposure',
                                'SunLight', 'SkyLight', 'Side', 'WorldUp', 'Spread'],
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
@@ -501,14 +510,16 @@ MEL.connect_material_expressions(position, '', shader, 'P')
 MEL.connect_material_expressions(vertex, 'R', shader, 'Depth')
 MEL.connect_material_expressions(vertex, 'G', shader, 'Turbid')
 MEL.connect_material_expressions(vertex, 'B', shader, 'Mud')
+MEL.connect_material_expressions(vertex, 'A', shader, 'Exposure')
 MEL.connect_material_expressions(camera, '', shader, 'Camera')
 MEL.connect_material_expressions(time, '', shader, 'Time')
 MEL.connect_material_property(shader, '', unreal.MaterialProperty.MP_BASE_COLOR)
 MEL.connect_material_property(shader, 'Roughness', unreal.MaterialProperty.MP_ROUGHNESS)
 to_world_normal(ocean, shader, 'NormalOut', -200, 250)
-swell = custom(ocean, SWELL, ['P', 'Depth', 'Time'], [], -600, 500)
+swell = custom(ocean, SWELL, ['P', 'Depth', 'Time', 'Exposure'], [], -600, 500)
 MEL.connect_material_expressions(position, '', swell, 'P')
 MEL.connect_material_expressions(vertex, 'R', swell, 'Depth')
+MEL.connect_material_expressions(vertex, 'A', swell, 'Exposure')
 MEL.connect_material_expressions(time, '', swell, 'Time')
 offset = node(ocean, unreal.MaterialExpressionTransform, -200, 500,
               transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL,

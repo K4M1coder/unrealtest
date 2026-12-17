@@ -194,9 +194,11 @@ namespace
 					const FVector Dir = KeyDir(Key, double(i) / WaterQuads, double(j) / WaterQuads);
 					P = Dir * Shape.Radius;
 					Nm = Dir;
-					const double Depth = FMath::Clamp(-Shape.Height(Dir) / 1500.0, 0.0, 1.0);
+					const double Ground = Shape.Height(Dir);
+					const double Depth = FMath::Clamp(-Ground / 1500.0, 0.0, 1.0);
 					const FVector2f Look = Shape.WaterLook(Dir);
-					C = FLinearColor(float(Depth), Look.X, Look.Y, 1.f);
+					// The alpha carries how open the sea is here: the swell grows with it (spec houle).
+					C = FLinearColor(float(Depth), Look.X, Look.Y, float(Shape.Exposure(Dir, Ground)));
 				});
 			Data->WaterSkirt = PlanetSea::TakeSkirt(Data->Water, WaterQuads);
 		}
@@ -783,7 +785,8 @@ float AProceduralPlanet::SeaHeightAt(const FVector& World) const
 	// A course or a lake lies flat at its own level; the swell belongs to the sea.
 	const double Level = Shape.WaterLevel(Local.GetSafeNormal());
 	if (Level > 1.0) return float(Level);
-	return float(PlanetWaves::Height(Local, GetWorld()->GetTimeSeconds(), -Shape.Height(Local.GetSafeNormal())));
+	const FVector Dir = Local.GetSafeNormal();
+	return float(PlanetWaves::Height(Local, GetWorld()->GetTimeSeconds(), -Shape.Height(Dir), Shape.Exposure(Dir)));
 }
 
 FVector AProceduralPlanet::CurrentAt(const FVector& World) const

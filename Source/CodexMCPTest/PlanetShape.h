@@ -126,6 +126,17 @@ struct FPlanetShape
 
 	/** Signed continent field: negative in the sea, positive on land. */
 	double Continent(const FVector& Dir) const;
+
+	/**
+	 * How exposed the sea is here, 0 to 1 (spec houle, T177): 0 for land, lakes, rivers and marshes; growing with the
+	 * distance to the coast, estimated in metres from the continent field (so it means the same on a
+	 * 3 km and on a 100 km planet), and with the depth, until the abysses. Never decreasing with either.
+	 */
+	double Exposure(const FVector& Dir) const { return Exposure(Dir, Height(Dir)); }
+	/** Same, when the height of the ground there is known. */
+	double Exposure(const FVector& Dir, double Ground) const;
+	/** Distance to the coast, cm, estimated from the continent field (0 on land). */
+	double CoastDistance(const FVector& Dir) const;
 	int32 ContinentOctaves() const;
 
 	FPlanetClimate Climate(const FVector& Dir, double HeightCm) const;
