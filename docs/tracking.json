@@ -2861,15 +2861,16 @@
    "id": "T182",
    "milestone": "M0",
    "title": "Usine (securite, haute) : inventory.git laisse la configuration d'un depot non fiable lancer une commande par telechargement a la demande (protocol.ext.allow, promisor) ; poser GIT_ALLOW_PROTOCOL='' et GIT_NO_LAZY_FETCH=1, essai d'abord ; fera tomber l'exception d'inventory.py, a redemander au titulaire",
-   "status": "blocked",
+   "status": "done",
    "agent": "",
    "criteria": [
     "F5"
    ],
    "depends": [],
-   "proof": "",
-   "note": "Corrige et commite (5eedded, 178 essais) ; reste : les exceptions d'inventory.py (ligne 36) et de tests/test_inventory.py (ligne 98) sont tombees, a redonner par le titulaire (cases .",
-   "updated": "2026-12-17"
+   "proof": "Correctifs 40cf590 et 5eedded, 178 essais de l'usine OK, 'cases .' vide apres redonnee des deux exceptions par le titulaire (e334453)",
+   "note": "",
+   "updated": "2026-12-17",
+   "rev": "e334453512948b11c6037d6b5875330f0cf249e6"
   }
  ],
  "criteria": [

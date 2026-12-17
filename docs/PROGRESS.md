@@ -15,7 +15,7 @@ spécification (l’usine) et le jeu avancent tous les deux, en alternance.
 ### Ordre (un seul agent à la fois)
 1. Fait, à juger : véhicules et entrée atmosphérique (T179 à T181).
 2. Fait : relecture du code corrigé de l’usine (T134). La suite de l’usine reprend après le prochain passage jeu.
-3. **Jeu, suivant** : T178 reste : voiture 10 km, rentrée orbitale, marche réelle, étape 9 (voyage rapide), étape 10 (bilan) ; puis
+3. **Jeu, suivant** : T178 reste mesures en jeu autonome ; puis
    houle et rouleaux (T177, T176), neige (T173), escalade (T164).
 Ensuite, alterner jeu et framework.
 
@@ -26,6 +26,11 @@ Ensuite, alterner jeu et framework.
 - Planète : hauteurs de départ ; les autres corps restent-ils à 1 % ?
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-17 (fin) — Claude (T178 étapes 8 à 10, T182)
+- `b9699fe` : relief proportionnel au rayon (sommet 1,5 % du rayon borné 200 m à 8,85 km, abysse 0,3 fois ; 3 km → 200/60 m, 30 km → 450/135 m, 100 km → 1,5 km/450 m) ; seuils d'espace comptés depuis le sommet ; avion quitté se pose ; vitesse de l'avion selon le rayon (520 m/s à 100 km) ; budget de plantes 60 000 respecté ; garde de position non finie ; `GroundAt`/`AltitudeAt` ré-exposées ; rentrée orbitale vue à 100 km. Voiture : l'échec venait du pilotage par script.
+- `e334453` : exceptions de l'usine redonnées par le titulaire ; T182 close.
+- Reste T178 : mesures en jeu autonome, plantage `ContainsNaN` (cause inconnue, garde ajoutée), cohérence vagues/nage à 100 km, gravité de surface, bruit répété tous les 8 km. Le titulaire vérifie la voiture de sport dans son éditeur.
 
 ### 2026-12-17 (suite) — Claude (planète paramétrique : T178, étapes 5 à 8 partielles)
 - Étape 5 `ca53b03` : végétation à niveaux déduits du rayon ; forêt 146 818 / 124 040 / 88 924 instances à 3 / 30 / 100 km
