@@ -1,12 +1,12 @@
 {
  "specfactory/inventory.py": {
   "allow": true,
-  "reason": "ligne 36 : commentaire, aucune valeur (accord du titulaire, 2026-12-14)",
-  "sha256": "622cd0d2c1d5882b9f9b875298ce0e501ad6c130d7a98bcbd181048bfc2e494f"
+  "reason": "ligne 36 : commentaire, aucune valeur (accord du titulaire, 2026-12-17, apres durcissement de git)",
+  "sha256": "8415dc4d1373718170eb65530231959c6347facf23cd486e4422aa4648c804b2"
  },
  "tests/test_inventory.py": {
   "allow": true,
-  "reason": "Ligne 98 : faux secrets écrits exprès pour l’essai de la détection (a1b2c3d4, hunter22).",
-  "sha256": "502cb0e1a156652641ed6fb3412850a7c693ef4712b4f735d1d9c2d5838dd444"
+  "reason": "ligne 98 : faux secrets ecrits expres pour l'essai de la detection (accord du titulaire, 2026-12-17)",
+  "sha256": "44824f6b29fe4c8461f43474630348091230bc95c1b3f98647c1d70911df5316"
  }
 }
