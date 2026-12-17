@@ -20,12 +20,17 @@ spécification (l’usine) et le jeu avancent tous les deux, en alternance.
 Ensuite, alterner jeu et framework.
 
 ### Attend le titulaire
-- À juger en jeu : eau (T174, T170), nage de côté (T163). Clips de nage à choisir (T175), crawl à trouver.
+- À juger en jeu : houle et rouleaux (T177, T176), eau (T174, T170), nage de côté (T163). Clips de nage à choisir (T175), crawl à trouver.
 - Véhicules à juger (T179 à T181) ; garde-t-il sa réimportation de `Content/Vehicles/SportsCar/*` ?
 - Framework : préversions SemVer ? première version quand `VERSION` existe sans changelog ?
 - Planète : hauteurs de départ ; les autres corps restent-ils à 1 % ?
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-17 (nuit) — Claude (houle T177, rouleaux T176)
+- `6c89282` houle selon l'exposition (0,65 distance à la côte + 0,35 profondeur), même formule en C++ et dans `M_PlanetOcean` ; eau ouverte 26/84/90 % à 3/30/100 km ; 14 sphères suivent la surface.
+- `e1606f4` rouleaux `PlanetSurf` (hauteur selon le fetch 4 cm à 1,1 m, Iribarren, amplitude ≤ 0,78 profondeur) ; film des plages longue et courte.
+- Restes : `SeaHeightAt` sans rouleaux (écart ~0,39 × profondeur sur 10 m), coût GPU non mesuré, plongeant non comparé. Question : le déferlement pousse-t-il le nageur/bateau ? `shore.py` donne des images noires si soleil sous l'horizon.
 
 ### 2026-12-17 (fin) — Claude (T178 étapes 8 à 10, T182)
 - `b9699fe` : relief proportionnel au rayon (sommet 1,5 % du rayon borné 200 m à 8,85 km, abysse 0,3 fois ; 3 km → 200/60 m, 30 km → 450/135 m, 100 km → 1,5 km/450 m) ; seuils d'espace comptés depuis le sommet ; avion quitté se pose ; vitesse de l'avion selon le rayon (520 m/s à 100 km) ; budget de plantes 60 000 respecté ; garde de position non finie ; `GroundAt`/`AltitudeAt` ré-exposées ; rentrée orbitale vue à 100 km. Voiture : l'échec venait du pilotage par script.

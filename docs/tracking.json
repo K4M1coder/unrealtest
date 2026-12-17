@@ -2771,7 +2771,7 @@
    "id": "T176",
    "milestone": "M2",
    "title": "Rouleaux de bord de mer : taille et forme selon le relief et la taille du plan d'eau (R80)",
-   "status": "todo",
+   "status": "blocked",
    "agent": "",
    "criteria": [
     "A5",
@@ -2779,14 +2779,14 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "",
-   "updated": "2026-12-14"
+   "note": "Fait (e1606f4), a juger en jeu : rouleaux (fetch, Iribarren) ; reste : SeaHeightAt C++ sans rouleaux (ecart ~0,39 x profondeur sur 10 m), cout GPU, deferlement plongeant non compare ; question : pousser le nageur ou seulement soulever ? preuves docs/preuves/T176.md",
+   "updated": "2026-12-17"
   },
   {
    "id": "T177",
    "milestone": "M2",
    "title": "Houle selon la profondeur et l'etendue : maximale au large et sur les abysses (R81)",
-   "status": "todo",
+   "status": "blocked",
    "agent": "",
    "criteria": [
     "A5",
@@ -2794,8 +2794,8 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "",
-   "updated": "2026-12-14"
+   "note": "Fait (6c89282), a juger en jeu : houle selon l'exposition (distance a la cote 0,65 + profondeur 0,35), identique en C++ et nuanceur ; preuves docs/preuves/T177.md",
+   "updated": "2026-12-17"
   },
   {
    "id": "T178",

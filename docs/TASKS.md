@@ -96,8 +96,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T172 · Mer, restes apres T170 : rayures et dents de scie d'ecume sur les hauts-fonds, forme pale a bords droits vers 150 m, bande grise horizontale du ciel par temps bouche — A5, A7
 - [!] T174 · Eau : rendre du relief aux surfaces (mer, rivieres, lacs) et adoucir les ombres sur l'eau, sans ramener le moire ni les escaliers (R78) — A5, A7 — Corrige (1d0c95e, docs/preuves/T174.md), a juger en jeu par le titulaire : force du relief, douceur des ombres, scintillement en mouvement ; +1,2 a +1,7 ms GPU
 - [!] T175 · Nage : animations de la bibliotheque du titulaire (Game Kit Controller) converties et jugees en mouvement avant branchement, dont le crawl (R79) — C8, C16 — Clips rendus, importes et recibles (H:/ue5.8/AnimSources/GKC/videos_ue/00_tous_les_clips.mp4) : a juger par le titulaire ; aucun crawl dans le paquet ; rien n'est branche
-- [ ] T176 · Rouleaux de bord de mer : taille et forme selon le relief et la taille du plan d'eau (R80) — A5, G7
-- [ ] T177 · Houle selon la profondeur et l'etendue : maximale au large et sur les abysses (R81) — A5, G7
+- [!] T176 · Rouleaux de bord de mer : taille et forme selon le relief et la taille du plan d'eau (R80) — A5, G7 — Fait (e1606f4), a juger en jeu : rouleaux (fetch, Iribarren) ; reste : SeaHeightAt C++ sans rouleaux (ecart ~0,39 x profondeur sur 10 m), cout GPU, deferlement plongeant non compare ; question : pousser le nageur ou seulement soulever ? preuves docs/preuves/T176.md
+- [!] T177 · Houle selon la profondeur et l'etendue : maximale au large et sur les abysses (R81) — A5, G7 — Fait (6c89282), a juger en jeu : houle selon l'exposition (distance a la cote 0,65 + profondeur 0,35), identique en C++ et nuanceur ; preuves docs/preuves/T177.md
 - [~] T178 · Planete de 200 km de diametre : relief, niveaux de detail, atmosphere, nuages, deplacements et precision mesures (R83, remplace T101) — D11, G20 **[claude]**
 
 ## M3 — Véhicules, orbite et EVA
