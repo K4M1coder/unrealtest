@@ -312,6 +312,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet")
 	int32 GetInstanceCount() const;
 
+	/** Terrain squares alive (built or building), and how many of them are on screen. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
+	int32 GetTileCount() const { return Chunks.Num(); }
+
+	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
+	int32 GetVisibleTileCount() const;
+
 	/** 1 = full detail; lower when the frame budget is exceeded. */
 	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
 	float GetDetailFactor() const { return float(Governor.Factor); }

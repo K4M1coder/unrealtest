@@ -598,6 +598,13 @@ void AProceduralPlanet::RecenterOnPlayer()
 	}
 }
 
+int32 AProceduralPlanet::GetVisibleTileCount() const
+{
+	int32 Total = 0;
+	for (const auto& Pair : Chunks) Total += Pair.Value.bVisible ? 1 : 0;
+	return Total;
+}
+
 int32 AProceduralPlanet::GetInstanceCount() const
 {
 	int32 Total = 0;
@@ -1059,6 +1066,7 @@ void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const FPlan
 
 void AProceduralPlanet::BuildNow(const FVector& Dir)
 {
+	const double Began = FPlatformTime::Seconds();
 	if (!bInitialised) Initialise();
 
 	if (!bWaterLaid) LayWater();
@@ -1078,6 +1086,7 @@ void AProceduralPlanet::BuildNow(const FVector& Dir)
 		}
 		if (!bWaiting) break;
 	}
+	UE_LOG(LogTemp, Log, TEXT("BuildNow: %d squares alive, %d shown, %.2f s"), Chunks.Num(), GetVisibleTileCount(), FPlatformTime::Seconds() - Began);
 }
 
 void AProceduralPlanet::DestroyCell(FCell& Cell)
