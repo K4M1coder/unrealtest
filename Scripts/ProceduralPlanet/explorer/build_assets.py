@@ -206,8 +206,8 @@ def animation(name, motion, seconds, free_feet=False):
 
 animation('AS_Swim', crawl, 1.6, free_feet=True)
 animation('AS_SwimIdle', tread, 2.4, free_feet=True)
-animation('AS_Climb', climb, 1.4)
-animation('AS_Sit', sit, 2.0)
+animation('AS_Climb', climb, 1.4, free_feet=True)
+animation('AS_Sit', sit, 2.0, free_feet=True)
 
 slide_path = FOLDER + '/AS_Slide'
 if not EAL.does_asset_exist(slide_path):
