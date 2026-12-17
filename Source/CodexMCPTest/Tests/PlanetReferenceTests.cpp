@@ -13,13 +13,13 @@ namespace
 	void Mix(uint32& Crc, const T& Value) { Crc = FCrc::MemCrc32(&Value, sizeof(T), Crc); }
 
 	/** Everything the shape answers at 1500 directions spread over the sphere, folded into one checksum. */
-	uint32 Fingerprint(const FPlanetShape& Shape, int32 Directions)
+	uint32 Fingerprint(const FPlanetShape& Shape, int32 Samples)
 	{
 		uint32 Crc = 0;
 		const double Golden = PI * (3.0 - FMath::Sqrt(5.0));
-		for (int32 i = 0; i < Directions; ++i)
+		for (int32 i = 0; i < Samples; ++i)
 		{
-			const double Z = 1.0 - 2.0 * (i + 0.5) / Directions;
+			const double Z = 1.0 - 2.0 * (i + 0.5) / Samples;
 			const double R = FMath::Sqrt(FMath::Max(0.0, 1.0 - Z * Z));
 			const FVector Dir(FMath::Cos(Golden * i) * R, FMath::Sin(Golden * i) * R, Z);
 			const double Height = Shape.Height(Dir);

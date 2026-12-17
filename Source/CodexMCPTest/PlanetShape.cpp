@@ -56,7 +56,7 @@ namespace
 	void Air(const FPlanetShape& Shape, const FVector& Dir, double HeightCm, double& Temperature, double& Moisture, double& Jitter)
 	{
 		const double Alt = HeightCm / FMath::Max(1.0, Shape.MountainHeight);
-		Jitter = Fbm(Dir * 38.0 + Shape.Offset[2], 3);
+		Jitter = Fbm(Dir * (38.0 * Shape.Scale) + Shape.Offset[2], 3);
 		Temperature = 1.05 - FMath::Abs(Dir.Z) * 0.95 - FMath::Max(0.0, Alt) * 0.75 + Jitter * 0.18
 			+ Noise(Dir * 3.3 + Shape.Offset[1]) * 0.18;
 		Moisture = 0.5 + Fbm(Dir * 3.1 + Shape.Offset[4], 4) * 1.5 + Jitter * 0.25;
@@ -69,24 +69,29 @@ void FPlanetShape::Init(int32 InSeed, double InRadius, double InMountainHeight, 
 	Radius = InRadius;
 	MountainHeight = InMountainHeight;
 	OceanDepth = InOceanDepth;
+	Scale = InRadius / BaseRadius;
+	Rise = InMountainHeight / BaseMountains;
 	FRandomStream Rng(InSeed);
 	for (FVector& O : Offset)
 	{
 		O = FVector(Rng.FRandRange(-100.f, 100.f), Rng.FRandRange(-100.f, 100.f), Rng.FRandRange(-100.f, 100.f));
 	}
 
-	VolcanoCount = 0;
-	for (int32 Try = 0; Try < 2000 && VolcanoCount < MaxVolcanoes; ++Try)
+	// As many per square kilometre as at 3 km, up to what a distance test per height can bear (a grid, later).
+	const int32 Wanted = FMath::Clamp(FMath::RoundToInt(MaxVolcanoes * Scale * Scale), MaxVolcanoes, MostVolcanoes);
+	Volcanoes.Reset();
+	for (int32 Try = 0; Try < 500 * Wanted && Volcanoes.Num() < Wanted; ++Try)
 	{
 		const FVector Dir = Rng.VRand();
 		if (Continent(Dir) < 0.08) continue;
 		bool bApart = true;
-		for (int32 i = 0; i < VolcanoCount; ++i)
+		for (const FVector& Other : Volcanoes)
 		{
-			bApart &= FVector::Dist(Dir, Volcanoes[i]) * Radius > 4.0 * VolcanoRadius;
+			bApart &= FVector::Dist(Dir, Other) * Radius > 4.0 * VolcanoSize();
 		}
-		if (bApart) Volcanoes[VolcanoCount++] = Dir;
+		if (bApart) Volcanoes.Add(Dir);
 	}
+	VolcanoCount = Volcanoes.Num();
 	BuildHydrology();
 }
 
@@ -164,12 +169,18 @@ double FPlanetShape::WaterLevel(const FVector& Dir) const
 
 double FPlanetShape::Continent(const FVector& Dir) const
 {
-	return Fbm(Warped(*this, Dir) * 1.9 + Offset[3], 6) + 0.03;
+	return Fbm(Warped(*this, Dir) * 1.9 + Offset[3], ContinentOctaves()) + 0.03;
+}
+
+int32 FPlanetShape::ContinentOctaves() const
+{
+	// A bigger planet keeps the ragged coasts of the small one: one octave more each time the scale doubles.
+	return 6 + FMath::FloorToInt32(FMath::Loge(Scale) / FMath::Loge(2.03));
 }
 
 double FPlanetShape::MarshMask(const FVector& Dir) const
 {
-	const double Region = Smooth(0.0, 0.25, Noise(Dir * 6.0 + Offset[8]));
+	const double Region = Smooth(0.0, 0.25, Noise(Dir * (6.0 * Scale) + Offset[8]));
 	if (Region <= 0.0) return 0.0;
 	double Temperature, Moisture, Jitter;
 	Air(*this, Dir, 0.0, Temperature, Moisture, Jitter);
@@ -181,7 +192,7 @@ double FPlanetShape::VolcanoDistance(const FVector& Dir) const
 	double Best = UE_BIG_NUMBER;
 	for (int32 i = 0; i < VolcanoCount; ++i)
 	{
-		Best = FMath::Min(Best, FVector::Dist(Dir, Volcanoes[i]) * Radius / VolcanoRadius);
+		Best = FMath::Min(Best, FVector::Dist(Dir, Volcanoes[i]) * Radius / VolcanoSize());
 	}
 	return Best;
 }
@@ -195,7 +206,7 @@ double FPlanetShape::Height(const FVector& Dir) const
 double FPlanetShape::RawHeight(const FVector& Dir) const
 {
 	const FVector P = Warped(*this, Dir);
-	const double Continent = Fbm(P * 1.9 + Offset[3], 6) + 0.03;
+	const double Continent = Fbm(P * 1.9 + Offset[3], ContinentOctaves()) + 0.03;
 	const double Land = Smooth(0.0, 0.16, Continent);
 
 	double H;
@@ -210,12 +221,12 @@ double FPlanetShape::RawHeight(const FVector& Dir) const
 	else
 	{
 		const double Plains = 1200.0 * Smooth(0.0, 0.05, Continent);
-		const double Hills = FMath::Max(0.0, Fbm(P * 13.0 + Offset[4], 4) + 0.12) * 4500.0 * Land;
+		const double Hills = FMath::Max(0.0, Fbm(P * (13.0 * Scale) + Offset[4], 4) + 0.12) * 4500.0 * Land;
 		const double Belt = Smooth(-0.02, 0.28, Noise(P * 2.7 + Offset[5])) * Smooth(0.02, 0.18, Continent);
-		const double Mountains = Belt > 0.0 ? Ridged(P * 7.5 + Offset[6], 5) * Belt * (MountainHeight - HillReserve - DetailReserve) : 0.0;
+		const double Mountains = Belt > 0.0 ? Ridged(P * (7.5 * Scale / Rise) + Offset[6], 5) * Belt * (MountainHeight - HillReserve - DetailReserve) : 0.0;
 		H = Plains + Hills + Mountains;
 
-		const double Cliffs = Smooth(0.10, 0.30, Noise(P * 9.0 + Offset[1])) * Smooth(0.03, 0.10, Continent);
+		const double Cliffs = Smooth(0.10, 0.30, Noise(P * (9.0 * Scale) + Offset[1])) * Smooth(0.03, 0.10, Continent);
 		if (Cliffs > 0.0 && H > 600.0)
 		{
 			constexpr double Step = 1100.0;
@@ -226,13 +237,13 @@ double FPlanetShape::RawHeight(const FVector& Dir) const
 
 		// High plains: wide tablelands away from the mountain belts.
 		const double Plateau = Smooth(0.12, 0.30, Noise(P * 3.6 + Offset[10])) * Smooth(0.07, 0.14, Continent) * (1.0 - Belt);
-		if (Plateau > 0.0) H = FMath::Lerp(H, 3400.0 + (H - Plains) * 0.2, Plateau);
+		if (Plateau > 0.0) H = FMath::Lerp(H, 3400.0 * Rise + (H - Plains) * 0.2, Plateau);
 
 		// Marshes lie flat just above the sea, pitted with pools.
 		if (H < 2000.0)
 		{
 			const double Marsh = MarshMask(Dir) * (1.0 - Smooth(900.0, 2000.0, H));
-			if (Marsh > 0.0) H = FMath::Lerp(H, 55.0 + Noise(Dir * 900.0 + Offset[8]) * 130.0, Marsh);
+			if (Marsh > 0.0) H = FMath::Lerp(H, 55.0 + Noise(Dir * (900.0 * Scale) + Offset[8]) * 130.0, Marsh);
 		}
 
 		// Lakes: round basins scattered over the inland lowlands.
@@ -255,34 +266,35 @@ double FPlanetShape::RawHeight(const FVector& Dir) const
 	{
 		constexpr double Crater = 0.2;
 		const double Flank = 1.0 - FMath::Max(Cone, Crater);
-		H += VolcanoHeight * Flank * Flank;
-		if (Cone < Crater) H -= 2000.0 * (1.0 - FMath::Square(Cone / Crater));
+		H += VolcanoRise() * Flank * Flank;
+		if (Cone < Crater) H -= 2000.0 * Rise * (1.0 - FMath::Square(Cone / Crater));
 	}
 
 	// Small relief, faded out near the shore to keep beaches walkable.
 	const double Shore = 0.3 + 0.7 * Smooth(0.0, 600.0, FMath::Abs(H));
-	H += (Fbm(Dir * 90.0 + Offset[7], 3) * 420.0 + Noise(Dir * 420.0 + Offset[0]) * 22.0) * Shore;
+	H += (Fbm(Dir * (90.0 * Scale) + Offset[7], 3) * 420.0 + Noise(Dir * (420.0 * Scale) + Offset[0]) * 22.0) * Shore;
 	return FMath::Clamp(H, -OceanDepth, MountainHeight);
 }
 
 double FPlanetShape::LakeMask(const FVector& Dir) const
 {
 	const double Inland = Smooth(0.08, 0.14, Continent(Dir));
-	return Inland <= 0.0 ? 0.0 : Inland * Smooth(0.36, 0.52, Noise(Dir * 13.0 + Offset[9]));
+	return Inland <= 0.0 ? 0.0 : Inland * Smooth(0.36, 0.52, Noise(Dir * (13.0 * Scale) + Offset[9]));
 }
 
 double FPlanetShape::River(const FVector& Dir) const
 {
 	// The channels follow the zero line of a noise field, bent by a second one so they meander.
-	const FVector Bend(Noise(Dir * 14.0 + Offset[2]), Noise(Dir * 14.0 + Offset[3]), Noise(Dir * 14.0 + Offset[4]));
-	const double Distance = FMath::Abs(Noise(Dir * 7.0 + Bend * 0.25 + Offset[6]));
+	const double Fine = 14.0 * Scale;
+	const FVector Bend(Noise(Dir * Fine + Offset[2]), Noise(Dir * Fine + Offset[3]), Noise(Dir * Fine + Offset[4]));
+	const double Distance = FMath::Abs(Noise(Dir * (7.0 * Scale) + Bend * 0.25 + Offset[6]));
 	return 1.0 - Smooth(0.022, 0.085, Distance);
 }
 
 double FPlanetShape::GrassGrowth(const FVector& Dir) const
 {
 	// Broad patches with ragged edges.
-	const double Patch = Noise(Dir * 80.0 + Offset[5]) + 0.35 * Noise(Dir * 260.0 + Offset[7]);
+	const double Patch = Noise(Dir * (80.0 * Scale) + Offset[5]) + 0.35 * Noise(Dir * (260.0 * Scale) + Offset[7]);
 	return Smooth(-0.12, 0.22, Patch);
 }
 
@@ -351,8 +363,8 @@ EPlanetBiome FPlanetShape::Biome(const FVector& Dir, double HeightCm, const FLin
 
 	const FPlanetClimate Here = Climate(Dir, HeightCm);
 	const bool bWet = W.G > 0.5f;
-	if (HeightCm > 3500.0 && bWet) return EPlanetBiome::MountainForest;
-	if (HeightCm > 2600.0 && HeightCm < 6000.0 && SlopeCos > 0.93 && !bWet) return EPlanetBiome::HighPlains;
+	if (HeightCm > 3500.0 * Rise && bWet) return EPlanetBiome::MountainForest;
+	if (HeightCm > 2600.0 * Rise && HeightCm < 6000.0 * Rise && SlopeCos > 0.93 && !bWet) return EPlanetBiome::HighPlains;
 	if (Here.TemperatureC > 21.0)
 	{
 		if (Here.Moisture > 0.58) return EPlanetBiome::TropicalForest;

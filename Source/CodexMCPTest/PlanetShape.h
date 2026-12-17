@@ -54,12 +54,25 @@ struct FPlanetShape
 
 	FVector Offset[11];
 
-	/** Cones with a crater, placed on land by Init. */
+	/**
+	 * The shape is written in metres (docs/specs/planete-100km.md, step 2). Everything that has a size of its own
+	 * (a hill, a river, a cliff, a volcano) keeps it whatever the radius, so there are more of them on a bigger
+	 * planet; continents, mountain belts and climate zones grow with the planet. Both are exactly 1 at 3 km and 200 m.
+	 * Scale: radius over 3 km. Rise: height of the mountains over 200 m; mountains are as wide as they are high.
+	 */
+	static constexpr double BaseRadius = 300000.0, BaseMountains = 20000.0;
+	double Scale = 1.0;
+	double Rise = 1.0;
+
+	/** Cones with a crater, placed on land by Init: four at 3 km, then as many per square kilometre. */
 	static constexpr int32 MaxVolcanoes = 4;
-	static constexpr double VolcanoRadius = 40000.0;   // cm
+	static constexpr int32 MostVolcanoes = 400;
+	static constexpr double VolcanoRadius = 40000.0;   // cm, at 200 m mountains
 	static constexpr double VolcanoHeight = 8000.0;    // cm above the surrounding ground
-	FVector Volcanoes[MaxVolcanoes];
+	TArray<FVector> Volcanoes;
 	int32 VolcanoCount = 0;
+	double VolcanoSize() const { return VolcanoRadius * Rise; }
+	double VolcanoRise() const { return VolcanoHeight * Rise; }
 
 	/** Lowland channels cut below sea level, so the sea, its currents and swimming fill them. */
 	bool bRivers = true;
@@ -113,6 +126,7 @@ struct FPlanetShape
 
 	/** Signed continent field: negative in the sea, positive on land. */
 	double Continent(const FVector& Dir) const;
+	int32 ContinentOctaves() const;
 
 	FPlanetClimate Climate(const FVector& Dir, double HeightCm) const;
 

@@ -51,10 +51,16 @@ relatives à leur cellule, climat et parts de biomes (fonctions de la direction)
    (images/s, tuiles, instances, mémoire, temps de `BuildNow`). *Vérifié quand le test passe et les chiffres sont notés.*
 1. **Falaises et collision** : distance de découpe prise à la hauteur réelle de la tuile (test d'abord, fonction pure dans
    `PlanetDetail`). *Vérifié : à 3 km, debout sur le plus haut sommet, sol au niveau le plus fin.*
-2. **Forme en mètres** : fréquences locales multipliées par `k = rayon / 3 km` (avec `k = 1`, résultat identique au bit
-   près), continents et ceintures laissés proportionnels ; octaves intermédiaires entre les deux ; volcans en nombre
-   proportionnel à la surface. *Vérifié par les tests à 3 et 100 km : parts d'eau, de neige, de rivières et de falaises
-   dans les mêmes bornes, largeur d'une rivière en mètres inchangée.*
+2. **Forme en mètres** (réalisée) : deux facteurs, `Scale = rayon / 3 km` et `Rise = hauteur des montagnes / 200 m`,
+   tous deux exactement 1 à 3 km, où la forme est donc identique au bit près (essai de référence). Ce qui a une
+   taille propre (collines, rivières, lacs, marais, falaises, herbe, détail du sol) multiplie sa fréquence par
+   `Scale` : mêmes dimensions en mètres, donc plus nombreux sur une grande planète. Les montagnes sont aussi larges
+   que hautes (fréquence `Scale / Rise`). Les continents, ceintures de montagnes, plateaux, sillons et zones
+   climatiques restent proportionnels à la planète ; le continent gagne une octave à chaque doublement du rayon pour
+   garder des côtes déchiquetées. Les seuils d'altitude des biomes (forêt de montagne, hauts plateaux) et le plateau
+   suivent `Rise`. Volcans : quatre à 3 km, puis autant par kilomètre carré (plafond 400 dans l'attente d'une grille),
+   aussi grands que des montagnes. *Vérifié par les essais `Planet.Scale.*` à 3, 30 et 100 km : parts d'eau, de
+   neige, de falaises, de rivières et pente moyenne dans les mêmes bornes.*
 3. **Précision des matériaux** : `PlanetRadius` réglé par le C++ ; hachage entier ; `ChunkCenter` transmis découpé
    (reste modulo la période des textures, en plus de la valeur entière). *Vérifié : captures du sol à 1,5 m aux antipodes,
    à côté des mêmes à 3 km.*
@@ -92,6 +98,10 @@ Automatiques : forme aux deux rayons, découpe et niveaux (fonctions pures). En 
   paramètres. L'étape 2 ci-dessous est à réécrire dans ce sens (le facteur `k` ne suffit pas).
 - **Trajets** (R85) : un voyage rapide est voulu, en vue de visiter l'univers.
 - **Images par seconde** (R87) : elles sont sacrifiées avant la distance d’affichage et la qualité.
+
+## Propositions retenues faute d'avis contraire (2026-12-17)
+- Montagnes de 1,5 km et abysses de 300 m à 100 km de rayon ; 600 m et 200 m au rayon d'essai de 30 km.
+- Autres corps inchangés (règle des 1 %).
 
 ## Décisions qui restent au titulaire
 1. **Valeurs de départ** : montagnes et abysses à 100 km (proposé : 1 à 2 km, quelques centaines de mètres).

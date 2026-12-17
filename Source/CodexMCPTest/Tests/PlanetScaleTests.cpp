@@ -1,0 +1,108 @@
+// The shape in real metres (docs/specs/planete-100km.md, step 2): the same kinds of ground, of the same size in
+// metres, whatever the radius and the height of the mountains. Water, snow, cliffs, rivers and slopes keep their share.
+#include "Misc/AutomationTest.h"
+#include "PlanetShape.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+namespace
+{
+	constexpr auto ScaleFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter;
+
+	struct FConfig { const TCHAR* Name; double Radius, Mountains, Depth; };
+	// Today's planet; the trial planet of step 4 (30 km); the planet asked for (100 km, mountains 1.5 km, trenches 300 m).
+	const FConfig Small = { TEXT("3 km"), 300000.0, 20000.0, 6000.0 };
+	const FConfig Medium = { TEXT("30 km"), 3000000.0, 60000.0, 20000.0 };
+	const FConfig Large = { TEXT("100 km"), 10000000.0, 150000.0, 30000.0 };
+
+	struct FShares
+	{
+		double Sea = 0, Snow = 0, Cliffs = 0, Rivers = 0, Slope = 0, Land = 0;
+		double Highest = -1e30, Lowest = 1e30;
+	};
+
+	/** Shares of the whole surface (sea, snow, rivers) or of the land (cliffs, mean slope), over three seeds. */
+	FShares Measure(const FConfig& Config, int32 PerSeed)
+	{
+		FShares S;
+		double Sea = 0, Snow = 0, Cliffs = 0, Rivers = 0, Slope = 0, Land = 0, Total = 0;
+		for (const int32 Seed : { 1337, 7, 42 })
+		{
+			FPlanetShape Shape;
+			Shape.bHydrology = false;
+			Shape.Init(Seed, Config.Radius, Config.Mountains, Config.Depth);
+			FRandomStream Rng(Seed * 3 + 1);
+			for (int32 i = 0; i < PerSeed; ++i)
+			{
+				const FVector Dir = Rng.GetUnitVector();
+				const double H = Shape.Height(Dir);
+				S.Highest = FMath::Max(S.Highest, H);
+				S.Lowest = FMath::Min(S.Lowest, H);
+				++Total;
+				if (H < 0.0) { ++Sea; continue; }
+				const double Cos = FVector::DotProduct(Shape.Normal(Dir, 200.0), Dir);
+				const FLinearColor W = Shape.Weights(Dir, H, Cos);
+				++Land;
+				Snow += W.A > 0.5f;
+				Cliffs += Cos < 0.7;
+				Rivers += Shape.River(Dir) > 0.5;
+				Slope += 1.0 - Cos;
+			}
+		}
+		S.Sea = Sea / Total;
+		S.Snow = Snow / Total;
+		S.Land = Land / Total;
+		S.Cliffs = Cliffs / FMath::Max(1.0, Land);
+		S.Rivers = Rivers / Total;
+		S.Slope = Slope / FMath::Max(1.0, Land);
+		return S;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetScaleSharesTest, "CodexMCPTest.Planet.Scale.Shares", ScaleFlags)
+bool FPlanetScaleSharesTest::RunTest(const FString&)
+{
+	const FShares Base = Measure(Small, 4000);
+	AddInfo(FString::Printf(TEXT("3 km: sea %.3f snow %.3f cliffs %.3f rivers %.4f slope %.4f"), Base.Sea, Base.Snow, Base.Cliffs, Base.Rivers, Base.Slope));
+	for (const FConfig* Config : { &Medium, &Large })
+	{
+		const FShares S = Measure(*Config, 4000);
+		AddInfo(FString::Printf(TEXT("%s: sea %.3f snow %.3f cliffs %.3f rivers %.4f slope %.4f, from %.0f m to %.0f m"), Config->Name,
+			S.Sea, S.Snow, S.Cliffs, S.Rivers, S.Slope, S.Lowest / 100.0, S.Highest / 100.0));
+		TestTrue(*FString::Printf(TEXT("%s: the sea keeps its share"), Config->Name), FMath::Abs(S.Sea - Base.Sea) < 0.15);
+		TestTrue(*FString::Printf(TEXT("%s: some land stands"), Config->Name), S.Land > 0.2);
+		TestTrue(*FString::Printf(TEXT("%s: snow keeps its share"), Config->Name), FMath::Abs(S.Snow - Base.Snow) < 0.06);
+		TestTrue(*FString::Printf(TEXT("%s: cliffs keep their share"), Config->Name), S.Cliffs > Base.Cliffs * 0.5 && S.Cliffs < Base.Cliffs * 2.0);
+		TestTrue(*FString::Printf(TEXT("%s: rivers keep their share"), Config->Name), S.Rivers > Base.Rivers * 0.5 && S.Rivers < Base.Rivers * 2.0);
+		TestTrue(*FString::Printf(TEXT("%s: slopes are not stretched"), Config->Name), S.Slope > Base.Slope * 0.6 && S.Slope < Base.Slope * 1.6);
+		TestTrue(*FString::Printf(TEXT("%s: within the limits"), Config->Name), S.Highest <= Config->Mountains && S.Lowest >= -Config->Depth);
+		TestTrue(*FString::Printf(TEXT("%s: the heights are reached"), Config->Name), S.Highest > 0.4 * Config->Mountains);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetScaleVolcanoTest, "CodexMCPTest.Planet.Scale.Volcanoes", ScaleFlags)
+bool FPlanetScaleVolcanoTest::RunTest(const FString&)
+{
+	FPlanetShape Today;
+	Today.bHydrology = false;
+	Today.Init(1337, Small.Radius, Small.Mountains, Small.Depth);
+	TestEqual(TEXT("four at 3 km"), Today.VolcanoCount, 4);
+
+	FPlanetShape Wider;
+	Wider.bHydrology = false;
+	Wider.Init(1337, Medium.Radius, Medium.Mountains, Medium.Depth);
+	TestTrue(TEXT("their number follows the surface"), Wider.VolcanoCount >= 4 * 50);
+	TestEqual(TEXT("the array holds them all"), Wider.Volcanoes.Num(), Wider.VolcanoCount);
+	TestTrue(TEXT("a volcano is as big as a mountain: radius follows the height"),
+		FMath::IsNearlyEqual(Wider.VolcanoSize(), 3.0 * Today.VolcanoSize(), 0.01));
+	for (int32 i = 0; i < Wider.VolcanoCount; ++i)
+	{
+		if (!TestTrue(TEXT("on land"), Wider.Continent(Wider.Volcanoes[i]) >= 0.08)) return false;
+		const FVector Foot = Wider.Volcanoes[i];
+		if (!TestTrue(TEXT("the cone stands"), Wider.VolcanoDistance(Foot) < 0.01)) return false;
+	}
+	return true;
+}
+
+#endif
