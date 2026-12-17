@@ -470,7 +470,7 @@ void UPlanetCharacterComponent::UpdateSpace(const FPlanetIntent& In, const APlay
 
 	if (Action != EPlanetAction::Space)
 	{
-		if (Action != EPlanetAction::None || Altitude < PlanetMoves::SpaceAltitude) return;
+		if (Action != EPlanetAction::None || Altitude - Planet->SpaceBase() < PlanetMoves::SpaceAltitude) return;
 		Action = EPlanetAction::Space;
 		Character->UnCrouch();
 		StopAction();
@@ -480,7 +480,7 @@ void UPlanetCharacterComponent::UpdateSpace(const FPlanetIntent& In, const APlay
 	}
 
 	const FVector Up = Planet->UpAt(Location);
-	const double Gravity = PlanetMoves::GravityShare(Altitude);
+	const double Gravity = PlanetMoves::GravityShare(Altitude - Planet->SpaceBase());
 	const FRotator View = PC->GetControlRotation();
 	const FVector Look = View.Vector();
 	const FVector Right = FRotationMatrix(View).GetUnitAxis(EAxis::Y);
@@ -899,6 +899,15 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		return;
 	}
 
+	// A position or a velocity that is not a number would reach the animation, which asserts on it (foot placement, T178).
+	if (Character->GetActorLocation().ContainsNaN() || Character->GetVelocity().ContainsNaN())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("The character had a position or a velocity that is not a number: placed again."));
+		Character->GetCharacterMovement()->Velocity = FVector::ZeroVector;
+		Respawn();
+		return;
+	}
+
 	if (!bMenuConsidered)
 	{
 		bMenuConsidered = true;
@@ -1225,7 +1234,7 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 	else if (Action == EPlanetAction::Ragdoll) Hint = TEXT("R  se relever");
 	else if (Action == EPlanetAction::Climb) Hint = TEXT("C  lâcher");
 	else if (!bOrbit && NearestVehicle()) Hint = TEXT("E  monter");
-	else if (Action == EPlanetAction::Space) Hint = Altitude * 100.0 > PlanetMoves::ZeroGAltitude
+	else if (Action == EPlanetAction::Space) Hint = Altitude * 100.0 - Planet->SpaceBase() > PlanetMoves::ZeroGAltitude
 		? TEXT("Apesanteur — Espace monter, C descendre, Maj pousser") : TEXT("Rentrée — Espace freiner");
 	Hud.Update(Status, Hint);
 

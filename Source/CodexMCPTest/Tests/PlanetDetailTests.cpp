@@ -127,6 +127,31 @@ bool FPlanetScatterShiftTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetReliefTest, "CodexMCPTest.Detail.Relief", DetailTestFlags)
+bool FPlanetReliefTest::RunTest(const FString&)
+{
+	double Mountain = 0, Depth = 0;
+	PlanetDetail::ReliefFromRadius(300000.0, Mountain, Depth);
+	TestEqual(TEXT("3 km keeps its 200 m"), Mountain, 20000.0);
+	TestEqual(TEXT("3 km keeps its 60 m"), Depth, 6000.0);
+	PlanetDetail::ReliefFromRadius(3000000.0, Mountain, Depth);
+	TestTrue(TEXT("30 km: 450 m"), FMath::IsNearlyEqual(Mountain, 45000.0, 1.0));
+	PlanetDetail::ReliefFromRadius(10000000.0, Mountain, Depth);
+	TestTrue(TEXT("100 km: 1.5 km"), FMath::IsNearlyEqual(Mountain, 150000.0, 1.0));
+	TestTrue(TEXT("100 km: abyss 450 m"), FMath::IsNearlyEqual(Depth, 45000.0, 1.0));
+	double Previous = 0.0;
+	for (const double Radius : { 50000.0, 300000.0, 1000000.0, 1.0e7, 1.0e8, 6.4e8, 6.4e9 })
+	{
+		PlanetDetail::ReliefFromRadius(Radius, Mountain, Depth);
+		TestTrue(TEXT("never decreasing"), Mountain >= Previous);
+		TestTrue(TEXT("plausible summit"), Mountain >= 20000.0 && Mountain <= 885000.0);
+		TestTrue(TEXT("plausible abyss"), Depth >= 6000.0 && Depth <= 1100000.0 && Depth < Mountain);
+		TestTrue(TEXT("a summit stays a small share of the radius"), Radius < 300000.0 || Mountain < 0.07 * Radius);
+		Previous = Mountain;
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetGovernorTest, "CodexMCPTest.Detail.Governor", DetailTestFlags)
 bool FPlanetGovernorTest::RunTest(const FString&)
 {
@@ -141,6 +166,18 @@ bool FPlanetGovernorTest::RunTest(const FString&)
 	TestTrue(TEXT("never below the floor"), FMath::IsNearlyEqual(Governor.Factor, PlanetDetail::FGovernor::MinFactor, 0.001));
 	for (int32 i = 0; i < 1000; ++i) Governor.Update(15.0, 0.015);
 	TestTrue(TEXT("15 ms is too close to the budget to raise"), FMath::IsNearlyEqual(Governor.Factor, PlanetDetail::FGovernor::MinFactor, 0.001));
+	// Too many plants lower the detail even when the frames are fast.
+	PlanetDetail::FGovernor Crowded;
+	for (int32 i = 0; i < 80; ++i) Crowded.Update(8.0, 0.025, 90000);
+	TestTrue(TEXT("a crowd trims the plants at fast frames"), Crowded.Crowd < 0.9);
+	TestEqual(TEXT("and leaves the terrain alone"), Crowded.Factor, 1.0);
+	const double Lowered = Crowded.Crowd;
+	for (int32 i = 0; i < 1000; ++i) Crowded.Update(8.0, 0.025, 58000);
+	TestEqual(TEXT("close to the budget it does not come back"), Crowded.Crowd, Lowered);
+	for (int32 i = 0; i < 4000; ++i) Crowded.Update(8.0, 0.025, 90000);
+	TestEqual(TEXT("the trim has a floor"), Crowded.Crowd, PlanetDetail::FGovernor::MinCrowd);
+	for (int32 i = 0; i < 8000; ++i) Crowded.Update(8.0, 0.025, 30000);
+	TestEqual(TEXT("under the budget it comes back"), Crowded.Crowd, 1.0);
 	return true;
 }
 

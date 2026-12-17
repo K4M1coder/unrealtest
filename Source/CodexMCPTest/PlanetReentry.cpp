@@ -176,10 +176,10 @@ void UPlanetReentry::TickComponent(float Dt, ELevelTick TickType, FActorComponen
 	}
 	const FVector Velocity = GetOwner()->GetVelocity();
 	const FVector Body = GetOwner()->GetActorLocation();
-	const double Altitude = Planet->AltitudeAt(Body);
+	const double Altitude = Planet->AltitudeAt(Body) - Planet->SpaceBase();   // as if the summits were 200 m
 	const ACharacter* Character = Cast<ACharacter>(Pawn);
 	const bool bGrounded = Character ? Character->GetCharacterMovement()->IsMovingOnGround() || Character->GetCharacterMovement()->IsSwimming()
-		: Altitude - FMath::Max(0.0, double(Planet->GroundAt(Body))) < 300.0;
+		: Planet->AltitudeAt(Body) - FMath::Max(0.0, double(Planet->GroundAt(Body))) < 300.0;
 	const double DownSpeed = -FVector::DotProduct(Velocity, Planet->UpAt(Body));
 	// Riding, the passenger is part of the vehicle: nothing of their own.
 	const bool bRiding = GetOwner()->GetAttachParentActor() != nullptr;

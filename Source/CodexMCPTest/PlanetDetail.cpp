@@ -36,11 +36,14 @@ int32 PlanetDetail::ScatterShift(double Radius)
 	return FMath::Max(0, FMath::RoundToInt32(FMath::Log2(Radius / 300000.0)));
 }
 
-void PlanetDetail::FGovernor::Update(double FrameMs, double Dt)
+void PlanetDetail::FGovernor::Update(double FrameMs, double Dt, int32 Instances)
 {
 	// Between the two thresholds nothing accumulates, which prevents oscillation.
 	Over = FrameMs > BudgetMs ? Over + Dt : 0.0;
 	Under = FrameMs < BudgetMs * 0.8 ? Under + Dt : 0.0;
+	// Plants are counted apart: too many of them are trimmed at once (a quarter of the range a second) whatever the frames.
+	if (Instances > InstanceBudget) Crowd = FMath::Max(MinCrowd, Crowd * (1.0 - 0.25 * FMath::Min(Dt, 1.0)));
+	else if (Instances < InstanceBudget * 0.8) Crowd = FMath::Min(1.0, Crowd + 0.02 * Dt);
 	if (Over >= 1.0)
 	{
 		Factor = FMath::Max(MinFactor, Factor - Step);
@@ -51,4 +54,10 @@ void PlanetDetail::FGovernor::Update(double FrameMs, double Dt)
 		Factor = FMath::Min(1.0, Factor + Step);
 		Under = 0.0;
 	}
+}
+
+void PlanetDetail::ReliefFromRadius(double Radius, double& MountainHeight, double& OceanDepth)
+{
+	MountainHeight = FMath::Clamp(0.015 * Radius, 20000.0, 885000.0);
+	OceanDepth = FMath::Clamp(0.3 * MountainHeight, 6000.0, 1100000.0);
 }

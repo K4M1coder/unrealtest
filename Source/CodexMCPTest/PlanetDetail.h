@@ -37,6 +37,13 @@ namespace PlanetDetail
 	int32 FinestLevel(double Radius, double MaxSpacing = 240.0, int32 RootLevel = 3);
 
 	/**
+	 * Relief that follows the radius (T178, decision R84): the highest summit is 1.5 % of the radius, never under
+	 * 200 m (the 3 km planet keeps its relief) and never over 8.85 km (Everest); the deepest abyss is 0.3 times that,
+	 * at most 11 km. Centimetres. 3 km: 200 m and 60 m; 30 km: 450 m and 135 m; 100 km: 1.5 km and 450 m.
+	 */
+	void ReliefFromRadius(double Radius, double& MountainHeight, double& OceanDepth);
+
+	/**
 	 * Levels the vegetation cells go deeper by on a bigger planet, so that a cell keeps its size in metres and the
 	 * plants their density per hectare (docs/specs/planete-100km.md, step 5): the radius over 3 km, as a power of two.
 	 * 0 at 3 km, 3 at 30 km, 5 at 100 km.
@@ -49,11 +56,17 @@ namespace PlanetDetail
 		static constexpr double BudgetMs = 16.7;
 		static constexpr double Step = 0.15;
 		static constexpr double MinFactor = 0.4;
+		/** Vegetation instances alive at most (criteria): more is as bad as slow frames. */
+		static constexpr int32 InstanceBudget = 60000;
+
+		/** Share of the plant range kept so that no more than InstanceBudget plants live (1 to MinCrowd). */
+		static constexpr double MinCrowd = 0.1;
 
 		double Factor = 1.0;
+		double Crowd = 1.0;
 		double Over = 0.0;
 		double Under = 0.0;
 
-		void Update(double FrameMs, double Dt);
+		void Update(double FrameMs, double Dt, int32 Instances = 0);
 	};
 }

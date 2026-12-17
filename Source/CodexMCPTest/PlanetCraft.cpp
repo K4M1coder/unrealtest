@@ -81,7 +81,7 @@ void APlanetCraft::SetDriven(bool bNewDriven)
 		Body->SetSimulatePhysics(false);
 		// Left high up, the craft stays there (space walk); lower, it settles on the surface.
 		// Simulation detaches the root; moving the actor puts the camera back on it.
-		if (Planet && Planet->AltitudeAt(GetActorLocation()) > PlanetMoves::SpaceAltitude)
+		if (Planet && Planet->AltitudeAt(GetActorLocation()) - Planet->SpaceBase() > PlanetMoves::SpaceAltitude)
 		{
 			SetActorLocation(GetActorLocation(), false, nullptr, ETeleportType::TeleportPhysics);
 		}
@@ -154,7 +154,8 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	case EPlanetCraftKind::Plane:
 	{
 		// Throttle is a lever: it stays where the pilot leaves it.
-		Speed = FMath::Clamp(Speed + Throttle * (bBoost ? 1500.0 : 800.0) * Dt, 0.0, bBoost ? 9000.0 : 6000.0);
+		const double Cruise = PlanetMoves::CruiseScale(Planet->Radius);
+		Speed = FMath::Clamp(Speed + Throttle * (bBoost ? 1500.0 : 800.0) * Cruise * Dt, 0.0, (bBoost ? 9000.0 : 6000.0) * Cruise);
 		TargetSpeed = Speed;
 		Accel = 2000.0;
 		const bool bHasLift = Speed > 1800.0;
@@ -207,7 +208,8 @@ void APlanetCraft::Tick(float DeltaSeconds)
 		SetActorLocation(GetActorLocation() - Up * (Clearance - 10.0), false, nullptr, ETeleportType::TeleportPhysics);
 		Vertical = FMath::Max(0.0, Vertical);
 	}
-	if (Altitude > 120000.0) Vertical = FMath::Min(Vertical, 0.0);
+	// The ceiling is under the start of space: a craft cannot be left floating up there, and a pilot cannot be thrown into a space walk.
+	if (Altitude > Planet->SpaceBase() + PlanetMoves::SpaceAltitude - 5000.0) Vertical = FMath::Min(Vertical, 0.0);
 
 	Body->SetPhysicsLinearVelocity(Heading * Speed + Drift + Up * Vertical);
 

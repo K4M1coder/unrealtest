@@ -26,6 +26,12 @@ namespace PlanetMoves
 	/** Share of the normal rear tyre grip: lost at once on the handbrake, regained progressively. */
 	double DriftGrip(double Grip, bool bHandbrake, double Dt);
 
+	/**
+	 * Fast travel (R85): the plane's speeds are those of a 3 km planet; on a bigger one they grow with the square root of the
+	 * radius (1 at 3 km, 3.2 at 30 km, 5.8 at 100 km), up to 8, so that a crossing does not take a quarter of an hour.
+	 */
+	double CruiseScale(double Radius);
+
 	/** How deep the feet sit while floating: flat when stroking, upright otherwise. */
 	double FloatDraft(bool bStroking);
 

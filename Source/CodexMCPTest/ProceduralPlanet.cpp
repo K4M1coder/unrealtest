@@ -336,6 +336,11 @@ bool AProceduralPlanet::IsUnderSea(const FVector& World) const
 	return PlanetSea::IsEyeUnder(AltitudeAt(World) - Level, SeaHeightAt(World) - Level, GroundAt(World) - Level);
 }
 
+TSharedPtr<FPlanetChunkData> BuildPlanetChunk(const FPlanetShape& Shape, const FPlanetKey& Key)
+{
+	return BuildChunk(Shape, Key);
+}
+
 AProceduralPlanet::AProceduralPlanet()
 {
 	PrimaryActorTick.bCanEverTick = true;
@@ -346,7 +351,9 @@ AProceduralPlanet::AProceduralPlanet()
 
 void AProceduralPlanet::Initialise()
 {
-	Shape.Init(Seed, Radius, MountainHeight, OceanDepth);
+	double Mountains = MountainHeight, Depth = OceanDepth;
+	if (bReliefFromRadius) PlanetDetail::ReliefFromRadius(Radius, Mountains, Depth);
+	Shape.Init(Seed, Radius, Mountains, Depth);
 	FinestLevel = bLevelFromRadius ? PlanetDetail::FinestLevel(Radius, 240.0, RootLevel) : MaxLevel;
 	for (FPlanetSpecies& S : Species)
 	{
@@ -471,7 +478,7 @@ void AProceduralPlanet::SinkAtmosphereGround()
 				Sky->RayleighExponentialDistribution, Sky->MieScatteringScale, Sky->MieExponentialDistribution };
 		}
 		const PlanetAir::FAir Fit = PlanetAir::Fitted(MapAir.GetValue(), Radius / 100000.0, AtmosphereHeight / 100000.0);
-		const PlanetAir::FAir Deep = PlanetAir::Sunk(Fit, (Radius - OceanDepth - 1000.0) / 100000.0);
+		const PlanetAir::FAir Deep = PlanetAir::Sunk(Fit, (Radius - Shape.OceanDepth - 1000.0) / 100000.0);
 		Sky->SetBottomRadius(float(Deep.BottomKm));
 		Sky->SetAtmosphereHeight(float(Deep.HeightKm));
 		Sky->SetRayleighScatteringScale(float(Deep.Rayleigh));
@@ -680,7 +687,11 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 	if (GetWorld()->IsGameWorld())
 	{
 		// Ignore the loading hitches of the first seconds.
-		if (GetWorld()->GetTimeSeconds() > 20.f) Governor.Update(DeltaSeconds * 1000.0, FMath::Min(DeltaSeconds, 0.1f));
+		if (GetWorld()->GetTimeSeconds() > 20.f) 
+		{
+			if (Frame % 30 == 0) CountedInstances = GetInstanceCount();
+			Governor.Update(DeltaSeconds * 1000.0, FMath::Min(DeltaSeconds, 0.1f), CountedInstances);
+		}
 		AttachExplorer();
 		RecenterOnPlayer();
 		if (const APlayerController* PC = GetWorld()->GetFirstPlayerController())
@@ -1184,7 +1195,7 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 	for (int32 Tier = 0; Tier < TierCount && Tier < TierRadius.Num() && Species.Num() > 0; ++Tier)
 	{
 		// Grass that stops a few metres away reads as a bug: the governor may only trim it.
-		const double Range = TierRadius[Tier] * (IsGrassTier(Tier) ? FMath::Max(Governor.Factor, 0.8) : Governor.Factor);
+		const double Range = TierRadius[Tier] * (IsGrassTier(Tier) ? FMath::Max(Governor.Factor, 0.8) : Governor.Factor) * Governor.Crowd;
 		if (Altitude - Ground > Range) continue;
 
 		// Walk the quadtree, keeping only squares within range of the ground below the viewer.

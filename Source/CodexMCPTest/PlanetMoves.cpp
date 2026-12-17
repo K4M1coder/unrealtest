@@ -52,3 +52,8 @@ double PlanetMoves::GravityShare(double Altitude)
 {
 	return FMath::Clamp((ZeroGAltitude - Altitude) / (ZeroGAltitude - SpaceAltitude), 0.0, 1.0);
 }
+
+double PlanetMoves::CruiseScale(double Radius)
+{
+	return FMath::Clamp(FMath::Sqrt(FMath::Max(Radius, 1.0) / 300000.0), 1.0, 8.0);
+}

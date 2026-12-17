@@ -94,6 +94,9 @@ struct FPlanetChunkData
 	FPlanetSection WaterSkirt;
 };
 
+/** The mesh of one square of the planet (what the ground collides with). */
+CODEXMCPTEST_API TSharedPtr<FPlanetChunkData> BuildPlanetChunk(const FPlanetShape& Shape, const FPlanetKey& Key);
+
 namespace PlanetSea
 {
 	/** Moves the skirt of a sea section (every triangle after its Quads x Quads grid) into a section of its own. */
@@ -129,10 +132,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet", meta = (ClampMin = 50000))
 	float Radius = 300000.f;
 
+	/** Summits and abysses follow the radius (1.5 % and 0.45 %, bounded: PlanetDetail::ReliefFromRadius). Off: the two values below. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet")
+	bool bReliefFromRadius = true;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet", meta = (EditCondition = "!bReliefFromRadius"))
 	float MountainHeight = 20000.f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet")
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet", meta = (EditCondition = "!bReliefFromRadius"))
 	float OceanDepth = 6000.f;
 
 	/** How far above sea level the sky atmosphere reaches, cm. Its air is that of the map, whatever the radius. */
@@ -279,6 +286,12 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet|World")
 	FVector UpAt(const FVector& World) const { return (World - GetActorLocation()).GetSafeNormal(); }
 
+	/**
+	 * Where the thresholds of the air and of space (PlanetMoves) start: the thresholds were set for 200 m summits, so they rise
+	 * with the highest summit of a bigger relief (T178). Zero at 3 km.
+	 */
+	double SpaceBase() const { return FMath::Max(0.0, Shape.MountainHeight - 20000.0); }
+
 	/** Height of a world position above sea level, cm. */
 	UFUNCTION(BlueprintPure, Category = "Planet|World")
 	float AltitudeAt(const FVector& World) const { return float((World - GetActorLocation()).Size() - Radius); }
@@ -291,10 +304,12 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet|World")
 	FVector CurrentAt(const FVector& World) const;
 
+	/** Water surface under World, cm above sea level: that of a course or a lake, else the sea's (0). */
+	UFUNCTION(BlueprintPure, Category = "Planet|World")
+	float WaterLevelAt(const FVector& World) const { return float(Shape.WaterLevel(DirectionAt(World))); }
+
 	/** Terrain height (cm above sea level) under a world position. */
 	UFUNCTION(BlueprintPure, Category = "Planet|World")
-	/** Water surface under World, cm above sea level: that of a course or a lake, else the sea's (0). */
-	float WaterLevelAt(const FVector& World) const { return float(Shape.WaterLevel(DirectionAt(World))); }
 	float GroundAt(const FVector& World) const { return float(Shape.Height(DirectionAt(World))); }
 
 	/** World position on the ground (or sea) for a planet space direction. */
@@ -398,6 +413,7 @@ private:
 	TOptional<PlanetAir::FAir> MapAir;
 	/** Sheds detail when frames are too slow (game only). */
 	PlanetDetail::FGovernor Governor;
+	int32 CountedInstances = 0;
 	int32 InFlight = 0;
 	int32 HorizonCulled = 0;
 	bool bInitialised = false;
