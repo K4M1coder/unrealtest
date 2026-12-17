@@ -92,6 +92,25 @@ bool FPlanetTextureOffsetTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetFinestLevelTest, "CodexMCPTest.Detail.FinestLevel", DetailTestFlags)
+bool FPlanetFinestLevelTest::RunTest(const FString&)
+{
+	TestEqual(TEXT("3 km keeps today's level"), PlanetDetail::FinestLevel(300000.0), 6);
+	TestEqual(TEXT("30 km"), PlanetDetail::FinestLevel(3000000.0), 10);
+	TestEqual(TEXT("100 km"), PlanetDetail::FinestLevel(10000000.0), 11);
+	TestEqual(TEXT("a small world is never coarser than its roots"), PlanetDetail::FinestLevel(20000.0), 3);
+	int32 Previous = 0;
+	for (double Radius = 100000.0; Radius < 2e7; Radius *= 1.3)
+	{
+		const int32 Level = PlanetDetail::FinestLevel(Radius);
+		TestTrue(TEXT("never decreases with the radius"), Level >= Previous);
+		const double Spacing = Radius * (PI / 2.0) / double(1 << Level) / 32.0;
+		TestTrue(TEXT("vertices at most 2.4 m apart (above the root level)"), Spacing <= 240.0 || Level == 3);
+		Previous = Level;
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetGovernorTest, "CodexMCPTest.Detail.Governor", DetailTestFlags)
 bool FPlanetGovernorTest::RunTest(const FString&)
 {

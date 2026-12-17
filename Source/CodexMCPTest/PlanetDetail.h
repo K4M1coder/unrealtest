@@ -30,6 +30,12 @@ namespace PlanetDetail
 	constexpr double TexturePeriod = 19800.0;
 	FVector TextureOffset(const FVector& Centre);
 
+	/**
+	 * Finest level of the quadtree for a planet: the first whose vertices (a square holds 32 quads) are at most
+	 * MaxSpacing apart. 6 at 3 km (2.3 m), 11 at 100 km (2.4 m). Never below the root level.
+	 */
+	int32 FinestLevel(double Radius, double MaxSpacing = 240.0, int32 RootLevel = 3);
+
 	/** Lowers the detail factor when frames are too slow, raises it back slowly. */
 	struct FGovernor
 	{

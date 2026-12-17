@@ -137,8 +137,17 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Detail", meta = (ClampMin = 2, ClampMax = 4))
 	int32 RootLevel = 3;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Detail", meta = (ClampMin = 3, ClampMax = 9))
+	/** The finest level follows the radius, so that vertices are never more than 2.4 m apart (6 at 3 km, 11 at 100 km). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Detail")
+	bool bLevelFromRadius = true;
+
+	/** The finest level when it is not taken from the radius. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Detail", meta = (ClampMin = 3, ClampMax = 14, EditCondition = "!bLevelFromRadius"))
 	int32 MaxLevel = 6;
+
+	/** The finest level in use. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
+	int32 GetFinestLevel() const { return FinestLevel; }
 
 	/** A square splits when the viewer is closer than this many times its size. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Detail")
@@ -379,6 +388,7 @@ private:
 	TMap<FPlanetKey, FVector2D> TileGround;
 	FVector2D GroundOf(const FPlanetKey& Key);
 	uint64 Frame = 0;
+	int32 FinestLevel = 6;
 	/** Sheds detail when frames are too slow (game only). */
 	PlanetDetail::FGovernor Governor;
 	int32 InFlight = 0;

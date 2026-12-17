@@ -24,6 +24,13 @@ FVector PlanetDetail::TextureOffset(const FVector& Centre)
 	return FVector(Wrap(Centre.X), Wrap(Centre.Y), Wrap(Centre.Z));
 }
 
+int32 PlanetDetail::FinestLevel(double Radius, double MaxSpacing, int32 RootLevel)
+{
+	constexpr double QuadsPerSquare = 32.0;
+	const double Squares = Radius * (PI / 2.0) / (QuadsPerSquare * MaxSpacing);
+	return FMath::Max(RootLevel, FMath::CeilToInt32(FMath::Log2(Squares) - 1e-9));
+}
+
 void PlanetDetail::FGovernor::Update(double FrameMs, double Dt)
 {
 	// Between the two thresholds nothing accumulates, which prevents oscillation.

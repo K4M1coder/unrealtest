@@ -346,6 +346,7 @@ AProceduralPlanet::AProceduralPlanet()
 void AProceduralPlanet::Initialise()
 {
 	Shape.Init(Seed, Radius, MountainHeight, OceanDepth);
+	FinestLevel = bLevelFromRadius ? PlanetDetail::FinestLevel(Radius, 240.0, RootLevel) : MaxLevel;
 	for (FPlanetSpecies& S : Species)
 	{
 		S.BiomeMask = 0;
@@ -994,7 +995,7 @@ bool AProceduralPlanet::Resolve(const FPlanetKey& Key, const FVector& LocalView,
 	const FVector2D Ground = GroundOf(Key);
 	const double Distance = PlanetDetail::TileDistance(LocalView, KeyDir(Key, 0.5, 0.5), Shape.Radius, Ground.X, Ground.Y, Size);
 
-	if (Key.Level < MaxLevel && Distance < Size * SplitDistance * Governor.Factor)
+	if (Key.Level < FinestLevel && Distance < Size * SplitDistance * Governor.Factor)
 	{
 		const int32 Start = Visible.Num();
 		bool bAll = true;
@@ -1052,7 +1053,7 @@ void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
 		if (Mesh && bShow != Chunk.bVisible)
 		{
 			Mesh->SetVisibility(bShow);
-			Mesh->SetCollisionEnabled(bShow && Pair.Key.Level >= MaxLevel - 1 ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+			Mesh->SetCollisionEnabled(bShow && Pair.Key.Level >= FinestLevel - 1 ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
 			Chunk.bVisible = bShow;
 		}
 		if (bShow) Chunk.LastUsed = Frame;
@@ -1070,7 +1071,7 @@ void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
 
 void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const FPlanetChunkData& Data)
 {
-	const bool bCollide = Key.Level >= MaxLevel - 1;
+	const bool bCollide = Key.Level >= FinestLevel - 1;
 	UProceduralMeshComponent* Mesh = NewObject<UProceduralMeshComponent>(this, NAME_None, RF_Transient);
 	Mesh->SetMobility(EComponentMobility::Movable);
 	Mesh->bUseAsyncCooking = true;

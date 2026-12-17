@@ -64,7 +64,7 @@ relatives à leur cellule, climat et parts de biomes (fonctions de la direction)
 3. **Précision des matériaux** : `PlanetRadius` réglé par le C++ ; hachage entier ; `ChunkCenter` transmis découpé
    (reste modulo la période des textures, en plus de la valeur entière). *Vérifié : captures du sol à 1,5 m aux antipodes,
    à côté des mêmes à 3 km.*
-4. **Quadtree** : `MaxLevel` déduit du rayon (maille visée 2,3 m), `RootLevel` à essayer à 4. *Mesuré : tuiles vivantes
+4. **Quadtree** (réalisé, `docs/preuves/T178.md`) : `MaxLevel` déduit du rayon (maille d'au plus 2,4 m : 6, 10 et 11 à 3, 30 et 100 km) ; `RootLevel` 4 essayé, sans gain, reste à 3. *Mesuré : tuiles vivantes
    (budget 700), temps de `BuildNow`, à-coups d'envoi (budget 2 ms).*
 5. **Végétation** : niveaux des strates déduits du rayon. *Mesuré : instances (budget 60 000), densité par hectare égale à
    celle de 3 km.*
