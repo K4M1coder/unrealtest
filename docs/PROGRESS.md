@@ -15,7 +15,7 @@ spécification (l’usine) et le jeu avancent tous les deux, en alternance.
 ### Ordre (un seul agent à la fois)
 1. Fait, à juger : véhicules et entrée atmosphérique (T179 à T181).
 2. Fait : relecture du code corrigé de l’usine (T134). La suite de l’usine reprend après le prochain passage jeu.
-3. **Jeu, suivant** : planète paramétrique, étapes 5 à 10 (T178, avec l’hydrographie riche de `docs/specs/cascades.md`),
+3. **Jeu, suivant** : T178 reste : voiture 10 km, rentrée orbitale, marche réelle, étape 9 (voyage rapide), étape 10 (bilan) ; puis
    houle et rouleaux (T177, T176), neige (T173), escalade (T164).
 Ensuite, alterner jeu et framework.
 
@@ -26,6 +26,18 @@ Ensuite, alterner jeu et framework.
 - Planète : hauteurs de départ ; les autres corps restent-ils à 1 % ?
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-17 (suite) — Claude (planète paramétrique : T178, étapes 5 à 8 partielles)
+- Étape 5 `ca53b03` : végétation à niveaux déduits du rayon ; forêt 146 818 / 124 040 / 88 924 instances à 3 / 30 / 100 km
+  (avant : 80 724 / 38 649-47 501 / 6 696). Défaut indépendant : la forêt dépasse le budget de 60 000 même à 3 km.
+- Étape 6 `014b7b9` : atmosphère posée d'après le rayon (`AtmosphereHeight`, 790 m), ciel centré ; essai `Air.FollowsTheRadius`.
+- Étape 7 `361db1d` : bandes de mer non reproduites ; écume et moutons passés au hachage entier ; véhicules reposés après
+  un Regenerate en jeu. Cohérence vagues visibles / nage / bateau à 100 km non mesurée.
+- Étape 8 `6d7796c` (partielle, éditeur PIE) : marche 100 m/s, 4 images > 50 ms (max 125 ms) ; avion 21 km, 6 images > 50 ms.
+  Verticale ≤ 0,60°. Non conclus : voiture sur 10 km (pilotage par script, `playtest.py vehicles` cassé),
+  rentrée orbitale, marche réelle. Avion quitté en plein ciel reste immobile (défaut hors rayon).
+- Plantage `ContainsNaN` : non reproduit en 19 téléports, cause non établie, aucun changement.
+- Restes : bruit répété tous les 8 km, volcans plafonnés à 400, ciel gris au-dessus de la mer, étapes 9 (voyage rapide) et 10.
 
 ### 2026-12-17 — Claude (planète paramétrique : T178, étapes 0 à 4)
 - Référence figée à 3 km (`Planet.Reference3km`) ; découpe et collision à la hauteur réelle ; relief exprimé en mètres
