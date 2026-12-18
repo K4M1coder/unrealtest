@@ -134,4 +134,6 @@ cela demande une relecture (T139).
 | D118 | 83 | changement | Fiche T184 donnée à l'assistant d'Unreal ; but : que les agents travaillent en parallèle (remplace la consigne séquentielle) | R96 | T184, F10 |
 | D119 | 84 | changement | Pas d'intervention du titulaire entre agents : sinon travailler avec l'agent du terminal, pas dans l'éditeur | R96 | T184 |
 | D121 | 85 | validation | Accord pour fermer l'éditeur du titulaire (PID 23160) et reprendre T184 depuis le terminal | R96 | T184 |
+| D122 | 87 | ajout | Se renseigner sur les meilleures pratiques du MCP avec Unreal 5.9, outils de test et de débogage, économies de complexité et de jetons | R97 | T187 |
+| D123 | 88 | changement | Réviser complètement les protocoles pour utiliser au mieux Unreal 5.9 | R97 | T187 |
 | D120 | 86 | changement | Garder les outils MCP d'Unreal : l'agent principal et ses agents les utilisent eux-mêmes, sans l'assistant IA de l'éditeur | R96 | T186 |

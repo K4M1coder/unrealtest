@@ -4,11 +4,11 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**87 / 186 tâches vérifiées.**
+**87 / 187 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 30 / 37 |
+| M0 | Socle technique et suivi | 30 / 38 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 8 / 10 |
 | M2 | Déplacements (Apex, escalade, plongée) | 11 / 30 |
 | M3 | Véhicules, orbite et EVA | 3 / 11 |
@@ -57,6 +57,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T182 · Usine (securite, haute) : inventory.git laisse la configuration d'un depot non fiable lancer une commande par telechargement a la demande (protocol.ext.allow, promisor) ; poser GIT_ALLOW_PROTOCOL='' et GIT_NO_LAZY_FETCH=1, essai d'abord ; fera tomber l'exception d'inventory.py, a redemander au titulaire — F5
 - [x] T185 · Lots et jalons : niveau a atteindre par critere avant de passer a la fonction suivante, docs/LOTS.md, docs/lots.json, Scripts/agent/lots.py (R94) — F1, F6
 - [ ] T186 · Assistant IA d'Unreal 5.9 : consignes (docs/ASSISTANT_UNREAL.md), modele selon la tache, 61 plugins 5.9 actives (outils IA, MetaHuman, PCG, UAF, Nanite, Niagara, Mass, graphes) (R95) — E7, F9
+- [ ] T187 · Protocoles Unreal 5.9 : scripts agent en -AgentMode avec bornes, result.json et ue_log_digest (test.sh, scenario.sh, perf_*.sh, verify.sh), editeur des agents sur le port MCP 8010, procedures en Skills/<nom>/SKILL.md (R97) — F2, F8, F12
 
 ## M1 — Premier jouable : la planète se voit et se parcourt
 

@@ -104,6 +104,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R94 | Avancer par lots : chaque lot fixe le niveau à atteindre par fonction avant de passer à la suivante ; pas de détail au-delà du niveau du lot (`docs/LOTS.md`) | F1, F6 |
 | R95 | L'assistant IA d'Unreal reçoit les consignes du projet et utilise les technologies de 5.9 (outils IA, MetaHuman, procédural, animation, Nanite, Lumen, Niagara, graphes), avec le modèle adapté à chaque tâche | E7, F9 |
 | R96 | Les agents coopèrent sans intervention du titulaire. Essai du 18/12 : l'assistant d'Unreal ne peut ni compiler depuis l'éditeur ni être relancé sans le titulaire ; il n'est donc plus utilisé ; l'agent principal et ses agents travaillent depuis le terminal et utilisent eux-mêmes les outils MCP de l'éditeur | F10, F22 |
+| R97 | Les protocoles suivent les pratiques d'Unreal 5.9 pour agents : `-AgentMode`, bornes de temps, fichier de résultat, résumé de journal, un port MCP par éditeur, outils MCP de test, débogage, profilage et capture, skills ; but : moins de complexité et de jetons (`docs/UE59_PRATIQUES.md`) | F2, F8, F12 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

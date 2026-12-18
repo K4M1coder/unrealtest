@@ -44,16 +44,22 @@ grimper, sauter, nager, s'accroupir, glisser en courant, animations et transitio
 HUD minimaliste. **Un seul système de déplacement** (CharacterMovementComponent + `SandboxCharacter_CMC`).
 Sous-agents à petit modèle (ex. Haiku) autorisés pour les petites tâches répétitives.
 
-## Outils
+## Outils (Unreal 5.9 : lire `docs/UE59_PRATIQUES.md`)
 
-- Éditeur : serveur MCP `unreal-mcp` (`.mcp.json`, port 8000), à préférer pour éditer les assets. L'assistant IA du
-  panneau d'Unreal suit `docs/ASSISTANT_UNREAL.md` (outils, technologies 5.9, modèle selon la tâche).
-- Python dans l'éditeur : `sh Scripts/agent/ue.sh script.py` (exécution distante activée dans `DefaultEngine.ini`).
-- Capture d'écran : `python Scripts/agent/shot.py sortie.jpg [x y z pitch yaw]` (ou `sortie.jpg editor`).
-- Compilation : `sh Scripts/agent/build.sh` (journal : `Intermediate/agent_build.log`).
-- Tests : `sh Scripts/agent/test.sh` ; tout vérifier avant fusion : `sh Scripts/agent/verify.sh`.
-- Lancement : `UnrealEditor.exe CodexMCPTest.uproject -unattended` (moteur : `C:\Program Files\Epic Games\UE_5.9`) ; les assets enregistrés en 5.9 ne se rouvrent pas en 5.8.
-- 32 Go de RAM : ne pas compiler l'éditeur ouvert (le processus est tué).
+- Lancements sans surveillance : toujours `-AgentMode` et des bornes (`-ExitTimeout`, `-NoProgressTimeout`). Le code de
+  sortie et `Saved/Logs/<exe>-<pid>.result.json` font foi ; résumer un journal avec
+  `python "C:/Program Files/Epic Games/UE_5.9/Engine/Extras/AgentTools/ue_log_digest.py" <log> --baseline <bon log>`,
+  jamais de `grep` dans un journal entier.
+- Éditeur des agents : `sh Scripts/agent/start_editor.sh` (MCP sur le port **8010**) ; le port 8000 est celui du titulaire.
+  Outils MCP de l'éditeur à préférer (assets, PCG, Niagara, Blueprints, Live Coding, essais, profilage, captures, vues de
+  débogage) ; ne charger que les schémas utiles (`list_toolsets` puis `describe_toolsets`). L'assistant du panneau
+  d'Unreal n'est pas utilisé (R96) ; technologies et modèle selon la tâche : `docs/ASSISTANT_UNREAL.md`.
+- Python dans l'éditeur (secours) : `sh Scripts/agent/ue.sh script.py`. Skills du moteur et du projet (`Skills/`) via
+  `AgentSkillToolset`.
+- Compilation : `.cpp` seul éditeur ouvert = Live Coding ; sinon `sh Scripts/agent/build.sh` éditeur fermé (32 Go).
+- Essais : `sh Scripts/agent/test.sh` ; tout vérifier avant fusion : `sh Scripts/agent/verify.sh`.
+- Capture : `SceneCaptureToolset` (MCP) ; à défaut `python Scripts/agent/shot.py sortie.jpg [x y z pitch yaw]`.
+- Moteur : `C:\Program Files\Epic Games\UE_5.9` ; les assets enregistrés en 5.9 ne se rouvrent pas en 5.8.
 
 ## Architecture
 

@@ -2935,6 +2935,22 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-18"
+  },
+  {
+   "id": "T187",
+   "milestone": "M0",
+   "title": "Protocoles Unreal 5.9 : scripts agent en -AgentMode avec bornes, result.json et ue_log_digest (test.sh, scenario.sh, perf_*.sh, verify.sh), editeur des agents sur le port MCP 8010, procedures en Skills/<nom>/SKILL.md (R97)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F2",
+    "F8",
+    "F12"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-19"
   }
  ],
  "criteria": [
