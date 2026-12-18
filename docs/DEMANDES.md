@@ -132,3 +132,4 @@ cela demande une relecture (T139).
 | D116 | 81 | ajout | Consignes à l'assistant IA d'Unreal ; modèle adapté à la tâche ; activer tous les outils IA de 5.9 et ce qui manque pour MetaHuman, procédural, animation, Nanite, Lumen, Niagara, graphes | R95 | T186 |
 | D117 | 82 | question | Liste des outils MCP d'Unreal | R95 | T186 |
 | D118 | 83 | changement | Fiche T184 donnée à l'assistant d'Unreal ; but : que les agents travaillent en parallèle (remplace la consigne séquentielle) | R96 | T184, F10 |
+| D119 | 84 | changement | Pas d'intervention du titulaire entre agents : sinon travailler avec l'agent du terminal, pas dans l'éditeur | R96 | T184 |

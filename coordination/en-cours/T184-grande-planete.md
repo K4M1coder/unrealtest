@@ -1,3 +1,5 @@
+Pris par : unreal-assistant, 2026-12-18 23:37
+
 # T184 · Grande planète par défaut (100 km et plus, réglable), planète de 3 km retirée
 
 Lot : L0 · Cible : G20 → 2, D6 → 2, D13 → 2 (niveau 2 = correct : vu en jeu sur la grande planète, testé, aucun défaut bloquant). Ne pas aller au-delà.
