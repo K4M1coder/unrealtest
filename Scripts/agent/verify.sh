@@ -9,13 +9,36 @@ mkdir -p "$out"
 git status --porcelain -- Source Config Scripts Content > "$out/uncommitted.txt"
 status=0
 
+digest="C:/Program Files/Epic Games/UE_5.9/Engine/Extras/AgentTools/ue_log_digest.py"
+baseline="$root/Saved/Verify/baseline"
+mkdir -p "$baseline"
+
+# A good run keeps its logs as the reference; a failure shows what changed against it, a few lines instead of the raw log.
+digest_of() {
+    log=$1
+    [ -f "$log" ] || return 0
+    if [ -f "$baseline/$(basename "$log")" ]; then
+        python "$digest" "$log" --baseline "$baseline/$(basename "$log")" --top 8 2>&1 | head -30
+    else
+        python "$digest" "$log" --top 8 2>&1 | head -30
+    fi
+}
+
 step() {
     name=$1
     shift
     if "$@" > "$out/$name.log" 2>&1; then
         echo "ok    $name" | tee -a "$out/summary.txt"
+        for log in "$out/$name.log" "$out/scenario-game.log" "$out/automation.log" "$out/build-full.log"; do
+            case "$(basename "$log")" in "$name.log"|scenario-game.log|automation.log|build-full.log) [ -f "$log" ] && cp "$log" "$baseline/" ;; esac
+        done
     else
         echo "ECHEC $name (voir $out/$name.log)" | tee -a "$out/summary.txt"
+        for log in "$out/$name.log" "$out/scenario-game.log" "$out/automation.log"; do
+            case "$name:$(basename "$log")" in
+                scenario:scenario-game.log|tests:automation.log|build:build-full.log|"$name:$name.log") echo "--- digest $(basename "$log")"; digest_of "$log" ;;
+            esac
+        done
         status=1
     fi
 }

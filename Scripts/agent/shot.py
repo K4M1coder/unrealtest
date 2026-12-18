@@ -1,6 +1,6 @@
 # usage: shot.py out.jpg [x y z pitch yaw]  -> capture editor viewport through the MCP server
 import sys, json, base64, requests, io
-url='http://127.0.0.1:8000/mcp'
+url='http://127.0.0.1:8010/mcp'
 H={'Accept':'application/json, text/event-stream','Content-Type':'application/json'}
 s=requests.Session()
 def post(body): 
