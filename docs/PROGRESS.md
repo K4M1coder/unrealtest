@@ -4,7 +4,7 @@
 
 État au 2026-12-18 : moteur **Unreal 5.9**, branche `agent/claude/T183-ue59`. `verify.sh` vert sur `eb95dfa`.
 
-**Consignes du titulaire (18/12)** : un seul agent à la fois ; la planète de 3 km est abandonnée, tout se fait sur
+**Consignes du titulaire (18/12)** : travail en parallèle (R96) : l'assistant d'Unreal tient l'éditeur et le jeu (fiches dans `coordination/`), l'agent principal travaille hors éditeur dans un worktree ; un seul éditeur ; la planète de 3 km est abandonnée, tout se fait sur
 100 km ou plus, réglable (R93) ; plus de détails : on avance **par lots** (`docs/LOTS.md`, `python Scripts/agent/lots.py`).
 Une fonction qui atteint la cible du lot en cours s'arrête là.
 

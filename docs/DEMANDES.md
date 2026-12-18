@@ -131,3 +131,4 @@ cela demande une relecture (T139).
 | D115 | 80 | ajout | Arrêter les détails ; lots et jalons fixant jusqu'où avancer une fonction avant la suivante, pour aller le plus vite | R94 | T185 |
 | D116 | 81 | ajout | Consignes à l'assistant IA d'Unreal ; modèle adapté à la tâche ; activer tous les outils IA de 5.9 et ce qui manque pour MetaHuman, procédural, animation, Nanite, Lumen, Niagara, graphes | R95 | T186 |
 | D117 | 82 | question | Liste des outils MCP d'Unreal | R95 | T186 |
+| D118 | 83 | changement | Fiche T184 donnée à l'assistant d'Unreal ; but : que les agents travaillent en parallèle (remplace la consigne séquentielle) | R96 | T184, F10 |

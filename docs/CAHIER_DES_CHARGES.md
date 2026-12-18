@@ -103,6 +103,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R93 | La planète de 3 km est abandonnée : tout se fait sur une planète de 100 km de rayon ou plus, réglable et prête pour de grandes planètes | G20, D6, D13 |
 | R94 | Avancer par lots : chaque lot fixe le niveau à atteindre par fonction avant de passer à la suivante ; pas de détail au-delà du niveau du lot (`docs/LOTS.md`) | F1, F6 |
 | R95 | L'assistant IA d'Unreal reçoit les consignes du projet et utilise les technologies de 5.9 (outils IA, MetaHuman, procédural, animation, Nanite, Lumen, Niagara, graphes), avec le modèle adapté à chaque tâche | E7, F9 |
+| R96 | L'agent principal et l'assistant d'Unreal travaillent en parallèle : l'assistant sur l'éditeur et le jeu, l'agent principal hors éditeur (cadre de spécification, scripts) dans son propre worktree ; un seul éditeur à la fois | F10, F22 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 
