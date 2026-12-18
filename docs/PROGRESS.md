@@ -23,6 +23,11 @@ Le cadre de spécification alterne avec le jeu, hors lots.
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-19 — Plugins : tout activé (D125)
+
+- Gardés : ActorModifier, ActorModifierCore, AlembicHairImporter, ApexDestruction, AutomationDriverTests (ajoutés par l'éditeur le 18 à 23 h 29).
+- Activés : MetaHumanGenerator et GeometryToolset (éditeur), UnrealConsoleRuntime, MeshTerrainMode, LearningAgents. Binaires livrés et dépendances présentes dans le moteur ; chargement à vérifier au prochain lancement de l'éditeur des agents (aucun éditeur libre : mesure E5 en cours, éditeur PID 26152 non lancé par nous).
+
 ### 2026-12-19 — Claude (lot L0, T184)
 - `52805fd`, `257f35c`, `575f86b`, `8cce3ef` : rayon 100 km par défaut, réglable 100-10 000 km ; départ émergé ; véhicules conservés ; essai 3 km retiré ; bancs `perf_flight`/`perf_origin`. `verify.sh` complet ok, 71 essais.
 - D6 → 2 (vol de 169 km à 520 m/s), D13 → 2 (stable au départ, au quart de tour, à l'antipode). G20 reste 1 : revue visuelle des biomes à 100 km à faire.

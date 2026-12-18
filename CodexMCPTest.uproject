@@ -11,12 +11,30 @@
 		}
 	],
 	"Plugins": [
-		{ "Name": "ProceduralMeshComponent", "Enabled": true },
-		{ "Name": "AndroidFileServer", "Enabled": false },
-		{ "Name": "ChaosVehiclesPlugin", "Enabled": true },
-		{ "Name": "GeometryScripting", "Enabled": true },
-		{ "Name": "Niagara", "Enabled": true },
-		{ "Name": "PCG", "Enabled": true },
+		{
+			"Name": "ProceduralMeshComponent",
+			"Enabled": true
+		},
+		{
+			"Name": "AndroidFileServer",
+			"Enabled": false
+		},
+		{
+			"Name": "ChaosVehiclesPlugin",
+			"Enabled": true
+		},
+		{
+			"Name": "GeometryScripting",
+			"Enabled": true
+		},
+		{
+			"Name": "Niagara",
+			"Enabled": true
+		},
+		{
+			"Name": "PCG",
+			"Enabled": true
+		},
 		{
 			"Name": "ModelingToolsEditorMode",
 			"Enabled": true,
@@ -26,11 +44,17 @@
 		},
 		{
 			"Name": "ModelContextProtocol",
-			"Enabled": true, "TargetAllowList": [ "Editor" ]
+			"Enabled": true,
+			"TargetAllowList": [
+				"Editor"
+			]
 		},
 		{
 			"Name": "AllToolsets",
-			"Enabled": true, "TargetAllowList": [ "Editor" ]
+			"Enabled": true,
+			"TargetAllowList": [
+				"Editor"
+			]
 		},
 		{
 			"Name": "AIAssistant",
@@ -67,34 +91,118 @@
 				"Editor"
 			]
 		},
-		{ "Name": "MetaHumanCharacter", "Enabled": true },
-		{ "Name": "MetaHumanSDK", "Enabled": true },
-		{ "Name": "ChaosOutfitAsset", "Enabled": true },
-		{ "Name": "ChaosClothAssetEditorCore", "Enabled": true },
-		{ "Name": "ChaosClothAssetUsdDataflowNodes", "Enabled": true },
-		{ "Name": "AnimationLocomotionLibrary", "Enabled": true },
-		{ "Name": "MotionWarping", "Enabled": true },
-		{ "Name": "PoseSearch", "Enabled": true },
-		{ "Name": "PCGPrimitives", "Enabled": true },
-		{ "Name": "PCGBiomeCore", "Enabled": true },
-		{ "Name": "PCGBiomeSample", "Enabled": true },
-		{ "Name": "AnimationWarping", "Enabled": true },
-		{ "Name": "RigLogic", "Enabled": true },
-		{ "Name": "LiveLink", "Enabled": true },
-		{ "Name": "LiveLinkControlRig", "Enabled": true },
-		{ "Name": "HairStrands", "Enabled": true },
-		{ "Name": "Chooser", "Enabled": true },
-		{ "Name": "Mover", "Enabled": true },
-		{ "Name": "NetworkPrediction", "Enabled": true },
-		{ "Name": "ChaosMover", "Enabled": true },
-		{ "Name": "AnimationLayering", "Enabled": true },
-		{ "Name": "MoverExamples", "Enabled": true },
-		{ "Name": "MovieSceneAnimMixer", "Enabled": true },
-		{ "Name": "DrawDebugLibrary", "Enabled": true },
-		{ "Name": "SmartObjects", "Enabled": true },
-		{ "Name": "Locomotor", "Enabled": true },
-		{ "Name": "CurveExpression", "Enabled": true },
-		{ "Name": "GameplayInteractions", "Enabled": true },
+		{
+			"Name": "MetaHumanCharacter",
+			"Enabled": true
+		},
+		{
+			"Name": "MetaHumanSDK",
+			"Enabled": true
+		},
+		{
+			"Name": "ChaosOutfitAsset",
+			"Enabled": true
+		},
+		{
+			"Name": "ChaosClothAssetEditorCore",
+			"Enabled": true
+		},
+		{
+			"Name": "ChaosClothAssetUsdDataflowNodes",
+			"Enabled": true
+		},
+		{
+			"Name": "AnimationLocomotionLibrary",
+			"Enabled": true
+		},
+		{
+			"Name": "MotionWarping",
+			"Enabled": true
+		},
+		{
+			"Name": "PoseSearch",
+			"Enabled": true
+		},
+		{
+			"Name": "PCGPrimitives",
+			"Enabled": true
+		},
+		{
+			"Name": "PCGBiomeCore",
+			"Enabled": true
+		},
+		{
+			"Name": "PCGBiomeSample",
+			"Enabled": true
+		},
+		{
+			"Name": "AnimationWarping",
+			"Enabled": true
+		},
+		{
+			"Name": "RigLogic",
+			"Enabled": true
+		},
+		{
+			"Name": "LiveLink",
+			"Enabled": true
+		},
+		{
+			"Name": "LiveLinkControlRig",
+			"Enabled": true
+		},
+		{
+			"Name": "HairStrands",
+			"Enabled": true
+		},
+		{
+			"Name": "Chooser",
+			"Enabled": true
+		},
+		{
+			"Name": "Mover",
+			"Enabled": true
+		},
+		{
+			"Name": "NetworkPrediction",
+			"Enabled": true
+		},
+		{
+			"Name": "ChaosMover",
+			"Enabled": true
+		},
+		{
+			"Name": "AnimationLayering",
+			"Enabled": true
+		},
+		{
+			"Name": "MoverExamples",
+			"Enabled": true
+		},
+		{
+			"Name": "MovieSceneAnimMixer",
+			"Enabled": true
+		},
+		{
+			"Name": "DrawDebugLibrary",
+			"Enabled": true
+		},
+		{
+			"Name": "SmartObjects",
+			"Enabled": true
+		},
+		{
+			"Name": "Locomotor",
+			"Enabled": true
+		},
+		{
+			"Name": "CurveExpression",
+			"Enabled": true
+		},
+		{
+			"Name": "GameplayInteractions",
+			"Enabled": true
+		},
 		{
 			"Name": "AllMetaHumanToolsets",
 			"Enabled": true,
@@ -388,6 +496,52 @@
 		},
 		{
 			"Name": "GameplayStateTree",
+			"Enabled": true
+		},
+		{
+			"Name": "ActorModifier",
+			"Enabled": true
+		},
+		{
+			"Name": "ActorModifierCore",
+			"Enabled": true
+		},
+		{
+			"Name": "AlembicHairImporter",
+			"Enabled": true
+		},
+		{
+			"Name": "ApexDestruction",
+			"Enabled": true
+		},
+		{
+			"Name": "AutomationDriverTests",
+			"Enabled": true
+		},
+		{
+			"Name": "MetaHumanGenerator",
+			"Enabled": true,
+			"TargetAllowList": [
+				"Editor"
+			]
+		},
+		{
+			"Name": "GeometryToolset",
+			"Enabled": true,
+			"TargetAllowList": [
+				"Editor"
+			]
+		},
+		{
+			"Name": "UnrealConsoleRuntime",
+			"Enabled": true
+		},
+		{
+			"Name": "MeshTerrainMode",
+			"Enabled": true
+		},
+		{
+			"Name": "LearningAgents",
 			"Enabled": true
 		}
 	]
