@@ -166,22 +166,22 @@ void UPlanetCharacterComponent::Visit(const FString& Place)
 	PC->SetControlRotation((Middle - Character->GetActorLocation()).Rotation());
 }
 
-void UPlanetCharacterComponent::NewPlanet(int32 Seed)
+void UPlanetCharacterComponent::NewPlanet(int32 Seed, int32 RadiusKm)
 {
 	SetOrbitView(false);
 	if (Action == EPlanetAction::Driving) ExitVehicle();
 	Planet->Seed = Seed;
+	if (RadiusKm > 0) Planet->Radius = float(RadiusKm * 100000.0);
+	// In play, Regenerate sets the player down on the new ground and parks the vehicles next to them.
 	Planet->Regenerate();
-	Respawn();
-	Planet->SpawnVehicles();
 }
 
 void UPlanetCharacterComponent::OpenMenu(APlayerController* PC)
 {
-	Menu.Open(PC, Planet->Seed, [Weak = TWeakObjectPtr<UPlanetCharacterComponent>(this)](int32 Seed)
+	Menu.Open(PC, Planet->Seed, FMath::RoundToInt32(Planet->Radius / 100000.f), [Weak = TWeakObjectPtr<UPlanetCharacterComponent>(this)](int32 Seed, int32 Km)
 	{
 		UPlanetCharacterComponent* Self = Weak.Get();
-		if (Self && Self->Planet && Seed != Self->Planet->Seed) Self->NewPlanet(Seed);
+		if (Self && Self->Planet && (Seed != Self->Planet->Seed || Km != FMath::RoundToInt32(Self->Planet->Radius / 100000.f))) Self->NewPlanet(Seed, Km);
 	});
 }
 

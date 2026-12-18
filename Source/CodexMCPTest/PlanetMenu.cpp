@@ -1,4 +1,5 @@
 #include "PlanetMenu.h"
+#include "PlanetShape.h"
 #include "PlanetKeys.h"
 
 #include "Engine/GameViewportClient.h"
@@ -31,12 +32,24 @@ int32 FPlanetMenu::ReadSeed(const FString& Text, int32 Fallback)
 	return Seed > 0 ? Seed : Fallback;
 }
 
-void FPlanetMenu::Open(APlayerController* PC, int32 Seed, TFunction<void(int32)> OnPlay)
+int32 FPlanetMenu::ReadRadiusKm(const FString& Text, int32 Fallback)
+{
+	const FString Typed = Text.TrimStartAndEnd();
+	if (Typed.IsEmpty() || Typed.Len() > 7) return Fallback;
+	for (const TCHAR Char : Typed)
+	{
+		if (!FChar::IsDigit(Char)) return Fallback;
+	}
+	return FMath::Clamp(FCString::Atoi(*Typed), int32(FPlanetShape::MinRadiusKm), int32(FPlanetShape::MaxRadiusKm));
+}
+
+void FPlanetMenu::Open(APlayerController* PC, int32 Seed, int32 RadiusKm, TFunction<void(int32, int32)> OnPlay)
 {
 	UGameViewportClient* Viewport = PC && PC->GetWorld() ? PC->GetWorld()->GetGameViewport() : nullptr;
 	if (!Viewport || IsOpen()) return;
 	Player = PC;
 	Current = Seed;
+	CurrentKm = RadiusKm;
 	Start = MoveTemp(OnPlay);
 
 	auto Text = [](const FString& Line, int32 Size, const char* Style = "Regular")
@@ -63,6 +76,10 @@ void FPlanetMenu::Open(APlayerController* PC, int32 Seed, TFunction<void(int32)>
 		.Font(FCoreStyle::GetDefaultFontStyle("Regular", 16))
 		.OnTextCommitted_Lambda([this](const FText&, ETextCommit::Type How) { if (How == ETextCommit::OnEnter) Play(); });
 
+	RadiusBox = SNew(SEditableTextBox).Text(FText::AsCultureInvariant(FString::FromInt(RadiusKm))).MinDesiredWidth(120.f)
+		.Font(FCoreStyle::GetDefaultFontStyle("Regular", 16))
+		.OnTextCommitted_Lambda([this](const FText&, ETextCommit::Type How) { if (How == ETextCommit::OnEnter) Play(); });
+
 	Root = SNew(SBorder).HAlign(HAlign_Center).VAlign(VAlign_Center)
 		.BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.75f))
 		[
@@ -81,6 +98,8 @@ void FPlanetMenu::Open(APlayerController* PC, int32 Seed, TFunction<void(int32)>
 					})
 				]
 			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Text(TEXT("Rayon en km : de 100 à 10 000"), 12)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[RadiusBox.ToSharedRef()]
 			+ SVerticalBox::Slot().AutoHeight().Padding(8.f)
 			[
 				Text(TEXT("Souris  regarder          Z Q S D / W A S D  avancer\n")
@@ -120,6 +139,7 @@ void FPlanetMenu::Close()
 	}
 	Root.Reset();
 	SeedBox.Reset();
+	RadiusBox.Reset();
 }
 
 void FPlanetMenu::Submit(const FString& Seed)
@@ -132,7 +152,8 @@ void FPlanetMenu::Submit(const FString& Seed)
 void FPlanetMenu::Play()
 {
 	const int32 Seed = ReadSeed(SeedBox ? SeedBox->GetText().ToString() : FString(), Current);
-	const TFunction<void(int32)> Then = Start;
+	const int32 Km = ReadRadiusKm(RadiusBox ? RadiusBox->GetText().ToString() : FString(), CurrentKm);
+	const TFunction<void(int32, int32)> Then = Start;
 	Close();
-	if (Then) Then(Seed);
+	if (Then) Then(Seed, Km);
 }

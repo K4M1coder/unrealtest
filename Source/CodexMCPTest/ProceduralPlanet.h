@@ -134,8 +134,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet")
 	int32 Seed = 1337;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet", meta = (ClampMin = 50000))
-	float Radius = 300000.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet", meta = (ClampMin = 10000000, ClampMax = 1000000000))
+	float Radius = 10000000.f;
 
 	/** Summits and abysses follow the radius (1.5 % and 0.45 %, bounded: PlanetDetail::ReliefFromRadius). Off: the two values below. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet")
@@ -267,6 +267,14 @@ public:
 	 * A pivot far from the world origin is brought back to it, with everything that lives on the planet. */
 	UFUNCTION(BlueprintCallable, Category = "Planet|World")
 	void Recenter(const FVector& Pivot);
+
+	/** How many times the planet was turned or the world moved back since the start, and how long the last and the longest took (ms): to measure the hitch. */
+	UFUNCTION(BlueprintPure, Category = "Planet|World")
+	int32 GetRecenterCount() const { return RecenterCount; }
+	UFUNCTION(BlueprintPure, Category = "Planet|World")
+	float GetLastRecenterMs() const { return LastRecenterMs; }
+	UFUNCTION(BlueprintPure, Category = "Planet|World")
+	float GetLongestRecenterMs() const { return LongestRecenterMs; }
 
 	/** Actors resting or flying on the planet: they are carried along when it turns. */
 	UFUNCTION(BlueprintCallable, Category = "Planet|World")
@@ -447,6 +455,9 @@ private:
 	void SetCellSolid(FCell& Cell, bool bSolid);
 	void AttachExplorer();
 	void RecenterOnPlayer();
+	int32 RecenterCount = 0;
+	float LastRecenterMs = 0.f;
+	float LongestRecenterMs = 0.f;
 	void HoldCameraLag(AActor* Actor);
 	double RebaseLimit() const;
 	void UpdateVehicles(const FVector& PlayerLocation);

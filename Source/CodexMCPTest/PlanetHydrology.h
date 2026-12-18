@@ -100,7 +100,7 @@ public:
 private:
 	struct FSegment { int32 Course; int32 Node; };
 
-	double Radius = 300000.0;
+	double Radius = 10000000.0;
 	TMap<FIntVector, TArray<FSegment>> Index;
 
 	bool Trace(FRelief Height, const FVector& Source);

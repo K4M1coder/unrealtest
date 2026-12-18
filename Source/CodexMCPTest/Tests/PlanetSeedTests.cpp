@@ -12,6 +12,15 @@ bool FPlanetSeedTest::RunTest(const FString&)
 	TestEqual(TEXT("the launch menu wins over both"), FPlanetShape::ChooseSeed(1337, TEXT("-PlanetSeed=42"), TEXT("7")), 7);
 	TestEqual(TEXT("a word is not a seed"), FPlanetShape::ChooseSeed(1337, TEXT(""), TEXT("abc")), 1337);
 
+	// The size of the planet: 100 km by default, asked in km on the command line or by the menu, from 100 to 10 000 km.
+	constexpr double Default = 10000000.0;
+	TestEqual(TEXT("the map's radius by default"), FPlanetShape::ChooseRadius(Default, TEXT("-game"), nullptr), Default);
+	TestEqual(TEXT("the command line asks for 300 km"), FPlanetShape::ChooseRadius(Default, TEXT("-PlanetRadius=300"), nullptr), 30000000.0);
+	TestEqual(TEXT("the menu wins over the command line"), FPlanetShape::ChooseRadius(Default, TEXT("-PlanetRadius=300"), TEXT("1000")), 100000000.0);
+	TestEqual(TEXT("under 100 km it is 100 km"), FPlanetShape::ChooseRadius(Default, TEXT("-PlanetRadius=3"), nullptr), 10000000.0);
+	TestEqual(TEXT("over 10 000 km it is 10 000 km"), FPlanetShape::ChooseRadius(Default, TEXT("-PlanetRadius=99999"), nullptr), 1000000000.0);
+	TestEqual(TEXT("a word is not a radius"), FPlanetShape::ChooseRadius(Default, TEXT(""), TEXT("big")), Default);
+
 	FPlanetShape A, B, C;
 	A.Init(42, 300000.0, 45000.0, 20000.0);
 	B.Init(42, 300000.0, 45000.0, 20000.0);

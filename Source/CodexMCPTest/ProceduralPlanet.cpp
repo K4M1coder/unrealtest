@@ -482,6 +482,11 @@ void AProceduralPlanet::Regenerate()
 	if (UWorld* World = GetWorld(); World && World->IsGameWorld() && HasActorBegunPlay())
 	{
 		SinkAtmosphereGround();
+		// The planet turns under the player: after a new radius the player is set down on the new ground first, so that the
+		// vehicles are parked next to the new landing site, not where the old planet was (they were lost, T184).
+		const APlayerController* PC = World->GetFirstPlayerController();
+		const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+		if (UPlanetCharacterComponent* Player = Pawn ? Pawn->FindComponentByClass<UPlanetCharacterComponent>() : nullptr) Player->Respawn();
 		SpawnVehicles();
 	}
 }
@@ -507,6 +512,7 @@ void AProceduralPlanet::BeginPlay()
 	// carry it kilometres down, where the engine would destroy the character (10 km by default).
 	GetWorld()->GetWorldSettings()->bEnableWorldBoundsChecks = false;
 	Seed = FPlanetShape::ChooseSeed(Seed, FCommandLine::Get(), GetWorld()->URL.GetOption(TEXT("Seed="), nullptr));
+	Radius = float(FPlanetShape::ChooseRadius(Radius, FCommandLine::Get(), GetWorld()->URL.GetOption(TEXT("Radius="), nullptr)));
 	Regenerate();
 	SinkAtmosphereGround();
 }
@@ -590,6 +596,17 @@ void AProceduralPlanet::Recenter(const FVector& Pivot)
 	// Physics and the graphics card compute in part with floats: the player stays near the origin.
 	const FVector Shift = PlanetRebaseShift(Pivot, RebaseLimit());
 	if (Turn.IsIdentity(1.e-6f) && Shift.IsZero()) return;
+	const double RecenterStart = FPlatformTime::Seconds();
+	struct FTimer
+	{
+		AProceduralPlanet* Planet; double Start;
+		~FTimer()
+		{
+			Planet->LastRecenterMs = float((FPlatformTime::Seconds() - Start) * 1000.0);
+			Planet->LongestRecenterMs = FMath::Max(Planet->LongestRecenterMs, Planet->LastRecenterMs);
+			++Planet->RecenterCount;
+		}
+	} Timer{ this, RecenterStart };
 	OriginShift += Shift;
 
 	// A long jump: unload terrain and vegetation, the destination streams in afterwards.

@@ -457,6 +457,8 @@ FVector FPlanetShape::FindSpawnDirection() const
 {
 	const double Golden = PI * (3.0 - FMath::Sqrt(5.0));
 	const int32 Count = 6000;
+	// First well inland (3 km from any coast, so that a walk does not end in the sea), then anywhere dry.
+	for (const double InlandCm : { 300000.0, 0.0 })
 	for (int32 i = 0; i < Count; ++i)
 	{
 		const double Z = 1.0 - 1.6 * i / Count;
@@ -464,6 +466,7 @@ FVector FPlanetShape::FindSpawnDirection() const
 		const FVector Dir(FMath::Cos(Golden * i) * R, FMath::Sin(Golden * i) * R, Z);
 		const double H = Height(Dir);
 		if (H < 350.0 || H > 1800.0) continue;
+		if (Continent(Dir) * Radius / 2.2 < InlandCm) continue;
 		if (Hydrology && Hydrology->BankDistance(Dir) < 500.0) continue;
 		const double Slope = FVector::DotProduct(Normal(Dir, 300.0), Dir);
 		if (Slope < 0.97) continue;
@@ -484,6 +487,14 @@ int32 FPlanetShape::ChooseSeed(int32 MapSeed, const TCHAR* CommandLine, const TC
 	int32 Asked = MapSeed;
 	FParse::Value(CommandLine, TEXT("PlanetSeed="), Asked);
 	return Asked;
+}
+
+double FPlanetShape::ChooseRadius(double MapRadius, const TCHAR* CommandLine, const TCHAR* LevelOption)
+{
+	double Km = MapRadius / 100000.0;
+	if (LevelOption && FCString::IsNumeric(LevelOption)) Km = FCString::Atod(LevelOption);
+	else FParse::Value(CommandLine, TEXT("PlanetRadius="), Km);
+	return FMath::Clamp(Km, MinRadiusKm, MaxRadiusKm) * 100000.0;
 }
 
 FVector2f FPlanetShape::WaterLook(const FVector& Dir) const

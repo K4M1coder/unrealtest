@@ -15,6 +15,10 @@ bool FPlanetMenuTest::RunTest(const FString&)
 	TestTrue(TEXT("unless asked"), FPlanetMenu::ShouldShow(TEXT("-PlanetMenu -PlanetSeed=4"), nullptr, true));
 
 	TestEqual(TEXT("a number is read"), FPlanetMenu::ReadSeed(TEXT(" 42 "), 7), 42);
+	TestEqual(TEXT("a radius in km is read"), FPlanetMenu::ReadRadiusKm(TEXT(" 300 "), 100), 300);
+	TestEqual(TEXT("a radius under 100 km is 100"), FPlanetMenu::ReadRadiusKm(TEXT("5"), 250), 100);
+	TestEqual(TEXT("a radius over 10 000 km is 10 000"), FPlanetMenu::ReadRadiusKm(TEXT("123456"), 250), 10000);
+	TestEqual(TEXT("not a number keeps the radius"), FPlanetMenu::ReadRadiusKm(TEXT("abc"), 250), 250);
 	for (const TCHAR* Bad : { TEXT(""), TEXT("abc"), TEXT("4x"), TEXT("-3"), TEXT("0"), TEXT("9999999999") })
 	{
 		TestEqual(FString::Printf(TEXT("\"%s\" keeps the seed"), Bad), FPlanetMenu::ReadSeed(Bad, 7), 7);

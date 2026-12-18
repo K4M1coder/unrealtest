@@ -190,5 +190,5 @@ private:
 	void UpdateHud(APlayerController* PC);
 	void OpenMenu(APlayerController* PC);
 	/** Rebuilds the planet from Seed and puts the player back at the start. */
-	void NewPlanet(int32 Seed);
+	void NewPlanet(int32 Seed, int32 RadiusKm = 0);
 };

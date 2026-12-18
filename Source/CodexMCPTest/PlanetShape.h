@@ -48,7 +48,7 @@ struct FPlanetClimate
 struct FPlanetShape
 {
 	int32 Seed = 1;
-	double Radius = 300000.0;          // sea level, cm
+	double Radius = 10000000.0;        // sea level, cm (100 km by default, R93)
 	double MountainHeight = 20000.0;   // cm above sea level
 	double OceanDepth = 6000.0;        // cm below sea level
 
@@ -87,6 +87,10 @@ struct FPlanetShape
 	void Init(int32 InSeed, double InRadius, double InMountainHeight, double InOceanDepth);
 	/** The seed of a game: the level option "Seed" (launch menu), else -PlanetSeed=, else the map's own. */
 	static int32 ChooseSeed(int32 MapSeed, const TCHAR* CommandLine, const TCHAR* LevelOption);
+	/** Smallest and largest radius a game can ask for, km (the planet is 100 km or more, R93). */
+	static constexpr double MinRadiusKm = 100.0, MaxRadiusKm = 10000.0;
+	/** The radius of a game, cm: the level option "Radius" (km, launch menu), else -PlanetRadius=km, else the map's own. */
+	static double ChooseRadius(double MapRadius, const TCHAR* CommandLine, const TCHAR* LevelOption);
 
 	/** Height relative to sea level, in cm, for a unit direction from the planet centre. */
 	double Height(const FVector& Dir) const;

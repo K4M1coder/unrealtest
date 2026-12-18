@@ -32,7 +32,7 @@ namespace
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetChunkSurfaceTest, "CodexMCPTest.Planet.ChunkSurfaces", ChunkFlags)
 bool FPlanetChunkSurfaceTest::RunTest(const FString&)
 {
-	for (const double Radius : { 300000.0, 3000000.0, 10000000.0 })
+	for (const double Radius : { 10000000.0, 30000000.0, 100000000.0 })
 	{
 		double Mountains = 0, Depth = 0;
 		PlanetDetail::ReliefFromRadius(Radius, Mountains, Depth);
