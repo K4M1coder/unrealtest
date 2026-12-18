@@ -1,6 +1,6 @@
 # Guide pour les agents
 
-Projet Unreal Engine 5.8 : planète procédurale réaliste et explorable (`CodexMCPTest.uproject`).
+Projet Unreal Engine 5.9 : planète procédurale réaliste et explorable (`CodexMCPTest.uproject`).
 
 ## Reprendre le travail (dans cet ordre)
 
@@ -49,7 +49,7 @@ Sous-agents à petit modèle (ex. Haiku) autorisés pour les petites tâches ré
 - Capture d'écran : `python Scripts/agent/shot.py sortie.jpg [x y z pitch yaw]` (ou `sortie.jpg editor`).
 - Compilation : `sh Scripts/agent/build.sh` (journal : `Intermediate/agent_build.log`).
 - Tests : `sh Scripts/agent/test.sh` ; tout vérifier avant fusion : `sh Scripts/agent/verify.sh`.
-- Lancement : `UnrealEditor.exe CodexMCPTest.uproject -unattended` (moteur : `C:\Program Files\Epic Games\UE_5.8`).
+- Lancement : `UnrealEditor.exe CodexMCPTest.uproject -unattended` (moteur : `C:\Program Files\Epic Games\UE_5.9`) ; les assets enregistrés en 5.9 ne se rouvrent pas en 5.8.
 - 32 Go de RAM : ne pas compiler l'éditeur ouvert (le processus est tué).
 
 ## Architecture
