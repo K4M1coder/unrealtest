@@ -133,3 +133,4 @@ cela demande une relecture (T139).
 | D117 | 82 | question | Liste des outils MCP d'Unreal | R95 | T186 |
 | D118 | 83 | changement | Fiche T184 donnée à l'assistant d'Unreal ; but : que les agents travaillent en parallèle (remplace la consigne séquentielle) | R96 | T184, F10 |
 | D119 | 84 | changement | Pas d'intervention du titulaire entre agents : sinon travailler avec l'agent du terminal, pas dans l'éditeur | R96 | T184 |
+| D120 | 86 | changement | Garder les outils MCP d'Unreal : l'agent principal et ses agents les utilisent eux-mêmes, sans l'assistant IA de l'éditeur | R96 | T186 |

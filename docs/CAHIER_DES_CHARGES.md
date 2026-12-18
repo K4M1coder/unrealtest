@@ -103,7 +103,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R93 | La planète de 3 km est abandonnée : tout se fait sur une planète de 100 km de rayon ou plus, réglable et prête pour de grandes planètes | G20, D6, D13 |
 | R94 | Avancer par lots : chaque lot fixe le niveau à atteindre par fonction avant de passer à la suivante ; pas de détail au-delà du niveau du lot (`docs/LOTS.md`) | F1, F6 |
 | R95 | L'assistant IA d'Unreal reçoit les consignes du projet et utilise les technologies de 5.9 (outils IA, MetaHuman, procédural, animation, Nanite, Lumen, Niagara, graphes), avec le modèle adapté à chaque tâche | E7, F9 |
-| R96 | Les agents coopèrent sans intervention du titulaire. Essai du 18/12 : l'assistant d'Unreal ne peut ni compiler depuis l'éditeur ni être relancé sans le titulaire ; il n'est donc plus utilisé, l'agent principal et ses agents travaillent depuis le terminal | F10, F22 |
+| R96 | Les agents coopèrent sans intervention du titulaire. Essai du 18/12 : l'assistant d'Unreal ne peut ni compiler depuis l'éditeur ni être relancé sans le titulaire ; il n'est donc plus utilisé ; l'agent principal et ses agents travaillent depuis le terminal et utilisent eux-mêmes les outils MCP de l'éditeur | F10, F22 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

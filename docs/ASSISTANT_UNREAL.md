@@ -1,4 +1,7 @@
-# Consignes de l'assistant IA d'Unreal 5.9 (R95)
+# Outils IA d'Unreal 5.9 : consignes (R95, R96)
+
+> Décision du 18/12 (R96) : l'assistant du panneau n'est plus utilisé. Ces consignes (outils MCP, technologies,
+> modèle selon la tâche) s'appliquent à l'agent principal et à ses agents, qui appellent eux-mêmes le MCP de l'éditeur.
 
 L'assistant du panneau d'Unreal (plugin AIAssistant) fait tourner Claude Code par `claude-agent-acp`. Il lit
 `CLAUDE.md`, donc `AGENTS.md`, puis ce fichier. Les règles d'`AGENTS.md` s'appliquent à lui comme aux autres agents
