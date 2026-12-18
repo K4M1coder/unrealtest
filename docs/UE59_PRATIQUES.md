@@ -5,6 +5,8 @@ Source : le kit qu'Epic livre avec 5.9, `C:\Program Files\Epic Games\UE_5.9\Engi
 les skills PCG (`Engine/Plugins/PCG/Skills`) et les descriptions des jeux d'outils MCP de l'éditeur. `<E>` = racine du
 moteur, `<P>` = chemin complet du `.uproject`.
 
+Inventaire des jeux d'outils IA du moteur, avec ce qui est activé chez nous : `docs/UE59_OUTILS_IA.md`.
+
 ## 1. Lancer sans surveillance : toujours `-AgentMode` et des bornes
 
 `-AgentMode` : pas de boîte de dialogue (réponse par défaut), plantage = code de sortie, journal JSON, fichier de résultat.

@@ -137,3 +137,4 @@ cela demande une relecture (T139).
 | D122 | 87 | ajout | Se renseigner sur les meilleures pratiques du MCP avec Unreal 5.9, outils de test et de débogage, économies de complexité et de jetons | R97 | T187 |
 | D123 | 88 | changement | Réviser complètement les protocoles pour utiliser au mieux Unreal 5.9 | R97 | T187 |
 | D120 | 86 | changement | Garder les outils MCP d'Unreal : l'agent principal et ses agents les utilisent eux-mêmes, sans l'assistant IA de l'éditeur | R96 | T186 |
+| D124 | 89 | ajout | Inventaire collé des outils IA d'Unreal 5.9 : en faire une page de référence, annotée de ce qui est activé chez nous | R97 | T187 |
