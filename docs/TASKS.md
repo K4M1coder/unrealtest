@@ -4,12 +4,12 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**86 / 183 tâches vérifiées.**
+**86 / 185 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 29 / 35 |
-| M1 | Premier jouable : la planète se voit et se parcourt | 8 / 9 |
+| M0 | Socle technique et suivi | 29 / 36 |
+| M1 | Premier jouable : la planète se voit et se parcourt | 8 / 10 |
 | M2 | Déplacements (Apex, escalade, plongée) | 11 / 30 |
 | M3 | Véhicules, orbite et EVA | 3 / 11 |
 | M4 | Richesse des environnements | 6 / 22 |
@@ -55,6 +55,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T167 · Reconstruire et contrôler l’historique public filtré (R73) — F5, F11
 - [x] T168 · Rattacher localement les branches à la racine publique (R74) — F3, F10
 - [x] T182 · Usine (securite, haute) : inventory.git laisse la configuration d'un depot non fiable lancer une commande par telechargement a la demande (protocol.ext.allow, promisor) ; poser GIT_ALLOW_PROTOCOL='' et GIT_NO_LAZY_FETCH=1, essai d'abord ; fera tomber l'exception d'inventory.py, a redemander au titulaire — F5
+- [ ] T185 · Lots et jalons : niveau a atteindre par critere avant de passer a la fonction suivante, docs/LOTS.md, docs/lots.json, Scripts/agent/lots.py (R94) — F1, F6
 
 ## M1 — Premier jouable : la planète se voit et se parcourt
 
@@ -67,6 +68,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T045 · Point de départ tempéré (loin de la limite des neiges) — B2
 - [x] T094 · Rejeu de scénarios clavier et souris à pas fixe, avec métriques — F12
 - [x] T183 · Passage du jeu sur Unreal Engine 5.9 : projet, compilation, scripts agent, MCP 5.9, connexion Anthropic et plugins IA experimentaux (R92) — F1
+- [ ] T184 · Lot L0 : planete de 100 km par defaut, rayon reglable et pret pour de grandes planetes (100 a 1000 km), planete de 3 km abandonnee (essai fige, scenarios, valeurs par defaut) (R93) — G20, D6, D13, E4
 
 ## M2 — Déplacements (Apex, escalade, plongée)
 
@@ -168,7 +170,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T039 · Essai d’endurance de 15 minutes sans erreur — E5 (après T037)
 - [ ] T040 · Documentation finale et bilan des critères — E5 (après T039)
 - [x] T080 · Profilage Unreal Insights outillé — E10
-- [ ] T112 · Mesurer le recentrage en jeu (rayon 3 km) : verticale, physique, animations
+- [!] T112 · Mesurer le recentrage en jeu (rayon 3 km) : verticale, physique, animations — Abandonnee : planete de 3 km et echelle 64 km remplacees par la grande planete (R93, T184)
 - [ ] T128 · Sécurité des outils : constructeurs à blanc avec liste, refus d’adresse non locale, rien en version livrée (audit S-002) — F5 — Fait : plugins de pilotage reserves a l editeur, controle des acces locaux (test_security.py). Reste : constructeurs a blanc ; build_wind.py modifie des materiaux hors de /Game/ProceduralPlanet.
 - [!] T129 · Retirer les plugins Mover, ChaosMover et MoverExamples après contrôle des références (audit S-003) — C1 — SandboxCharacter_CMC_ABP, AC_TraversalLogic et AC_SmartObjectAnimation, utilises par le personnage, referencent Mover : retirer les plugins les casserait. Il faudrait d'abord modifier ces Blueprints de l'echantillon.
 - [ ] T130 · Mesures de référence : cinq scènes et douze scénarios, images/s, à-coups, mémoire (audit S-001) — E2, E3, E4, F6, F12 — Veille samples-ue.md T7 : essayer une à une r.Water.SingleLayer.RefractionDownsampleFactor, Reflection.DownsampleFactor, Refraction.DistanceCulling, avec captures.
@@ -199,7 +201,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T098 · Végétation et roches mouillées, desséchées et enneigées — G17
 - [ ] T099 · Personnes, animaux, véhicules et objets mouillés et enneigés — G18 — Remise à faire le 13/12 : marquée en cours sans réservation active.
 - [x] T100 · Eau trouble et teintée selon la profondeur et le lieu — G19
-- [!] T101 · Agrandir la planète : mesurer l'étendue de chaque biome, choisir le rayon, ajuster relief, atmosphère et nuages — G20 (après T115) — Remplacee par T178 : le titulaire fixe 200 km de diametre (R83)
+- [!] T101 · Agrandir la planète : mesurer l'étendue de chaque biome, choisir le rayon, ajuster relief, atmosphère et nuages — G20 (après T115) — Abandonnee : planete de 3 km et echelle 64 km remplacees par la grande planete (R93, T184)
 - [x] T102 · Graine de la partie : ligne de commande et un seul tirage pour tout le monde procédural — E12
 - [x] T103 · Menu de lancement : graine, contrôles, départ — E11
 - [x] T104 · Spec du système solaire (corps, échelles, voyage, types de planètes) avant tout code — G21, G22
@@ -211,7 +213,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T110 · Chute libre : pose en T signalée, non reproduite de face (animation de chute présente)
 - [ ] T113 · Essai de bruit multi-échelle : C++ actuel contre FastNoise2 (vitesse, déterminisme) — D12 (après T104)
 - [x] T114 · Origine flottante : coordonnées à trois étages, sauts près d'un corps, continue dans l'espace — D13 (après T104)
-- [ ] T115 · Échelle 1 % : rayons et distances des corps, planète de 64 km — D11 (après T104)
+- [!] T115 · Échelle 1 % : rayons et distances des corps, planète de 64 km — D11 (après T104) — Abandonnee : planete de 3 km et echelle 64 km remplacees par la grande planete (R93, T184)
 - [ ] T124 · Faune : modèles et animations au standard visé (mer, terre, air, insectes), licences consignées — G12, G13, G14, A9 (après T092) — Veille samples-ue.md T12 : faune lointaine en maillages instanciés animés par texture (AnimToTexture).
 - [ ] T125 · Niveaux de détail en puissances de dix : hiérarchie du corps au sol, chaque échelle calculée vite — D12 (après T113, T115)
 - [ ] T126 · Étoiles et galaxie déterministes, voyage entre étoiles (spec puis code) — G25, D11 (après T106, T125)

@@ -6,6 +6,8 @@ Projet Unreal Engine 5.9 : planète procédurale réaliste et explorable (`Codex
 
 1. Lire `docs/PROGRESS.md`, section **Reprendre ici**.
 2. `python Scripts/agent/tasks.py next` (tâche en cours, sinon les suivantes).
+   Puis `python Scripts/agent/lots.py` : lot en cours et niveau visé par critère (`docs/LOTS.md`). Ne pas
+   pousser une fonction au-delà de la cible du lot en cours.
 3. Lire `docs/CAHIER_DES_CHARGES.md` (demandes, fonctionnalités) et `docs/CRITERIA.md` (succès).
 4. Vérifier l'état réel (`git status`, compilation) avant de se fier au journal.
 

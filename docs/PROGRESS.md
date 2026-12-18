@@ -2,30 +2,29 @@
 
 ## Reprendre ici
 
-T168 — Greffe Git locale uniquement. Les branches privées restent confidentielles malgré la racine commune avec public/main.
+État au 2026-12-18 : moteur **Unreal 5.9**, branche `agent/claude/T183-ue59`. `verify.sh` vert sur `eb95dfa`.
 
-Publication T167 vérifiée le 2026-12-13 (main c377c4d, 154 commits). Pour les mises à jour de K4M1coder/unrealtest, repartir de la branche publique main et sélectionner les fichiers redistribuables. Ne pas pousser l’historique de développement.
+**Consignes du titulaire (18/12)** : un seul agent à la fois ; la planète de 3 km est abandonnée, tout se fait sur
+100 km ou plus, réglable (R93) ; plus de détails : on avance **par lots** (`docs/LOTS.md`, `python Scripts/agent/lots.py`).
+Une fonction qui atteint la cible du lot en cours s'arrête là.
 
-État au 2026-12-14 (matin) : eau et humidité commitées (`cb9aaa0`, `7dcb776`, `4627c11`), `verify.sh` vert sur
-`4627c11`. Branche `agent/claude/T183-ue59` (Unreal 5.9, issue de `agent/claude/T088-climat-biomes`).
-
-**Consigne du titulaire : travail séquentiel, un seul agent ou l’agent principal à la fois.** Le cadre de
-spécification (l’usine) et le jeu avancent tous les deux, en alternance.
-
-### Ordre (un seul agent à la fois)
-1. Fait, à juger : véhicules et entrée atmosphérique (T179 à T181).
-2. Fait : relecture du code corrigé de l’usine (T134). La suite de l’usine reprend après le prochain passage jeu.
-3. **Jeu, suivant** : T178 reste mesures en jeu autonome ; puis
-   houle et rouleaux (T177, T176), neige (T173), escalade (T164).
-Ensuite, alterner jeu et framework.
+### Ordre
+1. **L0** : T184, planète de 100 km par défaut, rayon réglable jusqu'à de grandes planètes, 3 km retirée.
+2. **L1** : boucle de jeu complète (transitions, sol-orbite-sol, lointain, images/s, 15 min sans erreur, budgets,
+   touches réglables, version empaquetée), chaque critère au niveau 1.
+3. L2 monde peuplé, L3 espace, puis L4 (tout à 2) et L5 (finition).
+Le cadre de spécification alterne avec le jeu, hors lots.
 
 ### Attend le titulaire
-- À juger en jeu : neige (T173), houle et rouleaux (T177, T176), eau (T174, T170), nage de côté (T163). Clips de nage à choisir (T175), crawl à trouver.
-- Véhicules à juger (T179 à T181) ; garde-t-il sa réimportation de `Content/Vehicles/SportsCar/*` ?
-- Framework : redonner l'exception de `inventory.py` (retombée après T165) ; préversions SemVer ? première version quand `VERSION` existe sans changelog ?
-- Planète : hauteurs de départ ; les autres corps restent-ils à 1 % ?
+- Exception de `factory/specfactory/inventory.py` (ligne 36) retombée après T165 : `python -m specfactory cases .` dans `factory/`.
+- Voiture de sport à vérifier dans l'éditeur ; TerrainDesigner (tiers, 5.8) à adapter à 5.9 ou non.
+- Dans l'éditeur 5.9 : approuver l'agent Claude Code de l'assistant.
+- Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-18 (nuit) — Claude (lots et grande planète)
+- R93/R94 : planète de 3 km abandonnée (T101, T112, T115 abandonnées), T184 ouverte ; lots L0 à L5 définis (`docs/LOTS.md`, `docs/lots.json`), `Scripts/agent/lots.py` et son essai (`test_lots.py`, dans `verify.sh`).
 
 ### 2026-12-18 (soir) — Claude (passage à Unreal 5.9, T183)
 - Branche `agent/claude/T183-ue59`, `eb95dfa` : projet et scripts agent sur `UE_5.9` ; compilation sans avertissement ; `verify.sh` complet ok. **Les assets enregistrés en 5.9 ne s'ouvrent plus en 5.8.**

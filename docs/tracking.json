@@ -1573,8 +1573,8 @@
     "T115"
    ],
    "proof": "",
-   "note": "Remplacee par T178 : le titulaire fixe 200 km de diametre (R83)",
-   "updated": "2026-12-14"
+   "note": "Abandonnee : planete de 3 km et echelle 64 km remplacees par la grande planete (R93, T184)",
+   "updated": "2026-12-18"
   },
   {
    "id": "T102",
@@ -1724,13 +1724,13 @@
    "id": "T112",
    "milestone": "M6",
    "title": "Mesurer le recentrage en jeu (rayon 3 km) : verticale, physique, animations",
-   "status": "todo",
+   "status": "blocked",
    "agent": "",
    "criteria": [],
    "depends": [],
    "proof": "",
-   "note": "",
-   "updated": "2026-12-13"
+   "note": "Abandonnee : planete de 3 km et echelle 64 km remplacees par la grande planete (R93, T184)",
+   "updated": "2026-12-18"
   },
   {
    "id": "T113",
@@ -1769,7 +1769,7 @@
    "id": "T115",
    "milestone": "M7",
    "title": "Échelle 1 % : rayons et distances des corps, planète de 64 km",
-   "status": "todo",
+   "status": "blocked",
    "agent": "",
    "criteria": [
     "D11"
@@ -1778,8 +1778,8 @@
     "T104"
    ],
    "proof": "",
-   "note": "",
-   "updated": "2026-12-13"
+   "note": "Abandonnee : planete de 3 km et echelle 64 km remplacees par la grande planete (R93, T184)",
+   "updated": "2026-12-18"
   },
   {
    "id": "T116",
@@ -2887,6 +2887,38 @@
    "note": "",
    "updated": "2026-12-18",
    "rev": "eb95dfae478ab23e3d08a5b0b501f12a336e262a"
+  },
+  {
+   "id": "T184",
+   "milestone": "M1",
+   "title": "Lot L0 : planete de 100 km par defaut, rayon reglable et pret pour de grandes planetes (100 a 1000 km), planete de 3 km abandonnee (essai fige, scenarios, valeurs par defaut) (R93)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G20",
+    "D6",
+    "D13",
+    "E4"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-18"
+  },
+  {
+   "id": "T185",
+   "milestone": "M0",
+   "title": "Lots et jalons : niveau a atteindre par critere avant de passer a la fonction suivante, docs/LOTS.md, docs/lots.json, Scripts/agent/lots.py (R94)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F1",
+    "F6"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-18"
   }
  ],
  "criteria": [

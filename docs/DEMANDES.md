@@ -127,3 +127,5 @@ cela demande une relecture (T139).
 | D111 | 77 | correction | Entrée atmosphérique mal calculée ; elle doit suivre la forme de l'objet dans le sens de la pénétration | R91 | D7, T181 |
 | D112 | 78 | changement | Passer le jeu sur Unreal 5.9, configurer le MCP pour 5.9, activer la connexion à Anthropic et tous les extensions d'IA expérimentales, poursuivre le projet | R92 | T183 |
 | D113 | 79 | validation | Exceptions de l'usine validées ; hauteurs de relief valides et proportionnelles ; vagues et nage acceptées pour l'instant ; voiture de sport à vérifier dans le moteur ; poursuivre | R85, R83 | T178, T182 |
+| D114 | 80 | changement | Abandonner la planète de 3 km : tout sur 100 km ou plus, réglable, prêt pour de grandes planètes | R93 | G20, T184 |
+| D115 | 80 | ajout | Arrêter les détails ; lots et jalons fixant jusqu'où avancer une fonction avant la suivante, pour aller le plus vite | R94 | T185 |

@@ -1,0 +1,42 @@
+{
+  "levels": {
+    "1": "présent : la fonction existe en jeu et se teste, défauts acceptés",
+    "2": "correct : vue en jeu sur la grande planète, testée, aucun défaut bloquant",
+    "3": "fini : au niveau des références visées"
+  },
+  "lots": [
+    {
+      "id": "L0",
+      "title": "Grande planète par défaut (100 km et plus, réglable)",
+      "targets": {"G20": 2, "D6": 2, "D13": 2, "E4": 1}
+    },
+    {
+      "id": "L1",
+      "title": "Boucle de jeu complète sur la grande planète",
+      "targets": {"C12": 1, "D7": 1, "B9": 1, "A7": 1, "E2": 1, "E3": 1, "E5": 1, "E8": 1, "E14": 1, "E15": 1}
+    },
+    {
+      "id": "L2",
+      "title": "Monde peuplé (versions simples acceptées)",
+      "targets": {"B5": 1, "B6": 1, "B7": 1, "B10": 1, "B12": 1, "B13": 1, "B15": 1, "G5": 1, "G6": 1,
+                  "G11": 1, "G12": 1, "G13": 1, "G14": 1, "C13": 1, "C15": 1, "C16": 1, "A8": 1, "A9": 1}
+    },
+    {
+      "id": "L3",
+      "title": "Espace : autres corps, orbites, étoiles, parc de véhicules",
+      "targets": {"D10": 1, "D11": 1, "D12": 1, "G21": 1, "G22": 1, "G23": 1, "G25": 1}
+    },
+    {
+      "id": "L4",
+      "title": "Correct partout",
+      "all": 2,
+      "areas": ["A", "B", "C", "D", "E", "G"]
+    },
+    {
+      "id": "L5",
+      "title": "Finition",
+      "all": 3,
+      "areas": ["A", "B", "C", "D", "E", "G"]
+    }
+  ]
+}
