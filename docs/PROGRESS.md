@@ -7,7 +7,7 @@ T168 — Greffe Git locale uniquement. Les branches privées restent confidentie
 Publication T167 vérifiée le 2026-12-13 (main c377c4d, 154 commits). Pour les mises à jour de K4M1coder/unrealtest, repartir de la branche publique main et sélectionner les fichiers redistribuables. Ne pas pousser l’historique de développement.
 
 État au 2026-12-14 (matin) : eau et humidité commitées (`cb9aaa0`, `7dcb776`, `4627c11`), `verify.sh` vert sur
-`4627c11`. Branche `agent/claude/T088-climat-biomes`.
+`4627c11`. Branche `agent/claude/T183-ue59` (Unreal 5.9, issue de `agent/claude/T088-climat-biomes`).
 
 **Consigne du titulaire : travail séquentiel, un seul agent ou l’agent principal à la fois.** Le cadre de
 spécification (l’usine) et le jeu avancent tous les deux, en alternance.
@@ -26,6 +26,12 @@ Ensuite, alterner jeu et framework.
 - Planète : hauteurs de départ ; les autres corps restent-ils à 1 % ?
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-18 (soir) — Claude (passage à Unreal 5.9, T183)
+- Branche `agent/claude/T183-ue59`, `eb95dfa` : projet et scripts agent sur `UE_5.9` ; compilation sans avertissement ; `verify.sh` complet ok. **Les assets enregistrés en 5.9 ne s'ouvrent plus en 5.8.**
+- Défaut révélé par 5.9 : la copie d'`IMC_Sandbox` (adaptation AZERTY) sortait vide, plus aucune touche ne déplaçait le joueur ; copie reconstruite mappage par mappage.
+- MCP 5.9 sur le port 8000 (`.mcp.json` inchangé). Plugins IA activés : AIAssistant, AgentCapability, ToolsetRegistry, LiveDebugViewMcp, AgentLook. Assistant réglé sur l'agent externe Claude Code (`claude-agent-acp`, préférences locales) ; le titulaire l'approuve dans l'éditeur.
+- Grooms MetaHuman optionnels copiés de l'installation 5.8 vers 5.9 (hors dépôt). TerrainDesigner (tiers, 5.8) ignoré par 5.9 : seul le prototype l'utilise ; décision du titulaire.
 
 ### 2026-12-18 (suite) — Claude (escalade et assis T164)
 - `55335fe` : cause = `AS_Climb` et `AS_Sit` n'animaient pas `ik_foot_l/r`, l'IK de l'ABP ramenait les pieds à la pose debout. `free_feet=True` ; écart du pied 35,6 → 0,4 cm (escalade), 76,3 → 0 cm (assis). Films avant/après de l'escalade.

@@ -2877,15 +2877,16 @@
    "id": "T183",
    "milestone": "M1",
    "title": "Passage du jeu sur Unreal Engine 5.9 : projet, compilation, scripts agent, MCP 5.9, connexion Anthropic et plugins IA experimentaux (R92)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "F1"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "eb95dfa : verify.sh complet ok sous UE 5.9 (suivi, commits, lfs, unit, build, tests, scenario gait) ; MCP 5.9 repond sur :8000 ; plugins AIAssistant, AgentCapability, ToolsetRegistry, LiveDebugViewMcp, AgentLook charges ; agent externe Claude Code (claude-agent-acp) regle, approbation dans l'editeur par le titulaire",
    "note": "",
-   "updated": "2026-12-18"
+   "updated": "2026-12-18",
+   "rev": "eb95dfae478ab23e3d08a5b0b501f12a336e262a"
   }
  ],
  "criteria": [
