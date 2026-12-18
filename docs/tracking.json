@@ -2909,16 +2909,17 @@
    "id": "T185",
    "milestone": "M0",
    "title": "Lots et jalons : niveau a atteindre par critere avant de passer a la fonction suivante, docs/LOTS.md, docs/lots.json, Scripts/agent/lots.py (R94)",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "F1",
     "F6"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "740d88f : docs/LOTS.md, docs/lots.json, Scripts/agent/lots.py ; test_lots.py RED puis 5 essais OK ; verify.sh complet ok a 432c9bd",
    "note": "",
-   "updated": "2026-12-18"
+   "updated": "2026-12-18",
+   "rev": "432c9bda763840892f3d4daf7d55e61d6d24b21b"
   }
  ],
  "criteria": [
@@ -3243,8 +3244,8 @@
   {
    "id": "E4",
    "text": "Aucun à-coup de plus de 50 ms en se déplaçant (streaming du terrain et de la végétation)",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "432c9bd : jeu autonome 100 km, marche p99 37 ms (2 images > 50 ms, max 52 ms), foret max 61 ms, avion 520 m/s aucune > 50 ms ; aucune > 100 ms"
   },
   {
    "id": "E5",
@@ -3631,6 +3632,11 @@
   },
   {
    "date": "2026-12-17",
+   "got": 48,
+   "total": 115
+  },
+  {
+   "date": "2026-12-18",
    "got": 48,
    "total": 115
   }

@@ -87,7 +87,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E1 | HUD minimaliste : vitesse, altitude, action contextuelle, oxygène/propulsion si utile | 1 | HUD Slate codé |
 | E2 | Au moins 60 images/s en 1080p au sol en forêt sur la machine cible (Arc Pro B60) | 0 | indication seulement : ~51 images/s en PIE éditeur, protocole à définir |
 | E3 | Au moins 60 images/s en vol et en orbite | 0 | non mesuré |
-| E4 | Aucun à-coup de plus de 50 ms en se déplaçant (streaming du terrain et de la végétation) | 0 |  |
+| E4 | Aucun à-coup de plus de 50 ms en se déplaçant (streaming du terrain et de la végétation) | 1 | 432c9bd : jeu autonome 100 km, marche p99 37 ms (2 images > 50 ms, max 52 ms), foret max 61 ms, avion 520 m/s aucune > 50 ms ; aucune > 100 ms |
 | E5 | 15 minutes de jeu sans crash ni erreur répétée dans le journal | 0 |  |
 | E6 | Aide des touches en jeu, clavier/souris et manette | 1 | touche H |
 | E7 | Nanite pour les maillages denses, Niagara et PCG utilisés ; MetaHuman en personnage | 1 | Nanite (végétation) seul |
@@ -165,3 +165,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-13 | 47 | 115 |
 | 2026-12-14 | 47 | 115 |
 | 2026-12-17 | 48 | 115 |
+| 2026-12-18 | 48 | 115 |
