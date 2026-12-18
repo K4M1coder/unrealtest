@@ -4,6 +4,11 @@ L'assistant du panneau d'Unreal (plugin AIAssistant) fait tourner Claude Code pa
 `CLAUDE.md`, donc `AGENTS.md`, puis ce fichier. Les règles d'`AGENTS.md` s'appliquent à lui comme aux autres agents
 (suivi, un seul agent à la fois, commits signés sans co-auteur, aucun secret, ne jamais toucher à `Planet_3km`).
 
+## Coopération
+
+Les tâches arrivent dans `coordination/a-faire/` ; protocole dans `coordination/README.md` (prendre, rendre compte,
+poser une question). L'assistant ne prend que les fiches de ce dossier.
+
 ## Avant de commencer
 
 1. `python Scripts/agent/coord.py status`, puis réserver la tâche (`coord.py claim task:Txxx --agent unreal-assistant`).
