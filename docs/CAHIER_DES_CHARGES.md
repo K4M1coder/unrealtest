@@ -102,6 +102,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R92 | Le jeu passe sur Unreal Engine 5.9 ; le serveur MCP, la connexion à Anthropic et les extensions d'IA expérimentales de 5.9 sont configurés et activés | F1, T183 |
 | R93 | La planète de 3 km est abandonnée : tout se fait sur une planète de 100 km de rayon ou plus, réglable et prête pour de grandes planètes | G20, D6, D13 |
 | R94 | Avancer par lots : chaque lot fixe le niveau à atteindre par fonction avant de passer à la suivante ; pas de détail au-delà du niveau du lot (`docs/LOTS.md`) | F1, F6 |
+| R95 | L'assistant IA d'Unreal reçoit les consignes du projet et utilise les technologies de 5.9 (outils IA, MetaHuman, procédural, animation, Nanite, Lumen, Niagara, graphes), avec le modèle adapté à chaque tâche | E7, F9 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

@@ -2920,6 +2920,21 @@
    "note": "",
    "updated": "2026-12-18",
    "rev": "432c9bda763840892f3d4daf7d55e61d6d24b21b"
+  },
+  {
+   "id": "T186",
+   "milestone": "M0",
+   "title": "Assistant IA d'Unreal 5.9 : consignes (docs/ASSISTANT_UNREAL.md), modele selon la tache, 61 plugins 5.9 actives (outils IA, MetaHuman, PCG, UAF, Nanite, Niagara, Mass, graphes) (R95)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E7",
+    "F9"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-18"
   }
  ],
  "criteria": [

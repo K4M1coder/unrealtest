@@ -46,7 +46,8 @@ Sous-agents à petit modèle (ex. Haiku) autorisés pour les petites tâches ré
 
 ## Outils
 
-- Éditeur : serveur MCP `unreal-mcp` (`.mcp.json`, port 8000).
+- Éditeur : serveur MCP `unreal-mcp` (`.mcp.json`, port 8000), à préférer pour éditer les assets. L'assistant IA du
+  panneau d'Unreal suit `docs/ASSISTANT_UNREAL.md` (outils, technologies 5.9, modèle selon la tâche).
 - Python dans l'éditeur : `sh Scripts/agent/ue.sh script.py` (exécution distante activée dans `DefaultEngine.ini`).
 - Capture d'écran : `python Scripts/agent/shot.py sortie.jpg [x y z pitch yaw]` (ou `sortie.jpg editor`).
 - Compilation : `sh Scripts/agent/build.sh` (journal : `Intermediate/agent_build.log`).

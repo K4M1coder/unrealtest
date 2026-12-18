@@ -129,3 +129,5 @@ cela demande une relecture (T139).
 | D113 | 79 | validation | Exceptions de l'usine validées ; hauteurs de relief valides et proportionnelles ; vagues et nage acceptées pour l'instant ; voiture de sport à vérifier dans le moteur ; poursuivre | R85, R83 | T178, T182 |
 | D114 | 80 | changement | Abandonner la planète de 3 km : tout sur 100 km ou plus, réglable, prêt pour de grandes planètes | R93 | G20, T184 |
 | D115 | 80 | ajout | Arrêter les détails ; lots et jalons fixant jusqu'où avancer une fonction avant la suivante, pour aller le plus vite | R94 | T185 |
+| D116 | 81 | ajout | Consignes à l'assistant IA d'Unreal ; modèle adapté à la tâche ; activer tous les outils IA de 5.9 et ce qui manque pour MetaHuman, procédural, animation, Nanite, Lumen, Niagara, graphes | R95 | T186 |
+| D117 | 82 | question | Liste des outils MCP d'Unreal | R95 | T186 |
