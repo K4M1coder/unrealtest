@@ -99,6 +99,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R89 | Chaque véhicule a les effets de particules et le comportement qui lui correspondent (pas de bulles de jet-ski hors de l'eau) | D1, D2, D3, D4 |
 | R90 | La voiture de sport démarre normalement | D1 |
 | R91 | L'effet d'entrée atmosphérique est physiquement juste et épouse la forme de l'objet, dans le sens de la pénétration | D7 |
+| R92 | Le jeu passe sur Unreal Engine 5.9 ; le serveur MCP, la connexion à Anthropic et les extensions d'IA expérimentales de 5.9 sont configurés et activés | F1, T183 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

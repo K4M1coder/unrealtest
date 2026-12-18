@@ -2872,6 +2872,20 @@
    "note": "",
    "updated": "2026-12-17",
    "rev": "e334453512948b11c6037d6b5875330f0cf249e6"
+  },
+  {
+   "id": "T183",
+   "milestone": "M1",
+   "title": "Passage du jeu sur Unreal Engine 5.9 : projet, compilation, scripts agent, MCP 5.9, connexion Anthropic et plugins IA experimentaux (R92)",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "F1"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-18"
   }
  ],
  "criteria": [

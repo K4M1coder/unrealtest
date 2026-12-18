@@ -11,7 +11,7 @@ import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-ENGINE = Path(os.environ.get('UE_ROOT', 'C:/Program Files/Epic Games/UE_5.8'))
+ENGINE = Path(os.environ.get('UE_ROOT', 'C:/Program Files/Epic Games/UE_5.9'))
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'docs' / 'specs' / 'audit'
 UNKNOWN = 'à vérifier'
 

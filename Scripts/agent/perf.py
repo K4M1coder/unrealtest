@@ -1,6 +1,6 @@
 import csv, glob, os, sys
 csv.field_size_limit(10**8)
-path = max(glob.glob(os.path.expanduser('~/AppData/Local/UnrealEngine/5.8/Saved/Profiling/CSV/*.csv')), key=os.path.getmtime)
+path = max(glob.glob(os.path.expanduser('~/AppData/Local/UnrealEngine/5.9/Saved/Profiling/CSV/*.csv')), key=os.path.getmtime)
 rows = list(csv.reader(open(path, encoding='utf-8', errors='ignore')))
 head = rows[0]
 def mean(i):

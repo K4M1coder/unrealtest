@@ -817,6 +817,17 @@ void UPlanetCharacterComponent::AdaptInputToKeyboard(APlayerController* PC)
 		if (!Local)
 		{
 			Local = DuplicateObject<UInputMappingContext>(Source, this);
+			// Unreal 5.9 moved the mappings into DefaultKeyMappings and the duplicate comes out empty: rebuild it
+			// from the source, key by key, keeping modifiers, triggers and the rest of each mapping.
+			if (Local->GetMappings().Num() != Source->GetMappings().Num())
+			{
+				Local->UnmapAll();
+				for (const FEnhancedActionKeyMapping& Original : Source->GetMappings())
+				{
+					FEnhancedActionKeyMapping& Copy = Local->MapKey(Original.Action, Original.Key);
+					Copy = Original;
+				}
+			}
 			for (int32 i = 0; i < Local->GetMappings().Num(); ++i)
 			{
 				Local->GetMapping(i).Key = PlanetKeys::Localize(Source->GetMappings()[i].Key);

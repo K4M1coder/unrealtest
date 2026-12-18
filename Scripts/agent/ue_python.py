@@ -1,6 +1,6 @@
 import base64,json,pathlib,sys,time
 ROOT=pathlib.Path(__file__).resolve().parents[2].as_posix().lower()+'/'
-sys.path.insert(0,r'C:\Program Files\Epic Games\UE_5.8\Engine\Plugins\Experimental\PythonScriptPlugin\Content\Python')
+sys.path.insert(0,r'C:\Program Files\Epic Games\UE_5.9\Engine\Plugins\Experimental\PythonScriptPlugin\Content\Python')
 import remote_execution
 # Sent encoded: the editor takes a command that mentions a .py name for a file to load.
 code='import base64;exec(base64.b64decode("%s").decode("utf-8"))'%base64.b64encode(sys.stdin.buffer.read()).decode()

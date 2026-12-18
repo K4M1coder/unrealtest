@@ -4,12 +4,12 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**85 / 182 tâches vérifiées.**
+**85 / 183 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 29 / 35 |
-| M1 | Premier jouable : la planète se voit et se parcourt | 7 / 8 |
+| M1 | Premier jouable : la planète se voit et se parcourt | 7 / 9 |
 | M2 | Déplacements (Apex, escalade, plongée) | 11 / 30 |
 | M3 | Véhicules, orbite et EVA | 3 / 11 |
 | M4 | Richesse des environnements | 6 / 22 |
@@ -66,6 +66,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T011 · Vérifier le tour de planète (recentrage, gravité, filet de sécurité) — D6 (après T010)
 - [ ] T045 · Point de départ tempéré (loin de la limite des neiges) — B2
 - [x] T094 · Rejeu de scénarios clavier et souris à pas fixe, avec métriques — F12
+- [~] T183 · Passage du jeu sur Unreal Engine 5.9 : projet, compilation, scripts agent, MCP 5.9, connexion Anthropic et plugins IA experimentaux (R92) — F1 **[claude]**
 
 ## M2 — Déplacements (Apex, escalade, plongée)
 

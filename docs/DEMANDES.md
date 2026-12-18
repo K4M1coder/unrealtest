@@ -125,3 +125,5 @@ cela demande une relecture (T139).
 | D109 | 77 | correction | Tous les véhicules font des bulles de jet-ski en avançant : revoir effets et comportements de chacun | R89 | D1, D2, D3, D4, T179 |
 | D110 | 77 | correction | La voiture de sport a un comportement bizarre au démarrage | R90 | D1, T180 |
 | D111 | 77 | correction | Entrée atmosphérique mal calculée ; elle doit suivre la forme de l'objet dans le sens de la pénétration | R91 | D7, T181 |
+| D112 | 78 | changement | Passer le jeu sur Unreal 5.9, configurer le MCP pour 5.9, activer la connexion à Anthropic et tous les extensions d'IA expérimentales, poursuivre le projet | R92 | T183 |
+| D113 | 79 | validation | Exceptions de l'usine validées ; hauteurs de relief valides et proportionnelles ; vagues et nage acceptées pour l'instant ; voiture de sport à vérifier dans le moteur ; poursuivre | R85, R83 | T178, T182 |
