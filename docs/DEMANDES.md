@@ -139,3 +139,5 @@ cela demande une relecture (T139).
 | D120 | 86 | changement | Garder les outils MCP d'Unreal : l'agent principal et ses agents les utilisent eux-mêmes, sans l'assistant IA de l'éditeur | R96 | T186 |
 | D124 | 89 | ajout | Inventaire collé des outils IA d'Unreal 5.9 : en faire une page de référence, annotée de ce qui est activé chez nous | R97 | T187 |
 | D125 | 90 | validation | Garder les 5 plugins ajoutés par l'éditeur (ActorModifier, ActorModifierCore, AlembicHairImporter, ApexDestruction, AutomationDriverTests) et activer MetaHumanGenerator, GeometryToolset, UnrealConsoleRuntime, MeshTerrainMode, LearningAgents | R95 | T186 |
+| D126 | 91 | question | Parcourir les plugins du moteur et lister ceux qui seraient utiles, avec leur usage | R95 | T186 |
+| D127 | 92 | validation | Activer tous les plugins de la liste (véhicules modulaires, destruction Chaos, volumétrie, audio procédural, mesure, monde peuplé, GeoReferencing, Water, NeuralRendering) | R95 | T186 |

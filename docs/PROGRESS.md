@@ -23,6 +23,11 @@ Le cadre de spécification alterne avec le jeu, hors lots.
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-19 — 31 plugins de plus activés (D126, D127)
+
+- Véhicules : ChaosModularVehicle(+Examples). Destruction : GeometryCollectionPlugin, Fracture, PlanarCut, ChaosCaching. Rendu : Volumetrics, ColorCorrectRegions, NeuralRendering. Animation : ControlRigDynamics. Audio : Soundscape, AudioModulation, AudioMotorSim, MotoSynth, MotorSimOutputMotoSynth. Mesure : WorldStreamingInsights, GameplayInsights, ExternalGPUStatistics, MemoryUsageQueries, PerformanceMonitor, ShaderToolkit, Reflex, SignificanceManager. Monde peuplé : GameplayBehaviorSmartObjects, MassCharacters, LevelStreamingPersistence, NNERuntimeORT. À évaluer : GeoReferencing, Water, WaterAdvanced, Buoyancy (monde plat, ne pas remplacer l'océan sphérique).
+- Tous livrés avec le moteur. Chargement à vérifier au prochain lancement de l'éditeur des agents (journal comparé à la référence).
+
 ### 2026-12-19 — Plugins : tout activé (D125)
 
 - Gardés : ActorModifier, ActorModifierCore, AlembicHairImporter, ApexDestruction, AutomationDriverTests (ajoutés par l'éditeur le 18 à 23 h 29).
