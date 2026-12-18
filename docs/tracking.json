@@ -3212,7 +3212,7 @@
    "id": "D6",
    "text": "Tour complet de la planète sans perte de gravité ni chute sous le sol",
    "score": 2,
-   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : tour de 4,8 km, verticale 1,0000"
+   "proof": "8cce3ef docs/preuves/T184.md : vol jeu autonome 100 km, 169 km a 520 m/s, hauteur sol min 884 m, aucune perte de gravite ni chute, 178 recentrages, trame max 53,7 ms"
   },
   {
    "id": "D7",
@@ -3487,8 +3487,8 @@
   {
    "id": "G20",
    "text": "Taille de la planète adaptée : chaque biome et chaque type de relief occupe une étendue praticable, sans perte de fluidité",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "52805fd : rayon 100 km par defaut, reglable 100-10000 km, LargeSizes a 100/300/1000 km ; niveau 2 en attente d'une revue visuelle des biomes a 100 km"
   },
   {
    "id": "G21",
@@ -3571,8 +3571,8 @@
   {
    "id": "D13",
    "text": "Origine flottante : aucun tremblement ni dérive mesurable loin de l’origine, physique stable après un saut",
-   "score": 1,
-   "proof": "planete de 3 km : recentrage force tous les 3 m sans ecart ; grandes distances a verifier a l'echelle 1 % (T115)"
+   "score": 2,
+   "proof": "8cce3ef : position a 1 m de l'origine au depart, quart de tour et antipode, ecart-type 0 cm ; marche p99 31-42 ms, max 62 ms ; a-coup de teleport 420 ms non isole"
   },
   {
    "id": "F14",
@@ -3653,6 +3653,11 @@
   {
    "date": "2026-12-18",
    "got": 48,
+   "total": 115
+  },
+  {
+   "date": "2026-12-19",
+   "got": 49,
    "total": 115
   }
  ]

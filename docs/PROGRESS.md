@@ -23,6 +23,12 @@ Le cadre de spécification alterne avec le jeu, hors lots.
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-19 — Claude (lot L0, T184)
+- `52805fd`, `257f35c`, `575f86b`, `8cce3ef` : rayon 100 km par défaut, réglable 100-10 000 km ; départ émergé ; véhicules conservés ; essai 3 km retiré ; bancs `perf_flight`/`perf_origin`. `verify.sh` complet ok, 71 essais.
+- D6 → 2 (vol de 169 km à 520 m/s), D13 → 2 (stable au départ, au quart de tour, à l'antipode). G20 reste 1 : revue visuelle des biomes à 100 km à faire.
+- L'assistant d'Unreal a relu le travail (doublon Respawn/SpawnVehicles retiré) avant son abandon (R96). Le MCP n'était pas chargé dans la session de l'agent.
+- `CodexMCPTest.uproject` modifié à 23:29 dans l'éditeur du titulaire (5 plugins en plus : ActorModifier, ActorModifierCore, AlembicHairImporter, ApexDestruction, AutomationDriverTests, et format réécrit) : non commité, à trancher.
+
 ### 2026-12-18 (nuit) — Claude (lots et grande planète)
 - R93/R94 : planète de 3 km abandonnée (T101, T112, T115 abandonnées), T184 ouverte ; lots L0 à L5 définis (`docs/LOTS.md`, `docs/lots.json`), `Scripts/agent/lots.py` et son essai (`test_lots.py`, dans `verify.sh`).
 
