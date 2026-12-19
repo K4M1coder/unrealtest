@@ -158,12 +158,14 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	}
 	case EPlanetCraftKind::Hybrid:
 	{
-		TargetSpeed = Throttle * (bFlying ? (bBoost ? 7000.0 : 3500.0) : (bBoost ? 3200.0 : 1800.0));
-		Accel = bFlying ? 1800.0 : 1100.0;
+		// Above the start of space it speeds up with height: orbit and back in a minute or two (D7).
+		const double Scale = bFlying ? PlanetMoves::ClimbScale(Altitude - Planet->SpaceBase() - PlanetMoves::SpaceAltitude) : 1.0;
+		TargetSpeed = Throttle * (bFlying ? (bBoost ? 7000.0 : 3500.0) * Scale : (bBoost ? 3200.0 : 1800.0));
+		Accel = bFlying ? 1800.0 * Scale : 1100.0;
 		TurnRate = 70.0;
 		if (bFlying)
 		{
-			Vertical = FMath::FInterpTo(Vertical, Lift * 1600.0, Dt, 3.f);
+			Vertical = FMath::FInterpTo(Vertical, Lift * 1600.0 * Scale, Dt, 3.f);
 			Pitch = -Throttle * 6.0;
 		}
 		else
@@ -185,8 +187,8 @@ void APlanetCraft::Tick(float DeltaSeconds)
 		SetActorLocation(GetActorLocation() - Up * (Clearance - 10.0), false, nullptr, ETeleportType::TeleportPhysics);
 		Vertical = FMath::Max(0.0, Vertical);
 	}
-	// The ceiling is under the start of space: a craft cannot be left floating up there, and a pilot cannot be thrown into a space walk.
-	if (Altitude > Planet->SpaceBase() + PlanetMoves::SpaceAltitude - 5000.0) Vertical = FMath::Min(Vertical, 0.0);
+	// The ceiling is under the start of space for the boat; only the hybrid goes to orbit (D7).
+	if (Kind != EPlanetCraftKind::Hybrid && Altitude > Planet->SpaceBase() + PlanetMoves::SpaceAltitude - 5000.0) Vertical = FMath::Min(Vertical, 0.0);
 
 	Body->SetPhysicsLinearVelocity(Heading * Speed + Drift + Up * Vertical);
 

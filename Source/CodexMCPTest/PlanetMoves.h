@@ -43,4 +43,8 @@ namespace PlanetMoves
 
 	/** Share of normal gravity felt at this altitude, 0..1. */
 	double GravityShare(double Altitude);
+
+	/** Speed factor of the hybrid in flight, by its height above the start of space (cm): 1 below, growing above. */
+	constexpr double MaxClimbScale = 30.0;
+	double ClimbScale(double AboveSpace);
 }

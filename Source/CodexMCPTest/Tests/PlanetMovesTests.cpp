@@ -79,4 +79,21 @@ bool FPlanetMovesDriftTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetClimbScaleTest, "CodexMCPTest.Moves.ClimbScale",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetClimbScaleTest::RunTest(const FString&)
+{
+	// In the air the hybrid flies at its own pace; above the start of space it speeds up with height, so an orbit
+	// a few tens of kilometres up is reached and left within a minute or two, and it slows again coming down.
+	TestEqual(TEXT("in the air"), PlanetMoves::ClimbScale(-50000.0), 1.0);
+	TestEqual(TEXT("at the start of space"), PlanetMoves::ClimbScale(0.0), 1.0);
+	TestTrue(TEXT("faster higher"), PlanetMoves::ClimbScale(500000.0) > PlanetMoves::ClimbScale(100000.0));
+	TestEqual(TEXT("capped"), PlanetMoves::ClimbScale(1.0e9), PlanetMoves::MaxClimbScale);
+	// From the start of space to 18 km above it at 1600 cm/s times the scale: under two minutes.
+	double H = 0.0, T = 0.0;
+	while (H < 1800000.0 && T < 600.0) { H += 1600.0 * PlanetMoves::ClimbScale(H) * 0.05; T += 0.05; }
+	TestTrue(TEXT("18 km in under two minutes"), T < 120.0);
+	return true;
+}
+
 #endif

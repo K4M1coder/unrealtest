@@ -16,7 +16,7 @@ namespace
 	int32 Forced = 0;
 	/** The player's keys: default (QWERTY place) to chosen. */
 	TMap<FName, FName> Bindings;
-	float Look[2] = { 1.f, 1.f };
+	float LookScales[2] = { 1.f, 1.f };
 	/** Bumped by every change of the above, so the input copies are made again. */
 	uint64 Revision = 0;
 }
@@ -100,13 +100,13 @@ void PlanetKeys::LoadBindings(const FString& Text)
 
 void PlanetKeys::SetLookScale(bool bPad, float Scale)
 {
-	Look[bPad ? 1 : 0] = FMath::Clamp(Scale, MinLookScale, MaxLookScale);
+	LookScales[bPad ? 1 : 0] = FMath::Clamp(Scale, MinLookScale, MaxLookScale);
 	++Revision;
 }
 
 float PlanetKeys::LookScale(bool bPad)
 {
-	return Look[bPad ? 1 : 0];
+	return LookScales[bPad ? 1 : 0];
 }
 
 uint64 PlanetKeys::LayoutId()

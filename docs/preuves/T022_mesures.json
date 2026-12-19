@@ -1,0 +1,38 @@
+{
+ "radius_cm": 10000000.0,
+ "start_agl_m": 1,
+ "climb": {
+  "seconds": 197.2,
+  "agl_m": 20031,
+  "tiles": 84,
+  "frames": 14633,
+  "median_ms": 13.2,
+  "p99_ms": 24.2,
+  "max_ms": 984.1
+ },
+ "descent": {
+  "seconds": 195.8,
+  "agl_m": 14,
+  "tiles": 212,
+  "frames": 12951,
+  "median_ms": 14.2,
+  "p99_ms": 36.9,
+  "max_ms": 519.5
+ },
+ "round_trip": {
+  "frames": 28262,
+  "median_ms": 13.6,
+  "p99_ms": 33.3,
+  "max_ms": 984.1
+ },
+ "peak_agl_m": 20187,
+ "shots": [
+  "up 2 km",
+  "up 5 km",
+  "orbit",
+  "down 5 km",
+  "down 2 km",
+  "down 0.3 km",
+  "ground"
+ ]
+}

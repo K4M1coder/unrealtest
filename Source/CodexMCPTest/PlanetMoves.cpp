@@ -48,6 +48,12 @@ double PlanetMoves::Breathe(double Breath, bool bUnderwater, double Dt)
 	return FMath::Clamp(Breath + (bUnderwater ? -Dt / BreathSeconds : Dt / 6.0), 0.0, 1.0);
 }
 
+double PlanetMoves::ClimbScale(double AboveSpace)
+{
+	// One more unit of speed every 250 m above the start of space, up to MaxClimbScale.
+	return FMath::Clamp(1.0 + FMath::Max(0.0, AboveSpace) / 25000.0, 1.0, MaxClimbScale);
+}
+
 double PlanetMoves::GravityShare(double Altitude)
 {
 	return FMath::Clamp((ZeroGAltitude - Altitude) / (ZeroGAltitude - SpaceAltitude), 0.0, 1.0);
