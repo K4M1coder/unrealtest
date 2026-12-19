@@ -1,0 +1,68 @@
+{
+ "radius_cm": 10000000.0,
+ "shots": [
+  {
+   "biome": "Desert",
+   "found": true,
+   "ground_m": 6.7,
+   "plants": 11349,
+   "underwater": false
+  },
+  {
+   "biome": "Rock",
+   "found": true,
+   "ground_m": 136.5,
+   "plants": 48979,
+   "underwater": false
+  },
+  {
+   "biome": "Forest",
+   "found": true,
+   "ground_m": 4.5,
+   "plants": 58347,
+   "underwater": false
+  },
+  {
+   "biome": "MountainForest",
+   "found": true,
+   "ground_m": 466.4,
+   "plants": 27302,
+   "underwater": false
+  },
+  {
+   "biome": "TropicalForest",
+   "found": true,
+   "ground_m": 11.2,
+   "plants": 59322,
+   "underwater": false
+  },
+  {
+   "biome": "Savanna",
+   "found": true,
+   "ground_m": 15.1,
+   "plants": 49585,
+   "underwater": false
+  },
+  {
+   "biome": "Glacier",
+   "found": true,
+   "ground_m": 50.3,
+   "plants": 1351,
+   "underwater": false
+  },
+  {
+   "biome": "Volcanic",
+   "found": true,
+   "ground_m": 296.3,
+   "plants": 2934,
+   "underwater": false
+  },
+  {
+   "biome": "Underwater",
+   "found": true,
+   "ground_m": -17.9,
+   "plants": 0,
+   "underwater": false
+  }
+ ]
+}

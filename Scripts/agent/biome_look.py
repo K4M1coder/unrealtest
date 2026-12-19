@@ -1,0 +1,54 @@
+"""L2 survey: a picture at eye level and one from 60 m in each biome (B13 deserts and cliffs, B15 forest and rocks,
+B6 sea floors). Run: sh Scripts/agent/biome_look.sh; pictures in Saved/Screenshots, list in Saved/biomes_<r>.json."""
+import os, sys
+import unreal
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+import perf_common as C
+
+BIOMES = os.environ.get('BIOMES', 'Desert,Rock,Forest,MountainForest,TropicalForest,Savanna,Glacier,Volcanic,Underwater').split(',')
+
+
+def scenario():
+    yield 3.0
+    w = C.world()
+    pc = unreal.GameplayStatics.get_player_controller(w, 0)
+    pawn = pc.get_controlled_pawn()
+    comp = pawn.get_components_by_class(unreal.PlanetCharacterComponent)[0]
+    planet = unreal.GameplayStatics.get_all_actors_of_class(w, unreal.ProceduralPlanet)[0]
+    yield 20.0
+    shots = []
+    for name in BIOMES:
+        d = planet.find_biome(name)
+        if d.length() < 0.5:
+            shots.append({'biome': name, 'found': False})
+            continue
+        comp.teleport_to_direction(d.normal())
+        yield 20.0
+        p = pawn.get_actor_location()
+        entry = {'biome': name, 'found': True, 'ground_m': round(planet.ground_at(p) / 100.0, 1),
+                 'plants': planet.get_instance_count(), 'underwater': comp.is_underwater()}
+        unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
+        yield 1.5
+        # From 60 m: the parked plane nearest to the player carries the camera.
+        planes = [v for v in planet.get_vehicle_pawns() if v and isinstance(v, unreal.PlanetCraft) and v.get_editor_property('kind').name == 'PLANE']
+        if planes:
+            cam = min(planes, key=lambda v: (v.get_actor_location() - p).length())
+            up = (p - planet.get_actor_location()).normal()
+            fwd = pawn.get_actor_forward_vector()
+            fwd = (fwd - up * fwd.dot(up)).normal()
+            rot = unreal.MathLibrary.make_rot_from_xz(fwd, up)
+            rot = unreal.Rotator(roll=rot.roll, pitch=rot.pitch - 25.0, yaw=rot.yaw)
+            cam.set_actor_location_and_rotation(p + up * 6000.0 - fwd * 3000.0, rot, False, True)
+            cam.get_components_by_class(unreal.SpringArmComponent)[0].set_world_rotation(rot, False, True)
+            pc.set_view_target_with_blend(cam, 0.0)
+            yield 6.0
+            unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
+            yield 1.5
+            pc.set_view_target_with_blend(pawn, 0.0)
+        shots.append(entry)
+        C.results['shots'] = shots
+        C.save()
+    unreal.SystemLibrary.execute_console_command(w, 'quit')
+
+
+C.start(scenario)
