@@ -23,8 +23,8 @@ bool FPlanetBiomeExtentTest::RunTest(const FString&)
 		return Shape.Biome(Dir, H, Shape.Weights(Dir, H, Slope), Slope);
 	};
 	constexpr int32 Count = 1200;
-	constexpr double Step = 10000.0;      // 100 m
-	constexpr int32 MaxSteps = 100;       // 10 km
+	constexpr double WalkStep = 10000.0;      // 100 m
+	constexpr int32 MaxWalkSteps = 100;       // 10 km
 	const double Golden = PI * (3.0 - FMath::Sqrt(5.0));
 	TArray<TArray<double>> Stretch;
 	Stretch.SetNum(int32(EPlanetBiome::Count));
@@ -43,11 +43,11 @@ bool FPlanetBiomeExtentTest::RunTest(const FString&)
 			const double Angle = k * PI / 2.0;
 			const FVector Way = T * FMath::Cos(Angle) + B * FMath::Sin(Angle);
 			int32 n = 1;
-			for (; n <= MaxSteps; ++n)
+			for (; n <= MaxWalkSteps; ++n)
 			{
-				if (At((Dir + Way * (Step * n / Radius)).GetSafeNormal()) != Here) break;
+				if (At((Dir + Way * (WalkStep * n / Radius)).GetSafeNormal()) != Here) break;
 			}
-			Sum += (n - 1) * Step;
+			Sum += (n - 1) * WalkStep;
 		}
 		Stretch[int32(Here)].Add(Sum / 4.0);
 	}

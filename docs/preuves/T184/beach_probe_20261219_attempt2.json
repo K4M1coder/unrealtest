@@ -1,0 +1,71 @@
+{
+ "radius_cm": 10000000.0,
+ "method": "same Beach lookup point; four separate 8 s world-axis inputs",
+ "directions": {
+  "+X": {
+   "net_m": 1.49,
+   "start_xyz_cm": [
+    -0.0,
+    -0.0,
+    88.5
+   ],
+   "end_xyz_cm": [
+    148.9,
+    -6.1,
+    91.2
+   ],
+   "movement_mode_start": "<MovementMode.MOVE_WALKING: 1>",
+   "movement_mode_end": "<MovementMode.MOVE_WALKING: 1>",
+   "ground_gap_cm": 88.1
+  },
+  "-X": {
+   "net_m": 23.41,
+   "start_xyz_cm": [
+    4.3,
+    -0.0,
+    88.6
+   ],
+   "end_xyz_cm": [
+    -2336.7,
+    -0.0,
+    125.8
+   ],
+   "movement_mode_start": "<MovementMode.MOVE_WALKING: 1>",
+   "movement_mode_end": "<MovementMode.MOVE_WALKING: 1>",
+   "ground_gap_cm": 89.7
+  },
+  "+Y": {
+   "net_m": 27.07,
+   "start_xyz_cm": [
+    -7.0,
+    -0.0,
+    88.4
+   ],
+   "end_xyz_cm": [
+    -88.0,
+    2705.4,
+    112.6
+   ],
+   "movement_mode_start": "<MovementMode.MOVE_WALKING: 1>",
+   "movement_mode_end": "<MovementMode.MOVE_WALKING: 1>",
+   "ground_gap_cm": 88.4
+  },
+  "-Y": {
+   "net_m": 24.46,
+   "start_xyz_cm": [
+    -0.0,
+    6.5,
+    88.7
+   ],
+   "end_xyz_cm": [
+    72.5,
+    -2438.4,
+    74.7
+   ],
+   "movement_mode_start": "<MovementMode.MOVE_WALKING: 1>",
+   "movement_mode_end": "<MovementMode.MOVE_WALKING: 1>",
+   "ground_gap_cm": 89.4
+  }
+ },
+ "complete": true
+}

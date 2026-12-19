@@ -1,0 +1,47 @@
+{
+ "radius_cm": 10000000.0,
+ "method": "Beach lookup, +X input for 8 s, Pawn profile capsule traces 2 m ahead",
+ "net_m": 1.49,
+ "traces": [
+  {
+   "height_cm": 0.0,
+   "hit": {
+    "hit": true,
+    "values": [
+     "True",
+     "False",
+     "0.037321943789720535",
+     "7.464388847351074",
+     "<Struct 'Vector' (0x000001D72CDB2CC8) {x: 156.320843, y: -6.151406, z: 91.143838}>",
+     "<Struct 'Vector' (0x000001D72CDB2C28) {x: 173.294911, y: 12.202898, z: 84.519648}>",
+     "<Struct 'Vector' (0x000001D72CDB2D18) {x: -0.678963, y: -0.734172, z: 0.000000}>",
+     "<Struct 'Vector' (0x000001D72CDB2D68) {x: -0.679024, y: -0.733760, z: -0.022872}>",
+     "<Object '/Engine/EngineMaterials/DefaultPhysicalMaterial.DefaultPhysicalMaterial' (0x000001D6276F7B00) Class 'PhysicalMaterial'>",
+     "<Object '/Game/ProceduralPlanet/PlanetExplorer.PlanetExplorer:PersistentLevel.ProceduralPlanet_1' (0x000001D6CBA05A00) Class 'ProceduralPlanet'>",
+     "<Object '/Game/ProceduralPlanet/PlanetExplorer.PlanetExplorer:PersistentLevel.ProceduralPlanet_1.HierarchicalInstancedStaticMeshComponent_1524' (0x000001D8B2494600) Class 'HierarchicalInstancedStaticMeshComponent'>",
+     "None",
+     "None",
+     "9",
+     "0",
+     "-1",
+     "<Struct 'Vector' (0x000001D72CDB2DB8) {x: 148.856454, y: -6.151406, z: 91.143838}>",
+     "<Struct 'Vector' (0x000001D72CDB2E08) {x: 348.856454, y: -6.151406, z: 91.143838}>"
+    ],
+    "export_text": "(FaceIndex=-1,Time=0.037322,Distance=7.464389,Location=(X=156.320843,Y=-6.151406,Z=91.143838),ImpactPoint=(X=173.294911,Y=12.202898,Z=84.519648),Normal=(X=-0.678963,Y=-0.734172,Z=0.000000),ImpactNormal=(X=-0.679024,Y=-0.733760,Z=-0.022872),TraceStart=(X=148.856454,Y=-6.151406,Z=91.143838),TraceEnd=(X=348.856454,Y=-6.151406,Z=91.143838),PenetrationDepth=0.000000,MyItem=-1,Item=9,ElementIndex=0,bBlockingHit=True,bStartPenetrating=False,PhysMaterial=\"/Script/PhysicsCore.PhysicalMaterial'/Engine/EngineMaterials/DefaultPhysicalMaterial.DefaultPhysicalMaterial'\",HitObjectHandle=(ReferenceObject=\"/Script/Engine.HierarchicalInstancedStaticMeshComponent'/Game/ProceduralPlanet/PlanetExplorer.PlanetExplorer:PersistentLevel.ProceduralPlanet_1.HierarchicalInstancedStaticMeshComponent_1524'\"),Component=\"/Script/Engine.HierarchicalInstancedStaticMeshComponent'/Game/ProceduralPlanet/PlanetExplorer.PlanetExplorer:PersistentLevel.ProceduralPlanet_1.HierarchicalInstancedStaticMeshComponent_1524'\",BoneName=\"\",MyBoneName=\"\")"
+   }
+  },
+  {
+   "height_cm": 50.0,
+   "hit": {
+    "hit": false
+   }
+  },
+  {
+   "height_cm": 100.0,
+   "hit": {
+    "hit": false
+   }
+  }
+ ],
+ "complete": true
+}

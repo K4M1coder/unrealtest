@@ -1,0 +1,56 @@
+{
+ "radius_cm": 10000000.0,
+ "method": "Beach lookup, +X input for 8 s, Pawn profile capsule traces 2 m ahead",
+ "net_m": 1.49,
+ "traces": [
+  {
+   "height_cm": 0.0,
+   "hit": {
+    "raw": "<Struct 'HitResult' (0x0000025A08267440) {}>",
+    "blocking_hit": "unavailable: HitResult: Failed to find property 'blocking_hit' for attribute 'blocking_hit' on 'HitResult'",
+    "start_penetrating": "unavailable: HitResult: Failed to find property 'start_penetrating' for attribute 'start_penetrating' on 'HitResult'",
+    "distance": "unavailable: HitResult: Property 'Distance' for attribute 'distance' on 'HitResult' is protected and cannot be read",
+    "location": "unavailable: HitResult: Property 'Location' for attribute 'location' on 'HitResult' is protected and cannot be read",
+    "impact_point": "unavailable: HitResult: Failed to find property 'impact_point' for attribute 'impact_point' on 'HitResult'",
+    "normal": "unavailable: HitResult: Property 'Normal' for attribute 'normal' on 'HitResult' is protected and cannot be read",
+    "impact_normal": "unavailable: HitResult: Failed to find property 'impact_normal' for attribute 'impact_normal' on 'HitResult'",
+    "hit_object_handle": "unavailable: HitResult: Failed to find property 'hit_object_handle' for attribute 'hit_object_handle' on 'HitResult'",
+    "component": "unavailable: HitResult: Property 'Component' for attribute 'component' on 'HitResult' is protected and cannot be read",
+    "item": "unavailable: HitResult: Property 'Item' for attribute 'item' on 'HitResult' is protected and cannot be read"
+   }
+  },
+  {
+   "height_cm": 50.0,
+   "hit": {
+    "raw": "None",
+    "blocking_hit": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "start_penetrating": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "distance": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "location": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "impact_point": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "normal": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "impact_normal": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "hit_object_handle": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "component": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "item": "unavailable: 'NoneType' object has no attribute 'get_editor_property'"
+   }
+  },
+  {
+   "height_cm": 100.0,
+   "hit": {
+    "raw": "None",
+    "blocking_hit": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "start_penetrating": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "distance": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "location": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "impact_point": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "normal": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "impact_normal": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "hit_object_handle": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "component": "unavailable: 'NoneType' object has no attribute 'get_editor_property'",
+    "item": "unavailable: 'NoneType' object has no attribute 'get_editor_property'"
+   }
+  }
+ ],
+ "complete": true
+}

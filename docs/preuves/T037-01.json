@@ -1,0 +1,51 @@
+{
+ "radius_cm": 10000000.0,
+ "forest": {
+  "frames": 749,
+  "FrameTime": {
+   "mean_ms": 26.82,
+   "p99_ms": 41.93
+  },
+  "GameThreadTime": {
+   "mean_ms": 12.27,
+   "p99_ms": 29.07
+  },
+  "RenderThreadTime": {
+   "mean_ms": 26.71,
+   "p99_ms": 41.06
+  },
+  "GPUTime": {
+   "mean_ms": 25.5,
+   "p99_ms": 39.76
+  },
+  "RHIThreadTime": {
+   "mean_ms": 6.28,
+   "p99_ms": 9.93
+  },
+  "csv_file": "Profile(20261219_024358).csv"
+ },
+ "plane": {
+  "frames": 1588,
+  "FrameTime": {
+   "mean_ms": 12.61,
+   "p99_ms": 17.59
+  },
+  "GameThreadTime": {
+   "mean_ms": 5.57,
+   "p99_ms": 9.11
+  },
+  "RenderThreadTime": {
+   "mean_ms": 12.6,
+   "p99_ms": 14.85
+  },
+  "GPUTime": {
+   "mean_ms": 11.85,
+   "p99_ms": 14.2
+  },
+  "RHIThreadTime": {
+   "mean_ms": 4.46,
+   "p99_ms": 7.03
+  },
+  "csv_file": "Profile(20261219_024445).csv"
+ }
+}

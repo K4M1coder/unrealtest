@@ -1,0 +1,448 @@
+{
+ "radius_cm": 10000000.0,
+ "forest": {
+  "frames": 755,
+  "over50": 2,
+  "FrameTime": {
+   "mean_ms": 26.78,
+   "p99_ms": 41.02
+  },
+  "GameThreadTime": {
+   "mean_ms": 11.58,
+   "p99_ms": 28.92
+  },
+  "RenderThreadTime": {
+   "mean_ms": 26.73,
+   "p99_ms": 40.77
+  },
+  "GPUTime": {
+   "mean_ms": 25.5,
+   "p99_ms": 38.75
+  },
+  "RHIThreadTime": {
+   "mean_ms": 5.86,
+   "p99_ms": 9.42
+  },
+  "csv_file": "Profile(20261219_024723).csv",
+  "controlled": "SandboxCharacter_CMC_C_0",
+  "samples": [
+   {
+    "alt_m": 5.84,
+    "clearance_m": 0.88,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 6.37
+   },
+   {
+    "alt_m": 5.83,
+    "clearance_m": 0.9,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 6.33
+   },
+   {
+    "alt_m": 6.38,
+    "clearance_m": 0.92,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 6.86
+   },
+   {
+    "alt_m": 6.7,
+    "clearance_m": 0.91,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 7.21
+   },
+   {
+    "alt_m": 6.73,
+    "clearance_m": 0.86,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 7.25
+   },
+   {
+    "alt_m": 6.86,
+    "clearance_m": 0.89,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 7.4
+   },
+   {
+    "alt_m": 6.72,
+    "clearance_m": 0.89,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 7.26
+   },
+   {
+    "alt_m": 6.6,
+    "clearance_m": 0.9,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 7.1
+   },
+   {
+    "alt_m": 6.71,
+    "clearance_m": 0.89,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 7.24
+   },
+   {
+    "alt_m": 6.64,
+    "clearance_m": 0.88,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 7.16
+   },
+   {
+    "alt_m": 6.43,
+    "clearance_m": 0.9,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 6.98
+   },
+   {
+    "alt_m": 6.19,
+    "clearance_m": 0.91,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 6.7
+   },
+   {
+    "alt_m": 6.07,
+    "clearance_m": 0.94,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 6.59
+   },
+   {
+    "alt_m": 6.14,
+    "clearance_m": 0.96,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 6.64
+   },
+   {
+    "alt_m": 6.58,
+    "clearance_m": 0.92,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 7.07
+   },
+   {
+    "alt_m": 7.04,
+    "clearance_m": 0.98,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 7.51
+   },
+   {
+    "alt_m": 7.57,
+    "clearance_m": 0.84,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 8.09
+   },
+   {
+    "alt_m": 7.48,
+    "clearance_m": 0.9,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 7.99
+   },
+   {
+    "alt_m": 7.85,
+    "clearance_m": 0.88,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 8.35
+   },
+   {
+    "alt_m": 8.0,
+    "clearance_m": 0.93,
+    "speed_m_s": 5.0,
+    "camera_alt_m": 8.5
+   }
+  ]
+ },
+ "orbit_view": {
+  "frames": 1618,
+  "over50": 0,
+  "FrameTime": {
+   "mean_ms": 12.44,
+   "p99_ms": 20.46
+  },
+  "GameThreadTime": {
+   "mean_ms": 5.68,
+   "p99_ms": 19.56
+  },
+  "RenderThreadTime": {
+   "mean_ms": 12.42,
+   "p99_ms": 13.88
+  },
+  "GPUTime": {
+   "mean_ms": 11.53,
+   "p99_ms": 12.08
+  },
+  "RHIThreadTime": {
+   "mean_ms": 4.74,
+   "p99_ms": 6.27
+  },
+  "csv_file": "Profile(20261219_024757).csv",
+  "controlled": "SandboxCharacter_CMC_C_0",
+  "samples": [
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   },
+   {
+    "alt_m": 12.35,
+    "clearance_m": 0.93,
+    "speed_m_s": 0.0,
+    "camera_alt_m": 150000.0
+   }
+  ]
+ },
+ "plane": {
+  "frames": 1649,
+  "over50": 0,
+  "FrameTime": {
+   "mean_ms": 12.23,
+   "p99_ms": 21.93
+  },
+  "GameThreadTime": {
+   "mean_ms": 5.42,
+   "p99_ms": 19.2
+  },
+  "RenderThreadTime": {
+   "mean_ms": 12.17,
+   "p99_ms": 19.61
+  },
+  "GPUTime": {
+   "mean_ms": 11.45,
+   "p99_ms": 19.11
+  },
+  "RHIThreadTime": {
+   "mean_ms": 4.38,
+   "p99_ms": 7.88
+  },
+  "csv_file": "Profile(20261219_024840).csv",
+  "controlled": "PlanetCraft_4",
+  "samples": [
+   {
+    "alt_m": 1597.09,
+    "clearance_m": 1581.37,
+    "speed_m_s": 519.56,
+    "camera_alt_m": 1602.09
+   },
+   {
+    "alt_m": 1597.96,
+    "clearance_m": 1589.5,
+    "speed_m_s": 519.55,
+    "camera_alt_m": 1603.03
+   },
+   {
+    "alt_m": 1598.83,
+    "clearance_m": 1581.55,
+    "speed_m_s": 519.55,
+    "camera_alt_m": 1603.82
+   },
+   {
+    "alt_m": 1599.7,
+    "clearance_m": 1577.92,
+    "speed_m_s": 519.55,
+    "camera_alt_m": 1604.91
+   },
+   {
+    "alt_m": 1600.59,
+    "clearance_m": 1585.15,
+    "speed_m_s": 519.44,
+    "camera_alt_m": 1605.58
+   },
+   {
+    "alt_m": 1601.47,
+    "clearance_m": 1589.08,
+    "speed_m_s": 519.55,
+    "camera_alt_m": 1606.51
+   },
+   {
+    "alt_m": 1602.34,
+    "clearance_m": 1590.25,
+    "speed_m_s": 519.55,
+    "camera_alt_m": 1607.31
+   },
+   {
+    "alt_m": 1603.21,
+    "clearance_m": 1601.84,
+    "speed_m_s": 519.55,
+    "camera_alt_m": 1608.26
+   },
+   {
+    "alt_m": 1604.09,
+    "clearance_m": 1576.05,
+    "speed_m_s": 519.55,
+    "camera_alt_m": 1609.06
+   },
+   {
+    "alt_m": 1604.96,
+    "clearance_m": 1583.9,
+    "speed_m_s": 519.55,
+    "camera_alt_m": 1609.99
+   },
+   {
+    "alt_m": 1605.84,
+    "clearance_m": 1588.13,
+    "speed_m_s": 519.55,
+    "camera_alt_m": 1610.8
+   },
+   {
+    "alt_m": 1606.71,
+    "clearance_m": 1545.75,
+    "speed_m_s": 519.55,
+    "camera_alt_m": 1611.74
+   },
+   {
+    "alt_m": 1607.58,
+    "clearance_m": 1483.83,
+    "speed_m_s": 519.55,
+    "camera_alt_m": 1612.54
+   },
+   {
+    "alt_m": 1608.44,
+    "clearance_m": 1381.38,
+    "speed_m_s": 519.55,
+    "camera_alt_m": 1613.46
+   },
+   {
+    "alt_m": 1609.31,
+    "clearance_m": 1268.06,
+    "speed_m_s": 519.55,
+    "camera_alt_m": 1614.27
+   },
+   {
+    "alt_m": 1610.19,
+    "clearance_m": 1270.11,
+    "speed_m_s": 519.56,
+    "camera_alt_m": 1615.2
+   },
+   {
+    "alt_m": 1611.06,
+    "clearance_m": 1234.48,
+    "speed_m_s": 519.56,
+    "camera_alt_m": 1616.01
+   },
+   {
+    "alt_m": 1611.93,
+    "clearance_m": 1333.9,
+    "speed_m_s": 519.55,
+    "camera_alt_m": 1616.93
+   },
+   {
+    "alt_m": 1612.79,
+    "clearance_m": 1452.56,
+    "speed_m_s": 519.56,
+    "camera_alt_m": 1617.74
+   },
+   {
+    "alt_m": 1613.67,
+    "clearance_m": 1535.95,
+    "speed_m_s": 519.56,
+    "camera_alt_m": 1618.68
+   }
+  ]
+ },
+ "complete": true
+}
