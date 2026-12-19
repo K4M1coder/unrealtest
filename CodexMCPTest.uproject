@@ -534,7 +534,12 @@
 		},
 		{
 			"Name": "UnrealConsoleRuntime",
-			"Enabled": true
+			"Enabled": true,
+			"SupportedTargetPlatforms": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
 		},
 		{
 			"Name": "MeshTerrainMode",
@@ -614,7 +619,11 @@
 		},
 		{
 			"Name": "ExternalGPUStatistics",
-			"Enabled": true
+			"Enabled": true,
+			"SupportedTargetPlatforms": [
+				"Win64",
+				"Linux"
+			]
 		},
 		{
 			"Name": "MemoryUsageQueries",
@@ -666,7 +675,12 @@
 		},
 		{
 			"Name": "NeuralRendering",
-			"Enabled": true
+			"Enabled": true,
+			"SupportedTargetPlatforms": [
+				"Win64",
+				"Linux",
+				"Mac"
+			]
 		}
 	]
 }
