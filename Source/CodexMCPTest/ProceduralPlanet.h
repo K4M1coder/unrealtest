@@ -60,6 +60,8 @@ struct FPlanetSpecies
 };
 
 /** Address of a square on one face of the cube sphere. */
+namespace PlanetSites { class FAtlas; }
+
 struct FPlanetKey
 {
 	uint8 Face = 0;
@@ -223,6 +225,18 @@ public:
 
 	UPROPERTY(Transient, BlueprintReadOnly, Category = "Planet|Vegetation")
 	TObjectPtr<class UPlanetFaunaComponent> Fauna;
+
+	/** Camps, docks, airstrips and ruins (PlanetSites, B7). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vegetation")
+	bool bPointsOfInterest = true;
+
+	UPROPERTY(Transient, BlueprintReadOnly, Category = "Planet|Vegetation")
+	TObjectPtr<class UPlanetSitesComponent> Sites;
+
+	/** Middle of the nearest site of a kind ("camp", "dock", "strip", "ruins") within 40 km of World; X, Y cm along
+	 *  and across it. Zero when none. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Vegetation")
+	FVector SitePoint(FVector World, const FString& Kind, float X, float Y) const;
 
 	/** Degrees of drift from the world vertical before the planet is turned back under the player. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|World")
@@ -541,6 +555,7 @@ private:
 	void Upload(const FPlanetKey& Key, FChunk& Chunk, const TSharedPtr<FPlanetChunkData>& Data);
 	void UpdateScatter(const FVector& LocalView);
 	void UploadCell(FCell& Cell, const FPlanetScatterData& Data);
+	TSharedPtr<PlanetSites::FAtlas> Atlas;
 	void DestroyCell(FCell& Cell);
 	void SetCellSolid(FCell& Cell, bool bSolid);
 	void AttachExplorer();

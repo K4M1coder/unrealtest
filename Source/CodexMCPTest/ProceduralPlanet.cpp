@@ -28,6 +28,8 @@
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Character.h"
 #include "PlanetFaunaView.h"
+#include "PlanetSites.h"
+#include "PlanetSitesView.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInterface.h"
 
@@ -253,7 +255,7 @@ namespace
 		return Data;
 	}
 
-	TSharedPtr<FPlanetScatterData> BuildCell(const FPlanetShape& Shape, const FPlanetKey Key, const TArray<FPlanetSpecies>& Species, double FarShare)
+	TSharedPtr<FPlanetScatterData> BuildCell(const FPlanetShape& Shape, const FPlanetKey Key, const TArray<FPlanetSpecies>& Species, double FarShare, PlanetSites::FAtlas* Atlas)
 	{
 		TSharedPtr<FPlanetScatterData> Data = MakeShared<FPlanetScatterData>();
 		const FVector Middle = KeyDir(Key, 0.5, 0.5);
@@ -295,6 +297,10 @@ namespace
 		const int32 Candidates = FMath::Min(6000, FMath::RoundToInt32(Size * Size / 100.0 * MaxDensity));
 		FRandomStream Rng(int32(HashCombineFast(GetTypeHash(Key), ::GetTypeHash(Shape.Seed))));
 
+		// Plants leave the camps, the strips and the like.
+		TArray<PlanetSites::FSite> Sites;
+		if (Atlas) Atlas->Near(Middle, KeySize(Key, Shape.Radius) * 0.75 + PlanetSites::Reach(PlanetSites::EKind::Strip), Sites);
+
 		for (int32 c = 0; c < Candidates; ++c)
 		{
 			// Draw every random number first so one rejection never shifts the next plants.
@@ -326,6 +332,7 @@ namespace
 					// draw, so that the plants already laid out do not move.
 					const float Thin = float(FMath::Frac(S01 * 9301.37 + T01 * 49297.91));
 					if (!bFar && Sp.Tier == TreeTier && PlanetDetail::LeftToFarTrees(Thin, FarShare)) break;
+					if (Sites.ContainsByPredicate([&](const PlanetSites::FSite& Site) { return PlanetSites::Clears(Site, Shape.Radius, Dir, IsGrassTier(Sp.Tier)); })) break;
 					// The ground turns white well before the snow biome: no grass there, with a ragged edge.
 					if (!Sp.bSeagrass && IsGrassTier(Sp.Tier) && Ground.A > 0.1f + 0.22f * Yaw / 360.f) break;
 					// Sea grass thins out with depth and cold water.
@@ -478,7 +485,21 @@ void AProceduralPlanet::Initialise()
 			S.BiomeMask |= (1u << int32(EPlanetBiome::Underwater)) | (1u << int32(EPlanetBiome::Trench));
 		}
 	}
+	// Only in a game: the sites are not part of the map.
+	Atlas.Reset();
+	if (bPointsOfInterest && GetWorld() && GetWorld()->IsGameWorld()) Atlas = MakeShared<PlanetSites::FAtlas>(Shape);
 	bInitialised = true;
+}
+
+FVector AProceduralPlanet::SitePoint(FVector World, const FString& Kind, float X, float Y) const
+{
+	for (int32 k = 0; Atlas && k < int32(PlanetSites::EKind::Count); ++k)
+	{
+		PlanetSites::FSite Site;
+		if (Kind != PlanetSites::KindName(PlanetSites::EKind(k))) continue;
+		if (Atlas->Nearest(DirectionAt(World), PlanetSites::EKind(k), 4.0e6, Site)) return SurfacePoint(Site.At(Shape.Radius, X, Y), 0.0);
+	}
+	return FVector::ZeroVector;
 }
 
 FVector AProceduralPlanet::FindBiome(const FString& Name) const
@@ -588,6 +609,12 @@ void AProceduralPlanet::BeginPlay()
 		Fauna = NewObject<UPlanetFaunaComponent>(this, TEXT("Fauna"));
 		Fauna->SetupAttachment(GetRootComponent());
 		Fauna->RegisterComponent();
+	}
+	if (Atlas)
+	{
+		Sites = NewObject<UPlanetSitesComponent>(this, TEXT("Sites"));
+		Sites->SetupAttachment(GetRootComponent());
+		Sites->RegisterComponent();
 	}
 }
 
@@ -913,6 +940,7 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 	UpdateTerrain(Local);
 	UpdateScatter(Local);
 	if (Fauna) Fauna->Update(Shape, Local, GetWorld()->GetTimeSeconds());
+	if (Sites) Sites->Update(Atlas, Local);
 	if (bVehicleDamage) UpdateDamage(DeltaSeconds);
 }
 
@@ -1489,7 +1517,7 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 	{
 		if (Busy++ >= 8) break;
 		FCell& Cell = Cells.Add(Item.Value);
-		Cell.Pending = Async(EAsyncExecution::ThreadPool, [S = Shape, Key = Item.Value, Sp = Species, Far = double(FarTreeShare)]() { return BuildCell(S, Key, Sp, Far); });
+		Cell.Pending = Async(EAsyncExecution::ThreadPool, [S = Shape, Key = Item.Value, Sp = Species, Far = double(FarTreeShare), Places = Atlas]() { return BuildCell(S, Key, Sp, Far, Places.Get()); });
 	}
 
 	int32 Uploads = 0;

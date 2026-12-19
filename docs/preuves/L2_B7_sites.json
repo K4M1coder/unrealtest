@@ -1,0 +1,41 @@
+{
+ "radius_cm": 10000000.0,
+ "runs": [
+  {
+   "kind": "camp",
+   "found": true,
+   "from_last_m": 754,
+   "shown": "camp 39",
+   "feet_above_ground_m": 0.08,
+   "feet_above_water_m": 35.65,
+   "movement": "MOVE_WALKING"
+  },
+  {
+   "kind": "dock",
+   "found": true,
+   "from_last_m": 3262,
+   "shown": "camp 39, dock 102",
+   "feet_above_ground_m": 4.42,
+   "feet_above_water_m": 1.25,
+   "movement": "MOVE_WALKING"
+  },
+  {
+   "kind": "strip",
+   "found": true,
+   "from_last_m": 16938,
+   "shown": "strip 50",
+   "feet_above_ground_m": 0.02,
+   "feet_above_water_m": 2.39,
+   "movement": "MOVE_WALKING"
+  },
+  {
+   "kind": "ruins",
+   "found": true,
+   "from_last_m": 3203,
+   "shown": "ruins 29",
+   "feet_above_ground_m": 0.01,
+   "feet_above_water_m": 12.45,
+   "movement": "MOVE_WALKING"
+  }
+ ]
+}
