@@ -106,6 +106,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R96 | Les agents coopèrent sans intervention du titulaire. Essai du 18/12 : l'assistant d'Unreal ne peut ni compiler depuis l'éditeur ni être relancé sans le titulaire ; il n'est donc plus utilisé ; l'agent principal et ses agents travaillent depuis le terminal et utilisent eux-mêmes les outils MCP de l'éditeur | F10, F22 |
 | R97 | Les protocoles suivent les pratiques d'Unreal 5.9 pour agents : `-AgentMode`, bornes de temps, fichier de résultat, résumé de journal, un port MCP par éditeur, outils MCP de test, débogage, profilage et capture, skills ; but : moins de complexité et de jetons (`docs/UE59_PRATIQUES.md`) | F2, F8, F12 |
 | R98 | Mettre à jour la documentation active pour Unreal 5.9 et signaler les documents historiques ou les validations restant à refaire | F1, F6 |
+| R99 | Vol : le chargement du terrain ne se voit pas, même en avion (pas de trou ni de saut de niveau de détail) ; l'avion fait loopings et tonneaux et a un burst de vitesse ; les nuages sont plus hauts et à plusieurs hauteurs | B9, C12, D3 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

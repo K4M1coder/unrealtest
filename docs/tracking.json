@@ -2970,6 +2970,52 @@
    "note": "",
    "updated": "2026-12-19",
    "rev": "5d6b6a78f5a4f3910bbf2b2de127a136fca64641"
+  },
+  {
+   "id": "T189",
+   "milestone": "M6",
+   "title": "Avion acrobatique : loopings (tangage tenu), tonneaux (double appui), virage par inclinaison, burst de vitesse et postcombustion, camera de poursuite (R99)",
+   "status": "done",
+   "agent": "",
+   "criteria": [
+    "D3"
+   ],
+   "depends": [],
+   "proof": "docs/preuves/R99.md : looping 435°, tonneau 365°, burst 385->482 m/s, virage 144°/3 s, manoeuvres p99 27 ms ; test.sh 75/75",
+   "note": "",
+   "updated": "2026-12-19",
+   "rev": "b8b6fc32f64f1da3a88b7d3cbf4f0844c7fcdb9f"
+  },
+  {
+   "id": "T190",
+   "milestone": "M6",
+   "title": "Terrain sans saut visible en vol : tuiles demandees en avance selon la vitesse, transition douce depuis la forme parente (R99)",
+   "status": "done",
+   "agent": "",
+   "criteria": [
+    "B9",
+    "C12"
+   ],
+   "depends": [],
+   "proof": "docs/preuves/R99.md : ParentShape (essai), anticipation 2 s, vol 120 s a 518 m/s sans trou, image max 55,6 ms ; vegetation lointaine restante (B9)",
+   "note": "",
+   "updated": "2026-12-19",
+   "rev": "b8b6fc32f64f1da3a88b7d3cbf4f0844c7fcdb9f"
+  },
+  {
+   "id": "T191",
+   "milestone": "M6",
+   "title": "Nuages de 1,2 a 11 km, comptes depuis le sol enfonce de l'atmosphere, types differents par canal de motif (R99)",
+   "status": "done",
+   "agent": "",
+   "criteria": [
+    "A7"
+   ],
+   "depends": [],
+   "proof": "docs/preuves/R99.md : couche 0,6-1,75 km (sous le plafond, l'espace commence a 1,9 km ; titre initial 1,2-11 km revu), types etages, air etire (essai Air.ThickenedKeepsItsAir), captures 300/1100/1800 m et orbite",
+   "note": "",
+   "updated": "2026-12-19",
+   "rev": "b8b6fc32f64f1da3a88b7d3cbf4f0844c7fcdb9f"
   }
  ],
  "criteria": [

@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**91 / 188 tâches vérifiées.**
+**94 / 191 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -14,7 +14,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M3 | Véhicules, orbite et EVA | 4 / 11 |
 | M4 | Richesse des environnements | 6 / 22 |
 | M5 | Rendu photoréaliste | 4 / 16 |
-| M6 | Performance et finition | 3 / 12 |
+| M6 | Performance et finition | 6 / 15 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 22 / 42 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
@@ -178,6 +178,9 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [!] T129 · Retirer les plugins Mover, ChaosMover et MoverExamples après contrôle des références (audit S-003) — C1 — SandboxCharacter_CMC_ABP, AC_TraversalLogic et AC_SmartObjectAnimation, utilises par le personnage, referencent Mover : retirer les plugins les casserait. Il faudrait d'abord modifier ces Blueprints de l'echantillon.
 - [ ] T130 · Mesures de référence : cinq scènes et douze scénarios, images/s, à-coups, mémoire (audit S-001) — E2, E3, E4, F6, F12 — Veille samples-ue.md T7 : essayer une à une r.Water.SingleLayer.RefractionDownsampleFactor, Reflection.DownsampleFactor, Refraction.DistanceCulling, avec captures.
 - [ ] T131 · Empaqueter une version jouable et la valider (audit S-018) — E15 (après T039)
+- [x] T189 · Avion acrobatique : loopings (tangage tenu), tonneaux (double appui), virage par inclinaison, burst de vitesse et postcombustion, camera de poursuite (R99) — D3
+- [x] T190 · Terrain sans saut visible en vol : tuiles demandees en avance selon la vitesse, transition douce depuis la forme parente (R99) — B9, C12
+- [x] T191 · Nuages de 1,2 a 11 km, comptes depuis le sol enfonce de l'atmosphere, types differents par canal de motif (R99) — A7
 
 ## M7 — Monde vivant : eau, traces, végétation réactive, destruction
 

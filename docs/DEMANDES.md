@@ -146,3 +146,5 @@ cela demande une relecture (T139).
 | D130 | 94 | changement | Reprendre le travail laissé par l'agent lancé par le titulaire pendant la recharge des crédits | R94 | T184, T037, T188 |
 | D131 | 95 | changement | Commiter tout ce qui reste dans l'arbre de travail | — | — |
 | D132 | 96 | validation | La voiture de sport se comporte bien dans l'éditeur | R90 | T180 |
+| D133 | 97 | ajout | Chargement invisible même en avion (clipping, changement de niveau de détail) ; avion maniable avec loopings, tonneaux et burst ; nuages plus hauts et sur plusieurs hauteurs | R99 | T189, T190, T191 |
+| D134 | 98 | validation | Éditeur du titulaire fermé : compilation et essais de R99 possibles | R99 | T189, T190, T191 |

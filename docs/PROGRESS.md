@@ -27,6 +27,13 @@ Le cadre de spécification alterne avec le jeu, hors lots.
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-19 — Vol : avion acrobatique, terrain sans saut, nuages étagés (R99, T189-T191)
+
+- Avion : looping (Espace tenu), tonneau (double appui A/D), virage incliné, burst (Maj) et postcombustion, caméra de poursuite. Autopilote des scripts de mesure adapté (`perf_common.autopilot_on`).
+- Terrain : tuiles demandées à la position prévue dans 2 s, transition de 0,45 s depuis la forme parente (tuiles sans collision).
+- Nuages : la couche et l'air étaient ceux de la planète de 3 km (ciel noir dès 1 km). Couche 0,6-1,75 km sous le plafond (l'espace commence à 1,9 km), air étiré à quantité égale, réglages `planet.Cloud*`.
+- Preuves : `docs/preuves/R99.md`. Un plantage GPU au lancement (CreateHeap) non reproduit. Reste B9 (végétation au-delà de 700 m).
+
 ### 2026-12-19 — Reprise du travail de codex-reprise, TerrainDesigner en 5.9
 
 - Arbre laissé par codex-reprise (T188, T184, T037) relu (aucun secret), compilé (`build.sh` Succeeded) et essayé (`test.sh` 73 réussis, digest sans erreur nouvelle contre la référence, 36 plugins ajoutés chargés). Commité en trois lots ; T188, T184 et T037 closes.
