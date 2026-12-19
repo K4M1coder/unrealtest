@@ -36,14 +36,27 @@ int32 PlanetDetail::ScatterShift(double Radius)
 	return FMath::Max(0, FMath::RoundToInt32(FMath::Log2(Radius / 300000.0)));
 }
 
-void PlanetDetail::FGovernor::Update(double FrameMs, double Dt, int32 Instances)
+float PlanetDetail::FarTreeDensity(float Density, double Share)
 {
+	return Density * float(FMath::Clamp(Share, 0.0, 1.0));
+}
+
+bool PlanetDetail::LeftToFarTrees(float Thin, double Share)
+{
+	return Thin < Share;
+}
+
+void PlanetDetail::FGovernor::Update(double FrameMs, double Dt, int32 Instances, int32 Tiles, double MemoryMB)
+{
+	// Too many squares or too much memory weigh like slow frames; memory also trims the plants.
+	const bool bHeavy = MemoryMB > MemoryBudgetMB;
+	const bool bRoomy = Tiles < TileBudget * 0.8 && MemoryMB < MemoryBudgetMB * 0.9;
 	// Between the two thresholds nothing accumulates, which prevents oscillation.
-	Over = FrameMs > BudgetMs ? Over + Dt : 0.0;
-	Under = FrameMs < BudgetMs * 0.8 ? Under + Dt : 0.0;
+	Over = FrameMs > BudgetMs || Tiles > TileBudget || bHeavy ? Over + Dt : 0.0;
+	Under = FrameMs < BudgetMs * 0.8 && bRoomy ? Under + Dt : 0.0;
 	// Plants are counted apart: too many of them are trimmed at once (a quarter of the range a second) whatever the frames.
-	if (Instances > InstanceBudget) Crowd = FMath::Max(MinCrowd, Crowd * (1.0 - 0.25 * FMath::Min(Dt, 1.0)));
-	else if (Instances < InstanceBudget * 0.8) Crowd = FMath::Min(1.0, Crowd + 0.02 * Dt);
+	if (Instances > InstanceBudget || bHeavy) Crowd = FMath::Max(MinCrowd, Crowd * (1.0 - 0.25 * FMath::Min(Dt, 1.0)));
+	else if (Instances < InstanceBudget * 0.8 && MemoryMB < MemoryBudgetMB * 0.9) Crowd = FMath::Min(1.0, Crowd + 0.02 * Dt);
 	if (Over >= 1.0)
 	{
 		Factor = FMath::Max(MinFactor, Factor - Step);

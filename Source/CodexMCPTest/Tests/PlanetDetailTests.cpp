@@ -208,3 +208,51 @@ bool FPlanetParentShapeTest::RunTest(const FString&)
 	TestEqual(TEXT("skirt follows its vertex"), From[Grid + 1], V[Grid + 1] + (From[1] - V[1]));
 	return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetGovernorBudgetsTest, "CodexMCPTest.Detail.GovernorBudgets", DetailTestFlags)
+bool FPlanetGovernorBudgetsTest::RunTest(const FString&)
+{
+	using G = PlanetDetail::FGovernor;
+	// Too many tiles lower the terrain detail even when the frames are fast.
+	G Tiled;
+	for (int32 i = 0; i < 44; ++i) Tiled.Update(8.0, 0.025, 0, G::TileBudget + 100, 0.0);
+	TestTrue(TEXT("tiles over budget shed detail"), Tiled.Factor < 1.0);
+	const double Shed = Tiled.Factor;
+	for (int32 i = 0; i < 400; ++i) Tiled.Update(8.0, 0.025, 0, int32(G::TileBudget * 0.9), 0.0);
+	TestEqual(TEXT("close to the tile budget it does not come back"), Tiled.Factor, Shed);
+	for (int32 i = 0; i < 400; ++i) Tiled.Update(8.0, 0.025, 0, G::TileBudget / 2, 0.0);
+	TestEqual(TEXT("well under it comes back"), Tiled.Factor, 1.0);
+
+	// Too much memory sheds both the terrain and the plants.
+	G Heavy;
+	for (int32 i = 0; i < 80; ++i) Heavy.Update(8.0, 0.025, 1000, 100, G::MemoryBudgetMB + 500.0);
+	TestTrue(TEXT("memory over budget sheds terrain"), Heavy.Factor < 1.0);
+	TestTrue(TEXT("and plants"), Heavy.Crowd < 0.9);
+
+	// Everything inside its budget: nothing moves.
+	G Calm;
+	for (int32 i = 0; i < 400; ++i) Calm.Update(8.0, 0.025, 1000, 100, 2000.0);
+	TestEqual(TEXT("calm factor"), Calm.Factor, 1.0);
+	TestEqual(TEXT("calm crowd"), Calm.Crowd, 1.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetFarTreesTest, "CodexMCPTest.Detail.FarTrees", DetailTestFlags)
+bool FPlanetFarTreesTest::RunTest(const FString&)
+{
+	// The far cells carry a share of every tree; the near cells leave exactly that share to them.
+	constexpr double Share = 0.06;
+	constexpr int32 Draws = 100000;
+	int32 KeptNear = 0;
+	for (int32 i = 0; i < Draws; ++i)
+	{
+		if (!PlanetDetail::LeftToFarTrees((i + 0.5f) / Draws, Share)) ++KeptNear;
+	}
+	const double Near = double(KeptNear) / Draws;
+	const double Far = PlanetDetail::FarTreeDensity(1.0, Share);
+	TestEqual(TEXT("near keeps the rest"), Near, 1.0 - Share, 0.001);
+	TestEqual(TEXT("near and far make the whole forest"), Near + Far, 1.0, 0.001);
+	TestEqual(TEXT("no far trees when the share is 0"), PlanetDetail::FarTreeDensity(0.35f, 0.0), 0.f);
+	TestFalse(TEXT("a share of 0 leaves every tree near"), PlanetDetail::LeftToFarTrees(0.0f, 0.0));
+	return true;
+}

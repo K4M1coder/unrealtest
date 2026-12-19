@@ -35,6 +35,7 @@
 #include "Engine/World.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputMappingContext.h"
+#include "InputModifiers.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
@@ -806,7 +807,9 @@ void UPlanetCharacterComponent::AdaptInputToKeyboard(APlayerController* PC)
 		LocalInput.Empty();
 		KeyboardLayout = PlanetKeys::LayoutId();
 	}
-	if (PlanetKeys::Localize(EKeys::W) == EKeys::W && PlanetKeys::Localize(EKeys::A) == EKeys::A) return;
+	const bool bPlain = PlanetKeys::Localize(EKeys::W) == EKeys::W && PlanetKeys::Localize(EKeys::A) == EKeys::A
+		&& PlanetKeys::SaveBindings().IsEmpty() && PlanetKeys::LookScale(false) == 1.f && PlanetKeys::LookScale(true) == 1.f;
+	if (bPlain) return;
 
 	TArray<UInputMappingContext*> Sources = { FootInput.Get() };
 	for (const TObjectPtr<UInputMappingContext>& Context : Planet->VehicleInput) Sources.Add(Context.Get());
@@ -830,7 +833,18 @@ void UPlanetCharacterComponent::AdaptInputToKeyboard(APlayerController* PC)
 			}
 			for (int32 i = 0; i < Local->GetMappings().Num(); ++i)
 			{
-				Local->GetMapping(i).Key = PlanetKeys::Localize(Source->GetMappings()[i].Key);
+				FEnhancedActionKeyMapping& Mapping = Local->GetMapping(i);
+				Mapping.Key = PlanetKeys::Localize(Source->GetMappings()[i].Key);
+				// Look sensitivity of the menu: a scale on the mouse and on the right stick.
+				const bool bMouse = Mapping.Key == EKeys::Mouse2D || Mapping.Key == EKeys::MouseX || Mapping.Key == EKeys::MouseY;
+				const bool bPad = Mapping.Key == EKeys::Gamepad_Right2D || Mapping.Key == EKeys::Gamepad_RightX || Mapping.Key == EKeys::Gamepad_RightY;
+				const float Scale = PlanetKeys::LookScale(bPad);
+				if ((bMouse || bPad) && Scale != 1.f)
+				{
+					UInputModifierScalar* Scalar = NewObject<UInputModifierScalar>(Local);
+					Scalar->Scalar = FVector(Scale);
+					Mapping.Modifiers.Add(Scalar);
+				}
 			}
 		}
 		Input->RemoveMappingContext(Source);
@@ -925,6 +939,8 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		int32 Layout = 0;
 		GConfig->GetInt(TEXT("Planet"), TEXT("Keyboard"), Layout, GGameUserSettingsIni);
 		PlanetKeys::Force(FApp::IsUnattended() ? 0 : Layout);
+		// The player's keys and look sensitivities; scripted runs keep the defaults they were written for.
+		if (!FApp::IsUnattended()) FPlanetMenu::LoadSettings();
 		if (FPlanetMenu::ShouldShow(FCommandLine::Get(), GetWorld()->URL.GetOption(TEXT("Seed="), nullptr), FApp::IsUnattended()))
 		{
 			OpenMenu(PC);

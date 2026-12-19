@@ -19,6 +19,10 @@ public:
 	/** The radius typed, km, kept between 100 and 10 000; Fallback when the text is not a number. */
 	static int32 ReadRadiusKm(const FString& Text, int32 Fallback);
 
+	/** The player's keys and look sensitivities, kept in GameUserSettings.ini ([Planet]). */
+	static void LoadSettings();
+	static void SaveSettings();
+
 	/** OnPlay receives the chosen seed and radius (km) once the menu has closed. */
 	void Open(APlayerController* PC, int32 Seed, int32 RadiusKm, TFunction<void(int32, int32)> OnPlay);
 	void Close();

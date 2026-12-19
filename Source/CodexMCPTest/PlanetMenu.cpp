@@ -12,6 +12,79 @@
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Widgets/SCompoundWidget.h"
+
+namespace
+{
+	/** Shows the key of one action; a click, then a key press, binds it (Escape gives up). */
+	class SPlanetKeyField : public SCompoundWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SPlanetKeyField) {}
+			SLATE_ARGUMENT(FKey, Default)
+		SLATE_END_ARGS()
+
+		void Construct(const FArguments& Args)
+		{
+			Default = Args._Default;
+			ChildSlot
+			[
+				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).Padding(FMargin(10.f, 3.f))
+					.BorderBackgroundColor_Lambda([this]() { return bListening ? FLinearColor(0.25f, 0.45f, 0.9f, 0.9f) : FLinearColor(0.2f, 0.2f, 0.2f, 0.9f); })
+				[
+					SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular", 12)).ColorAndOpacity(FSlateColor(FLinearColor::White)).MinDesiredWidth(110.f)
+						.Text_Lambda([this]() { return bListening ? FText::FromString(TEXT("appuyer…")) : PlanetKeys::Localize(Default).GetDisplayName(); })
+				]
+			];
+		}
+
+		virtual bool SupportsKeyboardFocus() const override { return true; }
+
+		virtual FReply OnMouseButtonDown(const FGeometry&, const FPointerEvent&) override
+		{
+			bListening = true;
+			return FReply::Handled().SetUserFocus(SharedThis(this), EFocusCause::Mouse);
+		}
+
+		virtual FReply OnKeyDown(const FGeometry&, const FKeyEvent& Event) override
+		{
+			if (!bListening) return FReply::Unhandled();
+			bListening = false;
+			if (Event.GetKey() != EKeys::Escape)
+			{
+				PlanetKeys::Rebind(Default, Event.GetKey());
+				FPlanetMenu::SaveSettings();
+			}
+			return FReply::Handled();
+		}
+
+		virtual void OnFocusLost(const FFocusEvent&) override { bListening = false; }
+
+	private:
+		FKey Default;
+		bool bListening = false;
+	};
+}
+
+void FPlanetMenu::LoadSettings()
+{
+	FString Bindings;
+	GConfig->GetString(TEXT("Planet"), TEXT("Bindings"), Bindings, GGameUserSettingsIni);
+	PlanetKeys::LoadBindings(Bindings);
+	float Mouse = 1.f, Pad = 1.f;
+	GConfig->GetFloat(TEXT("Planet"), TEXT("MouseLook"), Mouse, GGameUserSettingsIni);
+	GConfig->GetFloat(TEXT("Planet"), TEXT("PadLook"), Pad, GGameUserSettingsIni);
+	PlanetKeys::SetLookScale(false, Mouse);
+	PlanetKeys::SetLookScale(true, Pad);
+}
+
+void FPlanetMenu::SaveSettings()
+{
+	GConfig->SetString(TEXT("Planet"), TEXT("Bindings"), *PlanetKeys::SaveBindings(), GGameUserSettingsIni);
+	GConfig->SetFloat(TEXT("Planet"), TEXT("MouseLook"), PlanetKeys::LookScale(false), GGameUserSettingsIni);
+	GConfig->SetFloat(TEXT("Planet"), TEXT("PadLook"), PlanetKeys::LookScale(true), GGameUserSettingsIni);
+	GConfig->Flush(false, GGameUserSettingsIni);
+}
 
 bool FPlanetMenu::ShouldShow(const TCHAR* CommandLine, const TCHAR* LevelSeed, bool bUnattended)
 {
@@ -72,6 +145,46 @@ void FPlanetMenu::Open(APlayerController* PC, int32 Seed, int32 RadiusKm, TFunct
 		});
 	};
 
+	// The keys the player may move, by their default (QWERTY) place.
+	struct FAction { const TCHAR* Label; FKey Default; };
+	const FAction Actions[] = {
+		{ TEXT("Avancer"), EKeys::W }, { TEXT("Reculer"), EKeys::S }, { TEXT("Gauche"), EKeys::A }, { TEXT("Droite"), EKeys::D },
+		{ TEXT("Sauter / grimper"), EKeys::SpaceBar }, { TEXT("S’accroupir / glisser"), EKeys::C }, { TEXT("Courir"), EKeys::LeftShift },
+		{ TEXT("Monter / descendre"), EKeys::E }, { TEXT("Décoller"), EKeys::F } };
+	TSharedRef<SVerticalBox> Keys = SNew(SVerticalBox);
+	for (const FAction& Action : Actions)
+	{
+		Keys->AddSlot().AutoHeight().Padding(2.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(Action.Label, 12)]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(12.f, 0.f, 0.f, 0.f)[SNew(SPlanetKeyField).Default(Action.Default)]
+		];
+	}
+	auto Sensitivity = [&Text, &Button](const FString& Label, bool bPad)
+	{
+		auto Step = [bPad](float By)
+		{
+			PlanetKeys::SetLookScale(bPad, FMath::RoundToFloat((PlanetKeys::LookScale(bPad) + By) * 10.f) / 10.f);
+			SaveSettings();
+		};
+		return SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(Label, 12)]
+			+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("−"), [Step]() { Step(-0.1f); })]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f)
+			[
+				SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular", 12)).ColorAndOpacity(FSlateColor(FLinearColor::White))
+					.Text_Lambda([bPad]() { return FText::AsNumber(PlanetKeys::LookScale(bPad)); })
+			]
+			+ SHorizontalBox::Slot().AutoWidth()[Button(TEXT("+"), [Step]() { Step(0.1f); })];
+	};
+	Keys->AddSlot().AutoHeight().Padding(2.f, 10.f, 2.f, 2.f)[Sensitivity(TEXT("Sensibilité de la souris"), false)];
+	Keys->AddSlot().AutoHeight().Padding(2.f)[Sensitivity(TEXT("Sensibilité de la manette"), true)];
+	Keys->AddSlot().AutoHeight().Padding(2.f, 10.f, 2.f, 2.f)
+	[
+		Button(TEXT("Touches par défaut"), []() { PlanetKeys::ClearBindings(); SaveSettings(); })
+	];
+
 	SeedBox = SNew(SEditableTextBox).Text(FText::AsCultureInvariant(FString::FromInt(Seed))).MinDesiredWidth(220.f)
 		.Font(FCoreStyle::GetDefaultFontStyle("Regular", 16))
 		.OnTextCommitted_Lambda([this](const FText&, ETextCommit::Type How) { if (How == ETextCommit::OnEnter) Play(); });
@@ -109,6 +222,8 @@ void FPlanetMenu::Open(APlayerController* PC, int32 Seed, int32 RadiusKm, TFunct
 					TEXT("O  orbite     N  nouvelle planète     Retour  départ\n")
 					TEXT("I  informations     H  masquer l’aide     F10  ce menu"), 12)
 			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Text(TEXT("Touches : cliquer sur une case puis appuyer sur la touche voulue"), 12)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Keys]
 			+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Text(TEXT("Disposition du clavier"), 12)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(8.f)
 			[

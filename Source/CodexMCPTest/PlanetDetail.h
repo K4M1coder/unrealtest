@@ -58,6 +58,14 @@ namespace PlanetDetail
 	 */
 	TArray<FVector> ParentShape(const TArray<FVector>& Vertices, int32 Quads);
 
+	/**
+	 * Trees are split between near cells (to the tree radius) and big far cells (to the far radius, seen from a plane).
+	 * The far cells draw each tree species at Share of its density; the near cells leave a candidate to them when its
+	 * Thin draw (0 to 1) falls under Share, so where both overlap the forest keeps its density.
+	 */
+	float FarTreeDensity(float Density, double Share);
+	bool LeftToFarTrees(float Thin, double Share);
+
 	/** Lowers the detail factor when frames are too slow, raises it back slowly. */
 	struct FGovernor
 	{
@@ -75,6 +83,11 @@ namespace PlanetDetail
 		double Over = 0.0;
 		double Under = 0.0;
 
-		void Update(double FrameMs, double Dt, int32 Instances = 0);
+		/** Terrain squares alive at most; more lowers the detail like slow frames do. */
+		static constexpr int32 TileBudget = 400;
+		/** Physical memory of the process at most, MB; more sheds terrain and plants. */
+		static constexpr double MemoryBudgetMB = 12000.0;
+
+		void Update(double FrameMs, double Dt, int32 Instances = 0, int32 Tiles = 0, double MemoryMB = 0.0);
 	};
 }

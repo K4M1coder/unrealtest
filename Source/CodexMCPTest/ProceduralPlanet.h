@@ -119,6 +119,8 @@ struct FPlanetScatterData
 	float Water = 0.1f;
 	/** One array per species index, relative to Center. */
 	TArray<TArray<FTransform>> Instances;
+	/** A big cell of the far trees (seen from afar or from a plane). */
+	bool bFar = false;
 };
 
 /**
@@ -195,6 +197,14 @@ public:
 	/** Streaming distance of each vegetation tier, cm. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vegetation")
 	TArray<float> TierRadius = { 6500.f, 17000.f, 70000.f, 3500.f, 15000.f };
+
+	/** Trees stay to this distance on big cells, so forests do not stop where the near trees do, cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vegetation", meta = (ClampMin = "0"))
+	float FarTreeRadius = 400000.f;
+
+	/** Share of each tree species carried by the far cells (the near cells leave it to them). 0 turns them off. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vegetation", meta = (ClampMin = "0", ClampMax = "1"))
+	float FarTreeShare = 0.06f;
 
 	/** Degrees of drift from the world vertical before the planet is turned back under the player. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|World")
@@ -367,6 +377,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet")
 	int32 GetInstanceCount() const;
 
+	/** Far trees alive (outside the plant budget). */
+	UFUNCTION(BlueprintPure, Category = "Planet")
+	int32 GetFarTreeCount() const;
+
 	/** Terrain squares alive (built or building), and how many of them are on screen. */
 	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
 	int32 GetTileCount() const { return Chunks.Num(); }
@@ -417,6 +431,8 @@ private:
 		FVector Center = FVector::ZeroVector;
 		/** Instance collision bodies exist only next to the player. */
 		bool bSolid = false;
+		/** Far trees: counted apart from the plant budget. */
+		bool bFar = false;
 	};
 
 	TArray<TWeakObjectPtr<AActor>> Riders;
@@ -444,6 +460,7 @@ private:
 	/** Sheds detail when frames are too slow (game only). */
 	PlanetDetail::FGovernor Governor;
 	int32 CountedInstances = 0;
+	double CountedMemoryMB = 0.0;
 	int32 InFlight = 0;
 	int32 HorizonCulled = 0;
 	bool bInitialised = false;

@@ -15,6 +15,19 @@ namespace PlanetKeys
 	/** The player's own choice over the system's: 0 the system, 1 AZERTY, 2 QWERTY. */
 	CODEXMCPTEST_API void Force(int32 Layout);
 
-	/** Changes when the player switches layout. */
+	/** Changes when the player switches layout, rebinds a key or changes a look sensitivity. */
 	CODEXMCPTEST_API uint64 LayoutId();
+
+	/** The player's own key for the action bound by default to Default (its QWERTY place). Chosen == Default undoes it. */
+	CODEXMCPTEST_API void Rebind(const FKey& Default, const FKey& Chosen);
+	CODEXMCPTEST_API void ClearBindings();
+	/** "Default=Chosen;..." for the settings file; unknown keys are skipped when read back. */
+	CODEXMCPTEST_API FString SaveBindings();
+	CODEXMCPTEST_API void LoadBindings(const FString& Text);
+
+	/** Multiplies the look input of the mouse or of the pad's right stick. */
+	constexpr float MinLookScale = 0.1f;
+	constexpr float MaxLookScale = 5.f;
+	CODEXMCPTEST_API void SetLookScale(bool bPad, float Scale);
+	CODEXMCPTEST_API float LookScale(bool bPad);
 }

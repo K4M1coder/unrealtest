@@ -38,10 +38,13 @@ namespace
 	constexpr int32 MaxUploadsPerFrame = 12;
 	// Ground cover, bushes, trees, then grass in rings: a dense carpet around the viewer (small cells)
 	// and broad sparse clumps to the horizon (same cells as the ground cover).
-	constexpr int32 TierCount = 5;
+	// Far trees: a share of the tree tier on big cells, seen from afar or from a plane.
+	constexpr int32 TierCount = 6;
+	constexpr int32 TreeTier = 2;
 	constexpr int32 CarpetTier = 3;
 	constexpr int32 FarGrassTier = 4;
-	const int32 TierLevel[TierCount] = { 7, 6, 5, 8, 7 };
+	constexpr int32 FarTreeTier = 5;
+	const int32 TierLevel[TierCount] = { 7, 6, 5, 8, 7, 2 };
 
 	bool IsGrassTier(int32 Tier) { return Tier == 0 || Tier == CarpetTier || Tier == FarGrassTier; }
 
@@ -248,7 +251,7 @@ namespace
 		return Data;
 	}
 
-	TSharedPtr<FPlanetScatterData> BuildCell(const FPlanetShape& Shape, const FPlanetKey Key, const TArray<FPlanetSpecies>& Species)
+	TSharedPtr<FPlanetScatterData> BuildCell(const FPlanetShape& Shape, const FPlanetKey Key, const TArray<FPlanetSpecies>& Species, double FarShare)
 	{
 		TSharedPtr<FPlanetScatterData> Data = MakeShared<FPlanetScatterData>();
 		const FVector Middle = KeyDir(Key, 0.5, 0.5);
@@ -260,7 +263,16 @@ namespace
 
 		// Several tiers may share a cell size: the cell then holds all of them.
 		const int32 Shift = PlanetDetail::ScatterShift(Shape.Radius);
-		auto Here = [&Key, Shift](const FPlanetSpecies& S) { return S.Mesh && S.Tier >= 0 && S.Tier < TierCount && TierLevel[S.Tier] + Shift == Key.Level; };
+		// A far cell holds the trees again, at a share of their density.
+		const bool bFar = FarShare > 0.0 && Key.Level == TierLevel[FarTreeTier] + Shift;
+		Data->bFar = bFar;
+		auto Here = [&Key, Shift, bFar](const FPlanetSpecies& S)
+		{
+			if (!S.Mesh) return false;
+			if (bFar) return S.Tier == TreeTier;
+			return S.Tier >= 0 && S.Tier < FarTreeTier && TierLevel[S.Tier] + Shift == Key.Level;
+		};
+		auto DensityOf = [bFar, FarShare](const FPlanetSpecies& S) { return bFar ? PlanetDetail::FarTreeDensity(S.Density, FarShare) : S.Density; };
 
 		// Highest summed density over the biomes decides how many candidates to draw.
 		constexpr int32 BiomeCount = int32(EPlanetBiome::Count);
@@ -270,7 +282,7 @@ namespace
 			if (!Here(S)) continue;
 			for (int32 b = 0; b < BiomeCount; ++b)
 			{
-				if (S.BiomeMask & (1u << b)) BiomeDensity[b] += S.Density;
+				if (S.BiomeMask & (1u << b)) BiomeDensity[b] += DensityOf(S);
 			}
 		}
 		float MaxDensity = 0.f;
@@ -302,9 +314,13 @@ namespace
 			{
 				const FPlanetSpecies& Sp = Species[k];
 				if (!Here(Sp) || !(Sp.BiomeMask & (1u << Biome))) continue;
-				Sum += Sp.Density;
+				Sum += DensityOf(Sp);
 				if (Pick < Sum)
 				{
+					// Near trees leave their share to the far cells. Thin comes from the place, not from a new
+					// draw, so that the plants already laid out do not move.
+					const float Thin = float(FMath::Frac(S01 * 9301.37 + T01 * 49297.91));
+					if (!bFar && Sp.Tier == TreeTier && PlanetDetail::LeftToFarTrees(Thin, FarShare)) break;
 					// The ground turns white well before the snow biome: no grass there, with a ragged edge.
 					if (IsGrassTier(Sp.Tier) && Ground.A > 0.1f + 0.22f * Yaw / 360.f) break;
 
@@ -736,11 +752,27 @@ int32 AProceduralPlanet::GetTileLevelAt(FVector Direction) const
 	return Level;
 }
 
+int32 AProceduralPlanet::GetFarTreeCount() const
+{
+	int32 Total = 0;
+	for (const auto& Pair : Cells)
+	{
+		if (!Pair.Value.bFar) continue;
+		for (const auto& C : Pair.Value.Components)
+		{
+			if (C.IsValid()) Total += C->GetInstanceCount();
+		}
+	}
+	return Total;
+}
+
 int32 AProceduralPlanet::GetInstanceCount() const
 {
 	int32 Total = 0;
 	for (const auto& Pair : Cells)
 	{
+		// The far trees live in their own radius: counting them would trim the near plants.
+		if (Pair.Value.bFar) continue;
 		for (const auto& C : Pair.Value.Components)
 		{
 			if (C.IsValid()) Total += C->GetInstanceCount();
@@ -778,8 +810,12 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 		// Ignore the loading hitches of the first seconds.
 		if (GetWorld()->GetTimeSeconds() > 20.f) 
 		{
-			if (Frame % 30 == 0) CountedInstances = GetInstanceCount();
-			Governor.Update(DeltaSeconds * 1000.0, FMath::Min(DeltaSeconds, 0.1f), CountedInstances);
+			if (Frame % 30 == 0)
+			{
+				CountedInstances = GetInstanceCount();
+				CountedMemoryMB = double(FPlatformMemory::GetStats().UsedPhysical) / (1024.0 * 1024.0);
+			}
+			Governor.Update(DeltaSeconds * 1000.0, FMath::Min(DeltaSeconds, 0.1f), CountedInstances, Chunks.Num(), CountedMemoryMB);
 		}
 		AttachExplorer();
 		RecenterOnPlayer();
@@ -1352,10 +1388,15 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 	TArray<TPair<double, FPlanetKey>> Ordered;
 	// On a bigger planet the cells go deeper, to keep their size in metres.
 	const int32 Shift = PlanetDetail::ScatterShift(Shape.Radius);
-	for (int32 Tier = 0; Tier < TierCount && Tier < TierRadius.Num() && Species.Num() > 0; ++Tier)
+	for (int32 Tier = 0; Tier < TierCount && Species.Num() > 0; ++Tier)
 	{
-		// Grass that stops a few metres away reads as a bug: the governor may only trim it.
-		const double Range = TierRadius[Tier] * (IsGrassTier(Tier) ? FMath::Max(Governor.Factor, 0.8) : Governor.Factor) * Governor.Crowd;
+		// The far trees have their own radius and are kept out of the plant budget (Crowd).
+		const bool bFarTier = Tier == FarTreeTier;
+		if (bFarTier ? FarTreeShare <= 0.f : !TierRadius.IsValidIndex(Tier)) continue;
+		// Plants that stop a few hundred metres away read as a bald land (B9): slow frames may only trim them,
+		// the terrain gives way instead. Too many plants still shrink the near tiers (Crowd).
+		const double Trim = FMath::Max(Governor.Factor, 0.8);
+		const double Range = bFarTier ? FarTreeRadius * Trim : TierRadius[Tier] * Trim * Governor.Crowd;
 		if (Altitude - Ground > Range) continue;
 
 		// Walk the quadtree, keeping only squares within range of the ground below the viewer.
@@ -1391,7 +1432,7 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 	{
 		if (Busy++ >= 8) break;
 		FCell& Cell = Cells.Add(Item.Value);
-		Cell.Pending = Async(EAsyncExecution::ThreadPool, [S = Shape, Key = Item.Value, Sp = Species]() { return BuildCell(S, Key, Sp); });
+		Cell.Pending = Async(EAsyncExecution::ThreadPool, [S = Shape, Key = Item.Value, Sp = Species, Far = double(FarTreeShare)]() { return BuildCell(S, Key, Sp, Far); });
 	}
 
 	int32 Uploads = 0;
@@ -1429,10 +1470,12 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 {
 	Cell.Center = Data.Center;
+	Cell.bFar = Data.bFar;
 	for (int32 k = 0; k < Data.Instances.Num() && k < Species.Num(); ++k)
 	{
 		if (Data.Instances[k].Num() == 0) continue;
 		const FPlanetSpecies& Sp = Species[k];
+		const int32 Tier = Data.bFar ? FarTreeTier : Sp.Tier;
 		UHierarchicalInstancedStaticMeshComponent* C = NewObject<UHierarchicalInstancedStaticMeshComponent>(this, NAME_None, RF_Transient);
 		C->SetMobility(EComponentMobility::Movable);
 		C->SetStaticMesh(Sp.Mesh);
@@ -1452,10 +1495,10 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		}
 
 		// Wind sways only the near plants: still ones keep their cached virtual shadow.
-		C->SetWorldPositionOffsetDisableDistance(Sp.Tier == 2 ? 5000 : 2500);
+		C->SetWorldPositionOffsetDisableDistance(Sp.Tier == TreeTier ? 5000 : 2500);
 		// The sway must not redraw the cached shadow maps every frame: the shadows of the foliage hold still.
 		C->ShadowCacheInvalidationBehavior = EShadowCacheInvalidationBehavior::Rigid;
-		const float End = TierRadius.IsValidIndex(Sp.Tier) ? TierRadius[Sp.Tier] : 10000.f;
+		const float End = Tier == FarTreeTier ? FarTreeRadius : TierRadius.IsValidIndex(Tier) ? TierRadius[Tier] : 10000.f;
 		C->SetCullDistances(int32(End * 0.75f), int32(End));
 		C->SetDefaultCustomPrimitiveDataFloat(8, Data.Water); // read by build_wetness.py
 		C->RegisterComponent();

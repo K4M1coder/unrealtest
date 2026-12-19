@@ -73,13 +73,16 @@ FPlanetIntent UPlanetInput::Read(const APlayerController* PC)
 	Out.Move.X = FMath::Clamp(Out.Move.X + PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftY), -1.0, 1.0);
 	Out.Move.Y = FMath::Clamp(Out.Move.Y + PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftX), -1.0, 1.0);
 
-	Out.bJump = Down(EKeys::SpaceBar) || Down(EKeys::Gamepad_FaceButton_Bottom);
-	Out.bJumpPressed = Pressed(EKeys::SpaceBar) || Pressed(EKeys::Gamepad_FaceButton_Bottom);
-	Out.bCrouch = Down(EKeys::C) || Down(EKeys::LeftControl) || Down(EKeys::Gamepad_FaceButton_Right);
-	Out.bCrouchPressed = Pressed(EKeys::C) || Pressed(EKeys::LeftControl) || Pressed(EKeys::Gamepad_FaceButton_Right);
-	Out.bBoost = Down(EKeys::LeftShift) || Down(EKeys::Gamepad_LeftThumbstick) || Down(EKeys::Gamepad_FaceButton_Left);
-	Out.bInteractPressed = Pressed(EKeys::E) || Pressed(EKeys::Gamepad_FaceButton_Top);
-	Out.bModePressed = Pressed(EKeys::F);
+	// Every keyboard key goes through the player's bindings (menu, F10).
+	const FKey Jump = PlanetKeys::Localize(EKeys::SpaceBar), Crouch = PlanetKeys::Localize(EKeys::C);
+	const FKey Run = PlanetKeys::Localize(EKeys::LeftShift), Use = PlanetKeys::Localize(EKeys::E), Mode = PlanetKeys::Localize(EKeys::F);
+	Out.bJump = Down(Jump) || Down(EKeys::Gamepad_FaceButton_Bottom);
+	Out.bJumpPressed = Pressed(Jump) || Pressed(EKeys::Gamepad_FaceButton_Bottom);
+	Out.bCrouch = Down(Crouch) || Down(EKeys::LeftControl) || Down(EKeys::Gamepad_FaceButton_Right);
+	Out.bCrouchPressed = Pressed(Crouch) || Pressed(EKeys::LeftControl) || Pressed(EKeys::Gamepad_FaceButton_Right);
+	Out.bBoost = Down(Run) || Down(EKeys::Gamepad_LeftThumbstick) || Down(EKeys::Gamepad_FaceButton_Left);
+	Out.bInteractPressed = Pressed(Use) || Pressed(EKeys::Gamepad_FaceButton_Top);
+	Out.bModePressed = Pressed(Mode);
 	Out.Lift = FMath::Clamp((Out.bJump ? 1.0 : 0.0) - (Out.bCrouch ? 1.0 : 0.0)
 		+ PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis) - PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis), -1.0, 1.0);
 	return Out;

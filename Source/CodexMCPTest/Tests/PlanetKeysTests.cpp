@@ -31,4 +31,49 @@ bool FPlanetKeysLayoutTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetKeysRebindTest, "CodexMCPTest.Keys.Rebind",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FPlanetKeysRebindTest::RunTest(const FString&)
+{
+	const FString Before = PlanetKeys::SaveBindings();
+	PlanetKeys::ClearBindings();
+	PlanetKeys::Force(2);
+	const uint64 Id = PlanetKeys::LayoutId();
+
+	// The player's choice wins over the layout, and only for the key it was made for.
+	PlanetKeys::Rebind(EKeys::SpaceBar, EKeys::J);
+	PlanetKeys::Rebind(EKeys::W, EKeys::I);
+	TestTrue(TEXT("jump moved to J"), PlanetKeys::Localize(EKeys::SpaceBar) == EKeys::J);
+	TestTrue(TEXT("forward moved to I"), PlanetKeys::Localize(EKeys::W) == EKeys::I);
+	TestTrue(TEXT("others unchanged"), PlanetKeys::Localize(EKeys::C) == EKeys::C);
+	TestNotEqual(TEXT("a change is seen by the input copies"), PlanetKeys::LayoutId(), Id);
+
+	// Kept as text in the settings file and read back the same.
+	const FString Saved = PlanetKeys::SaveBindings();
+	PlanetKeys::ClearBindings();
+	TestTrue(TEXT("cleared"), PlanetKeys::Localize(EKeys::SpaceBar) == EKeys::SpaceBar);
+	PlanetKeys::LoadBindings(Saved);
+	TestTrue(TEXT("read back"), PlanetKeys::Localize(EKeys::SpaceBar) == EKeys::J && PlanetKeys::Localize(EKeys::W) == EKeys::I);
+	PlanetKeys::LoadBindings(TEXT("SpaceBar=NotAKey;=;garbage"));
+	TestTrue(TEXT("bad text binds nothing"), PlanetKeys::Localize(EKeys::SpaceBar) == EKeys::SpaceBar);
+
+	// Binding a key back to itself removes the choice.
+	PlanetKeys::Rebind(EKeys::C, EKeys::K);
+	PlanetKeys::Rebind(EKeys::C, EKeys::C);
+	TestTrue(TEXT("back to default"), PlanetKeys::SaveBindings().IsEmpty());
+
+	// Look sensitivity, mouse and pad, kept in a sane range.
+	PlanetKeys::SetLookScale(false, 2.5f);
+	PlanetKeys::SetLookScale(true, 99.f);
+	TestEqual(TEXT("mouse"), PlanetKeys::LookScale(false), 2.5f);
+	TestEqual(TEXT("pad clamped"), PlanetKeys::LookScale(true), PlanetKeys::MaxLookScale);
+
+	PlanetKeys::SetLookScale(false, 1.f);
+	PlanetKeys::SetLookScale(true, 1.f);
+	PlanetKeys::Force(0);
+	PlanetKeys::LoadBindings(Before);
+	return true;
+}
+
 #endif
