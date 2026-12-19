@@ -88,7 +88,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E2 | Au moins 60 images/s en 1080p au sol en forêt sur la machine cible (Arc Pro B60) | 1 | T037-01.json, AgentMode 1080p demande, foret 26,82 ms GPU 25,50 ms, objectif 60 i/s non atteint. |
 | E3 | Au moins 60 images/s en vol et en orbite | 1 | T037-02.json AgentMode avion controle 519 m/s 12,23 ms, camera orbitale 150 km 12,44 ms, sans EVA. |
 | E4 | Aucun à-coup de plus de 50 ms en se déplaçant (streaming du terrain et de la végétation) | 1 | 432c9bd : jeu autonome 100 km, marche p99 37 ms (2 images > 50 ms, max 52 ms), foret max 61 ms, avion 520 m/s aucune > 50 ms ; aucune > 100 ms |
-| E5 | 15 minutes de jeu sans crash ni erreur répétée dans le journal | 0 |  |
+| E5 | 15 minutes de jeu sans crash ni erreur répétée dans le journal | 1 | docs/preuves/L1.md : perf_soak.sh 900 s a 100 km, -AgentMode, sortie 0 reason ok, 0 erreur ; trame de 1,2-1,5 s a chaque teleportation notee pour plus tard |
 | E6 | Aide des touches en jeu, clavier/souris et manette | 1 | touche H |
 | E7 | Nanite pour les maillages denses, Niagara et PCG utilisés ; MetaHuman en personnage | 1 | Nanite (végétation) seul |
 | E8 | Budgets de tuiles, d’instances, de mémoire et de temps respectés par délestage automatique | 0 |  |

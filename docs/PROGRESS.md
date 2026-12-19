@@ -4,7 +4,7 @@
 
 État au 2026-12-19 : moteur **Unreal 5.9**, branche `agent/claude/T183-ue59`. `verify.sh` vert sur `eb95dfa` ; ce résultat historique ne vérifie pas les modifications locales actuelles.
 
-L0 atteint selon lots.py. L1 en cours. E2 et E3 à 1. Poursuivre la boucle sol-orbite-sol D7. T037 bloquée à la clôture Git comme T184. T184 reste bloquée administrativement car la révision Git ne reproduit pas l'arbre testé. Voir les limites de G20 dans docs/preuves/T184.md.
+L0 atteint ; T184, T037, T188 closes. L1 en cours : E2, E3, E5 à 1 ; ordre suivant B9, E8, D7, C12, A7, E14, E15. Poursuivre la boucle sol-orbite-sol D7. T037 bloquée à la clôture Git comme T184. T184 reste bloquée administrativement car la révision Git ne reproduit pas l'arbre testé. Voir les limites de G20 dans docs/preuves/T184.md.
 
 T188 : documentation active actualisée pour 5.9 ; inventaire des dépendances régénéré. Clôture bloquée par `tasks.py done` : `.uproject` et `PlanetBiomeExtentTests.cpp` portent des modifications préexistantes non enregistrées. Les examiner avant clôture, sans les inclure dans un commit documentaire. La réservation `build` de l'agent précédent a été libérée sur ordre du titulaire ; l'état des ressources doit être contrôlé avant chaque compilation.
 
@@ -26,6 +26,12 @@ Le cadre de spécification alterne avec le jeu, hors lots.
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-19 — Reprise du travail de codex-reprise, TerrainDesigner en 5.9
+
+- Arbre laissé par codex-reprise (T188, T184, T037) relu (aucun secret), compilé (`build.sh` Succeeded) et essayé (`test.sh` 73 réussis, digest sans erreur nouvelle contre la référence, 36 plugins ajoutés chargés). Commité en trois lots ; T188, T184 et T037 closes.
+- TerrainDesigner : recompilé en entier sous 5.9 (44 fichiers, aucun avertissement), `EngineVersion` passé à 5.9.0 : l'avertissement « fait pour 5.8 » du lanceur disparaît.
+- E5 à 1 (session de 15 min de l'agent, `docs/preuves/L1.md`). L1 : E2, E3, E5 à 1 ; restent A7, B9, C12, D7, E8, E14, E15.
 
 ### 2026-12-19 — T037, contrôle des trois scènes
 

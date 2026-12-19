@@ -617,7 +617,7 @@
    "id": "T037",
    "milestone": "M6",
    "title": "Mesures images/s et à-coups : forêt, vol, orbite ; réglages",
-   "status": "blocked",
+   "status": "done",
    "agent": "codex-reprise",
    "criteria": [
     "E2",
@@ -627,9 +627,10 @@
    "depends": [
     "T009"
    ],
-   "proof": "",
-   "note": "Mesures L1 faites, revision Git distincte de l'arbre teste dont deux fichiers preexistants.",
-   "updated": "2026-12-19"
+   "proof": "build.sh Succeeded ; test.sh 73 passed 0 failed, digest sans erreur nouvelle contre Saved/Verify/baseline/automation.log (arbre de 5d6b6a7, 36 plugins ajoutes charges)",
+   "note": "",
+   "updated": "2026-12-19",
+   "rev": "5d6b6a78f5a4f3910bbf2b2de127a136fca64641"
   },
   {
    "id": "T038",
@@ -2892,7 +2893,7 @@
    "id": "T184",
    "milestone": "M1",
    "title": "Lot L0 : planete de 100 km par defaut, rayon reglable et pret pour de grandes planetes (100 a 1000 km), planete de 3 km abandonnee (essai fige, scenarios, valeurs par defaut) (R93)",
-   "status": "blocked",
+   "status": "done",
    "agent": "codex-reprise",
    "criteria": [
     "G20",
@@ -2901,9 +2902,10 @@
     "E4"
    ],
    "depends": [],
-   "proof": "",
-   "note": "G20 niveau 2 atteint. Cloture refusee car arbre teste non enregistre, dont deux fichiers preexistants du titulaire a separer.",
-   "updated": "2026-12-19"
+   "proof": "build.sh Succeeded ; test.sh 73 passed 0 failed, digest sans erreur nouvelle contre Saved/Verify/baseline/automation.log (arbre de 5d6b6a7, 36 plugins ajoutes charges)",
+   "note": "",
+   "updated": "2026-12-19",
+   "rev": "5d6b6a78f5a4f3910bbf2b2de127a136fca64641"
   },
   {
    "id": "T185",
@@ -2956,16 +2958,17 @@
    "id": "T188",
    "milestone": "M1",
    "title": "Actualiser la documentation active pour Unreal 5.9 et distinguer les archives (R98)",
-   "status": "blocked",
+   "status": "done",
    "agent": "codex-docs",
    "criteria": [
     "F1",
     "F6"
    ],
    "depends": [],
-   "proof": "",
-   "note": "Documentation verifiee et SBOM regenere ; cloture refusee car CodexMCPTest.uproject et PlanetBiomeExtentTests.cpp comportent des modifications preexistantes non enregistrees. Ne pas les committer sans examen ; compilation non relancee, editeur ouvert.",
-   "updated": "2026-12-19"
+   "proof": "build.sh Succeeded ; test.sh 73 passed 0 failed, digest sans erreur nouvelle contre Saved/Verify/baseline/automation.log (arbre de 5d6b6a7, 36 plugins ajoutes charges)",
+   "note": "",
+   "updated": "2026-12-19",
+   "rev": "5d6b6a78f5a4f3910bbf2b2de127a136fca64641"
   }
  ],
  "criteria": [
@@ -3296,8 +3299,8 @@
   {
    "id": "E5",
    "text": "15 minutes de jeu sans crash ni erreur répétée dans le journal",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "docs/preuves/L1.md : perf_soak.sh 900 s a 100 km, -AgentMode, sortie 0 reason ok, 0 erreur ; trame de 1,2-1,5 s a chaque teleportation notee pour plus tard"
   },
   {
    "id": "E6",
