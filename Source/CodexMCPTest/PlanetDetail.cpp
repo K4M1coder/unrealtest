@@ -46,6 +46,33 @@ bool PlanetDetail::LeftToFarTrees(float Thin, double Share)
 	return Thin < Share;
 }
 
+bool PlanetDetail::Mows(double SpeedCms)
+{
+	return SpeedCms > 150.0;
+}
+
+bool PlanetDetail::Fells(double SpeedCms)
+{
+	return SpeedCms > 900.0;  // about 32 km/h
+}
+
+FVector PlanetDetail::Crushed(const FVector& Scale)
+{
+	return FVector(Scale.X * 1.15, Scale.Y * 1.15, Scale.Z * 0.2);
+}
+
+bool PlanetDetail::IsCrushed(const FVector& Scale)
+{
+	return Scale.Z < 0.5 * FMath::Max(Scale.X, Scale.Y);
+}
+
+double PlanetDetail::FallAngleDeg(double Seconds)
+{
+	// Toppling: the tilt grows with the square of time and stops just short of the ground.
+	const double T = FMath::Max(0.0, Seconds) / 2.0;
+	return 88.0 * FMath::Min(1.0, T * T);
+}
+
 void PlanetDetail::FGovernor::Update(double FrameMs, double Dt, int32 Instances, int32 Tiles, double MemoryMB)
 {
 	// Too many squares or too much memory weigh like slow frames; memory also trims the plants.

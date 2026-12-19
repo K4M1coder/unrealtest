@@ -256,3 +256,28 @@ bool FPlanetFarTreesTest::RunTest(const FString&)
 	TestFalse(TEXT("a share of 0 leaves every tree near"), PlanetDetail::LeftToFarTrees(0.0f, 0.0));
 	return true;
 }
+
+#if WITH_DEV_AUTOMATION_TESTS
+// G5: a vehicle crushes the plants under it and fells the trees it hits hard enough.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetDamageTest, "CodexMCPTest.Detail.VehicleDamage", DetailTestFlags)
+bool FPlanetDamageTest::RunTest(const FString&)
+{
+	TestFalse(TEXT("walking pace leaves the grass"), PlanetDetail::Mows(100.0));
+	TestTrue(TEXT("a moving car flattens it"), PlanetDetail::Mows(400.0));
+	TestFalse(TEXT("a slow bump leaves the tree"), PlanetDetail::Fells(500.0));
+	TestTrue(TEXT("a fast car fells it"), PlanetDetail::Fells(1500.0));
+
+	const FVector Scale(1.0, 1.0, 1.2);
+	TestFalse(TEXT("standing plant"), PlanetDetail::IsCrushed(Scale));
+	const FVector Flat = PlanetDetail::Crushed(Scale);
+	TestTrue(TEXT("crushed plant"), PlanetDetail::IsCrushed(Flat));
+	TestTrue(TEXT("lower"), Flat.Z < Scale.Z * 0.5);
+	TestTrue(TEXT("spread a little"), Flat.X >= Scale.X);
+
+	TestEqual(TEXT("stands at first"), PlanetDetail::FallAngleDeg(0.0), 0.0);
+	TestEqual(TEXT("lies at the end"), PlanetDetail::FallAngleDeg(10.0), 88.0);
+	const double A1 = PlanetDetail::FallAngleDeg(0.5), A2 = PlanetDetail::FallAngleDeg(1.0), A3 = PlanetDetail::FallAngleDeg(1.5);
+	TestTrue(TEXT("the fall speeds up"), A2 - A1 > A1 && A3 - A2 > A2 - A1);
+	return true;
+}
+#endif

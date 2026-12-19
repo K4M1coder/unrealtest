@@ -213,6 +213,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vegetation")
 	bool bSeabedLife = true;
 
+	/** Vehicles flatten the plants they drive over and fell the trees they hit fast (G5). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vegetation")
+	bool bVehicleDamage = true;
+
 	/** Herds, flocks, swarms and schools near the viewer, drawn from simple shapes (PlanetFauna). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vegetation")
 	bool bWildlife = true;
@@ -399,6 +403,12 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet")
 	int32 GetFarTreeCount() const;
 
+	/** Plants flattened and trees felled by vehicles since the start. */
+	UFUNCTION(BlueprintPure, Category = "Planet")
+	int32 GetCrushedCount() const { return CrushedCount; }
+	UFUNCTION(BlueprintPure, Category = "Planet")
+	int32 GetFelledCount() const { return FelledCount; }
+
 	/** Terrain squares alive (built or building), and how many of them are on screen. */
 	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
 	int32 GetTileCount() const { return Chunks.Num(); }
@@ -451,7 +461,23 @@ private:
 		bool bSolid = false;
 		/** Far trees: counted apart from the plant budget. */
 		bool bFar = false;
+		/** Per component: 0 plants a vehicle crushes, 1 trees it fells, 2 left alone (rocks, far trees). */
+		TArray<uint8> Kinds;
 	};
+
+	/** A tree toppling after a vehicle hit it, in its component's space (the planet turns under the player). */
+	struct FFalling
+	{
+		TWeakObjectPtr<UHierarchicalInstancedStaticMeshComponent> Component;
+		int32 Index = 0;
+		FTransform Start;
+		FVector Axis = FVector::ForwardVector;
+		double Seconds = 0.0;
+	};
+	TArray<FFalling> Falling;
+	int32 CrushedCount = 0;
+	int32 FelledCount = 0;
+	void UpdateDamage(float DeltaSeconds);
 
 	TArray<TWeakObjectPtr<AActor>> Riders;
 	TArray<TWeakObjectPtr<APawn>> Vehicles;

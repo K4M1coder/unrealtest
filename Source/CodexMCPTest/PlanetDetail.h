@@ -90,4 +90,14 @@ namespace PlanetDetail
 
 		void Update(double FrameMs, double Dt, int32 Instances = 0, int32 Tiles = 0, double MemoryMB = 0.0);
 	};
+
+	/** A vehicle on the ground at this speed (cm/s) flattens the plants under it. */
+	CODEXMCPTEST_API bool Mows(double SpeedCms);
+	/** A vehicle hitting a tree at this speed (cm/s) fells it. */
+	CODEXMCPTEST_API bool Fells(double SpeedCms);
+	/** Scale of a plant once run over: low and a little spread. */
+	CODEXMCPTEST_API FVector Crushed(const FVector& Scale);
+	CODEXMCPTEST_API bool IsCrushed(const FVector& Scale);
+	/** Tilt of a felled tree, degrees, Seconds after the hit: slow to start, then toppling down to the ground. */
+	CODEXMCPTEST_API double FallAngleDeg(double Seconds);
 }

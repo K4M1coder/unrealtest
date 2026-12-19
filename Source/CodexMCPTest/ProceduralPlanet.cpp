@@ -912,6 +912,7 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 	UpdateTerrain(Local);
 	UpdateScatter(Local);
 	if (Fauna) Fauna->Update(Shape, Local, GetWorld()->GetTimeSeconds());
+	if (bVehicleDamage) UpdateDamage(DeltaSeconds);
 }
 
 void AProceduralPlanet::AttachExplorer()
@@ -1559,5 +1560,97 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		C->RegisterComponent();
 		C->AddInstances(Data.Instances[k], false, false);
 		Cell.Components.Add(C);
+		const bool bRock = Sp.Mesh && Sp.Mesh->GetName().Contains(TEXT("Rock"));
+		Cell.Kinds.Add(bRock || Data.bFar ? 2 : Sp.Tier == TreeTier ? 1 : 0);
+	}
+}
+
+namespace
+{
+	/** Instances whose pivot lies within Reach of World. The component's own sphere query missed most of them
+	 *  (cluster tree built later, 2026-12-19), so every pivot is checked, in the component's space. */
+	TArray<int32> InstancesNear(const UInstancedStaticMeshComponent& C, const FVector& World, double Reach)
+	{
+		TArray<int32> Found;
+		const FVector P = C.GetComponentTransform().InverseTransformPosition(World);
+		const double Reach2 = Reach * Reach;
+		FTransform T;
+		for (int32 Index = 0; Index < C.GetInstanceCount(); ++Index)
+		{
+			C.GetInstanceTransform(Index, T, false);
+			if (FVector::DistSquared(T.GetLocation(), P) <= Reach2) Found.Add(Index);
+		}
+		return Found;
+	}
+}
+
+void AProceduralPlanet::UpdateDamage(float DeltaSeconds)
+{
+	using namespace PlanetDetail;
+	for (const TWeakObjectPtr<APawn>& Weak : Vehicles)
+	{
+		const APawn* Vehicle = Weak.Get();
+		if (!Vehicle) continue;
+		const FVector Velocity = Vehicle->GetVelocity();
+		const double Speed = Velocity.Size();
+		if (!Mows(Speed)) continue;
+		const FVector World = Vehicle->GetActorLocation();
+		const double Reach = FMath::Clamp(double(Vehicle->GetSimpleCollisionRadius()) * 0.7, 150.0, 500.0);
+		// Only on the ground: a plane passing low does not mow the meadow.
+		if (AltitudeAt(World) - FMath::Max(GroundAt(World), WaterLevelAt(World)) > Reach + 200.0) continue;
+		const FVector Local = GetActorTransform().InverseTransformPositionNoScale(World);
+		const FVector Heading = Velocity.GetSafeNormal();
+		// Trees are looked for a fifth of a second ahead: the trunk stops the car the frame it is touched.
+		const FVector Ahead = World + Heading * (Reach + Speed * 0.2);
+		const FVector Up = (World - GetActorLocation()).GetSafeNormal();
+		for (TPair<FPlanetKey, FCell>& Pair : Cells)
+		{
+			FCell& Cell = Pair.Value;
+			if (!Cell.bBuilt || Cell.bFar) continue;
+			if (FVector::Dist(Cell.Center, Local) > KeySize(Pair.Key, Shape.Radius) + Reach) continue;
+			for (int32 i = 0; i < Cell.Components.Num() && i < Cell.Kinds.Num(); ++i)
+			{
+				UHierarchicalInstancedStaticMeshComponent* C = Cell.Components[i].Get();
+				if (!C || Cell.Kinds[i] == 2) continue;
+				if (FVector::Dist(C->Bounds.Origin, World) > C->Bounds.SphereRadius + Reach * 2.0) continue;
+				if (Cell.Kinds[i] == 0)
+				{
+					for (int32 Index : InstancesNear(*C, World, Reach))
+					{
+						FTransform T;
+						C->GetInstanceTransform(Index, T, false);
+						if (IsCrushed(T.GetScale3D())) continue;
+						T.SetScale3D(Crushed(T.GetScale3D()));
+						C->UpdateInstanceTransform(Index, T, false, true, true);
+						++CrushedCount;
+					}
+				}
+				else if (Fells(Speed))
+				{
+					const FVector Axis = C->GetComponentTransform().InverseTransformVectorNoScale(FVector::CrossProduct(Up, Heading)).GetSafeNormal();
+					for (int32 Index : InstancesNear(*C, Ahead, Reach))
+					{
+						if (Falling.ContainsByPredicate([C, Index](const FFalling& F) { return F.Component.Get() == C && F.Index == Index; })) continue;
+						FFalling& F = Falling.AddDefaulted_GetRef();
+						F.Component = C;
+						F.Index = Index;
+						C->GetInstanceTransform(Index, F.Start, false);
+						F.Axis = Axis;
+						++FelledCount;
+					}
+				}
+			}
+		}
+	}
+
+	// The felled trees topple over a couple of seconds, about their foot.
+	Falling.RemoveAll([](const FFalling& F) { return !F.Component.IsValid(); });
+	for (FFalling& F : Falling)
+	{
+		if (F.Seconds > 2.5) continue;
+		F.Seconds += DeltaSeconds;
+		FTransform T = F.Start;
+		T.SetRotation(FQuat(F.Axis, FMath::DegreesToRadians(FallAngleDeg(F.Seconds))) * F.Start.GetRotation());
+		F.Component->UpdateInstanceTransform(F.Index, T, false, true, true);
 	}
 }
