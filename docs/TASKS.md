@@ -4,17 +4,17 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**96 / 194 tâches vérifiées.**
+**100 / 195 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 30 / 38 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 10 / 11 |
-| M2 | Déplacements (Apex, escalade, plongée) | 12 / 31 |
-| M3 | Véhicules, orbite et EVA | 4 / 11 |
+| M2 | Déplacements (Apex, escalade, plongée) | 13 / 31 |
+| M3 | Véhicules, orbite et EVA | 5 / 12 |
 | M4 | Richesse des environnements | 7 / 24 |
-| M5 | Rendu photoréaliste | 4 / 16 |
-| M6 | Performance et finition | 6 / 15 |
+| M5 | Rendu photoréaliste | 5 / 16 |
+| M6 | Performance et finition | 7 / 15 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 22 / 42 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
@@ -81,7 +81,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T015 · Vérifier escalade, rétablissement et nage en surface — C7, C8 (après T012, T010)
 - [x] T016 · Nage sous-marine : plongée 3D, souffle, animation — C9 (après T012)
 - [ ] T017 · Ragdoll et relevé, vérifiés en jeu — C11 (après T010)
-- [ ] T018 · Passe de transitions entre tous les états — C12 (après T013, T014, T015, T016, T017)
+- [x] T018 · Passe de transitions entre tous les états — C12 (après T013, T014, T015, T016, T017)
 - [ ] T044 · Découper le composant personnage (actions, HUD) avec specs et tests — C1, F1, F2 (après T010) — Veille samples-ue.md T11 : sortir la nage (avec T150) puis l'ambiance et les particules du composant (1157 lignes). Ne pas importer Lyra ni GAS.
 - [x] T119 · Menu : réassigner les touches, sensibilité de la souris et manette ; essayer clic et réouverture F10 — E14, E6, E11
 - [x] T142 · Crâne : ni film ni neige sur la peau de la tête et les cheveux — G18
@@ -112,7 +112,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T019 · Voitures Chaos : textures, collisions, montée et descente, conduite — D1, D5 (après T010)
 - [ ] T020 · Maillages bateau, avion et hybride (collisions simples) — D2, D3, D4 — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
 - [x] T021 · Vérifier bateau, avion, hybride en jeu — D2, D3, D4, D5 (après T020, T010)
-- [ ] T022 · Sortie d’atmosphère et retour au sol sans chargement — D7, A4 (après T021)
+- [x] T022 · Sortie d’atmosphère et retour au sol sans chargement — D7, A4 (après T021)
 - [ ] T023 · EVA : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage — C10 (après T022)
 - [ ] T058 · Disposition clavier détectée (QWERTY/AZERTY) à pied et en véhicule — E9 — Remise à faire le 13/12 : marquée en cours sans réservation active.
 - [x] T059 · Dérapage au frein à main (pneus arrière, couple, aide au contre-braquage) — D8
@@ -120,6 +120,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [!] T179 · Vehicules : effets de particules et comportement propres a chacun (R89) — D1, D2, D3, D4 — Corrige (027533c, docs/preuves/T179.md), a juger en jeu par le titulaire
 - [x] T180 · Voiture de sport : comportement anormal au demarrage (R90) — D1
 - [!] T181 · Entree atmospherique : calcul juste, effet epousant la forme de l'objet dans le sens du deplacement (R91) — D7 — Corrige (eda5b4a, docs/preuves/T181.md), a juger en jeu par le titulaire
+- [ ] T195 · Sol-orbite plus fluide : montee plus rapide sous le debut de l'espace, images longues (984 ms) a supprimer, rentree de l'hybride (suite de T022) — D7, C12
 
 ## M4 — Richesse des environnements
 
@@ -154,7 +155,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T032 · Matériaux haute qualité : relief (displacement Nanite ou POM), mouillé, transitions — A1 (après T031)
 - [ ] T033 · Eau : réflexions, réfraction, rivage — A5 (après T031)
 - [x] T034 · Rendu sous-marin — A6 (après T016)
-- [ ] T035 · Chasse aux défauts : LOD, apparitions, objets flottants, scintillement — A7 (après T009)
+- [x] T035 · Chasse aux défauts : LOD, apparitions, objets flottants, scintillement — A7 (après T009)
 - [ ] T046 · Neige trop brûlée et nuages granuleux — A2, A3, A4
 - [ ] T050 · Vagues partagées mer/sable et sable mouillé, grain dans le matériau — A5, A8 (après T049)
 - [ ] T051 · Champ de vent unique : herbe, arbres, rafales sur les pentes — B5, B10 (après T049)
@@ -180,7 +181,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T128 · Sécurité des outils : constructeurs à blanc avec liste, refus d’adresse non locale, rien en version livrée (audit S-002) — F5 — Fait : plugins de pilotage reserves a l editeur, controle des acces locaux (test_security.py). Reste : constructeurs a blanc ; build_wind.py modifie des materiaux hors de /Game/ProceduralPlanet.
 - [!] T129 · Retirer les plugins Mover, ChaosMover et MoverExamples après contrôle des références (audit S-003) — C1 — SandboxCharacter_CMC_ABP, AC_TraversalLogic et AC_SmartObjectAnimation, utilises par le personnage, referencent Mover : retirer les plugins les casserait. Il faudrait d'abord modifier ces Blueprints de l'echantillon.
 - [ ] T130 · Mesures de référence : cinq scènes et douze scénarios, images/s, à-coups, mémoire (audit S-001) — E2, E3, E4, F6, F12 — Veille samples-ue.md T7 : essayer une à une r.Water.SingleLayer.RefractionDownsampleFactor, Reflection.DownsampleFactor, Refraction.DistanceCulling, avec captures.
-- [ ] T131 · Empaqueter une version jouable et la valider (audit S-018) — E15 (après T039)
+- [x] T131 · Empaqueter une version jouable et la valider (audit S-018) — E15 (après T039)
 - [x] T189 · Avion acrobatique : loopings (tangage tenu), tonneaux (double appui), virage par inclinaison, burst de vitesse et postcombustion, camera de poursuite (R99) — D3
 - [x] T190 · Terrain sans saut visible en vol : tuiles demandees en avance selon la vitesse, transition douce depuis la forme parente (R99) — B9, C12
 - [x] T191 · Nuages de 1,2 a 11 km, comptes depuis le sol enfonce de l'atmosphere, types differents par canal de motif (R99) — A7

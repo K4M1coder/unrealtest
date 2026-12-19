@@ -296,8 +296,8 @@
    "id": "T018",
    "milestone": "M2",
    "title": "Passe de transitions entre tous les états",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "C12"
    ],
@@ -308,9 +308,10 @@
     "T016",
     "T017"
    ],
-   "proof": "",
+   "proof": "02ca776 : scenario transitions PASS (saut de camera <= 60 cm/image, pire 35 cm), 80 essais ; docs/preuves/T018.md",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-19",
+   "rev": "02ca776fc2f2b0186dc0bcc32f9306d5f9829388"
   },
   {
    "id": "T019",
@@ -371,8 +372,8 @@
    "id": "T022",
    "milestone": "M3",
    "title": "Sortie d’atmosphère et retour au sol sans chargement",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "D7",
     "A4"
@@ -380,9 +381,10 @@
    "depends": [
     "T021"
    ],
-   "proof": "",
+   "proof": "e659b44 : hybride sol -> 20,2 km -> sol sans chargement (197 s + 196 s, p99 33 ms), 79 essais ; docs/preuves/T022.md",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-19",
+   "rev": "e659b4440eb2d92c5bbb95ecd4d9405a6154f6c6"
   },
   {
    "id": "T023",
@@ -585,17 +587,18 @@
    "id": "T035",
    "milestone": "M5",
    "title": "Chasse aux défauts : LOD, apparitions, objets flottants, scintillement",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "A7"
    ],
    "depends": [
     "T009"
    ],
-   "proof": "",
+   "proof": "aaa6340 : defects.sh, 72 534 plantes sur 4 sites, 0 flottante, vehicules poses ; docs/preuves/T035.md",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-19",
+   "rev": "aaa63401f85d8fe82be4d8c238868370ab7c2115"
   },
   {
    "id": "T036",
@@ -2027,17 +2030,18 @@
    "id": "T131",
    "milestone": "M6",
    "title": "Empaqueter une version jouable et la valider (audit S-018)",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "E15"
    ],
    "depends": [
     "T039"
    ],
-   "proof": "",
+   "proof": "673b9b4 : paquet Win64, transitions et gait PASS hors editeur ; docs/preuves/T131.md",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-19",
+   "rev": "673b9b49d7432952b4c393613afb1b68a966deac"
   },
   {
    "id": "T132",
@@ -3061,6 +3065,21 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-19"
+  },
+  {
+   "id": "T195",
+   "milestone": "M3",
+   "title": "Sol-orbite plus fluide : montee plus rapide sous le debut de l'espace, images longues (984 ms) a supprimer, rentree de l'hybride (suite de T022)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D7",
+    "C12"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-19"
   }
  ],
  "criteria": [
@@ -3103,8 +3122,8 @@
   {
    "id": "A7",
    "text": "Aucun défaut flagrant : fissures de LOD, apparition brutale, flottement d'objets, scintillement",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "Chasse aux defauts automatisee, aucun objet flottant (T035) ; docs/preuves/T035.md"
   },
   {
    "id": "A8",
@@ -3277,8 +3296,8 @@
   {
    "id": "C12",
    "text": "Transitions sans à-coups entre tous les états",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "Scenario des transitions avec mesure camjump, vehicules en fondu (T018) ; docs/preuves/T018.md"
   },
   {
    "id": "C13",
@@ -3343,8 +3362,8 @@
   {
    "id": "D7",
    "text": "Passage continu sol → orbite → sol, sans chargement",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "Aller-retour sol-orbite-sol en hybride sans chargement (T022) ; docs/preuves/T022.md"
   },
   {
    "id": "D8",
@@ -3655,8 +3674,8 @@
   {
    "id": "E15",
    "text": "Version empaquetée qui démarre hors de l’éditeur et passe les scénarios",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "Version empaquetee qui demarre hors editeur et passe deux scenarios (T131) ; docs/preuves/T131.md"
   },
   {
    "id": "G23",

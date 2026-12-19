@@ -4,7 +4,7 @@
 
 État au 2026-12-19 : moteur **Unreal 5.9**, branche `agent/claude/T183-ue59`. `verify.sh` vert sur `eb95dfa` ; ce résultat historique ne vérifie pas les modifications locales actuelles.
 
-L0 atteint. L1 : 6/10 (E2, E3, E5, B9, E8, E14 à 1, révision c7ed707, preuve docs/preuves/L1_B9_E14_E8.md). Restent D7 (sol-orbite-sol), C12 (transitions), A7 (défauts flagrants), E15 (version empaquetée) : reprendre par D7. Suites notées pour le niveau 2 : T192 (régulateur bloqué au plancher 0,4, important), T193, T194. T037 et T184 restent bloquées à la clôture Git.
+L0 et L1 atteints (19/12, 10/10 ; preuves L1_B9_E14_E8.md, T022.md, T018.md, T131.md, T035.md). L2 en cours (monde peuplé, 18 critères à 1) : `python Scripts/agent/lots.py`. Avant chaque empaquetage : compilation avec -DisableAdaptiveUnity. Paquet : RunUAT BuildCookRun vers Saved/Package (réglages dans DefaultGame.ini). Suites niveau 2 : T192 (régulateur bloqué à 0,4), T193, T194, T195. Le titulaire autorise l'agent à ouvrir et fermer l'éditeur (19/12) ; jugement visuel du titulaire à demander pour le passage de L1.
 
 T188 : documentation active actualisée pour 5.9 ; inventaire des dépendances régénéré. Clôture bloquée par `tasks.py done` : `.uproject` et `PlanetBiomeExtentTests.cpp` portent des modifications préexistantes non enregistrées. Les examiner avant clôture, sans les inclure dans un commit documentaire. La réservation `build` de l'agent précédent a été libérée sur ordre du titulaire ; l'état des ressources doit être contrôlé avant chaque compilation.
 
@@ -26,6 +26,17 @@ Le cadre de spécification alterne avec le jeu, hors lots.
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-19 — L1 atteint : E15 et A7 à 1 (T131, T035)
+
+- Version empaquetée Win64 (3,6 Go) : démarre hors de l'éditeur, scénarios transitions et gait PASS. Cuisson limitée à la carte, /ToolsetRegistry exclu.
+- Chasse aux défauts : 72 534 plantes sur 4 sites, aucune flottante ; véhicules posés.
+
+### 2026-12-19 — L1 : D7 et C12 à 1 (T022, T018)
+
+- Hybride sol → 20,2 km → sol sans chargement (vitesse croissante au-dessus du début de l'espace).
+- Mesure `camjump` dans les scénarios ; fondu de caméra en montant et descendant des véhicules (5,4 m de coupe → 7,7 cm par image) ; scénario des transitions vert à 60 cm.
+- Premier empaquetage en échec : masquages de noms (`Look`, `Bindings`) visibles seulement en compilation groupée, corrigés.
 
 ### 2026-12-19 — L1 : B9, E14, E8 à 1 (T026, T119, T048)
 

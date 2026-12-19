@@ -17,7 +17,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | A4 | Ciel physique, nuages volumétriques, perspective atmosphérique cohérents du sol à l'orbite | 2 | captures sol et orbite 0.1.0 |
 | A5 | Eau crédible vue de dessus (vagues, profondeur, écume) | 1 | matériau créé |
 | A6 | Rendu sous-marin (teinte, atténuation, lumière, particules) | 2 | Capture PIE : absorption par couleur selon distance et profondeur, surface vue d'en dessous ; ni particules ni caustiques (T154) |
-| A7 | Aucun défaut flagrant : fissures de LOD, apparition brutale, flottement d'objets, scintillement | 0 |  |
+| A7 | Aucun défaut flagrant : fissures de LOD, apparition brutale, flottement d'objets, scintillement | 1 | Chasse aux defauts automatisee, aucun objet flottant (T035) ; docs/preuves/T035.md |
 | A8 | Grain de sable et sable mouillé par les vagues crédibles à 1 m (matériau) | 0 |  |
 | A9 | Assets au standard visé (photoréaliste, PBR, LOD ou Nanite) ; aucun placeholder sans remplaçant prévu | 0 |  |
 
@@ -56,7 +56,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | C9 | Nage sous-marine : plonger, remonter, direction 3D, animation, souffle | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : plongee a -7,2 m, souffle 0,92, remontee ; rendu sous l'eau defectueux (A6) |
 | C10 | EVA en orbite : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage | 1 | playtest PIE 2026-12-12 : apesanteur, poussée, rentrée et atterrissage ; pas de combinaison |
 | C11 | Ragdoll et relevé | 1 | PIE : ragdoll puis relevé changent d'état ; visuel non contrôlé |
-| C12 | Transitions sans à-coups entre tous les états | 0 |  |
+| C12 | Transitions sans à-coups entre tous les états | 1 | Scenario des transitions avec mesure camjump, vehicules en fondu (T018) ; docs/preuves/T018.md |
 | C13 | Tenues et accessoires visibles sur le personnage (plusieurs au choix) | 0 |  |
 | C14 | Cheveux longs simulés : inertie, collisions, vent | 2 | PIE : coupe longue simulée (captures repos, course, arrêt), vent commun, collisions avec le corps ; 75 000 mèches |
 | C15 | Vêtements qui réagissent au vent et au mouvement | 0 |  |
@@ -72,7 +72,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | D4 | Véhicule hybride (sustentation et vol) | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : hybride 3222 cm/s puis vol (modele provisoire) |
 | D5 | Monter et descendre de chaque véhicule sans blocage | 2 | playtest PIE 2026-12-12 : montée et descente des cinq véhicules |
 | D6 | Tour complet de la planète sans perte de gravité ni chute sous le sol | 2 | 8cce3ef docs/preuves/T184.md : vol jeu autonome 100 km, 169 km a 520 m/s, hauteur sol min 884 m, aucune perte de gravite ni chute, 178 recentrages, trame max 53,7 ms |
-| D7 | Passage continu sol → orbite → sol, sans chargement | 0 |  |
+| D7 | Passage continu sol → orbite → sol, sans chargement | 1 | Aller-retour sol-orbite-sol en hybride sans chargement (T022) ; docs/preuves/T022.md |
 | D8 | Dérapage contrôlable au frein à main sur les véhicules terrestres | 2 | playtest PIE 2026-12-12 : même virage, dérive 6 degrés sans frein à main, 35 avec |
 | D9 | Personnage assis et visible dans chaque véhicule, entrée et sortie animées | 1 | PIE 2026-12-12 : conducteur assis visible dans le buggy (capture), voiture de sport vitres opaques ; un pied dépasse ; bateau, avion, hybride sans cockpit ; entrée/sortie non animées |
 | D10 | Vélo, moto, voiture, course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin, avec intérieur | 0 |  |
@@ -98,7 +98,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E12 | Une même graine redonne le même monde (relief, végétation, météo, placements), aussi depuis la ligne de commande des essais | 2 | test et scenario a graine imposee ; faune et placements futurs a brancher ; la meteo depend du temps ecoule |
 | E13 | Panneau d’informations affichable : humidité (air et surfaces), température, déplacement (direction, vitesse), vent, pluie, neige et courant (direction, force), luminosité ; valeurs exactes et testées | 2 | vu à pied ; courant et véhicules non vus ; lux et humidité de l'air sont des estimations de jeu |
 | E14 | Touches, sensibilité de la souris et manette réglables depuis le menu, réglages conservés | 1 | Touches et sensibilites reglables dans le menu et conservees (T119) ; docs/preuves/L1_B9_E14_E8.md |
-| E15 | Version empaquetée qui démarre hors de l’éditeur et passe les scénarios | 0 |  |
+| E15 | Version empaquetée qui démarre hors de l’éditeur et passe les scénarios | 1 | Version empaquetee qui demarre hors editeur et passe deux scenarios (T131) ; docs/preuves/T131.md |
 
 ## F. Ingénierie
 
