@@ -142,3 +142,7 @@ cela demande une relecture (T139).
 | D126 | 91 | question | Parcourir les plugins du moteur et lister ceux qui seraient utiles, avec leur usage | R95 | T186 |
 | D127 | 92 | validation | Activer tous les plugins de la liste (véhicules modulaires, destruction Chaos, volumétrie, audio procédural, mesure, monde peuplé, GeoReferencing, Water, NeuralRendering) | R95 | T186 |
 | D128 | 93 | changement | Mettre à jour la documentation devenue obsolète après le passage à Unreal 5.9 | R98 | T188 |
+| D129 | 93 | correction | Tous les composants à jour pour Unreal 5.9 ; TerrainDesigner ne doit plus avertir qu'il est fait pour 5.8 | R92 | T183 |
+| D130 | 94 | changement | Reprendre le travail laissé par l'agent lancé par le titulaire pendant la recharge des crédits | R94 | T184, T037, T188 |
+| D131 | 95 | changement | Commiter tout ce qui reste dans l'arbre de travail | — | — |
+| D132 | 96 | validation | La voiture de sport se comporte bien dans l'éditeur | R90 | T180 |

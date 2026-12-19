@@ -2835,15 +2835,16 @@
    "id": "T180",
    "milestone": "M3",
    "title": "Voiture de sport : comportement anormal au demarrage (R90)",
-   "status": "blocked",
+   "status": "done",
    "agent": "",
    "criteria": [
     "D1"
    ],
    "depends": [],
-   "proof": "",
-   "note": "Corrige (4fb5fed, docs/preuves/T180.md), a juger en jeu par le titulaire",
-   "updated": "2026-12-15"
+   "proof": "Validé par le titulaire dans l'éditeur le 2026-12-19 : « elle se comporte bien » ; assets SportsCar commités en 9086f7e",
+   "note": "",
+   "updated": "2026-12-19",
+   "rev": "b13ae6a0dd1d710a463497c40d077763c5f850c9"
   },
   {
    "id": "T181",

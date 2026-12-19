@@ -4,14 +4,14 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**90 / 188 tâches vérifiées.**
+**91 / 188 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 30 / 38 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 10 / 11 |
 | M2 | Déplacements (Apex, escalade, plongée) | 11 / 30 |
-| M3 | Véhicules, orbite et EVA | 3 / 11 |
+| M3 | Véhicules, orbite et EVA | 4 / 11 |
 | M4 | Richesse des environnements | 6 / 22 |
 | M5 | Rendu photoréaliste | 4 / 16 |
 | M6 | Performance et finition | 3 / 12 |
@@ -117,7 +117,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T059 · Dérapage au frein à main (pneus arrière, couple, aide au contre-braquage) — D8
 - [ ] T060 · Personnage au volant : sièges, pose assise, entrée et sortie — D9 — Remise à faire le 13/12 : marquée en cours sans réservation active.
 - [!] T179 · Vehicules : effets de particules et comportement propres a chacun (R89) — D1, D2, D3, D4 — Corrige (027533c, docs/preuves/T179.md), a juger en jeu par le titulaire
-- [!] T180 · Voiture de sport : comportement anormal au demarrage (R90) — D1 — Corrige (4fb5fed, docs/preuves/T180.md), a juger en jeu par le titulaire
+- [x] T180 · Voiture de sport : comportement anormal au demarrage (R90) — D1
 - [!] T181 · Entree atmospherique : calcul juste, effet epousant la forme de l'objet dans le sens du deplacement (R91) — D7 — Corrige (eda5b4a, docs/preuves/T181.md), a juger en jeu par le titulaire
 
 ## M4 — Richesse des environnements

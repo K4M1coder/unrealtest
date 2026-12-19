@@ -21,7 +21,7 @@ Le cadre de spécification alterne avec le jeu, hors lots.
 
 ### Attend le titulaire
 - Exception de `factory/specfactory/inventory.py` (ligne 36) retombée après T165 : `python -m specfactory cases .` dans `factory/`.
-- Voiture de sport à vérifier dans l'éditeur ; TerrainDesigner (tiers, 5.8) à adapter à 5.9 ou non.
+- (Réglé le 19/12 : voiture de sport validée par le titulaire, T180 close ; TerrainDesigner déclaré 5.9.)
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
