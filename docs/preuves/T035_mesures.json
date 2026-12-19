@@ -1,0 +1,186 @@
+{
+ "radius_cm": 10000000.0,
+ "start": {
+  "plants_checked": 6806,
+  "floating": 0,
+  "buried": 0,
+  "worst_float_cm": 13,
+  "floating_examples": [],
+  "buried_examples": [],
+  "vehicles": [
+   {
+    "name": "PlanetCraft",
+    "gap_cm": 7,
+    "distance_m": 15
+   },
+   {
+    "name": "PlanetCraft",
+    "gap_cm": 5,
+    "distance_m": 25
+   },
+   {
+    "name": "PlanetCraft",
+    "gap_cm": 238,
+    "distance_m": 53
+   },
+   {
+    "name": "BP_VehicleAdvOffroadCar_C",
+    "gap_cm": -2,
+    "distance_m": 14
+   },
+   {
+    "name": "BP_VehicleAdvSportsCar_C",
+    "gap_cm": 18,
+    "distance_m": 13
+   }
+  ],
+  "character_gap_cm": 91,
+  "tiles": 148,
+  "plants": 52761
+ },
+ "forest": {
+  "plants_checked": 20551,
+  "floating": 0,
+  "buried": 0,
+  "worst_float_cm": 1,
+  "floating_examples": [],
+  "buried_examples": [],
+  "vehicles": [
+   {
+    "name": "PlanetCraft",
+    "gap_cm": 7,
+    "distance_m": 26870
+   },
+   {
+    "name": "PlanetCraft",
+    "gap_cm": 5,
+    "distance_m": 26845
+   },
+   {
+    "name": "PlanetCraft",
+    "gap_cm": 238,
+    "distance_m": 26882
+   }
+  ],
+  "character_gap_cm": 86,
+  "tiles": 157,
+  "plants": 59019
+ },
+ "beach": {
+  "plants_checked": 7283,
+  "floating": 0,
+  "buried": 0,
+  "worst_float_cm": 0,
+  "floating_examples": [],
+  "buried_examples": [],
+  "vehicles": [
+   {
+    "name": "PlanetCraft",
+    "gap_cm": 7,
+    "distance_m": 43372
+   },
+   {
+    "name": "PlanetCraft",
+    "gap_cm": 5,
+    "distance_m": 43405
+   },
+   {
+    "name": "PlanetCraft",
+    "gap_cm": 238,
+    "distance_m": 43381
+   }
+  ],
+  "character_gap_cm": 89,
+  "tiles": 163,
+  "plants": 18053
+ },
+ "rock": {
+  "plants_checked": 37894,
+  "floating": 0,
+  "buried": 45,
+  "worst_float_cm": 8,
+  "floating_examples": [],
+  "buried_examples": [
+   {
+    "mesh": "SM_Rock_F",
+    "gap_cm": -411,
+    "distance_m": 3974
+   },
+   {
+    "mesh": "SM_Rock_F",
+    "gap_cm": -433,
+    "distance_m": 3849
+   },
+   {
+    "mesh": "SM_Rock_F",
+    "gap_cm": -698,
+    "distance_m": 3288
+   },
+   {
+    "mesh": "SM_Rock_F",
+    "gap_cm": -535,
+    "distance_m": 2408
+   },
+   {
+    "mesh": "SM_Rock_F",
+    "gap_cm": -528,
+    "distance_m": 2681
+   },
+   {
+    "mesh": "SM_Rock_F",
+    "gap_cm": -851,
+    "distance_m": 3246
+   },
+   {
+    "mesh": "SM_Rock_F",
+    "gap_cm": -621,
+    "distance_m": 3186
+   },
+   {
+    "mesh": "SM_Rock_F",
+    "gap_cm": -693,
+    "distance_m": 3190
+   },
+   {
+    "mesh": "SM_Rock_F",
+    "gap_cm": -802,
+    "distance_m": 2959
+   },
+   {
+    "mesh": "SM_Rock_F",
+    "gap_cm": -562,
+    "distance_m": 214
+   },
+   {
+    "mesh": "SM_Rock_F",
+    "gap_cm": -872,
+    "distance_m": 1232
+   },
+   {
+    "mesh": "SM_Rock_F",
+    "gap_cm": -766,
+    "distance_m": 2862
+   }
+  ],
+  "vehicles": [
+   {
+    "name": "PlanetCraft",
+    "gap_cm": 7,
+    "distance_m": 56264
+   },
+   {
+    "name": "PlanetCraft",
+    "gap_cm": 5,
+    "distance_m": 56285
+   },
+   {
+    "name": "PlanetCraft",
+    "gap_cm": 238,
+    "distance_m": 56242
+   }
+  ],
+  "character_gap_cm": 116,
+  "tiles": 188,
+  "plants": 49970
+ }
+}
