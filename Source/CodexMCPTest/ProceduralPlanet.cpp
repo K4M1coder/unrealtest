@@ -11,11 +11,13 @@
 #include "ChaosWheeledVehicleMovementComponent.h"
 #include "Components/ChildActorComponent.h"
 #include "ProceduralMeshComponent.h"
+#include "PlanetMoves.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Async/Async.h"
 #include "Engine/World.h"
 #include "Engine/DirectionalLight.h"
 #include "Components/SkyAtmosphereComponent.h"
+#include "Components/VolumetricCloudComponent.h"
 #include "PlanetAir.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -192,6 +194,7 @@ namespace
 				Tint = FPlanetShape::GroundTint(Here);
 				Tint.A = PlanetWetness::ShoreBaseline(Shape.Climate(Dirs[I], Heights[I]), Here, Heights[I]);
 			});
+		Data->LandFrom = PlanetDetail::ParentShape(Data->Land.Vertices, LandQuads);
 
 		if (MinHeight < 60.0)
 		{
@@ -529,14 +532,37 @@ void AProceduralPlanet::SinkAtmosphereGround()
 			MapAir = PlanetAir::FAir{ Sky->BottomRadius, Sky->AtmosphereHeight, Sky->RayleighScatteringScale,
 				Sky->RayleighExponentialDistribution, Sky->MieScatteringScale, Sky->MieExponentialDistribution };
 		}
-		const PlanetAir::FAir Fit = PlanetAir::Fitted(MapAir.GetValue(), Radius / 100000.0, AtmosphereHeight / 100000.0);
+		// The air reaches at least where space begins: under it the sky stays blue around the clouds.
+		const double SpaceStart = SpaceBase() + PlanetMoves::SpaceAltitude;
+		const PlanetAir::FAir Fit = PlanetAir::Thickened(
+			PlanetAir::Fitted(MapAir.GetValue(), Radius / 100000.0, FMath::Max(double(AtmosphereHeight), SpaceStart) / 100000.0),
+			SpaceStart / 300000.0);
 		const PlanetAir::FAir Deep = PlanetAir::Sunk(Fit, (Radius - Shape.OceanDepth - 1000.0) / 100000.0);
 		Sky->SetBottomRadius(float(Deep.BottomKm));
 		Sky->SetAtmosphereHeight(float(Deep.HeightKm));
 		Sky->SetRayleighScatteringScale(float(Deep.Rayleigh));
 		Sky->SetMieScatteringScale(float(Deep.Mie));
+		Sky->SetRayleighExponentialDistribution(float(Deep.RayleighScaleKm));
+		Sky->SetMieExponentialDistribution(float(Deep.MieScaleKm));
 		// Its centre is the planet's.
 		It->SetActorLocation(GetActorLocation(), false, nullptr, ETeleportType::TeleportPhysics);
+
+		// The clouds stand on the atmosphere's ground, sunk under the sea bed: their altitudes are counted from it.
+		const double SunkKm = Fit.BottomKm - Deep.BottomKm;
+		for (TActorIterator<AVolumetricCloud> Cloud(GetWorld()); Cloud; ++Cloud)
+		{
+			if (UVolumetricCloudComponent* Layer = Cloud->FindComponentByClass<UVolumetricCloudComponent>())
+			{
+				// Under the ceiling of the planes, so they can fly through the clouds and over them.
+				const double Top = FMath::Min(double(CloudTopKm), SpaceStart / 100000.0 - 0.1);
+				const double Bottom = FMath::Min(double(CloudBaseKm), Top - 0.3);
+				Layer->SetLayerBottomAltitude(float(SunkKm + Bottom));
+				Layer->SetLayerHeight(float(Top - Bottom));
+				// Seen from a plane the far clouds must still be there.
+				Layer->SetTracingMaxDistance(60.f);
+				Layer->SetTracingStartMaxDistance(400.f);
+			}
+		}
 	}
 }
 
@@ -775,6 +801,23 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 			UProceduralMeshComponent* Mesh = Pair.Value.Mesh.Get();
 			if (Mesh && Mesh->GetNumSections() > 2) Mesh->SetMeshSectionVisible(2, !bUnder);
 		}
+	}
+	// Where the viewer will be in two seconds; fast, more squares are built at once.
+	const double Dt = FMath::Max(double(DeltaSeconds), 1.0e-3);
+	const FVector Velocity = bHasLastView ? (Local - LastView) / Dt : FVector::ZeroVector;
+	LastView = Local;
+	bHasLastView = true;
+	const double Fast = Velocity.Size();
+	// A recentring or a teleport is not a speed.
+	if (Fast > 200.0 && Fast < 2.0e5)
+	{
+		AheadView = Local + Velocity.GetClampedToMaxSize(1.0e5) * 2.0;
+		BuildSlots = Fast > 6000.0 ? MaxInFlight * 2 : MaxInFlight;
+	}
+	else
+	{
+		AheadView = FVector::ZeroVector;
+		BuildSlots = MaxInFlight;
 	}
 	UpdateTerrain(Local);
 	UpdateScatter(Local);
@@ -1041,7 +1084,7 @@ void AProceduralPlanet::Request(const FPlanetKey& Key)
 {
 	FChunk& Chunk = Chunks.FindOrAdd(Key);
 	Chunk.LastUsed = Frame;
-	if (!Chunk.bBuilt && !Chunk.Pending.IsValid() && InFlight < MaxInFlight)
+	if (!Chunk.bBuilt && !Chunk.Pending.IsValid() && InFlight < BuildSlots)
 	{
 		++InFlight;
 		Chunk.Pending = Async(EAsyncExecution::ThreadPool, [S = Shape, Key]() { return BuildChunk(S, Key); });
@@ -1082,7 +1125,12 @@ bool AProceduralPlanet::Resolve(const FPlanetKey& Key, const FVector& LocalView,
 
 	// At the true height of the square: standing on a summit, the ground under the feet is at hand.
 	const FVector2D Ground = GroundOf(Key);
-	const double Distance = PlanetDetail::TileDistance(LocalView, KeyDir(Key, 0.5, 0.5), Shape.Radius, Ground.X, Ground.Y, Size);
+	double Distance = PlanetDetail::TileDistance(LocalView, KeyDir(Key, 0.5, 0.5), Shape.Radius, Ground.X, Ground.Y, Size);
+	// The ground the viewer is heading for is refined before he gets there.
+	if (!AheadView.IsZero())
+	{
+		Distance = FMath::Min(Distance, PlanetDetail::TileDistance(AheadView, KeyDir(Key, 0.5, 0.5), Shape.Radius, Ground.X, Ground.Y, Size));
+	}
 
 	if (Key.Level < FinestLevel && Distance < Size * SplitDistance * Governor.Factor)
 	{
@@ -1111,7 +1159,7 @@ void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
 		FChunk& Chunk = Pair.Value;
 		if (Uploads < MaxUploadsPerFrame && Chunk.Pending.IsValid() && Chunk.Pending.IsReady())
 		{
-			Upload(Pair.Key, Chunk, *Chunk.Pending.Get());
+			Upload(Pair.Key, Chunk, Chunk.Pending.Get());
 			Chunk.Pending.Reset();
 			--InFlight;
 			++Uploads;
@@ -1141,6 +1189,13 @@ void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
 		UProceduralMeshComponent* Mesh = Chunk.Mesh.Get();
 		if (Mesh && bShow != Chunk.bVisible)
 		{
+			if (bShow && Chunk.Data.IsValid() && Chunk.Data->LandFrom.Num() == Chunk.Data->Land.Vertices.Num())
+			{
+				// A finer square takes over from its parent: it starts in the parent's shape.
+				Mesh->UpdateMeshSection_LinearColor(0, Chunk.Data->LandFrom, TArray<FVector>(), TArray<FVector2D>(), TArray<FVector2D>(),
+					TArray<FVector2D>(), TArray<FVector2D>(), TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
+				Chunk.MorphStart = GetWorld()->GetTimeSeconds();
+			}
 			Mesh->SetVisibility(bShow);
 			Mesh->SetCollisionEnabled(bShow && Pair.Key.Level >= FinestLevel - 1 ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
 			Chunk.bVisible = bShow;
@@ -1156,11 +1211,48 @@ void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
 		if (UProceduralMeshComponent* M = Chunks[Key].Mesh.Get()) M->DestroyComponent();
 		Chunks.Remove(Key);
 	}
+	MorphSquares();
 }
 
-void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const FPlanetChunkData& Data)
+void AProceduralPlanet::MorphSquares()
 {
+	constexpr double MorphSeconds = 0.45;
+	const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+	for (auto& Pair : Chunks)
+	{
+		FChunk& Chunk = Pair.Value;
+		if (Chunk.MorphStart < 0.0) continue;
+		UProceduralMeshComponent* Mesh = Chunk.Mesh.Get();
+		if (!Mesh || !Chunk.Data.IsValid())
+		{
+			Chunk.MorphStart = -1.0;
+			continue;
+		}
+		const double T = FMath::Clamp((Now - Chunk.MorphStart) / MorphSeconds, 0.0, 1.0);
+		const TArray<FVector>& To = Chunk.Data->Land.Vertices;
+		if (T >= 1.0 || !Chunk.bVisible)
+		{
+			Mesh->UpdateMeshSection_LinearColor(0, To, TArray<FVector>(), TArray<FVector2D>(), TArray<FVector2D>(),
+				TArray<FVector2D>(), TArray<FVector2D>(), TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
+			Chunk.MorphStart = -1.0;
+			continue;
+		}
+		const double A = FMath::SmoothStep(0.0, 1.0, T);
+		const TArray<FVector>& From = Chunk.Data->LandFrom;
+		TArray<FVector> Blend;
+		Blend.SetNumUninitialized(To.Num());
+		for (int32 i = 0; i < To.Num(); ++i) Blend[i] = From[i] + (To[i] - From[i]) * A;
+		Mesh->UpdateMeshSection_LinearColor(0, Blend, TArray<FVector>(), TArray<FVector2D>(), TArray<FVector2D>(),
+			TArray<FVector2D>(), TArray<FVector2D>(), TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
+	}
+}
+
+void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const TSharedPtr<FPlanetChunkData>& Shared)
+{
+	const FPlanetChunkData& Data = *Shared;
 	const bool bCollide = Key.Level >= FinestLevel - 1;
+	// Squares with collision never morph: moving their vertices would cook their collision again every frame.
+	if (!bCollide && Key.Level > RootLevel) Chunk.Data = Shared;
 	UProceduralMeshComponent* Mesh = NewObject<UProceduralMeshComponent>(this, NAME_None, RF_Transient);
 	Mesh->SetMobility(EComponentMobility::Movable);
 	Mesh->bUseAsyncCooking = true;

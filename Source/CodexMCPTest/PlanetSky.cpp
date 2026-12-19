@@ -16,6 +16,11 @@ namespace
 	TAutoConsoleVariable<float> CVarWater(TEXT("planet.Water"), -1.f,
 		TEXT("Water on the ground and leaves, 0 parched to 1 waterlogged; -1 follows the weather."));
 	TAutoConsoleVariable<float> CVarSnowCover(TEXT("planet.SnowCover"), -1.f, TEXT("Settled snow, 0 to 1; -1 follows the weather."));
+	// The cloud material of the map was tuned for the 3 km planet and its 180 m layer; these fit the big one.
+	TAutoConsoleVariable<float> CVarCloudScale(TEXT("planet.CloudScale"), 128.f, TEXT("Size of the cloud pattern (Layout_CloudGlobalScale; the engine's Earth: 256)."));
+	TAutoConsoleVariable<float> CVarCloudDensity(TEXT("planet.CloudDensity"), 0.02f, TEXT("Density of the clouds (Cloud_GlobalDensity; the engine's Earth: 0.008)."));
+	TAutoConsoleVariable<FString> CVarCloudType(TEXT("planet.CloudType"), TEXT("0.3,0.7,1,2"),
+		TEXT("Cloud type of each channel of the cloud pattern, then the alpha (Layout_CloudType)."));
 
 	/** Share of the sunlight an overcast sky takes away. */
 	constexpr float Overcast = 0.65f;
@@ -77,6 +82,21 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, bool 
 	Grade->BlendWeight = Closed;
 	if (Clouds)
 	{
+		const FString Look = FString::Printf(TEXT("%g|%g|%s"), CVarCloudScale.GetValueOnGameThread(), CVarCloudDensity.GetValueOnGameThread(),
+			*CVarCloudType.GetValueOnGameThread());
+		if (Look != CloudLook)
+		{
+			CloudLook = Look;
+			Clouds->SetScalarParameterValue(TEXT("Layout_CloudGlobalScale"), CVarCloudScale.GetValueOnGameThread());
+			Clouds->SetScalarParameterValue(TEXT("Cloud_GlobalDensity"), CVarCloudDensity.GetValueOnGameThread());
+			TArray<FString> Parts;
+			CVarCloudType.GetValueOnGameThread().ParseIntoArray(Parts, TEXT(","));
+			if (Parts.Num() == 4)
+			{
+				Clouds->SetVectorParameterValue(TEXT("Layout_CloudType"), FLinearColor(FCString::Atof(*Parts[0]), FCString::Atof(*Parts[1]),
+					FCString::Atof(*Parts[2]), FCString::Atof(*Parts[3])));
+			}
+		}
 		Clouds->SetScalarParameterValue(TEXT("Cloud_GlobalCoverage"), FMath::Lerp(ClearCoverage, ClosedCoverage, Closed));
 		Clouds->SetScalarParameterValue(TEXT("StormClouds"), Current.Rain * Ground);
 	}

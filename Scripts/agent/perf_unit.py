@@ -96,11 +96,10 @@ def scenario():
     yield 2.0
     sim(unreal.Vector2D(1, 0), False, False, True, False, False)
     yield 6.0
-    sim(unreal.Vector2D(1, 0), True, False, True, False, False)
-    yield 6.0
-    sim(unreal.Vector2D(1, 0), False, False, True, False, False)
-    yield 4.0
+    pilot = C.autopilot_on(plane, planet)
+    yield 10.0
     yield from capture('plane', 20.0)
+    C.autopilot_off(pilot)
     unreal.PlanetInput.clear_simulation()
     C.results['complete'] = True
     C.save()

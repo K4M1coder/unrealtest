@@ -63,6 +63,8 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<class UMaterialInstanceDynamic> Clouds;
+	/** The cloud settings last sent to the material (planet.Cloud* variables). */
+	FString CloudLook;
 
 	UPROPERTY()
 	TObjectPtr<class UPostProcessComponent> Grade;

@@ -182,3 +182,29 @@ bool FPlanetGovernorTest::RunTest(const FString&)
 }
 
 #endif
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetParentShapeTest, "CodexMCPTest.Detail.ParentShape", DetailTestFlags)
+bool FPlanetParentShapeTest::RunTest(const FString&)
+{
+	// A 2 x 2 grid (one parent quad) with a bump in every vertex but the corners, then its 4 skirts of 3 points.
+	constexpr int32 Quads = 2, N = Quads + 1;
+	TArray<FVector> V;
+	for (int32 j = 0; j < N; ++j)
+		for (int32 i = 0; i < N; ++i)
+			V.Add(FVector(i * 100.0, j * 100.0, (i % 2 || j % 2) ? 50.0 : i * 10.0 + j * 20.0));
+	const int32 Grid = V.Num();
+	for (int32 Edge = 0; Edge < 4; ++Edge)
+		for (int32 k = 0; k < N; ++k) V.Add(FVector(0.0, 0.0, -1000.0 - Edge * 10 - k));
+	const TArray<FVector> From = PlanetDetail::ParentShape(V, Quads);
+	TestEqual(TEXT("one start point per vertex"), From.Num(), V.Num());
+	if (From.Num() != V.Num()) return false;
+	TestEqual(TEXT("corners stay"), From[0], V[0]);
+	TestEqual(TEXT("corners stay (far)"), From[8], V[8]);
+	TestEqual(TEXT("edge middle on the parent edge"), From[1], (V[0] + V[2]) * 0.5);
+	TestEqual(TEXT("left edge middle"), From[3], (V[0] + V[6]) * 0.5);
+	// The parent cut its quad along (1,0)-(0,1) in its own units: (2,0)-(0,2) here.
+	TestEqual(TEXT("centre on the parent's diagonal"), From[4], (V[2] + V[6]) * 0.5);
+	// Skirt edge 0 hangs under row 0: its middle point moves with grid vertex 1.
+	TestEqual(TEXT("skirt follows its vertex"), From[Grid + 1], V[Grid + 1] + (From[1] - V[1]));
+	return true;
+}

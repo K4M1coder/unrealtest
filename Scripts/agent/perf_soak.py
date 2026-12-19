@@ -29,11 +29,8 @@ def scenario():
     def tick(dt):
         clock['t'] += dt
         if state['flying']:
-            loc = plane.get_actor_location()
-            ahead = loc + plane.get_actor_forward_vector() * 400000.0
-            alt = planet.altitude_at(loc)
-            target = max(planet.ground_at(ahead), planet.ground_at(loc), 0.0) + 50000.0
-            sim(unreal.Vector2D(1, 0), alt < max(target, 100000.0), alt > target + 40000.0, True, False, False)
+            pull, push = C.autopilot_stick(plane, planet)
+            sim(unreal.Vector2D(1, 0), pull, push, True, False, False)
         if clock['t'] - clock['mark'] >= 60.0:
             clock['mark'] = clock['t']
             recent = [f[1] for f in C.frames[-1800:]]
@@ -67,8 +64,6 @@ def scenario():
             comp.enter_vehicle(plane)
             yield 2.0
             sim(unreal.Vector2D(1, 0), False, False, True, False, False)
-            yield 6.0
-            sim(unreal.Vector2D(1, 0), True, False, True, False, False)
             yield 6.0
             state['flying'] = True
             yield 60.0

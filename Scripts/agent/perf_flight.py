@@ -26,10 +26,9 @@ def scenario():
     sim = unreal.PlanetInput.simulate
     sim(unreal.Vector2D(1, 0), False, False, True, False, False)
     yield 6.0
-    sim(unreal.Vector2D(1, 0), True, False, True, False, False)
-    yield 6.0
-    sim(unreal.Vector2D(1, 0), False, False, True, False, False)
-    yield 3.0
+    climb = C.autopilot_on(plane, planet)
+    yield 9.0
+    C.autopilot_off(climb)
 
     R = C.RADIUS
     start_dir = planet.direction_at(plane.get_actor_location())
@@ -39,12 +38,8 @@ def scenario():
     def autopilot(dt):
         state['t'] += dt
         loc = plane.get_actor_location()
-        ahead = loc + plane.get_actor_forward_vector() * 400000.0
         alt = planet.altitude_at(loc)
-        target = max(planet.ground_at(ahead), planet.ground_at(loc), 0.0) + 50000.0
-        target = max(target, 100000.0)
-        pull = alt < target
-        push = alt > target + 40000.0
+        pull, push = C.autopilot_stick(plane, planet)
         sim(unreal.Vector2D(1, 0), pull, push, True, False, False)
         if state['t'] >= state['next']:
             state['next'] += 1.0

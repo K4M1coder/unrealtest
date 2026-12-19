@@ -48,3 +48,30 @@ def start(scenario):
             unreal.SystemLibrary.execute_console_command(world(), 'quit')
             unreal.unregister_slate_post_tick_callback(handle)
     handle = unreal.register_slate_post_tick_callback(tick)
+
+
+def autopilot_stick(plane, planet, above=50000.0, floor=100000.0, band=40000.0):
+    """Stick for the aerobatic plane (pitch rate, not climb): pull while too low and the nose under 25 degrees,
+    push while too high and the nose over -20 degrees, else hands off (the plane levels itself)."""
+    import math
+    loc = plane.get_actor_location()
+    up = (loc - planet.get_actor_location()).normal()
+    nose = math.degrees(math.asin(max(-1.0, min(1.0, plane.get_actor_forward_vector().dot(up)))))
+    ahead = loc + plane.get_actor_forward_vector() * 400000.0
+    alt = planet.altitude_at(loc)
+    target = max(max(planet.ground_at(ahead), planet.ground_at(loc), 0.0) + above, floor)
+    return (alt < target and nose < 25.0), (alt > target + band and nose > -20.0)
+
+
+def autopilot_on(plane, planet):
+    """Full throttle with afterburner, stick from autopilot_stick, every frame until autopilot_off."""
+    def hook(dt):
+        pull, push = autopilot_stick(plane, planet)
+        unreal.PlanetInput.simulate(unreal.Vector2D(1, 0), pull, push, True, False, False)
+    hooks.append(hook)
+    return hook
+
+
+def autopilot_off(hook):
+    if hook in hooks:
+        hooks.remove(hook)

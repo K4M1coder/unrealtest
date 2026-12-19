@@ -61,3 +61,32 @@ void PlanetDetail::ReliefFromRadius(double Radius, double& MountainHeight, doubl
 	MountainHeight = FMath::Clamp(0.015 * Radius, 20000.0, 885000.0);
 	OceanDepth = FMath::Clamp(0.3 * MountainHeight, 6000.0, 1100000.0);
 }
+
+TArray<FVector> PlanetDetail::ParentShape(const TArray<FVector>& V, int32 Quads)
+{
+	const int32 N = Quads + 1;
+	TArray<FVector> From = V;
+	if (V.Num() < N * N) return From;
+	auto At = [&V, N](int32 i, int32 j) { return V[j * N + i]; };
+	for (int32 j = 0; j < N; ++j)
+	{
+		for (int32 i = 0; i < N; ++i)
+		{
+			const bool bOddI = (i & 1) != 0, bOddJ = (j & 1) != 0;
+			FVector& P = From[j * N + i];
+			if (bOddI && bOddJ) P = (At(i + 1, j - 1) + At(i - 1, j + 1)) * 0.5;   // the parent quad's diagonal
+			else if (bOddI) P = (At(i - 1, j) + At(i + 1, j)) * 0.5;
+			else if (bOddJ) P = (At(i, j - 1) + At(i, j + 1)) * 0.5;
+		}
+	}
+	// The skirts: one edge after the other, as BuildGrid lays them.
+	for (int32 Edge = 0, First = N * N; Edge < 4 && First + N <= V.Num(); ++Edge, First += N)
+	{
+		for (int32 k = 0; k < N; ++k)
+		{
+			const int32 Src = Edge == 0 ? k : Edge == 1 ? Quads * N + k : Edge == 2 ? k * N : k * N + Quads;
+			From[First + k] = V[First + k] + (From[Src] - V[Src]);
+		}
+	}
+	return From;
+}

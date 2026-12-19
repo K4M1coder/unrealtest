@@ -1,0 +1,32 @@
+{
+ "radius_cm": 10000000.0,
+ "takeoff": {
+  "agl_m": 1039,
+  "speed_ms": 518,
+  "airborne": true
+ },
+ "loop": {
+  "nose_turned_deg": 435,
+  "agl_m": 1022
+ },
+ "roll": {
+  "wings_turned_deg": 365,
+  "agl_m": 1208
+ },
+ "burst": {
+  "before_ms": 385,
+  "after_ms": 482,
+  "cooldown_s": 2.1
+ },
+ "turn": {
+  "heading_turned_deg": 144,
+  "agl_m": 1234
+ },
+ "maneuvers": {
+  "frames": 1754,
+  "max_ms": 72.3,
+  "p99_ms": 27.2
+ },
+ "max_frame_ms_last_90s": 491.1,
+ "complete": true
+}

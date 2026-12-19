@@ -43,4 +43,21 @@ bool FPlanetAirFitTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetAirThickTest, "CodexMCPTest.Air.ThickenedKeepsItsAir",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FPlanetAirThickTest::RunTest(const FString&)
+{
+	const PlanetAir::FAir Map{ 99.99, 0.8, 1.1, 0.12, 0.06, 0.06 };
+	const PlanetAir::FAir Thick = PlanetAir::Thickened(Map, 0.6);
+	TestTrue(TEXT("the air fades over the new height"), FMath::IsNearlyEqual(Thick.RayleighScaleKm, 0.6, 1.e-9));
+	TestTrue(TEXT("as much air overall (Rayleigh)"), FMath::IsNearlyEqual(Thick.Rayleigh * Thick.RayleighScaleKm, Map.Rayleigh * Map.RayleighScaleKm, 1.e-9));
+	TestTrue(TEXT("as much haze overall (Mie)"), FMath::IsNearlyEqual(Thick.Mie * Thick.MieScaleKm, Map.Mie * Map.MieScaleKm, 1.e-9));
+	TestTrue(TEXT("the haze stretches as much"), FMath::IsNearlyEqual(Thick.MieScaleKm, 0.06 * 5.0, 1.e-9));
+	TestTrue(TEXT("the sky goes high enough not to cut the air off"), Thick.HeightKm >= 8.0 * 0.6 - 1.e-9);
+	TestTrue(TEXT("same ground"), FMath::IsNearlyEqual(Thick.BottomKm, Map.BottomKm, 1.e-12));
+	const PlanetAir::FAir Same = PlanetAir::Thickened(Map, 0.05);
+	TestTrue(TEXT("never thinner than the map's"), FMath::IsNearlyEqual(Same.RayleighScaleKm, 0.12, 1.e-9));
+	return true;
+}
+
 #endif

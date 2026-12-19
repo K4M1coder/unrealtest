@@ -25,6 +25,13 @@ namespace PlanetAir
 	 */
 	CODEXMCPTEST_API FAir Fitted(const FAir& Map, double RadiusKm, double ThicknessKm);
 
+	/**
+	 * The same amount of air spread over ScaleKm of height instead of the map's (never less than it): the ground
+	 * keeps its sky while the sky stays blue higher up, where planes fly among the clouds. The haze stretches by the
+	 * same ratio; the top of the sky goes up to 8 scale heights so the air is not cut off.
+	 */
+	CODEXMCPTEST_API FAir Thickened(const FAir& Air, double ScaleKm);
+
 	/** The same air over a ground brought down to FloorKm. A ground already lower is left as it is. */
 	CODEXMCPTEST_API FAir Sunk(const FAir& Air, double FloorKm);
 }

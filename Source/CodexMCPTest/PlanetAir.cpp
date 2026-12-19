@@ -21,3 +21,15 @@ PlanetAir::FAir PlanetAir::Fitted(const FAir& Map, double RadiusKm, double Thick
 	Air.HeightKm = ThicknessKm + GroundUnderSeaKm;
 	return Air;
 }
+
+PlanetAir::FAir PlanetAir::Thickened(const FAir& Air, double ScaleKm)
+{
+	FAir Out = Air;
+	const double Ratio = FMath::Max(1.0, ScaleKm / FMath::Max(Air.RayleighScaleKm, 1.e-6));
+	Out.RayleighScaleKm = Air.RayleighScaleKm * Ratio;
+	Out.Rayleigh = Air.Rayleigh / Ratio;
+	Out.MieScaleKm = Air.MieScaleKm * Ratio;
+	Out.Mie = Air.Mie / Ratio;
+	Out.HeightKm = FMath::Max(Air.HeightKm, 8.0 * Out.RayleighScaleKm);
+	return Out;
+}

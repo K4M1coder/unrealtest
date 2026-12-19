@@ -97,6 +97,8 @@ struct FPlanetChunkData
 	float SurfPeriod = 5.f;
 	/** Mean slope of the bed on the shores of this square, the rollers' phase keeps near it. */
 	float SurfSlope = 0.05f;
+	/** Where the land vertices stood in the parent square (PlanetDetail::ParentShape): the start of the morph. */
+	TArray<FVector> LandFrom;
 };
 
 /** The mesh of one square of the planet (what the ground collides with). */
@@ -150,6 +152,13 @@ public:
 	/** How far above sea level the sky atmosphere reaches, cm. Its air is that of the map, whatever the radius. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet")
 	float AtmosphereHeight = 79000.f;
+
+	/** Cloud layer, km above sea level: the lowest bases and the highest tops, kept under where space begins. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet")
+	float CloudBaseKm = 0.6f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet")
+	float CloudTopKm = 1.75f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Detail", meta = (ClampMin = 2, ClampMax = 4))
 	int32 RootLevel = 3;
@@ -394,6 +403,10 @@ private:
 		bool bBuilt = false;
 		bool bVisible = false;
 		uint64 LastUsed = 0;
+		/** Kept for squares without collision: they morph from their parent's shape each time they appear. */
+		TSharedPtr<FPlanetChunkData> Data;
+		/** Game time the morph began, or < 0 when the square shows its own shape. */
+		double MorphStart = -1.0;
 	};
 	struct FCell
 	{
@@ -447,8 +460,16 @@ private:
 	bool GetViewLocation(FVector& Out) const;
 	void UpdateTerrain(const FVector& LocalView);
 	bool Resolve(const FPlanetKey& Key, const FVector& LocalView, TArray<FPlanetKey>& Visible);
+	/** Moves the vertices of the squares that are morphing from their parent's shape. */
+	void MorphSquares();
+	/** Where the viewer will be in a moment, planet space: the squares on the way are made before he gets there. */
+	FVector AheadView = FVector::ZeroVector;
+	FVector LastView = FVector::ZeroVector;
+	bool bHasLastView = false;
+	/** Builds allowed at once: more while the viewer moves fast. */
+	int32 BuildSlots = 24;
 	void Request(const FPlanetKey& Key);
-	void Upload(const FPlanetKey& Key, FChunk& Chunk, const FPlanetChunkData& Data);
+	void Upload(const FPlanetKey& Key, FChunk& Chunk, const TSharedPtr<FPlanetChunkData>& Data);
 	void UpdateScatter(const FVector& LocalView);
 	void UploadCell(FCell& Cell, const FPlanetScatterData& Data);
 	void DestroyCell(FCell& Cell);
