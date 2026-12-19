@@ -15,7 +15,7 @@ namespace
 
 	int32 Forced = 0;
 	/** The player's keys: default (QWERTY place) to chosen. */
-	TMap<FName, FName> Bindings;
+	TMap<FName, FName> PlayerBindings;
 	float LookScales[2] = { 1.f, 1.f };
 	/** Bumped by every change of the above, so the input copies are made again. */
 	uint64 Revision = 0;
@@ -37,7 +37,7 @@ FKey PlanetKeys::Localize(const FKey& Qwerty, TFunctionRef<TCHAR(uint32)> CharAt
 
 FKey PlanetKeys::Localize(const FKey& Qwerty)
 {
-	if (const FName* Chosen = Bindings.Find(Qwerty.GetFName())) return FKey(*Chosen);
+	if (const FName* Chosen = PlayerBindings.Find(Qwerty.GetFName())) return FKey(*Chosen);
 	if (Forced == 2) return Qwerty;
 	if (Forced == 1)
 	{
@@ -64,28 +64,28 @@ FKey PlanetKeys::Localize(const FKey& Qwerty)
 void PlanetKeys::Rebind(const FKey& Default, const FKey& Chosen)
 {
 	if (!Default.IsValid() || !Chosen.IsValid()) return;
-	if (Chosen == Default) Bindings.Remove(Default.GetFName());
-	else Bindings.Add(Default.GetFName(), Chosen.GetFName());
+	if (Chosen == Default) PlayerBindings.Remove(Default.GetFName());
+	else PlayerBindings.Add(Default.GetFName(), Chosen.GetFName());
 	++Revision;
 }
 
 void PlanetKeys::ClearBindings()
 {
-	Bindings.Reset();
+	PlayerBindings.Reset();
 	++Revision;
 }
 
 FString PlanetKeys::SaveBindings()
 {
 	TArray<FString> Parts;
-	for (const auto& Pair : Bindings) Parts.Add(Pair.Key.ToString() + TEXT("=") + Pair.Value.ToString());
+	for (const auto& Pair : PlayerBindings) Parts.Add(Pair.Key.ToString() + TEXT("=") + Pair.Value.ToString());
 	Parts.Sort();
 	return FString::Join(Parts, TEXT(";"));
 }
 
 void PlanetKeys::LoadBindings(const FString& Text)
 {
-	Bindings.Reset();
+	PlayerBindings.Reset();
 	TArray<FString> Parts;
 	Text.ParseIntoArray(Parts, TEXT(";"));
 	for (const FString& Part : Parts)
@@ -93,7 +93,7 @@ void PlanetKeys::LoadBindings(const FString& Text)
 		FString From, To;
 		if (!Part.Split(TEXT("="), &From, &To)) continue;
 		const FKey Default(*From.TrimStartAndEnd()), Chosen(*To.TrimStartAndEnd());
-		if (Default.IsValid() && Chosen.IsValid() && Default != Chosen) Bindings.Add(Default.GetFName(), Chosen.GetFName());
+		if (Default.IsValid() && Chosen.IsValid() && Default != Chosen) PlayerBindings.Add(Default.GetFName(), Chosen.GetFName());
 	}
 	++Revision;
 }

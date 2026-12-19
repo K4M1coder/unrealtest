@@ -5,6 +5,8 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "PlanetScript.generated.h"
 
+class ACharacter;
+
 /** A single keyboard or mouse action at a deterministic 60 Hz scenario frame. */
 struct FPlanetScriptEvent
 {
@@ -35,6 +37,8 @@ struct FPlanetScriptMetrics
 	double Height = 0.0;
 	double Distance = 0.0;
 	double Mode = 0.0;
+	/** How much farther the camera moved than the pawn it follows since the last frame, cm. */
+	double CamJump = 0.0;
 };
 
 namespace PlanetScript
@@ -51,6 +55,9 @@ namespace PlanetScript
 	/** Appends failures for every assertion due at Metrics.Frame. */
 	CODEXMCPTEST_API void Check(const TArray<FPlanetScriptExpectation>& Expectations,
 		const FPlanetScriptMetrics& Metrics, TArray<FString>& OutFailures);
+
+	/** How much farther the camera moved in a frame than the pawn it follows travelled (Moved, cm); 0 on the first. */
+	CODEXMCPTEST_API double CameraJump(const FVector& LastCamera, const FVector& Camera, double Moved, bool bHadLast);
 
 	CODEXMCPTEST_API int32 LastFrame(const TArray<FPlanetScriptEvent>& Events,
 		const TArray<FPlanetScriptExpectation>& Expectations);
@@ -78,6 +85,10 @@ private:
 	int32 Frame = 0;
 	double Accumulator = 0.0;
 	double Travelled = 0.0;   // path length: positions are meaningless once the planet recentres
+	TWeakObjectPtr<ACharacter> Rider;
+	FVector LastCamera = FVector::ZeroVector;
+	FVector LastPawn = FVector::ZeroVector;
+	bool bHadCamera = false;
 	TArray<FPlanetScriptEvent> Events;
 	TArray<FPlanetScriptExpectation> Expectations;
 	TArray<FString> Failures;

@@ -27,6 +27,8 @@
 #include "Animation/AnimMontage.h"
 #include "Animation/AnimSequenceBase.h"
 #include "Camera/CameraComponent.h"
+#include "Camera/CameraActor.h"
+#include "Camera/PlayerCameraManager.h"
 #include "ChaosVehicleWheel.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -645,6 +647,25 @@ APawn* UPlanetCharacterComponent::NearestVehicle() const
 	return Best;
 }
 
+namespace
+{
+	/** Holds the view where it is for a moment, so moving the character does not move it (C12). */
+	ACameraActor* HoldView(APlayerController* PC)
+	{
+		APlayerCameraManager* Manager = PC ? PC->PlayerCameraManager.Get() : nullptr;
+		if (!Manager) return nullptr;
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		ACameraActor* Still = PC->GetWorld()->SpawnActor<ACameraActor>(Manager->GetCameraLocation(), Manager->GetCameraRotation(), Params);
+		if (!Still) return nullptr;
+		Still->GetCameraComponent()->SetFieldOfView(Manager->GetFOVAngle());
+		Still->GetCameraComponent()->SetConstraintAspectRatio(false);
+		Still->SetLifeSpan(2.f);
+		PC->SetViewTarget(Still);
+		return Still;
+	}
+}
+
 bool UPlanetCharacterComponent::EnterVehicle(APawn* Target)
 {
 	ACharacter* Character = GetCharacter();
@@ -653,6 +674,7 @@ bool UPlanetCharacterComponent::EnterVehicle(APawn* Target)
 	if (Action == EPlanetAction::Slide) EndSlide();
 	StopAction(0.1f);
 	SetOrbitView(false);
+	ACameraActor* Still = HoldView(PC);
 
 	Action = EPlanetAction::Driving;
 	Vehicle = Target;
@@ -673,7 +695,13 @@ bool UPlanetCharacterComponent::EnterVehicle(APawn* Target)
 	}
 	Character->AttachToActor(Target, FAttachmentTransformRules::KeepWorldTransform);
 	Planet->SetVehicleActive(Target, true);
+	// Possessing cuts the view: blend from where the view was held instead (C12).
 	PC->Possess(Target);
+	if (Still)
+	{
+		PC->SetViewTarget(Still);
+		PC->SetViewTargetWithBlend(Target, 0.5f, VTBlend_EaseInOut, 2.f);
+	}
 	if (APlanetCraft* Craft = Cast<APlanetCraft>(Target)) Craft->SetDriven(true);
 
 	// Chaos vehicles read Enhanced Input: give them their mapping contexts.
@@ -732,7 +760,13 @@ void UPlanetCharacterComponent::ExitVehicle()
 	Character->SetActorEnableCollision(true);
 	Character->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
 	FallSpeed = 0.0;
+	AActor* Before = PC->GetViewTarget();
 	PC->Possess(Character);
+	if (Before && Before != Character)
+	{
+		PC->SetViewTarget(Before);
+		PC->SetViewTargetWithBlend(Character, 0.5f, VTBlend_EaseInOut, 2.f);
+	}
 
 	if (APlanetCraft* Craft = Cast<APlanetCraft>(Left)) Craft->SetDriven(false);
 	Planet->SetVehicleActive(Left, false);

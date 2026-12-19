@@ -49,6 +49,7 @@ namespace
 		if (Name == TEXT("speed")) return Metrics.Speed;
 		if (Name == TEXT("height")) return Metrics.Height;
 		if (Name == TEXT("distance")) return Metrics.Distance;
+		if (Name == TEXT("camjump")) return Metrics.CamJump;
 		return Metrics.Mode;
 	}
 
@@ -122,7 +123,7 @@ bool PlanetScript::Load(const FString& Json, TArray<FPlanetScriptEvent>& OutEven
 		const TSharedPtr<FJsonObject> Object = Value->AsObject();
 		FPlanetScriptExpectation Expectation;
 		if (!Object.IsValid() || !Object->TryGetStringField(TEXT("metric"), Expectation.Metric) ||
-			(Expectation.Metric != TEXT("speed") && Expectation.Metric != TEXT("height") && Expectation.Metric != TEXT("distance") && Expectation.Metric != TEXT("mode")) ||
+			(Expectation.Metric != TEXT("speed") && Expectation.Metric != TEXT("height") && Expectation.Metric != TEXT("distance") && Expectation.Metric != TEXT("mode") && Expectation.Metric != TEXT("camjump")) ||
 			!Number(Object, TEXT("min"), Expectation.Min, OutError) || !Number(Object, TEXT("max"), Expectation.Max, OutError))
 		{
 			OutError = OutError.IsEmpty() ? TEXT("invalid expectation metric or bounds") : OutError;
@@ -184,6 +185,11 @@ void PlanetScript::Check(const TArray<FPlanetScriptExpectation>& Expectations,
 	}
 }
 
+double PlanetScript::CameraJump(const FVector& LastCamera, const FVector& Camera, double Moved, bool bHadLast)
+{
+	return bHadLast ? FMath::Max(0.0, FVector::Dist(LastCamera, Camera) - Moved) : 0.0;
+}
+
 int32 PlanetScript::LastFrame(const TArray<FPlanetScriptEvent>& Events, const TArray<FPlanetScriptExpectation>& Expectations)
 {
 	int32 Last = 0;
@@ -218,7 +224,7 @@ void UPlanetScriptSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		FGenericPlatformMisc::RequestExit(false);
 		return;
 	}
-	FTCHARToUTF8 Header(TEXT("frame,speed,height,distance,mode\n"));
+	FTCHARToUTF8 Header(TEXT("frame,speed,height,distance,mode,camjump\n"));
 	Csv->Serialize((void*)Header.Get(), Header.Length());
 	bActive = true;
 	UE_LOG(LogTemp, Display, TEXT("PlanetScenario: running %s"), *ScenarioPath);
@@ -242,8 +248,10 @@ void UPlanetScriptSubsystem::Tick(float DeltaTime)
 void UPlanetScriptSubsystem::RunFrame()
 {
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
-	ACharacter* Character = PC ? Cast<ACharacter>(PC->GetPawn()) : nullptr;
-	if (!Character) return; // Wait for map startup without consuming scenario time.
+	// The player's character, kept while a vehicle is possessed (it rides attached to it).
+	if (PC && !Rider.IsValid()) Rider = Cast<ACharacter>(PC->GetPawn());
+	ACharacter* Character = Rider.Get();
+	if (!PC || !Character) return; // Wait for map startup without consuming scenario time.
 	const FInputDeviceId InputDevice = InputDeviceFor(PC);
 	for (const FPlanetScriptEvent& Event : PlanetScript::DueEvents(Events, Frame))
 	{
@@ -273,6 +281,18 @@ void UPlanetScriptSubsystem::RunFrame()
 	Travelled += Character->GetVelocity().Size2D() / PlanetScript::FramesPerSecond;
 	Metrics.Distance = Travelled;
 	Metrics.Mode = Movement ? int32(Movement->MovementMode) : -1;
+	if (PC->PlayerCameraManager)
+	{
+		// The pawn driven (character or vehicle) carries the camera; a world rebase moves both and is skipped.
+		const FVector Camera = PC->PlayerCameraManager->GetCameraLocation();
+		const APawn* Driven = PC->GetPawn();
+		const double Moved = (Driven ? Driven->GetVelocity().Size() : 0.0) / PlanetScript::FramesPerSecond;
+		const bool bRebased = Driven && !Driven->GetActorLocation().Equals(LastPawn + Driven->GetVelocity() / PlanetScript::FramesPerSecond, 20000.0);
+		Metrics.CamJump = PlanetScript::CameraJump(LastCamera, Camera, Moved, bHadCamera && !bRebased);
+		LastCamera = Camera;
+		LastPawn = Driven ? Driven->GetActorLocation() : FVector::ZeroVector;
+		bHadCamera = true;
+	}
 	WriteMetric(Metrics);
 	PlanetScript::Check(Expectations, Metrics, Failures);
 	if (Frame++ >= PlanetScript::LastFrame(Events, Expectations)) Finish();
@@ -280,8 +300,8 @@ void UPlanetScriptSubsystem::RunFrame()
 
 void UPlanetScriptSubsystem::WriteMetric(const FPlanetScriptMetrics& Metrics)
 {
-	const FString Line = FString::Printf(TEXT("%d,%.3f,%.3f,%.3f,%.0f\n"), Metrics.Frame, Metrics.Speed,
-		Metrics.Height, Metrics.Distance, Metrics.Mode);
+	const FString Line = FString::Printf(TEXT("%d,%.3f,%.3f,%.3f,%.0f,%.1f\n"), Metrics.Frame, Metrics.Speed,
+		Metrics.Height, Metrics.Distance, Metrics.Mode, Metrics.CamJump);
 	FTCHARToUTF8 Utf8(*Line);
 	Csv->Serialize((void*)Utf8.Get(), Utf8.Length());
 }

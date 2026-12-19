@@ -34,4 +34,34 @@ bool FPlanetScriptRulesTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetScriptCameraJumpTest, "CodexMCPTest.Script.CameraJump",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FPlanetScriptCameraJumpTest::RunTest(const FString&)
+{
+	// A transition must not make the view jump: how far the camera moved around the character in one frame.
+	TArray<FPlanetScriptEvent> Events;
+	TArray<FPlanetScriptExpectation> Expectations;
+	FString Error;
+	TestTrue(TEXT("camjump is a metric"), PlanetScript::Load(TEXT(R"({"events":[],"expectations":[{"interval":[0,9],"metric":"camjump","min":0,"max":40}]})"), Events, Expectations, Error));
+	FPlanetScriptMetrics Smooth{ 3, 0.0, 0.0, 0.0, 1.0 };
+	Smooth.CamJump = 12.0;
+	FPlanetScriptMetrics Popped = Smooth;
+	Popped.CamJump = 250.0;
+	TArray<FString> Failures;
+	PlanetScript::Check(Expectations, Smooth, Failures);
+	TestEqual(TEXT("a smooth frame passes"), Failures.Num(), 0);
+	PlanetScript::Check(Expectations, Popped, Failures);
+	TestEqual(TEXT("a pop fails"), Failures.Num(), 1);
+
+	// What the player sees: the camera moving more than what it follows travelled. A character put on a seat
+	// while the camera stays where it was is no jump; a camera cut is.
+	const FVector Cam(1000.0, 0.0, 200.0);
+	TestEqual(TEXT("first frame"), PlanetScript::CameraJump(FVector::ZeroVector, Cam, 0.0, false), 0.0);
+	TestEqual(TEXT("still camera"), PlanetScript::CameraJump(Cam, Cam, 0.0, true), 0.0);
+	TestEqual(TEXT("moving with the pawn"), PlanetScript::CameraJump(Cam, Cam + FVector(11.0, 0.0, 0.0), 12.0, true), 0.0);
+	TestEqual(TEXT("cut"), PlanetScript::CameraJump(Cam, Cam + FVector(0.0, 0.0, 512.0), 12.0, true), 500.0);
+	return true;
+}
+
 #endif

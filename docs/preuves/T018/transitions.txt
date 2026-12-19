@@ -1,0 +1,3 @@
+PASS: transitions.json
+frames: 1301
+csv: H:/ue5.8/CodexMCPTest/Saved/Scenarios/transitions.csv

@@ -1,0 +1,114 @@
+{
+ "events": [
+  {
+   "frame": 30,
+   "key": "W",
+   "action": "press"
+  },
+  {
+   "frame": 150,
+   "key": "LeftShift",
+   "action": "press"
+  },
+  {
+   "frame": 240,
+   "key": "C",
+   "action": "press"
+  },
+  {
+   "frame": 270,
+   "key": "C",
+   "action": "release"
+  },
+  {
+   "frame": 330,
+   "key": "SpaceBar",
+   "action": "press"
+  },
+  {
+   "frame": 336,
+   "key": "SpaceBar",
+   "action": "release"
+  },
+  {
+   "frame": 420,
+   "key": "LeftShift",
+   "action": "release"
+  },
+  {
+   "frame": 480,
+   "key": "W",
+   "action": "release"
+  },
+  {
+   "frame": 510,
+   "key": "C",
+   "action": "press"
+  },
+  {
+   "frame": 600,
+   "key": "C",
+   "action": "release"
+  },
+  {
+   "frame": 660,
+   "key": "R",
+   "action": "press"
+  },
+  {
+   "frame": 666,
+   "key": "R",
+   "action": "release"
+  },
+  {
+   "frame": 840,
+   "key": "R",
+   "action": "press"
+  },
+  {
+   "frame": 846,
+   "key": "R",
+   "action": "release"
+  },
+  {
+   "frame": 960,
+   "key": "E",
+   "action": "press"
+  },
+  {
+   "frame": 966,
+   "key": "E",
+   "action": "release"
+  },
+  {
+   "frame": 1140,
+   "key": "E",
+   "action": "press"
+  },
+  {
+   "frame": 1146,
+   "key": "E",
+   "action": "release"
+  }
+ ],
+ "expectations": [
+  {
+   "interval": [
+    30,
+    1300
+   ],
+   "metric": "camjump",
+   "min": 0,
+   "max": 60
+  },
+  {
+   "interval": [
+    90,
+    140
+   ],
+   "metric": "speed",
+   "min": 100,
+   "max": 1000
+  }
+ ]
+}
