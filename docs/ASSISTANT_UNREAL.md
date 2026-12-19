@@ -3,19 +3,18 @@
 > Décision du 18/12 (R96) : l'assistant du panneau n'est plus utilisé. Ces consignes (outils MCP, technologies,
 > modèle selon la tâche) s'appliquent à l'agent principal et à ses agents, qui appellent eux-mêmes le MCP de l'éditeur.
 
-L'assistant du panneau d'Unreal (plugin AIAssistant) fait tourner Claude Code par `claude-agent-acp`. Il lit
-`CLAUDE.md`, donc `AGENTS.md`, puis ce fichier. Les règles d'`AGENTS.md` s'appliquent à lui comme aux autres agents
-(suivi, un seul agent à la fois, commits signés sans co-auteur, aucun secret, ne jamais toucher à `Planet_3km`).
+Les agents travaillent depuis le terminal et suivent `AGENTS.md`. L'ancien essai de l'assistant du panneau avec
+`claude-agent-acp` est conservé dans le journal ; il n'est plus le protocole actif (R96).
 
 ## Coopération
 
-Les tâches arrivent dans `coordination/a-faire/` ; protocole dans `coordination/README.md` (prendre, rendre compte,
-poser une question). L'assistant ne prend que les fiches de ce dossier.
+Le suivi est dans `docs/tracking.json` et les réservations passent par `Scripts/agent/coord.py`. Les fiches de
+`coordination/` sont des traces de l'ancien essai et ne remplacent pas le suivi.
 
 ## Avant de commencer
 
-1. `python Scripts/agent/coord.py status`, puis réserver la tâche (`coord.py claim task:Txxx --agent unreal-assistant`).
-   L'éditeur où il tourne est le sien : il ne lance pas d'autre éditeur.
+1. `python Scripts/agent/coord.py status`, puis réserver la tâche (`coord.py claim task:Txxx --agent <nom>`).
+   Réserver également l'éditeur avant de l'utiliser ; l'éditeur des agents utilise le port 8010.
 2. `python Scripts/agent/lots.py` : lot en cours. On s'arrête à la cible du lot (`docs/LOTS.md`), pas de détail en plus.
 3. `python Scripts/agent/tasks.py next` : tâche suivante du lot.
 

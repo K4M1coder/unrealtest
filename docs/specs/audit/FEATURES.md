@@ -1,5 +1,7 @@
 # Fonctionnalités
 
+> Inventaire historique issu de l'audit statique du 13/12 sous UE 5.8 ; états et priorités à revérifier dans le projet actuel.
+
 140 entrées. États lus dans le code (aucun essai en jeu pendant l’audit) : fait 83, partiel 43, absent 14. Priorités : P0 51, P1 54, P2 33, P3 2.
 
 | ID | Fonctionnalité | État | Utilité /5 | Priorité | Tâche |

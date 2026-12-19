@@ -1,5 +1,7 @@
 # Détail par tâche : corrections de chaque fonctionnalité
 
+> Archive d'audit du 13/12 sous UE 5.8 : constats et corrections proposés sont à réévaluer sur le code et UE 5.9 avant application.
+
 Repris mot pour mot de [EVALUATION.md](EVALUATION.md) selon la matrice de [SPEC.md](SPEC.md). Une tâche n’est finie
 que lorsque chacune de ses cases est traitée, ou écartée avec une raison écrite.
 

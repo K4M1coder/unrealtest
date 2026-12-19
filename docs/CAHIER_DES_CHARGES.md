@@ -1,6 +1,6 @@
 # Planète explorable — cahier des charges
 
-Prototype Unreal Engine 5.8 d'une planète procédurale réaliste, explorable à pied, en véhicule et en apesanteur.
+Prototype Unreal Engine 5.9 d'une planète procédurale réaliste, explorable à pied, en véhicule et en apesanteur.
 Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) (travail) et
 [CRITERIA.md](CRITERIA.md) (succès) ; le journal est dans [PROGRESS.md](PROGRESS.md).
 
@@ -105,12 +105,13 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R95 | L'assistant IA d'Unreal reçoit les consignes du projet et utilise les technologies de 5.9 (outils IA, MetaHuman, procédural, animation, Nanite, Lumen, Niagara, graphes), avec le modèle adapté à chaque tâche | E7, F9 |
 | R96 | Les agents coopèrent sans intervention du titulaire. Essai du 18/12 : l'assistant d'Unreal ne peut ni compiler depuis l'éditeur ni être relancé sans le titulaire ; il n'est donc plus utilisé ; l'agent principal et ses agents travaillent depuis le terminal et utilisent eux-mêmes les outils MCP de l'éditeur | F10, F22 |
 | R97 | Les protocoles suivent les pratiques d'Unreal 5.9 pour agents : `-AgentMode`, bornes de temps, fichier de résultat, résumé de journal, un port MCP par éditeur, outils MCP de test, débogage, profilage et capture, skills ; but : moins de complexité et de jetons (`docs/UE59_PRATIQUES.md`) | F2, F8, F12 |
+| R98 | Mettre à jour la documentation active pour Unreal 5.9 et signaler les documents historiques ou les validations restant à refaire | F1, F6 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 
 ## 2. Vision
 
-Le joueur arrive sur une planète vivante (64 km de rayon visés, R58), dans un système solaire (R52). Il la traverse à pied avec des mouvements rapides et fluides,
+Le joueur arrive sur une planète vivante (100 km de rayon par défaut ou plus, réglable, R93 remplaçant la cible de R58), dans un système solaire (R52). Il la traverse à pied avec des mouvements rapides et fluides,
 grimpe les falaises, plonge dans l'océan, prend un véhicule, décolle, sort de l'atmosphère, flotte en EVA
 puis redescend, sans écran de chargement.
 

@@ -60,7 +60,7 @@ et se calcule seul, pour la carte, le HUD ou les essais.
 | Calcul sur carte graphique | très rapide pour les niveaux lointains | collisions et essais ont besoin du processeur ; écarts possibles |
 
 Des extensions Unreal pour FastNoise2 existent ([UnrealFastNoise2](https://github.com/DoubleDeez/UnrealFastNoise2)) ;
-leur compatibilité avec la 5.8 et leur code restent à vérifier avant tout ajout. Essai (T113) : mêmes cartes,
+leur compatibilité avec la 5.9 et leur code restent à vérifier avant tout ajout. Essai (T113) : mêmes cartes,
 temps par million de points, identité des résultats d’un lancement à l’autre.
 
 ## Types de planètes (tirés de la graine selon la distance à l’étoile et la masse)

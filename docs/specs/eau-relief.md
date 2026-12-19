@@ -136,7 +136,7 @@ dépasse déjà le budget (17,7 ms) : mesurer, et repli sur cinq octaves ou sur 
 
 ## Ombres sur l'eau
 
-Ce que fait le moteur (`SingleLayerWaterShading.ush`, UE 5.8) : l'ombre du soleil (`DirectionalLightShadow`) éteint le
+Observation historique dans le moteur (`SingleLayerWaterShading.ush`, UE 5.8 ; comportement en 5.9 à revérifier) : l'ombre du soleil (`DirectionalLightShadow`) éteint le
 reflet direct **et** la lumière diffusée dans l'eau ; seul l'ambiant reste. En eau profonde, une ombre devient donc très
 sombre. Depuis 7dcb776 elle est filtrée. `r.Water.SingleLayerWater.SupportCloudShadow` vaut 0 par défaut et n'est pas
 activé : les nuages ne passent pas par là.

@@ -617,8 +617,8 @@
    "id": "T037",
    "milestone": "M6",
    "title": "Mesures images/s et à-coups : forêt, vol, orbite ; réglages",
-   "status": "todo",
-   "agent": "",
+   "status": "blocked",
+   "agent": "codex-reprise",
    "criteria": [
     "E2",
     "E3",
@@ -628,8 +628,8 @@
     "T009"
    ],
    "proof": "",
-   "note": "Veille samples-ue.md T8 : LOD des cheveux (décimation, sans simulation au loin), gain attendu faible.",
-   "updated": "2026-12-13"
+   "note": "Mesures L1 faites, revision Git distincte de l'arbre teste dont deux fichiers preexistants.",
+   "updated": "2026-12-19"
   },
   {
    "id": "T038",
@@ -2892,8 +2892,8 @@
    "id": "T184",
    "milestone": "M1",
    "title": "Lot L0 : planete de 100 km par defaut, rayon reglable et pret pour de grandes planetes (100 a 1000 km), planete de 3 km abandonnee (essai fige, scenarios, valeurs par defaut) (R93)",
-   "status": "todo",
-   "agent": "",
+   "status": "blocked",
+   "agent": "codex-reprise",
    "criteria": [
     "G20",
     "D6",
@@ -2902,8 +2902,8 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "",
-   "updated": "2026-12-18"
+   "note": "G20 niveau 2 atteint. Cloture refusee car arbre teste non enregistre, dont deux fichiers preexistants du titulaire a separer.",
+   "updated": "2026-12-19"
   },
   {
    "id": "T185",
@@ -2950,6 +2950,21 @@
    "depends": [],
    "proof": "",
    "note": "",
+   "updated": "2026-12-19"
+  },
+  {
+   "id": "T188",
+   "milestone": "M1",
+   "title": "Actualiser la documentation active pour Unreal 5.9 et distinguer les archives (R98)",
+   "status": "blocked",
+   "agent": "codex-docs",
+   "criteria": [
+    "F1",
+    "F6"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "Documentation verifiee et SBOM regenere ; cloture refusee car CodexMCPTest.uproject et PlanetBiomeExtentTests.cpp comportent des modifications preexistantes non enregistrees. Ne pas les committer sans examen ; compilation non relancee, editeur ouvert.",
    "updated": "2026-12-19"
   }
  ],
@@ -3263,14 +3278,14 @@
   {
    "id": "E2",
    "text": "Au moins 60 images/s en 1080p au sol en forêt sur la machine cible (Arc Pro B60)",
-   "score": 0,
-   "proof": "indication seulement : ~51 images/s en PIE éditeur, protocole à définir"
+   "score": 1,
+   "proof": "T037-01.json, AgentMode 1080p demande, foret 26,82 ms GPU 25,50 ms, objectif 60 i/s non atteint."
   },
   {
    "id": "E3",
    "text": "Au moins 60 images/s en vol et en orbite",
-   "score": 0,
-   "proof": "non mesuré"
+   "score": 1,
+   "proof": "T037-02.json AgentMode avion controle 519 m/s 12,23 ms, camera orbitale 150 km 12,44 ms, sans EVA."
   },
   {
    "id": "E4",
@@ -3503,8 +3518,8 @@
   {
    "id": "G20",
    "text": "Taille de la planète adaptée : chaque biome et chaque type de relief occupe une étendue praticable, sans perte de fluidité",
-   "score": 1,
-   "proof": "52805fd : rayon 100 km par defaut, reglable 100-10000 km, LargeSizes a 100/300/1000 km ; niveau 2 en attente d'une revue visuelle des biomes a 100 km"
+   "score": 2,
+   "proof": "T184.md : rayon 100 km, 15 biomes x 3 graines avec segment classe de 400 m, 13 sites terrestres testes en jeu, plage contournable, p99 par site 23,9-42,1 ms. Cinq ecarts statistiques et pics a 112,9 ms conserves pour la suite."
   },
   {
    "id": "G21",
@@ -3673,7 +3688,7 @@
   },
   {
    "date": "2026-12-19",
-   "got": 49,
+   "got": 50,
    "total": 115
   }
  ]

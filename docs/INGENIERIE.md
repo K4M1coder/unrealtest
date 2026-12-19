@@ -21,7 +21,7 @@ python Scripts/agent/coord.py release editor
 - **Fichiers modifiés ou non suivis qui ne sont pas les vôtres** (`git status`) : acteurs de `Planet_3km`,
   `PCG_RadialShell_Runtime_Test`, `T_GlobalBiomeColor_Unflipped`. Ils appartiennent au titulaire : ne pas les
   committer ni les annuler. Toujours `git add` fichier par fichier.
-- Machine : Windows avec Git Bash, moteur dans `C:\Program Files\Epic Games\UE_5.8`, chemins en dur dans
+- Machine : Windows avec Git Bash, moteur dans `C:\Program Files\Epic Games\UE_5.9`, chemins en dur dans
   `build.sh`, `start_editor.sh` et `ue_python.py`. Le dépôt n’a pas de dépôt distant.
 - Ce qui manque à un agent sans éditeur (autre machine) : tout ce qui est en jeu ; il peut écrire du C++, des
   tests et de la documentation, qu’un autre compilera.
@@ -55,7 +55,7 @@ Sortir la logique en fonctions pures dès qu'elle doit être testée. Un bogue c
 
 ## 4. Sécurité
 
-- MCP (port 8000) et exécution Python distante donnent un contrôle total de l'éditeur : **local uniquement**
+- MCP (port 8000 du titulaire, 8010 de l’éditeur des agents) et exécution Python distante donnent un contrôle total de l'éditeur : **local uniquement**
   (`127.0.0.1`, valeur par défaut d'UE ; TTL multicast 0). Ne pas les exposer au réseau, ne pas les activer
   dans un build distribué.
 - Aucun secret, jeton ou donnée personnelle dans le dépôt, les journaux ou les requêtes sortantes.

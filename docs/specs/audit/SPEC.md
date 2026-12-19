@@ -1,5 +1,7 @@
 # Spécification d'exécution de l'audit
 
+> Document issu de l'audit du 13/12 sous UE 5.8 ; confronter ses tâches au suivi et au code actuels avant exécution.
+
 Document de travail des agents. Il transforme les écarts, corrections et ajouts de `EVALUATION.md` en livrables. Une déclaration statique n'est jamais une preuve runtime : seule la vérification indiquée sous chaque tâche permet de la déclarer terminée.
 
 ## Standard du projet

@@ -20,6 +20,8 @@ Un asset entre dans le projet seulement si :
 
 ## Disponible sur la machine (inventaire du 2026-12-12)
 
+Inventaire historique sous 5.8 : disponibilité, activation et compatibilité avec 5.9 sont à vérifier avant usage.
+
 | Source | Contenu | Remarque |
 |---|---|---|
 | Cargo by KitBash3D | Application installée, **aucun kit téléchargé** | Le téléchargement se fait dans Cargo, avec le compte de l'abonné |
@@ -28,7 +30,7 @@ Un asset entre dans le projet seulement si :
 | `G:\unreal\u56` | Tenues, casques, vestes, Megascans (5,5 Go) | UE 5.6, à migrer ; meilleure source locale de vêtements et rochers |
 | `G:\unreal\filmlilly` | Personnages Paragon, cathédrale | UE 5.6 |
 | VaultCache | Cathédrale, MetaHuman, Paragon Shinbi | Pas de véhicules |
-| Moteur 5.8 | Water, Chaos Vehicles, Geometry Collection, ChaosCloth, MutableClothing, DynamicWind | Plugins expérimentaux, désactivés par défaut |
+| Moteur 5.8 | Water, Chaos Vehicles, Geometry Collection, ChaosCloth, MutableClothing, DynamicWind | État relevé en 5.8 ; voir le manifeste du projet pour les activations actuelles |
 
 **Rien en local** : moto, vélo, hélicoptère, vaisseau, sous-marin, cascades, objets destructibles, grottes dédiées.
 Ces véhicules doivent venir de Fab ou de KitBash3D (téléchargement par le titulaire du compte), ou être produits.

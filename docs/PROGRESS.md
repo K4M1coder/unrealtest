@@ -2,14 +2,18 @@
 
 ## Reprendre ici
 
-État au 2026-12-18 : moteur **Unreal 5.9**, branche `agent/claude/T183-ue59`. `verify.sh` vert sur `eb95dfa`.
+État au 2026-12-19 : moteur **Unreal 5.9**, branche `agent/claude/T183-ue59`. `verify.sh` vert sur `eb95dfa` ; ce résultat historique ne vérifie pas les modifications locales actuelles.
+
+L0 atteint selon lots.py. L1 en cours. E2 et E3 à 1. Poursuivre la boucle sol-orbite-sol D7. T037 bloquée à la clôture Git comme T184. T184 reste bloquée administrativement car la révision Git ne reproduit pas l'arbre testé. Voir les limites de G20 dans docs/preuves/T184.md.
+
+T188 : documentation active actualisée pour 5.9 ; inventaire des dépendances régénéré. Clôture bloquée par `tasks.py done` : `.uproject` et `PlanetBiomeExtentTests.cpp` portent des modifications préexistantes non enregistrées. Les examiner avant clôture, sans les inclure dans un commit documentaire. La réservation `build` de l'agent précédent a été libérée sur ordre du titulaire ; l'état des ressources doit être contrôlé avant chaque compilation.
 
 **Consignes du titulaire (18/12)** : l'assistant d'Unreal n'est plus utilisé (R96 : il ne peut ni compiler ni être relancé sans le titulaire) ; l'agent principal et ses agents travaillent depuis le terminal, un seul éditeur ; la planète de 3 km est abandonnée, tout se fait sur
 100 km ou plus, réglable (R93) ; plus de détails : on avance **par lots** (`docs/LOTS.md`, `python Scripts/agent/lots.py`).
 Une fonction qui atteint la cible du lot en cours s'arrête là.
 
 ### Ordre
-1. **L0** : T184, planète de 100 km par défaut, rayon réglable jusqu'à de grandes planètes, 3 km retirée.
+1. **L0 atteint** : T184, planète de 100 km par défaut, rayon réglable jusqu'à de grandes planètes, 3 km retirée.
 2. **L1** : boucle de jeu complète (transitions, sol-orbite-sol, lointain, images/s, 15 min sans erreur, budgets,
    touches réglables, version empaquetée), chaque critère au niveau 1.
 3. L2 monde peuplé, L3 espace, puis L4 (tout à 2) et L5 (finition).
@@ -18,10 +22,72 @@ Le cadre de spécification alterne avec le jeu, hors lots.
 ### Attend le titulaire
 - Exception de `factory/specfactory/inventory.py` (ligne 36) retombée après T165 : `python -m specfactory cases .` dans `factory/`.
 - Voiture de sport à vérifier dans l'éditeur ; TerrainDesigner (tiers, 5.8) à adapter à 5.9 ou non.
-- Dans l'éditeur 5.9 : approuver l'agent Claude Code de l'assistant.
+- L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-19 — T037, contrôle des trois scènes
+
+[Profil 02](preuves/T037-02.json), jeu autonome AgentMode à 100 km de rayon, 1080p demandé. PID 22276, sortie 0 ok, zéro erreur, aucun avertissement nouveau contre t037_01.log. Trois CSV distincts et 20 relevés par scène. Marche en forêt à 5 m/s, 26,78 ms. Avion contrôlé à 519 m/s et plus de 1 234 m du sol, 12,23 ms. Caméra à 150 km avec personnage au sol, 12,44 ms. D7 reste à vérifier par déplacement physique. Le rendu hors écran limite la comparaison aux performances du joueur.
+
+### 2026-12-19 — T037, profils en jeu autonome
+
+Chaque scène exige désormais un nouveau CSV stable. PID 33396, AgentMode, 1920 × 1080 demandé, 100 km, sortie 0 ok, aucune erreur ni avertissement nouveau contre biome_walk_reprise.log. Voir [profils](preuves/T037-01.json). Forêt 26,82 ms dont temps GPU 25,50 ms, phase avion 12,61 ms. E2 à 1. Le nombre de lignes CSV peut inclure des métadonnées. Altitude et possession non contrôlées, orbite non mesurée, performances à l'écran non établies.
+
+### 2026-12-19 — Passage de L0 à L1
+
+Les 45 couples biome et graine présentent un segment échantillonné de 400 m après recherche densifiée. G20 à 2 avec les parcours en jeu. Clôture T184 refusée par le contrôle de révision. Aucun fichier du titulaire enregistré.
+
+### 2026-12-19 — Étendue des biomes, graines 7 et 42 (T184)
+
+- Nouveau test de mesure `PlanetBiomeSeedsTests.cpp`, compilation éditeur réussie ; automation `Success`, code 0, `exit_request_forced`, mêmes 18 erreurs génériques qu'à la référence. Résultats détaillés dans `docs/preuves/T184/biome_seeds_20261219.txt`.
+- Le test rapporte les valeurs mais ne teste pas les seuils de l'essai historique. Appliquer ceux-ci aux nouvelles mesures révèle cinq écarts listés dans `docs/preuves/T184.md` ; ils ne prouvent pas à eux seuls une absence de terrain praticable mais empêchent d'extrapoler la preuve de la graine 1337. G20 reste à 1.
+
+### 2026-12-19 — Directions en prairie et forêt tropicale (T184)
+
+- À chacun des deux points recherchés, quatre directions horizontales et 8 s d'entrée par direction : 23,45 à 37,36 m en prairie ; 15,66 à 34,74 m en forêt tropicale. Deux sorties 0, `reason: ok`, aucune erreur, aucun avertissement nouveau par rapport au journal du parcours. Les JSON sont conservés dans `docs/preuves/T184/` ; il s'agit de mesures locales, pas de traversées du biome entier.
+
+### 2026-12-19 — Collision au point de plage (T184)
+
+- `diagnose_beach_collision.py` : après plusieurs tentatives de lecture des résultats Unreal Python conservées dans `docs/preuves/T184/`, balayage `Pawn` bloqué à 7,45 cm par l'instance 9 du maillage `NordicForest/SM_Rock_B`, normale presque horizontale ; aucune collision à 50 ou 100 cm au-dessus de la sonde. Sortie 0, `reason: ok`, aucune erreur ; aucun avertissement nouveau contre le journal du parcours. Les autres directions étant praticables, aucune modification du rocher ; détail et limites dans `docs/preuves/T184.md`.
+
+### 2026-12-19 — Diagnostic de marche à la plage (T184)
+
+- `diagnose_beach_walk.py` : premier lancement interrompu par une méthode Python absente, trace conservée ; second lancement complet (`reason: ok`, 0 erreur). À partir du point de plage, en 8 s : 1,49 m sur +X, 23,41 m sur -X, 27,07 m sur +Y, 24,46 m sur -Y, en mode marche. La faible progression dans une direction reste à expliquer ; voir `docs/preuves/T184.md` et les deux JSON.
+
+### 2026-12-19 — Banc de marche par biome (T184)
+
+- `Scripts/agent/perf_biome_walk.py` mesure séparément les trajets courts à 13 points recherchés par biome, après téléportation et stabilisation ; distance, écart au sol, instances et temps d'image sont écrits progressivement dans `Saved/biome_walk_reprise_20261219_10000000.json`.
+- Jeu autonome PID 39668 avec `-AgentMode` et limites : sortie 0, `reason: ok`, 0 erreur, 56 avertissements. Treize points mesurés ; plage 0 m, prairie 26,2 m, autres 46,5 à 171,4 m ; pics de 26,7 à 112,9 ms. Résultats et limites dans `docs/preuves/T184.md` et `docs/preuves/T184/biome_walk_20261219.json`. À examiner : immobilité en plage ; les temps d'image incluent le surcoût du rendu hors écran et ne sont pas comparables directement au budget à l'écran. Les parcours ne garantissent ni la traversabilité de toute l'étendue ni le maintien du même biome durant la marche.
+
+### 2026-12-19 — Compilation et vues des biomes (T184)
+
+- À la demande du titulaire, réservation `build` de `claude-eau` libérée après vérification des processus ; tâche, éditeur et compilation réservés par `codex-reprise`. `build.sh` : `Result: Succeeded` sur l'arbre local.
+- PIE : cinq vues inspectées et conservées dans `docs/preuves/T184/` ; marais et sous-marin visibles, ainsi que savane, forêt tropicale et glacier. Les images historiques noires sont conservées. Aucune mesure de fluidité ni de parcours n'est déduite des images.
+- Essai ciblé `BiomeExtent` : résultat d'automatisation `Success`, sortie 0 ; résultat AgentMode `exit_request_forced`, 18 entrées `LogAutomationTest: Condition failed` présentes aussi dans le journal de référence. Éditeur : sortie 0, `reason: ok`, mêmes 18 entrées et deux avertissements de performance nouveaux dans le digest. G20 inchangé.
+- Suite `CodexMCPTest` sur cet arbre : 72 résultats `Success`, sortie 0 ; résultat AgentMode `exit_request_forced` et les mêmes 18 entrées d'erreur, aucune ligne d'erreur ou d'avertissement nouvelle selon le digest comparé à `Intermediate/agent_test.log`. Ce n'est pas un `verify.sh` complet ni une preuve de performance en jeu.
+
+### 2026-12-19 — Reprise T184 et contrôle des preuves
+
+- `coord.py status` et `handoff T184` consultés ; tâche T184 réservée et démarrée. Le suivi est cohérent (`tasks.py check`).
+- Les captures marais et sous-marin ont la même empreinte et sont noires ; les limites du test et des captures sont ajoutées à `docs/preuves/T184.md`. Aucun score relevé.
+- Aucun processus Unreal, UnrealBuildTool, MSBuild ou compilateur détecté au contrôle ; réservation `build` encore active. Aucune compilation ou validation en jeu effectuée sur l'état actuel.
+
+### 2026-12-19 — Documentation Unreal 5.9 (T188)
+
+- Documentation active, chemins moteur, procédure de veille, performances et consignes des agents actualisés ; observations 5.8 conservées comme historiques. Inventaire des dépendances régénéré depuis le moteur 5.9 et le manifeste local.
+- Vérification documentaire, `tasks.py check` et `git diff --check` réussis. Clôture automatique refusée en raison des modifications préexistantes du projet et d'un test C++ ; tâche bloquée pour préserver ces fichiers. Compilation et essais Unreal non relancés : éditeur ouvert et réservation de compilation encore présente. Ne pas traiter les mesures historiques comme une validation de la configuration actuelle.
+
+### 2026-12-19 — Clients ACP des agents externes de l'assistant (poste du titulaire)
+
+- Préréglages du plugin AIAssistant (`AIAssistantExternalAgent.cpp`) : Claude Code `claude-agent-acp`, Codex `codex-acp`,
+  Cursor `agent acp`, OpenCode `opencode acp`, Antigravity `agy acp`.
+- Installés : `@agentclientprotocol/claude-agent-acp` 0.118.1 (mis à jour), `@agentclientprotocol/codex-acp` 2.16.1,
+  `opencode-ai` 1.19.6 (npm global) ; Antigravity CLI 1.6.0 (`winget Google.AntigravityCLI`). `agy acp` et
+  `opencode acp` répondent.
+- Manque : Cursor CLI (`agent`), installateur officiel `irm 'https://cursor.com/install?win32=true' | iex` refusé
+  par le mode automatique ; à lancer par le titulaire. Redémarrer l'éditeur pour qu'il voie le nouveau PATH.
 
 ### 2026-12-19 — 31 plugins de plus activés (D126, D127)
 

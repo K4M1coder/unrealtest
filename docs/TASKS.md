@@ -4,12 +4,12 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**87 / 187 tâches vérifiées.**
+**87 / 188 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 30 / 38 |
-| M1 | Premier jouable : la planète se voit et se parcourt | 8 / 10 |
+| M1 | Premier jouable : la planète se voit et se parcourt | 8 / 11 |
 | M2 | Déplacements (Apex, escalade, plongée) | 11 / 30 |
 | M3 | Véhicules, orbite et EVA | 3 / 11 |
 | M4 | Richesse des environnements | 6 / 22 |
@@ -70,7 +70,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T045 · Point de départ tempéré (loin de la limite des neiges) — B2
 - [x] T094 · Rejeu de scénarios clavier et souris à pas fixe, avec métriques — F12
 - [x] T183 · Passage du jeu sur Unreal Engine 5.9 : projet, compilation, scripts agent, MCP 5.9, connexion Anthropic et plugins IA experimentaux (R92) — F1
-- [ ] T184 · Lot L0 : planete de 100 km par defaut, rayon reglable et pret pour de grandes planetes (100 a 1000 km), planete de 3 km abandonnee (essai fige, scenarios, valeurs par defaut) (R93) — G20, D6, D13, E4
+- [!] T184 · Lot L0 : planete de 100 km par defaut, rayon reglable et pret pour de grandes planetes (100 a 1000 km), planete de 3 km abandonnee (essai fige, scenarios, valeurs par defaut) (R93) — G20, D6, D13, E4 — G20 niveau 2 atteint. Cloture refusee car arbre teste non enregistre, dont deux fichiers preexistants du titulaire a separer.
+- [!] T188 · Actualiser la documentation active pour Unreal 5.9 et distinguer les archives (R98) — F1, F6 — Documentation verifiee et SBOM regenere ; cloture refusee car CodexMCPTest.uproject et PlanetBiomeExtentTests.cpp comportent des modifications preexistantes non enregistrees. Ne pas les committer sans examen ; compilation non relancee, editeur ouvert.
 
 ## M2 — Déplacements (Apex, escalade, plongée)
 
@@ -167,7 +168,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
 - [ ] T008 · Aperçu éditeur : aucune tuile générée fenêtre en arrière-plan — B1 (après T007) — en jeu : 546 tuiles ; non bloquant
 - [ ] T036 · HUD minimaliste vérifié (action, oxygène, propulsion) et aide des touches — E1, E6 (après T010)
-- [ ] T037 · Mesures images/s et à-coups : forêt, vol, orbite ; réglages — E2, E3, E4 (après T009) — Veille samples-ue.md T8 : LOD des cheveux (décimation, sans simulation au loin), gain attendu faible.
+- [!] T037 · Mesures images/s et à-coups : forêt, vol, orbite ; réglages — E2, E3, E4 (après T009) — Mesures L1 faites, revision Git distincte de l'arbre teste dont deux fichiers preexistants.
 - [x] T038 · Retirer les autres systèmes de déplacement après contrôle des références — C1 (après T010)
 - [ ] T039 · Essai d’endurance de 15 minutes sans erreur — E5 (après T037)
 - [ ] T040 · Documentation finale et bilan des critères — E5 (après T039)

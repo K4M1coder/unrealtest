@@ -1,5 +1,7 @@
 # Évaluation des fonctionnalités
 
+> Archive d'audit du 13/12 sous UE 5.8 : constats et corrections proposés sont à réévaluer sur le code et UE 5.9 avant application.
+
 Une section par fonctionnalité de [FEATURES.md](FEATURES.md). Audit statique par agents Codex du 2026-12-13 ; les
 mentions « de mémoire, à vérifier » n’ont pas été contrôlées à la source.
 

@@ -1,7 +1,7 @@
 # Veille : biomes, météo, faune (R42–R46)
 
 Recherche du 2026-12-13. Les affirmations viennent de résultats de recherche : **prix, licences et
-compatibilité 5.8 sont à vérifier sur chaque page avant tout ajout**. Rien n’a été téléchargé.
+compatibilité 5.9 sont à vérifier sur chaque page avant tout ajout**. Rien n’a été téléchargé.
 
 ## Déjà présent sur la machine
 

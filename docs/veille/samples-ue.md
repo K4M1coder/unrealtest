@@ -1,6 +1,7 @@
 # Veille : exemples Unreal d'Epic, ce qu'on peut en tirer
 
 Étudié le 2026-12-13, en lecture seule (documentation, moteur 5.8.1 installé, contenu et code du projet).
+Le projet utilise maintenant UE 5.9 : cet état et les actions proposées ci-dessous sont historiques et doivent être revérifiés dans le suivi courant.
 **Rien n'a été essayé** : ni éditeur, ni compilation, ni jeu.
 
 Repères de lecture : **[Lu]** = écrit dans la source citée ; **[Local]** = constaté dans un fichier de ce poste ;

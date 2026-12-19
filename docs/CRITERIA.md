@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**49 / 115 critères acquis.**
+**50 / 115 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -85,8 +85,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
 | E1 | HUD minimaliste : vitesse, altitude, action contextuelle, oxygène/propulsion si utile | 1 | HUD Slate codé |
-| E2 | Au moins 60 images/s en 1080p au sol en forêt sur la machine cible (Arc Pro B60) | 0 | indication seulement : ~51 images/s en PIE éditeur, protocole à définir |
-| E3 | Au moins 60 images/s en vol et en orbite | 0 | non mesuré |
+| E2 | Au moins 60 images/s en 1080p au sol en forêt sur la machine cible (Arc Pro B60) | 1 | T037-01.json, AgentMode 1080p demande, foret 26,82 ms GPU 25,50 ms, objectif 60 i/s non atteint. |
+| E3 | Au moins 60 images/s en vol et en orbite | 1 | T037-02.json AgentMode avion controle 519 m/s 12,23 ms, camera orbitale 150 km 12,44 ms, sans EVA. |
 | E4 | Aucun à-coup de plus de 50 ms en se déplaçant (streaming du terrain et de la végétation) | 1 | 432c9bd : jeu autonome 100 km, marche p99 37 ms (2 images > 50 ms, max 52 ms), foret max 61 ms, avion 520 m/s aucune > 50 ms ; aucune > 100 ms |
 | E5 | 15 minutes de jeu sans crash ni erreur répétée dans le journal | 0 |  |
 | E6 | Aide des touches en jeu, clavier/souris et manette | 1 | touche H |
@@ -150,7 +150,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G17 | La végétation et les roches montrent pluie, neige et sécheresse | 2 | vu en jeu, états forcés ; reflets bleutés sur le tapis bas en trempé ; coût non mesuré |
 | G18 | Personnes, animaux, véhicules et objets se mouillent (jusqu’à la ligne d’eau), s’enneigent et sèchent | 1 | personnages : mouillé et enneigé vus en jeu, ligne d'eau testée (pas vue en jeu) ; véhicules : effet faible, rien sur les maillages Nanite (sportive, hybride) ; pas encore d'animaux |
 | G19 | Couleur et transparence de l’eau selon la profondeur et le lieu : limpide au large, trouble, verte ou brune en marais, rivière et lac | 2 | vu en jeu ; visibilite mesuree par la regle, pas a l'ecran ; lacs au niveau de la mer |
-| G20 | Taille de la planète adaptée : chaque biome et chaque type de relief occupe une étendue praticable, sans perte de fluidité | 1 | 52805fd : rayon 100 km par defaut, reglable 100-10000 km, LargeSizes a 100/300/1000 km ; niveau 2 en attente d'une revue visuelle des biomes a 100 km |
+| G20 | Taille de la planète adaptée : chaque biome et chaque type de relief occupe une étendue praticable, sans perte de fluidité | 2 | T184.md : rayon 100 km, 15 biomes x 3 graines avec segment classe de 400 m, 13 sites terrestres testes en jeu, plage contournable, p99 par site 23,9-42,1 ms. Cinq ecarts statistiques et pics a 112,9 ms conserves pour la suite. |
 | G21 | Système solaire explorable : étoile, planètes en orbite, au moins une lune, voyage de l’une à l’autre et atterrissage | 0 |  |
 | G22 | Types de planètes connus (tellurique, désertique, océanique, glacée, volcanique, à atmosphère dense, géante gazeuse, géante de glace, naine, lune) distincts et tirés de la graine | 0 |  |
 | G23 | Orbites et rotations calculées depuis la graine et le temps ; repère du corps le plus influent, changement de repère sans à-coup | 0 |  |
@@ -166,4 +166,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-14 | 47 | 115 |
 | 2026-12-17 | 48 | 115 |
 | 2026-12-18 | 48 | 115 |
-| 2026-12-19 | 49 | 115 |
+| 2026-12-19 | 50 | 115 |

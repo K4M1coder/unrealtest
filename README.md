@@ -1,15 +1,17 @@
 # Planète explorable
 
-Prototype Unreal Engine 5.8 : une planète procédurale à explorer à pied, en véhicule et, à terme, en
+Prototype Unreal Engine 5.9 : une planète procédurale à explorer à pied, en véhicule et, à terme, en
 apesanteur. État actuel : **en développement**, seules les bases sont validées en jeu (voir les critères).
 
 ![Vue orbitale](docs/captures/0.1.0_orbite.jpg)
 
 ## Lancer
 
-1. Unreal Engine 5.8, Visual Studio 2022, Git LFS (`git lfs pull`).
+1. Unreal Engine 5.9, Visual Studio 2022, Git LFS (`git lfs pull`).
 2. `sh Scripts/agent/build.sh`
 3. Ouvrir `CodexMCPTest.uproject` (carte par défaut : `/Game/ProceduralPlanet/PlanetExplorer`), puis Play.
+
+Le moteur installé est `C:\Program Files\Epic Games\UE_5.9`. Les assets enregistrés en 5.9 ne se rouvrent pas en 5.8. La planète cible a un rayon réglable, de 100 km par défaut ; `Planet_3km` est un ancien prototype.
 
 ## Commandes prévues (à vérifier en jeu)
 
@@ -30,6 +32,7 @@ apesanteur. État actuel : **en développement**, seules les bases sont validée
 | [Cahier des charges](docs/CAHIER_DES_CHARGES.md) | demandes et fonctionnalités |
 | [Tâches](docs/TASKS.md) · [Critères](docs/CRITERIA.md) | suivi (générés) |
 | [Ingénierie](docs/INGENIERIE.md) · [Domaine](docs/DOMAINE.md) · [Specs](docs/specs/) | méthode et architecture |
+| [Lots](docs/LOTS.md) · [Pratiques UE 5.9](docs/UE59_PRATIQUES.md) | priorités et procédures actuelles |
 | [Journal](docs/PROGRESS.md) · [Changelog](CHANGELOG.md) | historique |
 | [AGENTS.md](AGENTS.md) | point d'entrée des agents |
 

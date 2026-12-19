@@ -141,3 +141,4 @@ cela demande une relecture (T139).
 | D125 | 90 | validation | Garder les 5 plugins ajoutés par l'éditeur (ActorModifier, ActorModifierCore, AlembicHairImporter, ApexDestruction, AutomationDriverTests) et activer MetaHumanGenerator, GeometryToolset, UnrealConsoleRuntime, MeshTerrainMode, LearningAgents | R95 | T186 |
 | D126 | 91 | question | Parcourir les plugins du moteur et lister ceux qui seraient utiles, avec leur usage | R95 | T186 |
 | D127 | 92 | validation | Activer tous les plugins de la liste (véhicules modulaires, destruction Chaos, volumétrie, audio procédural, mesure, monde peuplé, GeoReferencing, Water, NeuralRendering) | R95 | T186 |
+| D128 | 93 | changement | Mettre à jour la documentation devenue obsolète après le passage à Unreal 5.9 | R98 | T188 |

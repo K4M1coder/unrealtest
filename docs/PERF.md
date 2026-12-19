@@ -8,11 +8,13 @@ Jeu seul (sans l’éditeur), depuis Git Bash à la racine du projet :
 
 ```sh
 export MSYS_NO_PATHCONV=1   # sinon Git Bash réécrit le chemin de la carte
-"/c/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe" "$(pwd -W)/CodexMCPTest.uproject" \
-  /Game/ProceduralPlanet/PlanetExplorer -game -windowed -ResX=1920 -ResY=1080 -unattended \
+"/c/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe" "$(pwd -W)/CodexMCPTest.uproject" \
+  /Game/ProceduralPlanet/PlanetExplorer -game -windowed -ResX=1920 -ResY=1080 -AgentMode -ExitTimeout=600 -NoProgressTimeout=120 \
   -csvCaptureFrames=2400 -ExecCmds="t.MaxFPS 0,r.VSync 0,r.GPUCsvStatsEnabled 1" -ExitAfterCsvProfiling
 python Scripts/agent/perf.py
 ```
+
+Les mesures ci-dessous datent des configurations indiquées et précèdent le passage à 5.9 ; elles ne valident pas les performances actuelles. Comparer les protocoles et mesurer l’effet éventuel de `-AgentMode` avant toute comparaison. Voir les mesures plus récentes dans [PROGRESS.md](PROGRESS.md).
 
 ## Mesures au point de départ, vue fixe
 
@@ -36,7 +38,7 @@ Ajouter à la commande ci-dessus `-trace=cpu,gpu,frame,bookmark -statnamedevents
 -tracefile="$(pwd -W)/Saved/Profiling/insights.utrace"`, puis `pwsh Scripts/agent/insights.ps1`.
 Les totaux couvrent toute la capture, chargement compris.
 
-**Pas encore mesuré :** en vol, en orbite, en forêt dense, à-coups en déplacement.
+**À la date de ces mesures :** vol, orbite, forêt dense et à-coups en déplacement restaient à mesurer ; consulter le journal pour les essais ultérieurs.
 
 ## Où est la limite (2026-12-13, vue fixe, jeu seul, herbe au loin comprise : 19,5 ms)
 
