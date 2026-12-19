@@ -1,4 +1,5 @@
 #include "PlanetSites.h"
+#include "PlanetCaves.h"
 #include "Misc/ScopeLock.h"
 
 using namespace PlanetSites;
@@ -216,6 +217,20 @@ namespace
 			if (Rng.FRand() < 0.55f) L.Add(EPart::Stone, Px + 20.0, -250.0, H + 62.0, FRotator(0.0, Rng.FRandRange(-12.0f, 12.0f), 0.0), FVector(95.0, 62.0, 50.0));
 		}
 	}
+
+	/** Boulders along both sides of a cave's mouth; the tunnel itself is PlanetCaves::Build. */
+	void BuildMouth(FLayer& L, FRandomStream& Rng)
+	{
+		for (int32 i = 0; i < 9; ++i)
+		{
+			for (const double Side : { -1.0, 1.0 })
+			{
+				const double X = 20.0 + 100.0 * i + Rng.FRandRange(-30.0f, 30.0f), Y = Side * (PlanetCaves::HalfWidth(0.0) + 55.0 + Rng.FRandRange(0.0f, 45.0f));
+				const double Big = Rng.FRandRange(0.8f, 1.5f);
+				L.Add(EPart::Stone, X, Y, L.Ground(X, Y) + 12.0 * Big, FRotator(Rng.FRandRange(-15.0f, 15.0f), Rng.FRand() * 360.0, 0.0), FVector(120.0, 95.0, 90.0) * Big);
+			}
+		}
+	}
 }
 
 const TCHAR* PlanetSites::KindName(EKind Kind)
@@ -226,6 +241,7 @@ const TCHAR* PlanetSites::KindName(EKind Kind)
 	case EKind::Dock: return TEXT("dock");
 	case EKind::Strip: return TEXT("strip");
 	case EKind::Ruins: return TEXT("ruins");
+	case EKind::Cave: return TEXT("cave");
 	default: return TEXT("");
 	}
 }
@@ -236,6 +252,7 @@ double PlanetSites::Reach(EKind Kind)
 	{
 	case EKind::Strip: return 9600.0;
 	case EKind::Dock: return 2500.0;
+	case EKind::Cave: return 7500.0;
 	default: return 1000.0;
 	}
 }
@@ -274,6 +291,20 @@ bool PlanetSites::InCell(const FPlanetShape& Shape, const FIntVector& Cell, FSit
 	}
 	Out.Level = Out.Back = 0.0;
 
+	// A hillside that can hold a cave is rare too.
+	Out.Kind = EKind::Cave;
+	for (int32 Try = 0; Try < 40; ++Try)
+	{
+		Out.Dir = Somewhere(0.2);
+		const FVector N = Shape.Normal(Out.Dir, 800.0);
+		const double Flat = FVector::DotProduct(N, Out.Dir);
+		if (Flat > 0.965 || Flat < 0.75) continue;
+		Out.Forward = (Out.Dir * Flat - N).GetSafeNormal();   // uphill
+		Out.Level = Shape.Height(Out.Dir);
+		if (PlanetCaves::Fits(Shape, Out)) return true;
+	}
+	Out.Level = 0.0;
+
 	const float Wish = Rng.FRand();
 	const EKind First = Wish < 0.3f ? EKind::Strip : Wish < 0.65f ? EKind::Camp : EKind::Ruins;
 	for (int32 Try = 0; Try < 24; ++Try)
@@ -302,6 +333,7 @@ void PlanetSites::Build(const FPlanetShape& Shape, const FSite& Site, TArray<FPi
 	case EKind::Dock: BuildDock(L, Rng); break;
 	case EKind::Strip: BuildStrip(L, Rng); break;
 	case EKind::Ruins: BuildRuins(L, Rng); break;
+	case EKind::Cave: BuildMouth(L, Rng); break;
 	default: break;
 	}
 }
@@ -316,6 +348,7 @@ bool PlanetSites::Clears(const FSite& Site, double Radius, const FVector& Dir, b
 	case EKind::Strip: return FMath::Abs(P.X) <= StripLength * 0.5 + Margin && FMath::Abs(P.Y) <= StripWidth * 0.5 + Margin;
 	case EKind::Dock: return P.X >= -Site.Back - Margin && P.X <= DockLength + Margin && FMath::Abs(P.Y) <= DockWidth * 0.5 + Margin * 0.5;
 	case EKind::Camp: return P.SizeSquared() <= FMath::Square(bGrass ? 330.0 : 1000.0);
+	case EKind::Cave: return P.X >= -100.0 - Margin && P.X <= PlanetCaves::MouthEnd && FMath::Abs(P.Y) <= PlanetCaves::HalfWidth(0.0) + 40.0 + Margin * 0.5;
 	case EKind::Ruins: return !bGrass && P.SizeSquared() <= FMath::Square(1000.0);
 	default: return false;
 	}

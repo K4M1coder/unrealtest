@@ -6,6 +6,8 @@
 #include "PlanetSitesView.generated.h"
 
 class UInstancedStaticMeshComponent;
+class UMaterialInterface;
+class UPrimitiveComponent;
 class UStaticMesh;
 
 /**
@@ -30,6 +32,10 @@ public:
 
 	/** Sites are built within this distance of the viewer, cm. */
 	double Range = 150000.0;
+	/** Material of the ground and of the cave walls, the planet's own. */
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> Ground;
+
 	/** One can touch them within this distance of their edge, cm. */
 	double SolidRange = 8000.0;
 
@@ -37,12 +43,13 @@ private:
 	struct FShown
 	{
 		PlanetSites::FSite Site;
-		TArray<TWeakObjectPtr<UInstancedStaticMeshComponent>> Parts;
+		TArray<TWeakObjectPtr<USceneComponent>> Parts;
 		int32 Pieces = 0;
 		bool bSolid = false;
 	};
 
 	void Hide(int32 Index);
+	void ShowCave(FShown& Place);
 	void Show(const PlanetSites::FSite& Site);
 
 	/** One per EPart. Found by the class itself, so that they are packaged with it. */

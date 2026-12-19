@@ -1,4 +1,8 @@
 #include "PlanetSitesView.h"
+#include "PlanetCaves.h"
+#include "PlanetDetail.h"
+#include "ProceduralMeshComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "UObject/ConstructorHelpers.h"
@@ -57,11 +61,54 @@ void UPlanetSitesComponent::Show(const PlanetSites::FSite& Site)
 		C->AddInstances(Places, false, false);
 		New.Parts.Add(C);
 	}
+	if (Site.Kind == PlanetSites::EKind::Cave) ShowCave(New);
+}
+
+void UPlanetSitesComponent::ShowCave(FShown& Place)
+{
+	const FPlanetShape& Shape = Atlas->GetShape();
+	PlanetCaves::FMesh Cave;
+	PlanetCaves::Build(Shape, Place.Site, Cave);
+	UProceduralMeshComponent* C = NewObject<UProceduralMeshComponent>(GetOwner(), NAME_None, RF_Transient);
+	C->SetMobility(EComponentMobility::Movable);
+	C->bUseAsyncCooking = true;
+	C->SetupAttachment(this);
+	C->SetRelativeLocation(Cave.Origin);
+	// What the ground material reads, as on the squares of the planet.
+	C->SetCustomPrimitiveDataVector3(0, Cave.Origin);
+	C->SetCustomPrimitiveDataFloat(3, float(Shape.Radius));
+	C->SetCustomPrimitiveDataVector3(4, PlanetDetail::TextureOffset(Cave.Origin));
+	C->SetCollisionProfileName(TEXT("BlockAll"));
+	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	C->SetCanEverAffectNavigation(false);
+	C->RegisterComponent();
+	int32 Index = 0;
+	for (const FPlanetSection* S : { &Cave.Walls, &Cave.Patch })
+	{
+		C->CreateMeshSection_LinearColor(Index, S->Vertices, S->Triangles, S->Normals, TArray<FVector2D>(), S->TintRG, S->TintB,
+			TArray<FVector2D>(), S->Colors, TArray<FProcMeshTangent>(), true, false);
+		C->SetMaterial(Index++, Ground);
+	}
+	Place.Parts.Add(C);
+	for (const FVector& At : Cave.Lights)
+	{
+		UPointLightComponent* Light = NewObject<UPointLightComponent>(GetOwner(), NAME_None, RF_Transient);
+		Light->SetMobility(EComponentMobility::Movable);
+		Light->SetupAttachment(this);
+		Light->SetRelativeLocation(Cave.Origin + At);
+		Light->SetIntensityUnits(ELightUnits::Lumens);
+		Light->SetIntensity(350.f);
+		Light->SetLightColor(FLinearColor(1.f, 0.72f, 0.42f));
+		Light->SetAttenuationRadius(1600.f);
+		Light->SetSourceRadius(40.f);
+		Light->RegisterComponent();
+		Place.Parts.Add(Light);
+	}
 }
 
 void UPlanetSitesComponent::Hide(int32 Index)
 {
-	for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& C : Shown[Index].Parts)
+	for (const TWeakObjectPtr<USceneComponent>& C : Shown[Index].Parts)
 	{
 		if (C.IsValid()) C->DestroyComponent();
 	}
@@ -98,9 +145,9 @@ void UPlanetSitesComponent::Update(const TSharedPtr<PlanetSites::FAtlas>& Planet
 		const bool bSolid = FVector::Dist(Atlas->GetShape().Surface(S.Site.Dir), LocalView) < PlanetSites::Reach(S.Site.Kind) + SolidRange;
 		if (bSolid == S.bSolid) continue;
 		S.bSolid = bSolid;
-		for (const TWeakObjectPtr<UInstancedStaticMeshComponent>& C : S.Parts)
+		for (const TWeakObjectPtr<USceneComponent>& Part : S.Parts)
 		{
-			if (C.IsValid()) C->SetCollisionEnabled(bSolid ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+			if (UPrimitiveComponent* C = Cast<UPrimitiveComponent>(Part.Get())) C->SetCollisionEnabled(bSolid ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
 		}
 	}
 }

@@ -28,6 +28,7 @@
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Character.h"
 #include "PlanetFaunaView.h"
+#include "PlanetCaves.h"
 #include "PlanetSites.h"
 #include "PlanetSitesView.h"
 #include "GameFramework/PlayerController.h"
@@ -154,7 +155,43 @@ namespace
 		}
 	}
 
-	TSharedPtr<FPlanetChunkData> BuildChunk(const FPlanetShape& Shape, const FPlanetKey Key)
+	/** Opens a fine square of ground over the mouths of the caves: the quads that reach into the hollow go, and the
+	 *  walls of the skirt that would hang into it (PlanetCaves::FMesh::Patch fills in around the hole). */
+	void OpenCaves(FPlanetSection& Land, const FPlanetShape& Shape, const FPlanetKey& Key, const FVector& Center, double SkirtDepth, PlanetSites::FAtlas& Atlas)
+	{
+		const double Size = KeySize(Key, Shape.Radius);
+		if (Size / LandQuads > PlanetCaves::LargestQuad) return;
+		TArray<PlanetSites::FSite> Sites;
+		Atlas.Near(KeyDir(Key, 0.5, 0.5), Size * 0.75 + PlanetSites::Reach(PlanetSites::EKind::Cave), Sites);
+		Sites.RemoveAll([](const PlanetSites::FSite& S) { return S.Kind != PlanetSites::EKind::Cave; });
+		if (Sites.Num() == 0) return;
+		const int32 Grid = (LandQuads + 1) * (LandQuads + 1);
+		TArray<int32> Kept;
+		Kept.Reserve(Land.Triangles.Num());
+		for (int32 t = 0; t + 2 < Land.Triangles.Num(); t += 3)
+		{
+			const FVector A = Land.Vertices[Land.Triangles[t]] + Center, B = Land.Vertices[Land.Triangles[t + 1]] + Center, C = Land.Vertices[Land.Triangles[t + 2]] + Center;
+			const bool bSkirt = Land.Triangles[t] >= Grid || Land.Triangles[t + 1] >= Grid || Land.Triangles[t + 2] >= Grid;
+			bool bOpen = false;
+			for (const PlanetSites::FSite& Site : Sites)
+			{
+				if (FVector::DistSquared(A, Shape.Surface(Site.Dir)) > FMath::Square(PlanetSites::Reach(Site.Kind) + SkirtDepth)) continue;
+				constexpr int32 Cuts = 8;
+				for (int32 i = 0; i <= Cuts && !bOpen; ++i)
+				{
+					for (int32 j = 0; i + j <= Cuts && !bOpen; ++j)
+					{
+						const FVector P = (A * i + B * j + C * (Cuts - i - j)) / double(Cuts);
+						bOpen = PlanetCaves::Inside(Site, Shape.Radius, P.GetSafeNormal(), P.Size() - Shape.Radius, bSkirt ? 10.0 : 30.0);
+					}
+				}
+			}
+			if (!bOpen) Kept.Append({ Land.Triangles[t], Land.Triangles[t + 1], Land.Triangles[t + 2] });
+		}
+		Land.Triangles = MoveTemp(Kept);
+	}
+
+	TSharedPtr<FPlanetChunkData> BuildChunk(const FPlanetShape& Shape, const FPlanetKey Key, PlanetSites::FAtlas* Atlas)
 	{
 		TSharedPtr<FPlanetChunkData> Data = MakeShared<FPlanetChunkData>();
 		Data->Center = KeyDir(Key, 0.5, 0.5) * Shape.Radius;
@@ -202,6 +239,7 @@ namespace
 				Tint.A = PlanetWetness::ShoreBaseline(Shape.Climate(Dirs[I], Heights[I]), Here, Heights[I]);
 			});
 		Data->LandFrom = PlanetDetail::ParentShape(Data->Land.Vertices, LandQuads);
+		if (Atlas) OpenCaves(Data->Land, Shape, Key, Data->Center, Size * 0.04 + 200.0, *Atlas);
 
 		if (MinHeight < 60.0)
 		{
@@ -433,9 +471,11 @@ bool AProceduralPlanet::IsUnderSea(const FVector& World) const
 	return PlanetSea::IsEyeUnder(AltitudeAt(World) - Level, SeaHeightAt(World) - Level, GroundAt(World) - Level);
 }
 
-TSharedPtr<FPlanetChunkData> BuildPlanetChunk(const FPlanetShape& Shape, const FPlanetKey& Key)
+FVector PlanetKeyDirection(const FPlanetKey& Key, double S, double T) { return KeyDir(Key, S, T); }
+
+TSharedPtr<FPlanetChunkData> BuildPlanetChunk(const FPlanetShape& Shape, const FPlanetKey& Key, PlanetSites::FAtlas* Atlas)
 {
-	return BuildChunk(Shape, Key);
+	return BuildChunk(Shape, Key, Atlas);
 }
 
 AProceduralPlanet::AProceduralPlanet()
@@ -489,6 +529,30 @@ void AProceduralPlanet::Initialise()
 	Atlas.Reset();
 	if (bPointsOfInterest && GetWorld() && GetWorld()->IsGameWorld()) Atlas = MakeShared<PlanetSites::FAtlas>(Shape);
 	bInitialised = true;
+}
+
+FVector AProceduralPlanet::CavePoint(FVector World, float X, float Height) const
+{
+	PlanetSites::FSite Site;
+	if (!Atlas || !Atlas->Nearest(DirectionAt(World), PlanetSites::EKind::Cave, 4.0e6, Site)) return FVector::ZeroVector;
+	const FVector Dir = Site.At(Shape.Radius, X, PlanetCaves::Axis(Site, X));
+	return GetActorTransform().TransformPositionNoScale(Dir * (Shape.Radius + Site.Level + PlanetCaves::Floor(X) + Height));
+}
+
+double AProceduralPlanet::FloorAt(const FVector& World) const
+{
+	const double Ground = GroundAt(World), Height = AltitudeAt(World);
+	if (!Atlas || Height > Ground) return Ground;
+	const FVector Dir = DirectionAt(World);
+	TArray<PlanetSites::FSite> Near;
+	Atlas->Near(Dir, PlanetSites::Reach(PlanetSites::EKind::Cave), Near);
+	for (const PlanetSites::FSite& Site : Near)
+	{
+		// A margin as wide as a body: one rubs along the walls.
+		if (Site.Kind != PlanetSites::EKind::Cave || !PlanetCaves::Inside(Site, Shape.Radius, Dir, Height, 120.0)) continue;
+		return FMath::Min(Ground, Site.Level + PlanetCaves::Floor(Site.Where(Shape.Radius, Dir).X));
+	}
+	return Ground;
 }
 
 FVector AProceduralPlanet::SitePoint(FVector World, const FString& Kind, float X, float Y) const
@@ -613,6 +677,7 @@ void AProceduralPlanet::BeginPlay()
 	if (Atlas)
 	{
 		Sites = NewObject<UPlanetSitesComponent>(this, TEXT("Sites"));
+		Sites->Ground = TerrainMaterial;
 		Sites->SetupAttachment(GetRootComponent());
 		Sites->RegisterComponent();
 	}
@@ -1208,7 +1273,7 @@ void AProceduralPlanet::Request(const FPlanetKey& Key)
 	if (!Chunk.bBuilt && !Chunk.Pending.IsValid() && InFlight < BuildSlots)
 	{
 		++InFlight;
-		Chunk.Pending = Async(EAsyncExecution::ThreadPool, [S = Shape, Key]() { return BuildChunk(S, Key); });
+		Chunk.Pending = Async(EAsyncExecution::ThreadPool, [S = Shape, Key, Places = Atlas]() { return BuildChunk(S, Key, Places.Get()); });
 	}
 }
 

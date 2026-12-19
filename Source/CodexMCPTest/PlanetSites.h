@@ -5,12 +5,12 @@
 #include "PlanetShape.h"
 
 /**
- * Points of interest (B7): a camp, a dock, an airstrip or ruins, at most one per 2 km cell, chosen by the seed
+ * Points of interest (B7): a camp, a dock, an airstrip, ruins or a cave, at most one per 2 km cell, chosen by the seed
  * and by what the ground allows. Pure description: UPlanetSitesComponent draws them, the scatter clears their place.
  */
 namespace PlanetSites
 {
-	enum class EKind : uint8 { Camp, Dock, Strip, Ruins, Count };
+	enum class EKind : uint8 { Camp, Dock, Strip, Ruins, Cave, Count };
 	CODEXMCPTEST_API const TCHAR* KindName(EKind Kind);
 
 	/** What a piece is made of; the view picks a mesh of about those proportions. */
@@ -22,7 +22,7 @@ namespace PlanetSites
 		int32 Seed = 0;
 		FVector Dir = FVector::ZeroVector;       // planet-space direction of its middle (of the shore for a dock)
 		FVector Forward = FVector::ForwardVector;// tangent: along the strip, out to sea for the dock
-		double Level = 0.0;                      // height of the dock's deck, cm above sea level
+		double Level = 0.0;                      // height of the dock's deck or of the cave's mouth, cm above sea level
 		double Back = 0.0;                       // how far the dock reaches inland, cm
 
 		FVector Right() const { return FVector::CrossProduct(Dir, Forward); }

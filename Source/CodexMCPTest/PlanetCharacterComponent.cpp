@@ -1032,10 +1032,10 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 			ActionTime += DeltaTime;
 		}
 
-		// Safety net: never drop below the terrain.
+		// Safety net: never drop below the terrain, or below the floor of a cave.
 		const double HalfHeight = Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 		const double Feet = Planet->AltitudeAt(Character->GetActorLocation()) - HalfHeight;
-		const double Ground = Planet->GroundAt(Character->GetActorLocation());
+		const double Ground = Planet->FloorAt(Character->GetActorLocation());
 		if (Action != EPlanetAction::Ragdoll && Feet < Ground - 150.0)
 		{
 			const FVector Up = Planet->UpAt(Character->GetActorLocation());

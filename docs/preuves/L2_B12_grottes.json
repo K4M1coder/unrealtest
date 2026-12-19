@@ -1,0 +1,64 @@
+{
+ "radius_cm": 10000000.0,
+ "found": true,
+ "from_landing_m": 882,
+ "track": [
+  {
+   "x_m": 5.0,
+   "feet_under_ground_m": 2.09,
+   "movement": "MOVE_WALKING"
+  },
+  {
+   "x_m": 10.0,
+   "feet_under_ground_m": 5.25,
+   "movement": "MOVE_WALKING"
+  },
+  {
+   "x_m": 15.0,
+   "feet_under_ground_m": 7.58,
+   "movement": "MOVE_WALKING"
+  },
+  {
+   "x_m": 20.0,
+   "feet_under_ground_m": 9.27,
+   "movement": "MOVE_WALKING"
+  },
+  {
+   "x_m": 25.0,
+   "feet_under_ground_m": 11.11,
+   "movement": "MOVE_WALKING"
+  },
+  {
+   "x_m": 30.0,
+   "feet_under_ground_m": 12.6,
+   "movement": "MOVE_WALKING"
+  },
+  {
+   "x_m": 35.0,
+   "feet_under_ground_m": 12.96,
+   "movement": "MOVE_WALKING"
+  },
+  {
+   "x_m": 40.0,
+   "feet_under_ground_m": 13.71,
+   "movement": "MOVE_WALKING"
+  },
+  {
+   "x_m": 45.0,
+   "feet_under_ground_m": 14.28,
+   "movement": "MOVE_WALKING"
+  },
+  {
+   "x_m": 50.0,
+   "feet_under_ground_m": 14.95,
+   "movement": "MOVE_WALKING"
+  },
+  {
+   "x_m": 55.0,
+   "feet_under_ground_m": 15.83,
+   "movement": "MOVE_WALKING"
+  }
+ ],
+ "reached_m": 58.0,
+ "stuck": false
+}

@@ -104,8 +104,11 @@ struct FPlanetChunkData
 	TArray<FVector> LandFrom;
 };
 
-/** The mesh of one square of the planet (what the ground collides with). */
-CODEXMCPTEST_API TSharedPtr<FPlanetChunkData> BuildPlanetChunk(const FPlanetShape& Shape, const FPlanetKey& Key);
+/** Planet-space direction of a point of a square, S and T from 0 to 1. */
+CODEXMCPTEST_API FVector PlanetKeyDirection(const FPlanetKey& Key, double S, double T);
+
+/** The mesh of one square of the planet (what the ground collides with), open over the caves of the atlas. */
+CODEXMCPTEST_API TSharedPtr<FPlanetChunkData> BuildPlanetChunk(const FPlanetShape& Shape, const FPlanetKey& Key, PlanetSites::FAtlas* Atlas = nullptr);
 
 namespace PlanetSea
 {
@@ -233,10 +236,17 @@ public:
 	UPROPERTY(Transient, BlueprintReadOnly, Category = "Planet|Vegetation")
 	TObjectPtr<class UPlanetSitesComponent> Sites;
 
-	/** Middle of the nearest site of a kind ("camp", "dock", "strip", "ruins") within 40 km of World; X, Y cm along
+	/** What carries a body at World, cm above sea level: the ground, or the floor of the cave it is in. */
+	double FloorAt(const FVector& World) const;
+
+	/** Middle of the nearest site of a kind ("camp", "dock", "strip", "ruins", "cave") within 40 km of World; X, Y cm along
 	 *  and across it. Zero when none. */
 	UFUNCTION(BlueprintPure, Category = "Planet|Vegetation")
 	FVector SitePoint(FVector World, const FString& Kind, float X, float Y) const;
+
+	/** World position X cm into the nearest cave within 40 km, Height above its floor. Zero when none. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Vegetation")
+	FVector CavePoint(FVector World, float X, float Height) const;
 
 	/** Degrees of drift from the world vertical before the planet is turned back under the player. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|World")

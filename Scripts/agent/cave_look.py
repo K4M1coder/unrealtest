@@ -1,0 +1,110 @@
+"""Caves (B12): goes to the nearest cave, walks in from outside to the far end with the stick, notes how deep under the
+ground the player gets, and takes pictures of the mouth, the tunnel and the chamber. Run: sh Scripts/agent/cave_look.sh;
+pictures in Saved/Screenshots, figures in Saved/cave_<r>.json. DAYLIGHT=1 puts the sun over the site (pictures only)."""
+import os, sys
+import unreal
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+import perf_common as C
+
+LENGTH = 6400.0
+
+
+def scenario():
+    yield 3.0
+    w = C.world()
+    pc = unreal.GameplayStatics.get_player_controller(w, 0)
+    pawn = pc.get_controlled_pawn()
+    comp = pawn.get_components_by_class(unreal.PlanetCharacterComponent)[0]
+    planet = unreal.GameplayStatics.get_all_actors_of_class(w, unreal.ProceduralPlanet)[0]
+    yield 20.0
+    mouth = planet.site_point(pawn.get_actor_location(), 'cave', -500.0, 0.0)
+    C.results['found'] = mouth.length() > 1.0
+    C.save()
+    if not C.results['found']:
+        unreal.SystemLibrary.execute_console_command(w, 'quit')
+        return
+    C.results['from_landing_m'] = round((mouth - pawn.get_actor_location()).length() / 100.0)
+    comp.teleport_to_direction(planet.direction_at(mouth))
+    yield 15.0
+    if os.environ.get('DAYLIGHT'):
+        for sun in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.DirectionalLight):
+            sun.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=-50.0, yaw=40.0), False)
+        yield 2.0
+    half = pawn.get_components_by_class(unreal.CapsuleComponent)[0].get_scaled_capsule_half_height()
+    centre = planet.get_actor_location()
+    cam = [v for v in planet.get_vehicle_pawns() if v and isinstance(v, unreal.PlanetCraft) and v.get_editor_property('kind').name == 'PLANE'][0]
+    arm = cam.get_components_by_class(unreal.SpringArmComponent)[0]
+    arm.set_editor_property('target_arm_length', 0.0)
+    for flag in ('do_collision_test', 'enable_camera_lag', 'enable_camera_rotation_lag'):
+        arm.set_editor_property(flag, False)
+    arm.set_editor_property('socket_offset', unreal.Vector(0.0, 0.0, 0.0))
+    arm.set_editor_property('target_offset', unreal.Vector(0.0, 0.0, 0.0))
+    arm.set_relative_location(unreal.Vector(0.0, 0.0, 0.0), False, True)
+    cam.set_actor_hidden_in_game(True)
+    cam.set_actor_enable_collision(False)
+
+    def view(eye, aim):
+        rot = unreal.MathLibrary.make_rot_from_x((aim - eye).normal())
+        cam.set_actor_location_and_rotation(eye, rot, False, True)
+        arm.set_world_rotation(rot, False, True)
+
+    def shoot(eye_of, aim_of):
+        pc.set_view_target_with_blend(cam, 0.0)
+        for step in range(10):
+            view(eye_of(), aim_of())
+            if step == 9:
+                unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
+            yield 0.3 if step < 8 else 0.0
+        yield 1.5
+        pc.set_view_target_with_blend(pawn, 0.0)
+
+    def me():
+        return pawn.get_actor_location()
+
+    def outside():
+        q = planet.site_point(me(), 'cave', -1000.0, 350.0)
+        return q + (q - centre).normal() * 330.0
+
+    yield from shoot(outside, lambda: planet.cave_point(me(), 500.0, 150.0))
+    track = []
+    C.results['track'] = track
+    x, stuck = 0.0, 0.0
+    last = me()
+    heading = [None]
+
+    def push(dt):
+        # On foot the stick goes through the character's own movement input, every frame.
+        if heading[0]:
+            pawn.add_movement_input(heading[0], 1.0, False)
+    C.hooks.append(push)
+    shots = {1500.0: (1500.0, -200.0, 180.0, 150.0), 3000.0: (2250.0, 3300.0, 230.0, 120.0)}
+    while x < LENGTH - 600.0 and stuck < 6.0:
+        goal = planet.cave_point(me(), x + 250.0, half)
+        if (goal - me()).length() < 260.0:
+            x += 100.0
+            if x in shots:
+                heading[0] = None
+                yield 0.5
+                a, b, ha, hb = shots[x]
+                yield from shoot(lambda: planet.cave_point(me(), a, ha), lambda: planet.cave_point(me(), b, hb))
+            if int(x) % 500 == 0:
+                p = me()
+                track.append({'x_m': x / 100.0, 'feet_under_ground_m': round((planet.ground_at(p) - planet.altitude_at(p) + half) / 100.0, 2),
+                              'movement': str(pawn.get_components_by_class(unreal.CharacterMovementComponent)[0].get_editor_property('movement_mode').name)})
+                C.save()
+            continue
+        aim = goal - me()
+        heading[0] = unreal.Vector(aim.x, aim.y, 0.0).normal()
+        pc.set_control_rotation(unreal.MathLibrary.make_rot_from_x(heading[0]))
+        yield 0.1
+        stuck = 0.0 if (me() - last).length() > 5.0 else stuck + 0.1
+        last = me()
+    heading[0] = None
+    C.results['reached_m'] = x / 100.0
+    C.results['stuck'] = stuck >= 6.0
+    yield from shoot(lambda: planet.cave_point(me(), 4900.0, 200.0), lambda: planet.cave_point(me(), 5900.0, 120.0))
+    C.save()
+    unreal.SystemLibrary.execute_console_command(w, 'quit')
+
+
+C.start(scenario)
