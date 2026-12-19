@@ -4,7 +4,7 @@
 
 État au 2026-12-19 : moteur **Unreal 5.9**, branche `agent/claude/T183-ue59`. `verify.sh` vert sur `eb95dfa` ; ce résultat historique ne vérifie pas les modifications locales actuelles.
 
-L0 et L1 atteints (19/12, 10/10 ; preuves L1_B9_E14_E8.md, T022.md, T018.md, T131.md, T035.md). L2 en cours (monde peuplé, 18 critères à 1) : `python Scripts/agent/lots.py`. Avant chaque empaquetage : compilation avec -DisableAdaptiveUnity. Paquet : RunUAT BuildCookRun vers Saved/Package (réglages dans DefaultGame.ini). Suites niveau 2 : T192 (régulateur bloqué à 0,4), T193, T194, T195. Le titulaire autorise l'agent à ouvrir et fermer l'éditeur (19/12) ; jugement visuel du titulaire à demander pour le passage de L1.
+L0 et L1 atteints (19/12, 10/10 ; preuves L1_B9_E14_E8.md, T022.md, T018.md, T131.md, T035.md). L2 en cours (monde peuplé, 18 critères à 1 ; 9/18 au 19/12 soir : B5, B6, B10, B13, B15, G11, G12, G13, G14) : `python Scripts/agent/lots.py`. Restent A8, A9, B7, B12, C13, C15, C16, G5, G6. Objectif du titulaire (19/12, D136) : terminer le projet, éditeur et MCP autorisés. Faune : `PlanetFaunaView` (formes simples) ; vrais modèles en T124. Avant chaque empaquetage : compilation avec -DisableAdaptiveUnity. Paquet : RunUAT BuildCookRun vers Saved/Package (réglages dans DefaultGame.ini). Suites niveau 2 : T192 (régulateur bloqué à 0,4), T193, T194, T195. Le titulaire autorise l'agent à ouvrir et fermer l'éditeur (19/12) ; jugement visuel du titulaire à demander pour le passage de L1.
 
 T188 : documentation active actualisée pour 5.9 ; inventaire des dépendances régénéré. Clôture bloquée par `tasks.py done` : `.uproject` et `PlanetBiomeExtentTests.cpp` portent des modifications préexistantes non enregistrées. Les examiner avant clôture, sans les inclure dans un commit documentaire. La réservation `build` de l'agent précédent a été libérée sur ordre du titulaire ; l'état des ressources doit être contrôlé avant chaque compilation.
 
@@ -26,6 +26,12 @@ Le cadre de spécification alterne avec le jeu, hors lots.
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-19 — L2 : fonds marins, végétation sous-marine et faune à 1 (T027, T091, T092)
+
+- Rochers sous l'eau et herbe marine selon profondeur et température (`PlanetSea::SeagrassShare`) ; preuve L2_fonds_marins.md.
+- Faune dessinée près du joueur selon le biome : troupeaux, volées, bancs en formes simples animées (`UPlanetFaunaComponent`) ; preuve L2_faune.md.
+- Plantage du rendu en effaçant et rajoutant des instances chaque seconde : capacité fixe qui ne fait que croître.
 
 ### 2026-12-19 — L1 atteint : E15 et A7 à 1 (T131, T035)
 

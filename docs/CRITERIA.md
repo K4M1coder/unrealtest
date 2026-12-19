@@ -29,17 +29,17 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | B2 | Au moins 5 biomes reconnaissables (plage, désert, prairie, forêt, roche, neige) | 1 | `PlanetShape` |
 | B3 | Forêt dense à trois strates (herbe, sous-bois, arbres), au moins 30 espèces | 1 | 38 espèces configurées |
 | B4 | Détails au sol : rochers, troncs, souches, branches, fleurs | 1 | partiel |
-| B5 | Végétation animée par le vent, avec un mouvement aussi crédible que celui des cheveux | 0 |  |
-| B6 | Fonds marins peuplés (rochers, végétation aquatique) | 0 |  |
+| B5 | Végétation animée par le vent, avec un mouvement aussi crédible que celui des cheveux | 1 | Vegetation animee par le vent commun, mesuree (T025) ; docs/preuves/T025.md |
+| B6 | Fonds marins peuplés (rochers, végétation aquatique) | 1 | docs/preuves/L2_fonds_marins.md : rochers et herbe marine sous l'eau ; herbe selon profondeur et temperature (essai Sea.Seagrass), 81 essais verts ; haut-fond 9,7 m 6,5 C rochers+herbe, fond 18 m -4 C rochers seuls |
 | B7 | Points d'intérêt générés (PCG) : camp, quai, piste, ruines | 0 |  |
 | B8 | Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière) | 1 | Vent, ressac, grondement, oiseaux et insectes par biome synthétisés (testés, non écoutés) ; pas d'effets Niagara d'ambiance |
 | B9 | Végétation et terrain lointains visibles (pas de « calvitie » au-delà de 700 m) | 1 | Arbres lointains a 4 km et vegetation proche sans calvitie (T026) ; docs/preuves/L1_B9_E14_E8.md |
-| B10 | Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers | 0 |  |
+| B10 | Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers | 1 | Orbite -> sol continu (T022), arbres lointains (T026), transition douce entre niveaux de detail (R99) ; docs/preuves/T022.md, L1_B9_E14_E8.md, R99.md |
 | B11 | Rivières et cascades | 2 | docs/preuves/T067.md : cours des sources a la mer, lacs et cascades en jeu ; commande planet.Visit water:fall-view ; sans embruns ni son |
 | B12 | Grottes explorables | 0 |  |
-| B13 | Déserts et falaises marqués, identifiables comme des lieux distincts | 0 |  |
+| B13 | Déserts et falaises marqués, identifiables comme des lieux distincts | 1 | Desert et falaises distincts en jeu ; docs/preuves/L2_biomes.md |
 | B14 | Tapis d’herbe dense autour du joueur, dans le budget d’image | 2 | Prairie dense jusqu'à 150 m puis couleur du sol (captures PIE) ; 19,5 ms pour 16,7 visés ; non mesuré en déplacement |
-| B15 | Forêt dense et structures rocheuses au niveau des démos de référence | 0 |  |
+| B15 | Forêt dense et structures rocheuses au niveau des démos de référence | 1 | Foret dense et structures rocheuses presentes ; docs/preuves/L2_biomes.md |
 
 ## C. Déplacements (Apex, The Forest, Star Citizen)
 
@@ -141,10 +141,10 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G8 | Eau transparente à turbidité variable | 2 | PIE après redémarrage : fond visible en rivière et sous l'eau ; matériau réparé |
 | G9 | Quatorze biomes distincts et plausiblement répartis (désert, marécage, savane, plaines, hauts plateaux, forêts tropicale, continentale et de montagne, glaciers, pics rocheux, océan, fosses, volcanique, plages) | 2 | test des 15 biomes sur 3 graines ; vus en jeu ; vegetation locale, sans cactus ni palmiers |
 | G10 | Climat local : température, soleil, pluie, brouillard et neige selon le biome et le temps | 2 | Vu en jeu avec temps forcé ; pluie sans son, température sans effet sur le personnage |
-| G11 | Végétation sous-marine selon la profondeur et la température | 0 |  |
-| G12 | Faune marine vivante, des petits bancs aux grands animaux, répartie par biome | 0 |  |
-| G13 | Faune terrestre, des insectes aux mastodontes, répartie par biome | 0 |  |
-| G14 | Faune volante (insectes, oiseaux, grands planeurs) répartie par biome | 0 |  |
+| G11 | Végétation sous-marine selon la profondeur et la température | 1 | docs/preuves/L2_fonds_marins.md : rochers et herbe marine sous l'eau ; herbe selon profondeur et temperature (essai Sea.Seagrass), 81 essais verts ; haut-fond 9,7 m 6,5 C rochers+herbe, fond 18 m -4 C rochers seuls |
+| G12 | Faune marine vivante, des petits bancs aux grands animaux, répartie par biome | 1 | docs/preuves/L2_faune.md : faune dessinee par biome (prairie 382 animaux, savane, desert, marais, foret, plage, mer), quadrupedes qui marchent, oiseaux qui battent des ailes, poissons ; essais Fauna.* verts, 85 essais, gait PASS |
+| G13 | Faune terrestre, des insectes aux mastodontes, répartie par biome | 1 | docs/preuves/L2_faune.md : faune dessinee par biome (prairie 382 animaux, savane, desert, marais, foret, plage, mer), quadrupedes qui marchent, oiseaux qui battent des ailes, poissons ; essais Fauna.* verts, 85 essais, gait PASS |
+| G14 | Faune volante (insectes, oiseaux, grands planeurs) répartie par biome | 1 | docs/preuves/L2_faune.md : faune dessinee par biome (prairie 382 animaux, savane, desert, marais, foret, plage, mer), quadrupedes qui marchent, oiseaux qui battent des ailes, poissons ; essais Fauna.* verts, 85 essais, gait PASS |
 | G15 | Huit états d’eau, de desséché à noyé, et couche de neige : règles par matière, mouillage, séchage, fonte (testés) | 2 | test : huit états, pluie, séchage état par état, neige et fonte, fond par biome ; pas encore visible en jeu |
 | G16 | Le sol montre son état : pâli, assombri, brillant, flaques, neige déposée ; fond propre au lieu (désert, marais, berges) | 2 | vu en jeu, états forcés ; sous l'herbe haute le sol se voit peu ; coût non mesuré |
 | G17 | La végétation et les roches montrent pluie, neige et sécheresse | 2 | vu en jeu, états forcés ; reflets bleutés sur le tapis bas en trempé ; coût non mesuré |

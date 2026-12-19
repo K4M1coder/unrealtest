@@ -422,17 +422,18 @@
    "id": "T025",
    "milestone": "M4",
    "title": "Vent sur la végétation",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "B5"
    ],
    "depends": [
     "T009"
    ],
-   "proof": "",
-   "note": "R32 et demande du 12/12 : herbe et arbres doivent bouger aussi bien que les cheveux.",
-   "updated": "2026-12-12"
+   "proof": "9bffe96 : vent commun mesure, 20 % des pixels de prairie bougent en 0,4 s ; docs/preuves/T025.md",
+   "note": "",
+   "updated": "2026-12-19",
+   "rev": "9bffe962adb2f03cff55c4510de3c7f8bfb23a8e"
   },
   {
    "id": "T026",
@@ -455,7 +456,7 @@
    "id": "T027",
    "milestone": "M4",
    "title": "Fonds marins peuplés",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "B6"
@@ -463,9 +464,10 @@
    "depends": [
     "T016"
    ],
-   "proof": "",
+   "proof": "docs/preuves/L2_fonds_marins.md : rochers et herbe marine sous l'eau ; herbe selon profondeur et temperature (essai Sea.Seagrass), 81 essais verts ; haut-fond 9,7 m 6,5 C rochers+herbe, fond 18 m -4 C rochers seuls",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-19",
+   "rev": "72c076f4649c473e75358858ba64c6e7a140da83"
   },
   {
    "id": "T028",
@@ -1113,15 +1115,16 @@
    "id": "T069",
    "milestone": "M4",
    "title": "Déserts, dunes et canyons identifiables",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "B13"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "a10b601 : tournee des biomes, captures ; docs/preuves/L2_biomes.md",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-19",
+   "rev": "a10b6014d7ca5b75d4d212993ec7564f618c5306"
   },
   {
    "id": "T070",
@@ -1427,31 +1430,33 @@
    "id": "T091",
    "milestone": "M7",
    "title": "Végétation sous-marine",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "G11"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/L2_fonds_marins.md : rochers et herbe marine sous l'eau ; herbe selon profondeur et temperature (essai Sea.Seagrass), 81 essais verts ; haut-fond 9,7 m 6,5 C rochers+herbe, fond 18 m -4 C rochers seuls",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-19",
+   "rev": "72c076f4649c473e75358858ba64c6e7a140da83"
   },
   {
    "id": "T092",
    "milestone": "M7",
    "title": "Faune : table des espèces et déplacements (mer, terre, air)",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "G12",
     "G13",
     "G14"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/L2_faune.md : faune dessinee par biome (prairie 382 animaux, savane, desert, marais, foret, plage, mer), quadrupedes qui marchent, oiseaux qui battent des ailes, poissons ; essais Fauna.* verts, 85 essais, gait PASS",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-19",
+   "rev": "f2084a13b1684c4acbf947c8a09058670aa7def7"
   },
   {
    "id": "T093",
@@ -1852,8 +1857,8 @@
    "id": "T120",
    "milestone": "M4",
    "title": "Forêt dense et structures rocheuses au niveau des démos de référence (suite de l’étude Unity)",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "B15",
     "B3"
@@ -1861,9 +1866,10 @@
    "depends": [
     "T079"
    ],
-   "proof": "",
+   "proof": "a10b601 : tournee des biomes, captures ; docs/preuves/L2_biomes.md",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-19",
+   "rev": "a10b6014d7ca5b75d4d212993ec7564f618c5306"
   },
   {
    "id": "T121",
@@ -3164,14 +3170,14 @@
   {
    "id": "B5",
    "text": "Végétation animée par le vent, avec un mouvement aussi crédible que celui des cheveux",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "Vegetation animee par le vent commun, mesuree (T025) ; docs/preuves/T025.md"
   },
   {
    "id": "B6",
    "text": "Fonds marins peuplés (rochers, végétation aquatique)",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "docs/preuves/L2_fonds_marins.md : rochers et herbe marine sous l'eau ; herbe selon profondeur et temperature (essai Sea.Seagrass), 81 essais verts ; haut-fond 9,7 m 6,5 C rochers+herbe, fond 18 m -4 C rochers seuls"
   },
   {
    "id": "B7",
@@ -3194,8 +3200,8 @@
   {
    "id": "B10",
    "text": "Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "Orbite -> sol continu (T022), arbres lointains (T026), transition douce entre niveaux de detail (R99) ; docs/preuves/T022.md, L1_B9_E14_E8.md, R99.md"
   },
   {
    "id": "B11",
@@ -3212,8 +3218,8 @@
   {
    "id": "B13",
    "text": "Déserts et falaises marqués, identifiables comme des lieux distincts",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "Desert et falaises distincts en jeu ; docs/preuves/L2_biomes.md"
   },
   {
    "id": "B14",
@@ -3224,8 +3230,8 @@
   {
    "id": "B15",
    "text": "Forêt dense et structures rocheuses au niveau des démos de référence",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "Foret dense et structures rocheuses presentes ; docs/preuves/L2_biomes.md"
   },
   {
    "id": "C1",
@@ -3572,26 +3578,26 @@
   {
    "id": "G11",
    "text": "Végétation sous-marine selon la profondeur et la température",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "docs/preuves/L2_fonds_marins.md : rochers et herbe marine sous l'eau ; herbe selon profondeur et temperature (essai Sea.Seagrass), 81 essais verts ; haut-fond 9,7 m 6,5 C rochers+herbe, fond 18 m -4 C rochers seuls"
   },
   {
    "id": "G12",
    "text": "Faune marine vivante, des petits bancs aux grands animaux, répartie par biome",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "docs/preuves/L2_faune.md : faune dessinee par biome (prairie 382 animaux, savane, desert, marais, foret, plage, mer), quadrupedes qui marchent, oiseaux qui battent des ailes, poissons ; essais Fauna.* verts, 85 essais, gait PASS"
   },
   {
    "id": "G13",
    "text": "Faune terrestre, des insectes aux mastodontes, répartie par biome",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "docs/preuves/L2_faune.md : faune dessinee par biome (prairie 382 animaux, savane, desert, marais, foret, plage, mer), quadrupedes qui marchent, oiseaux qui battent des ailes, poissons ; essais Fauna.* verts, 85 essais, gait PASS"
   },
   {
    "id": "G14",
    "text": "Faune volante (insectes, oiseaux, grands planeurs) répartie par biome",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "docs/preuves/L2_faune.md : faune dessinee par biome (prairie 382 animaux, savane, desert, marais, foret, plage, mer), quadrupedes qui marchent, oiseaux qui battent des ailes, poissons ; essais Fauna.* verts, 85 essais, gait PASS"
   },
   {
    "id": "F12",

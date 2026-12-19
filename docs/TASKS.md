@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**100 / 195 tâches vérifiées.**
+**106 / 195 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,10 +12,10 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 10 / 11 |
 | M2 | Déplacements (Apex, escalade, plongée) | 13 / 31 |
 | M3 | Véhicules, orbite et EVA | 5 / 12 |
-| M4 | Richesse des environnements | 7 / 24 |
+| M4 | Richesse des environnements | 11 / 24 |
 | M5 | Rendu photoréaliste | 5 / 16 |
 | M6 | Performance et finition | 7 / 15 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 22 / 42 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 24 / 42 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -125,9 +125,9 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 ## M4 — Richesse des environnements
 
 - [ ] T024 · Sol détaillé : cailloux, branches, troncs, souches, fleurs — B4 (après T009)
-- [ ] T025 · Vent sur la végétation — B5 (après T009) — R32 et demande du 12/12 : herbe et arbres doivent bouger aussi bien que les cheveux.
+- [x] T025 · Vent sur la végétation — B5 (après T009)
 - [x] T026 · Végétation et relief lointains (imposteurs ou HLOD maison) — B9 (après T009)
-- [ ] T027 · Fonds marins peuplés — B6 (après T016)
+- [x] T027 · Fonds marins peuplés — B6 (après T016)
 - [ ] T028 · Points d’intérêt PCG : camp, quai, piste, ruines — B7, E7 (après T009) — Veille samples-ue.md T9 : composer des assemblages (rochers, troncs, débris) posés par le semis C++ ; ne pas télécharger Electric Dreams sans accord.
 - [ ] T029 · Sons par biome et effets Niagara (pollen, feuilles, embruns, poussière, propulseurs) — B8, E7 (après T009)
 - [ ] T030 · Personnage MetaHuman (Kellan) — E7 (après T010)
@@ -136,13 +136,13 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T049 · Paliers P4-P5 : sol à 30 cm près du joueur, galets, coquillages — B4, B10 (après T047)
 - [x] T067 · Rivières, lacs et cascades déterministes (tests d’abord) — B11
 - [ ] T068 · Grottes : entrées dans les falaises et volumes intérieurs — B12
-- [ ] T069 · Déserts, dunes et canyons identifiables — B13
+- [x] T069 · Déserts, dunes et canyons identifiables — B13
 - [ ] T070 · Tenues et accessoires du personnage — C13
 - [x] T076 · Tapis d’herbe dense autour du joueur — B14
 - [ ] T079 · Étude de la démo Unity et des tutoriels, compétence de veille — B15, F8
 - [x] T083 · Herbe à perte de vue : anneaux lointains — B14
 - [x] T086 · Herbe rase par plaques et ombres du feuillage figées (R41) — B14
-- [ ] T120 · Forêt dense et structures rocheuses au niveau des démos de référence (suite de l’étude Unity) — B15, B3 (après T079)
+- [x] T120 · Forêt dense et structures rocheuses au niveau des démos de référence (suite de l’étude Unity) — B15, B3 (après T079)
 - [ ] T121 · Essayer l’herbe PCG sur GPU sans Landscape et la comparer à l’actuelle (stat gpu, Insights) — B14, E2 — Veille samples-ue.md T10 : prototype isolé ; vérifier d'abord que la grille PCG survit à la planète qui tourne (Recenter).
 - [ ] T122 · Son de la pluie et écoute de contrôle des ambiances de chaque biome — B8
 - [x] T145 · Veille des exemples Unreal : techniques retenues, puis plan et tâches du jeu mis à jour (docs/veille/samples-ue.md) — F8
@@ -203,8 +203,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T088 · Climat et quatorze biomes dans la forme de la planète (testés) — G9, G10
 - [x] T089 · Sol, relief et végétation propres à chaque biome — G9
 - [x] T090 · Météo en jeu : ciel, pluie, brouillard, neige, température — G10
-- [ ] T091 · Végétation sous-marine — G11
-- [ ] T092 · Faune : table des espèces et déplacements (mer, terre, air) — G12, G13, G14
+- [x] T091 · Végétation sous-marine — G11
+- [x] T092 · Faune : table des espèces et déplacements (mer, terre, air) — G12, G13, G14
 - [x] T093 · Veille plugins et contenus : biomes, météo, faune — F8
 - [x] T096 · Règles d'humidité et de neige par matière (PlanetWetness, testées) — G15
 - [x] T097 · Sol mouillé, desséché et enneigé (matériau du terrain) — G16
