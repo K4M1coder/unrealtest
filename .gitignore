@@ -17,3 +17,6 @@
 Thumbs.db
 .DS_Store
 __pycache__/
+
+# Scripts Git LFS ecrits par erreur (hooksPath=/dev/null resolu dans le depot)
+/dev/null/
