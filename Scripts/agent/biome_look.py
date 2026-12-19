@@ -24,9 +24,15 @@ def scenario():
             continue
         comp.teleport_to_direction(d.normal())
         yield 20.0
+        if os.environ.get('DAYLIGHT'):
+            # Pictures only: the sun high over the site (the vertical is Z after the recentre).
+            for sun in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.DirectionalLight):
+                sun.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=-55.0, yaw=40.0), False)
+            yield 4.0
         p = pawn.get_actor_location()
         entry = {'biome': name, 'found': True, 'ground_m': round(planet.ground_at(p) / 100.0, 1),
-                 'plants': planet.get_instance_count(), 'underwater': comp.is_underwater()}
+                 'plants': planet.get_instance_count(), 'underwater': comp.is_underwater(),
+                 'temperature_c': round(planet.temperature_at(p), 1), 'water_m': round(planet.water_level_at(p) / 100.0, 1)}
         unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
         yield 1.5
         # From 60 m: the parked plane nearest to the player carries the camera.
@@ -44,6 +50,18 @@ def scenario():
             yield 6.0
             unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
             yield 1.5
+            # Under water: a third picture 3 m above the sea floor, looking along it.
+            ground = planet.ground_at(p)
+            if ground < planet.water_level_at(p) - 300.0:
+                lift = ground + 300.0 - planet.altitude_at(p)
+                low = unreal.Rotator(roll=rot.roll, pitch=rot.pitch + 10.0, yaw=rot.yaw)
+                cam.set_actor_location_and_rotation(p + up * lift, low, False, True)
+                cam.get_components_by_class(unreal.SpringArmComponent)[0].set_world_rotation(low, False, True)
+                pc.set_view_target_with_blend(cam, 0.0)
+                yield 6.0
+                entry['floor_shot'] = True
+                unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
+                yield 1.5
             pc.set_view_target_with_blend(pawn, 0.0)
         shots.append(entry)
         C.results['shots'] = shots

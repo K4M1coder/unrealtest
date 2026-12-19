@@ -589,6 +589,9 @@ FVector FPlanetShape::FindWaterDirection(const FString& Kind) const
 		return FVector::ZeroVector;
 	}
 	FRandomStream Rng(Seed + 17);
+	// "warmsea": the warmest shallow sea of the samples.
+	FVector Warmest = FVector::ZeroVector;
+	double WarmestC = -1000.0;
 	for (int32 i = 0; i < 200000; ++i)
 	{
 		const FVector Dir = Rng.GetUnitVector();
@@ -599,8 +602,14 @@ FVector FPlanetShape::FindWaterDirection(const FString& Kind) const
 			: Bog > 0.0 ? false
 			: Kind == TEXT("river") ? Inland > 0.1 && Running > 0.9
 			: Kind == TEXT("lake") ? Inland > 0.1 && Running < 0.1
-			: Kind == TEXT("sea") && Inland < -0.03 && H > -900.0;
+			: Kind == TEXT("sea") || Kind == TEXT("warmsea") ? Inland < -0.03 && H > -900.0 : false;
+		if (bMatch && Kind == TEXT("warmsea"))
+		{
+			const double C = Climate(Dir, 0.0).TemperatureC;
+			if (C > WarmestC) { WarmestC = C; Warmest = Dir; }
+			continue;
+		}
 		if (bMatch) return Dir;
 	}
-	return FVector::ZeroVector;
+	return Warmest;
 }

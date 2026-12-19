@@ -56,6 +56,7 @@ struct FPlanetSpecies
 
 	uint32 BiomeMask = 0;
 	float MeshHeight = 0.f;  // top of the mesh above its pivot, cm
+	bool bSeagrass = false;  // added at start for the sea floor, thinned by depth and temperature
 };
 
 /** Address of a square on one face of the cube sphere. */
@@ -110,6 +111,8 @@ namespace PlanetSea
 	CODEXMCPTEST_API FPlanetSection TakeSkirt(FPlanetSection& Sea, int32 Quads);
 	/** True when the eye is under the sea. The flaps under the surface then show as seams across it. */
 	CODEXMCPTEST_API bool IsEyeUnder(double Altitude, double SeaHeight, double Ground);
+	/** Share of the sea grass density at this water depth (cm) and temperature: light and warmth bound it. */
+	CODEXMCPTEST_API double SeagrassShare(double DepthCm, double TemperatureC);
 }
 
 struct FPlanetScatterData
@@ -205,6 +208,10 @@ public:
 	/** Share of each tree species carried by the far cells (the near cells leave it to them). 0 turns them off. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vegetation", meta = (ClampMin = "0", ClampMax = "1"))
 	float FarTreeShare = 0.06f;
+
+	/** Rocks and sea grass on the sea floor, sea grass where the water is shallow and warm enough. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vegetation")
+	bool bSeabedLife = true;
 
 	/** Degrees of drift from the world vertical before the planet is turned back under the player. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|World")
@@ -339,6 +346,10 @@ public:
 	/** Water surface under World, cm above sea level: that of a course or a lake, else the sea's (0). */
 	UFUNCTION(BlueprintPure, Category = "Planet|World")
 	float WaterLevelAt(const FVector& World) const { return float(Shape.WaterLevel(DirectionAt(World))); }
+
+	/** Air temperature at the water or ground surface under a world position, degrees C. */
+	UFUNCTION(BlueprintPure, Category = "Planet|World")
+	float TemperatureAt(const FVector& World) const;
 
 	/** Terrain height (cm above sea level) under a world position. */
 	UFUNCTION(BlueprintPure, Category = "Planet|World")

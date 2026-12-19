@@ -38,4 +38,17 @@ bool FPlanetSeaSkirtTest::RunTest(const FString&)
 	TestFalse(TEXT("low ground inland holds no sea"), PlanetSea::IsEyeUnder(-20.0, 0.0, 50.0));
 	return true;
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSeagrassTest, "CodexMCPTest.Sea.Seagrass",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+bool FPlanetSeagrassTest::RunTest(const FString&)
+{
+	// Sea grass needs light and warmth: shallow, temperate or warm water.
+	TestEqual(TEXT("shallow and mild"), PlanetSea::SeagrassShare(500.0, 18.0), 1.0);
+	TestEqual(TEXT("too deep for light"), PlanetSea::SeagrassShare(3000.0, 18.0), 0.0);
+	TestTrue(TEXT("thinner as it deepens"), PlanetSea::SeagrassShare(1800.0, 18.0) > 0.0 && PlanetSea::SeagrassShare(1800.0, 18.0) < 1.0);
+	TestEqual(TEXT("frozen sea"), PlanetSea::SeagrassShare(500.0, 0.0), 0.0);
+	TestTrue(TEXT("cold sea is sparse"), PlanetSea::SeagrassShare(500.0, 5.0) < 1.0);
+	return true;
+}
 #endif
