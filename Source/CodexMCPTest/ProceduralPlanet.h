@@ -408,6 +408,11 @@ public:
 	int32 GetCrushedCount() const { return CrushedCount; }
 	UFUNCTION(BlueprintPure, Category = "Planet")
 	int32 GetFelledCount() const { return FelledCount; }
+	UFUNCTION(BlueprintPure, Category = "Planet")
+	int32 GetBrokenCount() const { return BrokenCount; }
+	/** World position of the last rock broken (zero if none yet). */
+	UFUNCTION(BlueprintPure, Category = "Planet")
+	FVector GetLastBreakLocation() const { return BrokenCount > 0 ? GetActorTransform().TransformPositionNoScale(LastBreak) : FVector::ZeroVector; }
 
 	/** Terrain squares alive (built or building), and how many of them are on screen. */
 	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
@@ -461,7 +466,7 @@ private:
 		bool bSolid = false;
 		/** Far trees: counted apart from the plant budget. */
 		bool bFar = false;
-		/** Per component: 0 plants a vehicle crushes, 1 trees it fells, 2 left alone (rocks, far trees). */
+		/** Per component: 0 plants a vehicle crushes, 1 trees it fells, 2 left alone (far), 3 rocks it may break. */
 		TArray<uint8> Kinds;
 	};
 
@@ -477,7 +482,10 @@ private:
 	TArray<FFalling> Falling;
 	int32 CrushedCount = 0;
 	int32 FelledCount = 0;
+	int32 BrokenCount = 0;
+	FVector LastBreak = FVector::ZeroVector;  // planet space
 	void UpdateDamage(float DeltaSeconds);
+	void BreakRock(UHierarchicalInstancedStaticMeshComponent& C, int32 Index, const FTransform& World, const FVector& Velocity);
 
 	TArray<TWeakObjectPtr<AActor>> Riders;
 	TArray<TWeakObjectPtr<APawn>> Vehicles;

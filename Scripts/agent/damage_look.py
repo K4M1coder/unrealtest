@@ -40,23 +40,30 @@ def scenario():
         cam = min(planes, key=lambda v: (v.get_actor_location() - p).length()) if planes else None
         start = car.get_actor_location()
         up = (start - planet.get_actor_location()).normal()
-        if os.environ.get('AIM_TREE'):
-            # Face the nearest tree 12 to 40 m away, so the run ends against it.
+        aim = os.environ.get('AIM', 'tree' if os.environ.get('AIM_TREE') else '')
+        if aim:
+            # Face the nearest tree (or rock under 4 m) 12 to 40 m away, so the run ends against it.
+            keys = ('Rock',) if aim == 'rock' else ('Tree', 'Pine', 'Spruce', 'Birch', 'Beech', 'Oak', 'Fir')
             best = None
             for c in planet.get_components_by_class(unreal.HierarchicalInstancedStaticMeshComponent):
                 mesh = c.static_mesh.get_name() if c.static_mesh else ''
-                if not any(k in mesh for k in ('Tree', 'Pine', 'Spruce', 'Birch', 'Beech', 'Oak', 'Fir')):
+                if not any(k in mesh for k in keys):
                     continue
+                radius = c.static_mesh.get_bounds().sphere_radius
                 for i in c.get_instances_overlapping_sphere(start, 4000.0, True):
-                    q = c.get_instance_transform(i, True).translation
+                    t = c.get_instance_transform(i, True)
+                    across = 2.0 * radius * max(t.scale3d.x, t.scale3d.y, t.scale3d.z)
+                    if aim == 'rock' and not (80.0 < across < 380.0):
+                        continue
+                    q = t.translation
                     d = (q - start).length()
                     if d > 1200.0 and (best is None or d < best[0]):
-                        best = (d, q, mesh)
+                        best = (d, q, mesh, round(across / 100.0, 1))
             if best:
                 to = best[1] - start
                 to = (to - up * to.dot(up)).normal()
                 car.set_actor_rotation(unreal.MathLibrary.make_rot_from_xz(to, up), True)
-                run_tree = {'mesh': best[2], 'distance_m': round(best[0] / 100.0, 1)}
+                run_tree = {'mesh': best[2], 'distance_m': round(best[0] / 100.0, 1), 'across_m': best[3]}
                 yield 1.0
         fwd = car.get_actor_forward_vector()
         fwd = (fwd - up * fwd.dot(up)).normal()
@@ -100,7 +107,8 @@ def scenario():
         yield 2.5
         run = {'biome': name, 'car': True, 'entered': entered, 'aimed_tree': locals().get('run_tree'), 'top_speed_kmh': round(top * 0.036, 1),
                'distance_m': round((car.get_actor_location() - start).length() / 100.0, 1),
-               'crushed': planet.get_crushed_count() - crushed0, 'felled': planet.get_felled_count() - felled0}
+               'crushed': planet.get_crushed_count() - crushed0, 'felled': planet.get_felled_count() - felled0,
+               'broken': planet.get_broken_count()}
         picture()
         yield 2.0
         unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
@@ -122,6 +130,31 @@ def scenario():
                         standing += 1
             probes.append({'at_m': round((path[k] - start).length() / 100.0, 1), 'standing': standing, 'crushed': crushed})
         run['track'] = probes
+        if aim == 'rock' and planet.get_broken_count() > 0 and cam:
+            # The pieces, from 8 m back and 4 m up.
+            spot = planet.get_last_break_location()
+            pieces = []
+            for a in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.Actor):
+                root = a.get_editor_property('root_component')
+                if root and isinstance(root, unreal.SphereComponent) and root.get_name() == 'Body':
+                    q = a.get_actor_location()
+                    pieces.append({'from_break_m': round((q - spot).length() / 100.0, 1),
+                                   'above_ground_m': round((planet.altitude_at(q) - planet.ground_at(q)) / 100.0, 1),
+                                   'simulating': root.is_simulating_physics()})
+            run['pieces'] = pieces
+            up2 = (spot - planet.get_actor_location()).normal()
+            side = (car.get_actor_location() - spot)
+            side = (side - up2 * side.dot(up2)).normal()
+            eye2 = spot - side * 800.0 + up2 * 400.0
+            rot2 = unreal.MathLibrary.find_look_at_rotation(eye2, spot)
+            cam.set_actor_hidden_in_game(True)
+            cam.set_actor_location_and_rotation(eye2, rot2, False, True)
+            cam.get_components_by_class(unreal.SpringArmComponent)[0].set_world_rotation(rot2, False, True)
+            pc.set_view_target_with_blend(cam, 0.0)
+            yield 1.5
+            unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
+            yield 1.5
+            pc.set_view_target_with_blend(car, 0.0)
         run['speed_kmh_and_tree_m'] = trace
         comp.exit_vehicle()
         yield 2.0

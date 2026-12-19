@@ -6,7 +6,7 @@ Commande : `AIM_TREE=1 DRIVE_S=4 DAYLIGHT=1 sh Scripts/agent/damage_look.sh` : l
 plus proche, le script la tourne vers le bouleau le plus proche (16,6 m) et met les gaz 4 s (moteur Chaos commandé
 directement).
 
-Règles (`PlanetDetail`, essai `CodexMCPTest.Detail.VehicleDamage` vu rouge puis vert, 87 essais verts) :
+Règles (`PlanetDetail`, essai `CodexMCPTest.Detail.VehicleDamage` vu rouge puis vert, 86 essais verts) :
 - au-dessus de 1,5 m/s, un véhicule au sol couche les herbes, fleurs et arbustes sous lui (hauteur × 0,2, un peu
   élargis) ; rochers et arbres lointains ne sont pas touchés ;
 - au-dessus de 9 m/s, un arbre heurté bascule dans le sens de la course et se couche en 2 s (chute accélérée) ;

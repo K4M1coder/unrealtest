@@ -100,4 +100,8 @@ namespace PlanetDetail
 	CODEXMCPTEST_API bool IsCrushed(const FVector& Scale);
 	/** Tilt of a felled tree, degrees, Seconds after the hit: slow to start, then toppling down to the ground. */
 	CODEXMCPTEST_API double FallAngleDeg(double Seconds);
+	/** A rock of this size (cm across) hit at this speed (cm/s) breaks into pieces. */
+	CODEXMCPTEST_API bool Breaks(double SpeedCms, double RockSizeCm);
+	/** Pieces a broken rock leaves. */
+	CODEXMCPTEST_API int32 FragmentCount(double RockSizeCm);
 }

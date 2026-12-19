@@ -13,6 +13,7 @@
 #include "ProceduralMeshComponent.h"
 #include "PlanetMoves.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
+#include "Components/SphereComponent.h"
 #include "Async/Async.h"
 #include "Engine/World.h"
 #include "Engine/DirectionalLight.h"
@@ -1561,7 +1562,7 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		C->AddInstances(Data.Instances[k], false, false);
 		Cell.Components.Add(C);
 		const bool bRock = Sp.Mesh && Sp.Mesh->GetName().Contains(TEXT("Rock"));
-		Cell.Kinds.Add(bRock || Data.bFar ? 2 : Sp.Tier == TreeTier ? 1 : 0);
+		Cell.Kinds.Add(Data.bFar ? 2 : bRock ? 3 : Sp.Tier == TreeTier ? 1 : 0);
 	}
 }
 
@@ -1582,6 +1583,54 @@ namespace
 		}
 		return Found;
 	}
+}
+
+void AProceduralPlanet::BreakRock(UHierarchicalInstancedStaticMeshComponent& C, int32 Index, const FTransform& World, const FVector& Velocity)
+{
+	UStaticMesh* Mesh = C.GetStaticMesh();
+	if (!Mesh) return;
+	const FVector Up = (World.GetLocation() - GetActorLocation()).GetSafeNormal();
+	// The whole rock goes: shrunk to nothing under its own place (indices of the other rocks stay put).
+	FTransform Gone = World;
+	Gone.SetScale3D(FVector(0.001));
+	Gone.AddToTranslation(-Up * 500.0);
+	C.UpdateInstanceTransform(Index, Gone, true, true, true);
+
+	// Its pieces: smaller copies of the rock on Chaos rigid bodies (spheres, whatever collision the mesh has).
+	const FBoxSphereBounds Bounds = Mesh->GetBounds();
+	const double Size = Bounds.SphereRadius * World.GetScale3D().GetMax();
+	const int32 Count = PlanetDetail::FragmentCount(2.0 * Size);
+	const FVector PieceScale = World.GetScale3D() * 0.4;
+	FRandomStream Rng(Index * 7919 + int32(Size));
+	for (int32 k = 0; k < Count; ++k)
+	{
+		AActor* Piece = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity);
+		if (!Piece) continue;
+		USphereComponent* Body = NewObject<USphereComponent>(Piece, TEXT("Body"));
+		Piece->SetRootComponent(Body);
+		Body->SetSphereRadius(float(Size * 0.32));
+		Body->SetCollisionProfileName(TEXT("PhysicsActor"));
+		Body->RegisterComponent();
+		UStaticMeshComponent* Look = NewObject<UStaticMeshComponent>(Piece, TEXT("Look"));
+		Look->SetStaticMesh(Mesh);
+		Look->SetupAttachment(Body);
+		Look->SetRelativeScale3D(PieceScale);
+		Look->SetRelativeLocation(-Bounds.Origin * PieceScale);
+		Look->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Look->RegisterComponent();
+		const FVector Out = Rng.GetUnitVector();
+		const FQuat Spin = FQuat(Rng.GetUnitVector(), Rng.FRand() * PI) * World.GetRotation();
+		Body->SetWorldLocationAndRotation(World.GetLocation() + Up * Size * 0.5 + Out * Size * 0.45, Spin, false, nullptr, ETeleportType::TeleportPhysics);
+		// Des eclats qui roulent sans frein finissent a 70 m : on les freine pour qu'ils restent en tas.
+		Body->SetLinearDamping(0.8f);
+		Body->SetAngularDamping(3.0f);
+		Body->SetSimulatePhysics(true);
+		Body->SetPhysicsLinearVelocity(Velocity * 0.25 + Up * 200.0 + Out * 150.0);
+		Piece->SetLifeSpan(40.f);
+		AddRider(Piece);
+	}
+	++BrokenCount;
+	LastBreak = GetActorTransform().InverseTransformPositionNoScale(World.GetLocation());
 }
 
 void AProceduralPlanet::UpdateDamage(float DeltaSeconds)
@@ -1623,6 +1672,19 @@ void AProceduralPlanet::UpdateDamage(float DeltaSeconds)
 						T.SetScale3D(Crushed(T.GetScale3D()));
 						C->UpdateInstanceTransform(Index, T, false, true, true);
 						++CrushedCount;
+					}
+				}
+				else if (Cell.Kinds[i] == 3)
+				{
+					if (!Fells(Speed)) continue;
+					const UStaticMesh* Mesh = C->GetStaticMesh();
+					for (int32 Index : InstancesNear(*C, Ahead, Reach * 1.5))
+					{
+						FTransform T;
+						C->GetInstanceTransform(Index, T, true);
+						const double Across = Mesh ? 2.0 * Mesh->GetBounds().SphereRadius * T.GetScale3D().GetMax() : 0.0;
+						if (T.GetScale3D().GetMax() < 0.01 || !Breaks(Speed, Across)) continue;
+						BreakRock(*C, Index, T, Velocity);
 					}
 				}
 				else if (Fells(Speed))

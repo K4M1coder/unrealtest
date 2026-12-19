@@ -66,6 +66,17 @@ bool PlanetDetail::IsCrushed(const FVector& Scale)
 	return Scale.Z < 0.5 * FMath::Max(Scale.X, Scale.Y);
 }
 
+bool PlanetDetail::Breaks(double SpeedCms, double RockSizeCm)
+{
+	// Boulders over 4 m across do not break under a car.
+	return Fells(SpeedCms) && RockSizeCm < 400.0;
+}
+
+int32 PlanetDetail::FragmentCount(double RockSizeCm)
+{
+	return FMath::Clamp(FMath::RoundToInt32(RockSizeCm / 60.0), 3, 8);
+}
+
 double PlanetDetail::FallAngleDeg(double Seconds)
 {
 	// Toppling: the tilt grows with the square of time and stops just short of the ground.

@@ -281,3 +281,18 @@ bool FPlanetDamageTest::RunTest(const FString&)
 	return true;
 }
 #endif
+
+#if WITH_DEV_AUTOMATION_TESTS
+// G6: a rock of moderate size breaks when a vehicle hits it fast; big boulders and slow bumps leave it whole.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetRockBreakTest, "CodexMCPTest.Detail.RockBreak", DetailTestFlags)
+bool FPlanetRockBreakTest::RunTest(const FString&)
+{
+	TestTrue(TEXT("a fast car breaks a 1.5 m rock"), PlanetDetail::Breaks(1500.0, 150.0));
+	TestFalse(TEXT("a slow bump does not"), PlanetDetail::Breaks(400.0, 150.0));
+	TestFalse(TEXT("a 6 m boulder stays whole"), PlanetDetail::Breaks(3000.0, 600.0));
+	TestTrue(TEXT("at least three pieces"), PlanetDetail::FragmentCount(50.0) >= 3);
+	TestTrue(TEXT("bigger rocks give more pieces"), PlanetDetail::FragmentCount(300.0) > PlanetDetail::FragmentCount(100.0));
+	TestTrue(TEXT("never a heap"), PlanetDetail::FragmentCount(10000.0) <= 8);
+	return true;
+}
+#endif

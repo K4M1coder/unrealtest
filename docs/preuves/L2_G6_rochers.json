@@ -1,0 +1,135 @@
+{
+ "radius_cm": 10000000.0,
+ "runs": [
+  {
+   "biome": "spawn",
+   "car": true,
+   "entered": true,
+   "aimed_tree": {
+    "mesh": "SM_BF_RockLarge_A",
+    "distance_m": 41.8,
+    "across_m": 3.7
+   },
+   "top_speed_kmh": 69.3,
+   "distance_m": 61.0,
+   "crushed": 1897,
+   "felled": 0,
+   "broken": 1,
+   "track": [
+    {
+     "at_m": 3.2,
+     "standing": 60,
+     "crushed": 26
+    },
+    {
+     "at_m": 16.6,
+     "standing": 53,
+     "crushed": 44
+    },
+    {
+     "at_m": 34.5,
+     "standing": 0,
+     "crushed": 23
+    }
+   ],
+   "pieces": [
+    {
+     "from_break_m": 5.7,
+     "above_ground_m": 0.6,
+     "simulating": true
+    },
+    {
+     "from_break_m": 9.8,
+     "above_ground_m": 0.6,
+     "simulating": true
+    },
+    {
+     "from_break_m": 31.0,
+     "above_ground_m": 0.5,
+     "simulating": true
+    },
+    {
+     "from_break_m": 9.5,
+     "above_ground_m": 0.6,
+     "simulating": true
+    },
+    {
+     "from_break_m": 3.9,
+     "above_ground_m": 0.5,
+     "simulating": true
+    },
+    {
+     "from_break_m": 8.8,
+     "above_ground_m": 0.6,
+     "simulating": true
+    }
+   ],
+   "speed_kmh_and_tree_m": [
+    [
+     0.0,
+     41.8
+    ],
+    [
+     4.3,
+     41.7
+    ],
+    [
+     10.4,
+     41.2
+    ],
+    [
+     17.3,
+     40.2
+    ],
+    [
+     25.8,
+     38.6
+    ],
+    [
+     36.3,
+     36.3
+    ],
+    [
+     46.5,
+     33.3
+    ],
+    [
+     51.7,
+     29.5
+    ],
+    [
+     61.0,
+     25.2
+    ],
+    [
+     64.4,
+     20.6
+    ],
+    [
+     63.8,
+     16.5
+    ],
+    [
+     64.4,
+     12.0
+    ],
+    [
+     69.3,
+     7.3
+    ],
+    [
+     59.8,
+     2.6
+    ],
+    [
+     58.6,
+     1.6
+    ],
+    [
+     55.6,
+     5.9
+    ]
+   ]
+  }
+ ]
+}
