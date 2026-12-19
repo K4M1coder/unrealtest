@@ -1,0 +1,113 @@
+{
+ "radius_cm": 10000000.0,
+ "sites": [
+  {
+   "biome": "Savanna",
+   "found": true,
+   "animals": 255,
+   "species": "Mountain Ibex,Elephant,Vulture,Dolphin,Sea Turtle,Sardine School,Sand Crab,Plains Locust",
+   "temperature_c": 25.2,
+   "views": [
+    {
+     "species": "Vulture",
+     "distance_m": 505.4,
+     "above_ground_m": 42.4,
+     "camera_m": 5.3
+    },
+    {
+     "species": "Elephant",
+     "distance_m": 208.0,
+     "above_ground_m": 3.7,
+     "camera_m": 30.5
+    },
+    {
+     "species": "Dolphin",
+     "distance_m": 441.1,
+     "above_ground_m": -0.0,
+     "camera_m": 12.8
+    }
+   ]
+  },
+  {
+   "biome": "Desert",
+   "found": true,
+   "animals": 167,
+   "species": "Desert Falcon,Camel,Skylark,Dolphin,Great White Shark,Desert Scorpion,Plains Locust,Mountain Ibex,Fire Lizard",
+   "temperature_c": 20.9,
+   "views": [
+    {
+     "species": "Dolphin",
+     "distance_m": 560.5,
+     "above_ground_m": 0.5,
+     "camera_m": 12.8
+    },
+    {
+     "species": "Desert Falcon",
+     "distance_m": 241.7,
+     "above_ground_m": 18.1,
+     "camera_m": 3.2
+    },
+    {
+     "species": "Camel",
+     "distance_m": 311.7,
+     "above_ground_m": 1.8,
+     "camera_m": 15.3
+    },
+    {
+     "species": "Skylark",
+     "distance_m": 482.2,
+     "above_ground_m": 2.8,
+     "camera_m": 3.1
+    }
+   ]
+  },
+  {
+   "biome": "Grassland",
+   "found": true,
+   "animals": 380,
+   "species": "Skylark,Wild Horse",
+   "temperature_c": 1.3,
+   "views": [
+    {
+     "species": "Wild Horse",
+     "distance_m": 325.0,
+     "above_ground_m": 1.5,
+     "camera_m": 12.3
+    },
+    {
+     "species": "Skylark",
+     "distance_m": 226.7,
+     "above_ground_m": 1.9,
+     "camera_m": 3.1
+    }
+   ]
+  },
+  {
+   "biome": "Marsh",
+   "found": true,
+   "animals": 101,
+   "species": "Red Deer,Forest Owl,Forest Butterfly,Marsh Heron,Marsh Capybara",
+   "temperature_c": 8.7,
+   "views": [
+    {
+     "species": "Marsh Heron",
+     "distance_m": 343.7,
+     "above_ground_m": 18.6,
+     "camera_m": 4.8
+    },
+    {
+     "species": "Marsh Capybara",
+     "distance_m": 640.8,
+     "above_ground_m": 0.7,
+     "camera_m": 5.7
+    },
+    {
+     "species": "Forest Butterfly",
+     "distance_m": 205.0,
+     "above_ground_m": 3.5,
+     "camera_m": 3.1
+    }
+   ]
+  }
+ ]
+}

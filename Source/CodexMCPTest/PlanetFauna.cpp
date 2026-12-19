@@ -130,4 +130,52 @@ namespace PlanetFauna
 		const double Bob = Species.Medium == EHabitat::Land ? 0.0 : Radius * 0.3 * FMath::Sin(Angle * 1.3 + Phase);
 		return FVector(FMath::Cos(Angle) * Radius, FMath::Sin(Angle) * Radius, Bob);
 	}
+
+	EBodyPlan BodyPlanOf(const FSpecies& Species)
+	{
+		const FString Name(Species.Name);
+		switch (Species.Medium)
+		{
+		case EHabitat::Air: return EBodyPlan::Flier;
+		case EHabitat::Sea: return Name.Contains(TEXT("Crab")) || Name.Contains(TEXT("Isopod")) ? EBodyPlan::Crawler : EBodyPlan::Swimmer;
+		default: return Species.SizeCm < 60.0 ? EBodyPlan::Crawler : EBodyPlan::Quadruped;
+		}
+	}
+
+	double CarryHeight(const FSpecies& Species, double Ground, double Water, double U)
+	{
+		U = FMath::Clamp(U, 0.0, 1.0);
+		switch (BodyPlanOf(Species))
+		{
+		case EBodyPlan::Flier:
+			// Insects stay over the plants, birds keep well clear of the trees.
+			return Species.SizeCm < 20.0 ? Ground + 80.0 + 300.0 * U : Ground + FMath::Max(1500.0, Species.SizeCm * 20.0) * (1.0 + U);
+		case EBodyPlan::Swimmer:
+		{
+			const double Top = Water - FMath::Max(60.0, Species.SizeCm * 0.5);
+			const double Bottom = Ground + FMath::Max(50.0, Species.SizeCm * 0.5);
+			// Too shallow for its size: midway in the water.
+			return Top < Bottom ? 0.5 * (Ground + Water) : FMath::Lerp(Bottom, Top, 0.2 + 0.6 * U);
+		}
+		case EBodyPlan::Crawler:
+			return Species.Medium == EHabitat::Sea ? Ground + Species.SizeCm * 0.25 : Ground;
+		default:
+			return Ground;
+		}
+	}
+
+	int32 ShownCount(const FSpecies& Species, int32 Cap)
+	{
+		return FMath::Clamp(Species.GroupSize, 1, FMath::Max(1, Cap));
+	}
+
+	double WingRate(const FSpecies& Species)
+	{
+		return FMath::Clamp(25.0 / FMath::Sqrt(FMath::Max(1.0, Species.SizeCm)), 1.5, 12.0);
+	}
+
+	double WingAngle(const FSpecies& Species, double TimeSeconds, double Phase)
+	{
+		return 5.0 + 35.0 * FMath::Sin(2.0 * PI * (WingRate(Species) * TimeSeconds + Phase));
+	}
 }

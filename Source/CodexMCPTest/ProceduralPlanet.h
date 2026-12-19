@@ -213,6 +213,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vegetation")
 	bool bSeabedLife = true;
 
+	/** Herds, flocks, swarms and schools near the viewer, drawn from simple shapes (PlanetFauna). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vegetation")
+	bool bWildlife = true;
+
+	UPROPERTY(Transient, BlueprintReadOnly, Category = "Planet|Vegetation")
+	TObjectPtr<class UPlanetFaunaComponent> Fauna;
+
 	/** Degrees of drift from the world vertical before the planet is turned back under the player. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|World")
 	float RecenterDegrees = 0.6f;

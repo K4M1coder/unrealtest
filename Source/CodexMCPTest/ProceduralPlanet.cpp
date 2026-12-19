@@ -26,6 +26,7 @@
 #include "EngineUtils.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Character.h"
+#include "PlanetFaunaView.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInterface.h"
 
@@ -581,6 +582,12 @@ void AProceduralPlanet::BeginPlay()
 	Radius = float(FPlanetShape::ChooseRadius(Radius, FCommandLine::Get(), GetWorld()->URL.GetOption(TEXT("Radius="), nullptr)));
 	Regenerate();
 	SinkAtmosphereGround();
+	if (bWildlife)
+	{
+		Fauna = NewObject<UPlanetFaunaComponent>(this, TEXT("Fauna"));
+		Fauna->SetupAttachment(GetRootComponent());
+		Fauna->RegisterComponent();
+	}
 }
 
 void AProceduralPlanet::SinkAtmosphereGround()
@@ -904,6 +911,7 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 	}
 	UpdateTerrain(Local);
 	UpdateScatter(Local);
+	if (Fauna) Fauna->Update(Shape, Local, GetWorld()->GetTimeSeconds());
 }
 
 void AProceduralPlanet::AttachExplorer()

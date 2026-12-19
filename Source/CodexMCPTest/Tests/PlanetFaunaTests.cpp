@@ -166,4 +166,78 @@ bool FPlanetFaunaGroupMovementTest::RunTest(const FString&)
 	return true;
 }
 
+namespace
+{
+	const FSpecies& Named(const TCHAR* Name)
+	{
+		for (int32 i = 0; i < NumSpecies(); ++i)
+		{
+			if (FCString::Strcmp(GetSpecies(i).Name, Name) == 0) return GetSpecies(i);
+		}
+		return GetSpecies(0);
+	}
+}
+
+// Each species is drawn with a body plan that fits it.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetFaunaBodyPlanTest, "CodexMCPTest.Fauna.BodyPlan", FaunaTestFlags)
+bool FPlanetFaunaBodyPlanTest::RunTest(const FString&)
+{
+	TestTrue(TEXT("horse walks on four legs"), BodyPlanOf(Named(TEXT("Wild Horse"))) == EBodyPlan::Quadruped);
+	TestTrue(TEXT("crab crawls"), BodyPlanOf(Named(TEXT("Sand Crab"))) == EBodyPlan::Crawler);
+	TestTrue(TEXT("sea crab crawls"), BodyPlanOf(Named(TEXT("Deep Sea Crab"))) == EBodyPlan::Crawler);
+	TestTrue(TEXT("eagle flies"), BodyPlanOf(Named(TEXT("Golden Eagle"))) == EBodyPlan::Flier);
+	TestTrue(TEXT("butterfly flies"), BodyPlanOf(Named(TEXT("Forest Butterfly"))) == EBodyPlan::Flier);
+	TestTrue(TEXT("dolphin swims"), BodyPlanOf(Named(TEXT("Dolphin"))) == EBodyPlan::Swimmer);
+	return true;
+}
+
+// Animals stay in their medium: walkers on the ground, fliers above it, swimmers between the sea floor and the surface.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetFaunaCarryHeightTest, "CodexMCPTest.Fauna.CarryHeight", FaunaTestFlags)
+bool FPlanetFaunaCarryHeightTest::RunTest(const FString&)
+{
+	TestEqual(TEXT("horse on the ground"), CarryHeight(Named(TEXT("Wild Horse")), 1200.0, 0.0, 0.5), 1200.0);
+	const double Eagle = CarryHeight(Named(TEXT("Golden Eagle")), 1200.0, 0.0, 0.5);
+	TestTrue(TEXT("eagle well above the ground"), Eagle > 1200.0 + 1500.0);
+	const double Butterfly = CarryHeight(Named(TEXT("Forest Butterfly")), 1200.0, 0.0, 0.5);
+	TestTrue(TEXT("butterfly low over the plants"), Butterfly > 1250.0 && Butterfly < 1600.0);
+	for (double U : { 0.0, 0.5, 1.0 })
+	{
+		const double Dolphin = CarryHeight(Named(TEXT("Dolphin")), -900.0, 0.0, U);
+		TestTrue(TEXT("dolphin under the surface"), Dolphin < -50.0);
+		TestTrue(TEXT("dolphin above the floor"), Dolphin > -900.0);
+	}
+	const double Crab = CarryHeight(Named(TEXT("Deep Sea Crab")), -3000.0, 0.0, 0.5);
+	TestTrue(TEXT("crab on the sea floor"), Crab >= -3000.0 && Crab < -2900.0);
+	// A lake: the surface is the lake's, not the sea's.
+	TestTrue(TEXT("swimmer under a lake surface"), CarryHeight(Named(TEXT("Dolphin")), 5000.0, 5600.0, 1.0) < 5600.0);
+	return true;
+}
+
+// A school of five hundred is drawn with at most the cap, and a solitary animal with one.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetFaunaShownCountTest, "CodexMCPTest.Fauna.ShownCount", FaunaTestFlags)
+bool FPlanetFaunaShownCountTest::RunTest(const FString&)
+{
+	TestEqual(TEXT("sardines capped"), ShownCount(Named(TEXT("Sardine School")), 40), 40);
+	TestEqual(TEXT("owl alone"), ShownCount(Named(TEXT("Forest Owl")), 40), 1);
+	TestEqual(TEXT("horses all shown"), ShownCount(Named(TEXT("Wild Horse")), 40), 12);
+	return true;
+}
+
+// Wings beat within a fixed angle, small fliers faster than big ones.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetFaunaWingTest, "CodexMCPTest.Fauna.Wing", FaunaTestFlags)
+bool FPlanetFaunaWingTest::RunTest(const FString&)
+{
+	double Min = 1e9, Max = -1e9;
+	for (int32 i = 0; i < 200; ++i)
+	{
+		const double A = WingAngle(Named(TEXT("Seagull")), i * 0.01, 0.3);
+		Min = FMath::Min(Min, A);
+		Max = FMath::Max(Max, A);
+	}
+	TestTrue(TEXT("wings beat"), Max - Min > 20.0);
+	TestTrue(TEXT("within 60 degrees"), Max <= 60.0 && Min >= -60.0);
+	TestTrue(TEXT("small fliers beat faster"), WingRate(Named(TEXT("Forest Butterfly"))) > WingRate(Named(TEXT("Golden Eagle"))));
+	return true;
+}
+
 #endif

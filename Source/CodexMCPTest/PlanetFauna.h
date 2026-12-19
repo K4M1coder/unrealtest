@@ -66,4 +66,23 @@ namespace PlanetFauna
 	 * orbit, so an individual's place in the world is a pure function of (GroupSeed, Member, Time).
 	 */
 	CODEXMCPTEST_API FVector MemberOffset(const FSpecies& Species, int32 GroupSeed, int32 Member, double TimeSeconds);
+
+	/** How an animal is drawn from simple shapes. */
+	enum class EBodyPlan : uint8 { Quadruped, Crawler, Flier, Swimmer };
+	CODEXMCPTEST_API EBodyPlan BodyPlanOf(const FSpecies& Species);
+
+	/**
+	 * Height above sea level (cm) where an animal is carried: walkers on Ground, fliers above it, swimmers between
+	 * the floor and the water surface (Water: sea 0, or a lake's level). U in [0,1] spreads swimmers in the column.
+	 */
+	CODEXMCPTEST_API double CarryHeight(const FSpecies& Species, double Ground, double Water, double U);
+
+	/** Individuals drawn for one group, at most Cap. */
+	CODEXMCPTEST_API int32 ShownCount(const FSpecies& Species, int32 Cap);
+
+	/** Wing beats per second: small fliers beat faster. */
+	CODEXMCPTEST_API double WingRate(const FSpecies& Species);
+
+	/** Wing angle in degrees, up positive, at TimeSeconds for an individual of phase Phase (0..1). */
+	CODEXMCPTEST_API double WingAngle(const FSpecies& Species, double TimeSeconds, double Phase);
 }
