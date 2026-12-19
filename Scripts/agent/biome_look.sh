@@ -4,6 +4,7 @@
 set -eu
 export MSYS_NO_PATHCONV=1
 export DAYLIGHT=${DAYLIGHT:-}
+export CLOSE=${CLOSE:-}
 export PERF_RADIUS=${1:-10000000}
 
 export PERF_NAME=biomes

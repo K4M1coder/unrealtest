@@ -21,7 +21,7 @@ namespace
 
 	// Parts by body plan. Quadruped: body, head, four legs. Flier: body, left wing, right wing.
 	// Swimmer: body, tail. Crawler: body.
-	const FPartSpec Quadruped[] = {
+	const FPartSpec QuadrupedParts[] = {
 		{ EShape::Cube,     FVector(0.0, 0.0, 0.62),    FVector(0.60, 0.22, 0.25) },
 		{ EShape::Sphere,   FVector(0.38, 0.0, 0.82),   FVector(0.25, 0.12, 0.14) },
 		{ EShape::Cylinder, FVector(0.22, 0.08, 0.25),  FVector(0.06, 0.06, 0.45) },
@@ -29,16 +29,16 @@ namespace
 		{ EShape::Cylinder, FVector(-0.22, 0.08, 0.25), FVector(0.06, 0.06, 0.45) },
 		{ EShape::Cylinder, FVector(-0.22, -0.08, 0.25),FVector(0.06, 0.06, 0.45) },
 	};
-	const FPartSpec Flier[] = {
+	const FPartSpec FlierParts[] = {
 		{ EShape::Sphere, FVector(0.0, 0.0, 0.0),   FVector(0.35, 0.12, 0.12) },
 		{ EShape::Cube,   FVector(0.0, 0.24, 0.0),  FVector(0.22, 0.45, 0.02) },
 		{ EShape::Cube,   FVector(0.0, -0.24, 0.0), FVector(0.22, 0.45, 0.02) },
 	};
-	const FPartSpec Swimmer[] = {
+	const FPartSpec SwimmerParts[] = {
 		{ EShape::Sphere, FVector(0.0, 0.0, 0.0),   FVector(0.80, 0.22, 0.30) },
 		{ EShape::Cube,   FVector(-0.45, 0.0, 0.0), FVector(0.15, 0.02, 0.25) },
 	};
-	const FPartSpec Crawler[] = {
+	const FPartSpec CrawlerParts[] = {
 		{ EShape::Sphere, FVector(0.0, 0.0, 0.15), FVector(1.0, 0.7, 0.3) },
 	};
 
@@ -46,10 +46,10 @@ namespace
 	{
 		switch (Plan)
 		{
-		case EBodyPlan::Quadruped: return Quadruped;
-		case EBodyPlan::Flier: return Flier;
-		case EBodyPlan::Swimmer: return Swimmer;
-		default: return Crawler;
+		case EBodyPlan::Quadruped: return QuadrupedParts;
+		case EBodyPlan::Flier: return FlierParts;
+		case EBodyPlan::Swimmer: return SwimmerParts;
+		default: return CrawlerParts;
 		}
 	}
 

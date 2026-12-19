@@ -596,6 +596,12 @@ FVector FPlanetShape::FindWaterDirection(const FString& Kind) const
 	{
 		const FVector Dir = Rng.GetUnitVector();
 		const double H = Height(Dir);
+		// "shore": dry sand a few tens of centimetres above the sea, where the waves wet it.
+		if (Kind == TEXT("shore"))
+		{
+			if (H > 15.0 && H < 60.0 && Continent(Dir) < 0.0 && River(Dir) < 0.1 && MarshMask(Dir) <= 0.0 && WaterLevel(Dir) <= 1.0) return Dir;
+			continue;
+		}
 		if (H > -60.0) continue;
 		const double Inland = Continent(Dir), Running = River(Dir), Bog = MarshMask(Dir);
 		const bool bMatch = Kind == TEXT("marsh") ? Bog > 0.3

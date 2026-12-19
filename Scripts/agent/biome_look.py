@@ -35,6 +35,34 @@ def scenario():
                  'temperature_c': round(planet.temperature_at(p), 1), 'water_m': round(planet.water_level_at(p) / 100.0, 1)}
         unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
         yield 1.5
+        if os.environ.get('CLOSE'):
+            # The ground at 1 m (A8 sand grain, wet sand): from 1.2 m, looking 50 degrees down, toward the water if any.
+            planes = [v for v in planet.get_vehicle_pawns() if v and isinstance(v, unreal.PlanetCraft) and v.get_editor_property('kind').name == 'PLANE']
+            if planes:
+                cam = min(planes, key=lambda v: (v.get_actor_location() - p).length())
+                up = (p - planet.get_actor_location()).normal()
+                arm = cam.get_components_by_class(unreal.SpringArmComponent)[0]
+                kept = {k: arm.get_editor_property(k) for k in ('target_arm_length', 'socket_offset', 'target_offset')}
+                for prop, value in (('target_arm_length', 0.0), ('do_collision_test', False), ('enable_camera_lag', False),
+                                    ('enable_camera_rotation_lag', False), ('socket_offset', unreal.Vector(0, 0, 0)), ('target_offset', unreal.Vector(0, 0, 0))):
+                    arm.set_editor_property(prop, value)
+                cam.set_actor_hidden_in_game(True)
+                fwd = pawn.get_actor_forward_vector()
+                fwd = (fwd - up * fwd.dot(up)).normal()
+                for k, turn in enumerate((0.0, 180.0)):
+                    look = unreal.MathLibrary.rotate_angle_axis(fwd, turn, up)
+                    base = unreal.MathLibrary.make_rot_from_xz(look, up)
+                    rot = unreal.Rotator(roll=base.roll, pitch=base.pitch - 50.0, yaw=base.yaw)
+                    cam.set_actor_location_and_rotation(p + look * 120.0 + up * 30.0, rot, False, True)
+                    arm.set_world_rotation(rot, False, True)
+                    pc.set_view_target_with_blend(cam, 0.0)
+                    yield 3.0
+                    unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
+                    yield 1.5
+                pc.set_view_target_with_blend(pawn, 0.0)
+                cam.set_actor_hidden_in_game(False)
+                for prop, value in kept.items():
+                    arm.set_editor_property(prop, value)
         # From 60 m: the parked plane nearest to the player carries the camera.
         planes = [v for v in planet.get_vehicle_pawns() if v and isinstance(v, unreal.PlanetCraft) and v.get_editor_property('kind').name == 'PLANE']
         if planes:

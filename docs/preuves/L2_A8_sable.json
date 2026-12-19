@@ -1,0 +1,14 @@
+{
+ "radius_cm": 10000000.0,
+ "shots": [
+  {
+   "biome": "water:shore",
+   "found": true,
+   "ground_m": 0.2,
+   "plants": 9789,
+   "underwater": false,
+   "temperature_c": 19.1,
+   "water_m": 0.0
+  }
+ ]
+}
