@@ -148,3 +148,4 @@ cela demande une relecture (T139).
 | D132 | 96 | validation | La voiture de sport se comporte bien dans l'éditeur | R90 | T180 |
 | D133 | 97 | ajout | Chargement invisible même en avion (clipping, changement de niveau de détail) ; avion maniable avec loopings, tonneaux et burst ; nuages plus hauts et sur plusieurs hauteurs | R99 | T189, T190, T191 |
 | D134 | 98 | validation | Éditeur du titulaire fermé : compilation et essais de R99 possibles | R99 | T189, T190, T191 |
+| D135 | 99 | changement | Objectif de session : continuer les lots (L1 : B9, E14, puis E8, D7, C12, A7, E15) | — | T026, T119 |

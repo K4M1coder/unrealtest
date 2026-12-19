@@ -4,7 +4,7 @@
 
 État au 2026-12-19 : moteur **Unreal 5.9**, branche `agent/claude/T183-ue59`. `verify.sh` vert sur `eb95dfa` ; ce résultat historique ne vérifie pas les modifications locales actuelles.
 
-L0 atteint ; T184, T037, T188 closes. L1 en cours : E2, E3, E5 à 1 ; ordre suivant B9, E8, D7, C12, A7, E14, E15. Poursuivre la boucle sol-orbite-sol D7. T037 bloquée à la clôture Git comme T184. T184 reste bloquée administrativement car la révision Git ne reproduit pas l'arbre testé. Voir les limites de G20 dans docs/preuves/T184.md.
+L0 atteint. L1 : 6/10 (E2, E3, E5, B9, E8, E14 à 1, révision c7ed707, preuve docs/preuves/L1_B9_E14_E8.md). Restent D7 (sol-orbite-sol), C12 (transitions), A7 (défauts flagrants), E15 (version empaquetée) : reprendre par D7. Suites notées pour le niveau 2 : T192 (régulateur bloqué au plancher 0,4, important), T193, T194. T037 et T184 restent bloquées à la clôture Git.
 
 T188 : documentation active actualisée pour 5.9 ; inventaire des dépendances régénéré. Clôture bloquée par `tasks.py done` : `.uproject` et `PlanetBiomeExtentTests.cpp` portent des modifications préexistantes non enregistrées. Les examiner avant clôture, sans les inclure dans un commit documentaire. La réservation `build` de l'agent précédent a été libérée sur ordre du titulaire ; l'état des ressources doit être contrôlé avant chaque compilation.
 
@@ -26,6 +26,13 @@ Le cadre de spécification alterne avec le jeu, hors lots.
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-19 — L1 : B9, E14, E8 à 1 (T026, T119, T048)
+
+- Arbres lointains jusqu'à 4 km (6 % des arbres, retirés des cellules proches) ; 2 550 en jeu, visibles à 300 m ; végétation réduite au plus de 20 % par le régulateur (la portée des arbres tombait à 280 m).
+- Menu F10 : 9 touches réassignables, sensibilité souris et manette, conservées dans GameUserSettings.ini.
+- Régulateur à quatre budgets : temps, plantes, tuiles (400), mémoire (12 Go). Constat : facteur bloqué à 0,4 sur ce poste (T192).
+- 78 essais verts ; 3 essais neufs vus rouges d'abord. Compilation retardée par l'éditeur du titulaire (Live Coding), reprise après sa fermeture.
 
 ### 2026-12-19 — Vol : avion acrobatique, terrain sans saut, nuages étagés (R99, T189-T191)
 

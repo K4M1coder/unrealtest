@@ -33,7 +33,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | B6 | Fonds marins peuplés (rochers, végétation aquatique) | 0 |  |
 | B7 | Points d'intérêt générés (PCG) : camp, quai, piste, ruines | 0 |  |
 | B8 | Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière) | 1 | Vent, ressac, grondement, oiseaux et insectes par biome synthétisés (testés, non écoutés) ; pas d'effets Niagara d'ambiance |
-| B9 | Végétation et terrain lointains visibles (pas de « calvitie » au-delà de 700 m) | 0 |  |
+| B9 | Végétation et terrain lointains visibles (pas de « calvitie » au-delà de 700 m) | 1 | Arbres lointains a 4 km et vegetation proche sans calvitie (T026) ; docs/preuves/L1_B9_E14_E8.md |
 | B10 | Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers | 0 |  |
 | B11 | Rivières et cascades | 2 | docs/preuves/T067.md : cours des sources a la mer, lacs et cascades en jeu ; commande planet.Visit water:fall-view ; sans embruns ni son |
 | B12 | Grottes explorables | 0 |  |
@@ -91,13 +91,13 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E5 | 15 minutes de jeu sans crash ni erreur répétée dans le journal | 1 | docs/preuves/L1.md : perf_soak.sh 900 s a 100 km, -AgentMode, sortie 0 reason ok, 0 erreur ; trame de 1,2-1,5 s a chaque teleportation notee pour plus tard |
 | E6 | Aide des touches en jeu, clavier/souris et manette | 1 | touche H |
 | E7 | Nanite pour les maillages denses, Niagara et PCG utilisés ; MetaHuman en personnage | 1 | Nanite (végétation) seul |
-| E8 | Budgets de tuiles, d’instances, de mémoire et de temps respectés par délestage automatique | 0 |  |
+| E8 | Budgets de tuiles, d’instances, de mémoire et de temps respectés par délestage automatique | 1 | Regulateur a quatre budgets (temps, plantes, tuiles, memoire), essai GovernorBudgets (T048) ; docs/preuves/L1_B9_E14_E8.md |
 | E9 | Commandes adaptées automatiquement aux claviers QWERTY et AZERTY (pied et véhicules) | 1 | règle testée (Keys.Layout) ; pas encore essayé sur clavier AZERTY réel |
 | E10 | Coûts identifiés par Unreal Insights, fonction par fonction | 2 | Trace Insights exportée et triée par Scripts/agent/insights.ps1 |
 | E11 | Menu de lancement : graine réglable, rappel et réglage des contrôles, départ du jeu | 2 | menu vu en jeu, graine appliquée ; clic à la souris et réouverture F10 non essayés, réglage limité à la disposition du clavier |
 | E12 | Une même graine redonne le même monde (relief, végétation, météo, placements), aussi depuis la ligne de commande des essais | 2 | test et scenario a graine imposee ; faune et placements futurs a brancher ; la meteo depend du temps ecoule |
 | E13 | Panneau d’informations affichable : humidité (air et surfaces), température, déplacement (direction, vitesse), vent, pluie, neige et courant (direction, force), luminosité ; valeurs exactes et testées | 2 | vu à pied ; courant et véhicules non vus ; lux et humidité de l'air sont des estimations de jeu |
-| E14 | Touches, sensibilité de la souris et manette réglables depuis le menu, réglages conservés | 0 |  |
+| E14 | Touches, sensibilité de la souris et manette réglables depuis le menu, réglages conservés | 1 | Touches et sensibilites reglables dans le menu et conservees (T119) ; docs/preuves/L1_B9_E14_E8.md |
 | E15 | Version empaquetée qui démarre hors de l’éditeur et passe les scénarios | 0 |  |
 
 ## F. Ingénierie

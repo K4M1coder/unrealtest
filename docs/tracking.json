@@ -436,17 +436,18 @@
    "id": "T026",
    "milestone": "M4",
    "title": "Végétation et relief lointains (imposteurs ou HLOD maison)",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "B9"
    ],
    "depends": [
     "T009"
    ],
-   "proof": "",
+   "proof": "c7ed707 : couche d'arbres lointains a 4 km (2 550 arbres, visibles a 300 m), vegetation reduite au plus de 20 % ; 78 essais ; docs/preuves/L1_B9_E14_E8.md",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-19",
+   "rev": "c7ed7075ccd58a3b8044d8e229ddd3954005a29e"
   },
   {
    "id": "T027",
@@ -794,8 +795,8 @@
    "id": "T048",
    "milestone": "M4",
    "title": "Brancher horizon, budgets et cache sur le monde ; compteurs à l’écran",
-   "status": "todo",
-   "agent": "",
+   "status": "blocked",
+   "agent": "claude",
    "criteria": [
     "E2",
     "E8"
@@ -804,8 +805,8 @@
     "T047"
    ],
    "proof": "",
-   "note": "",
-   "updated": "2026-12-12"
+   "note": "Budgets faits (E8 a 1, c7ed707) ; reste le blocage du regulateur et les compteurs, repris dans la tache de suite",
+   "updated": "2026-12-19"
   },
   {
    "id": "T049",
@@ -1831,17 +1832,18 @@
    "id": "T119",
    "milestone": "M2",
    "title": "Menu : réassigner les touches, sensibilité de la souris et manette ; essayer clic et réouverture F10",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "E14",
     "E6",
     "E11"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "c7ed707 : menu F10, 9 touches reassignables, sensibilite souris et manette, conserves ; essai Keys.Rebind ; capture ; docs/preuves/L1_B9_E14_E8.md",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-19",
+   "rev": "c7ed7075ccd58a3b8044d8e229ddd3954005a29e"
   },
   {
    "id": "T120",
@@ -3016,6 +3018,49 @@
    "note": "",
    "updated": "2026-12-19",
    "rev": "b8b6fc32f64f1da3a88b7d3cbf4f0844c7fcdb9f"
+  },
+  {
+   "id": "T192",
+   "milestone": "M4",
+   "title": "Regulateur bloque au plancher (0,4) : la remontee exige 5 s sous 13,4 ms alors que la mediane au sol est de 17 ms ; seuils a revoir, compteurs a l'ecran (suite de T048)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E8",
+    "E2"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-19"
+  },
+  {
+   "id": "T193",
+   "milestone": "M4",
+   "title": "Forets lisibles de haut : teinte du sol forestier ou imposteurs au-dela des arbres lointains (suite de T026)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B9"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-19"
+  },
+  {
+   "id": "T194",
+   "milestone": "M2",
+   "title": "Reassigner les boutons de la manette dans le menu et essai clique de bout en bout (suite de T119)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E14"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-19"
   }
  ],
  "criteria": [
@@ -3124,8 +3169,8 @@
   {
    "id": "B9",
    "text": "Végétation et terrain lointains visibles (pas de « calvitie » au-delà de 700 m)",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "Arbres lointains a 4 km et vegetation proche sans calvitie (T026) ; docs/preuves/L1_B9_E14_E8.md"
   },
   {
    "id": "B10",
@@ -3364,8 +3409,8 @@
   {
    "id": "E8",
    "text": "Budgets de tuiles, d’instances, de mémoire et de temps respectés par délestage automatique",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "Regulateur a quatre budgets (temps, plantes, tuiles, memoire), essai GovernorBudgets (T048) ; docs/preuves/L1_B9_E14_E8.md"
   },
   {
    "id": "E9",
@@ -3604,8 +3649,8 @@
   {
    "id": "E14",
    "text": "Touches, sensibilité de la souris et manette réglables depuis le menu, réglages conservés",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "Touches et sensibilites reglables dans le menu et conservees (T119) ; docs/preuves/L1_B9_E14_E8.md"
   },
   {
    "id": "E15",

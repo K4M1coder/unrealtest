@@ -4,15 +4,15 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**94 / 191 tâches vérifiées.**
+**96 / 194 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 30 / 38 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 10 / 11 |
-| M2 | Déplacements (Apex, escalade, plongée) | 11 / 30 |
+| M2 | Déplacements (Apex, escalade, plongée) | 12 / 31 |
 | M3 | Véhicules, orbite et EVA | 4 / 11 |
-| M4 | Richesse des environnements | 6 / 22 |
+| M4 | Richesse des environnements | 7 / 24 |
 | M5 | Rendu photoréaliste | 4 / 16 |
 | M6 | Performance et finition | 6 / 15 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 22 / 42 |
@@ -83,7 +83,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T017 · Ragdoll et relevé, vérifiés en jeu — C11 (après T010)
 - [ ] T018 · Passe de transitions entre tous les états — C12 (après T013, T014, T015, T016, T017)
 - [ ] T044 · Découper le composant personnage (actions, HUD) avec specs et tests — C1, F1, F2 (après T010) — Veille samples-ue.md T11 : sortir la nage (avec T150) puis l'ambiance et les particules du composant (1157 lignes). Ne pas importer Lyra ni GAS.
-- [ ] T119 · Menu : réassigner les touches, sensibilité de la souris et manette ; essayer clic et réouverture F10 — E14, E6, E11
+- [x] T119 · Menu : réassigner les touches, sensibilité de la souris et manette ; essayer clic et réouverture F10 — E14, E6, E11
 - [x] T142 · Crâne : ni film ni neige sur la peau de la tête et les cheveux — G18
 - [x] T143 · Flottaison au repos : la mer aux omoplates, bras à la surface — C7
 - [ ] T144 · Nage procédurale au standard des déplacements à terre (posture, battements, bras, transitions, houle) — C16 (après T143, T150, T151, T152) — Demande 56. Découpée en T150, T151, T152 ; clips : T153. Veille samples-ue.md T1 à T4.
@@ -105,6 +105,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [!] T176 · Rouleaux de bord de mer : taille et forme selon le relief et la taille du plan d'eau (R80) — A5, G7 — Fait (e1606f4), a juger en jeu : rouleaux (fetch, Iribarren) ; reste : SeaHeightAt C++ sans rouleaux (ecart ~0,39 x profondeur sur 10 m), cout GPU, deferlement plongeant non compare ; question : pousser le nageur ou seulement soulever ? preuves docs/preuves/T176.md
 - [!] T177 · Houle selon la profondeur et l'etendue : maximale au large et sur les abysses (R81) — A5, G7 — Fait (6c89282), a juger en jeu : houle selon l'exposition (distance a la cote 0,65 + profondeur 0,35), identique en C++ et nuanceur ; preuves docs/preuves/T177.md
 - [~] T178 · Planete de 200 km de diametre : relief, niveaux de detail, atmosphere, nuages, deplacements et precision mesures (R83, remplace T101) — D11, G20 **[claude]**
+- [ ] T194 · Reassigner les boutons de la manette dans le menu et essai clique de bout en bout (suite de T119) — E14
 
 ## M3 — Véhicules, orbite et EVA
 
@@ -124,13 +125,13 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
 - [ ] T024 · Sol détaillé : cailloux, branches, troncs, souches, fleurs — B4 (après T009)
 - [ ] T025 · Vent sur la végétation — B5 (après T009) — R32 et demande du 12/12 : herbe et arbres doivent bouger aussi bien que les cheveux.
-- [ ] T026 · Végétation et relief lointains (imposteurs ou HLOD maison) — B9 (après T009)
+- [x] T026 · Végétation et relief lointains (imposteurs ou HLOD maison) — B9 (après T009)
 - [ ] T027 · Fonds marins peuplés — B6 (après T016)
 - [ ] T028 · Points d’intérêt PCG : camp, quai, piste, ruines — B7, E7 (après T009) — Veille samples-ue.md T9 : composer des assemblages (rochers, troncs, débris) posés par le semis C++ ; ne pas télécharger Electric Dreams sans accord.
 - [ ] T029 · Sons par biome et effets Niagara (pollen, feuilles, embruns, poussière, propulseurs) — B8, E7 (après T009)
 - [ ] T030 · Personnage MetaHuman (Kellan) — E7 (après T010)
 - [x] T047 · `PlanetDetail` : horizon, paliers et délestage (tests d’abord) — E4, E8
-- [ ] T048 · Brancher horizon, budgets et cache sur le monde ; compteurs à l’écran — E2, E8 (après T047)
+- [!] T048 · Brancher horizon, budgets et cache sur le monde ; compteurs à l’écran — E2, E8 (après T047) — Budgets faits (E8 a 1, c7ed707) ; reste le blocage du regulateur et les compteurs, repris dans la tache de suite
 - [ ] T049 · Paliers P4-P5 : sol à 30 cm près du joueur, galets, coquillages — B4, B10 (après T047)
 - [x] T067 · Rivières, lacs et cascades déterministes (tests d’abord) — B11
 - [ ] T068 · Grottes : entrées dans les falaises et volumes intérieurs — B12
@@ -144,6 +145,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T121 · Essayer l’herbe PCG sur GPU sans Landscape et la comparer à l’actuelle (stat gpu, Insights) — B14, E2 — Veille samples-ue.md T10 : prototype isolé ; vérifier d'abord que la grille PCG survit à la planète qui tourne (Recenter).
 - [ ] T122 · Son de la pluie et écoute de contrôle des ambiances de chaque biome — B8
 - [x] T145 · Veille des exemples Unreal : techniques retenues, puis plan et tâches du jeu mis à jour (docs/veille/samples-ue.md) — F8
+- [ ] T192 · Regulateur bloque au plancher (0,4) : la remontee exige 5 s sous 13,4 ms alors que la mediane au sol est de 17 ms ; seuils a revoir, compteurs a l'ecran (suite de T048) — E8, E2
+- [ ] T193 · Forets lisibles de haut : teinte du sol forestier ou imposteurs au-dela des arbres lointains (suite de T026) — B9
 
 ## M5 — Rendu photoréaliste
 
