@@ -1022,6 +1022,9 @@ void AProceduralPlanet::Recenter(const FVector& Pivot)
 	{
 		HoldCameraLag(Explorer);
 		Explorer->SetActorLocation(Carry(Explorer->GetActorLocation()), false, nullptr, ETeleportType::TeleportPhysics);
+		// A body rolling on its own (ragdoll) is not on the capsule.
+		USkeletalMeshComponent* Body = Explorer->GetMesh();
+		if (!Body->GetAttachParent()) Body->SetWorldLocation(Carry(Body->GetComponentLocation()), false, nullptr, ETeleportType::TeleportPhysics);
 		Explorer->GetCharacterMovement()->SaveBaseLocation();
 	}
 

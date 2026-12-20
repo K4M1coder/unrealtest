@@ -73,6 +73,9 @@ private:
 	/** The clothes as they were made, by component. */
 	UPROPERTY()
 	TMap<TObjectPtr<USkeletalMeshComponent>, TObjectPtr<UMaterialInterface>> Made;
+	/** The skin of the body while the suit covers it. */
+	UPROPERTY()
+	TArray<TObjectPtr<UMaterialInterface>> Skin;
 	UPROPERTY()
 	TObjectPtr<UMaterialInterface> Garment;
 	UPROPERTY()

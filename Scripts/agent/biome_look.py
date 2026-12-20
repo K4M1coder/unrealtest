@@ -23,14 +23,19 @@ def scenario():
             shots.append({'biome': name, 'found': False})
             continue
         comp.teleport_to_direction(d.normal())
-        yield 20.0
+        # Standing on the ground all along: metres over it, every second.
+        over = []
+        for _ in range(20):
+            yield 1.0
+            p = pawn.get_actor_location()
+            over.append(round((planet.altitude_at(p) - planet.ground_at(p)) / 100.0, 1))
         if os.environ.get('DAYLIGHT'):
             # Pictures only: the sun high over the site (the vertical is Z after the recentre).
             for sun in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.DirectionalLight):
                 sun.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=-55.0, yaw=40.0), False)
             yield 4.0
         p = pawn.get_actor_location()
-        entry = {'biome': name, 'found': True, 'ground_m': round(planet.ground_at(p) / 100.0, 1),
+        entry = {'biome': name, 'found': True, 'over_ground_m': over, 'ground_m': round(planet.ground_at(p) / 100.0, 1),
                  'plants': planet.get_instance_count(), 'underwater': comp.is_underwater(),
                  'temperature_c': round(planet.temperature_at(p), 1), 'water_m': round(planet.water_level_at(p) / 100.0, 1)}
         unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')

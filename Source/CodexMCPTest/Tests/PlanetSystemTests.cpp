@@ -64,7 +64,7 @@ bool FPlanetSystemBodiesTest::RunTest(const FString&)
 	for (const FBody& B : Home.Bodies) KindsHere.Add(int32(B.Kind));
 	TestEqual(TEXT("bodies out of rule"), Wrong, 0);
 	TestEqual(TEXT("every kind is somewhere"), Kinds.Num(), int32(EKind::Count));
-	TestTrue(FString::Printf(TEXT("the home system holds %d kinds"), KindsHere.Num()), KindsHere.Num() >= 8);
+	TestTrue(FString::Printf(TEXT("the home system holds %d kinds"), KindsHere.Num()), KindsHere.Num() == int32(EKind::Count));
 	TestTrue(TEXT("there are giants, not only"), Giants > 40 && Giants < Bodies / 2);
 	TestTrue(TEXT("each body has its own ground"), Seeds.Num() > Bodies * 99 / 100);
 	TestTrue(TEXT("no ground on giants and stars"), !HasGround(EKind::Star) && !HasGround(EKind::GasGiant) && !HasGround(EKind::IceGiant) && HasGround(EKind::Moon));

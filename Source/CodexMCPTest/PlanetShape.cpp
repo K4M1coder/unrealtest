@@ -61,9 +61,12 @@ namespace
 	{
 		const double Alt = HeightCm / FMath::Max(1.0, Shape.MountainHeight);
 		Jitter = Fbm(Dir * (38.0 * Shape.Scale) + Shape.Offset[2], 3);
-		Temperature = 1.05 - FMath::Abs(Dir.Z) * 0.95 - FMath::Max(0.0, Alt) * 0.75 + Jitter * 0.18
+		// One size of patch alone makes a regular speckle over the tens of km where a climate gives way to another on a big
+		// planet: most of the raggedness there comes from patches of every size, up to a few km.
+		const double Broad = Shape.Scale > 1.5 ? 0.8 * Fbm(Dir * (38.0 * FMath::Pow(Shape.Scale, 0.35)) + Shape.Offset[2] * 1.7, 6) + 0.3 * Jitter : Jitter;
+		Temperature = 1.05 - FMath::Abs(Dir.Z) * 0.95 - FMath::Max(0.0, Alt) * 0.75 + Broad * 0.18
 			+ Noise(Dir * 3.3 + Shape.Offset[1]) * 0.18 + (Shape.MeanC - 15.0) / 40.0;
-		Moisture = 0.5 + Fbm(Dir * 3.1 + Shape.Offset[4], 4) * 1.5 + Jitter * 0.25;
+		Moisture = 0.5 + Fbm(Dir * 3.1 + Shape.Offset[4], 4) * 1.5 + Broad * 0.25;
 	}
 }
 
@@ -216,6 +219,12 @@ double FPlanetShape::VolcanoDistance(const FVector& Dir) const
 	for (int32 i = 0; i < VolcanoCount; ++i)
 	{
 		Best = FMath::Min(Best, FVector::Dist(Dir, Volcanoes[i]) * Radius / VolcanoSize());
+	}
+	// Flows went further one way than another: the foot is lobed, the crater stays round.
+	if (Best > 0.2 && Best < 1.6)
+	{
+		const double Lobes = Fbm(Dir * (2.2 * Radius / VolcanoSize()) + Offset[8], 5);
+		Best = FMath::Max(0.2, Best * (1.0 + 0.9 * Lobes * Smooth(0.2, 0.7, Best)));
 	}
 	return Best;
 }
@@ -640,8 +649,21 @@ FVector FPlanetShape::FindSpawnDirection() const
 {
 	const double Golden = PI * (3.0 - FMath::Sqrt(5.0));
 	const int32 Count = 6000;
-	// First well inland (3 km from any coast, so that a walk does not end in the sea), then anywhere dry.
-	for (const double InlandCm : { 300000.0, 0.0 })
+	// Room to set off: no cliff nor gully within 60 m.
+	auto IsOpen = [this](const FVector& Dir, double H)
+	{
+		FVector T, B;
+		Dir.FindBestAxisVectors(T, B);
+		for (int32 k = 0; k < 48; ++k)
+		{
+			const double Turn = 2.0 * PI * k / 12.0, Far = 1500.0 * (1 + k / 12);
+			const FVector Near = (Dir + (T * FMath::Cos(Turn) + B * FMath::Sin(Turn)) * (Far / Radius)).GetSafeNormal();
+			if (FMath::Abs(Height(Near) - H) > 0.14 * Far + 60.0) return false;
+		}
+		return true;
+	};
+	// First well inland (3 km from any coast, so that a walk does not end in the sea) and open, then anywhere dry.
+	for (const double InlandCm : { 300000.0, 299999.0, 0.0 })
 	for (int32 i = 0; i < Count; ++i)
 	{
 		const double Z = 1.0 - 1.6 * i / Count;
@@ -662,6 +684,36 @@ FVector FPlanetShape::FindSpawnDirection() const
 			if (bFlat && FVector::DotProduct(Normal(Dir, 300.0), Dir) > 0.975) return Dir;
 			continue;
 		}
+		if (Nature == PlanetSystem::EKind::Ocean)
+		{
+			// Islands: one lands on a shore, the sea in sight.
+			// The points tried are 2 km apart: from dry land one walks to the sea.
+			if (H < 150.0 || Continent(Dir) * Radius / 2.2 > 300000.0) continue;
+			const double Step = 4000.0 / Radius;
+			FVector At = Dir, Good = FVector::ZeroVector;
+			int32 Seen = 0;
+			for (int32 k = 0; k < 120; ++k)
+			{
+				FVector T, B;
+				At.FindBestAxisVectors(T, B);
+				const double Here = Continent(At);
+				const FVector Down = -(T * (Continent((At + T * Step).GetSafeNormal()) - Here) + B * (Continent((At + B * Step).GetSafeNormal()) - Here)).GetSafeNormal();
+				// The open sea, not a river on the way.
+				if (Here < 0.0)
+				{
+					if (k - Seen < 7 && !Good.IsZero()) return Good;
+					break;
+				}
+				const double Level = Height(At), Flat = FVector::DotProduct(Normal(At, 300.0), At);
+				if (Level > 120.0 && Level < 900.0 && Flat > 0.96 && Weights(At, Level, Flat).A < 0.01f)
+				{
+					Good = At;
+					Seen = k;
+				}
+				At = (At + Down * Step).GetSafeNormal();
+			}
+			continue;
+		}
 		if (H < 350.0 || H > 1800.0) continue;
 		if (Continent(Dir) * Radius / 2.2 < InlandCm) continue;
 		if (Hydrology && Hydrology->BankDistance(Dir) < 500.0) continue;
@@ -670,7 +722,7 @@ FVector FPlanetShape::FindSpawnDirection() const
 		const FLinearColor W = Weights(Dir, H, Slope);
 		if (W.A > 0.01f) continue;
 		const EPlanetBiome B = Biome(Dir, H, W, Slope);
-		if (B == EPlanetBiome::Grassland || B == EPlanetBiome::Forest)
+		if ((B == EPlanetBiome::Grassland || B == EPlanetBiome::Forest) && (InlandCm != 300000.0 || IsOpen(Dir, H)))
 		{
 			return Dir;
 		}

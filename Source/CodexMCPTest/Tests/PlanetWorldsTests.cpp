@@ -52,6 +52,22 @@ bool FPlanetWorldsTest::RunTest(const FString&)
 		}
 		if (Kind == EKind::Temperate) TemperateLand = Land / Dirs.Num();
 		if (Kind == EKind::Ocean) TestTrue(FString::Printf(TEXT("ocean: %.0f %% of islands"), Land * 100.0 / Dirs.Num()), Land > 0.0 && Land / Dirs.Num() < 0.2 && Land / Dirs.Num() < TemperateLand * 0.6);
+		for (int32 Seed = 1; Kind == EKind::Ocean && Seed <= 6; ++Seed)
+		{
+			// One lands on a shore, dry, the sea within a stone's throw.
+			B.Seed = Seed * 7919;
+			const FPlanetShape O = FPlanetShape::Of(B);
+			const FVector Site = O.FindSpawnDirection();
+			double Shore = UE_BIG_NUMBER;
+			FVector T, U;
+			Site.FindBestAxisVectors(T, U);
+			for (int32 k = 0; k < 112; ++k)
+			{
+				const double Turn = 2.0 * PI * k / 16.0, Far = 5000.0 * (1 + k / 16);
+				if (O.Continent((Site + (T * FMath::Cos(Turn) + U * FMath::Sin(Turn)) * (Far / O.Radius)).GetSafeNormal()) < 0.0) Shore = FMath::Min(Shore, Far);
+			}
+			TestTrue(FString::Printf(TEXT("ocean %d: stands at %.0f cm, sea at %.0f m"), Seed, O.Height(Site), Shore / 100.0), O.Height(Site) > 100.0 && Shore < 40000.0);
+		}
 		if (Kind == EKind::Ice) TestTrue(TEXT("ice: snow and glaciers"), Count[int32(EPlanetBiome::Snow)] + Count[int32(EPlanetBiome::Glacier)] > 120);
 		if (Kind == EKind::Desert) TestTrue(TEXT("desert: sand"), Count[int32(EPlanetBiome::Desert)] > 100);
 		if (Kind == EKind::Volcanic) TestTrue(TEXT("volcanic: cones and lava"), W.VolcanoCount >= 4 && Count[int32(EPlanetBiome::Volcanic)] > 60);

@@ -7,6 +7,7 @@
 #include "PlanetOutfitView.h"
 #include "PlanetAmbience.h"
 #include "PlanetMotes.h"
+#include "PlanetDrift.h"
 #include "PlanetSky.h"
 #include "PlanetExposure.h"
 #include "PlanetReentry.h"
@@ -265,6 +266,25 @@ void UPlanetCharacterComponent::RestoreBody()
 	BodyCollision.Reset();
 }
 
+namespace
+{
+	/** Holds the view where it is for a moment, so moving the character does not move it (C12). */
+	ACameraActor* HoldView(APlayerController* PC)
+	{
+		APlayerCameraManager* Manager = PC ? PC->PlayerCameraManager.Get() : nullptr;
+		if (!Manager) return nullptr;
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		ACameraActor* Still = PC->GetWorld()->SpawnActor<ACameraActor>(Manager->GetCameraLocation(), Manager->GetCameraRotation(), Params);
+		if (!Still) return nullptr;
+		Still->GetCameraComponent()->SetFieldOfView(Manager->GetFOVAngle());
+		Still->GetCameraComponent()->SetConstraintAspectRatio(false);
+		Still->SetLifeSpan(2.f);
+		PC->SetViewTarget(Still);
+		return Still;
+	}
+}
+
 void UPlanetCharacterComponent::ToggleRagdoll()
 {
 	if (Action == EPlanetAction::Driving) return;
@@ -272,6 +292,7 @@ void UPlanetCharacterComponent::ToggleRagdoll()
 	if (Action == EPlanetAction::Ragdoll)
 	{
 		CallEvent(TEXT("Ragdoll_End"));
+		StandUp();
 		Action = EPlanetAction::None;
 	}
 	else
@@ -279,9 +300,74 @@ void UPlanetCharacterComponent::ToggleRagdoll()
 		if (Action == EPlanetAction::Slide) EndSlide();
 		StopAction(0.05f);
 		CallEvent(TEXT("Ragdoll_Start"));
+		// The body rolls on its own; the capsule and the camera go after it (UpdateRagdoll).
+		GetCharacter()->GetMesh()->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
 		Action = EPlanetAction::Ragdoll;
+		// Its own view, that keeps the body in the picture: the one on the capsule looks over it.
+		FallView = bOrbit ? nullptr : HoldView(Cast<APlayerController>(GetCharacter()->GetController()));
+		if (FallView)
+		{
+			FallView->SetLifeSpan(0.f);
+			FallEye = FallView->GetActorLocation() - GetCharacter()->GetActorLocation();
+		}
 	}
 	ActionTime = 0.0;
+}
+
+void UPlanetCharacterComponent::UpdateRagdoll()
+{
+	ACharacter* Character = GetCharacter();
+	if (Character->GetMesh()->GetAttachParent()) return;
+	const FVector Hips = Character->GetMesh()->GetBoneLocation(TEXT("pelvis"));
+	if (!Hips.ContainsNaN()) Character->SetActorLocation(Hips, false, nullptr, ETeleportType::TeleportPhysics);
+	// The view leans down to the body, then is the player's again.
+	APlayerController* PC = Cast<APlayerController>(Character->GetController());
+	if (!PC || !FallView) return;
+	const double Dt = GetWorld()->GetDeltaSeconds();
+	FRotator View = PC->GetControlRotation().GetNormalized();
+	if (ActionTime < 1.2) View.Pitch = FMath::Min(View.Pitch, FMath::FInterpTo(View.Pitch, -25.0, Dt, 4.0));
+	PC->SetControlRotation(View);
+	// Told from the hips, so neither a fast roll nor the planet turning underneath leaves the view behind.
+	const FVector At = Character->GetActorLocation();
+	FallEye = FMath::VInterpTo(FallEye, View.Vector() * -320.0 + FVector(0.0, 0.0, 25.0), Dt, 6.0);
+	FHitResult Hit;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(PlanetFallView), false, Character);
+	const FVector From = At + FVector(0.0, 0.0, 25.0);
+	const bool bHit = GetWorld()->SweepSingleByChannel(Hit, From, At + FallEye, FQuat::Identity, ECC_Camera, FCollisionShape::MakeSphere(14.f), Params);
+	FallView->SetActorLocationAndRotation(bHit && !Hit.bStartPenetrating ? Hit.Location : At + FallEye, (From - At - FallEye).Rotation());
+}
+
+void UPlanetCharacterComponent::StandUp()
+{
+	ACharacter* Character = GetCharacter();
+	USkeletalMeshComponent* Mesh = Character->GetMesh();
+	UCapsuleComponent* Capsule = Character->GetCapsuleComponent();
+	// Over the ground where the body came to rest, not where it fell.
+	const FVector Hips = Character->GetActorLocation();
+	const double Half = Capsule->GetScaledCapsuleHalfHeight();
+	const double Feet = Planet->AltitudeAt(Hips) - Half, Floor = Planet->FloorAt(Hips);
+	FHitResult Hit;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(PlanetStand), false, Character);
+	if (GetWorld()->LineTraceSingleByChannel(Hit, Hips + FVector::UpVector * 60.0, Hips - FVector::UpVector * 200.0, ECC_Pawn, Params))
+	{
+		Character->SetActorLocation(Hit.ImpactPoint + FVector::UpVector * (Half + 3.0), false, nullptr, ETeleportType::TeleportPhysics);
+	}
+	else if (Feet < Floor)
+	{
+		Character->SetActorLocation(Hips + FVector::UpVector * (Floor - Feet + 3.0), false, nullptr, ETeleportType::TeleportPhysics);
+	}
+	// The engine lets a simulated body loose and never takes it back.
+	Mesh->AttachToComponent(Capsule, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+	Mesh->SetRelativeLocationAndRotation(Character->GetBaseTranslationOffset(), Character->GetBaseRotationOffset(), false, nullptr, ETeleportType::ResetPhysics);
+	Character->GetCharacterMovement()->StopMovementImmediately();
+	// The graph kept following the body while it lay there (its root offset, the feet): start it afresh, upright, and the hair with it.
+	ActionMontage = nullptr;
+	Mesh->InitAnim(true);
+	if (Hair.IsValid()) Hair->ResetSimulation();
+	if (!FallView) return;
+	FallView->SetLifeSpan(2.f);
+	if (APlayerController* PC = Cast<APlayerController>(Character->GetController())) PC->SetViewTargetWithBlend(Character, 0.5f, VTBlend_EaseInOut, 2.f);
+	FallView = nullptr;
 }
 
 bool UPlanetCharacterComponent::StartSlide()
@@ -709,25 +795,6 @@ APawn* UPlanetCharacterComponent::NearestVehicle() const
 	return Best;
 }
 
-namespace
-{
-	/** Holds the view where it is for a moment, so moving the character does not move it (C12). */
-	ACameraActor* HoldView(APlayerController* PC)
-	{
-		APlayerCameraManager* Manager = PC ? PC->PlayerCameraManager.Get() : nullptr;
-		if (!Manager) return nullptr;
-		FActorSpawnParameters Params;
-		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		ACameraActor* Still = PC->GetWorld()->SpawnActor<ACameraActor>(Manager->GetCameraLocation(), Manager->GetCameraRotation(), Params);
-		if (!Still) return nullptr;
-		Still->GetCameraComponent()->SetFieldOfView(Manager->GetFOVAngle());
-		Still->GetCameraComponent()->SetConstraintAspectRatio(false);
-		Still->SetLifeSpan(2.f);
-		PC->SetViewTarget(Still);
-		return Still;
-	}
-}
-
 bool UPlanetCharacterComponent::EnterVehicle(APawn* Target)
 {
 	ACharacter* Character = GetCharacter();
@@ -1134,6 +1201,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		else if (Action == EPlanetAction::Ragdoll)
 		{
 			ActionTime += DeltaTime;
+			UpdateRagdoll();
 		}
 
 		// Safety net: never drop below the terrain, or below the floor of a cave.
@@ -1288,6 +1356,14 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 		WaterView->SetScalarParameterValue(TEXT("CameraDepth"), float(Planet->SeaHeightAt(Eye) - Planet->AltitudeAt(Eye)));
 		WaterView->SetScalarParameterValue(TEXT("Sunlight"), Sky->Illuminance());
 	}
+
+	if (!Drift)
+	{
+		Drift = NewObject<UPlanetDrift>(GetOwner());
+		Drift->RegisterComponent();
+	}
+	Drift->Show(*Planet, Eye, Around.Biome, Around.Medium == PlanetHair::EMedium::Air && Shape.HasAir(),
+		PlanetWaves::Wind(GetWorld()->GetTimeSeconds()), Sky->Shown().Rain);
 
 	UpdateMotes(Eye, uint8(Around.Biome), Around.Medium == PlanetHair::EMedium::Air && Shape.HasAir(), Height, Sky->Shown().Rain, Sky->Shown().Snow);
 }

@@ -1,0 +1,86 @@
+{
+ "radius_cm": 10000000.0,
+ "still_sun": true,
+ "rows": [
+  {
+   "place": "Volcanic",
+   "share": "1",
+   "ground_per_s": 124.7,
+   "surf_per_s": 0.0,
+   "waited_s": 0,
+   "clouds": [
+    "NiagaraComponent_0"
+   ],
+   "from_eye_m": [
+    [
+     -6,
+     -4,
+     -1.5
+    ]
+   ]
+  },
+  {
+   "place": "Volcanic",
+   "share": "3",
+   "ground_per_s": 541.7,
+   "surf_per_s": 0.0,
+   "waited_s": 0,
+   "clouds": [
+    "NiagaraComponent_0"
+   ],
+   "from_eye_m": [
+    [
+     -7,
+     -2,
+     -2.1
+    ]
+   ]
+  },
+  {
+   "place": "sea",
+   "share": "1",
+   "ground_per_s": 0.0,
+   "surf_per_s": 25.3,
+   "waited_s": 39,
+   "clouds": [
+    "NiagaraComponent_0",
+    "NiagaraComponent_1"
+   ],
+   "from_eye_m": [
+    [
+     -6,
+     3,
+     -1.4
+    ],
+    [
+     -7,
+     -38,
+     -1.4
+    ]
+   ]
+  },
+  {
+   "place": "sea",
+   "share": "3",
+   "ground_per_s": 0.0,
+   "surf_per_s": 729.0,
+   "waited_s": 0,
+   "clouds": [
+    "NiagaraComponent_0",
+    "NiagaraComponent_1"
+   ],
+   "from_eye_m": [
+    [
+     -5,
+     5,
+     -1.2
+    ],
+    [
+     -8,
+     -43,
+     -1.4
+    ]
+   ]
+  }
+ ]
+}

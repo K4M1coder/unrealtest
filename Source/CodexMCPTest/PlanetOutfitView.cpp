@@ -67,6 +67,7 @@ bool UPlanetOutfitComponent::FindBody()
 			if (Mesh->GetName() == TEXT("Torso") || Mesh->GetName() == TEXT("Legs") || Mesh->GetName() == TEXT("Feet")) Made.Add(Mesh, Mesh->GetMaterial(0));
 		}
 		Worn = -1;
+		Skin.Reset();
 		return true;
 	}
 	return false;
@@ -93,8 +94,27 @@ void UPlanetOutfitComponent::Dye(int32 Outfit)
 		Dyed->SetVectorParameterValue(TEXT("Vivid"), bTorso ? O.Vest : bLegs ? O.Trousers : O.Shoes);
 		Dyed->SetVectorParameterValue(TEXT("Plain"), bTorso ? O.Sleeves : bLegs ? O.Trousers : O.Shoes);
 		// The trousers were made nearly black: what is left of their texture is the folds.
-		Dyed->SetScalarParameterValue(TEXT("Gain"), bLegs ? 6.f : 1.f);
+		Dyed->SetScalarParameterValue(TEXT("Gain"), !bLegs ? 1.f : Outfit == PlanetOutfit::Suit() ? 18.f : 6.f);
+		// A suit holds its air: it stands off the body.
+		if (Outfit == PlanetOutfit::Suit()) Dyed->SetScalarParameterValue(TEXT("Puff"), bTorso || bLegs ? 2.f : 1.2f);
 		Mesh->SetMaterial(0, Dyed);
+	}
+	// No bare skin where there is no air: the gloves and the collar of the suit.
+	const bool bSuit = Outfit == PlanetOutfit::Suit() && Garment;
+	if (bSuit == (Skin.Num() > 0)) return;
+	if (!bSuit)
+	{
+		for (int32 i = 0; i < Skin.Num(); ++i) Body->SetMaterial(i, Skin[i]);
+		Skin.Reset();
+		return;
+	}
+	UMaterialInstanceDynamic* Glove = UMaterialInstanceDynamic::Create(Garment, this);
+	for (const TCHAR* Name : { TEXT("Vivid"), TEXT("Plain") }) Glove->SetVectorParameterValue(Name, O.Shoes * 1.6f);
+	Glove->SetScalarParameterValue(TEXT("Puff"), 0.5f);
+	for (int32 i = 0; i < Body->GetNumMaterials(); ++i)
+	{
+		Skin.Add(Body->GetMaterial(i));
+		Body->SetMaterial(i, Glove);
 	}
 }
 

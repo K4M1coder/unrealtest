@@ -1,6 +1,7 @@
 """Matières des tenues (C13, T070) : M_PlanetGarment (vêtements du personnage reteints) et M_PlanetCloth (accessoires et
 tissus simulés, couleur par sommet). Lancer sans éditeur ouvert :
-UnrealEditor-Cmd CodexMCPTest.uproject -run=pythonscript -script=<ce fichier> -AgentMode"""
+UnrealEditor-Cmd CodexMCPTest.uproject -run=pythonscript -script=<ce fichier> -AgentMode
+Effacer d'abord les deux fichiers .uasset : le code les garde charges, et Unreal s'arrete si on vide un materiau garde charge."""
 import unreal
 
 FOLDER = '/Game/ProceduralPlanet/Explorer'
@@ -71,6 +72,11 @@ MEL.connect_material_property(dye, '', unreal.MaterialProperty.MP_BASE_COLOR)
 MEL.connect_material_property(textures['Normal'], 'RGB', unreal.MaterialProperty.MP_NORMAL)
 MEL.connect_material_property(textures['Specular'], 'R', unreal.MaterialProperty.MP_SPECULAR)
 MEL.connect_material_property(textures['Specular'], 'G', unreal.MaterialProperty.MP_ROUGHNESS)
+# Puff, cm: cloth held off the body by the air inside (space suit).
+puff = node(garment, unreal.MaterialExpressionMultiply, -300, 900)
+MEL.connect_material_expressions(node(garment, unreal.MaterialExpressionVertexNormalWS, -600, 900), '', puff, 'A')
+MEL.connect_material_expressions(node(garment, unreal.MaterialExpressionScalarParameter, -600, 1050, parameter_name='Puff', default_value=0.0), '', puff, 'B')
+MEL.connect_material_property(puff, '', unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET)
 MEL.recompile_material(garment)
 assert unreal.EditorAssetLibrary.save_asset(FOLDER + '/M_PlanetGarment', only_if_is_dirty=False), 'save failed'
 

@@ -1,6 +1,6 @@
 """Each kind of world of the first system (G22): goes to the landing site of every body with a ground (planet.Land), takes a picture
-at eye level and walks 5 s. Figures in Saved/worlds_<r>.json. OCEAN=1 looks for a seed whose
-system has an ocean world and goes there only. Run: sh Scripts/agent/worlds_look.sh"""
+at eye level and walks 5 s. Figures in Saved/worlds_<r>.json. ONLY=oc visits those
+kinds alone. Run: sh Scripts/agent/worlds_look.sh"""
 import os, sys, time
 import unreal
 sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
@@ -19,21 +19,10 @@ def scenario():
     run('planet.Weather 0')
     C.results['worlds'] = rows = []
     seen = {}
-    only = None
-    if os.environ.get('OCEAN'):
-        # Not every system has one: the first seed that does.
-        only = 'océanique'
-        for seed in range(1337, 1437):
-            planet.set_editor_property('seed', seed)
-            planet.regenerate()
-            yield 1.0
-            if only in [space.get_body_kind(i) for i in range(space.get_body_count())]:
-                break
-        C.results['seed'] = seed
-        yield 10.0
+    only = os.environ.get('ONLY') or None
     for i in range(space.get_body_count()):
         kind = space.get_body_kind(i)
-        if kind in seen or (only and kind != only):
+        if kind in seen or (only and only not in kind):
             continue
         seen[kind] = True
         t0 = time.perf_counter()
@@ -49,6 +38,18 @@ def scenario():
         row['gravity'] = round(planet.get_gravity_share(), 3)
         at = pawn.get_actor_location()
         row['above_ground_m'] = round((planet.altitude_at(at) - planet.ground_at(at)) / 100.0, 2)
+        if 'anique' in kind:
+            # Looks out to sea, from the beach.
+            spots = [(at + unreal.MathLibrary.get_forward_vector(unreal.Rotator(roll=0.0, pitch=0.0, yaw=y)) * far, y, far)
+                     for far in (2000.0, 5000.0, 10000.0, 15000.0, 20000.0, 30000.0) for y in range(0, 360, 10)]
+            out = lambda s, more: at + (s[0] - at) * ((s[2] + more) / s[2])
+            wet = [s for s in spots if planet.ground_at(s[0]) < -50.0 and all(planet.ground_at(out(s, m)) < -100.0 for m in (10000.0, 20000.0, 40000.0))]
+            row['sea_at_m'] = round(wet[0][2] / 100.0) if wet else None
+            if wet:
+                y, far = wet[0][1], wet[0][2]
+                pawn.set_actor_location(at + unreal.MathLibrary.get_forward_vector(unreal.Rotator(roll=0.0, pitch=0.0, yaw=y)) * max(0.0, far - 4500.0) + unreal.Vector(0.0, 0.0, 300.0), False, True)
+                pc.set_control_rotation(unreal.Rotator(roll=0.0, pitch=-6.0, yaw=y))
+                yield 5.0
         run('HighResShot 1')
         yield 2.0
         start = pawn.get_actor_location()

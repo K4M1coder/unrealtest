@@ -80,12 +80,12 @@ def scenario():
     pc.set_view_target_with_blend(pawn, 0.0)
     # Home from 1200 m: falls, brakes with the thrusters, stands on the ground.
     comp.lift_to(120000.0)
-    sim(V(0, 0), True, False, False, False, False)
     fastest, t = 0.0, 0.0
     shot = False
     while t < 120.0:
         yield 0.1
         t += 0.1
+        sim(V(0, 0), height() < 250.0, False, False, False, False)
         fastest = max(fastest, -pawn.get_velocity().z / 100.0)
         if not shot and height() < 500.0:
             shot = True

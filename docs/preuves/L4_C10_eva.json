@@ -1,0 +1,21 @@
+{
+ "radius_cm": 10000000.0,
+ "still_sun": true,
+ "altitude_m": 5989,
+ "mode": "<MovementMode.MOVE_FLYING: 5>",
+ "thrust": {
+  "ahead": 10.4,
+  "back": 13.0,
+  "right": 10.4,
+  "left": 13.0,
+  "up": 10.4,
+  "down": 12.9
+ },
+ "fall": {
+  "seconds": 46.9,
+  "fastest_m_s": 59.8,
+  "height_m": 0.9
+ },
+ "walked_m": 5.6,
+ "mode_after": "<MovementMode.MOVE_FALLING: 3>"
+}

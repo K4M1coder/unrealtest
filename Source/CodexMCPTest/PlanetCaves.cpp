@@ -202,7 +202,8 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 		const double Side = Wall;
 		const double Y = Side * (Rock.Side(X, Side) - Rng.FRandRange(45.0f, 90.0f));
 		const FLinearColor Color = Hues[(Family += Rng.RandRange(1, 2)) % 3];
-		const int32 Count = Rng.RandRange(16, 34);
+		// Small patches among the big ones: pools of shade between the lit stretches, whatever the cave.
+		const int32 Count = Rng.FRand() < 0.35f ? Rng.RandRange(7, 14) : Rng.RandRange(18, 34);
 		FVector Middle = FVector::ZeroVector;
 		for (int32 i = 0; i < Count; ++i)
 		{
@@ -220,7 +221,7 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 		FGlow& G = Out.Glows.AddDefaulted_GetRef();
 		G.At = Middle + Up * 45.0;
 		G.Color = Color;
-		G.Reach = 720.0 + 10.0 * Count;
+		G.Reach = 420.0 + 18.0 * Count;
 		Patches.Add({ Middle, Color });
 	}
 

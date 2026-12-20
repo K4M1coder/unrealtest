@@ -249,7 +249,7 @@ PlanetSystem::FSystem PlanetSystem::FSystem::MakeHome(int32 PlanetSeed, double P
 	struct FPlace { double Au; EKind Kind; int32 Moons; };
 	const bool bFire = Rng.FRand() < 0.6f;
 	const FPlace Places[] = {
-		{ 0.39, bFire ? EKind::Volcanic : EKind::Rocky, 0 }, { 0.72, EKind::Dense, 0 }, { 1.0, EKind::Temperate, 1 }, { 1.52, EKind::Desert, 1 },
+		{ 0.39, bFire ? EKind::Volcanic : EKind::Rocky, 0 }, { 0.72, EKind::Dense, 0 }, { 1.0, EKind::Temperate, 1 }, { 1.24, EKind::Ocean, 0 }, { 1.52, EKind::Desert, 1 },
 		{ 2.77, bFire ? EKind::Rocky : EKind::Volcanic, 0 }, { 5.2, EKind::GasGiant, 4 }, { 9.5, EKind::Ice, 1 }, { 19.2, EKind::IceGiant, 2 }, { 39.5, EKind::Dwarf, 0 } };
 	for (int32 p = 0; p < UE_ARRAY_COUNT(Places); ++p)
 	{

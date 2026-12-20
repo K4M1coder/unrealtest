@@ -526,6 +526,9 @@ float surf = sin(depth * 160.0 - t * 1.8 + sin(dot(P, float3(0.011, 0.013, 0.009
              * saturate(1.0 - (dist - 3000.0) / 9000.0);
 // Two octaves of drifting value noise: irregular foam, never a grid.
 float breakup = 0;
+// Froth closes in a web, not in sheets: the ridges of the same noise.
+float web = 0;
+#define LACE(a) (smoothstep(1.02 - (a), 1.42 - (a), web) * 0.9)
 // Foam rides the current: two half-cycle copies, cross-faded, so the pattern never stretches.
 float cycle = frac(t / 8.0);
 float blend = abs(cycle * 2.0 - 1.0);
@@ -541,9 +544,13 @@ for (int o = 0; o < 4; ++o)
                    lerp(lerp(H3(c + float3(0,0,1)), H3(c + float3(1,0,1)), f.x), lerp(H3(c + float3(0,1,1)), H3(c + float3(1,1,1)), f.x), f.y), f.z);
     #undef H3
     breakup += (n - 0.5) * (fine ? 0.8 : 1.4) * (o < 2 ? 1.0 - blend : blend);
+    float ridge = 1.0 - abs(n * 2.0 - 1.0);
+    web += ridge * ridge * (fine ? 0.6 : 0.4) * (o < 2 ? 1.0 - blend : blend);
 }
-float foam = saturate((0.07 - depth) * 20.0) * saturate(surf * 0.5 + breakup * 0.8 + 0.35);
-foam = max(foam, surfFoam * saturate(0.3 + breakup * 0.9));
+// The last hand of water before the sand, then the broken rollers.
+float foam = LACE(saturate((0.03 - depth) * 45.0) * saturate(surf * 0.45 + 0.35));
+foam = max(foam, LACE(surfFoam * saturate(0.75 + breakup * 0.6)) * saturate(surfFoam * 3.0));
+#undef LACE
 // Whitecaps on the highest crests when the wind picks up. The crests of four waves meet on a regular lattice,
 // which shows from a plane (T170): from further away, where no crest can be told apart, they fall in gusts.
 float3 gq = P / 3700.0 + t * float3(0.03, -0.02, 0.015);

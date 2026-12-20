@@ -122,6 +122,8 @@ private:
 	UPROPERTY()
 	TObjectPtr<class UInstancedStaticMeshComponent> Motes;
 	UPROPERTY()
+	TObjectPtr<class UPlanetDrift> Drift;
+	UPROPERTY()
 	TObjectPtr<class UMaterialInstanceDynamic> MoteMaterial;
 	TWeakObjectPtr<class UGroomComponent> Hair;
 	UPROPERTY()
@@ -137,6 +139,14 @@ private:
 	/** What the body collided with before it left a seat: restored once it is clear of the machine. */
 	TOptional<ECollisionEnabled::Type> BodyCollision;
 	void RestoreBody();
+	/** The capsule follows the body that rolls. */
+	void UpdateRagdoll();
+	/** Puts the body back on the capsule, on the ground where it came to rest. */
+	void StandUp();
+	/** The view while the body lies there, and where it is from the hips. */
+	UPROPERTY()
+	TObjectPtr<class ACameraActor> FallView;
+	FVector FallEye = FVector::ZeroVector;
 	double RiderWeight = 0.0;
 	PlanetRider::FPose RiderPose;
 	FPlanetRipples Ripples;
