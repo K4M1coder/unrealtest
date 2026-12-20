@@ -45,7 +45,7 @@ def scenario():
               and v.get_editor_property('kind').name == 'PLANE']
     if planes:
         cam = planes[0]
-        arm = cam.get_components_by_class(unreal.SpringArmComponent)
+        arm = cam.get_component_by_class(unreal.SpringArmComponent)
         for prop, value in (('target_arm_length', 0.0), ('do_collision_test', False),
                             ('enable_camera_lag', False), ('enable_camera_rotation_lag', False),
                             ('socket_offset', unreal.Vector()), ('target_offset', unreal.Vector())):
