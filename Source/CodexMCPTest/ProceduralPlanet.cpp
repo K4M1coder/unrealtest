@@ -34,10 +34,13 @@
 #include "PlanetCaves.h"
 #include "PlanetSites.h"
 #include "PlanetSitesView.h"
+#include "PlanetSky.h"
 #include "PlanetSystemView.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "RenderTimer.h"
+#include "DynamicRHI.h"
 
 namespace
 {
@@ -929,25 +932,26 @@ double AProceduralPlanet::RebaseLimit() const
 	return Override > 0.f ? double(Override) : RebaseDistance;
 }
 
-void AProceduralPlanet::HoldCameraLag(AActor* Actor)
+namespace
+{
+	/** The arm keeps where it was to itself. */
+	struct FArmMemory : public USpringArmComponent
+	{
+		static FVector& Tip(USpringArmComponent& Arm) { return Arm.*(&FArmMemory::PreviousDesiredLoc); }
+		static FVector& Root(USpringArmComponent& Arm) { return Arm.*(&FArmMemory::PreviousArmOrigin); }
+		static FRotator& Look(USpringArmComponent& Arm) { return Arm.*(&FArmMemory::PreviousDesiredRot); }
+	};
+}
+
+void AProceduralPlanet::CarryArms(AActor* Actor, TFunctionRef<FVector(const FVector&)> Carry, const FQuat& Turn)
 {
 	TInlineComponentArray<USpringArmComponent*> Arms(Actor);
 	for (USpringArmComponent* Arm : Arms)
 	{
-		if (!Arm->bEnableCameraLag) continue;
-		Arm->bEnableCameraLag = false;
-		GetWorldTimerManager().SetTimerForNextTick([Weak = TWeakObjectPtr<USpringArmComponent>(Arm)]()
-		{
-			// Timers run before the arm ticks: wait for one more frame.
-			USpringArmComponent* Held = Weak.Get();
-			if (Held && Held->GetWorld())
-			{
-				Held->GetWorld()->GetTimerManager().SetTimerForNextTick([Weak]()
-				{
-					if (USpringArmComponent* Again = Weak.Get()) Again->bEnableCameraLag = true;
-				});
-			}
-		});
+		FArmMemory::Tip(*Arm) = Carry(FArmMemory::Tip(*Arm));
+		FArmMemory::Root(*Arm) = Carry(FArmMemory::Root(*Arm));
+		FArmMemory::Look(*Arm) = (Turn * FArmMemory::Look(*Arm).Quaternion()).Rotator();
+		if (Arm->IsUsingAbsoluteRotation()) Arm->SetWorldRotation(Turn * Arm->GetComponentQuat());
 	}
 }
 
@@ -993,8 +997,7 @@ void AProceduralPlanet::Recenter(const FVector& Pivot)
 			Riders.RemoveAtSwap(i);
 			continue;
 		}
-		// A camera arm that trails behind would sweep across the whole move: no lag for this one frame.
-		if (!Shift.IsZero()) HoldCameraLag(Actor);
+		CarryArms(Actor, Carry, Turn);
 		UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Actor->GetRootComponent());
 		const bool bSimulating = Body && Body->IsSimulatingPhysics();
 		const FVector Velocity = bSimulating ? Body->GetPhysicsLinearVelocity() : FVector::ZeroVector;
@@ -1016,13 +1019,15 @@ void AProceduralPlanet::Recenter(const FVector& Pivot)
 	ACharacter* Explorer = PC ? Cast<ACharacter>(PC->GetPawn()) : nullptr;
 	if (!Shift.IsZero() && Explorer && !Riders.Contains(Explorer))
 	{
-		HoldCameraLag(Explorer);
+		CarryArms(Explorer, Carry, FQuat::Identity);
 		Explorer->SetActorLocation(Carry(Explorer->GetActorLocation()), false, nullptr, ETeleportType::TeleportPhysics);
 		// A body rolling on its own (ragdoll) is not on the capsule.
 		USkeletalMeshComponent* Body = Explorer->GetMesh();
 		if (!Body->GetAttachParent()) Body->SetWorldLocation(Carry(Body->GetComponentLocation()), false, nullptr, ETeleportType::TeleportPhysics);
 		Explorer->GetCharacterMovement()->SaveBaseLocation();
 	}
+
+	if (SkyView.IsValid()) SkyView->CarryClouds(FTransform(Turn, Pivot + Shift - Turn.RotateVector(Pivot)));
 
 	// The sun and the sky belong to the planet, so day and night stay attached to the ground.
 	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
@@ -1046,7 +1051,12 @@ void AProceduralPlanet::RecenterOnPlayer()
 	if (!Pawn) return;
 	const FVector Location = Pawn->GetActorLocation();
 	const double Cos = FVector::DotProduct(UpAt(Location), FVector::UpVector);
-	if (Cos < FMath::Cos(FMath::DegreesToRadians(double(RecenterDegrees))) || Location.SizeSquared() > FMath::Square(RebaseLimit()))
+	// Each move of the world costs the shadows and the light their memory: in fast flight, where nothing stands on the ground, they wait.
+	const APlanetCraft* Craft = Cast<APlanetCraft>(Pawn);
+	const bool bFast = Craft && Craft->IsAirborne() && Craft->GetVelocity().SizeSquared() > FMath::Square(8000.0);
+	const double Degrees = bFast ? FMath::Max(3.0, double(RecenterDegrees)) : double(RecenterDegrees);
+	const double Limit = RebaseLimit() * (bFast ? 10.0 : 1.0);
+	if (Cos < FMath::Cos(FMath::DegreesToRadians(Degrees)) || Location.SizeSquared() > FMath::Square(Limit))
 	{
 		Recenter(Location);
 	}
@@ -1142,7 +1152,9 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 				CountedInstances = GetInstanceCount();
 				CountedMemoryMB = double(FPlatformMemory::GetStats().UsedPhysical) / (1024.0 * 1024.0);
 			}
-			Governor.Update(DeltaSeconds * 1000.0, FMath::Min(DeltaSeconds, 0.1f), CountedInstances, Chunks.Num(), CountedMemoryMB);
+			// What the frame cost, not what it lasted: waiting for the screen at 60 images a second leaves no room on the clock.
+			const double Work = FPlatformTime::ToMilliseconds(FMath::Max3(GGameThreadTime, GRenderThreadTime, RHIGetGPUFrameCycles()));
+			Governor.Update(Work > 0.5 ? FMath::Min(Work, DeltaSeconds * 1000.0) : DeltaSeconds * 1000.0, FMath::Min(DeltaSeconds, 0.1f), CountedInstances, Chunks.Num(), CountedMemoryMB);
 		}
 		AttachExplorer();
 		if (!bAdrift) RecenterOnPlayer();

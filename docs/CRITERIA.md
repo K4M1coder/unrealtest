@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**84 / 116 critères acquis.**
+**95 / 118 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -27,19 +27,19 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 |---|---|---|---|
 | B1 | Relief varié : montagnes, falaises, plaines, plages, fonds marins | 2 | capture orbite 0.1.0 (continents, côtes, montagnes) |
 | B2 | Au moins 5 biomes reconnaissables (plage, désert, prairie, forêt, roche, neige) | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
-| B3 | Forêt dense à trois strates (herbe, sous-bois, arbres), au moins 30 espèces | 1 | 38 espèces configurées |
-| B4 | Détails au sol : rochers, troncs, souches, branches, fleurs | 1 | partiel |
-| B5 | Végétation animée par le vent, avec un mouvement aussi crédible que celui des cheveux | 1 | Vegetation animee par le vent commun, mesuree (T025) ; docs/preuves/T025.md |
+| B3 | Forêt dense à trois strates (herbe, sous-bois, arbres), au moins 30 espèces | 2 | Trois strates vues au sol et d'avion dans trois forets ; 126 entrees d'especes sur la planete, une cinquantaine de plantes distinctes plus les debris ; docs/preuves/L4_B3_forets.jpg |
+| B4 | Détails au sol : rochers, troncs, souches, branches, fleurs | 2 | 27 especes de sol ajoutees (feuilles, brindilles, branches, souches, troncs, champignons, fleurs), vues en foret temperee, tropicale et de montagne ; coupe des souches qui se balancait au vent corrigee ; docs/preuves/L4_B4_sol_des_forets.jpg |
+| B5 | Végétation animée par le vent, avec un mouvement aussi crédible que celui des cheveux | 2 | docs/preuves/L4_B5_vent.jpg (vu en jeu 2026-12-20), mesure du vent T025 |
 | B6 | Fonds marins peuplés (rochers, végétation aquatique) | 2 | docs/preuves/L4_faune_et_fonds.md : herbier, recif, kelp, gorgones, eponges selon profondeur et temperature, six sites de 4 a 28 m |
 | B7 | Points d'intérêt générés (PCG) : camp, quai, piste, ruines | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | B8 | Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière) | 2 | L4_B8_nuees.md : desert, glacier, volcan et rivage vus en jeu (e113d2f) |
-| B9 | Végétation et terrain lointains visibles (pas de « calvitie » au-delà de 700 m) | 1 | Arbres lointains a 4 km et vegetation proche sans calvitie (T026) ; docs/preuves/L1_B9_E14_E8.md |
+| B9 | Végétation et terrain lointains visibles (pas de « calvitie » au-delà de 700 m) | 2 | docs/preuves/L4_B9_lointain.jpg : arbres lointains en voxels Nanite, vus en jeu 2026-12-20 |
 | B10 | Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers | 1 | Orbite -> sol continu (T022), arbres lointains (T026), transition douce entre niveaux de detail (R99) ; docs/preuves/T022.md, L1_B9_E14_E8.md, R99.md |
 | B11 | Rivières et cascades | 2 | docs/preuves/T067.md : cours des sources a la mer, lacs et cascades en jeu ; commande planet.Visit water:fall-view ; sans embruns ni son |
-| B12 | Grottes explorables | 1 | docs/preuves/L2_B12_grottes.md : grotte de 64 m a deux salles, parcourue a pied (8c38b6e) |
+| B12 | Grottes explorables | 2 | Grotte parcourue a pied en jeu (58 m, sans blocage), noire hors de la lueur des champignons ; camera collee a la paroi : le personnage quitte sa propre vue ; docs/preuves/L4_B12_grottes.jpg et .json |
 | B13 | Déserts et falaises marqués, identifiables comme des lieux distincts | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | B14 | Tapis d’herbe dense autour du joueur, dans le budget d’image | 2 | Prairie dense jusqu'à 150 m puis couleur du sol (captures PIE) ; 19,5 ms pour 16,7 visés ; non mesuré en déplacement |
-| B15 | Forêt dense et structures rocheuses au niveau des démos de référence | 1 | Foret dense et structures rocheuses presentes ; docs/preuves/L2_biomes.md |
+| B15 | Forêt dense et structures rocheuses au niveau des démos de référence | 2 | docs/preuves/L4_B3_forets.jpg, L4_B4_sol_des_forets.jpg, L4_B9_lointain.jpg ; 126 especes, foret a 16,8 ms |
 
 ## C. Déplacements (Apex, The Forest, Star Citizen)
 
@@ -57,10 +57,10 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | C10 | EVA en orbite : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
 | C11 | Ragdoll et relevé | 2 | L4_C11_chute.md : a plat, en pente et pendant un voyage (e113d2f) |
 | C12 | Transitions sans à-coups entre tous les états | 1 | Scenario des transitions avec mesure camjump, vehicules en fondu (T018) ; docs/preuves/T018.md |
-| C13 | Tenues et accessoires visibles sur le personnage (plusieurs au choix) | 1 | docs/preuves/L2_C13_C15_tenues.md : 5 tenues, 5 accessoires, touche T |
+| C13 | Tenues et accessoires visibles sur le personnage (plusieurs au choix) | 2 | docs/preuves/L4_C13_tenues.jpg et .json, vu en jeu 2026-12-20 |
 | C14 | Cheveux longs simulés : inertie, collisions, vent | 2 | PIE : coupe longue simulée (captures repos, course, arrêt), vent commun, collisions avec le corps ; 75 000 mèches |
-| C15 | Vêtements qui réagissent au vent et au mouvement | 1 | docs/preuves/L2_C13_C15_tenues.md : cape et echarpe simulees, 5,7 deg debout, 61,5 deg en course |
-| C16 | Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant | 1 | docs/preuves/L2_C16_nage.md : sur-place au repos, nage horizontale a 2,5 m/s, crawl alterne avec roulis a 4 m/s ; couche procedurale PlanetSwim + CR_PlanetSwim, 7 essais Swim verts (ba14629) |
+| C15 | Vêtements qui réagissent au vent et au mouvement | 2 | docs/preuves/L4_C13_tenues.json : cape a 6,6 degres a l'arret, 85,5 en course ; vu en jeu 2026-12-20 |
+| C16 | Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant | 2 | docs/preuves/L4_C16_nage.jpg et .json : 0, 2,5 et 4 m/s, vu en jeu 2026-12-20 |
 
 ## D. Véhicules et échelle planétaire
 
@@ -100,6 +100,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E13 | Panneau d’informations affichable : humidité (air et surfaces), température, déplacement (direction, vitesse), vent, pluie, neige et courant (direction, force), luminosité ; valeurs exactes et testées | 2 | vu à pied ; courant et véhicules non vus ; lux et humidité de l'air sont des estimations de jeu |
 | E14 | Touches, sensibilité de la souris et manette réglables depuis le menu, réglages conservés | 2 | L4_fluidite.md (mesure du 2026-12-20) |
 | E15 | Version empaquetée qui démarre hors de l’éditeur et passe les scénarios | 1 | Version empaquetee qui demarre hors editeur et passe deux scenarios (T131) ; docs/preuves/T131.md |
+| E16 | Vol rapide sans défaut d’affichage : pas de carré de terrain qui clignote, d’avion qui recule, d’horizon qui tremble ni de nuages qui sautent | 0 |  |
 
 ## F. Ingénierie
 
@@ -133,7 +134,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
 | G1 | Océan à vagues et écume, reflets et lumière changeante | 2 | PIE 2026-12-12 : houle géométrique, écume, reflets (captures sea_*) ; lumière du jour fixe |
-| G2 | Eau réactive au personnage, aux objets et au vent | 1 | PIE : bateau -67 à +51 cm et nageur suivent la houle ; pas d'ondes autour des corps |
+| G2 | Eau réactive au personnage, aux objets et au vent | 2 | docs/preuves/L4_C16_nage.jpg (ondes autour du nageur) ; ondes au passage des vehicules (4500877) |
 | G3 | Traces persistantes dans la neige (personnage et véhicules) | 2 | PIE 2026-12-12 : empreintes posées par les pieds animés et ornières du buggy visibles sur neige (captures) ; 192 marques, les plus anciennes s'effacent |
 | G4 | Végétation qui s’écarte au passage du joueur et des véhicules | 2 | PIE : touffe couchée sous le joueur et champ entier plié par vent forcé ; arbres non observés séparément |
 | G5 | Plantes fauchées par les véhicules, arbres abîmés ou abattus | 1 | docs/preuves/L2_G5_degats.md : plantes couchees sous les vehicules, arbre abattu au choc (0fadd7e) |
@@ -149,7 +150,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G15 | Huit états d’eau, de desséché à noyé, et couche de neige : règles par matière, mouillage, séchage, fonte (testés) | 2 | test : huit états, pluie, séchage état par état, neige et fonte, fond par biome ; pas encore visible en jeu |
 | G16 | Le sol montre son état : pâli, assombri, brillant, flaques, neige déposée ; fond propre au lieu (désert, marais, berges) | 2 | vu en jeu, états forcés ; sous l'herbe haute le sol se voit peu ; coût non mesuré |
 | G17 | La végétation et les roches montrent pluie, neige et sécheresse | 2 | vu en jeu, états forcés ; reflets bleutés sur le tapis bas en trempé ; coût non mesuré |
-| G18 | Personnes, animaux, véhicules et objets se mouillent (jusqu’à la ligne d’eau), s’enneigent et sèchent | 1 | personnages : mouillé et enneigé vus en jeu, ligne d'eau testée (pas vue en jeu) ; véhicules : effet faible, rien sur les maillages Nanite (sportive, hybride) ; pas encore d'animaux |
+| G18 | Personnes, animaux, véhicules et objets se mouillent (jusqu’à la ligne d’eau), s’enneigent et sèchent | 2 | docs/preuves/L4_G18_pluie_neige.jpg et .json : pluie et neige vues en jeu ; ligne d'eau verifiee par essai seulement |
 | G19 | Couleur et transparence de l’eau selon la profondeur et le lieu : limpide au large, trouble, verte ou brune en marais, rivière et lac | 2 | vu en jeu ; visibilite mesuree par la regle, pas a l'ecran ; lacs au niveau de la mer |
 | G20 | Taille de la planète adaptée : chaque biome et chaque type de relief occupe une étendue praticable, sans perte de fluidité | 2 | T184.md : rayon 100 km, 15 biomes x 3 graines avec segment classe de 400 m, 13 sites terrestres testes en jeu, plage contournable, p99 par site 23,9-42,1 ms. Cinq ecarts statistiques et pics a 112,9 ms conserves pour la suite. |
 | G21 | Système solaire explorable : étoile, planètes en orbite, au moins une lune, voyage de l’une à l’autre et atterrissage | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
@@ -157,6 +158,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G23 | Orbites et rotations calculées depuis la graine et le temps ; repère du corps le plus influent, changement de repère sans à-coup | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
 | G24 | Échauffement à l’entrée atmosphérique selon vitesse et densité de l’air, avec traînée de feu (testé et vu en jeu) | 2 | chute en PIE (captures) ; traits provisoires sans particules ni son, avion non essayé |
 | G25 | Plusieurs étoiles et leur galaxie, tirées de la graine, et voyage entre étoiles | 2 | L3_espace.md : 1412 etoiles, saut et sortie a pied vus au lot L3 ; essais Galaxy verts ce jour (e113d2f) |
+| G26 | Biomes déclinés par type de monde (lunes, autres planètes du système, autres systèmes et galaxies) : relief, sol, ciel, nuages, faune et flore propres à chacun, au-delà du modèle terrestre | 0 |  |
 
 ## Historique
 
@@ -168,4 +170,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-17 | 48 | 115 |
 | 2026-12-18 | 48 | 115 |
 | 2026-12-19 | 50 | 115 |
-| 2026-12-20 | 84 | 116 |
+| 2026-12-20 | 95 | 118 |

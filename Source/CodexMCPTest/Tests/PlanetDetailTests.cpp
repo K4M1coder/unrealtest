@@ -158,14 +158,30 @@ bool FPlanetGovernorTest::RunTest(const FString&)
 	PlanetDetail::FGovernor Governor;
 	for (int32 i = 0; i < 44; ++i) Governor.Update(25.0, 0.025);
 	TestTrue(TEXT("one step down after 1 s of slow frames"), FMath::IsNearlyEqual(Governor.Factor, 0.85, 0.001));
-	for (int32 i = 0; i < 420; ++i) Governor.Update(12.0, 0.012);
+	for (int32 i = 0; i < 520; ++i) Governor.Update(12.0, 0.012);
 	TestTrue(TEXT("back up after 5 s of fast frames"), FMath::IsNearlyEqual(Governor.Factor, 1.0, 0.001));
 	for (int32 i = 0; i < 2000; ++i) Governor.Update(12.0, 0.012);
 	TestEqual(TEXT("never above one"), Governor.Factor, 1.0);
 	for (int32 i = 0; i < 2000; ++i) Governor.Update(40.0, 0.04);
 	TestTrue(TEXT("never below the floor"), FMath::IsNearlyEqual(Governor.Factor, PlanetDetail::FGovernor::MinFactor, 0.001));
-	for (int32 i = 0; i < 1000; ++i) Governor.Update(15.0, 0.015);
-	TestTrue(TEXT("15 ms is too close to the budget to raise"), FMath::IsNearlyEqual(Governor.Factor, PlanetDetail::FGovernor::MinFactor, 0.001));
+	for (int32 i = 0; i < 1000; ++i) Governor.Update(15.5, 0.0155);
+	TestTrue(TEXT("15.5 ms is too close to the budget to raise"), FMath::IsNearlyEqual(Governor.Factor, PlanetDetail::FGovernor::MinFactor, 0.001));
+	// One frame in ten longer than the others does not hold it down.
+	PlanetDetail::FGovernor Uneven;
+	Uneven.Factor = PlanetDetail::FGovernor::MinFactor;
+	for (int32 i = 0; i < 6000; ++i) Uneven.Update(i % 10 ? 12.5 : 18.0, 0.0167);
+	TestEqual(TEXT("uneven frames with room to spare climb back"), Uneven.Factor, 1.0);
+	// A place that is fast at one detail and slow at the next: it tries less and less often.
+	PlanetDetail::FGovernor Edge;
+	Edge.Factor = 0.7;
+	int32 Changes = 0;
+	for (int32 i = 0; i < 18000; ++i)
+	{
+		const double Was = Edge.Factor;
+		Edge.Update(Edge.Factor > 0.75 ? 18.0 : 13.0, 0.0167);
+		if (Edge.Factor != Was) ++Changes;
+	}
+	TestTrue(FString::Printf(TEXT("it settles (%d changes in five minutes)"), Changes), Changes > 0 && Changes <= 16);
 	// Too many plants lower the detail even when the frames are fast.
 	PlanetDetail::FGovernor Crowded;
 	for (int32 i = 0; i < 80; ++i) Crowded.Update(8.0, 0.025, 90000);

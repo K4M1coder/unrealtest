@@ -152,3 +152,5 @@ cela demande une relecture (T139).
 | D136 | 100 | changement | Objectif de session : terminer le projet ; ouvrir et fermer l’éditeur, utiliser le MCP et tout outil nécessaire | — | T027, T091, T092 |
 | D137 | 101 | correction | Grottes : pas de lumière sans source ni de soleil là où il n'entre pas ; mousse, lichen, parois rugueuses ; plantes bioluminescentes pour une pénombre légèrement éclairée | R24 | T197 |
 | D138 | 102 | nouvelle | Vérifier la maniabilité, les déplacements et le comportement de chaque véhicule : caractéristiques, modes de fonctionnement et parties mobiles propres à chacun | R100 | T199 |
+| D139 | 103 | correction | Vol en avion à haute vitesse : carrés de terrain qui clignotent, avion qui revient en arrière, planète qui tremble, nuages qui se déplacent d'un coup | R101 | T201 |
+| D140 | 104 | nouvelle | Décliner les biomes pour les lunes, les autres planètes du système et celles des autres systèmes et galaxies, quand tous les composants seront assez mûrs | R102 | T202 |

@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**117 / 200 tâches vérifiées.**
+**119 / 210 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -14,9 +14,10 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M3 | Véhicules, orbite et EVA | 6 / 13 |
 | M4 | Richesse des environnements | 15 / 25 |
 | M5 | Rendu photoréaliste | 5 / 18 |
-| M6 | Performance et finition | 7 / 15 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 30 / 43 |
+| M6 | Performance et finition | 7 / 16 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 32 / 43 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
+| M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 9 |
 
 ## M0 — Socle technique et suivi
 
@@ -189,6 +190,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T189 · Avion acrobatique : loopings (tangage tenu), tonneaux (double appui), virage par inclinaison, burst de vitesse et postcombustion, camera de poursuite (R99) — D3
 - [x] T190 · Terrain sans saut visible en vol : tuiles demandees en avance selon la vitesse, transition douce depuis la forme parente (R99) — B9, C12
 - [x] T191 · Nuages de 1,2 a 11 km, comptes depuis le sol enfonce de l'atmosphere, types differents par canal de motif (R99) — A7
+- [~] T201 · Vol rapide : nuages qui sautent, avion qui recule, planete qui tremble, carres de terrain qui clignotent (message 103) — E16 **[claude]**
 
 ## M7 — Monde vivant : eau, traces, végétation réactive, destruction
 
@@ -228,13 +230,13 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T113 · Essai de bruit multi-échelle : C++ actuel contre FastNoise2 (vitesse, déterminisme) — D12 (après T104)
 - [x] T114 · Origine flottante : coordonnées à trois étages, sauts près d'un corps, continue dans l'espace — D13 (après T104)
 - [!] T115 · Échelle 1 % : rayons et distances des corps, planète de 64 km — D11 (après T104) — Abandonnee : planete de 3 km et echelle 64 km remplacees par la grande planete (R93, T184)
-- [ ] T124 · Faune : modèles et animations au standard visé (mer, terre, air, insectes), licences consignées — G12, G13, G14, A9 (après T092) — Veille samples-ue.md T12 : faune lointaine en maillages instanciés animés par texture (AnimToTexture).
+- [x] T124 · Faune : modèles et animations au standard visé (mer, terre, air, insectes), licences consignées — G12, G13, G14, A9 (après T092)
 - [x] T125 · Niveaux de détail en puissances de dix : hiérarchie du corps au sol, chaque échelle calculée vite — D12 (après T113, T115)
 - [x] T126 · Étoiles et galaxie déterministes, voyage entre étoiles (spec puis code) — G25, D11 (après T106, T125)
 - [ ] T127 · Origine flottante continue dans l’espace entre les corps — D13 (après T105, T114)
 - [x] T171 · Humidité et neige : rien sur la partie immergée, séchage jusqu'au niveau entretenu par l'apport d'eau, neige sur tout sauf sous l'eau — G15, G16, G17, G18
 - [!] T173 · Neige progressive : references photo par stade (decor, objet, personnage), puis accumulation reproduite en jeu (R77) — G15, G17, G18 — Fait (2584194), a juger en jeu : neige progressive (stades 0,02/0,25/0,55/0,85, orientation, abri, canopee), 5 photos locales Saved/SnowRefs (hors depot), preuves docs/preuves/T173.md ; restes : sol sous toit non protege, pas d'epaisseur geometrique, epaisseur voiture/rochers non vue
-- [ ] T196 · Algues et herbiers marins : maillages propres au lieu de l'herbe de prairie copiee (suite de B6, G11) — G11, A9
+- [x] T196 · Algues et herbiers marins : maillages propres au lieu de l'herbe de prairie copiee (suite de B6, G11) — G11, A9
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 
@@ -244,3 +246,15 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T055 · Importer les kits KitBash3D via Cargo et les convertir (Nanite, matériaux) — A9, B7
 - [ ] T056 · Véhicules terrestres finis avec intérieur : vélo, moto, voiture, course, buggy (repartir des véhicules bien finis, avec intérieur, des projets d’essai locaux) — D10
 - [ ] T057 · Hélicoptère, avion, vaisseau, bateau, sous-marin finis avec intérieur — D10, D2, D3
+
+## M9 — Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants)
+
+- [ ] T202 · Porte de maturite avant les mondes declines (message 104) : verifier que generation procedurale, vehicules, environnements, MetaHumans, deplacements, animations, etoiles, asteroides, anneaux, ceintures, nuages, interactions, faune, flore, simulation et rendu sont au niveau 3 (lot L5 atteint) ; sinon lister ce qui manque — G26
+- [ ] T203 · Cadre des biomes par type de monde : table des biomes selon gravite, air, temperature, eau, roche, age et etoile ; le modele terrestre devient un cas parmi d'autres, tire de la graine et teste — G26 (après T202)
+- [ ] T204 · Lunes : regolithe, mers de lave figee, crateres et ejectas, glace fissuree, geysers, ombre permanente ; traces et poussiere en faible gravite, ciel noir — G26 (après T203)
+- [ ] T205 · Autres planetes du systeme local : desertique, oceanique, glacee, volcanique, air dense, naine ; relief, sol, roches, meteo et lumiere propres a chacune — G26 (après T203)
+- [ ] T206 · Autres systemes et galaxies : mondes selon le type de l'etoile et l'age du systeme, biomes exotiques sans equivalent terrestre, varietes rares — G26 (après T203)
+- [ ] T207 · Ciel et espace des mondes declines : nuages de chaque air, anneaux vus du sol et de pres, ceintures et asteroides explorables, etoiles multiples — G26 (après T203)
+- [ ] T208 · Faune et flore xenotypes : formes, couleurs, comportements et chaines alimentaires selon le monde ; aucune vie la ou elle n'est pas credible — G26 (après T203)
+- [ ] T209 · Joueur, vehicules et interactions dans les mondes declines : gravite, air, tenue, conduite, nage dans d'autres liquides, destruction, sons — G26 (après T203)
+- [ ] T210 · Verification des mondes declines : chaque type vu en jeu a pied, en vehicule et depuis l'orbite, images par seconde mesurees, variete entre graines — G26 (après T204, T205, T206, T207, T208, T209)

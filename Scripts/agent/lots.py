@@ -14,7 +14,7 @@ def targets(lot, criteria):
     """Niveau visé par critère, dans l'ordre du suivi."""
     known = {c["id"] for c in criteria}
     if "all" in lot:
-        return {c["id"]: lot["all"] for c in criteria if c["id"][0] in lot["areas"]}
+        return {c["id"]: lot["all"] for c in criteria if c["id"][0] in lot["areas"] and c["id"] not in lot.get("except", [])}
     for ident in lot["targets"]:
         if ident not in known:
             raise KeyError(f"{lot['id']} : critère inconnu {ident}")

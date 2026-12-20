@@ -3,6 +3,7 @@
 
 #include "Components/MeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "GroomComponent.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -95,6 +96,9 @@ void UPlanetExposure::Cover(bool bOn)
 			const PlanetWetness::EFilm Kind = PlanetWetness::FilmOn(Matter, Mesh->GetFName(), Mesh->IsA<UGroomComponent>(), Mesh->IsA<UInstancedStaticMeshComponent>());
 			UMaterialInstanceDynamic* Lay = Kind == PlanetWetness::EFilm::Full ? Film.Get()
 				: Kind == PlanetWetness::EFilm::Skin ? SkinFilm.Get() : nullptr;
+			// Nanite draws no film: the few bodies that use it are drawn the plain way while they wear one.
+			UStaticMeshComponent* Still = Cast<UStaticMeshComponent>(Mesh);
+			if (Still && Lay && Still->GetStaticMesh() && Still->GetStaticMesh()->IsNaniteEnabled() && Still->IsForceDisableNanite() != bOn) Still->SetForceDisableNanite(bOn);
 			Mesh->SetOverlayMaterial(bOn ? Lay : nullptr);
 		}
 	}

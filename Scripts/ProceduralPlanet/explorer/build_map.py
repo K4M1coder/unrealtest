@@ -95,8 +95,39 @@ def vegetation():
     out.append(species(NORDIC + 'Birch_A', 2, 'Grassland', 0.03, (0.8, 1.1), 20.0, 0.0, True))
     out.append(species(NORDIC + 'Rock_F', 2, 'Rock,Snow', 0.08, (1.0, 2.8), 40.0, 0.8, True))
     out.append(species(BROAD + 'Rocks/SM_BF_RockLarge_A', 2, 'Rock,Grassland', 0.01, (0.7, 1.5), 40.0, 0.6, True))
+    out += forest_floor()
     out += biome_vegetation()
     return [s for s in out if s]
+
+
+def forest_floor():
+    """What falls from the trees and grows under them."""
+    out = []
+    # Broadleaf floor: leaves and twigs everywhere, branches here and there, a stump or a trunk now and then.
+    for name in 'ACE':
+        out.append(species(BROAD + 'Cover/SM_BF_CoverLeaves_' + name, 0, 'Forest,TropicalForest', 3.0, (0.8, 1.3), 1.0, 1.0))
+    for name in 'ABCDE':
+        out.append(species(BROAD + 'Cover/SM_BF_CoverTwig_' + name, 0, 'Forest,TropicalForest,MountainForest', 1.0, (0.8, 1.3), 0.5, 1.0))
+    for name in 'ABC':
+        out.append(species(BROAD + 'Cover/SM_BF_CoverBranches_' + name, 1, 'Forest,TropicalForest', 0.35, (0.8, 1.2), 1.0, 1.0))
+    for name in 'AB':
+        out.append(species(BROAD + 'Debris/SM_BF_DebrisStump_' + name, 1, 'Forest,TropicalForest', 0.07, (0.8, 1.2), 10.0, 0.6, True))
+        out.append(species(BROAD + 'Debris/SM_BF_DebrisFallenTree_' + name, 2, 'Forest,TropicalForest', 0.02, (0.7, 1.0), 15.0, 1.0, True))
+    out.append(species(BROAD + 'Debris/SM_BF_DebrisTrunk_A', 2, 'Forest,TropicalForest', 0.03, (0.8, 1.1), 12.0, 1.0, True))
+    # Conifer floor.
+    for name in 'AB':
+        out.append(species(NORDIC + 'Stump_' + name, 1, 'MountainForest', 0.09, (0.8, 1.2), 8.0, 0.6, True))
+    out.append(species(NORDIC + 'Branches_A', 1, 'MountainForest', 0.5, (0.8, 1.2), 1.0, 1.0))
+    for name in ('Log_A', 'Log_B'):
+        out.append(species(NORDIC + name, 1, 'MountainForest', 0.07, (0.8, 1.1), 8.0, 1.0, True))
+    # Mushrooms under the trees, flowers where light gets through and in the meadows.
+    for i in (1, 2):
+        out.append(species(MEADOW + 'mushroom_0%d' % i, 0, 'Forest,MountainForest,TropicalForest', 0.5, (0.8, 1.4), 0.5, 0.4))
+    for name in ('flower_bouncing_bet_01', 'flower_common_Saint_John_s_wort_01'):
+        out.append(species(MEADOW + name, 0, 'Forest,Grassland', 0.5, (0.7, 1.0)))
+    for name in ('flower_common_chicory_01', 'flower_brownray_knapweed_01'):
+        out.append(species(MEADOW + name, 0, 'Grassland,HighPlains', 0.6, (0.7, 1.0)))
+    return out
 
 
 def biome_vegetation():

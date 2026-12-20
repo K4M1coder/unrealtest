@@ -108,6 +108,8 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R98 | Mettre à jour la documentation active pour Unreal 5.9 et signaler les documents historiques ou les validations restant à refaire | F1, F6 |
 | R99 | Vol : le chargement du terrain ne se voit pas, même en avion (pas de trou ni de saut de niveau de détail) ; l'avion fait loopings et tonneaux et a un burst de vitesse ; les nuages sont plus hauts et à plusieurs hauteurs | B9, C12, D3 |
 | R100 | Véhicules : vérifier la maniabilité, les déplacements et le comportement de chacun ; chaque véhicule a ses propres caractéristiques, ses modes de fonctionnement et ses parties mobiles | D14, D9, D10 |
+| R101 | À haute vitesse, en avion, l'affichage reste stable : pas de carrés de terrain qui clignotent, d'avion qui revient en arrière, de planète qui tremble ni de nuages qui se déplacent d'un coup | E16 |
+| R102 | Les biomes actuels sont ceux d'une planète rocheuse de type terrestre : en faire des déclinaisons pour les lunes, les autres planètes du système local et celles des autres systèmes et galaxies, quand tous les composants seront assez mûrs (génération et environnements procéduraux, véhicules, MetaHumans, déplacements, animations, étoiles, astéroïdes, anneaux, ceintures, nuages, interactions, faune, flore, simulation, rendu photoréaliste) | G26 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

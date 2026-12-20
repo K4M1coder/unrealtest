@@ -25,6 +25,7 @@ Définition machine : `docs/lots.json`. État : `python Scripts/agent/lots.py` (
 | L3 | Espace : lune, système solaire, orbites, étoiles, parc de véhicules | 7 critères à 1 |
 | L4 | Correct partout | tous les critères de jeu (A à E, G) à 2 |
 | L5 | Finition | tous à 3 |
+| L6 | Mondes déclinés (R102) : biomes propres aux lunes, aux autres planètes, systèmes et galaxies. Attend que les composants soient mûrs : ne pas commencer avant L5 | G26 à 2 |
 
 ## Règles
 

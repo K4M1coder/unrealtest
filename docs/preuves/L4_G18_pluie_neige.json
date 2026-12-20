@@ -1,0 +1,16 @@
+{
+ "radius_cm": 10000000.0,
+ "still_sun": true,
+ "shots": [
+  "rain walker",
+  "rain HYBRID",
+  "rain PLANE",
+  "rain BP_VehicleAdvSportsCar_C",
+  "snow walker",
+  "snow HYBRID",
+  "snow PLANE",
+  "snow BP_VehicleAdvSportsCar_C",
+  "in the lake",
+  "out of the lake"
+ ]
+}

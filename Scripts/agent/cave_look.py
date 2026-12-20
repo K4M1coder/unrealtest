@@ -77,7 +77,24 @@ def scenario():
         if heading[0]:
             pawn.add_movement_input(heading[0], 1.0, False)
     C.hooks.append(push)
-    shots = {1500.0: (1500.0, -200.0, 180.0, 150.0), 2600.0: (2000.0, 3000.0, 190.0, 110.0), 3600.0: (3500.0, 2500.0, 210.0, 90.0), 4600.0: (4000.0, 5000.0, 180.0, 120.0)}
+    def against_the_wall():
+        # The player's own view, back to the rock: the camera is pushed into the head, which must not fill the screen.
+        along = planet.cave_point(me(), x + 250.0, half) - me()
+        side = unreal.Vector(-along.y, along.x, 0.0).normal()
+        start = me()
+        heading[0] = side
+        yield 4.0
+        heading[0] = None
+        pc.set_control_rotation(unreal.MathLibrary.make_rot_from_x(side * -1.0))
+        yield 1.5
+        eye = pc.player_camera_manager.get_camera_location()
+        body = pawn.get_component_by_class(unreal.SkeletalMeshComponent)
+        C.results['wall'] = {'walked_cm': round((me() - start).length()), 'eye_to_head_cm': round((eye - body.get_socket_location('head')).length()),
+                             'hidden_from_own_view': body.get_editor_property('owner_no_see')}
+        unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
+        yield 1.5
+
+    shots = {1500.0: (2100.0, -200.0, 180.0, 150.0), 2600.0: (2000.0, 3000.0, 190.0, 110.0), 3600.0: (3500.0, 2500.0, 210.0, 90.0), 4600.0: (4000.0, 5000.0, 180.0, 120.0)}
     while x < LENGTH - 600.0 and stuck < 6.0:
         goal = planet.cave_point(me(), x + 250.0, half)
         if (goal - me()).length() < 260.0:
@@ -87,6 +104,8 @@ def scenario():
                 yield 0.5
                 a, b, ha, hb = shots[x]
                 yield from shoot(lambda: planet.cave_point(me(), a, ha), lambda: planet.cave_point(me(), b, hb))
+                if x == 2600.0:
+                    yield from against_the_wall()
             if int(x) % 500 == 0:
                 p = me()
                 track.append({'x_m': x / 100.0, 'feet_under_ground_m': round((planet.ground_at(p) - planet.altitude_at(p) + half) / 100.0, 2),

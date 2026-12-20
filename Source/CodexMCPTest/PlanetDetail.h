@@ -82,6 +82,11 @@ namespace PlanetDetail
 		double Crowd = 1.0;
 		double Over = 0.0;
 		double Under = 0.0;
+		/** Mean of the last frames: one long frame says nothing. */
+		double Smooth = 0.0;
+		/** Seconds of fast frames asked before the next rise: longer each time a rise had to be taken back. */
+		double Patience = 5.0;
+		double SinceRise = 1.e6;
 
 		/** Terrain squares alive at most; more lowers the detail like slow frames do. */
 		static constexpr int32 TileBudget = 400;

@@ -7,6 +7,17 @@
 #include "PlanetSky.generated.h"
 
 /**
+ * The frame of the clouds: world place to place in their pattern. The world is turned and brought back around the player; the
+ * clouds are carried along without a jump, then set level again little by little about the viewer.
+ */
+namespace PlanetClouds
+{
+	/** Motion: what the world has just done. */
+	CODEXMCPTEST_API FTransform Carry(const FTransform& Frame, const FTransform& Motion);
+	CODEXMCPTEST_API FTransform Settle(const FTransform& Frame, const FVector& View, double Dt);
+}
+
+/**
  * Shows the weather in the sky: the clouds close over, the sun dims, the picture greys and a height fog
  * settles on the ground around the viewer.
  */
@@ -31,6 +42,9 @@ public:
 	/** Sun light reaching the ground now, in the sun's own unit: what lights anything that has no shading. */
 	float Illuminance() const { return SunIntensity * Daylight; }
 
+	/** The world has just been turned or brought back: the clouds go with it, in this very frame. */
+	void CarryClouds(const FTransform& Motion);
+
 	/** Light of the star here over that of home (PlanetSystemView), and whether there is any air to fog. */
 	float SunShare = 1.f;
 
@@ -47,6 +61,10 @@ public:
 
 private:
 	void FindSky();
+	void SendClouds();
+
+	/** World place to place in the cloud pattern (PlanetClouds). */
+	FTransform CloudFrame = FTransform::Identity;
 
 	PlanetWeather::FState Current;
 	PlanetWetness::FSurface Soil, Leaves;

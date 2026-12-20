@@ -298,7 +298,7 @@ PlanetOutfit::FHanging PlanetOutfit::Hanging(EAccessory Kind)
 		for (int32 i = 0; i < 15; ++i)
 		{
 			const double A = FMath::DegreesToRadians(-105.0 + 15.0 * i);
-			Out.Top.Add(FVector(17.6 * FMath::Sin(A), -0.5 - 14.0 * FMath::Cos(A), 146.0 - 1.5 * FMath::Square(FMath::Sin(A))));
+			Out.Top.Add(FVector(17.6 * FMath::Sin(A), -0.5 - 17.0 * FMath::Cos(A), 146.0 - 1.5 * FMath::Square(FMath::Sin(A))));
 		}
 		Out.Length = 92.0;
 		Out.Flare = 1.7;
@@ -306,7 +306,8 @@ PlanetOutfit::FHanging PlanetOutfit::Hanging(EAccessory Kind)
 	}
 	else if (Kind == EAccessory::Scarf)
 	{
-		for (int32 i = 0; i < 5; ++i) Out.Top.Add(FVector(-11.0 + 3.2 * i, -11.5 - 0.25 * i, 147.0));
+		// Over the chest: behind, it would run into a pack or a cape.
+		for (int32 i = 0; i < 5; ++i) Out.Top.Add(FVector(11.0 - 3.2 * i, 11.5 + 0.25 * i, 147.0));
 		Out.Length = 62.0;
 		Out.Flare = 1.0;
 		Out.Rows = 16;

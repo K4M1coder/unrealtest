@@ -71,6 +71,18 @@ def main():
     MEL.connect_material_property(custom, '', unreal.MaterialProperty.MP_BASE_COLOR)
     MEL.connect_material_property(custom, 'Opacity', unreal.MaterialProperty.MP_OPACITY)
     MEL.connect_material_property(custom, 'Roughness', unreal.MaterialProperty.MP_ROUGHNESS)
+    # The film stands clear of the body: flush with it, it wore the body's own shadow in stripes. Snow has a thickness.
+    lift = node(material, unreal.MaterialExpressionCustom, -300, 500, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3,
+                code='return Normal * (0.15 + 1.5 * saturate(1.5 * max(Snow, LineSnow)) * saturate(Normal.z + 0.2));')
+    pins = []
+    for name in ('Normal', 'Snow', 'LineSnow'):
+        pin = unreal.CustomInput()
+        pin.set_editor_property('input_name', name)
+        pins.append(pin)
+    lift.set_editor_property('inputs', pins)
+    for name in ('Normal', 'Snow', 'LineSnow'):
+        assert MEL.connect_material_expressions(sources[name], '', lift, name), name
+    MEL.connect_material_property(lift, '', unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET)
     MEL.recompile_material(material)
     assert unreal.EditorAssetLibrary.save_loaded_asset(material, False), 'not saved'
     print('M_PlanetWet built')

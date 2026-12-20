@@ -17,3 +17,5 @@
 - Piste écartée : le calcul asynchrone (la file de calcul attendait seulement la file graphique).
 - Cause première dans le pilote ou le moteur : non établie. À réessayer avec un pilote plus récent.
 - Après remède : 2 démarrages et 2 bancs complets (20 engins), aucun blocage. Série à poursuivre avec les prochains relevés.
+- 2026-12-20 19:09 : nouveau blocage, sans passe active nommée (image 941, relevé de la pluie), un lancement sur une trentaine ce jour-là, le deuxième
+  avec `r.Nanite.AllowVoxels` et le deuxième après la reconstruction des arbres. Le même relevé relancé aussitôt est allé au bout. À surveiller.

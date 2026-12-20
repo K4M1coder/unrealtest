@@ -1130,6 +1130,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	UpdateHair();
 	UpdateWind(DeltaTime);
 	UpdateRipples();
+	ClearView(PC);
 	if (Outfit)
 	{
 		// Water holds cloth far more than air, and carries it.
@@ -1337,6 +1338,7 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	{
 		Sky = NewObject<UPlanetSky>(GetOwner());
 		Sky->RegisterComponent();
+		Planet->SkyView = Sky;
 	}
 	const float Height = Around.Altitude - FMath::Max(0.f, Around.GroundHeight);
 	Sky->SunShare = Planet->Systems ? Planet->Systems->GetSunShare() : 1.f;
@@ -1456,6 +1458,40 @@ void UPlanetCharacterComponent::UpdateWind(float Dt)
 	Scalar(TEXT("Radius"), bDriving ? 320.0 : 90.0);
 	Vector(TEXT("Direction"), Wind.GetSafeNormal());
 	Vector(TEXT("Walker"), Walker);
+}
+
+void UPlanetCharacterComponent::ClearView(const APlayerController* PC)
+{
+	ACharacter* Character = GetCharacter();
+	if (!PC || !PC->PlayerCameraManager || !Character || !Character->GetMesh()) return;
+	const double Away = FVector::Dist(PC->PlayerCameraManager->GetCameraLocation(), Character->GetMesh()->GetSocketLocation(TEXT("head")));
+	const bool bTight = PC->GetViewTarget() == Character && Away < (bTightView ? 75.0 : 60.0);
+	if (bTight == bTightView) return;
+	bTightView = bTight;
+	if (bTight)
+	{
+		// The dressed body, its hair and its hat are an actor of their own, worn by the character.
+		TArray<AActor*> Worn;
+		Character->GetAttachedActors(Worn, true, true);
+		Worn.Add(Character);
+		for (AActor* Actor : Worn)
+		{
+			if (!Actor->IsOwnedBy(Character)) Actor->SetOwner(Character);
+			TInlineComponentArray<UPrimitiveComponent*> Parts(Actor);
+			for (UPrimitiveComponent* Part : Parts)
+			{
+				if (Part->bOwnerNoSee) continue;
+				Part->SetOwnerNoSee(true);
+				OutOfView.Add(Part);
+			}
+		}
+		return;
+	}
+	for (const TWeakObjectPtr<UPrimitiveComponent>& Part : OutOfView)
+	{
+		if (Part.IsValid()) Part->SetOwnerNoSee(false);
+	}
+	OutOfView.Reset();
 }
 
 void UPlanetCharacterComponent::UpdateRipples()

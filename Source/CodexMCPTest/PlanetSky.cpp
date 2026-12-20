@@ -6,7 +6,9 @@
 #include "Components/VolumetricCloudComponent.h"
 #include "Engine/DirectionalLight.h"
 #include "EngineUtils.h"
+#include "Camera/PlayerCameraManager.h"
 #include "GameFramework/Actor.h"
+#include "GameFramework/PlayerController.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialParameterCollection.h"
@@ -31,6 +33,19 @@ namespace
 	constexpr float ClosedCoverage = 0.45f;
 }
 
+FTransform PlanetClouds::Carry(const FTransform& Frame, const FTransform& Motion)
+{
+	return Motion.Inverse() * Frame;
+}
+
+FTransform PlanetClouds::Settle(const FTransform& Frame, const FVector& View, double Dt)
+{
+	constexpr double Seconds = 6.0;
+	const FQuat Level = FQuat::FindBetweenNormals(Frame.GetRotation().GetUpVector(), FVector::UpVector);
+	const FQuat Turned = FQuat::Slerp(FQuat::Identity, Level, 1.0 - FMath::Exp(-Dt / Seconds)) * Frame.GetRotation();
+	return FTransform(Turned, Frame.TransformPosition(View) - Turned.RotateVector(View));
+}
+
 void UPlanetSky::FindSky()
 {
 	bSearched = true;
@@ -49,7 +64,9 @@ void UPlanetSky::FindSky()
 		UVolumetricCloudComponent* Layer = It->FindComponentByClass<UVolumetricCloudComponent>();
 		if (Layer && Layer->GetMaterial())
 		{
-			Clouds = UMaterialInstanceDynamic::Create(Layer->GetMaterial(), this);
+			// The same clouds, whose pattern stays with the planet when the world is brought back around the player.
+			UMaterialInterface* Tied = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/MI_PlanetClouds.MI_PlanetClouds"));
+			Clouds = UMaterialInstanceDynamic::Create(Tied ? Tied : Layer->GetMaterial(), this);
 			Clouds->GetScalarParameterValue(FName(TEXT("Cloud_GlobalCoverage")), ClearCoverage);
 			Layer->SetMaterial(Clouds);
 			break;
@@ -67,6 +84,22 @@ void UPlanetSky::FindSky()
 	Grade->RegisterComponent();
 }
 
+void UPlanetSky::CarryClouds(const FTransform& Motion)
+{
+	CloudFrame = PlanetClouds::Carry(CloudFrame, Motion);
+	SendClouds();
+}
+
+void UPlanetSky::SendClouds()
+{
+	if (!Clouds) return;
+	const FVector Home = CloudFrame.GetTranslation();
+	const FQuat Back = CloudFrame.GetRotation().Inverse();
+	Clouds->SetVectorParameterValue(TEXT("PlanetCloudsX"), FVector4(Back.GetAxisX(), Home.X));
+	Clouds->SetVectorParameterValue(TEXT("PlanetCloudsY"), FVector4(Back.GetAxisY(), Home.Y));
+	Clouds->SetVectorParameterValue(TEXT("PlanetCloudsZ"), FVector4(Back.GetAxisZ(), Home.Z));
+}
+
 void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, bool bNearGround, float Dt)
 {
 	const float Blend = FMath::Clamp(Dt / 3.f, 0.f, 1.f);
@@ -82,6 +115,10 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, bool 
 	Grade->BlendWeight = Closed;
 	if (Clouds)
 	{
+		FVector Eye = FVector::ZeroVector;
+		if (const APlayerController* PC = GetWorld()->GetFirstPlayerController()) Eye = PC->PlayerCameraManager ? PC->PlayerCameraManager->GetCameraLocation() : Eye;
+		CloudFrame = PlanetClouds::Settle(CloudFrame, Eye, Dt);
+		SendClouds();
 		const FString Look = FString::Printf(TEXT("%g|%g|%s"), CVarCloudScale.GetValueOnGameThread(), CVarCloudDensity.GetValueOnGameThread(),
 			*CVarCloudType.GetValueOnGameThread());
 		if (Look != CloudLook)

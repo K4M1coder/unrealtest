@@ -90,18 +90,22 @@ void PlanetDetail::FGovernor::Update(double FrameMs, double Dt, int32 Instances,
 	const bool bHeavy = MemoryMB > MemoryBudgetMB;
 	const bool bRoomy = Tiles < TileBudget * 0.8 && MemoryMB < MemoryBudgetMB * 0.9;
 	// Between the two thresholds nothing accumulates, which prevents oscillation.
-	Over = FrameMs > BudgetMs || Tiles > TileBudget || bHeavy ? Over + Dt : 0.0;
-	Under = FrameMs < BudgetMs * 0.8 && bRoomy ? Under + Dt : 0.0;
+	Smooth = Smooth <= 0.0 ? FrameMs : FMath::Lerp(FMath::Min(FrameMs, 100.0), Smooth, FMath::Exp(-Dt / 0.5));
+	SinceRise += Dt;
+	Over = Smooth > BudgetMs || Tiles > TileBudget || bHeavy ? Over + Dt : 0.0;
+	Under = Smooth < BudgetMs * 0.9 && bRoomy ? Under + Dt : 0.0;
 	// Plants are counted apart: too many of them are trimmed at once (a quarter of the range a second) whatever the frames.
 	if (Instances > InstanceBudget || bHeavy) Crowd = FMath::Max(MinCrowd, Crowd * (1.0 - 0.25 * FMath::Min(Dt, 1.0)));
 	else if (Instances < InstanceBudget * 0.8 && MemoryMB < MemoryBudgetMB * 0.9) Crowd = FMath::Min(1.0, Crowd + 0.02 * Dt);
 	if (Over >= 1.0)
 	{
 		Factor = FMath::Max(MinFactor, Factor - Step);
+		Patience = SinceRise < 20.0 ? FMath::Min(Patience * 2.0, 160.0) : 5.0;
 		Over = 0.0;
 	}
-	else if (Under >= 5.0)
+	else if (Under >= Patience)
 	{
+		if (Factor < 1.0) SinceRise = 0.0;
 		Factor = FMath::Min(1.0, Factor + Step);
 		Under = 0.0;
 	}

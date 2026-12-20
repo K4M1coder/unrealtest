@@ -282,6 +282,9 @@ public:
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "Planet|World")
 	FVector OriginShift = FVector::ZeroVector;
 
+	/** Where the clouds are drawn from: told of every move of the world. */
+	TWeakObjectPtr<class UPlanetSky> SkyView;
+
 	/** Land vehicle (a Chaos wheeled vehicle). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")
 	TSubclassOf<APawn> CarClass;
@@ -635,7 +638,8 @@ private:
 	int32 RecenterCount = 0;
 	float LastRecenterMs = 0.f;
 	float LongestRecenterMs = 0.f;
-	void HoldCameraLag(AActor* Actor);
+	/** Brings the camera arms of an actor along: what they trail behind and where they look are part of the world too. */
+	static void CarryArms(AActor* Actor, TFunctionRef<FVector(const FVector&)> Carry, const FQuat& Turn);
 	double RebaseLimit() const;
 	void UpdateVehicles(const FVector& PlayerLocation);
 	APawn* SpawnCar(FParkedCar& Car);

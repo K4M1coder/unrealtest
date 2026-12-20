@@ -160,7 +160,8 @@ bool FPlanetOutfitTest::RunTest(const FString&)
 		const FHanging Cloth = Hanging(Kind);
 		const bool bHangs = Kind == EAccessory::Scarf || Kind == EAccessory::Cape;
 		TestEqual(What + TEXT("hangs"), Cloth.Top.Num() > 1, bHangs);
-		for (const FVector& P : Cloth.Top) TestTrue(What + TEXT("sewn behind, at the shoulders"), P.Y < 8.0 && P.Z > 130.0 && P.Z < 160.0);
+		// The cape hangs down the back, the loose end of the scarf down the chest.
+		for (const FVector& P : Cloth.Top) TestTrue(What + FString::Printf(TEXT("sewn at the shoulders (%s)"), *P.ToCompactString()), (Kind == EAccessory::Cape ? P.Y < 8.0 : P.Y > 8.0) && P.Z > 130.0 && P.Z < 160.0);
 	}
 	return true;
 }

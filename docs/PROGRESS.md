@@ -2,22 +2,45 @@
 
 ## Reprendre ici
 
-État au 2026-12-19 : moteur **Unreal 5.9**, branche `agent/claude/T183-ue59`. `verify.sh` vert sur `eb95dfa` ; ce résultat historique ne vérifie pas les modifications locales actuelles.
+État au 2026-12-20 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
+L0 à L3 atteints ; **lot en cours : L4** (`python Scripts/agent/lots.py` dit ce qui manque), puis L5 (tout à 3), puis L6 (mondes déclinés).
 
-L0 à L3 atteints (L3 le 20/12, 7/7 à 1 ; preuves `docs/preuves/L3_*`). **Suite : L4 (tous les critères du jeu à 2)**, `python Scripts/agent/lots.py`. Paquet à refaire après L3. Espace : `PlanetSystem` et `PlanetGalaxy` (purs), `PlanetSystemView` (globes, soleil, étoiles, passages), `PlanetCraft::TickCosmic` ; l'acteur `AProceduralPlanet` est toujours le corps de référence. Commandes : `planet.Land <n>`, `planet.Sun 0` (soleil fixe pour les images), touches G (cap ou saut) et V (vue du conducteur). Véhicules : `PlanetFleet` et `build_fleet.py`. Restent ouvertes T066 (falaises, Geometry Collections), T075 (Chaos Cloth), T056 et T057 (vrais modèles de véhicules), T113 (FastNoise2, à télécharger avec accord). Instances : ne jamais passer `bMarkRenderStateDirty=true` à chaque image. Avant chaque empaquetage : compilation avec -DisableAdaptiveUnity. Paquet : RunUAT BuildCookRun vers Saved/Package. Suites niveau 2 : T192 à T195. Objectif du titulaire (19/12, D136) : terminer le projet, éditeur et MCP autorisés ; jugement visuel à demander à chaque passage de lot.
+### En cours : T201, défauts d'affichage en vol rapide (message 103, R101, critère E16)
 
-T188 : documentation active actualisée pour 5.9 ; inventaire des dépendances régénéré. Clôture bloquée par `tasks.py done` : `.uproject` et `PlanetBiomeExtentTests.cpp` portent des modifications préexistantes non enregistrées. Les examiner avant clôture, sans les inclure dans un commit documentaire. La réservation `build` de l'agent précédent a été libérée sur ordre du titulaire ; l'état des ressources doit être contrôlé avant chaque compilation.
+Cause : à 518 m/s, le monde était ramené autour du joueur toutes les 4 s et tourné de 0,6° toutes les 2 s (`AProceduralPlanet::Recenter`).
 
-**Consignes du titulaire (18/12)** : l'assistant d'Unreal n'est plus utilisé (R96 : il ne peut ni compiler ni être relancé sans le titulaire) ; l'agent principal et ses agents travaillent depuis le terminal, un seul éditeur ; la planète de 3 km est abandonnée, tout se fait sur
-100 km ou plus, réglable (R93) ; plus de détails : on avance **par lots** (`docs/LOTS.md`, `python Scripts/agent/lots.py`).
-Une fonction qui atteint la cible du lot en cours s'arrête là.
+| Symptôme | Cause | État |
+|---|---|---|
+| Nuages qui sautent | motif calculé en coordonnées du monde | matériau `M_PlanetClouds` (`build_clouds.py`) et repère `PlanetClouds` (`PlanetSky`), essai `CodexMCPTest.Sky` ; à voir en jeu |
+| Avion qui recule | mémoire du bras de caméra remise à zéro | `CarryArms` la déplace avec le monde ; à voir en jeu |
+| Planète qui tremble | bras à rotation absolue non tourné | `CarryArms` le tourne ; à voir en jeu |
+| Carrés de terrain qui clignotent | **inexpliqué** | filmer image par image : `sh Scripts/agent/flight_film.sh -PlanetQuality=0` (pistes : relais parent/enfant des tuiles, ombres virtuelles et occlusion au recentrage) |
 
-### Ordre
-1. **L0 atteint** : T184, planète de 100 km par défaut, rayon réglable jusqu'à de grandes planètes, 3 km retirée.
-2. **L1** : boucle de jeu complète (transitions, sol-orbite-sol, lointain, images/s, 15 min sans erreur, budgets,
-   touches réglables, version empaquetée), chaque critère au niveau 1.
-3. **L2 et L3 atteints**. En cours : L4 (tout à 2), puis L5 (finition).
-Le cadre de spécification alterne avec le jeu, hors lots.
+En vol rapide, les recentrages sont aussi plus rares (3° et 20 km au lieu de 0,6° et 2 km).
+
+### Ensuite, dans l'ordre
+
+1. Clore T201 : film, `FILM=0` en temps réel, preuve `docs/preuves/L4_E16_vol.*`, note de E16.
+2. Suite complète, scénarios `gait` et `transitions` (la caméra et le recentrage ont changé).
+3. Critères L4 restants : A3, A8, B10, C12, E8 (régulateur refait, T192 : montrer que le facteur de détail remonte au-dessus de 0,4), E9, G5, G6, G7.
+4. Clore les tâches déjà satisfaites après contrôle : T017, T023, T029, T036, T039, T045, T075, T178, T192, T193, T195. T198 (blocages graphiques) attend une série plus longue.
+5. E15 : compiler avec `-DisableAdaptiveUnity`, empaqueter (`sh Scripts/agent/package.sh`), passer les scénarios.
+6. `docs/PERF.md` : réglages, ramasse-miettes, voxels Nanite et chiffres du 20/12 (16,9 ms debout, en marche et en course ; 16,6 en vol).
+
+Plus tard : jalon **M9**, lot L6 (R102, T202 à T210) : biomes déclinés pour les lunes, les autres planètes, systèmes et galaxies. Ne pas le commencer avant L5 : le titulaire veut des composants mûrs d'abord (T202 le vérifie).
+
+Défauts connus : T200 (plantage rare du bassin, NaN), T066 (Geometry Collections), une seule coupe de vêtement, côtes crénelées vues d'orbite, nuages en points sur les globes lointains, sol de lune sombre, 1 à 2 s de reconstruction après une téléportation, une image de 1,9 s vue une fois en fin de montée.
+
+### Pièges
+
+- Un seul éditeur ou jeu à la fois (32 Go) ; ne pas compiler s'il y en a un d'ouvert (`tasklist | grep -i unrealeditor`).
+- Python sans fenêtre : `UnrealEditor-Cmd.exe <projet> -run=pythonscript -script=... -unattended -nullrhi` ; remplacer `-nullrhi` par `-AllowCommandletRendering` si un matériau est recompilé. Dans ce mode, le registre ignore les dossiers du moteur : charger l'asset puis le copier en tant qu'objet.
+- Après `build_map.py` ou `update_species.py`, rétablir `MI_Basalt_0*` (`git checkout --`).
+- Scripts de relevé (`Scripts/agent/*_look.sh`, `perf_*.sh`) : ne jamais leur passer `--help`, ils lancent le jeu.
+- Modifications exactes : `Scripts/agent/sub.py` ; planche des dernières captures : `Scripts/agent/grid.py N colonnes sortie.jpg`.
+- Commits signés par 1Password : si la signature refuse, laisser les fichiers indexés et prévenir le titulaire, ne jamais la désactiver.
+- Instances : ne jamais passer `bMarkRenderStateDirty=true` à chaque image. `Planet_3km` ne se modifie pas.
+- `factory/specfactory.decisions.json` : aucune exception sans accord explicite du titulaire.
 
 ### Attend le titulaire
 - Exception de `factory/specfactory/inventory.py` (ligne 36) retombée après T165 : `python -m specfactory cases .` dans `factory/`.
@@ -26,6 +49,16 @@ Le cadre de spécification alterne avec le jeu, hors lots.
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-20 — L4 : forêts, grottes, pluie et neige, nage, tenues ; vol rapide commencé (T201) ; mondes déclinés planifiés (M9)
+
+- Arbres lointains en voxels Nanite (`build_far_trees.py`, dix arbres), à la place des cartes plates ; sol des forêts : 27 espèces de plus (126).
+- Bois mort immobile au vent ; film d'eau et de neige décollé de la surface (plus de rayures d'ombre), objets Nanite dessinés sans Nanite tant qu'ils le portent.
+- Caméra serrée (grottes) : la tête et les accessoires se masquent à moins de 60 cm. Cape et écharpe ne traversent plus le corps.
+- Régulateur : temps lissé, patience doublée après une hausse ratée, nourri du vrai temps de travail.
+- Notés à 2 : B3, B4, B5, B9, B12, B15, C13, C15, C16, G2, G18 (preuves `docs/preuves/L4_*`).
+- Un blocage graphique de plus avec les voxels, non reproduit au lancement suivant (T198).
+- Demandes 103 (R101) et 104 (R102) inscrites ; jalon M9, lot L6, tâches T201 à T210.
 
 ### 2026-12-20 — L3 atteint (7/7) : voyage dans le système et entre étoiles, parc de véhicules, échelles
 

@@ -216,11 +216,18 @@ TArray<PlanetCloth::FCapsule> UPlanetOutfitComponent::BodyShape() const
 {
 	struct FLimb { const TCHAR* From; const TCHAR* To; double Radius; };
 	static const FLimb Limbs[] = {
-		{ TEXT("pelvis"), TEXT("spine_05"), 15.5 }, { TEXT("spine_05"), TEXT("neck_02"), 8.0 }, { TEXT("neck_02"), TEXT("head"), 8.0 },
+		{ TEXT("pelvis"), TEXT("spine_05"), 17.5 }, { TEXT("spine_05"), TEXT("neck_02"), 8.0 }, { TEXT("neck_02"), TEXT("head"), 8.0 },
 		{ TEXT("thigh_l"), TEXT("calf_l"), 10.5 }, { TEXT("thigh_r"), TEXT("calf_r"), 10.5 }, { TEXT("calf_l"), TEXT("foot_l"), 8.0 }, { TEXT("calf_r"), TEXT("foot_r"), 8.0 },
 		{ TEXT("upperarm_l"), TEXT("lowerarm_l"), 7.5 }, { TEXT("upperarm_r"), TEXT("lowerarm_r"), 7.5 }, { TEXT("lowerarm_l"), TEXT("hand_l"), 6.0 }, { TEXT("lowerarm_r"), TEXT("hand_r"), 6.0 } };
 	TArray<PlanetCloth::FCapsule> Out;
 	for (const FLimb& L : Limbs) Out.Add({ Body->GetSocketLocation(L.From), Body->GetSocketLocation(L.To), L.Radius });
+	// A chest is wider than it is deep, and the clothes have their own thickness; a hood hangs at the nape.
+	const FVector Hips = Body->GetSocketLocation(TEXT("pelvis")), Chest = Body->GetSocketLocation(TEXT("spine_05")), Nape = Body->GetSocketLocation(TEXT("neck_01"));
+	const FVector Left = Body->GetSocketLocation(TEXT("upperarm_l")), Right = Body->GetSocketLocation(TEXT("upperarm_r"));
+	Out.Add({ Body->GetSocketLocation(TEXT("thigh_l")), FMath::Lerp(Chest, Left, 0.5), 15.0 });
+	Out.Add({ Body->GetSocketLocation(TEXT("thigh_r")), FMath::Lerp(Chest, Right, 0.5), 15.0 });
+	const FVector Up = (Nape - Hips).GetSafeNormal(), Back = FVector::CrossProduct(Left - Right, Up).GetSafeNormal();
+	Out.Add({ Nape + Back * 7.0 - Up * 3.0, Nape + Back * 7.0 - Up * 14.0, 10.0 });
 	return Out;
 }
 

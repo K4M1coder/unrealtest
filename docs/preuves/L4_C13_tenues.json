@@ -1,0 +1,47 @@
+{
+ "radius_cm": 10000000.0,
+ "still_sun": true,
+ "outfits": [
+  {
+   "name": "Randonn\u00e9e",
+   "hang_deg": []
+  },
+  {
+   "name": "Explorateur",
+   "hang_deg": []
+  },
+  {
+   "name": "Nomade",
+   "hang_deg": [
+    9.7,
+    2.0
+   ]
+  },
+  {
+   "name": "Polaire",
+   "hang_deg": [
+    3.3
+   ]
+  },
+  {
+   "name": "Forestier",
+   "hang_deg": [
+    4.6
+   ]
+  }
+ ],
+ "standing": {
+  "mean": 6.6,
+  "min": 3.7,
+  "max": 8.2
+ },
+ "running": {
+  "mean": 85.5,
+  "min": 43.6,
+  "max": 134.7
+ },
+ "speed_m_s": 5.0,
+ "frozen_ms": 16.63,
+ "moving_ms": 16.54,
+ "frozen_again_ms": 16.68
+}

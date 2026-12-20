@@ -1,0 +1,72 @@
+{
+ "radius_cm": 10000000.0,
+ "still_sun": true,
+ "samples": [
+  {
+   "label": "rest",
+   "speed_cms": 38.9,
+   "mode": "<MovementMode.MOVE_FLYING: 5>",
+   "underwater": false
+  },
+  {
+   "label": "rest",
+   "speed_cms": 0.2,
+   "mode": "<MovementMode.MOVE_FLYING: 5>",
+   "underwater": false
+  },
+  {
+   "label": "rest",
+   "speed_cms": 14.4,
+   "mode": "<MovementMode.MOVE_FLYING: 5>",
+   "underwater": false
+  },
+  {
+   "label": "forward",
+   "speed_cms": 247.6,
+   "mode": "<MovementMode.MOVE_FLYING: 5>",
+   "underwater": false
+  },
+  {
+   "label": "forward",
+   "speed_cms": 248.3,
+   "mode": "<MovementMode.MOVE_FLYING: 5>",
+   "underwater": false
+  },
+  {
+   "label": "forward",
+   "speed_cms": 245.6,
+   "mode": "<MovementMode.MOVE_FLYING: 5>",
+   "underwater": false
+  },
+  {
+   "label": "forward",
+   "speed_cms": 245.8,
+   "mode": "<MovementMode.MOVE_FLYING: 5>",
+   "underwater": false
+  },
+  {
+   "label": "fast",
+   "speed_cms": 399.9,
+   "mode": "<MovementMode.MOVE_FLYING: 5>",
+   "underwater": false
+  },
+  {
+   "label": "fast",
+   "speed_cms": 396.4,
+   "mode": "<MovementMode.MOVE_FLYING: 5>",
+   "underwater": false
+  },
+  {
+   "label": "fast",
+   "speed_cms": 396.6,
+   "mode": "<MovementMode.MOVE_FLYING: 5>",
+   "underwater": false
+  },
+  {
+   "label": "fast",
+   "speed_cms": 397.6,
+   "mode": "<MovementMode.MOVE_FLYING: 5>",
+   "underwater": false
+  }
+ ]
+}

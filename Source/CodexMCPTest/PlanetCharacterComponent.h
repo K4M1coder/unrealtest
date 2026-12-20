@@ -133,6 +133,10 @@ private:
 	void UpdateWind(float Dt);
 	/** Rings on the water around every body that crosses its surface near the viewer. */
 	void UpdateRipples();
+	/** A wall at the back can push the camera into the head: the body then leaves its own view, its shadow stays. */
+	void ClearView(const class APlayerController* PC);
+	TArray<TWeakObjectPtr<UPrimitiveComponent>> OutOfView;
+	bool bTightView = false;
 	/** Hands and feet on the controls of the machine, and the way in and out of it. */
 	void PoseRider(float Dt);
 	PlanetRider::FGlide Glide;

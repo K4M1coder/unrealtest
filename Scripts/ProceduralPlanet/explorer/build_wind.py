@@ -20,7 +20,8 @@ SWITCH_MASTERS = [
 ]
 LAYER_MASTERS = [MW + 'MTL_MW_Foliage_Winter_MASTER', MW + 'MTL_MW_General_Winter_MASTER']
 # Rigid things that share a plant master.
-RIGID = ['MI_Deadwood', 'MI_Log_End', 'MTL_BF_RockLarge_A']
+RIGID = ['MI_Deadwood', 'MI_Log_End', 'MI_Wood_End', 'MI_Wood_Split', 'MTL_BF_RockLarge_A', 'MTL_BF_DebrisStump_A', 'MTL_BF_DebrisStump_B',
+         'MTL_BF_DebrisFallenTree_A', 'MTL_BF_DebrisOldBark', 'MTL_BF_DebrisTrunk_A']
 
 CODE = """
 // Rel: vertex - plant base. Away: plant base - walker. Both in world space, Z up.

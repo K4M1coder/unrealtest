@@ -30,13 +30,20 @@
       "id": "L4",
       "title": "Correct partout",
       "all": 2,
-      "areas": ["A", "B", "C", "D", "E", "G"]
+      "areas": ["A", "B", "C", "D", "E", "G"],
+      "except": ["G26"]
     },
     {
       "id": "L5",
       "title": "Finition",
       "all": 3,
-      "areas": ["A", "B", "C", "D", "E", "G"]
+      "areas": ["A", "B", "C", "D", "E", "G"],
+      "except": ["G26"]
+    },
+    {
+      "id": "L6",
+      "title": "Mondes déclinés : biomes propres aux lunes, planètes, systèmes et galaxies",
+      "targets": {"G26": 2}
     }
   ]
 }

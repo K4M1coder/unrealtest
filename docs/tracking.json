@@ -17,7 +17,8 @@
   "M5": "Rendu photoréaliste",
   "M6": "Performance et finition",
   "M7": "Monde vivant : eau, traces, végétation réactive, destruction",
-  "M8": "Assets et parc de véhicules (sélection, qualité, intérieurs)"
+  "M8": "Assets et parc de véhicules (sélection, qualité, intérieurs)",
+  "M9": "Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants)"
  },
  "tasks": [
   {
@@ -1926,8 +1927,8 @@
    "id": "T124",
    "milestone": "M7",
    "title": "Faune : modèles et animations au standard visé (mer, terre, air, insectes), licences consignées",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "G12",
     "G13",
@@ -1937,9 +1938,10 @@
    "depends": [
     "T092"
    ],
-   "proof": "",
-   "note": "Veille samples-ue.md T12 : faune lointaine en maillages instanciés animés par texture (AnimToTexture).",
-   "updated": "2026-12-13"
+   "proof": "docs/preuves/L4_faune_et_fonds.md",
+   "note": "",
+   "updated": "2026-12-20",
+   "rev": "0b1927fdb3ab9601c0269c6442c032c4a63e5ee6"
   },
   {
    "id": "T125",
@@ -3100,16 +3102,17 @@
    "id": "T196",
    "milestone": "M7",
    "title": "Algues et herbiers marins : maillages propres au lieu de l'herbe de prairie copiee (suite de B6, G11)",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "G11",
     "A9"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/L4_faune_et_fonds.md",
    "note": "",
-   "updated": "2026-12-19"
+   "updated": "2026-12-20",
+   "rev": "0b1927fdb3ab9601c0269c6442c032c4a63e5ee6"
   },
   {
    "id": "T197",
@@ -3169,6 +3172,167 @@
     "E5"
    ],
    "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T201",
+   "milestone": "M6",
+   "title": "Vol rapide : nuages qui sautent, avion qui recule, planete qui tremble, carres de terrain qui clignotent (message 103)",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "E16"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T202",
+   "milestone": "M9",
+   "title": "Porte de maturite avant les mondes declines (message 104) : verifier que generation procedurale, vehicules, environnements, MetaHumans, deplacements, animations, etoiles, asteroides, anneaux, ceintures, nuages, interactions, faune, flore, simulation et rendu sont au niveau 3 (lot L5 atteint) ; sinon lister ce qui manque",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G26"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T203",
+   "milestone": "M9",
+   "title": "Cadre des biomes par type de monde : table des biomes selon gravite, air, temperature, eau, roche, age et etoile ; le modele terrestre devient un cas parmi d'autres, tire de la graine et teste",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G26"
+   ],
+   "depends": [
+    "T202"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T204",
+   "milestone": "M9",
+   "title": "Lunes : regolithe, mers de lave figee, crateres et ejectas, glace fissuree, geysers, ombre permanente ; traces et poussiere en faible gravite, ciel noir",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G26"
+   ],
+   "depends": [
+    "T203"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T205",
+   "milestone": "M9",
+   "title": "Autres planetes du systeme local : desertique, oceanique, glacee, volcanique, air dense, naine ; relief, sol, roches, meteo et lumiere propres a chacune",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G26"
+   ],
+   "depends": [
+    "T203"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T206",
+   "milestone": "M9",
+   "title": "Autres systemes et galaxies : mondes selon le type de l'etoile et l'age du systeme, biomes exotiques sans equivalent terrestre, varietes rares",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G26"
+   ],
+   "depends": [
+    "T203"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T207",
+   "milestone": "M9",
+   "title": "Ciel et espace des mondes declines : nuages de chaque air, anneaux vus du sol et de pres, ceintures et asteroides explorables, etoiles multiples",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G26"
+   ],
+   "depends": [
+    "T203"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T208",
+   "milestone": "M9",
+   "title": "Faune et flore xenotypes : formes, couleurs, comportements et chaines alimentaires selon le monde ; aucune vie la ou elle n'est pas credible",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G26"
+   ],
+   "depends": [
+    "T203"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T209",
+   "milestone": "M9",
+   "title": "Joueur, vehicules et interactions dans les mondes declines : gravite, air, tenue, conduite, nage dans d'autres liquides, destruction, sons",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G26"
+   ],
+   "depends": [
+    "T203"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T210",
+   "milestone": "M9",
+   "title": "Verification des mondes declines : chaque type vu en jeu a pied, en vehicule et depuis l'orbite, images par seconde mesurees, variete entre graines",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G26"
+   ],
+   "depends": [
+    "T204",
+    "T205",
+    "T206",
+    "T207",
+    "T208",
+    "T209"
+   ],
    "proof": "",
    "note": "",
    "updated": "2026-12-20"
@@ -3244,20 +3408,20 @@
   {
    "id": "B3",
    "text": "Forêt dense à trois strates (herbe, sous-bois, arbres), au moins 30 espèces",
-   "score": 1,
-   "proof": "38 espèces configurées"
+   "score": 2,
+   "proof": "Trois strates vues au sol et d'avion dans trois forets ; 126 entrees d'especes sur la planete, une cinquantaine de plantes distinctes plus les debris ; docs/preuves/L4_B3_forets.jpg"
   },
   {
    "id": "B4",
    "text": "Détails au sol : rochers, troncs, souches, branches, fleurs",
-   "score": 1,
-   "proof": "partiel"
+   "score": 2,
+   "proof": "27 especes de sol ajoutees (feuilles, brindilles, branches, souches, troncs, champignons, fleurs), vues en foret temperee, tropicale et de montagne ; coupe des souches qui se balancait au vent corrigee ; docs/preuves/L4_B4_sol_des_forets.jpg"
   },
   {
    "id": "B5",
    "text": "Végétation animée par le vent, avec un mouvement aussi crédible que celui des cheveux",
-   "score": 1,
-   "proof": "Vegetation animee par le vent commun, mesuree (T025) ; docs/preuves/T025.md"
+   "score": 2,
+   "proof": "docs/preuves/L4_B5_vent.jpg (vu en jeu 2026-12-20), mesure du vent T025"
   },
   {
    "id": "B6",
@@ -3280,8 +3444,8 @@
   {
    "id": "B9",
    "text": "Végétation et terrain lointains visibles (pas de « calvitie » au-delà de 700 m)",
-   "score": 1,
-   "proof": "Arbres lointains a 4 km et vegetation proche sans calvitie (T026) ; docs/preuves/L1_B9_E14_E8.md"
+   "score": 2,
+   "proof": "docs/preuves/L4_B9_lointain.jpg : arbres lointains en voxels Nanite, vus en jeu 2026-12-20"
   },
   {
    "id": "B10",
@@ -3298,8 +3462,8 @@
   {
    "id": "B12",
    "text": "Grottes explorables",
-   "score": 1,
-   "proof": "docs/preuves/L2_B12_grottes.md : grotte de 64 m a deux salles, parcourue a pied (8c38b6e)"
+   "score": 2,
+   "proof": "Grotte parcourue a pied en jeu (58 m, sans blocage), noire hors de la lueur des champignons ; camera collee a la paroi : le personnage quitte sa propre vue ; docs/preuves/L4_B12_grottes.jpg et .json"
   },
   {
    "id": "B13",
@@ -3316,8 +3480,8 @@
   {
    "id": "B15",
    "text": "Forêt dense et structures rocheuses au niveau des démos de référence",
-   "score": 1,
-   "proof": "Foret dense et structures rocheuses presentes ; docs/preuves/L2_biomes.md"
+   "score": 2,
+   "proof": "docs/preuves/L4_B3_forets.jpg, L4_B4_sol_des_forets.jpg, L4_B9_lointain.jpg ; 126 especes, foret a 16,8 ms"
   },
   {
    "id": "C1",
@@ -3394,8 +3558,8 @@
   {
    "id": "C13",
    "text": "Tenues et accessoires visibles sur le personnage (plusieurs au choix)",
-   "score": 1,
-   "proof": "docs/preuves/L2_C13_C15_tenues.md : 5 tenues, 5 accessoires, touche T"
+   "score": 2,
+   "proof": "docs/preuves/L4_C13_tenues.jpg et .json, vu en jeu 2026-12-20"
   },
   {
    "id": "C14",
@@ -3406,14 +3570,14 @@
   {
    "id": "C15",
    "text": "Vêtements qui réagissent au vent et au mouvement",
-   "score": 1,
-   "proof": "docs/preuves/L2_C13_C15_tenues.md : cape et echarpe simulees, 5,7 deg debout, 61,5 deg en course"
+   "score": 2,
+   "proof": "docs/preuves/L4_C13_tenues.json : cape a 6,6 degres a l'arret, 85,5 en course ; vu en jeu 2026-12-20"
   },
   {
    "id": "C16",
    "text": "Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant",
-   "score": 1,
-   "proof": "docs/preuves/L2_C16_nage.md : sur-place au repos, nage horizontale a 2,5 m/s, crawl alterne avec roulis a 4 m/s ; couche procedurale PlanetSwim + CR_PlanetSwim, 7 essais Swim verts (ba14629)"
+   "score": 2,
+   "proof": "docs/preuves/L4_C16_nage.jpg et .json : 0, 2,5 et 4 m/s, vu en jeu 2026-12-20"
   },
   {
    "id": "D1",
@@ -3610,8 +3774,8 @@
   {
    "id": "G2",
    "text": "Eau réactive au personnage, aux objets et au vent",
-   "score": 1,
-   "proof": "PIE : bateau -67 à +51 cm et nageur suivent la houle ; pas d'ondes autour des corps"
+   "score": 2,
+   "proof": "docs/preuves/L4_C16_nage.jpg (ondes autour du nageur) ; ondes au passage des vehicules (4500877)"
   },
   {
    "id": "G3",
@@ -3712,8 +3876,8 @@
   {
    "id": "G18",
    "text": "Personnes, animaux, véhicules et objets se mouillent (jusqu’à la ligne d’eau), s’enneigent et sèchent",
-   "score": 1,
-   "proof": "personnages : mouillé et enneigé vus en jeu, ligne d'eau testée (pas vue en jeu) ; véhicules : effet faible, rien sur les maillages Nanite (sportive, hybride) ; pas encore d'animaux"
+   "score": 2,
+   "proof": "docs/preuves/L4_G18_pluie_neige.jpg et .json : pluie et neige vues en jeu ; ligne d'eau verifiee par essai seulement"
   },
   {
    "id": "G19",
@@ -3770,6 +3934,12 @@
    "proof": "Version empaquetee qui demarre hors editeur et passe deux scenarios (T131) ; docs/preuves/T131.md"
   },
   {
+   "id": "E16",
+   "text": "Vol rapide sans défaut d’affichage : pas de carré de terrain qui clignote, d’avion qui recule, d’horizon qui tremble ni de nuages qui sautent",
+   "score": 0,
+   "proof": ""
+  },
+  {
    "id": "G23",
    "text": "Orbites et rotations calculées depuis la graine et le temps ; repère du corps le plus influent, changement de repère sans à-coup",
    "score": 2,
@@ -3786,6 +3956,12 @@
    "text": "Plusieurs étoiles et leur galaxie, tirées de la graine, et voyage entre étoiles",
    "score": 2,
    "proof": "L3_espace.md : 1412 etoiles, saut et sortie a pied vus au lot L3 ; essais Galaxy verts ce jour (e113d2f)"
+  },
+  {
+   "id": "G26",
+   "text": "Biomes déclinés par type de monde (lunes, autres planètes du système, autres systèmes et galaxies) : relief, sol, ciel, nuages, faune et flore propres à chacun, au-delà du modèle terrestre",
+   "score": 0,
+   "proof": ""
   },
   {
    "id": "F13",
@@ -3905,8 +4081,8 @@
   },
   {
    "date": "2026-12-20",
-   "got": 84,
-   "total": 116
+   "got": 95,
+   "total": 118
   }
  ]
 }
