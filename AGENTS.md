@@ -61,6 +61,9 @@ Sous-agents à petit modèle (ex. Haiku) autorisés pour les petites tâches ré
 - Capture : `SceneCaptureToolset` (MCP) ; à défaut `python Scripts/agent/shot.py sortie.jpg [x y z pitch yaw]`.
 - Moteur : `C:\Program Files\Epic Games\UE_5.9` ; les assets enregistrés en 5.9 ne se rouvrent pas en 5.8.
 
+- Mesures de présentation Windows (E18) : PresentMon x64 requis, voir `docs/PERF.md`.
+  Vérifier avec `python Scripts/agent/presentmon.py`. Ne télécharger qu’avec accord explicite.
+
 ## Architecture
 
 | Élément | Rôle |

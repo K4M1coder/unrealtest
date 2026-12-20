@@ -2,6 +2,25 @@
 
 **Budget :** 16,7 ms par image (60 images/s) en 1920×1080, Intel Arc Pro B60, Ryzen 9 3950X.
 
+## PresentMon
+
+Outil requis pour mesurer la présentation des images sous Windows (R106, E18).
+La compilation et le jeu restent indépendants de ce diagnostic.
+Après accord de téléchargement, exécuter une fois `python Scripts/agent/presentmon.py --install`.
+Le script installe la [console officielle x64](https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.1)
+dans `%LOCALAPPDATA%\Programs\PresentMon` après contrôle SHA-256.
+Sans argument il vérifie le fichier et la version hors ligne. Aucun binaire à committer.
+
+1. Réserver l’éditeur et fermer toute autre instance. Dans Git Bash, lancer
+   `MSYS_NO_PATHCONV=1 timeout 300 sh Scripts/agent/vsync_look.sh` en fenêtre réelle sans AgentMode.
+2. Dès que le processus UnrealEditor existe, depuis PowerShell à la racine, lancer
+   `.\Scripts\agent\presentmon.ps1 -Seconds 240`. Si Windows refuse la trace ETW (code 6),
+   ajouter `-Elevate` et accepter la demande Windows. Seul le traceur signé est élevé.
+3. Le CSV dans `Saved/PresentMon/` cible le PID du jeu. Contrôler PresentMode, SyncInterval,
+   les intervalles entre images et la charge GPU par chaîne de présentation. Comparer avec les
+   paliers du scénario. Exclure démarrage et changements de résolution des relevés stables.
+   Une capture vide ou absente ne permet aucune conclusion sur le plafond.
+
 ## Mesurer
 
 Jeu seul (sans l’éditeur), depuis Git Bash à la racine du projet :

@@ -8,6 +8,7 @@ apesanteur. État actuel : **en développement**, seules les bases sont validée
 ## Lancer
 
 1. Unreal Engine 5.9, Visual Studio 2022, Git LFS (`git lfs pull`).
+   Pour les mesures de présentation Windows (E18), [PresentMon 2.6.1 x64](docs/PERF.md#presentmon) est requis. Vérification locale avec `python Scripts/agent/presentmon.py`.
 2. `sh Scripts/agent/build.sh`
 3. Ouvrir `CodexMCPTest.uproject` (carte par défaut : `/Game/ProceduralPlanet/PlanetExplorer`), puis Play.
 
