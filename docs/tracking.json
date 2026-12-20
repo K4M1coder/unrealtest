@@ -3044,16 +3044,17 @@
    "id": "T192",
    "milestone": "M4",
    "title": "Regulateur bloque au plancher (0,4) : la remontee exige 5 s sous 13,4 ms alors que la mediane au sol est de 17 ms ; seuils a revoir, compteurs a l'ecran (suite de T048)",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "E8",
     "E2"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "Le regulateur pesait le fil de rendu et la carte, qui comptent l'attente de l'ecran (17,9 et 16,6 ms contre 10,8 ms de fil de jeu) : bloque a 0,4. WeighedFrameMs (essai CodexMCPTest.Detail.WeighedFrame) : en Fluide 1080p, facteur 1,0 tenu a 60 i/s debout et en marche (gov_look.sh) ; en Equilibre, essai de remontee a 0,55 puis retour, plancher justifie (17,9 ms au plancher). Suite 14/14 Detail",
    "note": "",
-   "updated": "2026-12-19"
+   "updated": "2026-12-20",
+   "rev": "ccf84b7fa72449f53ee01ad7501041955ce13593"
   },
   {
    "id": "T193",
@@ -3425,6 +3426,22 @@
    "depends": [
     "T214",
     "T215"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T217",
+   "milestone": "M4",
+   "title": "E8 en Equilibre : au plancher du regulateur l'image prend encore 17,9 ms en 1080p (carte) ; delester aussi la resolution (r.ScreenPercentage par paliers) ou les ombres quand le relief est au plancher",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E8"
+   ],
+   "depends": [
+    "T192"
    ],
    "proof": "",
    "note": "",

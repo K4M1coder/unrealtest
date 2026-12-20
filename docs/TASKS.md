@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**121 / 216 tâches vérifiées.**
+**122 / 217 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 10 / 11 |
 | M2 | Déplacements (Apex, escalade, plongée) | 13 / 31 |
 | M3 | Véhicules, orbite et EVA | 6 / 13 |
-| M4 | Richesse des environnements | 15 / 25 |
+| M4 | Richesse des environnements | 16 / 26 |
 | M5 | Rendu photoréaliste | 5 / 18 |
 | M6 | Performance et finition | 9 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 32 / 47 |
@@ -148,9 +148,10 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T121 · Essayer l’herbe PCG sur GPU sans Landscape et la comparer à l’actuelle (stat gpu, Insights) — B14, E2 — Veille samples-ue.md T10 : prototype isolé ; vérifier d'abord que la grille PCG survit à la planète qui tourne (Recenter).
 - [ ] T122 · Son de la pluie et écoute de contrôle des ambiances de chaque biome — B8
 - [x] T145 · Veille des exemples Unreal : techniques retenues, puis plan et tâches du jeu mis à jour (docs/veille/samples-ue.md) — F8
-- [ ] T192 · Regulateur bloque au plancher (0,4) : la remontee exige 5 s sous 13,4 ms alors que la mediane au sol est de 17 ms ; seuils a revoir, compteurs a l'ecran (suite de T048) — E8, E2
+- [x] T192 · Regulateur bloque au plancher (0,4) : la remontee exige 5 s sous 13,4 ms alors que la mediane au sol est de 17 ms ; seuils a revoir, compteurs a l'ecran (suite de T048) — E8, E2
 - [ ] T193 · Forets lisibles de haut : teinte du sol forestier ou imposteurs au-dela des arbres lointains (suite de T026) — B9
 - [x] T197 · Grottes credibles : aucune lumiere du ciel au fond, sources visibles (champignons et lichens bioluminescents), parois accidentees, mousse, concretions, eboulis — B12
+- [ ] T217 · E8 en Equilibre : au plancher du regulateur l'image prend encore 17,9 ms en 1080p (carte) ; delester aussi la resolution (r.ScreenPercentage par paliers) ou les ombres quand le relief est au plancher — E8 (après T192)
 
 ## M5 — Rendu photoréaliste
 
