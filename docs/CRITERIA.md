@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**98 / 121 critères acquis.**
+**99 / 121 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -100,7 +100,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E12 | Une même graine redonne le même monde (relief, végétation, météo, placements), aussi depuis la ligne de commande des essais | 2 | test et scenario a graine imposee ; faune et placements futurs a brancher ; la meteo depend du temps ecoule |
 | E13 | Panneau d’informations affichable : humidité (air et surfaces), température, déplacement (direction, vitesse), vent, pluie, neige et courant (direction, force), luminosité ; valeurs exactes et testées | 2 | vu à pied ; courant et véhicules non vus ; lux et humidité de l'air sont des estimations de jeu |
 | E14 | Touches, sensibilité de la souris et manette réglables depuis le menu, réglages conservés | 2 | L4_fluidite.md (mesure du 2026-12-20) |
-| E15 | Version empaquetée qui démarre hors de l’éditeur et passe les scénarios | 1 | Version empaquetee qui demarre hors editeur et passe deux scenarios (T131) ; docs/preuves/T131.md |
+| E15 | Version empaquetée qui démarre hors de l’éditeur et passe les scénarios | 2 | 2026-12-20 : package.sh (compilation sans unite adaptative, cuisson, pak, archive Saved/Package) BUILD SUCCESSFUL apres 32d9481 ; version empaquetee : gait PASS (541 images), transitions PASS (1301 images), sorties 0 (Saved/Package/scenarios.txt) |
 | E16 | Vol rapide sans défaut d’affichage : pas de carré de terrain qui clignote, d’avion qui recule, d’horizon qui tremble ni de nuages qui sautent | 2 | Films de 600 images a 517 m/s relies au journal des carres (flight_film.sh, flight_film_read.py) : allers-retours de carres visibles 70 -> 9, blocs de foret surgissant a 500 m 32 -> 2, forets qui vont et viennent 91 -> 9 ; nuages, avion et camera sans saut au recentrage (< 6 cm) ; temps reel identique a l'avant (25 ms mediane). docs/preuves/L4_E16_vol.jpg, commits 27b507c 602e141 |
 | E17 | Images par seconde affichées à l’écran, masquables et réaffichables par une touche et dans le menu, choix conservé ; avec elles la qualité graphique, la synchro et le scénario ou relevé en cours | 2 | En jeu (ui_look) : ligne du haut '60 FPS 16.6 ms max 18 ms' puis 'Equilibre . synchro activee . releve ui_look' ; F7 et planet.Fps 0 masquent, menu avec bouton ; tests PlanetReadout (FramesPerSecond, Mode). docs/preuves/L4_E17_fps.jpg |
 | E18 | Synchronisation verticale réglable ; désactivée, les images par seconde dépassent la fréquence de l’écran quand la machine le peut | 1 | F6 et menu basculent r.VSync (verifie par les cvars) et le choix est garde. Mesures 2026-12-20 (vsync_look, fenetre reelle) : D3D12 plafonne a 60 i/s dans tous les modes d'affichage (fenetre, plein ecran, plein ecran fenetre 4K), meme a 25 % de resolution, avec r.VSync 0, rhi.SyncInterval 0, AllowTearing=1, Reflex coupe, et sur la carte vide Entry ; D3D11 n'est pas plafonne (51-55 i/s) ; hors ecran 80 i/s. 4K plein ecran : Fluide 60, Equilibre 44, Qualite 26 |
@@ -173,4 +173,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-17 | 48 | 115 |
 | 2026-12-18 | 48 | 115 |
 | 2026-12-19 | 50 | 115 |
-| 2026-12-20 | 98 | 121 |
+| 2026-12-20 | 99 | 121 |

@@ -4041,8 +4041,8 @@
   {
    "id": "E15",
    "text": "Version empaquetée qui démarre hors de l’éditeur et passe les scénarios",
-   "score": 1,
-   "proof": "Version empaquetee qui demarre hors editeur et passe deux scenarios (T131) ; docs/preuves/T131.md"
+   "score": 2,
+   "proof": "2026-12-20 : package.sh (compilation sans unite adaptative, cuisson, pak, archive Saved/Package) BUILD SUCCESSFUL apres 32d9481 ; version empaquetee : gait PASS (541 images), transitions PASS (1301 images), sorties 0 (Saved/Package/scenarios.txt)"
   },
   {
    "id": "E16",
@@ -4210,7 +4210,7 @@
   },
   {
    "date": "2026-12-20",
-   "got": 98,
+   "got": 99,
    "total": 121
   }
  ]

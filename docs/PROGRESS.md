@@ -7,7 +7,7 @@ L0 à L3 atteints ; **lot en cours : L4** (`python Scripts/agent/lots.py` dit ce
 
 ### Relais (2026-12-20, fin de session Claude) : à faire en premier
 
-1. **E15, empaquetage.** Il a été relancé avec `sh Scripts/agent/package.sh` après le correctif `HasValidNaniteData`. Le premier échec venait de `IsNaniteEnabled`, réservé à l'éditeur, dans `PlanetExposure.cpp`.
+1. **E15 : fait** (noté 2 ; empaquetage réussi, `gait` et `transitions` en PASS sur la version empaquetée). Pour mémoire : il avait été relancé avec `sh Scripts/agent/package.sh` après le correctif `HasValidNaniteData`. Le premier échec venait de `IsNaniteEnabled`, réservé à l'éditeur, dans `PlanetExposure.cpp`.
    - Si l'exécution a été coupée, la relancer.
    - Résultat dans `Saved/Package/scenarios.txt` (attendu : `gait` et `transitions` en PASS).
    - Erreurs de compilation dans `Intermediate/agent_package.log`.
