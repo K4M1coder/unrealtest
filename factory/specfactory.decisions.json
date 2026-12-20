@@ -1,8 +1,8 @@
 {
  "specfactory/inventory.py": {
   "allow": true,
-  "reason": "ligne 36 : commentaire, aucune valeur (accord du titulaire, 2026-12-17, apres durcissement de git)",
-  "sha256": "8415dc4d1373718170eb65530231959c6347facf23cd486e4422aa4648c804b2"
+  "reason": "Accord du titulaire 2026-12-20, ligne 36 : commentaire de la regle Bearer sans jeton.",
+  "sha256": "2b368766085c49f4caf906f43d9d20468002960d1b2814fae36e715cd6744f14"
  },
  "tests/test_inventory.py": {
   "allow": true,
