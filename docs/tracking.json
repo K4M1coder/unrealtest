@@ -3180,15 +3180,16 @@
    "id": "T201",
    "milestone": "M6",
    "title": "Vol rapide : nuages qui sautent, avion qui recule, planete qui tremble, carres de terrain qui clignotent (message 103)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "E16"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "Vol rapide verifie en film et en temps reel : clignotements de carres et de forets quasi supprimes, nuages et avion stables au recentrage, cout nul (25,1 contre 25,5 ms)",
    "note": "",
-   "updated": "2026-12-20"
+   "updated": "2026-12-20",
+   "rev": "602e141c5d27d8008126b337a11ad37c151e30c0"
   },
   {
    "id": "T202",
@@ -4027,8 +4028,8 @@
   {
    "id": "E16",
    "text": "Vol rapide sans défaut d’affichage : pas de carré de terrain qui clignote, d’avion qui recule, d’horizon qui tremble ni de nuages qui sautent",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "Films de 600 images a 517 m/s relies au journal des carres (flight_film.sh, flight_film_read.py) : allers-retours de carres visibles 70 -> 9, blocs de foret surgissant a 500 m 32 -> 2, forets qui vont et viennent 91 -> 9 ; nuages, avion et camera sans saut au recentrage (< 6 cm) ; temps reel identique a l'avant (25 ms mediane). docs/preuves/L4_E16_vol.jpg, commits 27b507c 602e141"
   },
   {
    "id": "E17",
@@ -4190,8 +4191,8 @@
   },
   {
    "date": "2026-12-20",
-   "got": 95,
-   "total": 118
+   "got": 96,
+   "total": 121
   }
  ]
 }

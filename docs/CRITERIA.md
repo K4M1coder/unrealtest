@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**95 / 121 critères acquis.**
+**96 / 121 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -101,7 +101,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E13 | Panneau d’informations affichable : humidité (air et surfaces), température, déplacement (direction, vitesse), vent, pluie, neige et courant (direction, force), luminosité ; valeurs exactes et testées | 2 | vu à pied ; courant et véhicules non vus ; lux et humidité de l'air sont des estimations de jeu |
 | E14 | Touches, sensibilité de la souris et manette réglables depuis le menu, réglages conservés | 2 | L4_fluidite.md (mesure du 2026-12-20) |
 | E15 | Version empaquetée qui démarre hors de l’éditeur et passe les scénarios | 1 | Version empaquetee qui demarre hors editeur et passe deux scenarios (T131) ; docs/preuves/T131.md |
-| E16 | Vol rapide sans défaut d’affichage : pas de carré de terrain qui clignote, d’avion qui recule, d’horizon qui tremble ni de nuages qui sautent | 0 |  |
+| E16 | Vol rapide sans défaut d’affichage : pas de carré de terrain qui clignote, d’avion qui recule, d’horizon qui tremble ni de nuages qui sautent | 2 | Films de 600 images a 517 m/s relies au journal des carres (flight_film.sh, flight_film_read.py) : allers-retours de carres visibles 70 -> 9, blocs de foret surgissant a 500 m 32 -> 2, forets qui vont et viennent 91 -> 9 ; nuages, avion et camera sans saut au recentrage (< 6 cm) ; temps reel identique a l'avant (25 ms mediane). docs/preuves/L4_E16_vol.jpg, commits 27b507c 602e141 |
 | E17 | Images par seconde affichées à l’écran, masquables et réaffichables par une touche et dans le menu, choix conservé ; avec elles la qualité graphique, la synchro et le scénario ou relevé en cours | 0 |  |
 | E18 | Synchronisation verticale réglable ; désactivée, les images par seconde dépassent la fréquence de l’écran quand la machine le peut | 0 |  |
 
@@ -173,4 +173,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-17 | 48 | 115 |
 | 2026-12-18 | 48 | 115 |
 | 2026-12-19 | 50 | 115 |
-| 2026-12-20 | 95 | 118 |
+| 2026-12-20 | 96 | 121 |
