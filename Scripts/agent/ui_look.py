@@ -17,6 +17,9 @@ def scenario():
     run('Shot showui'); yield 2.0
     run('planet.MenuPlay'); yield 8.0
     run('Shot showui'); yield 2.0
+    run('planet.Fps 0'); yield 1.0
+    run('Shot showui'); yield 2.0
+    run('planet.Fps 1'); yield 1.0
     car = next((v for v in planet.get_vehicle_pawns() if v and isinstance(v, unreal.PlanetCraft)
                 and v.get_editor_property('kind').name == 'HELICOPTER'), None)
     if car:

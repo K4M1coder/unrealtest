@@ -24,7 +24,9 @@ namespace
 			{ EKeys::BackSpace, EKeys::Invalid },
 			{ EKeys::I, EKeys::Invalid },
 			{ EKeys::H, EKeys::Gamepad_DPad_Up },
-			{ EKeys::F10, EKeys::Gamepad_Special_Right } };
+			{ EKeys::F10, EKeys::Gamepad_Special_Right },
+			{ EKeys::F7, EKeys::Invalid },
+			{ EKeys::F6, EKeys::Invalid } };
 		static_assert(UE_ARRAY_COUNT(Table) == int32(PlanetActions::EAct::Count), "one line per action");
 		return Table[int32(Act)];
 	}
@@ -122,7 +124,7 @@ FString PlanetActions::HelpText(EPlace Place)
 	{
 		if (!Label(Line.Act).IsEmpty()) Lines.Add(Prompt(Line.Act, Line.What));
 	}
-	for (const FLine& Line : { FLine{ EAct::Info, TEXT("informations") }, FLine{ EAct::Menu, TEXT("menu et réglages") }, FLine{ EAct::Help, TEXT("masquer cette aide") } })
+	for (const FLine& Line : { FLine{ EAct::Info, TEXT("informations") }, FLine{ EAct::Rate, TEXT("afficher ou masquer les FPS") }, FLine{ EAct::Sync, TEXT("synchronisation verticale") }, FLine{ EAct::Menu, TEXT("menu et réglages") }, FLine{ EAct::Help, TEXT("masquer cette aide") } })
 	{
 		if (!Label(Line.Act).IsEmpty()) Lines.Add(Prompt(Line.Act, Line.What));
 	}

@@ -31,4 +31,24 @@ namespace PlanetReadout
 	/** Rough light on the ground: SunUp is the sine of the sun's elevation; DepthCm under water, 0 in air. */
 	CODEXMCPTEST_API double Lux(double SunUp, float Cloud, double DepthCm);
 	CODEXMCPTEST_API FString Format(const FData& Data);
+
+	/** What sets the picture and who drives the game, under the frames per second: "Équilibré · synchro activée · scénario gait",
+	 *  the scenario (-PlanetScenario=) or the survey script (py .../name.py) read from the command line. */
+	CODEXMCPTEST_API FString Mode(const TCHAR* Quality, bool bVSync, const TCHAR* CommandLine);
+
+	/** Frames per second as a person can read them: the mean of the last half second, and the longest frame of it. */
+	struct CODEXMCPTEST_API FRate
+	{
+		static constexpr double Window = 0.5;
+
+		/** At the start of each frame, with the time of the clock on the wall. True when Text has just changed. */
+		bool Add(double Now);
+		FString Text;
+
+	private:
+		double Last = -1.0;
+		double Span = 0.0;
+		double Longest = 0.0;
+		int32 Frames = 0;
+	};
 }

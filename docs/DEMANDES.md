@@ -154,3 +154,7 @@ cela demande une relecture (T139).
 | D138 | 102 | nouvelle | Vérifier la maniabilité, les déplacements et le comportement de chaque véhicule : caractéristiques, modes de fonctionnement et parties mobiles propres à chacun | R100 | T199 |
 | D139 | 103 | correction | Vol en avion à haute vitesse : carrés de terrain qui clignotent, avion qui revient en arrière, planète qui tremble, nuages qui se déplacent d'un coup | R101 | T201 |
 | D140 | 104 | nouvelle | Décliner les biomes pour les lunes, les autres planètes du système et celles des autres systèmes et galaxies, quand tous les composants seront assez mûrs | R102 | T202 |
+| D141 | 105 | nouvelle | Afficher les FPS à l’écran, avec une commande pour les masquer ou les réafficher | R103 | T211 |
+| D142 | 106 | nouvelle | Option pour activer ou désactiver la synchronisation verticale, afin de lever la limite de l’écran et voir les FPS maximaux du jeu | R104 | T212 |
+| D143 | 107 | correction | Le vol est très amélioré mais des portions de planète (carrés de tailles différentes) clignotent encore : faire des mini-films, identifier visuellement et relier dans le temps au journal | R101 | T201 |
+| D144 | 108 | nouvelle | Avec les FPS, afficher le mode de qualité graphique actif et le mode de test ou le scénario en cours | R103 | T211 |

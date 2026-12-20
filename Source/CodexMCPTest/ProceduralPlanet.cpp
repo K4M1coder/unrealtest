@@ -35,6 +35,9 @@
 #include "PlanetSites.h"
 #include "PlanetSitesView.h"
 #include "PlanetSky.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Camera/PlayerCameraManager.h"
 #include "PlanetSystemView.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInterface.h"
@@ -951,7 +954,9 @@ void AProceduralPlanet::CarryArms(AActor* Actor, TFunctionRef<FVector(const FVec
 		FArmMemory::Tip(*Arm) = Carry(FArmMemory::Tip(*Arm));
 		FArmMemory::Root(*Arm) = Carry(FArmMemory::Root(*Arm));
 		FArmMemory::Look(*Arm) = (Turn * FArmMemory::Look(*Arm).Quaternion()).Rotator();
-		if (Arm->IsUsingAbsoluteRotation()) Arm->SetWorldRotation(Turn * Arm->GetComponentQuat());
+		if (!Arm->IsUsingAbsoluteRotation()) continue;
+		Arm->SetWorldRotation(Turn * Arm->GetComponentQuat());
+		Arm->TargetOffset = Turn.RotateVector(Arm->TargetOffset);
 	}
 }
 
@@ -1025,6 +1030,21 @@ void AProceduralPlanet::Recenter(const FVector& Pivot)
 		USkeletalMeshComponent* Body = Explorer->GetMesh();
 		if (!Body->GetAttachParent()) Body->SetWorldLocation(Carry(Body->GetComponentLocation()), false, nullptr, ETeleportType::TeleportPhysics);
 		Explorer->GetCharacterMovement()->SaveBaseLocation();
+	}
+
+	// The camera is only placed again at the end of the frame: until then, whoever asks where the eye is (the squares, the plants, the
+	// water) got its old place, twenty kilometres off on the moved planet, and threw away all that was around the player.
+	if (APlayerCameraManager* Camera = PC ? PC->PlayerCameraManager.Get() : nullptr)
+	{
+		const bool bRides = PC->GetPawn() && Riders.Contains(PC->GetPawn());
+		auto Moved = [&](FMinimalViewInfo Eye)
+		{
+			Eye.Location = bRides ? Carry(Eye.Location) : Eye.Location + Shift;
+			if (bRides) Eye.Rotation = (Turn * Eye.Rotation.Quaternion()).Rotator();
+			return Eye;
+		};
+		Camera->SetCameraCachePOV(Moved(Camera->GetCameraCacheView()));
+		Camera->SetLastFrameCameraCachePOV(Moved(Camera->GetLastFrameCameraCacheView()));
 	}
 
 	if (SkyView.IsValid()) SkyView->CarryClouds(FTransform(Turn, Pivot + Shift - Turn.RotateVector(Pivot)));
@@ -1187,12 +1207,13 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 	// A recentring or a teleport is not a speed.
 	if (Fast > 200.0 && Fast < 2.0e5)
 	{
-		AheadView = Local + Velocity.GetClampedToMaxSize(1.0e5) * 2.0;
+		Pace = FMath::Lerp(Velocity, Pace, Pace.IsZero() ? 0.0 : FMath::Exp(-Dt / 0.4));
+		AheadView = Local + Pace.GetClampedToMaxSize(1.0e5) * 2.0;
 		BuildSlots = Fast > 6000.0 ? MaxInFlight * 2 : MaxInFlight;
 	}
 	else
 	{
-		AheadView = FVector::ZeroVector;
+		AheadView = Pace = FVector::ZeroVector;
 		BuildSlots = MaxInFlight;
 	}
 	UpdateTerrain(Local);
@@ -1528,17 +1549,17 @@ FVector2D AProceduralPlanet::GroundOf(const FPlanetKey& Key)
 	return TileGround.Add(Key, FVector2D(Low, High));
 }
 
-/** Fills Visible with the squares covering Key. Returns false while something is missing. */
-bool AProceduralPlanet::Resolve(const FPlanetKey& Key, const FVector& LocalView, TArray<FPlanetKey>& Visible)
+FPlanetCover::EWant AProceduralPlanet::Want(const FPlanetKey& Key, const FVector& LocalView, FPlanetCover::ENow Now)
 {
 	const double Size = KeySize(Key, Shape.Radius);
 	// Nothing is generated or shown beyond the horizon, mountains included.
 	const double ViewHeight = LocalView.Size() - Shape.Radius;
-	if (PlanetDetail::IsBelowHorizon(KeyDir(Key, 0.5, 0.5), Size * 0.75 / Shape.Radius, LocalView.GetSafeNormal(),
+	const double Edge = Now == FPlanetCover::ENow::Absent ? 0.75 : 1.0;
+	if (PlanetDetail::IsBelowHorizon(KeyDir(Key, 0.5, 0.5), Size * Edge / Shape.Radius, LocalView.GetSafeNormal(),
 		ViewHeight, Shape.MountainHeight, Shape.Radius))
 	{
 		++HorizonCulled;
-		return true;
+		return FPlanetCover::EWant::Nothing;
 	}
 
 	// At the true height of the square: standing on a summit, the ground under the feet is at hand.
@@ -1550,27 +1571,30 @@ bool AProceduralPlanet::Resolve(const FPlanetKey& Key, const FVector& LocalView,
 		Distance = FMath::Min(Distance, PlanetDetail::TileDistance(AheadView, KeyDir(Key, 0.5, 0.5), Shape.Radius, Ground.X, Ground.Y, Size));
 	}
 
-	if (Key.Level < FinestLevel && Distance < Size * SplitDistance * Governor.Factor)
-	{
-		const int32 Start = Visible.Num();
-		bool bAll = true;
-		for (int32 i = 0; i < 4; ++i)
-		{
-			bAll &= Resolve(Key.Child(i), LocalView, Visible);
-		}
-		if (bAll) return true;
-		// Keep showing the coarser square until all four children exist.
-		Visible.SetNum(Start);
-	}
+	const double Hold = Now == FPlanetCover::ENow::Finer ? 1.2 : 1.0;
+	return Key.Level < FinestLevel && Distance < Size * SplitDistance * Governor.Factor * Hold ? FPlanetCover::EWant::Split : FPlanetCover::EWant::Whole;
+}
 
-	Request(Key);
-	if (!Chunks[Key].bBuilt) return false;
-	Visible.Add(Key);
-	return true;
+static TAutoConsoleVariable<int32> CVarJournal(TEXT("planet.Journal"), 0, TEXT("1 records which squares and plants come and go; 0 writes Saved/journal.csv."));
+
+void AProceduralPlanet::Note(const TCHAR* What, const FPlanetKey& Key)
+{
+	if (CVarJournal.GetValueOnGameThread() == 0) return;
+	const FVector At = KeyDir(Key, 0.5, 0.5) * (Shape.Radius + GroundOf(Key).X);
+	Journal.Add(FString::Printf(TEXT("%d,%s,%d,%d,%d,%d,%.0f,%.0f,%.0f,%.0f"), int32(Frame), What, Key.Face, Key.Level, Key.X, Key.Y, At.X, At.Y, At.Z, KeySize(Key, Shape.Radius)));
+}
+
+void AProceduralPlanet::KeepJournal()
+{
+	if (Journal.Num() == 0 || CVarJournal.GetValueOnGameThread() != 0) return;
+	Journal.Insert(TEXT("frame,what,face,level,x,y,px,py,pz,size"), 0);
+	FFileHelper::SaveStringArrayToFile(Journal, *(FPaths::ProjectSavedDir() / TEXT("journal.csv")));
+	Journal.Reset();
 }
 
 void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
 {
+	KeepJournal();
 	TRACE_CPUPROFILER_EVENT_SCOPE(Planet.Terrain);
 	int32 Uploads = 0;
 	for (auto& Pair : Chunks)
@@ -1589,6 +1613,18 @@ void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
 	HorizonCulled = 0;
 	// The star and the giants are clouds all the way down: their globe is all there is to see.
 	if (!PlanetSystem::HasGround(Shape.Nature)) return;
+	TArray<FPlanetKey> Drawn;
+	for (const auto& Pair : Chunks)
+	{
+		if (Pair.Value.bVisible) Drawn.Add(Pair.Key);
+	}
+	auto Wanted = [this, &LocalView](const FPlanetKey& Key, FPlanetCover::ENow Now) { return Want(Key, LocalView, Now); };
+	auto Ready = [this](const FPlanetKey& Key)
+	{
+		Request(Key);
+		return Chunks[Key].bBuilt;
+	};
+	FPlanetCover Cover(Wanted, Ready, Drawn);
 	bool bAll = true;
 	const int32 Count = 1 << RootLevel;
 	for (int32 Face = 0; Face < 6; ++Face)
@@ -1597,11 +1633,12 @@ void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
 		{
 			for (int32 x = 0; x < Count; ++x)
 			{
-				bAll &= Resolve({ uint8(Face), uint8(RootLevel), x, y }, LocalView, Visible);
+				bAll &= Cover.Resolve({ uint8(Face), uint8(RootLevel), x, y }, Visible);
 			}
 		}
 	}
-	bCovered = bAll;
+	// Once the ground is there, a square still to come on the horizon does not call the far globe back for a frame.
+	bCovered = bAll || (bCovered && Visible.Num() > 0);
 
 	const TSet<FPlanetKey> Shown(Visible);
 	TArray<FPlanetKey> Dead;
@@ -1622,6 +1659,7 @@ void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
 			Mesh->SetVisibility(bShow);
 			Mesh->SetCollisionEnabled(bShow && Pair.Key.Level >= FinestLevel - 1 ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
 			Chunk.bVisible = bShow;
+			Note(bShow ? TEXT("show") : TEXT("hide"), Pair.Key);
 		}
 		if (bShow) Chunk.LastUsed = Frame;
 		else if (Pair.Key.Level > RootLevel && !Chunk.Pending.IsValid() && Frame - Chunk.LastUsed > 180)
@@ -1779,6 +1817,11 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 	const FVector ViewDir = LocalView.GetSafeNormal();
 	const double Ground = FMath::Max(0.0, Shape.Height(ViewDir));
 	const FVector Anchor = ViewDir * (Shape.Radius + Ground);
+	// The plants of the ground ahead are made before the viewer comes over it, like the squares (AheadView): from a plane
+	// they were asked for only 700 m ahead, came a second late and sprang out of the ground by whole squares of wood.
+	const bool bAhead = !AheadView.IsZero();
+	const FVector AheadDir = bAhead ? AheadView.GetSafeNormal() : ViewDir;
+	const FVector AheadAnchor = AheadDir * (Shape.Radius + FMath::Max(0.0, Shape.Height(AheadDir)));
 
 	TSet<FPlanetKey> Wanted;
 	TArray<TPair<double, FPlanetKey>> Ordered;
@@ -1793,7 +1836,11 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 		// the terrain gives way instead. Too many plants still shrink the near tiers (Crowd).
 		const double Trim = FMath::Max(Governor.Factor, 0.8);
 		const double Range = bFarTier ? FarTreeRadius * Trim : TierRadius[Tier] * Trim * Governor.Crowd;
-		if (Altitude - Ground > Range) continue;
+		// What already stands stays a little longer than what is asked to come: the range moves with the number of plants and the
+		// height of the ground under a plane, and whole woods came and went with them.
+		constexpr double Hold = 1.25;
+		if (Altitude - Ground > Range * Hold) continue;
+		const bool bHigh = Altitude - Ground > Range;
 
 		// Walk the quadtree, keeping only squares within range of the ground below the viewer.
 		TArray<FPlanetKey> Stack;
@@ -1802,18 +1849,22 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 		{
 			const FPlanetKey Key = Stack.Pop(EAllowShrinking::No);
 			const double Size = KeySize(Key, Shape.Radius);
-			const double Distance = FVector::Dist(Anchor, KeyDir(Key, 0.5, 0.5) * (Shape.Radius + Ground));
+			const FVector Middle = KeyDir(Key, 0.5, 0.5) * (Shape.Radius + Ground);
+			// From the whole way between here and there: two rings around the two ends left a gap where the woods came and went.
+			const double Distance = bAhead ? FVector::Dist(FMath::ClosestPointOnSegment(Middle, Anchor, AheadAnchor), Middle) : FVector::Dist(Anchor, Middle);
 			const double Reach = Key.Level == 0 ? Shape.Radius * 1.2 : Size * 0.75;
-			if (Distance - Reach > Range) continue;
+			if (Distance - Reach > Range * Hold) continue;
 			if (Key.Level < TierLevel[Tier] + Shift)
 			{
 				for (int32 i = 0; i < 4; ++i) Stack.Add(Key.Child(i));
 			}
 			else
 			{
+				const bool bStands = Cells.Contains(Key);
+				if (!bStands && (bHigh || Distance - Reach > Range)) continue;
 				bool bAlready = false;
 				Wanted.Add(Key, &bAlready);
-				if (!bAlready && !Cells.Contains(Key)) Ordered.Emplace(Distance, Key);
+				if (!bAlready && !bStands) Ordered.Emplace(Distance, Key);
 			}
 		}
 	}
@@ -1826,7 +1877,7 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 	}
 	for (const auto& Item : Ordered)
 	{
-		if (Busy++ >= 8) break;
+		if (Busy++ >= (bAhead ? 16 : 8)) break;
 		FCell& Cell = Cells.Add(Item.Value);
 		Cell.Pending = Async(EAsyncExecution::ThreadPool, [S = Shape, Key = Item.Value, Sp = Species, Far = double(FarTreeShare), Places = Atlas]() { return BuildCell(S, Key, Sp, Far, Places.Get()); });
 	}
@@ -1840,16 +1891,18 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 		{
 			if (!Cell.Pending.IsValid() || Cell.Pending.IsReady()) Dead.Add(Pair.Key);
 		}
-		else if (Uploads < 3 && Cell.Pending.IsValid() && Cell.Pending.IsReady())
+		else if (Uploads < (bAhead ? 5 : 3) && Cell.Pending.IsValid() && Cell.Pending.IsReady())
 		{
 			UploadCell(Cell, *Cell.Pending.Get());
 			Cell.Pending.Reset();
 			Cell.bBuilt = true;
 			++Uploads;
+			Note(TEXT("plants"), Pair.Key);
 		}
 	}
 	for (const FPlanetKey& Key : Dead)
 	{
+		if (Cells[Key].bBuilt) Note(TEXT("bare"), Key);
 		DestroyCell(Cells[Key]);
 		Cells.Remove(Key);
 	}

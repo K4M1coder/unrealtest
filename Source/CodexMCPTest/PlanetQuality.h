@@ -17,6 +17,10 @@ namespace PlanetQuality
 	CODEXMCPTEST_API void Apply(ELevel Level);
 	CODEXMCPTEST_API ELevel Current();
 
+	/** Waits for the screen before each picture (no tearing, never more frames than it shows), or draws as many as the machine can. */
+	CODEXMCPTEST_API void SetVSync(bool bOn);
+	CODEXMCPTEST_API bool HasVSync();
+
 	/** Cards instead of strands for the hair: 3 ms, the single dearest thing in the picture. */
 	CODEXMCPTEST_API bool HairCards();
 

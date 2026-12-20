@@ -27,8 +27,8 @@ APlanetCraft::APlanetCraft()
 	Boom->SetupAttachment(Body);
 	Boom->SetUsingAbsoluteRotation(true);
 	Boom->bUsePawnControlRotation = false;
-	Boom->bEnableCameraLag = true;
-	Boom->CameraLagSpeed = 12.f;
+	// The arm trails by its offset (TrailCamera): the engine's lag follows places, and at 500 m/s a frame 14 ms late shook the craft by 7 m.
+	Boom->bEnableCameraLag = false;
 
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(Boom, USpringArmComponent::SocketName);
@@ -107,7 +107,7 @@ void APlanetCraft::SetInside(bool bNewInside)
 	Boom->TargetArmLength = bInside ? 0.f : Arm;
 	Boom->SocketOffset = bInside ? FVector::ZeroVector : FVector(0.0, 0.0, Arm * 0.19);
 	Boom->bDoCollisionTest = !bInside;
-	Boom->bEnableCameraLag = !bInside;
+	if (bInside) Boom->TargetOffset = FVector::ZeroVector;
 	Camera->SetFieldOfView(90.f);
 	// Ahead and a little down, over the controls, wherever one was looking from outside.
 	if (bInside) Boom->SetWorldRotation(GetActorQuat() * FRotator(-13.0, 0.0, 0.0).Quaternion());
@@ -275,6 +275,12 @@ FVector APlanetCraft::GetVelocity() const
 	return Body->IsSimulatingPhysics() ? Body->GetPhysicsLinearVelocity() : FVector::ZeroVector;
 }
 
+FVector APlanetCraft::Trail(const FVector& Offset, const FVector& Velocity, double Dt)
+{
+	constexpr double Rate = 12.0;
+	return FMath::Lerp(Offset, Velocity / -Rate, 1.0 - FMath::Exp(-Rate * Dt));
+}
+
 void APlanetCraft::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -282,6 +288,8 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	ON_SCOPE_EXIT { TurnParts(Dt); };
 	APlayerController* PC = Cast<APlayerController>(GetController());
 	if (!bDriven || !PC || !Planet || !Body->IsSimulatingPhysics()) return;
+
+	if (!bInside) Boom->TargetOffset = Trail(Boom->TargetOffset, Body->GetPhysicsLinearVelocity(), Dt);
 
 	FPlanetIntent In = UPlanetInput::Read(PC);
 	if (In.bModePressed && Kind != EPlanetCraftKind::Hybrid) SetLights(!bLights);
@@ -580,11 +588,10 @@ void APlanetCraft::LeaveCosmic()
 	if (!bCosmic || !Planet) return;
 	bCosmic = false;
 	Planet->bAdrift = false;
-	// The vertical of the place becomes that of the world: the view turns with everything else, nobody notices.
+	// The vertical of the place becomes that of the world: the view turns with everything else (CarryArms), nobody notices.
 	const FQuat Before = GetActorQuat();
 	Planet->Recenter(GetActorLocation());
 	const FQuat Turn = GetActorQuat() * Before.Inverse();
-	Boom->SetWorldRotation(Turn * Boom->GetComponentQuat());
 	Drift = Turn.RotateVector(Drift).GetClampedToMaxSize(PlanetNav::SlowSpeed);
 	const FVector Up = Planet->UpAt(GetActorLocation());
 	Speed = FVector::DotProduct(Drift, FVector::VectorPlaneProject(GetActorForwardVector(), Up).GetSafeNormal());

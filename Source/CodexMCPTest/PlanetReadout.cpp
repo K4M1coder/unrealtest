@@ -1,8 +1,46 @@
 #include "PlanetReadout.h"
 #include "PlanetMotes.h"
+#include "Misc/Parse.h"
+#include "Misc/Paths.h"
 
 namespace PlanetReadout
 {
+	FString Mode(const TCHAR* Quality, bool bVSync, const TCHAR* CommandLine)
+	{
+		FString Line = FString::Printf(TEXT("%s · synchro %s"), Quality, bVSync ? TEXT("activée") : TEXT("désactivée"));
+		FString Scenario;
+		if (FParse::Value(CommandLine, TEXT("PlanetScenario="), Scenario))
+		{
+			return Line + TEXT(" · scénario ") + FPaths::GetBaseFilename(Scenario);
+		}
+		// A survey script runs inside the game (-ExecCmds="...,py <path>/name.py").
+		const FString Text(CommandLine);
+		const int32 End = Text.Find(TEXT(".py"));
+		if (End != INDEX_NONE)
+		{
+			int32 Start = End;
+			while (Start > 0 && (FChar::IsAlnum(Text[Start - 1]) || Text[Start - 1] == '_')) --Start;
+			if (Start < End) return Line + TEXT(" · relevé ") + Text.Mid(Start, End - Start);
+		}
+		return Line;
+	}
+
+	bool FRate::Add(double Now)
+	{
+		const double Frame = Now - Last;
+		const bool bFirst = Last < 0.0;
+		Last = Now;
+		if (bFirst || Frame <= 0.0) return false;
+		Span += Frame;
+		Longest = FMath::Max(Longest, Frame);
+		++Frames;
+		if (Span < Window) return false;
+		Text = FString::Printf(TEXT("%.0f FPS   %.1f ms   max %.0f ms"), Frames / Span, Span * 1000.0 / Frames, Longest * 1000.0);
+		Span = Longest = 0.0;
+		Frames = 0;
+		return true;
+	}
+
 	double Bearing(const FVector& V, const FVector& Up, const FVector& North)
 	{
 		const FVector Ahead = FVector::VectorPlaneProject(North, Up).GetSafeNormal();

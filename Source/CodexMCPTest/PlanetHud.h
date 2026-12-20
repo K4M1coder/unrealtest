@@ -16,6 +16,8 @@ public:
 	void Update(const FString& Status, const FString& Prompt);
 	/** The panel shows while Info is not empty. */
 	void SetInfo(const FString& Info);
+	/** Frames per second, at the top; empty hides them. */
+	void SetRate(const FString& Rate);
 	void ToggleHelp();
 	/** The help of the place the player is in, with the buttons of the device in hand. */
 	void ShowHelp(PlanetActions::EPlace Place);
@@ -27,4 +29,5 @@ private:
 	TSharedPtr<STextBlock> PromptText;
 	TSharedPtr<STextBlock> HelpText;
 	TSharedPtr<STextBlock> InfoText;
+	TSharedPtr<STextBlock> RateText;
 };

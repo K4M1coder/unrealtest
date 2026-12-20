@@ -10,7 +10,7 @@ namespace PlanetActions
 {
 	enum class EAct : uint8
 	{
-		Jump, Crouch, Run, Use, Mode, Course, View, Ragdoll, Outfit, Orbit, NewPlanet, Home, Info, Help, Menu, Count
+		Jump, Crouch, Run, Use, Mode, Course, View, Ragdoll, Outfit, Orbit, NewPlanet, Home, Info, Help, Menu, Rate, Sync, Count
 	};
 
 	enum class EPlace : uint8 { Foot, Water, Road, Air, Space };

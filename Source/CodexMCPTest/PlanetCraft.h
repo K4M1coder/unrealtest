@@ -57,6 +57,9 @@ public:
 	/** From outside, or from the eyes of the driver. */
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	void SetInside(bool bNewInside);
+
+	/** How far the camera trails the craft (world, cm): from its speed, so that frames of uneven length do not shake the picture. */
+	static FVector Trail(const FVector& Offset, const FVector& Velocity, double Dt);
 	/** Angle of one of the turning parts, rad (the cranks of the bicycle). */
 	double GetPartAngle(int32 Part) const { return PartAngles.IsValidIndex(Part) ? PartAngles[Part] : 0.0; }
 	/** Where a point of the machine at rest is now, carried by what the left (0) or right (1) hand holds. */

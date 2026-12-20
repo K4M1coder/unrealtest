@@ -1,8 +1,28 @@
 #include "Misc/AutomationTest.h"
+#include "PlanetCraft.h"
 #include "PlanetFleet.h"
 #include "PlanetHandling.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetCameraTrailTest, "CodexMCPTest.Handling.CameraTrail", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetCameraTrailTest::RunTest(const FString&)
+{
+	// The plane flat out, its frames from 10 to 60 ms: in the picture it must not move.
+	const FVector Velocity(51800.0, 0.0, 0.0);
+	FRandomStream Rng(3);
+	FVector Offset = FVector::ZeroVector;
+	double Jump = 0.0;
+	for (int32 i = 0; i < 600; ++i)
+	{
+		const FVector Next = APlanetCraft::Trail(Offset, Velocity, Rng.FRandRange(0.01f, 0.06f));
+		if (i > 200) Jump = FMath::Max(Jump, FVector::Dist(Next, Offset));
+		Offset = Next;
+	}
+	TestTrue(FString::Printf(TEXT("steady (%.3f cm)"), Jump), Jump < 1.0);
+	TestTrue(FString::Printf(TEXT("trails by 43 m (%.0f cm)"), Offset.X), Offset.X < -4200.0 && Offset.X > -4400.0);
+	return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetHandlingBoatTest, "CodexMCPTest.Handling.Boat", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FPlanetHandlingBoatTest::RunTest(const FString&)

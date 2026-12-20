@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**95 / 118 critères acquis.**
+**95 / 120 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -101,6 +101,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E14 | Touches, sensibilité de la souris et manette réglables depuis le menu, réglages conservés | 2 | L4_fluidite.md (mesure du 2026-12-20) |
 | E15 | Version empaquetée qui démarre hors de l’éditeur et passe les scénarios | 1 | Version empaquetee qui demarre hors editeur et passe deux scenarios (T131) ; docs/preuves/T131.md |
 | E16 | Vol rapide sans défaut d’affichage : pas de carré de terrain qui clignote, d’avion qui recule, d’horizon qui tremble ni de nuages qui sautent | 0 |  |
+| E17 | Images par seconde affichées à l’écran, masquables et réaffichables par une touche et dans le menu, choix conservé ; avec elles la qualité graphique, la synchro et le scénario ou relevé en cours | 0 |  |
+| E18 | Synchronisation verticale réglable ; désactivée, les images par seconde dépassent la fréquence de l’écran quand la machine le peut | 0 |  |
 
 ## F. Ingénierie
 

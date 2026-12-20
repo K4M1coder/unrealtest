@@ -8,6 +8,7 @@
 #include "PlanetWetness.h"
 #include "PlanetTrails.h"
 #include "PlanetDetail.h"
+#include "PlanetCover.h"
 #include "ProceduralPlanet.generated.h"
 
 class UProceduralMeshComponent;
@@ -64,23 +65,7 @@ struct FPlanetSpecies
 	int32 SeaPlant = INDEX_NONE;  // PlanetSeaFlora: added at start, thinned by depth and temperature
 };
 
-/** Address of a square on one face of the cube sphere. */
 namespace PlanetSites { class FAtlas; }
-
-struct FPlanetKey
-{
-	uint8 Face = 0;
-	uint8 Level = 0;
-	int32 X = 0;
-	int32 Y = 0;
-
-	bool operator==(const FPlanetKey& O) const { return Face == O.Face && Level == O.Level && X == O.X && Y == O.Y; }
-	friend uint32 GetTypeHash(const FPlanetKey& K)
-	{
-		return HashCombineFast(HashCombineFast(::GetTypeHash(uint32(K.Face) << 8 | K.Level), ::GetTypeHash(K.X)), ::GetTypeHash(K.Y));
-	}
-	FPlanetKey Child(int32 i) const { return { Face, uint8(Level + 1), X * 2 + (i & 1), Y * 2 + (i >> 1) }; }
-};
 
 struct FPlanetSection
 {
@@ -475,6 +460,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
 	int32 GetVisibleTileCount() const;
 
+	/** Updates since the start: the frame numbers of planet.Journal. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
+	int32 GetUpdateCount() const { return int32(Frame); }
+
 	/** Level of the square shown nearest to a direction (finest is MaxLevel), -1 when none is shown yet. */
 	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
 	int32 GetTileLevelAt(FVector Direction) const;
@@ -482,6 +471,9 @@ public:
 	/** 1 = full detail; lower when the frame budget is exceeded. */
 	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
 	float GetDetailFactor() const { return float(Governor.Factor); }
+	/** Share of the plants' range kept under the plant budget (1: all). */
+	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
+	float GetPlantShare() const { return float(Governor.Crowd); }
 
 	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
 	int32 GetHiddenByHorizon() const { return HorizonCulled; }
@@ -610,7 +602,14 @@ private:
 	void Clear();
 	bool GetViewLocation(FVector& Out) const;
 	void UpdateTerrain(const FVector& LocalView);
-	bool Resolve(const FPlanetKey& Key, const FVector& LocalView, TArray<FPlanetKey>& Visible);
+	/** How much detail the viewer needs of a square. */
+	FPlanetCover::EWant Want(const FPlanetKey& Key, const FVector& LocalView, FPlanetCover::ENow Now);
+	/** planet.Journal: what came and went on the ground, frame by frame, to set beside a film (flight_film.sh). */
+	void Note(const TCHAR* What, const FPlanetKey& Key);
+	void KeepJournal();
+	TArray<FString> Journal;
+	/** Speed of the viewer in planet space, smoothed: the squares ahead must not change with every uneven frame. */
+	FVector Pace = FVector::ZeroVector;
 	/** Moves the vertices of the squares that are morphing from their parent's shape. */
 	void MorphSquares();
 	/** Where the viewer will be in a moment, planet space: the squares on the way are made before he gets there. */

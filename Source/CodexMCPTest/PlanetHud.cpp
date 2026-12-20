@@ -20,11 +20,14 @@ void FPlanetHud::Create(UWorld* World)
 	PromptText = Line("Regular", 13);
 	HelpText = Line("Regular", 11);
 	InfoText = Line("Regular", 12);
+	RateText = Line("Regular", 12);
+	RateText->SetJustification(ETextJustify::Center);
 	HelpText->SetJustification(ETextJustify::Right);
 	Shown.Reset();
 
 	Root = SNew(SOverlay)
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(32.f)[InfoText.ToSharedRef()]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(12.f)[RateText.ToSharedRef()]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(32.f)[StatusText.ToSharedRef()]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, 96.f)[PromptText.ToSharedRef()]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(32.f)[HelpText.ToSharedRef()];
@@ -43,11 +46,17 @@ void FPlanetHud::Destroy(UWorld* World)
 	PromptText.Reset();
 	HelpText.Reset();
 	InfoText.Reset();
+	RateText.Reset();
 }
 
 void FPlanetHud::SetInfo(const FString& Info)
 {
 	if (InfoText.IsValid()) InfoText->SetText(FText::FromString(Info));
+}
+
+void FPlanetHud::SetRate(const FString& Rate)
+{
+	if (RateText.IsValid()) RateText->SetText(FText::FromString(Rate));
 }
 
 void FPlanetHud::Update(const FString& Status, const FString& Prompt)

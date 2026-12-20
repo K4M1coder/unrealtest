@@ -9,4 +9,4 @@ step="-UseFixedTimeStep -FPS=40"
 [ "${FILM:-900}" = 0 ] && step=""
 "/c/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe" "$root/CodexMCPTest.uproject" \
   /Game/ProceduralPlanet/PlanetExplorer -game -windowed -ResX=1280 -ResY=720 -unattended $step "$@" \
-  -ExecCmds="t.MaxFPS 0,r.VSync 0,py $root/Scripts/agent/flight_film.py"
+  -ExecCmds="t.MaxFPS 0,r.VSync 0,r.GPUCsvStatsEnabled 1,py $root/Scripts/agent/flight_film.py"

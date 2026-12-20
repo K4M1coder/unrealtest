@@ -1165,6 +1165,8 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		if (APlanetCraft* Craft = Cast<APlanetCraft>(Vehicle)) Craft->SetInside(!Craft->IsInside());
 	}
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Help)) Hud.ToggleHelp();
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Rate)) FPlanetMenu::ShowRate(!FPlanetMenu::ShowsRate());
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Sync)) FPlanetMenu::ToggleVSync();
 	if (Outfit && PlanetActions::Pressed(PC, PlanetActions::EAct::Outfit)) Outfit->Next();
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Info)) CVarInfo->Set(CVarInfo.GetValueOnGameThread() ? 0 : 1, ECVF_SetByConsole);
 
@@ -1575,6 +1577,9 @@ void UPlanetCharacterComponent::TakeCourse(APlayerController* PC)
 
 void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 {
+	FrameRate.Add(FPlatformTime::Seconds());
+	Hud.SetRate(FPlanetMenu::ShowsRate() && !FrameRate.Text.IsEmpty()
+		? FrameRate.Text + TEXT("\n") + PlanetReadout::Mode(PlanetQuality::Name(PlanetQuality::Current()), PlanetQuality::HasVSync(), FCommandLine::Get()) : FString());
 	const APawn* Pawn = PC->GetPawn();
 	if (!Pawn) Pawn = Cast<APawn>(GetOwner());
 	const double Altitude = Planet->AltitudeAt(Pawn->GetActorLocation()) / 100.0;

@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**119 / 210 tâches vérifiées.**
+**119 / 212 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -14,7 +14,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M3 | Véhicules, orbite et EVA | 6 / 13 |
 | M4 | Richesse des environnements | 15 / 25 |
 | M5 | Rendu photoréaliste | 5 / 18 |
-| M6 | Performance et finition | 7 / 16 |
+| M6 | Performance et finition | 7 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 32 / 43 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 | M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 9 |
@@ -191,6 +191,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T190 · Terrain sans saut visible en vol : tuiles demandees en avance selon la vitesse, transition douce depuis la forme parente (R99) — B9, C12
 - [x] T191 · Nuages de 1,2 a 11 km, comptes depuis le sol enfonce de l'atmosphere, types differents par canal de motif (R99) — A7
 - [~] T201 · Vol rapide : nuages qui sautent, avion qui recule, planete qui tremble, carres de terrain qui clignotent (message 103) — E16 **[claude]**
+- [~] T211 · Compteur d'images par seconde a l'ecran, touche F7 et reglage du menu (message 105) — E17 **[claude]**
+- [~] T212 · Synchronisation verticale reglable (F6 et menu) ; trouver ce qui bride a 60 images/s meme sans elle (message 106) — E18 **[claude]**
 
 ## M7 — Monde vivant : eau, traces, végétation réactive, destruction
 

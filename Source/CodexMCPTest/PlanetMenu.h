@@ -22,6 +22,10 @@ public:
 	/** The player's keys and look sensitivities, kept in GameUserSettings.ini ([Planet]). */
 	static void LoadSettings();
 	static void SaveSettings();
+	/** Whether the frames per second show (planet.Fps, F7 or the menu); kept with the settings. */
+	static bool ShowsRate();
+	static void ShowRate(bool bShow);
+	static void ToggleVSync();
 
 	/** OnPlay receives the chosen seed and radius (km) once the menu has closed. */
 	void Open(APlayerController* PC, int32 Seed, int32 RadiusKm, TFunction<void(int32, int32)> OnPlay);

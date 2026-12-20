@@ -3336,6 +3336,34 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-20"
+  },
+  {
+   "id": "T211",
+   "milestone": "M6",
+   "title": "Compteur d'images par seconde a l'ecran, touche F7 et reglage du menu (message 105)",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "E17"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T212",
+   "milestone": "M6",
+   "title": "Synchronisation verticale reglable (F6 et menu) ; trouver ce qui bride a 60 images/s meme sans elle (message 106)",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "E18"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
   }
  ],
  "criteria": [
@@ -3936,6 +3964,18 @@
   {
    "id": "E16",
    "text": "Vol rapide sans défaut d’affichage : pas de carré de terrain qui clignote, d’avion qui recule, d’horizon qui tremble ni de nuages qui sautent",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "E17",
+   "text": "Images par seconde affichées à l’écran, masquables et réaffichables par une touche et dans le menu, choix conservé ; avec elles la qualité graphique, la synchro et le scénario ou relevé en cours",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "E18",
+   "text": "Synchronisation verticale réglable ; désactivée, les images par seconde dépassent la fréquence de l’écran quand la machine le peut",
    "score": 0,
    "proof": ""
   },

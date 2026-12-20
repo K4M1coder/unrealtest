@@ -3,6 +3,30 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetRateTest, "CodexMCPTest.Readout.FramesPerSecond",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+bool FPlanetRateTest::RunTest(const FString&)
+{
+	PlanetReadout::FRate Rate;
+	double Now = 100.0;
+	TestFalse(TEXT("nothing to say of the first frame"), Rate.Add(Now));
+	int32 Changes = 0;
+	for (int32 i = 0; i < 120; ++i) Changes += Rate.Add(Now += 1.0 / 60.0);
+	TestTrue(FString::Printf(TEXT("readable: %d changes in two seconds"), Changes), Changes >= 3 && Changes <= 4);
+	TestTrue(Rate.Text, Rate.Text.StartsWith(TEXT("60 FPS   16.7 ms")));
+	Rate.Add(Now += 0.1);
+	for (int32 i = 0; i < 30; ++i) Rate.Add(Now += 1.0 / 60.0);
+	TestTrue(TEXT("one long frame shows: ") + Rate.Text, Rate.Text.Contains(TEXT("max 100 ms")));
+
+	using PlanetReadout::Mode;
+	TestEqual(TEXT("played by hand"), Mode(TEXT("Équilibré"), true, TEXT("/Game/Map -game")), FString(TEXT("Équilibré · synchro activée")));
+	TestEqual(TEXT("a scenario"), Mode(TEXT("Fluide"), false, TEXT("-game -PlanetScenario=H:/x/Scripts/scenarios/gait.json -benchmark")),
+		FString(TEXT("Fluide · synchro désactivée · scénario gait")));
+	TestEqual(TEXT("a survey"), Mode(TEXT("Qualité"), false, TEXT("-game -ExecCmds=\"t.MaxFPS 0,py H:/p/Scripts/agent/flight_film.py\"")),
+		FString(TEXT("Qualité · synchro désactivée · relevé flight_film")));
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetReadoutTest, "CodexMCPTest.Readout.TellsTheSurroundings",
 	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
 bool FPlanetReadoutTest::RunTest(const FString&)

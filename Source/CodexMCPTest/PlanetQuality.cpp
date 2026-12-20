@@ -45,6 +45,20 @@ void PlanetQuality::Apply(ELevel Level)
 }
 
 PlanetQuality::ELevel PlanetQuality::Current() { return Chosen; }
+
+void PlanetQuality::SetVSync(bool bOn)
+{
+	IConsoleManager& Console = IConsoleManager::Get();
+	if (IConsoleVariable* Var = Console.FindConsoleVariable(TEXT("r.VSync"))) Var->Set(bOn ? 1 : 0, ECVF_SetByConsole);
+	if (IConsoleVariable* Var = Console.FindConsoleVariable(TEXT("t.MaxFPS"))) Var->Set(0.f, ECVF_SetByConsole);
+}
+
+bool PlanetQuality::HasVSync()
+{
+	const IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VSync"));
+	return Var && Var->GetInt() != 0;
+}
+
 bool PlanetQuality::HairCards() { return Chosen == ELevel::Fluid; }
 float PlanetQuality::WholeNeedles() { return Chosen == ELevel::Fluid ? 4000.f : 0.f; }
 float PlanetQuality::WindReach(bool bTree) { return (bTree ? 5000.f : 2500.f) * (Chosen == ELevel::Fluid ? 0.6f : 1.f); }

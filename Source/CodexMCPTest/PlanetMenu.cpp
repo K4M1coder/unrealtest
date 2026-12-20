@@ -7,6 +7,8 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
+#include "Misc/App.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
@@ -71,8 +73,29 @@ namespace
 	};
 }
 
+static TAutoConsoleVariable<int32> CVarFps(TEXT("planet.Fps"), 1, TEXT("1 shows the frames per second (key F7)."));
+
+bool FPlanetMenu::ShowsRate() { return CVarFps.GetValueOnGameThread() != 0; }
+
+void FPlanetMenu::ShowRate(bool bShow)
+{
+	CVarFps->Set(bShow ? 1 : 0, ECVF_SetByConsole);
+	if (!FApp::IsUnattended()) SaveSettings();
+}
+
+void FPlanetMenu::ToggleVSync()
+{
+	PlanetQuality::SetVSync(!PlanetQuality::HasVSync());
+	if (!FApp::IsUnattended()) SaveSettings();
+}
+
 void FPlanetMenu::LoadSettings()
 {
+	int32 Rate = 1;
+	if (GConfig->GetInt(TEXT("Planet"), TEXT("Fps"), Rate, GGameUserSettingsIni)) CVarFps->Set(Rate, ECVF_SetByConsole);
+	int32 Sync = 1;
+	GConfig->GetInt(TEXT("Planet"), TEXT("VSync"), Sync, GGameUserSettingsIni);
+	PlanetQuality::SetVSync(Sync != 0);
 	FString Bindings;
 	GConfig->GetString(TEXT("Planet"), TEXT("Bindings"), Bindings, GGameUserSettingsIni);
 	PlanetKeys::LoadBindings(Bindings);
@@ -92,6 +115,8 @@ void FPlanetMenu::SaveSettings()
 	GConfig->SetFloat(TEXT("Planet"), TEXT("MouseLook"), PlanetKeys::LookScale(false), GGameUserSettingsIni);
 	GConfig->SetFloat(TEXT("Planet"), TEXT("PadLook"), PlanetKeys::LookScale(true), GGameUserSettingsIni);
 	GConfig->SetInt(TEXT("Planet"), TEXT("Quality"), int32(PlanetQuality::Current()), GGameUserSettingsIni);
+	GConfig->SetInt(TEXT("Planet"), TEXT("VSync"), PlanetQuality::HasVSync() ? 1 : 0, GGameUserSettingsIni);
+	GConfig->SetInt(TEXT("Planet"), TEXT("Fps"), ShowsRate() ? 1 : 0, GGameUserSettingsIni);
 	GConfig->Flush(false, GGameUserSettingsIni);
 }
 
@@ -166,7 +191,8 @@ void FPlanetMenu::Open(APlayerController* PC, int32 Seed, int32 RadiusKm, TFunct
 		{ TEXT("Sauter / grimper"), EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom }, { TEXT("S’accroupir / glisser"), EKeys::C, EKeys::Gamepad_FaceButton_Right }, { TEXT("Courir"), EKeys::LeftShift, EKeys::Gamepad_LeftThumbstick },
 		{ TEXT("Monter / descendre"), EKeys::E, EKeys::Gamepad_FaceButton_Top }, { TEXT("Décoller"), EKeys::F, EKeys::Gamepad_RightShoulder },
 		{ TEXT("Cap sur un astre"), EKeys::G, EKeys::Gamepad_DPad_Right }, { TEXT("Vue du conducteur"), EKeys::V, EKeys::Gamepad_DPad_Left },
-		{ TEXT("Tenue"), EKeys::T, EKeys::Gamepad_DPad_Down } };
+		{ TEXT("Tenue"), EKeys::T, EKeys::Gamepad_DPad_Down }, { TEXT("FPS : afficher / masquer"), EKeys::F7 },
+		{ TEXT("Synchro verticale"), EKeys::F6 } };
 	TSharedRef<SVerticalBox> Keys = SNew(SVerticalBox);
 	for (const FAction& Action : Actions)
 	{
@@ -254,6 +280,22 @@ void FPlanetMenu::Open(APlayerController* PC, int32 Seed, int32 RadiusKm, TFunct
 						+ SHorizontalBox::Slot().AutoWidth()[Picture(PlanetQuality::ELevel::Fluid)]
 						+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[Picture(PlanetQuality::ELevel::Balanced)]
 						+ SHorizontalBox::Slot().AutoWidth()[Picture(PlanetQuality::ELevel::Best)]
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8.f)
+					[
+						SNew(SButton).OnClicked_Lambda([]() { ShowRate(!ShowsRate()); return FReply::Handled(); })
+						[
+							SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular", 14)).ColorAndOpacity(FSlateColor(FLinearColor::White))
+								.Text_Lambda([]() { return FText::FromString(ShowsRate() ? TEXT("Images par seconde : affichées") : TEXT("Images par seconde : masquées")); })
+						]
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8.f)
+					[
+						SNew(SButton).OnClicked_Lambda([]() { ToggleVSync(); return FReply::Handled(); })
+						[
+							SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular", 14)).ColorAndOpacity(FSlateColor(FLinearColor::White))
+								.Text_Lambda([]() { return FText::FromString(PlanetQuality::HasVSync() ? TEXT("Synchro verticale : activée") : TEXT("Synchro verticale : désactivée, FPS sans limite")); })
+						]
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Text(TEXT("Disposition du clavier"), 12)]
 					+ SVerticalBox::Slot().AutoHeight().Padding(8.f)

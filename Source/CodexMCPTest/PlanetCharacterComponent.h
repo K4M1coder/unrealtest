@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "PlanetHud.h"
+#include "PlanetReadout.h"
 #include "PlanetInput.h"
 #include "PlanetMenu.h"
 #include "PlanetRider.h"
@@ -219,6 +220,7 @@ private:
 	/** Sets the ship on the world in front of the view, or takes the controls back. */
 	void TakeCourse(APlayerController* PC);
 	void UpdateHud(APlayerController* PC);
+	PlanetReadout::FRate FrameRate;
 	void OpenMenu(APlayerController* PC);
 	/** Rebuilds the planet from Seed and puts the player back at the start. */
 	void NewPlanet(int32 Seed, int32 RadiusKm = 0);
