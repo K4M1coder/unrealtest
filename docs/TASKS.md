@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**111 / 197 tâches vérifiées.**
+**116 / 198 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -13,9 +13,9 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M2 | Déplacements (Apex, escalade, plongée) | 13 / 31 |
 | M3 | Véhicules, orbite et EVA | 5 / 12 |
 | M4 | Richesse des environnements | 15 / 25 |
-| M5 | Rendu photoréaliste | 5 / 16 |
+| M5 | Rendu photoréaliste | 5 / 17 |
 | M6 | Performance et finition | 7 / 15 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 25 / 43 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 30 / 43 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 
 ## M0 — Socle technique et suivi
@@ -168,6 +168,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T154 · Caustiques près de la surface (terme dans le matériau du terrain, mesuré) — A6, A8 (après T034)
 - [ ] T155 · Cheveux qui flottent visibles sous l’eau : les mèches ne sont pas dans la profondeur, la passe les efface (cartes rigides en attendant) — A5
 - [x] T156 · La pellicule mouillée recouvre les particules de pluie et de neige (matériau gris, erreurs en boucle) — A8
+- [ ] T198 · Blocage rare de la carte graphique au demarrage du paquet (DXGI_ERROR_DEVICE_HUNG, GPUSkinCache, image 1) : 1 lancement sur 12 le 20/12, pilote Intel 32.0.101.8805 ; a reproduire en serie — E15, E5
 
 ## M6 — Performance et finition
 
@@ -216,18 +217,18 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T102 · Graine de la partie : ligne de commande et un seul tirage pour tout le monde procédural — E12
 - [x] T103 · Menu de lancement : graine, contrôles, départ — E11
 - [x] T104 · Spec du système solaire (corps, échelles, voyage, types de planètes) avant tout code — G21, G22
-- [~] T105 · Lune explorable : premier second corps, voyage et atterrissage — G21 **[claude]**
-- [~] T106 · Types de planètes générés par la graine et système solaire — G22, G21 **[claude]** — R52 demande une génération « avec PCG » : dire ce qui passe par PCG et ce qui reste en C++.
+- [x] T105 · Lune explorable : premier second corps, voyage et atterrissage — G21
+- [x] T106 · Types de planètes générés par la graine et système solaire — G22, G21
 - [x] T107 · Panneau d'informations du HUD : milieu, déplacement, vent, précipitations, courant, lumière — E13
-- [~] T108 · Orbites, rotations et repères de référence (corps purs et testés) — G23 **[claude]**
+- [x] T108 · Orbites, rotations et repères de référence (corps purs et testés) — G23
 - [x] T109 · Entrée atmosphérique : échauffement et traînée de feu — G24
 - [x] T110 · Chute libre : pose en T signalée, non reproduite de face (animation de chute présente)
 - [ ] T113 · Essai de bruit multi-échelle : C++ actuel contre FastNoise2 (vitesse, déterminisme) — D12 (après T104)
 - [x] T114 · Origine flottante : coordonnées à trois étages, sauts près d'un corps, continue dans l'espace — D13 (après T104)
 - [!] T115 · Échelle 1 % : rayons et distances des corps, planète de 64 km — D11 (après T104) — Abandonnee : planete de 3 km et echelle 64 km remplacees par la grande planete (R93, T184)
 - [ ] T124 · Faune : modèles et animations au standard visé (mer, terre, air, insectes), licences consignées — G12, G13, G14, A9 (après T092) — Veille samples-ue.md T12 : faune lointaine en maillages instanciés animés par texture (AnimToTexture).
-- [ ] T125 · Niveaux de détail en puissances de dix : hiérarchie du corps au sol, chaque échelle calculée vite — D12 (après T113, T115)
-- [ ] T126 · Étoiles et galaxie déterministes, voyage entre étoiles (spec puis code) — G25, D11 (après T106, T125)
+- [x] T125 · Niveaux de détail en puissances de dix : hiérarchie du corps au sol, chaque échelle calculée vite — D12 (après T113, T115)
+- [x] T126 · Étoiles et galaxie déterministes, voyage entre étoiles (spec puis code) — G25, D11 (après T106, T125)
 - [ ] T127 · Origine flottante continue dans l’espace entre les corps — D13 (après T105, T114)
 - [x] T171 · Humidité et neige : rien sur la partie immergée, séchage jusqu'au niveau entretenu par l'apport d'eau, neige sur tout sauf sous l'eau — G15, G16, G17, G18
 - [!] T173 · Neige progressive : references photo par stade (decor, objet, personnage), puis accumulation reproduite en jeu (R77) — G15, G17, G18 — Fait (2584194), a juger en jeu : neige progressive (stades 0,02/0,25/0,55/0,85, orientation, abri, canopee), 5 photos locales Saved/SnowRefs (hors depot), preuves docs/preuves/T173.md ; restes : sol sous toit non protege, pas d'epaisseur geometrique, epaisseur voiture/rochers non vue

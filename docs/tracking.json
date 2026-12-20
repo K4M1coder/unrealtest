@@ -1639,30 +1639,32 @@
    "id": "T105",
    "milestone": "M7",
    "title": "Lune explorable : premier second corps, voyage et atterrissage",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "G21"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/L3_espace.md ; suite 109/109 apres renommages",
    "note": "",
-   "updated": "2026-12-20"
+   "updated": "2026-12-20",
+   "rev": "25b1643d07810c89c98f80dd1ca72c4f88f34a6a"
   },
   {
    "id": "T106",
    "milestone": "M7",
    "title": "Types de planètes générés par la graine et système solaire",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "G22",
     "G21"
    ],
    "depends": [],
-   "proof": "",
-   "note": "R52 demande une génération « avec PCG » : dire ce qui passe par PCG et ce qui reste en C++.",
-   "updated": "2026-12-20"
+   "proof": "docs/preuves/L3_espace.md ; suite 109/109 apres renommages",
+   "note": "",
+   "updated": "2026-12-20",
+   "rev": "25b1643d07810c89c98f80dd1ca72c4f88f34a6a"
   },
   {
    "id": "T107",
@@ -1682,15 +1684,16 @@
    "id": "T108",
    "milestone": "M7",
    "title": "Orbites, rotations et repères de référence (corps purs et testés)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "G23"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/L3_espace.md ; suite 109/109 apres renommages",
    "note": "",
-   "updated": "2026-12-20"
+   "updated": "2026-12-20",
+   "rev": "25b1643d07810c89c98f80dd1ca72c4f88f34a6a"
   },
   {
    "id": "T109",
@@ -1942,7 +1945,7 @@
    "id": "T125",
    "milestone": "M7",
    "title": "Niveaux de détail en puissances de dix : hiérarchie du corps au sol, chaque échelle calculée vite",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "D12"
@@ -1951,15 +1954,16 @@
     "T113",
     "T115"
    ],
-   "proof": "",
+   "proof": "docs/preuves/L3_D12_echelles.md ; essai Scales",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-20",
+   "rev": "25b1643d07810c89c98f80dd1ca72c4f88f34a6a"
   },
   {
    "id": "T126",
    "milestone": "M7",
    "title": "Étoiles et galaxie déterministes, voyage entre étoiles (spec puis code)",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "G25",
@@ -1969,9 +1973,10 @@
     "T106",
     "T125"
    ],
-   "proof": "",
+   "proof": "docs/preuves/L3_espace.md ; suite 109/109 apres renommages",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-20",
+   "rev": "25b1643d07810c89c98f80dd1ca72c4f88f34a6a"
   },
   {
    "id": "T127",
@@ -3120,6 +3125,21 @@
    "note": "",
    "updated": "2026-12-20",
    "rev": "ae937f25fcbbdad1c13802aefd7493e00e3fbc57"
+  },
+  {
+   "id": "T198",
+   "milestone": "M5",
+   "title": "Blocage rare de la carte graphique au demarrage du paquet (DXGI_ERROR_DEVICE_HUNG, GPUSkinCache, image 1) : 1 lancement sur 12 le 20/12, pilote Intel 32.0.101.8805 ; a reproduire en serie",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E15",
+    "E5"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
   }
  ],
  "criteria": [
