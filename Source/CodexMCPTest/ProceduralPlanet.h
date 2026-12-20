@@ -492,12 +492,16 @@ public:
 #endif
 
 private:
+	double ShoreLift(const FVector& Dir, double Time) const;
 	struct FChunk
 	{
 		TFuture<TSharedPtr<FPlanetChunkData>> Pending;
 		TWeakObjectPtr<UProceduralMeshComponent> Mesh;
 		bool bBuilt = false;
 		bool bVisible = false;
+		float RollerHs = 0.f;
+		float RollerPeriod = 0.f;
+		float BedSlope = 0.f;
 		uint64 LastUsed = 0;
 		/** Kept for squares without collision: they morph from their parent's shape each time they appear. */
 		TSharedPtr<FPlanetChunkData> Data;

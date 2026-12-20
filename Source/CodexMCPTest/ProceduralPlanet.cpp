@@ -1301,6 +1301,49 @@ FVector AProceduralPlanet::FindSiteNear(const FVector& Dir, double MinDistance, 
 	return Dir;
 }
 
+double AProceduralPlanet::ShoreLift(const FVector& Dir, double Time) const
+{
+	// Invert FaceDir. Use the same triangle, quantized depths and bed slopes as the rendered ocean.
+	uint8 Face = 0;
+	for (uint8 F = 1; F < 6; ++F)
+		if ((Dir | FaceN[F]) > (Dir | FaceN[Face])) Face = F;
+	const double Axis = Dir | FaceN[Face];
+	if (Axis <= 0.0) return 0.0;
+	const double U = 0.5 + 2.0 / UE_DOUBLE_PI * FMath::Atan2(Dir | FaceU[Face], Axis);
+	const double V = 0.5 + 2.0 / UE_DOUBLE_PI * FMath::Atan2(Dir | FaceV[Face], Axis);
+	for (int32 Level = FinestLevel; Level >= RootLevel; --Level)
+	{
+		const int32 Count = 1 << Level;
+		const int32 X = FMath::Clamp(FMath::FloorToInt(U * Count), 0, Count - 1);
+		const int32 Y = FMath::Clamp(FMath::FloorToInt(V * Count), 0, Count - 1);
+		const FChunk* Chunk = Chunks.Find(FPlanetKey{ Face, uint8(Level), X, Y });
+		if (!Chunk || !Chunk->bVisible) continue;
+		UProceduralMeshComponent* Mesh = Chunk->Mesh.Get();
+		if (!Mesh || Chunk->RollerHs <= 0.f) return 0.0;
+		const FProcMeshSection* Section = Mesh->GetProcMeshSection(1);
+		constexpr int32 N = WaterQuads + 1;
+		if (!Section || Section->ProcVertexBuffer.Num() < N * N) return 0.0;
+		const double S = FMath::Clamp(U * Count - X, 0.0, 1.0) * WaterQuads;
+		const double T = FMath::Clamp(V * Count - Y, 0.0, 1.0) * WaterQuads;
+		const int32 I = FMath::Min(int32(S), WaterQuads - 1);
+		const int32 J = FMath::Min(int32(T), WaterQuads - 1);
+		const int32 A = J * N + I;
+		const double Fx = S - I, Fy = T - J;
+		auto Lift = [&](int32 Index)
+		{
+			const FProcMeshVertex& P = Section->ProcVertexBuffer[Index];
+			const double Slope = FVector(P.UV0.X, P.UV0.Y, P.UV1.X).Size();
+			return PlanetSurf::Height(P.Color.R * (1500.0 / 255.0),
+				FMath::Clamp(Slope, 0.4 * Chunk->BedSlope, 2.5 * Chunk->BedSlope),
+				Chunk->RollerHs, Chunk->RollerPeriod, Time);
+		};
+		if (Fx + Fy <= 1.0)
+			return (1.0 - Fx - Fy) * Lift(A) + Fx * Lift(A + 1) + Fy * Lift(A + N);
+		return (Fx + Fy - 1.0) * Lift(A + N + 1) + (1.0 - Fy) * Lift(A + 1) + (1.0 - Fx) * Lift(A + N);
+	}
+	return 0.0;
+}
+
 float AProceduralPlanet::SeaHeightAt(const FVector& World) const
 {
 	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(World);
@@ -1308,7 +1351,12 @@ float AProceduralPlanet::SeaHeightAt(const FVector& World) const
 	const double Level = Shape.WaterLevel(Local.GetSafeNormal());
 	if (Level > 1.0) return float(Level);
 	const FVector Dir = Local.GetSafeNormal();
-	return float(PlanetWaves::Height(Local, GetWorld()->GetTimeSeconds(), -Shape.Height(Dir), Shape.Exposure(Dir)));
+	const double Time = GetWorld()->GetTimeSeconds();
+	const double Depth = -Shape.Height(Dir);
+	const double Swell = PlanetWaves::Height(Local, Time, Depth, Shape.Exposure(Dir));
+	if (Depth <= 0.0 || Depth >= PlanetSurf::FadeDepth) return float(Swell);
+	// Keep the water above the bed even where the coarse mesh straddles the shore.
+	return float(FMath::Max(-0.78 * Depth, Swell + ShoreLift(Dir, Time)));
 }
 
 FVector AProceduralPlanet::CurrentAt(const FVector& World) const
@@ -1754,6 +1802,9 @@ void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const TShar
 		Mesh->CreateMeshSection_LinearColor(1, Data.Water.Vertices, Data.Water.Triangles, Data.Water.Normals,
 			Data.Water.TintRG, Data.Water.TintB, TArray<FVector2D>(), TArray<FVector2D>(), Data.Water.Colors, TArray<FProcMeshTangent>(), false, false);
 		Mesh->SetCustomPrimitiveDataFloat(7, Data.SurfHs);
+		Chunk.RollerHs = Data.SurfHs;
+		Chunk.RollerPeriod = Data.SurfPeriod;
+		Chunk.BedSlope = Data.SurfSlope;
 		Mesh->SetCustomPrimitiveDataFloat(8, Data.SurfPeriod);
 		Mesh->SetCustomPrimitiveDataFloat(9, Data.SurfSlope);
 		Mesh->SetMaterial(1, OceanMaterial);
