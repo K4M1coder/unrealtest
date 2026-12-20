@@ -43,7 +43,8 @@ def scenario():
         aim = os.environ.get('AIM') or ('tree' if os.environ.get('AIM_TREE') else '')
         if aim:
             # Face the nearest tree (or rock under 4 m) 12 to 40 m away, so the run ends against it.
-            keys = ('Rock',) if aim == 'rock' else ('Tree', 'Pine', 'Spruce', 'Birch', 'Beech', 'Oak', 'Fir')
+            keys = {'rock': ('Rock',), 'cliff': ('S_Cliff_Slab_01_Desert',)}.get(
+                aim, ('Tree', 'Pine', 'Spruce', 'Birch', 'Beech', 'Oak', 'Fir'))
             best = None
             for c in planet.get_components_by_class(unreal.HierarchicalInstancedStaticMeshComponent):
                 mesh = c.static_mesh.get_name() if c.static_mesh else ''
@@ -54,6 +55,8 @@ def scenario():
                     t = c.get_instance_transform(i, True)
                     across = 2.0 * radius * max(t.scale3d.x, t.scale3d.y, t.scale3d.z)
                     if aim == 'rock' and not (80.0 < across < 380.0):
+                        continue
+                    if aim == 'cliff' and not (400.0 < across < 1200.0):
                         continue
                     q = t.translation
                     d = (q - start).length()
@@ -130,7 +133,7 @@ def scenario():
                         standing += 1
             probes.append({'at_m': round((path[k] - start).length() / 100.0, 1), 'standing': standing, 'crushed': crushed})
         run['track'] = probes
-        if aim == 'rock' and planet.get_broken_count() > 0 and cam:
+        if aim in ('rock', 'cliff') and planet.get_broken_count() > 0 and cam:
             # The pieces, from 8 m back and 4 m up.
             spot = planet.get_last_break_location()
             pieces = []
@@ -142,6 +145,16 @@ def scenario():
                                    'above_ground_m': round((planet.altitude_at(q) - planet.ground_at(q)) / 100.0, 1),
                                    'simulating': root.is_simulating_physics()})
             run['pieces'] = pieces
+            run['collections'] = []
+            for actor in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.GeometryCollectionActor):
+                gc = actor.get_component_by_class(unreal.GeometryCollectionComponent)
+                poses = gc.get_current_transforms()
+                run['collections'].append(dict(asset=gc.get_editor_property('rest_collection').get_name(),
+                                               transforms=len(poses), simulating=gc.is_simulating_physics(),
+                                               spread_cm=round(max(((p.translation - q.translation).length()
+                                                                    for p in poses for q in poses), default=0), 2)))
+            C.results['runs'] = runs + [run]
+            C.save()
             up2 = (spot - planet.get_actor_location()).normal()
             side = (car.get_actor_location() - spot)
             side = (side - up2 * side.dot(up2)).normal()
