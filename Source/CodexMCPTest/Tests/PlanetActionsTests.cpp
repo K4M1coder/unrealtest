@@ -16,6 +16,23 @@ bool FPlanetActionsTest::RunTest(const FString&)
 	PlanetKeys::Force(1);
 
 	UsePad(false);
+	for (const EPlace Place : { EPlace::Foot, EPlace::Water, EPlace::Road, EPlace::Air, EPlace::Space })
+	{
+		PlanetKeys::Force(2);
+		TestTrue(TEXT("QWERTY movement"), HelpText(Place).StartsWith(TEXT("W A S D")));
+		PlanetKeys::Force(0);
+#if PLATFORM_WINDOWS
+		const uint16 Layout = uint16(PlanetKeys::LayoutId());
+		if (Layout == 0x040c || Layout == 0x0409)
+		{
+			const FString Auto = HelpText(Place).Left(7);
+			AddInfo(FString::Printf(TEXT("Windows %04x place %d: %s"), Layout, int32(Place), *Auto));
+			TestEqual(TEXT("automatic Windows movement"), Auto, FString(Layout == 0x040c ? TEXT("Z Q S D") : TEXT("W A S D")));
+		}
+#endif
+		PlanetKeys::Force(1);
+		TestTrue(TEXT("AZERTY movement"), HelpText(Place).StartsWith(TEXT("Z Q S D")));
+	}
 	TestEqual(TEXT("the prompt names the key"), Prompt(EAct::Use, TEXT("monter")), FString(TEXT("E  monter")));
 	TestTrue(TEXT("the letters of an AZERTY board"), HelpText(EPlace::Foot).StartsWith(TEXT("Z Q S D")));
 	PlanetKeys::Rebind(EKeys::E, EKeys::J);
