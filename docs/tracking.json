@@ -3364,6 +3364,69 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-20"
+  },
+  {
+   "id": "T213",
+   "milestone": "M7",
+   "title": "Contact vehicule-vegetation commun a tous les vehicules (R105) : lire troncs et cimes des cellules de vegetation autour de la coque, section et densite par arbre, efforts appliques au corps physique (frein, couple de desequilibre) ; specs et tests",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D15"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T214",
+   "milestone": "M7",
+   "title": "Arbres abattus : seuil selon section, vitesse et masse du vehicule ; chute physique, souche et debris, arbre retire de la cellule et souvenu ; au-dela du seuil ou bois trop dense, ecrasement (degats, ragdoll du pilote)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D15"
+   ],
+   "depends": [
+    "T213"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T215",
+   "milestone": "M7",
+   "title": "Decollage et atterrissage : longueur de bande degagee selon le vehicule (avion, hybride ; helicoptere et vaisseau verticaux), vegetation et rochers qui l'empechent, aide discrete au HUD",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D15"
+   ],
+   "depends": [
+    "T213"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T216",
+   "milestone": "M7",
+   "title": "Verification en jeu du contact avec la vegetation pour chaque vehicule (avion, hybride, voitures, bateau en mangrove) : films, scenarios et score D15",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D15"
+   ],
+   "depends": [
+    "T214",
+    "T215"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
   }
  ],
  "criteria": [
@@ -4032,6 +4095,12 @@
    "text": "Chaque véhicule a sa conduite propre, ses modes de fonctionnement et ses pièces mobiles ; maniabilité, déplacement et comportement mesurés engin par engin",
    "score": 2,
    "proof": "L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0)"
+  },
+  {
+   "id": "D15",
+   "text": "Contact avec les arbres pour tous les véhicules : les cimes freinent et déséquilibrent selon l’épaisseur et le nombre, les petits troncs sont abattus, un tronc trop gros ou un bois trop dense écrase le véhicule ; décollage et atterrissage demandent une bande dégagée assez longue",
+   "score": 0,
+   "proof": ""
   },
   {
    "id": "F14",

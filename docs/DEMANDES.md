@@ -158,3 +158,6 @@ cela demande une relecture (T139).
 | D142 | 106 | nouvelle | Option pour activer ou désactiver la synchronisation verticale, afin de lever la limite de l’écran et voir les FPS maximaux du jeu | R104 | T212 |
 | D143 | 107 | correction | Le vol est très amélioré mais des portions de planète (carrés de tailles différentes) clignotent encore : faire des mini-films, identifier visuellement et relier dans le temps au journal | R101 | T201 |
 | D144 | 108 | nouvelle | Avec les FPS, afficher le mode de qualité graphique actif et le mode de test ou le scénario en cours | R103 | T211 |
+| D145 | 111 | nouvelle | L’avion abat les arbres mais s’écrase s’il y en a trop ou si le tronc est trop gros ; frottement des cimes qui ralentit et déséquilibre ; bande dégagée pour décoller et atterrir ; système commun à tous les véhicules, pour un jalon ultérieur | R105 | T213, T214, T215, T216 |
+| D146 | 109 | question | Pourquoi autant de changements non commités ? Réponse : travail du vol gardé hors commit pendant sa validation ; commit wip 7bebce1, puis commit dès qu’une étape compile | R101 | T201 |
+| D147 | 110 | question | Combien de tâches restent avant la fin du projet, et court résumé : 93 sur 212 (67 à faire, 7 en cours, 19 bloquées) | — | — |

@@ -112,6 +112,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R102 | Les biomes actuels sont ceux d'une planète rocheuse de type terrestre : en faire des déclinaisons pour les lunes, les autres planètes du système local et celles des autres systèmes et galaxies, quand tous les composants seront assez mûrs (génération et environnements procéduraux, véhicules, MetaHumans, déplacements, animations, étoiles, astéroïdes, anneaux, ceintures, nuages, interactions, faune, flore, simulation, rendu photoréaliste) | G26 |
 | R103 | Les images par seconde s’affichent à l’écran ; une touche et un réglage du menu les masquent ou les réaffichent, et le choix est conservé | E17 |
 | R104 | La synchronisation verticale s’active et se désactive ; désactivée, rien ne limite les images par seconde | E18 |
+| R105 | Tous les véhicules (avion d’abord) touchent la végétation : frottement des cimes qui ralentit et peut déséquilibrer selon l’épaisseur et le nombre d’arbres, petits arbres abattus, écrasement si le tronc est trop gros ou le bois trop dense ; pour décoller et atterrir, une bande dégagée suffisamment longue, sans excès. Pour un jalon ultérieur (après L4) | D15 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

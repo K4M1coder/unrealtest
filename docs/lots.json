@@ -31,7 +31,7 @@
       "title": "Correct partout",
       "all": 2,
       "areas": ["A", "B", "C", "D", "E", "G"],
-      "except": ["G26"]
+      "except": ["G26", "D15"]
     },
     {
       "id": "L5",
