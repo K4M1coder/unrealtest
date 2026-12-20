@@ -643,6 +643,8 @@ void AProceduralPlanet::Clear()
 	}
 	WaterSheets.Empty();
 	bWaterLaid = false;
+	WaterPending.Reset();
+	WaterToLay.Empty();
 	InFlight = 0;
 	bInitialised = false;
 	bCovered = false;
@@ -735,29 +737,48 @@ void AProceduralPlanet::Slide(const FVector& Offset, const AActor* Ship)
 	for (TActorIterator<ASkyAtmosphere> It(GetWorld()); It; ++It) It->SetActorLocation(GetActorLocation());
 }
 
-void AProceduralPlanet::LayWater()
+void AProceduralPlanet::LayWater(bool bNow)
 {
-	bWaterLaid = true;
-	if (!Shape.Hydrology) return;
-	UMaterialInterface* River = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_PlanetRiver.M_PlanetRiver"));
-	const TArray<FPlanetSheet> Sheets = Shape.Hydrology->Sheets([this](const FVector& Dir) { return Shape.Height(Dir); },
-		[this](const FVector& Dir) { return Shape.WaterLook(Dir); });
-	for (const FPlanetSheet& Sheet : Sheets)
+	if (!RiverMaterial) RiverMaterial = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_PlanetRiver.M_PlanetRiver"));
+	if (!bWaterLaid)
 	{
-		UProceduralMeshComponent* Mesh = NewObject<UProceduralMeshComponent>(this, NAME_None, RF_Transient);
-		Mesh->SetMobility(EComponentMobility::Movable);
-		Mesh->SetupAttachment(GetRootComponent());
-		Mesh->SetRelativeLocation(Sheet.Center);
-		Mesh->SetCustomPrimitiveDataVector3(0, Sheet.Center);
-		Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Mesh->SetCanEverAffectNavigation(false);
-		Mesh->SetCastShadow(false);
-		Mesh->RegisterComponent();
-		Mesh->CreateMeshSection_LinearColor(0, Sheet.Vertices, Sheet.Triangles, Sheet.Normals,
-			TArray<FVector2D>(), Sheet.FlowXY, Sheet.FlowZ, TArray<FVector2D>(), Sheet.Colors, TArray<FProcMeshTangent>(), false, false);
-		Mesh->SetMaterial(0, River ? River : OceanMaterial.Get());
-		WaterSheets.Add(Mesh);
+		bWaterLaid = true;
+		if (!Shape.Hydrology) return;
+		auto Work = [S = Shape]()
+		{
+			return S.Hydrology->Sheets([&S](const FVector& Dir) { return S.Height(Dir); }, [&S](const FVector& Dir) { return S.WaterLook(Dir); });
+		};
+		if (bNow) WaterToLay = Work();
+		else WaterPending = Async(EAsyncExecution::ThreadPool, MoveTemp(Work));
 	}
+	if (WaterPending.IsValid() && (bNow || WaterPending.IsReady()))
+	{
+		WaterToLay = WaterPending.Get();
+		WaterPending.Reset();
+	}
+	const double Until = FPlatformTime::Seconds() + 0.001;
+	while (WaterToLay.Num() > 0)
+	{
+		LaySheet(WaterToLay.Pop(EAllowShrinking::No));
+		if (!bNow && FPlatformTime::Seconds() > Until) break;
+	}
+}
+
+void AProceduralPlanet::LaySheet(const FPlanetSheet& Sheet)
+{
+	UProceduralMeshComponent* Mesh = NewObject<UProceduralMeshComponent>(this, NAME_None, RF_Transient);
+	Mesh->SetMobility(EComponentMobility::Movable);
+	Mesh->SetupAttachment(GetRootComponent());
+	Mesh->SetRelativeLocation(Sheet.Center);
+	Mesh->SetCustomPrimitiveDataVector3(0, Sheet.Center);
+	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Mesh->SetCanEverAffectNavigation(false);
+	Mesh->SetCastShadow(false);
+	Mesh->RegisterComponent();
+	Mesh->CreateMeshSection_LinearColor(0, Sheet.Vertices, Sheet.Triangles, Sheet.Normals,
+		TArray<FVector2D>(), Sheet.FlowXY, Sheet.FlowZ, TArray<FVector2D>(), Sheet.Colors, TArray<FProcMeshTangent>(), false, false);
+	Mesh->SetMaterial(0, RiverMaterial ? RiverMaterial.Get() : OceanMaterial.Get());
+	WaterSheets.Add(Mesh);
 }
 
 void AProceduralPlanet::Regenerate()
@@ -1108,7 +1129,7 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (!bInitialised) Initialise();
-	if (!bWaterLaid) LayWater();
+	if (!bWaterLaid || WaterPending.IsValid() || WaterToLay.Num() > 0) LayWater(Frame == 0 || !GetWorld()->IsGameWorld());
 	++Frame;
 
 	if (GetWorld()->IsGameWorld())
@@ -1692,7 +1713,7 @@ void AProceduralPlanet::BuildNow(const FVector& Dir)
 	const double Began = FPlatformTime::Seconds();
 	if (!bInitialised) Initialise();
 
-	if (!bWaterLaid) LayWater();
+	LayWater(true);
 	const FVector View = Dir * (Shape.Radius + Shape.Height(Dir) + 200.0);
 	for (int32 Pass = 0; Pass < 256; ++Pass)
 	{

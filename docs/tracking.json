@@ -3145,7 +3145,7 @@
    "id": "T199",
    "milestone": "M3",
    "title": "Véhicules : conduite propre, modes et pièces mobiles de chaque engin, banc d'essai en jeu",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "D14",
@@ -3153,9 +3153,10 @@
     "D10"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0) ; 120 essais",
    "note": "",
-   "updated": "2026-12-20"
+   "updated": "2026-12-20",
+   "rev": "79494c033da4a225ef8c8879c92f4758c09a234c"
   },
   {
    "id": "T200",
@@ -3465,14 +3466,14 @@
   {
    "id": "D9",
    "text": "Personnage assis et visible dans chaque véhicule, entrée et sortie animées",
-   "score": 1,
-   "proof": "PIE 2026-12-12 : conducteur assis visible dans le buggy (capture), voiture de sport vitres opaques ; un pied dépasse ; bateau, avion, hybride sans cockpit ; entrée/sortie non animées"
+   "score": 2,
+   "proof": "L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0)"
   },
   {
    "id": "D10",
    "text": "Vélo, moto, voiture, course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin, avec intérieur",
-   "score": 1,
-   "proof": "L3_D10_vehicules.md : velo, moto, voiture, helicoptere, sous-marin conduits en jeu ; formes simples, avion/bateau/hybride sans interieur"
+   "score": 2,
+   "proof": "L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0)"
   },
   {
    "id": "E1",
@@ -3813,8 +3814,8 @@
   {
    "id": "D14",
    "text": "Chaque véhicule a sa conduite propre, ses modes de fonctionnement et ses pièces mobiles ; maniabilité, déplacement et comportement mesurés engin par engin",
-   "score": 1,
-   "proof": ""
+   "score": 2,
+   "proof": "L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0)"
   },
   {
    "id": "F14",
@@ -3904,8 +3905,8 @@
   },
   {
    "date": "2026-12-20",
-   "got": 50,
-   "total": 115
+   "got": 53,
+   "total": 116
   }
  ]
 }

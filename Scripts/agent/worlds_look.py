@@ -1,5 +1,6 @@
 """Each kind of world of the first system (G22): goes to the landing site of every body with a ground (planet.Land), takes a picture
-at eye level and walks 5 s. Figures in Saved/worlds_<r>.json. STAR=n leaps nowhere: one system. Run: sh Scripts/agent/worlds_look.sh"""
+at eye level and walks 5 s. Figures in Saved/worlds_<r>.json. OCEAN=1 looks for a seed whose
+system has an ocean world and goes there only. Run: sh Scripts/agent/worlds_look.sh"""
 import os, sys, time
 import unreal
 sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
@@ -18,9 +19,21 @@ def scenario():
     run('planet.Weather 0')
     C.results['worlds'] = rows = []
     seen = {}
+    only = None
+    if os.environ.get('OCEAN'):
+        # Not every system has one: the first seed that does.
+        only = 'océanique'
+        for seed in range(1337, 1437):
+            planet.set_editor_property('seed', seed)
+            planet.regenerate()
+            yield 1.0
+            if only in [space.get_body_kind(i) for i in range(space.get_body_count())]:
+                break
+        C.results['seed'] = seed
+        yield 10.0
     for i in range(space.get_body_count()):
         kind = space.get_body_kind(i)
-        if kind in seen:
+        if kind in seen or (only and kind != only):
             continue
         seen[kind] = True
         t0 = time.perf_counter()

@@ -596,7 +596,14 @@ private:
 	/** Surfaces of the courses and lakes (R88): laid once for the whole planet, whatever the terrain detail. */
 	TArray<TWeakObjectPtr<UProceduralMeshComponent>> WaterSheets;
 	bool bWaterLaid = false;
-	void LayWater();
+	/** Sheets being worked out on another thread, then those still to set down: a few per frame. */
+	TFuture<TArray<FPlanetSheet>> WaterPending;
+	TArray<FPlanetSheet> WaterToLay;
+	/** Kept loaded: on a dry moon no sheet uses it, and reading it again on the way home held a frame. */
+	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> RiverMaterial;
+	/** All at once before the first view, spread over the frames when one arrives from another body. */
+	void LayWater(bool bNow);
+	void LaySheet(const FPlanetSheet& Sheet);
 
 	void Initialise();
 	void Clear();

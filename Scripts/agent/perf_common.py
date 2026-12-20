@@ -29,6 +29,8 @@ def start(scenario):
         now = time.perf_counter()
         if last[0] is not None:
             frames.append((now, now - last[0]))
+            if now - last[0] > 0.05:
+                unreal.log('SLOW frame %.0f ms' % ((now - last[0]) * 1000.0))   # beside what the engine was doing
         last[0] = now
         for hook in list(hooks):
             hook(dt)

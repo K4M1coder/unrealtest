@@ -4,14 +4,14 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**116 / 200 tâches vérifiées.**
+**117 / 200 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 30 / 38 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 10 / 11 |
 | M2 | Déplacements (Apex, escalade, plongée) | 13 / 31 |
-| M3 | Véhicules, orbite et EVA | 5 / 13 |
+| M3 | Véhicules, orbite et EVA | 6 / 13 |
 | M4 | Richesse des environnements | 15 / 25 |
 | M5 | Rendu photoréaliste | 5 / 18 |
 | M6 | Performance et finition | 7 / 15 |
@@ -121,7 +121,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T180 · Voiture de sport : comportement anormal au demarrage (R90) — D1
 - [!] T181 · Entree atmospherique : calcul juste, effet epousant la forme de l'objet dans le sens du deplacement (R91) — D7 — Corrige (eda5b4a, docs/preuves/T181.md), a juger en jeu par le titulaire
 - [ ] T195 · Sol-orbite plus fluide : montee plus rapide sous le debut de l'espace, images longues (984 ms) a supprimer, rentree de l'hybride (suite de T022) — D7, C12
-- [~] T199 · Véhicules : conduite propre, modes et pièces mobiles de chaque engin, banc d'essai en jeu — D14, D9, D10 **[claude]**
+- [x] T199 · Véhicules : conduite propre, modes et pièces mobiles de chaque engin, banc d'essai en jeu — D14, D9, D10
 
 ## M4 — Richesse des environnements
 
