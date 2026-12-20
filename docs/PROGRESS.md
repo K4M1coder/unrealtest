@@ -17,8 +17,8 @@ Mesures du 20/12 (`Scripts/agent/vsync_look.py`, **fenêtre réelle, sans `-Agen
 ### Ensuite, dans l'ordre
 
 1. T212 : trouver le plafond D3D12 (voir ci-dessus).
-2. Suite complète, scénarios `gait` et `transitions` (la caméra et le recentrage ont changé).
-3. Critères L4 restants : A3, A8, B10, C12, E8 (régulateur refait, T192 : montrer que le facteur de détail remonte au-dessus de 0,4), E9, G5, G6, G7.
+2. (Fait le 20/12 : suite 129/129, `gait` et `transitions` réussis.)
+3. Critères L4 restants : A3, A8, B10, C12, E9, G5, G6, G7 (E8 à 2 le 20/12 : régulateur libéré de l'attente de l'écran, résolution délestée au plancher, `Scripts/agent/gov_look.sh`).
 4. Clore les tâches déjà satisfaites après contrôle : T017, T023, T029, T036, T039, T045, T075, T178, T192, T193, T195. T198 (blocages graphiques) attend une série plus longue.
 5. E15 : compiler avec `-DisableAdaptiveUnity`, empaqueter (`sh Scripts/agent/package.sh`), passer les scénarios.
 6. `docs/PERF.md` : réglages, ramasse-miettes, voxels Nanite et chiffres du 20/12 (16,9 ms debout, en marche et en course ; 16,6 en vol).
