@@ -98,7 +98,7 @@ void UPlanetExposure::Cover(bool bOn)
 				: Kind == PlanetWetness::EFilm::Skin ? SkinFilm.Get() : nullptr;
 			// Nanite draws no film: the few bodies that use it are drawn the plain way while they wear one.
 			UStaticMeshComponent* Still = Cast<UStaticMeshComponent>(Mesh);
-			if (Still && Lay && Still->GetStaticMesh() && Still->GetStaticMesh()->IsNaniteEnabled() && Still->IsForceDisableNanite() != bOn) Still->SetForceDisableNanite(bOn);
+			if (Still && Lay && Still->GetStaticMesh() && Still->GetStaticMesh()->HasValidNaniteData() && Still->IsForceDisableNanite() != bOn) Still->SetForceDisableNanite(bOn);
 			Mesh->SetOverlayMaterial(bOn ? Lay : nullptr);
 		}
 	}
