@@ -61,7 +61,7 @@ struct FPlanetSpecies
 	uint32 BiomeMask = 0;
 	bool bMineral = false;   // stones: all there is on the worlds where nothing grows
 	float MeshHeight = 0.f;  // top of the mesh above its pivot, cm
-	bool bSeagrass = false;  // added at start for the sea floor, thinned by depth and temperature
+	int32 SeaPlant = INDEX_NONE;  // PlanetSeaFlora: added at start, thinned by depth and temperature
 };
 
 /** Address of a square on one face of the cube sphere. */
@@ -121,8 +121,6 @@ namespace PlanetSea
 	CODEXMCPTEST_API FPlanetSection TakeSkirt(FPlanetSection& Sea, int32 Quads);
 	/** True when the eye is under the sea. The flaps under the surface then show as seams across it. */
 	CODEXMCPTEST_API bool IsEyeUnder(double Altitude, double SeaHeight, double Ground);
-	/** Share of the sea grass density at this water depth (cm) and temperature: light and warmth bound it. */
-	CODEXMCPTEST_API double SeagrassShare(double DepthCm, double TemperatureC);
 }
 
 struct FPlanetScatterData

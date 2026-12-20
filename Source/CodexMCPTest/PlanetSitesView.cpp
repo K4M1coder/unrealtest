@@ -1,5 +1,6 @@
 #include "PlanetSitesView.h"
 #include "PlanetCaves.h"
+#include "PlanetSiteDressing.h"
 #include "PlanetDetail.h"
 #include "ProceduralMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -75,6 +76,11 @@ void UPlanetSitesComponent::Show(const PlanetSites::FSite& Site)
 		C->RegisterComponent();
 		C->AddInstances(Places, false, false);
 		New.Parts.Add(C);
+	}
+	if (APlanetSiteDressing::Has(Site.Kind))
+	{
+		New.Dressing = GetWorld()->SpawnActor<APlanetSiteDressing>();
+		if (New.Dressing.IsValid()) New.Dressing->Lay(Atlas, Site, this);
 	}
 	if (Site.Kind == PlanetSites::EKind::Cave)
 	{
@@ -209,6 +215,7 @@ void UPlanetSitesComponent::Hide(int32 Index)
 	{
 		if (C.IsValid()) C->DestroyComponent();
 	}
+	if (Shown[Index].Dressing.IsValid()) Shown[Index].Dressing->Destroy();
 	Shown.RemoveAtSwap(Index);
 }
 

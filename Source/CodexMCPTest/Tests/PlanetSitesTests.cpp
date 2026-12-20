@@ -51,6 +51,35 @@ bool FPlanetSitesEveryKindTest::RunTest(const FString&)
 	return true;
 }
 
+// What PCG spreads around a camp or ruins (B7, E7) never lies on a piece, in the middle of the camp nor far away.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSitesOpenGroundTest, "CodexMCPTest.Sites.OpenGround", PlanetSitesTests::Flags)
+bool FPlanetSitesOpenGroundTest::RunTest(const FString&)
+{
+	const FPlanetShape& Shape = PlanetSitesTests::Planet();
+	for (const PlanetSites::EKind Kind : { PlanetSites::EKind::Camp, PlanetSites::EKind::Ruins })
+	{
+		PlanetSites::FSite Site;
+		if (!TestTrue(TEXT("a site"), PlanetSitesTests::Find(Kind, Site))) continue;
+		TArray<PlanetSites::FPiece> Pieces;
+		PlanetSites::Build(Shape, Site, Pieces);
+		int32 Open = 0, OnPiece = 0;
+		for (double X = -1400.0; X <= 1400.0; X += 100.0)
+		{
+			for (double Y = -1400.0; Y <= 1400.0; Y += 100.0) Open += PlanetSites::OpenGround(Shape, Site, Pieces, X, Y) > 0.0;
+		}
+		for (const PlanetSites::FPiece& P : Pieces)
+		{
+			const FVector2D At = Site.Where(Shape.Radius, P.Place.GetLocation().GetSafeNormal());
+			const double Low = FMath::Abs(P.Place.GetLocation().Size() - Shape.Surface(P.Place.GetLocation().GetSafeNormal()).Size());
+			if (Low < 30.0 && PlanetSites::OpenGround(Shape, Site, Pieces, At.X, At.Y) > 0.0) ++OnPiece;
+		}
+		TestTrue(FString::Printf(TEXT("room around %s: %d places"), PlanetSites::KindName(Kind), Open), Open > 150);
+		TestEqual(TEXT("none on a piece"), OnPiece, 0);
+		TestEqual(TEXT("none far away"), PlanetSites::OpenGround(Shape, Site, Pieces, 2500.0, 0.0), 0.0);
+	}
+	return true;
+}
+
 // The same place gives the same sites, whichever order they are asked in, and Near agrees with its range.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSitesSameTest, "CodexMCPTest.Sites.Deterministic", PlanetSitesTests::Flags)
 bool FPlanetSitesSameTest::RunTest(const FString&)

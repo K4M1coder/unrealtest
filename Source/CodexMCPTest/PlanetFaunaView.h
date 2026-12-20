@@ -8,7 +8,7 @@ class UInstancedStaticMeshComponent;
 struct FPlanetShape;
 
 /**
- * Draws the wildlife around the viewer from simple shapes: herds, flocks, insect swarms and fish schools,
+ * Draws the wildlife around the viewer, one mesh per species (PlanetFaunaModel): herds, flocks, insect swarms and fish schools,
  * chosen per place by PlanetFauna (biome, temperature, depth). Lives in planet space, under the planet's
  * root, so the planet can turn under the player without moving the animals off their ground.
  */
@@ -58,17 +58,17 @@ private:
 		TArray<float> Spread;                  // per member, its place in the water or air column
 	};
 
-	/** The shapes of one species, one instanced component per part. */
+	/** The animals of one species, one instance each. */
 	struct FBody
 	{
-		TArray<TObjectPtr<UInstancedStaticMeshComponent>> Parts;
-		TArray<TArray<FTransform>> Pending;
-		TArray<int32> LastUsed;
+		UInstancedStaticMeshComponent* Skin = nullptr;   // owned by the actor, like every component
+		TArray<FTransform> Pending;
+		TArray<float> Beats, Told;                       // place in the stride: wanted now, last sent
+		int32 LastUsed = 0;
 	};
 
 	void Refresh(const FPlanetShape& Shape, const FVector& LocalView);
 	FBody& BodyFor(int32 Species);
-	void AddAnimal(FBody& Body, int32 Species, const FTransform& Animal, double TimeSeconds, double Phase);
 
 	TArray<FGroup> Groups;
 	TMap<int32, FBody> Bodies;

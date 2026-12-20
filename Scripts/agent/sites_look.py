@@ -45,6 +45,7 @@ def scenario():
         yield 4.0
         feet = pawn.get_actor_location()
         run['shown'] = sites.get_sites_shown()
+        run['laid_by_pcg'] = [d.get_count() for d in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.PlanetSiteDressing)]
         run['feet_above_ground_m'] = round((planet.altitude_at(feet) - half - planet.ground_at(feet)) / 100.0, 2)
         run['feet_above_water_m'] = round((planet.altitude_at(feet) - half - planet.water_level_at(feet)) / 100.0, 2)
         run['movement'] = str(pawn.get_components_by_class(unreal.CharacterMovementComponent)[0].get_editor_property('movement_mode').name)

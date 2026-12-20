@@ -1,19 +1,19 @@
 # L4 — espace : voyage, sortie, mondes (C10, D7, D11, D12, E3, G21, G22, G23, G25), niveau 2
 
 Date : 2026-12-20. Planète de 100 km de rayon, graine 1337, jeu autonome en 1920 × 1080, lancer de rayons matériel coupé.
-120 essais verts, `gait` et `transitions` PASS après ces changements.
+121 essais verts, `gait` et `transitions` PASS après ces changements.
 
 ## Voyage vers la lune et retour, sans chargement (D7, E3, G21, G23)
 `NO_SHOTS=1 sh Scripts/agent/space_look.sh 10000000` → `L4_espace.json`.
 
 | | Durée | Médiane | 99e centile | Pire image |
 |---|---|---|---|---|
-| Aller | 64,8 s | 16,6 ms | 30,6 ms | 66,9 ms (au décollage) |
-| Posé sur la lune | 9,9 s | 16,6 ms | 26,4 ms | 38,3 ms |
-| Retour | 45,3 s | 16,7 ms | 27,2 ms | 47,9 ms |
-| Posé au départ | 17,2 s | 16,5 ms | 23,9 ms | 40,0 ms |
+| Aller | 63,2 s | 16,7 ms | 31,5 ms | 68,4 ms (au décollage) |
+| Posé sur la lune | 10,0 s | 16,5 ms | 31,1 ms | 38,6 ms |
+| Retour | 45,3 s | 16,7 ms | 27,4 ms | 57,3 ms |
+| Posé au départ | 18,1 s | 16,3 ms | 28,7 ms | 38,7 ms |
 
-Deux changements de corps de référence, 5,5 ms au plus, image tournée de 0,07° au plus. Les huit engins sont retrouvés au retour.
+Deux changements de corps de référence, 5,7 ms au plus, image tournée de 0,07° au plus. Les huit engins sont retrouvés au retour.
 **Corrigé (T195)** : une image de 387 ms au retour. Les rivières et lacs étaient calculés et posés en une fois ; ils sont calculés sur un
 autre fil et posés par petits lots (1 ms par image), et leur matière reste chargée.
 Limite : la médiane est bornée par l'écran (60 Hz) ; 1 image sur 100 dépasse 27 à 31 ms.

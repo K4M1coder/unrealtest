@@ -77,12 +77,22 @@ namespace PlanetFauna
 	 */
 	CODEXMCPTEST_API double CarryHeight(const FSpecies& Species, double Ground, double Water, double U);
 
+	/** Temperature of the sea at a depth, from that of its surface: near 3 degrees in the deep. OceanDepthCm sets the scale. */
+	CODEXMCPTEST_API double WaterTemperature(double SurfaceC, double DepthCm, double OceanDepthCm);
+
+	/** Least depth of water (cm) a sea animal enters: a whale keeps off the shore, a crab does not. */
+	CODEXMCPTEST_API double LeastDepth(const FSpecies& Species);
+
 	/** Individuals drawn for one group, at most Cap. */
 	CODEXMCPTEST_API int32 ShownCount(const FSpecies& Species, int32 Cap);
 
 	/** Wing beats per second: small fliers beat faster. */
 	CODEXMCPTEST_API double WingRate(const FSpecies& Species);
 
-	/** Wing angle in degrees, up positive, at TimeSeconds for an individual of phase Phase (0..1). */
-	CODEXMCPTEST_API double WingAngle(const FSpecies& Species, double TimeSeconds, double Phase);
+	/** Cycles per second of the limbs: wing beats for fliers; for the others the strides or tail strokes that
+	 *  carry them at their cruise speed, so that feet do not slide. */
+	CODEXMCPTEST_API double BeatRate(const FSpecies& Species);
+
+	/** Share of the time a flier glides on still wings, 0..1. */
+	CODEXMCPTEST_API double GlideShare(const FSpecies& Species);
 }

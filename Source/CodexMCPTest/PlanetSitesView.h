@@ -48,6 +48,7 @@ private:
 		PlanetSites::FSite Site;
 		TArray<TWeakObjectPtr<USceneComponent>> Parts;
 		TArray<TWeakObjectPtr<USceneComponent>> Decor;   // one never touches it
+		TWeakObjectPtr<class APlanetSiteDressing> Dressing;
 		int32 Pieces = 0;
 		bool bSolid = false;
 		/** The inside of a cave, worked out away from the game thread. */

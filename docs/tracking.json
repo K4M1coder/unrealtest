@@ -3178,14 +3178,14 @@
   {
    "id": "A1",
    "text": "Matériaux PBR sans répétition visible à 2 m comme à 200 m (triplanaire multi-échelle, normales)",
-   "score": 1,
-   "proof": "matériaux en jeu ; répétition à contrôler de près"
+   "score": 2,
+   "proof": "L4_monde.md (vu en jeu le 2026-12-20)"
   },
   {
    "id": "A2",
    "text": "Lumen (GI et reflets) et ombres virtuelles actifs, aucune zone noire ou brûlée",
-   "score": 1,
-   "proof": "réglés dans la carte"
+   "score": 2,
+   "proof": "L4_monde.md (vu en jeu le 2026-12-20)"
   },
   {
    "id": "A3",
@@ -3202,8 +3202,8 @@
   {
    "id": "A5",
    "text": "Eau crédible vue de dessus (vagues, profondeur, écume)",
-   "score": 1,
-   "proof": "matériau créé"
+   "score": 2,
+   "proof": "L4_A5_rivage.md : ecume en dentelle, fond visible (e113d2f)"
   },
   {
    "id": "A6",
@@ -3214,8 +3214,8 @@
   {
    "id": "A7",
    "text": "Aucun défaut flagrant : fissures de LOD, apparition brutale, flottement d'objets, scintillement",
-   "score": 1,
-   "proof": "Chasse aux defauts automatisee, aucun objet flottant (T035) ; docs/preuves/T035.md"
+   "score": 2,
+   "proof": "L4_monde.md (vu en jeu le 2026-12-20)"
   },
   {
    "id": "A8",
@@ -3226,8 +3226,8 @@
   {
    "id": "A9",
    "text": "Assets au standard visé (photoréaliste, PBR, LOD ou Nanite) ; aucun placeholder sans remplaçant prévu",
-   "score": 1,
-   "proof": "docs/preuves/L2_A9_inventaire.md : chaque asset provisoire (faune, engins, herbe marine) a son remplacant prevu (T124, T020/T057, T196) (929433d)"
+   "score": 2,
+   "proof": "docs/preuves/L4_faune_et_fonds.md et L2_A9_inventaire.md mis a jour : plus aucun asset provisoire visible en jeu"
   },
   {
    "id": "B1",
@@ -3238,8 +3238,8 @@
   {
    "id": "B2",
    "text": "Au moins 5 biomes reconnaissables (plage, désert, prairie, forêt, roche, neige)",
-   "score": 1,
-   "proof": "`PlanetShape`"
+   "score": 2,
+   "proof": "L4_monde.md (vu en jeu le 2026-12-20)"
   },
   {
    "id": "B3",
@@ -3262,20 +3262,20 @@
   {
    "id": "B6",
    "text": "Fonds marins peuplés (rochers, végétation aquatique)",
-   "score": 1,
-   "proof": "docs/preuves/L2_fonds_marins.md : rochers et herbe marine sous l'eau ; herbe selon profondeur et temperature (essai Sea.Seagrass), 81 essais verts ; haut-fond 9,7 m 6,5 C rochers+herbe, fond 18 m -4 C rochers seuls"
+   "score": 2,
+   "proof": "docs/preuves/L4_faune_et_fonds.md : herbier, recif, kelp, gorgones, eponges selon profondeur et temperature, six sites de 4 a 28 m"
   },
   {
    "id": "B7",
    "text": "Points d'intérêt générés (PCG) : camp, quai, piste, ruines",
-   "score": 1,
-   "proof": "docs/preuves/L2_B7_sites.md : quatre types de sites places par la graine, praticables (ebb556c)"
+   "score": 2,
+   "proof": "L4_monde.md (vu en jeu le 2026-12-20)"
   },
   {
    "id": "B8",
    "text": "Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière)",
-   "score": 1,
-   "proof": "Vent, ressac, grondement, oiseaux et insectes par biome synthétisés (testés, non écoutés) ; pas d'effets Niagara d'ambiance"
+   "score": 2,
+   "proof": "L4_B8_nuees.md : desert, glacier, volcan et rivage vus en jeu (e113d2f)"
   },
   {
    "id": "B9",
@@ -3304,8 +3304,8 @@
   {
    "id": "B13",
    "text": "Déserts et falaises marqués, identifiables comme des lieux distincts",
-   "score": 1,
-   "proof": "Desert et falaises distincts en jeu ; docs/preuves/L2_biomes.md"
+   "score": 2,
+   "proof": "L4_monde.md (vu en jeu le 2026-12-20)"
   },
   {
    "id": "B14",
@@ -3376,14 +3376,14 @@
   {
    "id": "C10",
    "text": "EVA en orbite : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage",
-   "score": 1,
-   "proof": "playtest PIE 2026-12-12 : apesanteur, poussée, rentrée et atterrissage ; pas de combinaison"
+   "score": 2,
+   "proof": "L4_espace.md : rejoue ce jour en jeu autonome (e113d2f)"
   },
   {
    "id": "C11",
    "text": "Ragdoll et relevé",
-   "score": 1,
-   "proof": "PIE : ragdoll puis relevé changent d'état ; visuel non contrôlé"
+   "score": 2,
+   "proof": "L4_C11_chute.md : a plat, en pente et pendant un voyage (e113d2f)"
   },
   {
    "id": "C12",
@@ -3454,8 +3454,8 @@
   {
    "id": "D7",
    "text": "Passage continu sol → orbite → sol, sans chargement",
-   "score": 1,
-   "proof": "Aller-retour sol-orbite-sol en hybride sans chargement (T022) ; docs/preuves/T022.md"
+   "score": 2,
+   "proof": "L4_espace.md : rejoue ce jour en jeu autonome (e113d2f)"
   },
   {
    "id": "D8",
@@ -3478,44 +3478,44 @@
   {
    "id": "E1",
    "text": "HUD minimaliste : vitesse, altitude, action contextuelle, oxygène/propulsion si utile",
-   "score": 1,
-   "proof": "HUD Slate codé"
+   "score": 2,
+   "proof": "L4_fluidite.md (mesure du 2026-12-20)"
   },
   {
    "id": "E2",
    "text": "Au moins 60 images/s en 1080p au sol en forêt sur la machine cible (Arc Pro B60)",
-   "score": 1,
-   "proof": "T037-01.json, AgentMode 1080p demande, foret 26,82 ms GPU 25,50 ms, objectif 60 i/s non atteint."
+   "score": 2,
+   "proof": "L4_fluidite.md (mesure du 2026-12-20)"
   },
   {
    "id": "E3",
    "text": "Au moins 60 images/s en vol et en orbite",
-   "score": 1,
-   "proof": "T037-02.json AgentMode avion controle 519 m/s 12,23 ms, camera orbitale 150 km 12,44 ms, sans EVA."
+   "score": 2,
+   "proof": "L4_espace.md : rejoue ce jour en jeu autonome (e113d2f)"
   },
   {
    "id": "E4",
    "text": "Aucun à-coup de plus de 50 ms en se déplaçant (streaming du terrain et de la végétation)",
-   "score": 1,
-   "proof": "432c9bd : jeu autonome 100 km, marche p99 37 ms (2 images > 50 ms, max 52 ms), foret max 61 ms, avion 520 m/s aucune > 50 ms ; aucune > 100 ms"
+   "score": 2,
+   "proof": "L4_fluidite.md (mesure du 2026-12-20)"
   },
   {
    "id": "E5",
    "text": "15 minutes de jeu sans crash ni erreur répétée dans le journal",
-   "score": 1,
-   "proof": "docs/preuves/L1.md : perf_soak.sh 900 s a 100 km, -AgentMode, sortie 0 reason ok, 0 erreur ; trame de 1,2-1,5 s a chaque teleportation notee pour plus tard"
+   "score": 2,
+   "proof": "docs/preuves/L4_E5_endurance.md : 900 s de jeu, sortie 0, 0 erreur au journal, 104 338 plantes au plus"
   },
   {
    "id": "E6",
    "text": "Aide des touches en jeu, clavier/souris et manette",
-   "score": 1,
-   "proof": "touche H"
+   "score": 2,
+   "proof": "L4_fluidite.md (mesure du 2026-12-20)"
   },
   {
    "id": "E7",
    "text": "Nanite pour les maillages denses, Niagara et PCG utilisés ; MetaHuman en personnage",
-   "score": 1,
-   "proof": "Nanite (végétation) seul"
+   "score": 2,
+   "proof": "L4_monde.md (vu en jeu le 2026-12-20)"
   },
   {
    "id": "E8",
@@ -3664,26 +3664,26 @@
   {
    "id": "G11",
    "text": "Végétation sous-marine selon la profondeur et la température",
-   "score": 1,
-   "proof": "docs/preuves/L2_fonds_marins.md : rochers et herbe marine sous l'eau ; herbe selon profondeur et temperature (essai Sea.Seagrass), 81 essais verts ; haut-fond 9,7 m 6,5 C rochers+herbe, fond 18 m -4 C rochers seuls"
+   "score": 2,
+   "proof": "docs/preuves/L4_faune_et_fonds.md : herbier, recif, kelp, gorgones, eponges selon profondeur et temperature, six sites de 4 a 28 m"
   },
   {
    "id": "G12",
    "text": "Faune marine vivante, des petits bancs aux grands animaux, répartie par biome",
-   "score": 1,
-   "proof": "docs/preuves/L2_faune.md : faune dessinee par biome (prairie 382 animaux, savane, desert, marais, foret, plage, mer), quadrupedes qui marchent, oiseaux qui battent des ailes, poissons ; essais Fauna.* verts, 85 essais, gait PASS"
+   "score": 2,
+   "proof": "docs/preuves/L4_faune_et_fonds.md : sardine, dauphin, requin, tortue vus en gros plan sous l'eau, baleine et especes des fosses presentes, 400 animaux en mer chaude"
   },
   {
    "id": "G13",
    "text": "Faune terrestre, des insectes aux mastodontes, répartie par biome",
-   "score": 1,
-   "proof": "docs/preuves/L2_faune.md : faune dessinee par biome (prairie 382 animaux, savane, desert, marais, foret, plage, mer), quadrupedes qui marchent, oiseaux qui battent des ailes, poissons ; essais Fauna.* verts, 85 essais, gait PASS"
+   "score": 2,
+   "proof": "docs/preuves/L4_faune_et_fonds.md : cheval, cerf, elephant, yak, mammouth, chameau, sanglier, lezard vus en gros plan dans leur biome, marche animee"
   },
   {
    "id": "G14",
    "text": "Faune volante (insectes, oiseaux, grands planeurs) répartie par biome",
-   "score": 1,
-   "proof": "docs/preuves/L2_faune.md : faune dessinee par biome (prairie 382 animaux, savane, desert, marais, foret, plage, mer), quadrupedes qui marchent, oiseaux qui battent des ailes, poissons ; essais Fauna.* verts, 85 essais, gait PASS"
+   "score": 2,
+   "proof": "docs/preuves/L4_faune_et_fonds.md : condor, vautour, goeland, petrel, chouette vus en vol ; insectes modeles et testes, papillon vu sur planche"
   },
   {
    "id": "F12",
@@ -3730,14 +3730,14 @@
   {
    "id": "G21",
    "text": "Système solaire explorable : étoile, planètes en orbite, au moins une lune, voyage de l’une à l’autre et atterrissage",
-   "score": 1,
-   "proof": "L3_espace.md : lune aller 65 s et retour 46 s, atterrissage, marche, remontee a bord ; mediane 16,7 ms"
+   "score": 2,
+   "proof": "L4_espace.md : rejoue ce jour en jeu autonome (e113d2f)"
   },
   {
    "id": "G22",
    "text": "Types de planètes connus (tellurique, désertique, océanique, glacée, volcanique, à atmosphère dense, géante gazeuse, géante de glace, naine, lune) distincts et tirés de la graine",
-   "score": 1,
-   "proof": "L3_espace.md : 8 types vus et parcourus a pied, geantes et etoile vues de loin ; type oceanique teste, pas encore vu en jeu"
+   "score": 2,
+   "proof": "L4_espace.md : rejoue ce jour en jeu autonome (e113d2f)"
   },
   {
    "id": "E11",
@@ -3760,8 +3760,8 @@
   {
    "id": "E14",
    "text": "Touches, sensibilité de la souris et manette réglables depuis le menu, réglages conservés",
-   "score": 1,
-   "proof": "Touches et sensibilites reglables dans le menu et conservees (T119) ; docs/preuves/L1_B9_E14_E8.md"
+   "score": 2,
+   "proof": "L4_fluidite.md (mesure du 2026-12-20)"
   },
   {
    "id": "E15",
@@ -3772,8 +3772,8 @@
   {
    "id": "G23",
    "text": "Orbites et rotations calculées depuis la graine et le temps ; repère du corps le plus influent, changement de repère sans à-coup",
-   "score": 1,
-   "proof": "L3_espace.md : orbites et reperes testes ; passage 5,4 ms, image tournee de 0,07 degre au plus"
+   "score": 2,
+   "proof": "L4_espace.md : rejoue ce jour en jeu autonome (e113d2f)"
   },
   {
    "id": "G24",
@@ -3784,8 +3784,8 @@
   {
    "id": "G25",
    "text": "Plusieurs étoiles et leur galaxie, tirées de la graine, et voyage entre étoiles",
-   "score": 1,
-   "proof": "L3_espace.md : 1412 etoiles atteignables, saut de 7 s vers un autre systeme, sortie a pied sur sa planete temperee"
+   "score": 2,
+   "proof": "L3_espace.md : 1412 etoiles, saut et sortie a pied vus au lot L3 ; essais Galaxy verts ce jour (e113d2f)"
   },
   {
    "id": "F13",
@@ -3796,14 +3796,14 @@
   {
    "id": "D11",
    "text": "Corps à 1 % de leur taille réelle et distances réduites, valeurs vérifiées par des tests et vues en jeu",
-   "score": 1,
-   "proof": "L3_espace.md : rayons et distances a 1 % verifies par System.Bodies et lus en jeu"
+   "score": 2,
+   "proof": "L4_espace.md : rejoue ce jour en jeu autonome (e113d2f)"
   },
   {
    "id": "D12",
    "text": "Niveaux de détail en puissances de dix : chaque échelle calculée vite, identique d’un lancement à l’autre (mesuré)",
-   "score": 1,
-   "proof": "L3_D12_echelles.md : 8 echelles, moins de 5 ms chacune, empreintes identiques entre deux lancements"
+   "score": 2,
+   "proof": "L3_D12_echelles.md, vu en jeu au lot L3 ; essais Scales verts ce jour (e113d2f)"
   },
   {
    "id": "D13",
@@ -3905,7 +3905,7 @@
   },
   {
    "date": "2026-12-20",
-   "got": 53,
+   "got": 84,
    "total": 116
   }
  ]

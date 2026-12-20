@@ -26,7 +26,7 @@ namespace PlanetFauna
 			{ TEXT("Tapir"),            EHabitat::Land, Biomes(EPlanetBiome::TropicalForest), 0, 200.0,  2, 100.0,  800.0,  EActivity::Night, 18.0, 32.0, 0.3f },
 			{ TEXT("Wild Boar"),        EHabitat::Land, Biomes(EPlanetBiome::MountainForest), 0, 150.0,  6, 120.0, 1100.0, EActivity::Night,  -5.0, 30.0, 0.3f },
 			{ TEXT("Woolly Mammoth"),   EHabitat::Land, Biomes(EPlanetBiome::Glacier),        0, 550.0, 10, 150.0,  700.0,  EActivity::AllDay,-40.0,  5.0, 0.2f },
-			{ TEXT("Fire Lizard"),      EHabitat::Land, Biomes(EPlanetBiome::Volcanic),       0, 40.0,   3,  60.0,  300.0,  EActivity::Day,   20.0, 55.0, 0.3f },
+			{ TEXT("Fire Lizard"),      EHabitat::Land, Biomes(EPlanetBiome::Volcanic),       0, 40.0,   3,  60.0,  300.0,  EActivity::Day,    0.0, 55.0, 0.45f },
 
 			// --- Air, one bird (or swarm) per emerged biome, up to the great raptors --------------------
 			{ TEXT("Seagull"),          EHabitat::Air, Biomes(EPlanetBiome::Beach),           0, 45.0,  15, 900.0, 1600.0, EActivity::Day,   -5.0, 35.0, 0.45f },
@@ -43,16 +43,16 @@ namespace PlanetFauna
 			{ TEXT("Macaw"),            EHabitat::Air, Biomes(EPlanetBiome::TropicalForest),  0, 85.0,   8, 700.0, 1600.0, EActivity::Day,   20.0, 35.0, 0.3f },
 			{ TEXT("Forest Hawk"),      EHabitat::Air, Biomes(EPlanetBiome::MountainForest),  0, 50.0,   2, 900.0, 2000.0, EActivity::Day,   -5.0, 28.0, 0.25f },
 			{ TEXT("Snow Petrel"),      EHabitat::Air, Biomes(EPlanetBiome::Glacier),         0, 35.0,  20, 850.0, 1700.0, EActivity::AllDay,-45.0, -5.0, 0.3f },
-			{ TEXT("Ash Swift"),        EHabitat::Air, Biomes(EPlanetBiome::Volcanic),        0, 15.0,  12,1100.0, 2200.0, EActivity::Day,   20.0, 55.0, 0.3f },
+			{ TEXT("Ash Swift"),        EHabitat::Air, Biomes(EPlanetBiome::Volcanic),        0, 15.0,  12,1100.0, 2200.0, EActivity::Day,    0.0, 55.0, 0.4f },
 
 			// --- Sea, by depth: surface, seabed, trench ---------------------------------------------------
-			{ TEXT("Blue Whale"),       EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface),                  2500.0,  3, 400.0, 1100.0, EActivity::AllDay, 0.0, 25.0, 0.15f },
-			{ TEXT("Dolphin"),          EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface),                   250.0, 12, 500.0, 1000.0, EActivity::Day,     10.0, 28.0, 0.3f },
-			{ TEXT("Sea Turtle"),       EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface),                   120.0,  1, 150.0,  600.0,  EActivity::AllDay, 18.0, 30.0, 0.3f },
-			{ TEXT("Sardine School"),   EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface),                    15.0,500, 250.0,  700.0,  EActivity::AllDay, 10.0, 24.0, 0.4f },
-			{ TEXT("Great White Shark"),EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface, EDepth::Seabed),    500.0,  1, 300.0, 1600.0, EActivity::AllDay, 12.0, 24.0, 0.2f },
+			{ TEXT("Blue Whale"),       EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface),                  2500.0,  3, 400.0, 1100.0, EActivity::AllDay, 0.0, 34.0, 0.15f },
+			{ TEXT("Dolphin"),          EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface),                   250.0, 12, 500.0, 1000.0, EActivity::Day,     10.0, 35.0, 0.3f },
+			{ TEXT("Sea Turtle"),       EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface),                   120.0,  1, 150.0,  600.0,  EActivity::AllDay, 18.0, 35.0, 0.3f },
+			{ TEXT("Sardine School"),   EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface),                    15.0,500, 250.0,  700.0,  EActivity::AllDay,  6.0, 33.0, 0.4f },
+			{ TEXT("Great White Shark"),EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Surface, EDepth::Seabed),    500.0,  1, 300.0, 1600.0, EActivity::AllDay, 10.0, 33.0, 0.2f },
 			{ TEXT("Deep Sea Crab"),    EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Seabed),                      25.0, 15,  20.0,   60.0,  EActivity::AllDay,  2.0, 10.0, 0.4f },
-			{ TEXT("Flatfish"),         EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Seabed),                      40.0,  3,  30.0,  150.0,  EActivity::AllDay,  5.0, 18.0, 0.35f },
+			{ TEXT("Flatfish"),         EHabitat::Sea, Biomes(EPlanetBiome::Underwater), Depths(EDepth::Seabed),                      40.0,  3,  30.0,  150.0,  EActivity::AllDay,  3.0, 24.0, 0.35f },
 			{ TEXT("Deep Squid"),       EHabitat::Sea, Biomes(EPlanetBiome::Underwater, EPlanetBiome::Trench), Depths(EDepth::Seabed, EDepth::Trench), 150.0, 4, 200.0, 900.0, EActivity::AllDay, 1.0, 6.0, 0.25f },
 			{ TEXT("Anglerfish"),       EHabitat::Sea, Biomes(EPlanetBiome::Trench),     Depths(EDepth::Trench),                      20.0,  1,  10.0,   40.0,  EActivity::AllDay,  1.0,  4.0, 0.3f },
 			{ TEXT("Giant Isopod"),     EHabitat::Sea, Biomes(EPlanetBiome::Trench),     Depths(EDepth::Trench),                      30.0,  1,   5.0,   20.0,  EActivity::AllDay,  1.0,  4.0, 0.3f },
@@ -152,16 +152,31 @@ namespace PlanetFauna
 			return Species.SizeCm < 20.0 ? Ground + 80.0 + 300.0 * U : Ground + FMath::Max(1500.0, Species.SizeCm * 20.0) * (1.0 + U);
 		case EBodyPlan::Swimmer:
 		{
-			const double Top = Water - FMath::Max(60.0, Species.SizeCm * 0.5);
-			const double Bottom = Ground + FMath::Max(50.0, Species.SizeCm * 0.5);
+			// Flatfish lie on the sand.
+			if (FCString::Strstr(Species.Name, TEXT("Flatfish"))) return Ground + Species.SizeCm * 0.12;
+			double Top = Water - FMath::Max(60.0, Species.SizeCm * 0.5);
+			double Bottom = Ground + FMath::Max(50.0, Species.SizeCm * 0.5);
+			// Over the deep, those of the surface keep to the light and those of the bottom keep to it.
+			if (Species.DepthMask & DepthBit(EDepth::Surface)) Bottom = FMath::Max(Bottom, Top - 3000.0 - 2.0 * Species.SizeCm);
+			else Top = FMath::Min(Top, Bottom + 1500.0 + 2.0 * Species.SizeCm);
 			// Too shallow for its size: midway in the water.
 			return Top < Bottom ? 0.5 * (Ground + Water) : FMath::Lerp(Bottom, Top, 0.2 + 0.6 * U);
 		}
 		case EBodyPlan::Crawler:
-			return Species.Medium == EHabitat::Sea ? Ground + Species.SizeCm * 0.25 : Ground;
+			return Ground;
 		default:
 			return Ground;
 		}
+	}
+
+	double WaterTemperature(double SurfaceC, double DepthCm, double OceanDepthCm)
+	{
+		return FMath::Lerp(3.0, SurfaceC, FMath::Exp(-FMath::Max(0.0, DepthCm) / FMath::Max(3000.0, 0.15 * OceanDepthCm)));
+	}
+
+	double LeastDepth(const FSpecies& Species)
+	{
+		return Species.SizeCm < 200.0 ? FMath::Min(100.0, Species.SizeCm) : Species.SizeCm;
 	}
 
 	int32 ShownCount(const FSpecies& Species, int32 Cap)
@@ -174,8 +189,16 @@ namespace PlanetFauna
 		return FMath::Clamp(25.0 / FMath::Sqrt(FMath::Max(1.0, Species.SizeCm)), 1.5, 12.0);
 	}
 
-	double WingAngle(const FSpecies& Species, double TimeSeconds, double Phase)
+	double BeatRate(const FSpecies& Species)
 	{
-		return 5.0 + 35.0 * FMath::Sin(2.0 * PI * (WingRate(Species) * TimeSeconds + Phase));
+		if (BodyPlanOf(Species) == EBodyPlan::Flier) return WingRate(Species);
+		// A stride covers about seven tenths of a body length, as does a stroke of the tail.
+		return FMath::Clamp(Species.CruiseSpeedCms / (0.7 * FMath::Max(1.0, Species.SizeCm)), 0.15, 5.0);
+	}
+
+	double GlideShare(const FSpecies& Species)
+	{
+		if (BodyPlanOf(Species) != EBodyPlan::Flier || Species.SizeCm < 30.0) return 0.0;
+		return FMath::GetMappedRangeValueClamped(FVector2D(30.0, 85.0), FVector2D(0.4, 0.95), Species.SizeCm);
 	}
 }

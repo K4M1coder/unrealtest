@@ -37,9 +37,19 @@ def scenario():
         cam = min(planes, key=lambda v: (v.get_actor_location() - p).length()) if planes else None
         names = [s for s in site['species'].split(',') if s]
         wanted = [s for s in os.environ.get('SPECIES', '').split(',') if s in names]
-        for species in (wanted or names[:3]):
+        for species in (wanted or names[:int(os.environ.get('VIEWS', '3'))]):
             if not cam or fauna.nearest_animal(p, species).length() < 1.0:
                 continue
+            # Close to the animal, so that the ground and the plants around it are the fine ones.
+            a = fauna.nearest_animal(p, species)
+            if (a - p).length() > 6000.0 and planet.ground_at(a) > -5000.0:
+                # The ground is loaded around the view: give it back to the player first, or the player falls.
+                pc.set_view_target_with_blend(pawn, 0.0)
+                comp.teleport_to_direction(planet.direction_at(a + unreal.Vector(1500.0, 0.0, 0.0)))
+                yield 10.0
+                p = pawn.get_actor_location()
+                if fauna.nearest_animal(p, species).length() < 1.0:
+                    continue
             size = fauna.size_of(species)
             arm = cam.get_components_by_class(unreal.SpringArmComponent)[0]
             arm.set_editor_property('target_arm_length', 0.0)
@@ -53,13 +63,22 @@ def scenario():
             pc.set_view_target_with_blend(cam, 0.0)
             # Fliers move metres a second: the camera follows the animal until the picture is taken.
             a = fauna.nearest_animal(p, species)
+            heading = unreal.Vector(1.0, 0.0, 0.0)
             for step in range(11):
+                was = a
                 a = fauna.nearest_animal(a, species)
+                if (a - was).length() > 1.0:
+                    heading = (a - was).normal()
                 up = (a - planet.get_actor_location()).normal()
-                side = unreal.Vector(up.y, -up.x, 0.0).normal() if abs(up.z) < 0.99 else unreal.Vector(1.0, 0.0, 0.0)
-                back = min(max(size * 5.0, 300.0), 4000.0)
-                eye = a - side * back + up * (size * 0.8 + 80.0)
-                rot = unreal.MathLibrary.make_rot_from_x((a - eye).normal())
+                # Three quarters ahead of it, a little above its back.
+                side = (heading.cross(up).normal() * 0.85 + heading * 0.55).normal()
+                back = max(size * 1.9, 26.0)
+                middle = a + up * (size * (0.4 if planet.altitude_at(a) - planet.ground_at(a) < size * 0.2 else 0.0))
+                eye = middle + side * back + up * (size * 0.45)
+                if planet.ground_at(a) < -30.0 and planet.altitude_at(a) < 0.0:
+                    # A sea animal: from its own depth, under the surface.
+                    eye = middle + side * back - up * max(0.0, planet.altitude_at(middle + side * back) + 70.0)
+                rot = unreal.MathLibrary.make_rot_from_x((middle - eye).normal())
                 cam.set_actor_location_and_rotation(eye, rot, False, True)
                 arm.set_world_rotation(rot, False, True)
                 if step == 10:

@@ -1,5 +1,6 @@
 #include "Misc/AutomationTest.h"
 #include "PlanetFauna.h"
+#include "PlanetFaunaModel.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -208,6 +209,11 @@ bool FPlanetFaunaCarryHeightTest::RunTest(const FString&)
 	}
 	const double Crab = CarryHeight(Named(TEXT("Deep Sea Crab")), -3000.0, 0.0, 0.5);
 	TestTrue(TEXT("crab on the sea floor"), Crab >= -3000.0 && Crab < -2900.0);
+	TestTrue(TEXT("a whale over the abyss stays near the surface"), CarryHeight(Named(TEXT("Blue Whale")), -400000.0, 0.0, 0.0) > -12000.0);
+	TestTrue(TEXT("an anglerfish stays near the bottom"), CarryHeight(Named(TEXT("Anglerfish")), -400000.0, 0.0, 1.0) < -396000.0);
+	TestTrue(TEXT("cold in the deep"), WaterTemperature(28.0, 400000.0, 500000.0) < 4.0 && WaterTemperature(28.0, 0.0, 500000.0) == 28.0);
+	TestTrue(TEXT("no whale in five metres of water"), LeastDepth(Named(TEXT("Blue Whale"))) > 2000.0);
+	TestTrue(TEXT("sardines come inshore"), LeastDepth(Named(TEXT("Sardine School"))) < 50.0);
 	// A lake: the surface is the lake's, not the sea's.
 	TestTrue(TEXT("swimmer under a lake surface"), CarryHeight(Named(TEXT("Dolphin")), 5000.0, 5600.0, 1.0) < 5600.0);
 	return true;
@@ -227,16 +233,51 @@ bool FPlanetFaunaShownCountTest::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetFaunaWingTest, "CodexMCPTest.Fauna.Wing", FaunaTestFlags)
 bool FPlanetFaunaWingTest::RunTest(const FString&)
 {
-	double Min = 1e9, Max = -1e9;
-	for (int32 i = 0; i < 200; ++i)
-	{
-		const double A = WingAngle(Named(TEXT("Seagull")), i * 0.01, 0.3);
-		Min = FMath::Min(Min, A);
-		Max = FMath::Max(Max, A);
-	}
-	TestTrue(TEXT("wings beat"), Max - Min > 20.0);
-	TestTrue(TEXT("within 60 degrees"), Max <= 60.0 && Min >= -60.0);
+	TestTrue(TEXT("a lark never glides"), GlideShare(Named(TEXT("Skylark"))) == 0.0);
+	TestTrue(TEXT("a condor mostly glides"), GlideShare(Named(TEXT("Plateau Condor"))) > 0.9);
+	TestTrue(TEXT("a hare steps faster than an elephant"), BeatRate(Named(TEXT("Snow Hare"))) > 4.0 * BeatRate(Named(TEXT("Elephant"))));
 	TestTrue(TEXT("small fliers beat faster"), WingRate(Named(TEXT("Forest Butterfly"))) > WingRate(Named(TEXT("Golden Eagle"))));
+	return true;
+}
+
+// Every species has a whole skin: closed, one body length long, feet on the ground, with sane motion data.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetFaunaModelTest, "CodexMCPTest.Fauna.Model", FaunaTestFlags)
+bool FPlanetFaunaModelTest::RunTest(const FString&)
+{
+	for (int32 s = 0; s < NumSpecies(); ++s)
+	{
+		const FString Name(GetSpecies(s).Name);
+		const PlanetSkin::FMesh M = PlanetFaunaModel::Build(s, 1.f / 50.f);
+		TestTrue(Name + TEXT(" has a skin"), M.Triangles.Num() > 600);
+		FBox3f Box(ForceInit);
+		int32 Wrong = 0, Moving = 0;
+		for (const PlanetSkin::FVertex& V : M.Vertices)
+		{
+			Box += V.Position;
+			const bool bSane = !V.Position.ContainsNaN() && V.Normal.IsNormalized() && FMath::IsFinite(V.Weight.X) && V.Weight.X >= 0.f && V.Weight.X <= 1.f;
+			Wrong += bSane ? 0 : 1;
+			Moving += V.Weight.X > 0.01f ? 1 : 0;
+		}
+		TestEqual(Name + TEXT(": bad vertices"), Wrong, 0);
+		TestTrue(Name + TEXT(" moves"), Moving > M.Vertices.Num() / 50);
+		const EBodyPlan Plan = BodyPlanOf(GetSpecies(s));
+		const double Long = Plan == EBodyPlan::Flier ? Box.GetSize().Y : Box.GetSize().X;
+		TestTrue(FString::Printf(TEXT("%s: length %.2f"), *Name, Long), Long > 0.6 && Long < 1.35);
+		if (Plan == EBodyPlan::Quadruped || Plan == EBodyPlan::Crawler)
+		{
+			TestTrue(FString::Printf(TEXT("%s: feet at %.3f"), *Name, Box.Min.Z), FMath::Abs(Box.Min.Z) < 0.03);
+		}
+		// Closed: every edge is walked as often one way as the other.
+		TMap<uint64, int32> Edges;
+		for (int32 t = 0; t < M.Triangles.Num(); ++t)
+		{
+			const uint32 A = M.Triangles[t], B = M.Triangles[t - t % 3 + (t + 1) % 3];
+			Edges.FindOrAdd((uint64(FMath::Min(A, B)) << 32) | FMath::Max(A, B)) += A < B ? 1 : -1;
+		}
+		int32 Open = 0;
+		for (const TPair<uint64, int32>& E : Edges) Open += E.Value != 0 ? 1 : 0;
+		TestEqual(Name + TEXT(": open edges"), Open, 0);
+	}
 	return true;
 }
 

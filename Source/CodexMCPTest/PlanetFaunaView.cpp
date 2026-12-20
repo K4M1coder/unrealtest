@@ -1,85 +1,14 @@
 #include "PlanetFaunaView.h"
 #include "PlanetFauna.h"
+#include "PlanetFaunaModel.h"
 #include "PlanetShape.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
-#include "Materials/MaterialInstanceDynamic.h"
 
 using namespace PlanetFauna;
 
 namespace
 {
-	enum class EShape : uint8 { Cube, Sphere, Cylinder };
-
-	/** One part of a body: a basic shape, its place and size in the animal's frame, in body lengths. */
-	struct FPartSpec
-	{
-		EShape Shape;
-		FVector Offset;
-		FVector Size;
-	};
-
-	// Parts by body plan. Quadruped: body, head, four legs. Flier: body, left wing, right wing.
-	// Swimmer: body, tail. Crawler: body.
-	const FPartSpec QuadrupedParts[] = {
-		{ EShape::Cube,     FVector(0.0, 0.0, 0.62),    FVector(0.60, 0.22, 0.25) },
-		{ EShape::Sphere,   FVector(0.38, 0.0, 0.82),   FVector(0.25, 0.12, 0.14) },
-		{ EShape::Cylinder, FVector(0.22, 0.08, 0.25),  FVector(0.06, 0.06, 0.45) },
-		{ EShape::Cylinder, FVector(0.22, -0.08, 0.25), FVector(0.06, 0.06, 0.45) },
-		{ EShape::Cylinder, FVector(-0.22, 0.08, 0.25), FVector(0.06, 0.06, 0.45) },
-		{ EShape::Cylinder, FVector(-0.22, -0.08, 0.25),FVector(0.06, 0.06, 0.45) },
-	};
-	const FPartSpec FlierParts[] = {
-		{ EShape::Sphere, FVector(0.0, 0.0, 0.0),   FVector(0.35, 0.12, 0.12) },
-		{ EShape::Cube,   FVector(0.0, 0.24, 0.0),  FVector(0.22, 0.45, 0.02) },
-		{ EShape::Cube,   FVector(0.0, -0.24, 0.0), FVector(0.22, 0.45, 0.02) },
-	};
-	const FPartSpec SwimmerParts[] = {
-		{ EShape::Sphere, FVector(0.0, 0.0, 0.0),   FVector(0.80, 0.22, 0.30) },
-		{ EShape::Cube,   FVector(-0.45, 0.0, 0.0), FVector(0.15, 0.02, 0.25) },
-	};
-	const FPartSpec CrawlerParts[] = {
-		{ EShape::Sphere, FVector(0.0, 0.0, 0.15), FVector(1.0, 0.7, 0.3) },
-	};
-
-	TArrayView<const FPartSpec> PartsOf(EBodyPlan Plan)
-	{
-		switch (Plan)
-		{
-		case EBodyPlan::Quadruped: return QuadrupedParts;
-		case EBodyPlan::Flier: return FlierParts;
-		case EBodyPlan::Swimmer: return SwimmerParts;
-		default: return CrawlerParts;
-		}
-	}
-
-	UStaticMesh* MeshOf(EShape Shape)
-	{
-		switch (Shape)
-		{
-		case EShape::Cube: return LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
-		case EShape::Sphere: return LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
-		default: return LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-		}
-	}
-
-	/** A plausible coat, plumage or scale colour, the same for a species everywhere. */
-	FLinearColor ColorOf(const FSpecies& S)
-	{
-		const FString Name(S.Name);
-		if (Name.Contains(TEXT("Crab")) || Name.Contains(TEXT("Fire"))) return FLinearColor(0.45f, 0.08f, 0.03f);
-		if (Name.Contains(TEXT("Snow")) || Name.Contains(TEXT("Gull")) || Name.Contains(TEXT("Petrel"))) return FLinearColor(0.8f, 0.8f, 0.78f);
-		if (Name.Contains(TEXT("Macaw"))) return FLinearColor(0.6f, 0.05f, 0.03f);
-		if (Name.Contains(TEXT("Butterfly"))) return FLinearColor(0.75f, 0.45f, 0.05f);
-		if (Name.Contains(TEXT("Mammoth")) || Name.Contains(TEXT("Yak"))) return FLinearColor(0.18f, 0.1f, 0.05f);
-		if (Name.Contains(TEXT("Elephant")) || Name.Contains(TEXT("Whale")) || Name.Contains(TEXT("Shark")) || Name.Contains(TEXT("Dolphin")))
-			return FLinearColor(0.2f, 0.21f, 0.23f);
-		if (S.Medium == EHabitat::Sea) return FLinearColor(0.35f, 0.4f, 0.45f);
-		if (S.Medium == EHabitat::Air) return FLinearColor(0.25f, 0.2f, 0.15f);
-		const float Tint = float(GetTypeHash(Name) % 100) / 100.f;
-		return FMath::Lerp(FLinearColor(0.25f, 0.15f, 0.07f), FLinearColor(0.45f, 0.33f, 0.2f), Tint);
-	}
-
 	uint32 Mix(uint32 A, uint32 B)
 	{
 		return HashCombineFast(A * 2654435761u, B + 0x9e3779b9u);
@@ -109,7 +38,7 @@ FVector UPlanetFaunaComponent::NearestAnimal(FVector World, const FString& Name)
 	for (const TPair<int32, FBody>& Pair : Bodies)
 	{
 		if (!Name.IsEmpty() && !FString(GetSpecies(Pair.Key).Name).Contains(Name)) continue;
-		const UInstancedStaticMeshComponent* Trunk = Pair.Value.Parts.Num() > 0 ? Pair.Value.Parts[0].Get() : nullptr;
+		const UInstancedStaticMeshComponent* Trunk = Pair.Value.Skin;
 		if (!Trunk) continue;
 		for (int32 i = 0; i < Trunk->GetInstanceCount(); ++i)
 		{
@@ -132,25 +61,20 @@ UPlanetFaunaComponent::FBody& UPlanetFaunaComponent::BodyFor(int32 Species)
 	if (FBody* Found = Bodies.Find(Species)) return *Found;
 	FBody& Body = Bodies.Add(Species);
 	const FSpecies& S = GetSpecies(Species);
-	UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
-	UMaterialInstanceDynamic* Coat = Base ? UMaterialInstanceDynamic::Create(Base, this) : nullptr;
-	if (Coat) Coat->SetVectorParameterValue(TEXT("Color"), ColorOf(S));
-	for (const FPartSpec& Part : PartsOf(BodyPlanOf(S)))
-	{
-		UInstancedStaticMeshComponent* C = NewObject<UInstancedStaticMeshComponent>(GetOwner(), NAME_None, RF_Transient);
-		C->SetMobility(EComponentMobility::Movable);
-		C->SetStaticMesh(MeshOf(Part.Shape));
-		if (Coat) C->SetMaterial(0, Coat);
-		C->SetupAttachment(this);
-		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		C->SetCanEverAffectNavigation(false);
-		C->SetCastShadow(S.SizeCm >= 100.0);
-		C->SetCullDistances(0, int32(FMath::Clamp(S.SizeCm * 400.0, 3000.0, Range)));
-		C->RegisterComponent();
-		Body.Parts.Add(C);
-	}
-	Body.Pending.SetNum(Body.Parts.Num());
-	Body.LastUsed.Init(0, Body.Parts.Num());
+	const FString Name = PlanetFaunaModel::AssetName(Species);
+	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *(TEXT("/Game/ProceduralPlanet/Explorer/Fauna/") + Name + TEXT(".") + Name));
+	if (!Mesh) return Body;
+	UInstancedStaticMeshComponent* C = NewObject<UInstancedStaticMeshComponent>(GetOwner(), NAME_None, RF_Transient);
+	C->SetMobility(EComponentMobility::Movable);
+	C->SetStaticMesh(Mesh);
+	C->SetNumCustomDataFloats(4);
+	C->SetupAttachment(this);
+	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	C->SetCanEverAffectNavigation(false);
+	C->SetCastShadow(S.SizeCm >= 10.0);
+	C->SetCullDistances(0, int32(FMath::Clamp(S.SizeCm * 400.0, 3000.0, Range)));
+	C->RegisterComponent();
+	Body.Skin = C;
 	return Body;
 }
 
@@ -189,12 +113,21 @@ void UPlanetFaunaComponent::Refresh(const FPlanetShape& Shape, const FVector& Lo
 		const double Slope = FVector::DotProduct(Shape.Normal(F.Dir, 150.0), F.Dir);
 		const EPlanetBiome Biome = Shape.Biome(F.Dir, H, Shape.Weights(F.Dir, H, Slope), Slope);
 		const double Temperature = Shape.Climate(F.Dir, FMath::Max(H, Water)).TemperatureC;
-		SpeciesInCell(Shape.Seed, F.Id, Biome, Temperature, DepthAt(Biome, H, Shape.OceanDepth), Here);
+		const EDepth Depth = DepthAt(Biome, H, Shape.OceanDepth);
+		const bool bSea = Biome == EPlanetBiome::Underwater || Biome == EPlanetBiome::Trench;
+		SpeciesInCell(Shape.Seed, F.Id, Biome, bSea ? WaterTemperature(Temperature, Depth == EDepth::Surface ? 0.0 : Water - H, Shape.OceanDepth) : Temperature, Depth, Here);
+		if (bSea && Depth != EDepth::Surface)
+		{
+			// The open sea: those of the surface swim above those of the bottom.
+			TArray<int32> Above;
+			SpeciesInCell(Shape.Seed, F.Id, EPlanetBiome::Underwater, Temperature, EDepth::Surface, Above);
+			for (int32 Species : Above) Here.AddUnique(Species);
+		}
 		for (int32 Species : Here)
 		{
 			if (Next.Num() >= MaxGroups) break;
 			// Sea animals keep to the sea: a river or a lake bed also reads as under water.
-			if (GetSpecies(Species).Medium == EHabitat::Sea && Water > 50.0) continue;
+			if (GetSpecies(Species).Medium == EHabitat::Sea && (Water > 50.0 || H > Water - LeastDepth(GetSpecies(Species)))) continue;
 			FGroup& G = Next.AddDefaulted_GetRef();
 			G.Species = Species;
 			G.Seed = int32(Mix(uint32(F.Id) ^ uint32(F.Id >> 32), uint32(Species)));
@@ -213,44 +146,6 @@ void UPlanetFaunaComponent::Refresh(const FPlanetShape& Shape, const FVector& Lo
 		}
 	}
 	Groups = MoveTemp(Next);
-}
-
-void UPlanetFaunaComponent::AddAnimal(FBody& Body, int32 Species, const FTransform& Animal, double TimeSeconds, double Phase)
-{
-	const FSpecies& S = GetSpecies(Species);
-	const EBodyPlan Plan = BodyPlanOf(S);
-	const TArrayView<const FPartSpec> Parts = PartsOf(Plan);
-	const double L = S.SizeCm;
-	for (int32 p = 0; p < Parts.Num() && p < Body.Pending.Num(); ++p)
-	{
-		const FPartSpec& Part = Parts[p];
-		FQuat Turn = FQuat::Identity;
-		FVector Offset = Part.Offset * L;
-		if (Plan == EBodyPlan::Flier && p > 0)
-		{
-			// Wings hinge at the body's side.
-			const double Side = p == 1 ? 1.0 : -1.0;
-			Turn = FQuat(FVector::ForwardVector, FMath::DegreesToRadians(WingAngle(S, TimeSeconds, Phase)) * -Side);
-			Offset = Turn.RotateVector(Offset);
-		}
-		else if (Plan == EBodyPlan::Quadruped && p >= 2)
-		{
-			// Legs swing from the hip, diagonal pairs together.
-			const double Stride = 2.0 * PI * (S.CruiseSpeedCms / FMath::Max(30.0, L) * TimeSeconds + Phase);
-			const double Pair = (p == 2 || p == 5) ? 0.0 : PI;
-			Turn = FQuat(FVector::RightVector, FMath::DegreesToRadians(22.0 * FMath::Sin(Stride + Pair)));
-			const FVector Hip = Offset + FVector(0.0, 0.0, Part.Size.Z * L * 0.5);
-			Offset = Hip + Turn.RotateVector(FVector(0.0, 0.0, -Part.Size.Z * L * 0.5));
-		}
-		else if (Plan == EBodyPlan::Swimmer && p == 1)
-		{
-			const double Beat = 25.0 * FMath::Sin(2.0 * PI * (WingRate(S) * 0.5 * TimeSeconds + Phase));
-			Turn = FQuat(FVector::UpVector, FMath::DegreesToRadians(Beat));
-			Offset = Turn.RotateVector(Offset);
-		}
-		const FTransform Local(Turn, Offset, Part.Size * L / 100.0);
-		Body.Pending[p].Add(Local * Animal);
-	}
 }
 
 void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& LocalView, double TimeSeconds)
@@ -272,7 +167,8 @@ void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& Loc
 
 	for (TPair<int32, FBody>& Pair : Bodies)
 	{
-		for (TArray<FTransform>& P : Pair.Value.Pending) P.Reset();
+		Pair.Value.Pending.Reset();
+		Pair.Value.Beats.Reset();
 	}
 
 	// A few ground heights each frame: animals follow the relief without sampling it for all of them at once.
@@ -307,12 +203,13 @@ void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& Loc
 			if (S.Medium == EHabitat::Air) Height = FMath::Max(Height, G.Ground[m] + 40.0);
 			// Land animals never stand in the sea, sea animals never leave it.
 			if (bWalks && G.Ground[m] < G.Water) continue;
-			if (S.Medium == EHabitat::Sea && G.Ground[m] > G.Water - FMath::Min(100.0, S.SizeCm * 0.3)) continue;
+			if (S.Medium == EHabitat::Sea && G.Ground[m] > G.Water - LeastDepth(S)) continue;
 			const FVector Position = Dir * (Shape.Radius + Height) - Origin;
 			FVector Forward = (Ahead - Dir) - Dir * FVector::DotProduct(Ahead - Dir, Dir);
 			if (!Forward.Normalize()) Forward = G.Along;
 			const FQuat Facing = FRotationMatrix::MakeFromXZ(Forward, Dir).ToQuat();
-			AddAnimal(Body, G.Species, FTransform(Facing, Position), TimeSeconds, double(G.Spread[m]));
+			Body.Pending.Add(FTransform(Facing, Position, FVector(S.SizeCm / 100.0)));
+			Body.Beats.Add(G.Spread[m]);
 			++AnimalCount;
 		}
 	}
@@ -321,26 +218,33 @@ void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& Loc
 	for (TPair<int32, FBody>& Pair : Bodies)
 	{
 		FBody& Body = Pair.Value;
-		for (int32 p = 0; p < Body.Parts.Num(); ++p)
+		UInstancedStaticMeshComponent* C = Body.Skin;
+		if (!C) continue;
+		const FSpecies& S = GetSpecies(Pair.Key);
+		// The instance count only grows, by blocks: the spare ones shrink to nothing. Clearing and adding
+		// instances every few frames upset the renderer (instance data read while written, 2026-12-19).
+		TArray<FTransform>& Want = Body.Pending;
+		const FTransform Spare(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector);
+		const int32 Used = Want.Num(), Have = C->GetInstanceCount();
+		if (Used > Have)
 		{
-			UInstancedStaticMeshComponent* C = Body.Parts[p];
-			if (!C) continue;
-			// The instance count only grows, by blocks: the spare ones shrink to nothing. Clearing and adding
-			// instances every few frames upset the renderer (instance data read while written, 2026-12-19).
-			TArray<FTransform>& Want = Body.Pending[p];
-			const int32 Have = C->GetInstanceCount();
-			if (Want.Num() > Have)
-			{
-				const int32 Grow = Align(Want.Num(), 32) - Have;
-				TArray<FTransform> Spare;
-				Spare.Init(FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector), Grow);
-				C->AddInstances(Spare, false, false);
-			}
-			const int32 Used = Want.Num();
-			Want.SetNum(C->GetInstanceCount());
-			for (int32 i = Used; i < Want.Num(); ++i) Want[i] = FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector);
-			if (Want.Num() > 0 && (Used > 0 || Body.LastUsed[p] > 0)) C->BatchUpdateInstancesTransforms(0, Want, false, false, true);
-			Body.LastUsed[p] = Used;
+			TArray<FTransform> More;
+			More.Init(Spare, Align(Used, 32) - Have);
+			C->AddInstances(More, false, false);
+			Body.Told.Init(-1.f, C->GetInstanceCount());
 		}
+		// Limbs move in the material: it needs each animal's place in the cycle, its pace, how much it glides, and whether the weather reaches it.
+		const float Pace = float(BeatRate(S)), Glide = float(GlideShare(S));
+		for (int32 i = 0; i < Used; ++i)
+		{
+			if (Body.Told[i] == Body.Beats[i]) continue;
+			Body.Told[i] = Body.Beats[i];
+			const float Data[4] = { Body.Beats[i], Pace * (0.9f + 0.2f * Body.Beats[i]), Glide, S.Medium == EHabitat::Sea ? 0.f : 1.f };
+			C->SetCustomData(i, MakeArrayView(Data), false);
+		}
+		Want.Reserve(C->GetInstanceCount());
+		while (Want.Num() < C->GetInstanceCount()) Want.Add(Spare);
+		if (Want.Num() > 0 && (Used > 0 || Body.LastUsed > 0)) C->BatchUpdateInstancesTransforms(0, Want, false, true, true);
+		Body.LastUsed = Used;
 	}
 }

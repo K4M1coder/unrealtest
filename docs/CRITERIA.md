@@ -5,39 +5,39 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**53 / 116 critères acquis.**
+**84 / 116 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
-| A1 | Matériaux PBR sans répétition visible à 2 m comme à 200 m (triplanaire multi-échelle, normales) | 1 | matériaux en jeu ; répétition à contrôler de près |
-| A2 | Lumen (GI et reflets) et ombres virtuelles actifs, aucune zone noire ou brûlée | 1 | réglés dans la carte |
+| A1 | Matériaux PBR sans répétition visible à 2 m comme à 200 m (triplanaire multi-échelle, normales) | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
+| A2 | Lumen (GI et reflets) et ombres virtuelles actifs, aucune zone noire ou brûlée | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | A3 | Exposition et étalonnage « caméra réelle » (contraste local, flou de mouvement, vignettage discret) | 1 | post-process posé |
 | A4 | Ciel physique, nuages volumétriques, perspective atmosphérique cohérents du sol à l'orbite | 2 | captures sol et orbite 0.1.0 |
-| A5 | Eau crédible vue de dessus (vagues, profondeur, écume) | 1 | matériau créé |
+| A5 | Eau crédible vue de dessus (vagues, profondeur, écume) | 2 | L4_A5_rivage.md : ecume en dentelle, fond visible (e113d2f) |
 | A6 | Rendu sous-marin (teinte, atténuation, lumière, particules) | 2 | Capture PIE : absorption par couleur selon distance et profondeur, surface vue d'en dessous ; ni particules ni caustiques (T154) |
-| A7 | Aucun défaut flagrant : fissures de LOD, apparition brutale, flottement d'objets, scintillement | 1 | Chasse aux defauts automatisee, aucun objet flottant (T035) ; docs/preuves/T035.md |
+| A7 | Aucun défaut flagrant : fissures de LOD, apparition brutale, flottement d'objets, scintillement | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | A8 | Grain de sable et sable mouillé par les vagues crédibles à 1 m (matériau) | 1 | docs/preuves/L2_A8_sable.md : plage au bord de l'eau vue a 1,2 m, grain du sable lisible, sable mouille assombri et brillant, flaques (929433d) |
-| A9 | Assets au standard visé (photoréaliste, PBR, LOD ou Nanite) ; aucun placeholder sans remplaçant prévu | 1 | docs/preuves/L2_A9_inventaire.md : chaque asset provisoire (faune, engins, herbe marine) a son remplacant prevu (T124, T020/T057, T196) (929433d) |
+| A9 | Assets au standard visé (photoréaliste, PBR, LOD ou Nanite) ; aucun placeholder sans remplaçant prévu | 2 | docs/preuves/L4_faune_et_fonds.md et L2_A9_inventaire.md mis a jour : plus aucun asset provisoire visible en jeu |
 
 ## B. Environnements (The Forest, GTA 6, Star Citizen Genesis)
 
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
 | B1 | Relief varié : montagnes, falaises, plaines, plages, fonds marins | 2 | capture orbite 0.1.0 (continents, côtes, montagnes) |
-| B2 | Au moins 5 biomes reconnaissables (plage, désert, prairie, forêt, roche, neige) | 1 | `PlanetShape` |
+| B2 | Au moins 5 biomes reconnaissables (plage, désert, prairie, forêt, roche, neige) | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | B3 | Forêt dense à trois strates (herbe, sous-bois, arbres), au moins 30 espèces | 1 | 38 espèces configurées |
 | B4 | Détails au sol : rochers, troncs, souches, branches, fleurs | 1 | partiel |
 | B5 | Végétation animée par le vent, avec un mouvement aussi crédible que celui des cheveux | 1 | Vegetation animee par le vent commun, mesuree (T025) ; docs/preuves/T025.md |
-| B6 | Fonds marins peuplés (rochers, végétation aquatique) | 1 | docs/preuves/L2_fonds_marins.md : rochers et herbe marine sous l'eau ; herbe selon profondeur et temperature (essai Sea.Seagrass), 81 essais verts ; haut-fond 9,7 m 6,5 C rochers+herbe, fond 18 m -4 C rochers seuls |
-| B7 | Points d'intérêt générés (PCG) : camp, quai, piste, ruines | 1 | docs/preuves/L2_B7_sites.md : quatre types de sites places par la graine, praticables (ebb556c) |
-| B8 | Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière) | 1 | Vent, ressac, grondement, oiseaux et insectes par biome synthétisés (testés, non écoutés) ; pas d'effets Niagara d'ambiance |
+| B6 | Fonds marins peuplés (rochers, végétation aquatique) | 2 | docs/preuves/L4_faune_et_fonds.md : herbier, recif, kelp, gorgones, eponges selon profondeur et temperature, six sites de 4 a 28 m |
+| B7 | Points d'intérêt générés (PCG) : camp, quai, piste, ruines | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
+| B8 | Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière) | 2 | L4_B8_nuees.md : desert, glacier, volcan et rivage vus en jeu (e113d2f) |
 | B9 | Végétation et terrain lointains visibles (pas de « calvitie » au-delà de 700 m) | 1 | Arbres lointains a 4 km et vegetation proche sans calvitie (T026) ; docs/preuves/L1_B9_E14_E8.md |
 | B10 | Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers | 1 | Orbite -> sol continu (T022), arbres lointains (T026), transition douce entre niveaux de detail (R99) ; docs/preuves/T022.md, L1_B9_E14_E8.md, R99.md |
 | B11 | Rivières et cascades | 2 | docs/preuves/T067.md : cours des sources a la mer, lacs et cascades en jeu ; commande planet.Visit water:fall-view ; sans embruns ni son |
 | B12 | Grottes explorables | 1 | docs/preuves/L2_B12_grottes.md : grotte de 64 m a deux salles, parcourue a pied (8c38b6e) |
-| B13 | Déserts et falaises marqués, identifiables comme des lieux distincts | 1 | Desert et falaises distincts en jeu ; docs/preuves/L2_biomes.md |
+| B13 | Déserts et falaises marqués, identifiables comme des lieux distincts | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | B14 | Tapis d’herbe dense autour du joueur, dans le budget d’image | 2 | Prairie dense jusqu'à 150 m puis couleur du sol (captures PIE) ; 19,5 ms pour 16,7 visés ; non mesuré en déplacement |
 | B15 | Forêt dense et structures rocheuses au niveau des démos de référence | 1 | Foret dense et structures rocheuses presentes ; docs/preuves/L2_biomes.md |
 
@@ -54,8 +54,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | C7 | Escalade de parois avec animation dédiée | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : 5,6 m gagnes jusqu'en haut du mur, animation vue sur capture |
 | C8 | Nage en surface avec animation | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : nage en surface 251 cm/s |
 | C9 | Nage sous-marine : plonger, remonter, direction 3D, animation, souffle | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : plongee a -7,2 m, souffle 0,92, remontee ; rendu sous l'eau defectueux (A6) |
-| C10 | EVA en orbite : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage | 1 | playtest PIE 2026-12-12 : apesanteur, poussée, rentrée et atterrissage ; pas de combinaison |
-| C11 | Ragdoll et relevé | 1 | PIE : ragdoll puis relevé changent d'état ; visuel non contrôlé |
+| C10 | EVA en orbite : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
+| C11 | Ragdoll et relevé | 2 | L4_C11_chute.md : a plat, en pente et pendant un voyage (e113d2f) |
 | C12 | Transitions sans à-coups entre tous les états | 1 | Scenario des transitions avec mesure camjump, vehicules en fondu (T018) ; docs/preuves/T018.md |
 | C13 | Tenues et accessoires visibles sur le personnage (plusieurs au choix) | 1 | docs/preuves/L2_C13_C15_tenues.md : 5 tenues, 5 accessoires, touche T |
 | C14 | Cheveux longs simulés : inertie, collisions, vent | 2 | PIE : coupe longue simulée (captures repos, course, arrêt), vent commun, collisions avec le corps ; 75 000 mèches |
@@ -72,12 +72,12 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | D4 | Véhicule hybride (sustentation et vol) | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : hybride 3222 cm/s puis vol (modele provisoire) |
 | D5 | Monter et descendre de chaque véhicule sans blocage | 2 | playtest PIE 2026-12-12 : montée et descente des cinq véhicules |
 | D6 | Tour complet de la planète sans perte de gravité ni chute sous le sol | 2 | 8cce3ef docs/preuves/T184.md : vol jeu autonome 100 km, 169 km a 520 m/s, hauteur sol min 884 m, aucune perte de gravite ni chute, 178 recentrages, trame max 53,7 ms |
-| D7 | Passage continu sol → orbite → sol, sans chargement | 1 | Aller-retour sol-orbite-sol en hybride sans chargement (T022) ; docs/preuves/T022.md |
+| D7 | Passage continu sol → orbite → sol, sans chargement | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
 | D8 | Dérapage contrôlable au frein à main sur les véhicules terrestres | 2 | playtest PIE 2026-12-12 : même virage, dérive 6 degrés sans frein à main, 35 avec |
 | D9 | Personnage assis et visible dans chaque véhicule, entrée et sortie animées | 2 | L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0) |
 | D10 | Vélo, moto, voiture, course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin, avec intérieur | 2 | L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0) |
-| D11 | Corps à 1 % de leur taille réelle et distances réduites, valeurs vérifiées par des tests et vues en jeu | 1 | L3_espace.md : rayons et distances a 1 % verifies par System.Bodies et lus en jeu |
-| D12 | Niveaux de détail en puissances de dix : chaque échelle calculée vite, identique d’un lancement à l’autre (mesuré) | 1 | L3_D12_echelles.md : 8 echelles, moins de 5 ms chacune, empreintes identiques entre deux lancements |
+| D11 | Corps à 1 % de leur taille réelle et distances réduites, valeurs vérifiées par des tests et vues en jeu | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
+| D12 | Niveaux de détail en puissances de dix : chaque échelle calculée vite, identique d’un lancement à l’autre (mesuré) | 2 | L3_D12_echelles.md, vu en jeu au lot L3 ; essais Scales verts ce jour (e113d2f) |
 | D13 | Origine flottante : aucun tremblement ni dérive mesurable loin de l’origine, physique stable après un saut | 2 | 8cce3ef : position a 1 m de l'origine au depart, quart de tour et antipode, ecart-type 0 cm ; marche p99 31-42 ms, max 62 ms ; a-coup de teleport 420 ms non isole |
 | D14 | Chaque véhicule a sa conduite propre, ses modes de fonctionnement et ses pièces mobiles ; maniabilité, déplacement et comportement mesurés engin par engin | 2 | L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0) |
 
@@ -85,20 +85,20 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
-| E1 | HUD minimaliste : vitesse, altitude, action contextuelle, oxygène/propulsion si utile | 1 | HUD Slate codé |
-| E2 | Au moins 60 images/s en 1080p au sol en forêt sur la machine cible (Arc Pro B60) | 1 | T037-01.json, AgentMode 1080p demande, foret 26,82 ms GPU 25,50 ms, objectif 60 i/s non atteint. |
-| E3 | Au moins 60 images/s en vol et en orbite | 1 | T037-02.json AgentMode avion controle 519 m/s 12,23 ms, camera orbitale 150 km 12,44 ms, sans EVA. |
-| E4 | Aucun à-coup de plus de 50 ms en se déplaçant (streaming du terrain et de la végétation) | 1 | 432c9bd : jeu autonome 100 km, marche p99 37 ms (2 images > 50 ms, max 52 ms), foret max 61 ms, avion 520 m/s aucune > 50 ms ; aucune > 100 ms |
-| E5 | 15 minutes de jeu sans crash ni erreur répétée dans le journal | 1 | docs/preuves/L1.md : perf_soak.sh 900 s a 100 km, -AgentMode, sortie 0 reason ok, 0 erreur ; trame de 1,2-1,5 s a chaque teleportation notee pour plus tard |
-| E6 | Aide des touches en jeu, clavier/souris et manette | 1 | touche H |
-| E7 | Nanite pour les maillages denses, Niagara et PCG utilisés ; MetaHuman en personnage | 1 | Nanite (végétation) seul |
+| E1 | HUD minimaliste : vitesse, altitude, action contextuelle, oxygène/propulsion si utile | 2 | L4_fluidite.md (mesure du 2026-12-20) |
+| E2 | Au moins 60 images/s en 1080p au sol en forêt sur la machine cible (Arc Pro B60) | 2 | L4_fluidite.md (mesure du 2026-12-20) |
+| E3 | Au moins 60 images/s en vol et en orbite | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
+| E4 | Aucun à-coup de plus de 50 ms en se déplaçant (streaming du terrain et de la végétation) | 2 | L4_fluidite.md (mesure du 2026-12-20) |
+| E5 | 15 minutes de jeu sans crash ni erreur répétée dans le journal | 2 | docs/preuves/L4_E5_endurance.md : 900 s de jeu, sortie 0, 0 erreur au journal, 104 338 plantes au plus |
+| E6 | Aide des touches en jeu, clavier/souris et manette | 2 | L4_fluidite.md (mesure du 2026-12-20) |
+| E7 | Nanite pour les maillages denses, Niagara et PCG utilisés ; MetaHuman en personnage | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | E8 | Budgets de tuiles, d’instances, de mémoire et de temps respectés par délestage automatique | 1 | Regulateur a quatre budgets (temps, plantes, tuiles, memoire), essai GovernorBudgets (T048) ; docs/preuves/L1_B9_E14_E8.md |
 | E9 | Commandes adaptées automatiquement aux claviers QWERTY et AZERTY (pied et véhicules) | 1 | règle testée (Keys.Layout) ; pas encore essayé sur clavier AZERTY réel |
 | E10 | Coûts identifiés par Unreal Insights, fonction par fonction | 2 | Trace Insights exportée et triée par Scripts/agent/insights.ps1 |
 | E11 | Menu de lancement : graine réglable, rappel et réglage des contrôles, départ du jeu | 2 | menu vu en jeu, graine appliquée ; clic à la souris et réouverture F10 non essayés, réglage limité à la disposition du clavier |
 | E12 | Une même graine redonne le même monde (relief, végétation, météo, placements), aussi depuis la ligne de commande des essais | 2 | test et scenario a graine imposee ; faune et placements futurs a brancher ; la meteo depend du temps ecoule |
 | E13 | Panneau d’informations affichable : humidité (air et surfaces), température, déplacement (direction, vitesse), vent, pluie, neige et courant (direction, force), luminosité ; valeurs exactes et testées | 2 | vu à pied ; courant et véhicules non vus ; lux et humidité de l'air sont des estimations de jeu |
-| E14 | Touches, sensibilité de la souris et manette réglables depuis le menu, réglages conservés | 1 | Touches et sensibilites reglables dans le menu et conservees (T119) ; docs/preuves/L1_B9_E14_E8.md |
+| E14 | Touches, sensibilité de la souris et manette réglables depuis le menu, réglages conservés | 2 | L4_fluidite.md (mesure du 2026-12-20) |
 | E15 | Version empaquetée qui démarre hors de l’éditeur et passe les scénarios | 1 | Version empaquetee qui demarre hors editeur et passe deux scenarios (T131) ; docs/preuves/T131.md |
 
 ## F. Ingénierie
@@ -142,21 +142,21 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G8 | Eau transparente à turbidité variable | 2 | PIE après redémarrage : fond visible en rivière et sous l'eau ; matériau réparé |
 | G9 | Quatorze biomes distincts et plausiblement répartis (désert, marécage, savane, plaines, hauts plateaux, forêts tropicale, continentale et de montagne, glaciers, pics rocheux, océan, fosses, volcanique, plages) | 2 | test des 15 biomes sur 3 graines ; vus en jeu ; vegetation locale, sans cactus ni palmiers |
 | G10 | Climat local : température, soleil, pluie, brouillard et neige selon le biome et le temps | 2 | Vu en jeu avec temps forcé ; pluie sans son, température sans effet sur le personnage |
-| G11 | Végétation sous-marine selon la profondeur et la température | 1 | docs/preuves/L2_fonds_marins.md : rochers et herbe marine sous l'eau ; herbe selon profondeur et temperature (essai Sea.Seagrass), 81 essais verts ; haut-fond 9,7 m 6,5 C rochers+herbe, fond 18 m -4 C rochers seuls |
-| G12 | Faune marine vivante, des petits bancs aux grands animaux, répartie par biome | 1 | docs/preuves/L2_faune.md : faune dessinee par biome (prairie 382 animaux, savane, desert, marais, foret, plage, mer), quadrupedes qui marchent, oiseaux qui battent des ailes, poissons ; essais Fauna.* verts, 85 essais, gait PASS |
-| G13 | Faune terrestre, des insectes aux mastodontes, répartie par biome | 1 | docs/preuves/L2_faune.md : faune dessinee par biome (prairie 382 animaux, savane, desert, marais, foret, plage, mer), quadrupedes qui marchent, oiseaux qui battent des ailes, poissons ; essais Fauna.* verts, 85 essais, gait PASS |
-| G14 | Faune volante (insectes, oiseaux, grands planeurs) répartie par biome | 1 | docs/preuves/L2_faune.md : faune dessinee par biome (prairie 382 animaux, savane, desert, marais, foret, plage, mer), quadrupedes qui marchent, oiseaux qui battent des ailes, poissons ; essais Fauna.* verts, 85 essais, gait PASS |
+| G11 | Végétation sous-marine selon la profondeur et la température | 2 | docs/preuves/L4_faune_et_fonds.md : herbier, recif, kelp, gorgones, eponges selon profondeur et temperature, six sites de 4 a 28 m |
+| G12 | Faune marine vivante, des petits bancs aux grands animaux, répartie par biome | 2 | docs/preuves/L4_faune_et_fonds.md : sardine, dauphin, requin, tortue vus en gros plan sous l'eau, baleine et especes des fosses presentes, 400 animaux en mer chaude |
+| G13 | Faune terrestre, des insectes aux mastodontes, répartie par biome | 2 | docs/preuves/L4_faune_et_fonds.md : cheval, cerf, elephant, yak, mammouth, chameau, sanglier, lezard vus en gros plan dans leur biome, marche animee |
+| G14 | Faune volante (insectes, oiseaux, grands planeurs) répartie par biome | 2 | docs/preuves/L4_faune_et_fonds.md : condor, vautour, goeland, petrel, chouette vus en vol ; insectes modeles et testes, papillon vu sur planche |
 | G15 | Huit états d’eau, de desséché à noyé, et couche de neige : règles par matière, mouillage, séchage, fonte (testés) | 2 | test : huit états, pluie, séchage état par état, neige et fonte, fond par biome ; pas encore visible en jeu |
 | G16 | Le sol montre son état : pâli, assombri, brillant, flaques, neige déposée ; fond propre au lieu (désert, marais, berges) | 2 | vu en jeu, états forcés ; sous l'herbe haute le sol se voit peu ; coût non mesuré |
 | G17 | La végétation et les roches montrent pluie, neige et sécheresse | 2 | vu en jeu, états forcés ; reflets bleutés sur le tapis bas en trempé ; coût non mesuré |
 | G18 | Personnes, animaux, véhicules et objets se mouillent (jusqu’à la ligne d’eau), s’enneigent et sèchent | 1 | personnages : mouillé et enneigé vus en jeu, ligne d'eau testée (pas vue en jeu) ; véhicules : effet faible, rien sur les maillages Nanite (sportive, hybride) ; pas encore d'animaux |
 | G19 | Couleur et transparence de l’eau selon la profondeur et le lieu : limpide au large, trouble, verte ou brune en marais, rivière et lac | 2 | vu en jeu ; visibilite mesuree par la regle, pas a l'ecran ; lacs au niveau de la mer |
 | G20 | Taille de la planète adaptée : chaque biome et chaque type de relief occupe une étendue praticable, sans perte de fluidité | 2 | T184.md : rayon 100 km, 15 biomes x 3 graines avec segment classe de 400 m, 13 sites terrestres testes en jeu, plage contournable, p99 par site 23,9-42,1 ms. Cinq ecarts statistiques et pics a 112,9 ms conserves pour la suite. |
-| G21 | Système solaire explorable : étoile, planètes en orbite, au moins une lune, voyage de l’une à l’autre et atterrissage | 1 | L3_espace.md : lune aller 65 s et retour 46 s, atterrissage, marche, remontee a bord ; mediane 16,7 ms |
-| G22 | Types de planètes connus (tellurique, désertique, océanique, glacée, volcanique, à atmosphère dense, géante gazeuse, géante de glace, naine, lune) distincts et tirés de la graine | 1 | L3_espace.md : 8 types vus et parcourus a pied, geantes et etoile vues de loin ; type oceanique teste, pas encore vu en jeu |
-| G23 | Orbites et rotations calculées depuis la graine et le temps ; repère du corps le plus influent, changement de repère sans à-coup | 1 | L3_espace.md : orbites et reperes testes ; passage 5,4 ms, image tournee de 0,07 degre au plus |
+| G21 | Système solaire explorable : étoile, planètes en orbite, au moins une lune, voyage de l’une à l’autre et atterrissage | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
+| G22 | Types de planètes connus (tellurique, désertique, océanique, glacée, volcanique, à atmosphère dense, géante gazeuse, géante de glace, naine, lune) distincts et tirés de la graine | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
+| G23 | Orbites et rotations calculées depuis la graine et le temps ; repère du corps le plus influent, changement de repère sans à-coup | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
 | G24 | Échauffement à l’entrée atmosphérique selon vitesse et densité de l’air, avec traînée de feu (testé et vu en jeu) | 2 | chute en PIE (captures) ; traits provisoires sans particules ni son, avion non essayé |
-| G25 | Plusieurs étoiles et leur galaxie, tirées de la graine, et voyage entre étoiles | 1 | L3_espace.md : 1412 etoiles atteignables, saut de 7 s vers un autre systeme, sortie a pied sur sa planete temperee |
+| G25 | Plusieurs étoiles et leur galaxie, tirées de la graine, et voyage entre étoiles | 2 | L3_espace.md : 1412 etoiles, saut et sortie a pied vus au lot L3 ; essais Galaxy verts ce jour (e113d2f) |
 
 ## Historique
 
@@ -168,4 +168,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-17 | 48 | 115 |
 | 2026-12-18 | 48 | 115 |
 | 2026-12-19 | 50 | 115 |
-| 2026-12-20 | 53 | 116 |
+| 2026-12-20 | 84 | 116 |

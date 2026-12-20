@@ -1,5 +1,6 @@
 #include "../PlanetWaterCamera.h"
 #include "Misc/AutomationTest.h"
+#include "PlanetSeaFlora.h"
 #include "ProceduralPlanet.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -44,12 +45,30 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSeagrassTest, "CodexMCPTest.Sea.Seagrass
 	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
 bool FPlanetSeagrassTest::RunTest(const FString&)
 {
+	using namespace PlanetSeaFlora;
+	auto Of = [](const TCHAR* Name) -> const FPlant&
+	{
+		for (int32 i = 0; i < Num(); ++i) if (FString(Get(i).Name) == Name) return Get(i);
+		return Get(0);
+	};
 	// Sea grass needs light and warmth: shallow, temperate or warm water.
-	TestEqual(TEXT("shallow and mild"), PlanetSea::SeagrassShare(500.0, 18.0), 1.0);
-	TestEqual(TEXT("too deep for light"), PlanetSea::SeagrassShare(3000.0, 18.0), 0.0);
-	TestTrue(TEXT("thinner as it deepens"), PlanetSea::SeagrassShare(1800.0, 18.0) > 0.0 && PlanetSea::SeagrassShare(1800.0, 18.0) < 1.0);
-	TestEqual(TEXT("frozen sea"), PlanetSea::SeagrassShare(500.0, 0.0), 0.0);
-	TestTrue(TEXT("cold sea is sparse"), PlanetSea::SeagrassShare(500.0, 5.0) < 1.0);
+	const FPlant& Grass = Of(TEXT("Posidonia"));
+	TestEqual(TEXT("shallow and mild"), Share(Grass, 500.0, 18.0), 1.0);
+	TestEqual(TEXT("too deep for light"), Share(Grass, 3500.0, 18.0), 0.0);
+	TestTrue(TEXT("thinner as it deepens"), Share(Grass, 2200.0, 18.0) > 0.0 && Share(Grass, 2200.0, 18.0) < 1.0);
+	TestEqual(TEXT("frozen sea"), Share(Grass, 500.0, 0.0), 0.0);
+	// Kelp forests in cold water, reefs in warm water, worms in the trenches.
+	TestTrue(TEXT("kelp in the cold"), Share(Of(TEXT("Kelp")), 1500.0, 9.0) > 0.9 && Share(Of(TEXT("Kelp")), 1500.0, 25.0) == 0.0);
+	TestTrue(TEXT("coral in the warm"), Share(Of(TEXT("StagCoral")), 1000.0, 26.0) > 0.9 && Share(Of(TEXT("StagCoral")), 1000.0, 12.0) == 0.0);
+	TestTrue(TEXT("worms in the deep"), Share(Of(TEXT("TubeWorms")), 400000.0, 2.0) > 0.9 && Share(Of(TEXT("TubeWorms")), 1000.0, 2.0) == 0.0);
+	for (int32 i = 0; i < Num(); ++i)
+	{
+		const PlanetSkin::FMesh M = Build(i, 1);
+		TestTrue(FString(Get(i).Name) + TEXT(" has a mesh"), M.Triangles.Num() > 300 && M.Triangles.Num() < 90000);
+		int32 Bad = 0;
+		for (const PlanetSkin::FVertex& V : M.Vertices) Bad += V.Position.ContainsNaN() || !V.Normal.IsNormalized() || V.Position.Size() > 7.f ? 1 : 0;
+		TestEqual(FString(Get(i).Name) + TEXT(": bad vertices"), Bad, 0);
+	}
 	return true;
 }
 

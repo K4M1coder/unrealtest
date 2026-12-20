@@ -18,6 +18,7 @@ WATER = SNOW + 'float water = Forced >= 0.0 ? saturate(Forced) : saturate(Place 
 COLOUR = WATER + """
 float3 colour = Original.rgb;
 float parched = 1.0 - smoothstep(0.02, 0.1, water);
+if (Place > 1.5) return Original.rgb;   // under the sea (ProceduralPlanet.cpp): neither wet nor snowed on
 colour = lerp(colour, dot(colour, float3(0.3, 0.59, 0.11)) * float3(1.7, 1.3, 0.65), parched * 0.8);
 colour *= 1.0 - saturate((water - 0.2) / 0.65) * 0.4;
 // Snow rests on what faces the sky; blades and leaf cards keep a dusting.
@@ -29,6 +30,7 @@ return lerp(colour, float3(0.74, 0.76, 0.80), cover);
 """
 
 ROUGHNESS = WATER + """
+if (Place > 1.5) return Original;
 float rough = lerp(Original, min(Original, 0.42), smoothstep(0.4, 0.85, water));
 float depth;
 return lerp(rough, 0.6, SnowLaw.Mask(SnowCover, Normal.z, 0.0, LWCToFloat(GetWorldPosition(Parameters)), depth));

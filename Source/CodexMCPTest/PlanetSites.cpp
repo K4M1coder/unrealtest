@@ -339,6 +339,25 @@ void PlanetSites::Build(const FPlanetShape& Shape, const FSite& Site, TArray<FPi
 	}
 }
 
+double PlanetSites::OpenGround(const FPlanetShape& Shape, const FSite& Site, const TArray<FPiece>& Pieces, double X, double Y)
+{
+	const double Inner = Site.Kind == EKind::Camp ? 260.0 : 0.0, Outer = Site.Kind == EKind::Camp ? 1500.0 : 1800.0;
+	const double Far = FMath::Sqrt(X * X + Y * Y);
+	if (Far <= Inner || Far >= Outer) return 0.0;
+	const FVector Dir = Site.At(Shape.Radius, X, Y);
+	const double Height = Shape.Height(Dir);
+	if (Height < Shape.WaterLevel(Dir) + 20.0) return 0.0;
+	const FVector At = Dir * (Shape.Radius + Height);
+	// A step around each piece stays free, wider at the camp where what lies about is long.
+	const double Free = Site.Kind == EKind::Camp ? 110.0 : 45.0;
+	for (const FPiece& P : Pieces)
+	{
+		const FVector Off = P.Place.InverseTransformPositionNoScale(At).GetAbs() - P.Size * 0.5;
+		if (Off.GetMax() < Free) return 0.0;
+	}
+	return 1.0 - FMath::SmoothStep(Outer * 0.45, Outer, Far);
+}
+
 bool PlanetSites::Clears(const FSite& Site, double Radius, const FVector& Dir, bool bGrass)
 {
 	const FVector2D P = Site.Where(Radius, Dir);

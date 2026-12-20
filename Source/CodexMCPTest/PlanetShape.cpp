@@ -23,7 +23,9 @@ namespace
 		double Sum = 0.0, Amp = 0.55, Prev = 1.0;
 		for (int32 i = 0; i < Octaves; ++i)
 		{
-			double N = 1.0 - FMath::Abs(Noise(P));
+			// The crest is rounded off a little: a perfect edge falls between the points of any mesh.
+			const double Raw = Noise(P);
+			double N = 1.0 - (FMath::Sqrt(Raw * Raw + 0.0009) - 0.03) / 0.97;
 			N = N * N * N;
 			Sum += N * Amp * Prev;
 			Prev = FMath::Clamp(N * 1.6, 0.0, 1.0);
@@ -264,7 +266,9 @@ double FPlanetShape::RawHeight(const FVector& Dir) const
 		{
 			constexpr double Step = 1100.0;
 			const double Level = H / Step;
-			const double Terrace = (FMath::FloorToDouble(Level) + Smooth(0.42, 0.58, FMath::Frac(Level))) * Step;
+			// Sheer in the hills; on the flanks of the mountains, steep already, the same steps would be walls the mesh cuts into teeth.
+			const double Half = FMath::Lerp(0.08, 0.46, Smooth(1500.0, 9000.0, Mountains));
+			const double Terrace = (FMath::FloorToDouble(Level) + Smooth(0.5 - Half, 0.5 + Half, FMath::Frac(Level))) * Step;
 			H = FMath::Lerp(H, Terrace, Cliffs);
 		}
 
@@ -368,7 +372,9 @@ FLinearColor FPlanetShape::Weights(const FVector& Dir, double HeightCm, double S
 	}
 
 	double Snow = 1.0 - Smooth(0.10, 0.20, Temperature);
-	const double Rock = FMath::Max(1.0 - Smooth(0.74, 0.86, SlopeCos + Jitter * 0.06), Smooth(0.55, 0.75, Alt + Jitter * 0.2));
+	// Sand settles on far steeper slopes under the sea than in the rain and wind.
+	const double Sunk = 1.0 - Smooth(-400.0, -100.0, HeightCm);
+	const double Rock = FMath::Max(1.0 - Smooth(0.74 - 0.20 * Sunk, 0.86 - 0.20 * Sunk, SlopeCos + Jitter * 0.06), Smooth(0.55, 0.75, Alt + Jitter * 0.2));
 	double Beach = 1.0 - Smooth(90.0, 260.0, HeightCm + Jitter * 160.0);
 	const double Desert = Smooth(0.60, 0.75, Temperature) * (1.0 - Smooth(0.30, 0.45, Moisture));
 	double Lush = Smooth(0.42, 0.66, Moisture);
@@ -839,7 +845,7 @@ FVector FPlanetShape::FindWaterDirection(const FString& Kind) const
 	}
 	if (IsDry()) return FVector::ZeroVector;
 	FRandomStream Rng(Seed + 17);
-	// "warmsea": the warmest shallow sea of the samples.
+	// "warmsea": the warmest shallow sea of the samples; "coldsea": a shallow one between 5 and 12 degrees.
 	FVector Warmest = FVector::ZeroVector;
 	double WarmestC = -1000.0;
 	for (int32 i = 0; i < 200000; ++i)
@@ -858,12 +864,17 @@ FVector FPlanetShape::FindWaterDirection(const FString& Kind) const
 			: Bog > 0.0 ? false
 			: Kind == TEXT("river") ? Inland > 0.1 && Running > 0.9
 			: Kind == TEXT("lake") ? Inland > 0.1 && Running < 0.1
-			: Kind == TEXT("sea") || Kind == TEXT("warmsea") ? Inland < -0.03 && H > -900.0 : false;
+			: Kind == TEXT("sea") || Kind == TEXT("warmsea") || Kind == TEXT("coldsea") ? Inland < -0.03 && H > -900.0 : false;
 		if (bMatch && Kind == TEXT("warmsea"))
 		{
 			const double C = Climate(Dir, 0.0).TemperatureC;
 			if (C > WarmestC) { WarmestC = C; Warmest = Dir; }
 			continue;
+		}
+		if (bMatch && Kind == TEXT("coldsea"))
+		{
+			const double C = Climate(Dir, 0.0).TemperatureC;
+			if (C < 5.0 || C > 12.0) continue;
 		}
 		if (bMatch) return Dir;
 	}

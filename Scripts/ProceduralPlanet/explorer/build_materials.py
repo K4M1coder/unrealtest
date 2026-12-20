@@ -205,9 +205,12 @@ SnowLaw.Mask(SnowCover, level, shelter, PT, snowDepth);
 // out stays bare. The last of the cover closes over everything.
 float relief = dot(ground, float3(0.3, 0.59, 0.11));
 relief = saturate(relief / (relief + 0.10));
-float settled = (SnowCover * SnowLaw.Lean(SnowCover, level) * (1.0 - shelter) - SnowLaw.Noise(PT, SnowCover) * 0.9) / 0.1;
+float settled = (SnowCover * SnowLaw.Lean(SnowCover, level) * (1.0 - shelter) - SnowLaw.Noise(PT, SnowCover) * 0.9) / lerp(0.34, 0.1, smoothstep(0.15, 0.65, SnowCover));
 float cover = saturate(settled * lerp(0.16, 1.0, SnowCover * SnowCover) + (0.55 - relief) * 1.8 * (1.0 - SnowCover) * step(0.01, SnowCover));
 cover *= smoothstep(-2.5, 0.5, settled);
+// A dusting is grains with the ground between them, not white paint: no patch with a sharp outline.
+float grains = SnowLaw.Value(PT / 1.1) * 0.6 + SnowLaw.Value(PT / 0.45) * 0.4;
+cover *= lerp(smoothstep(0.25, 0.75, grains + cover * 0.25), 1.0, smoothstep(0.25, 0.7, SnowCover));
 // A volcano's ground (dark tint) is warm: it melts what falls.
 cover *= (1.0 - volcano) * (1.0 - washed) * (1.0 - sunk);
 ground = lerp(ground, snow * 1.15, cover);

@@ -1,4 +1,5 @@
 #include "ProceduralPlanet.h"
+#include "PlanetSeaFlora.h"
 #include "PlanetWetness.h"
 #include "PlanetQuality.h"
 #include "PlanetExposure.h"
@@ -407,12 +408,13 @@ namespace
 					if (!bFar && Sp.Tier == TreeTier && PlanetDetail::LeftToFarTrees(Thin, FarShare)) break;
 					if (Sites.ContainsByPredicate([&](const PlanetSites::FSite& Site) { return PlanetSites::Clears(Site, Shape.Radius, Dir, IsGrassTier(Sp.Tier)); })) break;
 					// The ground turns white well before the snow biome: no grass there, with a ragged edge.
-					if (!Sp.bSeagrass && IsGrassTier(Sp.Tier) && Ground.A > 0.1f + 0.22f * Yaw / 360.f) break;
-					// Sea grass thins out with depth and cold water.
-					if (Sp.bSeagrass)
+					if (Sp.SeaPlant == INDEX_NONE && IsGrassTier(Sp.Tier) && Ground.A > 0.1f + 0.22f * Yaw / 360.f) break;
+					// Each sea plant keeps to its depths and its waters.
+					if (Sp.SeaPlant != INDEX_NONE)
 					{
 						const double Surface = FMath::Max(Water, 0.0);
-						if (ScaleT >= PlanetSea::SeagrassShare(Surface - H, Shape.Climate(Dir, Surface).TemperatureC)) break;
+						const double Home = PlanetSeaFlora::Share(PlanetSeaFlora::Get(Sp.SeaPlant), Surface - H, Shape.Climate(Dir, Surface).TemperatureC);
+						if (Thin >= Home * PlanetSeaFlora::Patch(Sp.SeaPlant, Dir * Shape.Radius)) break;
 					}
 
 					const float Scale = FMath::Lerp(Sp.MinScale, Sp.MaxScale, ScaleT);
@@ -420,7 +422,7 @@ namespace
 					const FQuat Rot = FQuat::FindBetweenNormals(FVector::UpVector, Up) * FQuat(FVector::UpVector, FMath::DegreesToRadians(Yaw));
 					FVector Size3(Scale);
 					double Sink = Sp.Sink * Scale;
-					const double Growth = IsGrassTier(Sp.Tier) && !Sp.bSeagrass ? Shape.GrassGrowth(Dir) : 1.0;
+					const double Growth = IsGrassTier(Sp.Tier) && Sp.SeaPlant == INDEX_NONE ? Shape.GrassGrowth(Dir) : 1.0;
 					if (Growth < 1.0 && Sp.MeshHeight > 0.f)
 					{
 						// Short grass stops at shoe height; the tufts stay wide enough to cover the ground.
@@ -448,14 +450,6 @@ namespace
 		}
 		return Data;
 	}
-}
-
-double PlanetSea::SeagrassShare(double DepthCm, double TemperatureC)
-{
-	// Full light to 12 m, none past 25 m; none in water near freezing, full from 8 degrees.
-	const double Light = FMath::Clamp((2500.0 - DepthCm) / 1300.0, 0.0, 1.0);
-	const double Warmth = FMath::Clamp((TemperatureC - 2.0) / 6.0, 0.0, 1.0);
-	return Light * Warmth;
 }
 
 bool PlanetSea::IsEyeUnder(double Altitude, double SeaHeight, double Ground)
@@ -532,23 +526,25 @@ void AProceduralPlanet::Initialise()
 		Shape.Init(Seed, Radius, Mountains, Depth);
 	}
 	FinestLevel = bLevelFromRadius ? PlanetDetail::FinestLevel(Radius, 240.0, RootLevel) : MaxLevel;
-	// Sea floor life: a sea grass copied from a meadow grass, the rocks also laid under water.
-	// Only in a game world, so that a map saved from the editor never keeps the copy.
-	Species.RemoveAll([](const FPlanetSpecies& S) { return S.bSeagrass; });
+	// Sea floor life: the plants and corals of PlanetSeaFlora, the rocks also laid under water.
+	// Only in a game world, so that a map saved from the editor never keeps them.
+	Species.RemoveAll([](const FPlanetSpecies& S) { return S.SeaPlant != INDEX_NONE; });
 	if (bSeabedLife && GetWorld() && GetWorld()->IsGameWorld())
 	{
-		const FPlanetSpecies* Grass = Species.FindByPredicate([](const FPlanetSpecies& S)
-			{ return S.Mesh && S.Tier == 0 && S.Biomes.Contains(TEXT("Grassland")); });
-		if (Grass)
+		for (int32 i = 0; i < PlanetSeaFlora::Num(); ++i)
 		{
-			FPlanetSpecies Sea = *Grass;
-			Sea.Biomes = TEXT("Underwater");
-			Sea.Density = 6.f;
-			Sea.MinScale = Grass->MaxScale;
-			Sea.MaxScale = Grass->MaxScale * 1.8f;
-			Sea.NormalAlign = 1.f;
-			Sea.bCollision = false;
-			Sea.bSeagrass = true;
+			const PlanetSeaFlora::FPlant& Plant = PlanetSeaFlora::Get(i);
+			const FString Name = PlanetSeaFlora::AssetName(i);
+			FPlanetSpecies Sea;
+			Sea.Mesh = LoadObject<UStaticMesh>(nullptr, *(TEXT("/Game/ProceduralPlanet/Explorer/Sea/") + Name + TEXT(".") + Name));
+			if (!Sea.Mesh) continue;
+			Sea.Biomes = Plant.Biome;
+			Sea.Tier = Plant.Tier;
+			Sea.Density = Plant.Density;
+			Sea.MinScale = Plant.MinScale;
+			Sea.MaxScale = Plant.MaxScale;
+			Sea.NormalAlign = i == 0 ? 1.f : 0.35f;
+			Sea.SeaPlant = i;
 			Species.Add(Sea);
 		}
 	}
@@ -1927,7 +1923,9 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		C->ShadowCacheInvalidationBehavior = EShadowCacheInvalidationBehavior::Rigid;
 		const float End = Tier == FarTreeTier ? FarTreeRadius : TierRadius.IsValidIndex(Tier) ? TierRadius[Tier] : 10000.f;
 		C->SetCullDistances(int32(End * 0.75f), int32(End));
-		C->SetDefaultCustomPrimitiveDataFloat(8, Data.Water); // read by build_wetness.py
+		// Above 1.5, all of it lies under the sea: no snow settles there.
+		const bool bSunk = !Data.bFar && !Data.Instances[k].ContainsByPredicate([&](const FTransform& T) { return (Data.Center + T.GetLocation()).SizeSquared() > FMath::Square(Shape.Radius - 60.0); });
+		C->SetDefaultCustomPrimitiveDataFloat(8, bSunk ? 2.f : Data.Water); // read by build_wetness.py
 		C->RegisterComponent();
 		C->AddInstances(Data.Instances[k], false, false);
 		Cell.Components.Add(C);

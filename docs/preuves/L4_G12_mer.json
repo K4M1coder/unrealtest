@@ -1,0 +1,113 @@
+{
+ "radius_cm": 10000000.0,
+ "still_sun": true,
+ "sites": [
+  {
+   "biome": "Underwater",
+   "found": true,
+   "animals": 0,
+   "species": "",
+   "temperature_c": -3.3,
+   "views": []
+  },
+  {
+   "biome": "Trench",
+   "found": true,
+   "animals": 30,
+   "species": "Deep Squid,Giant Isopod,Anglerfish",
+   "temperature_c": -3.6,
+   "views": [
+    {
+     "species": "Deep Squid",
+     "distance_m": 425.4,
+     "above_ground_m": 13.7,
+     "camera_m": 2.8
+    },
+    {
+     "species": "Anglerfish",
+     "distance_m": 824.8,
+     "above_ground_m": 4.5,
+     "camera_m": 0.4
+    },
+    {
+     "species": "Giant Isopod",
+     "distance_m": 445.2,
+     "above_ground_m": -0.0,
+     "camera_m": 0.5
+    }
+   ]
+  },
+  {
+   "biome": "water:sea",
+   "found": true,
+   "animals": 148,
+   "species": "Fire Lizard,Great White Shark,Ash Swift,Dolphin,Sea Turtle,Sardine School",
+   "temperature_c": 26.2,
+   "views": [
+    {
+     "species": "Sardine School",
+     "distance_m": 23.8,
+     "above_ground_m": 8.2,
+     "camera_m": 0.3
+    },
+    {
+     "species": "Great White Shark",
+     "distance_m": 30.0,
+     "above_ground_m": 8.0,
+     "camera_m": 9.5
+    },
+    {
+     "species": "Dolphin",
+     "distance_m": 48.7,
+     "above_ground_m": 27.7,
+     "camera_m": 4.8
+    },
+    {
+     "species": "Sea Turtle",
+     "distance_m": 21.5,
+     "above_ground_m": 20.3,
+     "camera_m": 2.3
+    }
+   ]
+  },
+  {
+   "biome": "water:warmsea",
+   "found": true,
+   "animals": 400,
+   "species": "Sea Turtle,Sardine School,Blue Whale,Dolphin,Great White Shark,Ash Swift",
+   "temperature_c": 31.2,
+   "views": [
+    {
+     "species": "Blue Whale",
+     "distance_m": 303.3,
+     "above_ground_m": 10.2,
+     "camera_m": 47.5
+    },
+    {
+     "species": "Sardine School",
+     "distance_m": 9.5,
+     "above_ground_m": 14.8,
+     "camera_m": 0.3
+    },
+    {
+     "species": "Great White Shark",
+     "distance_m": 38.7,
+     "above_ground_m": 14.3,
+     "camera_m": 9.5
+    },
+    {
+     "species": "Dolphin",
+     "distance_m": 11.5,
+     "above_ground_m": 38.4,
+     "camera_m": 4.8
+    },
+    {
+     "species": "Sea Turtle",
+     "distance_m": 33.5,
+     "above_ground_m": 23.0,
+     "camera_m": 2.3
+    }
+   ]
+  }
+ ]
+}

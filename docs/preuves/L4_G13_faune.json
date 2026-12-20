@@ -1,0 +1,176 @@
+{
+ "radius_cm": 10000000.0,
+ "still_sun": true,
+ "sites": [
+  {
+   "biome": "Grassland",
+   "found": true,
+   "animals": 233,
+   "species": "Wild Horse,Skylark",
+   "temperature_c": -0.6,
+   "views": [
+    {
+     "species": "Wild Horse",
+     "distance_m": 16.3,
+     "above_ground_m": -0.0,
+     "camera_m": 5.0
+    },
+    {
+     "species": "Skylark",
+     "distance_m": 36.0,
+     "above_ground_m": 0.4,
+     "camera_m": 33.0
+    }
+   ]
+  },
+  {
+   "biome": "Forest",
+   "found": true,
+   "animals": 47,
+   "species": "Red Deer,Seagull,Forest Owl",
+   "temperature_c": -0.6,
+   "views": [
+    {
+     "species": "Red Deer",
+     "distance_m": 18.9,
+     "above_ground_m": 0.0,
+     "camera_m": 4.1
+    },
+    {
+     "species": "Seagull",
+     "distance_m": 34.7,
+     "above_ground_m": 20.4,
+     "camera_m": 0.8
+    }
+   ]
+  },
+  {
+   "biome": "water:warmsea",
+   "found": true,
+   "animals": 15,
+   "species": "Sea Turtle,Ash Swift",
+   "temperature_c": 31.2,
+   "views": [
+    {
+     "species": "Sea Turtle",
+     "distance_m": 16.4,
+     "above_ground_m": 8.6,
+     "camera_m": 2.5
+    }
+   ]
+  },
+  {
+   "biome": "water:coldsea",
+   "found": true,
+   "animals": 45,
+   "species": "Fire Lizard,Ash Swift",
+   "temperature_c": 6.8,
+   "views": [
+    {
+     "species": "Fire Lizard",
+     "distance_m": 16.0,
+     "above_ground_m": -0.0,
+     "camera_m": 0.8
+    },
+    {
+     "species": "Ash Swift",
+     "distance_m": 44.0,
+     "above_ground_m": 3.1,
+     "camera_m": 0.3
+    }
+   ]
+  },
+  {
+   "biome": "Glacier",
+   "found": true,
+   "animals": 220,
+   "species": "Woolly Mammoth,Snow Petrel",
+   "temperature_c": -6.7,
+   "views": [
+    {
+     "species": "Woolly Mammoth",
+     "distance_m": 14.6,
+     "above_ground_m": 0.0,
+     "camera_m": 11.4
+    },
+    {
+     "species": "Snow Petrel",
+     "distance_m": 55.9,
+     "above_ground_m": 19.7,
+     "camera_m": 0.7
+    }
+   ]
+  },
+  {
+   "biome": "Rock",
+   "found": true,
+   "animals": 44,
+   "species": "Mountain Ibex,Forest Owl,Snow Hare,Golden Eagle,Red Deer",
+   "temperature_c": 2.2,
+   "views": [
+    {
+     "species": "Mountain Ibex",
+     "distance_m": 6.4,
+     "above_ground_m": 0.0,
+     "camera_m": 3.1
+    },
+    {
+     "species": "Forest Owl",
+     "distance_m": 28.1,
+     "above_ground_m": 29.3,
+     "camera_m": 0.8
+    }
+   ]
+  },
+  {
+   "biome": "Desert",
+   "found": true,
+   "animals": 176,
+   "species": "Camel,Desert Scorpion,Wild Horse,Skylark,Desert Falcon,Blue Whale,Sardine School,Great White Shark,Plains Locust",
+   "temperature_c": 20.0,
+   "views": [
+    {
+     "species": "Camel",
+     "distance_m": 9.9,
+     "above_ground_m": 0.0,
+     "camera_m": 6.2
+    },
+    {
+     "species": "Desert Scorpion",
+     "distance_m": 15.7,
+     "above_ground_m": 0.0,
+     "camera_m": 12.8
+    }
+   ]
+  },
+  {
+   "biome": "MountainForest",
+   "found": true,
+   "animals": 34,
+   "species": "Wild Boar,Forest Hawk,Snow Hare,Forest Owl,Red Deer",
+   "temperature_c": -0.4,
+   "views": [
+    {
+     "species": "Wild Boar",
+     "distance_m": 13.1,
+     "above_ground_m": 0.0,
+     "camera_m": 3.1
+    },
+    {
+     "species": "Forest Hawk",
+     "distance_m": 28.2,
+     "above_ground_m": 21.6,
+     "camera_m": 27.9
+    }
+   ]
+  },
+  {
+   "biome": "Volcanic",
+   "found": true,
+   "animals": 0,
+   "species": "",
+   "temperature_c": -10.4,
+   "views": []
+  }
+ ]
+}

@@ -7,7 +7,7 @@ public class CodexMCPTest : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PrivateIncludePaths.Add(ModuleDirectory);
 
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "ApplicationCore", "Json", "ProceduralMeshComponent", "EnhancedInput", "Niagara", "ChaosVehicles", "HairStrandsCore", "AudioMixer" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "ApplicationCore", "Json", "ProceduralMeshComponent", "EnhancedInput", "Niagara", "ChaosVehicles", "HairStrandsCore", "AudioMixer", "PCG", "MeshDescription", "StaticMeshDescription", "ImageCore" });
 		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });
 	}
 }

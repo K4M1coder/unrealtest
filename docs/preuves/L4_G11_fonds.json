@@ -1,0 +1,42 @@
+{
+ "radius_cm": 10000000.0,
+ "still_sun": true,
+ "shots": [
+  {
+   "site": "warmsea",
+   "depth_m": 3.9,
+   "water_c": 31.2,
+   "plants": 20048
+  },
+  {
+   "site": "warmsea",
+   "depth_m": 12.7,
+   "water_c": 30.7,
+   "plants": 21987
+  },
+  {
+   "site": "warmsea",
+   "depth_m": 28.1,
+   "water_c": 29.9,
+   "plants": 14892
+  },
+  {
+   "site": "coldsea",
+   "depth_m": 5.0,
+   "water_c": 7.4,
+   "plants": 10701
+  },
+  {
+   "site": "coldsea",
+   "depth_m": 12.2,
+   "water_c": 6.9,
+   "plants": 10021
+  },
+  {
+   "site": "coldsea",
+   "depth_m": 28.4,
+   "water_c": 6.3,
+   "plants": 9895
+  }
+ ]
+}

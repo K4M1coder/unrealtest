@@ -25,3 +25,6 @@ Relevé fait dans le code (`LoadObject` des formes du moteur, maillages construi
 
 Points d'intérêt (B7), grottes (B12) et tenues (C13) n'existent pas encore : ils seront faits directement avec des
 assets du standard, ou ajoutés à ce tableau avec leur remplaçant.
+
+Mise à jour du 2026-12-20 : faune, herbe marine et engins remplacés (`L4_faune_et_fonds.md`, T199) ; il ne reste du
+tableau que le mur d'essai et les particules, qui n'ont pas besoin de remplaçant.

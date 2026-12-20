@@ -57,6 +57,10 @@ namespace PlanetSites
 	/** Everything the site is built of. */
 	CODEXMCPTEST_API void Build(const FPlanetShape& Shape, const FSite& Site, TArray<FPiece>& Out);
 
+	/** Share, 0 to 1, of what may lie around a camp or ruins at X and Y cm from its middle: 0 on its pieces, where people
+	 *  pass, in the water and far from it. */
+	CODEXMCPTEST_API double OpenGround(const FPlanetShape& Shape, const FSite& Site, const TArray<FPiece>& Pieces, double X, double Y);
+
 	/** Whether the plants leave this place: bGrass for the low ones, else trees and rocks. */
 	CODEXMCPTEST_API bool Clears(const FSite& Site, double Radius, const FVector& Dir, bool bGrass);
 
