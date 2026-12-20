@@ -167,6 +167,20 @@ water = lerp(water, 0.1, sunk);
 float parched = (1.0 - smoothstep(0.02, 0.1, water)) * (1.0 - snowAmount);
 ground = lerp(ground, dot(ground, float3(0.3, 0.59, 0.11)) * float3(1.35, 1.2, 0.98), parched * 0.7);
 ground *= 1.0 - saturate((water - 0.2) / 0.65) * 0.55;
+// Swash extends the ocean roller phase up the dry beach. The damp bank remains after the film drains.
+float film = 0.0;
+if (altitude > -40.0 && altitude < 110.0 && sandAmount > 0.0 && Forced < 0.0 && SurfHs > 0.0)
+{
+    float omega = 6.28318530718 / max(SurfPeriod, 0.5);
+    float phase = omega * Time;
+    float group = 0.8 + 0.2 * sin(phase / 6.0);
+    float crest = 0.5 + 0.5 * sin(phase - 0.016 * max(altitude, 0.0));
+    float reach = min(90.0, SurfHs * 0.85) * group * (0.18 + 0.82 * crest);
+    float edge = altitude + 6.0 * (sand.r - 0.5);
+    film = (1.0 - smoothstep(reach - 6.0, reach + 6.0, edge))
+         * sandAmount * (1.0 - rockAmount) * (1.0 - sunk);
+    ground *= 1.0 - 0.22 * film;
+}
 float level = dot(n, normalize(P));
 // Hollows: two octaves of value noise; they widen as the ground takes more water.
 // Integer hash: frac(sin()) degenerates into patterns far from the origin.
@@ -237,6 +251,7 @@ NormalOut = normalize(n + detail * 0.9 * fade * (1.0 - 0.8 * smoothing));
 Roughness = lerp(0.92, 0.78, rockAmount);
 Roughness = lerp(Roughness, 0.3, smoothstep(0.45, 0.85, water));
 Roughness = lerp(Roughness, 0.55, snowAmount);
+Roughness = lerp(Roughness, 0.13, film * (1.0 - cover));
 Roughness = lerp(Roughness, 0.04, puddle * (1.0 - cover));
 Roughness = lerp(Roughness, 0.9, sunk);
 NormalOut = normalize(lerp(NormalOut, n, puddle * (1.0 - cover)));
@@ -276,7 +291,8 @@ texture_position = node(terrain, unreal.MaterialExpressionAdd, -1250, -450)
 MEL.connect_material_expressions(local_texture, '', texture_position, 'A')
 MEL.connect_material_expressions(texture_offset, '', texture_position, 'B')
 
-names = ['P', 'PT', 'N', 'Weights', 'Snow', 'Camera', 'PlanetRadius', 'TintRG', 'TintB', 'Soak', 'SnowCover', 'Forced'] + list(TEXTURES)
+names = ['P', 'PT', 'N', 'Weights', 'Snow', 'Camera', 'PlanetRadius', 'TintRG', 'TintB', 'Soak', 'SnowCover', 'Forced',
+         'Time', 'SurfHs', 'SurfPeriod'] + list(TEXTURES)
 shader = custom(terrain, TERRAIN, names,
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
@@ -289,6 +305,11 @@ MEL.connect_material_expressions(vertex, '', shader, 'Weights')
 MEL.connect_material_expressions(vertex, 'A', shader, 'Snow')
 MEL.connect_material_expressions(camera, '', shader, 'Camera')
 MEL.connect_material_expressions(radius, '', shader, 'PlanetRadius')
+MEL.connect_material_expressions(node(terrain, unreal.MaterialExpressionTime, -1250, 1300), '', shader, 'Time')
+for index, pin in ((7, 'SurfHs'), (8, 'SurfPeriod')):
+    scalar = node(terrain, unreal.MaterialExpressionScalarParameter, -1250, 1400 + (index - 7) * 90,
+                  parameter_name=pin, default_value=0.0, use_custom_primitive_data=True, primitive_data_index=index)
+    MEL.connect_material_expressions(scalar, '', shader, pin)
 for index, (pin, parameter) in enumerate((('Soak', 'GroundSoak'), ('SnowCover', 'SnowCover'), ('Forced', 'WaterForced'))):
     value = node(terrain, unreal.MaterialExpressionCollectionParameter, -1250, 1000 + index * 90,
                  collection=weathering(), parameter_name=parameter)
