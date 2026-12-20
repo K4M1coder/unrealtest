@@ -8,6 +8,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
 #include "HAL/FileManager.h"
+#include "HAL/IConsoleManager.h"
 #include "HAL/PlatformMisc.h"
 #include "InputCoreTypes.h"
 #include "InputKeyEventArgs.h"
@@ -59,6 +60,27 @@ namespace
 		const FInputDeviceId Device = Mapper.GetPrimaryInputDeviceForUser(PC->GetPlatformUserId());
 		return Device == INPUTDEVICEID_NONE ? Mapper.GetDefaultInputDevice() : Device;
 	}
+
+#if WITH_DEV_AUTOMATION_TESTS
+	// Use a printed letter, independent of the mapping under test. Never save a test layout.
+	static FAutoConsoleCommandWithWorldAndArgs KeyboardProbe(
+		TEXT("planet.TestKeyboard"), TEXT("Unattended test: layout 0|1|2 or press|release LETTER"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+		{
+			if (!FApp::IsUnattended() || !World || Args.Num() != 2) return;
+			if (Args[0] == TEXT("layout"))
+			{
+				if (Args[1] == TEXT("0") || Args[1] == TEXT("1") || Args[1] == TEXT("2"))
+					PlanetKeys::Force(FCString::Atoi(*Args[1]));
+				return;
+			}
+			APlayerController* PC = World->GetFirstPlayerController();
+			if (!PC || Args[1].Len() != 1 || Args[1][0] < 'A' || Args[1][0] > 'Z') return;
+			if (Args[0] != TEXT("press") && Args[0] != TEXT("release")) return;
+			PC->InputKey(FInputKeyEventArgs::CreateSimulated(FKey(*Args[1]),
+				Args[0] == TEXT("press") ? IE_Pressed : IE_Released, 1.f, -1, InputDeviceFor(PC)));
+		}));
+#endif
 }
 
 bool PlanetScript::Load(const FString& Json, TArray<FPlanetScriptEvent>& OutEvents,
