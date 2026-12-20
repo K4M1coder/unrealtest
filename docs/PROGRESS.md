@@ -5,21 +5,12 @@
 État au 2026-12-20 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
 L0 à L3 atteints ; **lot en cours : L4** (`python Scripts/agent/lots.py` dit ce qui manque), puis L5 (tout à 3), puis L6 (mondes déclinés).
 
-### Relais (2026-12-20, fin de session Claude) : à faire en premier
+### Relais du 20 décembre au soir
 
-1. **E15 : fait** (noté 2 ; empaquetage réussi, `gait` et `transitions` en PASS sur la version empaquetée). Pour mémoire : il avait été relancé avec `sh Scripts/agent/package.sh` après le correctif `HasValidNaniteData`. Le premier échec venait de `IsNaniteEnabled`, réservé à l'éditeur, dans `PlanetExposure.cpp`.
-   - Si l'exécution a été coupée, la relancer.
-   - Résultat dans `Saved/Package/scenarios.txt` (attendu : `gait` et `transitions` en PASS).
-   - Erreurs de compilation dans `Intermediate/agent_package.log`.
-   - Si tout passe, noter E15 à 2 avec `tasks.py score E15 2 --proof ...`.
-2. **T212 / E18, plafond de 60 i/s en D3D12** (voir ci-dessous).
-   - Prochaine étape : PresentMon, pour voir le mode de présentation (composé ou flip indépendant). **Le téléchargement attend l'accord du titulaire.**
-   - Le titulaire affirme que ce n'est pas le pilote.
-3. **Critères L4 restants** : A3, A8, B10, C12, E9, G5, G6, G7, E15, E18 (`python Scripts/agent/lots.py`).
-4. **Relevés en fenêtre réelle :**
-   - Ne jamais passer `-AgentMode` (rendu hors écran) : borner avec `timeout`.
-   - Toujours `MSYS_NO_PATHCONV=1`, sinon le chemin de la carte est déformé.
-   - Scripts : `vsync_look.sh` et `gov_look.sh` (régulateur : temps fil de jeu, fil de rendu, carte, facteur, résolution).
+L4 à 89/97. E15 à 2 confirmé dans Saved/Package/scenarios.txt. G5 à 2 (T218).
+Reprendre A3 (exposition de surface et flou), A8 (bande mouillée par les vagues), B10 (descente continue), C12 (états non couverts), E9 (déplacements en jeu), G6 (falaises Chaos), G7 (rivage), E18 (T212).
+FPS en fenêtre réelle sans AgentMode avec MSYS_NO_PATHCONV=1 et timeout.
+Aucun téléchargement sans accord, y compris PresentMon. Push du distant public désactivé localement. Choix du stockage privé en attente.
 
 ### En cours : T212, synchro verticale et limite de 60 i/s (message 106, R104, E18 à 1)
 
@@ -55,12 +46,19 @@ Défauts connus : T200 (plantage rare du bassin, NaN), T066 (Geometry Collection
 - `factory/specfactory.decisions.json` : aucune exception sans accord explicite du titulaire.
 
 ### Attend le titulaire
-- Exception de `factory/specfactory/inventory.py` (ligne 36) retombée après T165 : `python -m specfactory cases .` dans `factory/`.
+- Usine, reste tests/test_inventory.py ligne 98 (valeurs fictives), exception distincte à autoriser.
 - (Réglé le 19/12 : voiture de sport validée par le titulaire, T180 close ; TerrainDesigner déclaré 5.9.)
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-20 — Vérifications L4 et reprise des essais véhicule
+
+- E15 déjà acquis, gait et transitions en sortie 0. Dans le CSV empaqueté, camjump atteint 20,9 à l’image 662 sur la fenêtre 30–1300 (limite 60). Cela ne couvre pas toutes les transitions C12.
+- T058 (818345b) compilation réussie, Keys 3/3 sortie 0, processus 18996. Windows 040c donne Z Q S D pour les cinq aides. E9 reste à 1 en attendant les mouvements en jeu.
+- T218, deux sorties 0. AIM vide masquait AIM_TREE (2696 plantes, aucune cible). Essai explicite AIM=tree, 1026 plantes et un arbre abattu, captures et JSON dans docs/preuves/T218*. Correction 993c9da, trois cas de sélection contrôlés en Python.
+- Usine (f7ee7dd), exception renouvelée uniquement pour le commentaire Bearer. Aucun transfert Git.
 
 ### 2026-12-20 — Vol rapide fini (E16 à 2), FPS et mode à l'écran (E17 à 2), plafond de 60 i/s en D3D12 cerné
 
