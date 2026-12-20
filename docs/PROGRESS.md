@@ -7,8 +7,8 @@ L0 à L3 atteints ; **lot en cours : L4** (`python Scripts/agent/lots.py` dit ce
 
 ### Relais du 20 décembre au soir
 
-L4 à 91/97. A3 et E9 à 2. E15 à 2 confirmé dans Saved/Package/scenarios.txt. G5 à 2 (T218).
-Reprendre A8 (bande mouillée par les vagues), B10 (descente continue), C12 (états non couverts), G6 (falaises Chaos), G7 (rivage), E18 (T212).
+L4 à 93/97. A3, E9, A8 et G7 à 2. E15 à 2 confirmé dans Saved/Package/scenarios.txt. G5 à 2 (T218).
+Reprendre B10 (descente continue), C12 (états non couverts), G6 (falaises Chaos), E18 (T212).
 FPS en fenêtre réelle sans AgentMode avec MSYS_NO_PATHCONV=1 et timeout.
 PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans accord. Push du distant public désactivé localement. Choix du stockage privé en attente.
 
@@ -52,6 +52,11 @@ Défauts connus : T200 (plantage rare du bassin, NaN), T066 (Geometry Collection
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-20 — Sable et rouleaux en jeu
+
+- G7 et A8 à 2. Compilation 539deda, quatre essais Waves réussis. M_PlanetTerrain régénéré, deux passages par temps clair dont le dernier avec caméra dégagée. Les sondes, limites et captures sont dans docs/preuves/T077_T222.md et T222_rivage.jpg.
+- Les rouleaux soulèvent la surface lue par la nage et les véhicules. Pas de poussée horizontale supplémentaire. Le film humide est une approximation du ressac.
 
 ### 2026-12-20 — L4, caméra et commandes, pic avant fermeture
 

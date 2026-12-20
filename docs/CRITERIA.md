@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**102 / 121 critères acquis.**
+**104 / 121 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -18,7 +18,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | A5 | Eau crédible vue de dessus (vagues, profondeur, écume) | 2 | L4_A5_rivage.md : ecume en dentelle, fond visible (e113d2f) |
 | A6 | Rendu sous-marin (teinte, atténuation, lumière, particules) | 2 | Capture PIE : absorption par couleur selon distance et profondeur, surface vue d'en dessous ; ni particules ni caustiques (T154) |
 | A7 | Aucun défaut flagrant : fissures de LOD, apparition brutale, flottement d'objets, scintillement | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
-| A8 | Grain de sable et sable mouillé par les vagues crédibles à 1 m (matériau) | 1 | docs/preuves/L2_A8_sable.md : plage au bord de l'eau vue a 1,2 m, grain du sable lisible, sable mouille assombri et brillant, flaques (929433d) |
+| A8 | Grain de sable et sable mouillé par les vagues crédibles à 1 m (matériau) | 2 | 4c5f7e7 et 7c2d276, matériau régénéré, shore_look.sh sortie 0, quatre vues à 115 cm sur la planète de 100 km, grain et film de ressac visibles. docs/preuves/T222_rivage.jpg |
 | A9 | Assets au standard visé (photoréaliste, PBR, LOD ou Nanite) ; aucun placeholder sans remplaçant prévu | 2 | docs/preuves/L4_faune_et_fonds.md et L2_A9_inventaire.md mis a jour : plus aucun asset provisoire visible en jeu |
 
 ## B. Environnements (The Forest, GTA 6, Star Citizen Genesis)
@@ -142,7 +142,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G4 | Végétation qui s’écarte au passage du joueur et des véhicules | 2 | PIE : touffe couchée sous le joueur et champ entier plié par vent forcé ; arbres non observés séparément |
 | G5 | Plantes fauchées par les véhicules, arbres abîmés ou abattus | 2 | Jeu autonome 100 km de rayon, AIM=tree DRIVE_S=4 DAYLIGHT=1 sh Scripts/agent/damage_look.sh, sortie 0, 1026 plantes couchées et un arbre abattu. docs/preuves/T218_arbre.json et T218_1536.jpg, T218_1537.jpg |
 | G6 | Certains rochers et falaises destructibles (Chaos) | 1 | docs/preuves/L2_G6_rochers.md : rocher de 3,7 m brise en 6 eclats physiques par une voiture ; sans Geometry Collections ni falaises, T066 reste ouverte (ba20cc9) |
-| G7 | Courants marins : houle, vagues de rivage et écume cohérentes | 1 | Courants, écume et rivières en jeu ; vagues de rivage inchangées |
+| G7 | Courants marins : houle, vagues de rivage et écume cohérentes | 2 | 539deda, 4 tests Waves verts, shore_look.sh rejoué 7c2d276 sortie 0, cinq sondes de 50 à 1175 cm, courant tangent et écume en jeu. docs/preuves/T077_T222.md |
 | G8 | Eau transparente à turbidité variable | 2 | PIE après redémarrage : fond visible en rivière et sous l'eau ; matériau réparé |
 | G9 | Quatorze biomes distincts et plausiblement répartis (désert, marécage, savane, plaines, hauts plateaux, forêts tropicale, continentale et de montagne, glaciers, pics rocheux, océan, fosses, volcanique, plages) | 2 | test des 15 biomes sur 3 graines ; vus en jeu ; vegetation locale, sans cactus ni palmiers |
 | G10 | Climat local : température, soleil, pluie, brouillard et neige selon le biome et le temps | 2 | Vu en jeu avec temps forcé ; pluie sans son, température sans effet sur le personnage |
@@ -173,4 +173,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-17 | 48 | 115 |
 | 2026-12-18 | 48 | 115 |
 | 2026-12-19 | 50 | 115 |
-| 2026-12-20 | 102 | 121 |
+| 2026-12-20 | 104 | 121 |

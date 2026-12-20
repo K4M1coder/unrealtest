@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**128 / 221 tâches vérifiées.**
+**130 / 224 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 17 / 26 |
 | M5 | Rendu photoréaliste | 5 / 18 |
 | M6 | Performance et finition | 9 / 18 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 36 / 51 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 38 / 54 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 | M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 9 |
 
@@ -205,7 +205,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T066 · Rochers et falaises destructibles en Geometry Collections — G6
 - [x] T074 · Cheveux longs simulés et vent commun sur la végétation — C14, G4
 - [~] T075 · Vêtements réagissant au vent (Chaos Cloth) — C15 **[claude]**
-- [~] T077 · Courants marins : houle, rivages, écume — G7 **[codex-l4]**
+- [x] T077 · Courants marins : houle, rivages, écume — G7
 - [x] T084 · Ambiance sonore synthétisée : vent, ressac, grondement sous-marin — B8
 - [x] T085 · Rivières au niveau de la mer et réparation de l'océan — B11, G7
 - [x] T087 · Particules en suspension : pollen, feuilles, neige — B8
@@ -248,6 +248,9 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T219 · R106 : installer et vérifier PresentMon pour la mesure de présentation Windows — E18
 - [x] T220 · L4 : vérifier en jeu l’exposition, le contraste local, la vignette et le flou de la caméra — A3
 - [x] T221 · E9 : tester les touches imprimées sans traduction à pied et en voiture dans PlanetExplorer — E9
+- [x] T222 · A8 : animer le mouillage du sable par le ressac et vérifier le rendu à hauteur de plage — A8
+- [~] T223 · C12 : mesurer les transitions nage, escalade et EVA en complément de T018 — C12 **[codex-l4]**
+- [~] T224 · B10 : vérifier le retour de l’orbite au sol et le mouvement de la végétation au vent — B10 **[codex-l4]**
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 

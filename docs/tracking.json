@@ -1236,15 +1236,16 @@
    "id": "T077",
    "milestone": "M7",
    "title": "Courants marins : houle, rivages, écume",
-   "status": "doing",
+   "status": "done",
    "agent": "codex-l4",
    "criteria": [
     "G7"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "539deda, 4 tests Waves verts, shore_look.sh rejoué 7c2d276 sortie 0, cinq sondes de 50 à 1175 cm, courant tangent et écume en jeu. docs/preuves/T077_T222.md",
    "note": "",
-   "updated": "2026-12-20"
+   "updated": "2026-12-20",
+   "rev": "7c2d276017ca96d49dcb292a9773fcde5163f86e"
   },
   {
    "id": "T078",
@@ -3508,6 +3509,49 @@
    "note": "",
    "updated": "2026-12-20",
    "rev": "e711013b5962140c359e3a0bc8562e5b35d4d486"
+  },
+  {
+   "id": "T222",
+   "milestone": "M7",
+   "title": "A8 : animer le mouillage du sable par le ressac et vérifier le rendu à hauteur de plage",
+   "status": "done",
+   "agent": "codex-l4",
+   "criteria": [
+    "A8"
+   ],
+   "depends": [],
+   "proof": "4c5f7e7 et 7c2d276, matériau régénéré, shore_look.sh sortie 0, quatre vues à 115 cm sur la planète de 100 km, grain et film de ressac visibles. docs/preuves/T222_rivage.jpg",
+   "note": "",
+   "updated": "2026-12-20",
+   "rev": "7c2d276017ca96d49dcb292a9773fcde5163f86e"
+  },
+  {
+   "id": "T223",
+   "milestone": "M7",
+   "title": "C12 : mesurer les transitions nage, escalade et EVA en complément de T018",
+   "status": "doing",
+   "agent": "codex-l4",
+   "criteria": [
+    "C12"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T224",
+   "milestone": "M7",
+   "title": "B10 : vérifier le retour de l’orbite au sol et le mouvement de la végétation au vent",
+   "status": "doing",
+   "agent": "codex-l4",
+   "criteria": [
+    "B10"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
   }
  ],
  "criteria": [
@@ -3556,8 +3600,8 @@
   {
    "id": "A8",
    "text": "Grain de sable et sable mouillé par les vagues crédibles à 1 m (matériau)",
-   "score": 1,
-   "proof": "docs/preuves/L2_A8_sable.md : plage au bord de l'eau vue a 1,2 m, grain du sable lisible, sable mouille assombri et brillant, flaques (929433d)"
+   "score": 2,
+   "proof": "4c5f7e7 et 7c2d276, matériau régénéré, shore_look.sh sortie 0, quatre vues à 115 cm sur la planète de 100 km, grain et film de ressac visibles. docs/preuves/T222_rivage.jpg"
   },
   {
    "id": "A9",
@@ -3976,8 +4020,8 @@
   {
    "id": "G7",
    "text": "Courants marins : houle, vagues de rivage et écume cohérentes",
-   "score": 1,
-   "proof": "Courants, écume et rivières en jeu ; vagues de rivage inchangées"
+   "score": 2,
+   "proof": "539deda, 4 tests Waves verts, shore_look.sh rejoué 7c2d276 sortie 0, cinq sondes de 50 à 1175 cm, courant tangent et écume en jeu. docs/preuves/T077_T222.md"
   },
   {
    "id": "G8",
@@ -4271,7 +4315,7 @@
   },
   {
    "date": "2026-12-20",
-   "got": 102,
+   "got": 104,
    "total": 121
   }
  ]
