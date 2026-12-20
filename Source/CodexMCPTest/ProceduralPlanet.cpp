@@ -1178,6 +1178,7 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 			// The render thread's and the card's times include their wait for the screen: only the game thread is weighed apart.
 			const double GameMs = FPlatformTime::ToMilliseconds(GGameThreadTime);
 			Governor.Update(PlanetDetail::FGovernor::WeighedFrameMs(DeltaSeconds * 1000.0, GameMs), FMath::Min(DeltaSeconds, 0.1f), CountedInstances, Chunks.Num(), CountedMemoryMB);
+			PlanetQuality::ScaleResolution(Governor.Resolution);
 		}
 		AttachExplorer();
 		if (!bAdrift) RecenterOnPlayer();

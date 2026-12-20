@@ -169,6 +169,23 @@ bool FPlanetWeighedFrameTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetGovernorResolutionTest, "CodexMCPTest.Detail.GovernorResolution", DetailTestFlags)
+bool FPlanetGovernorResolutionTest::RunTest(const FString&)
+{
+	using G = PlanetDetail::FGovernor;
+	G Governor;
+	for (int32 i = 0; i < 60 * 4; ++i) Governor.Update(19.0, 1.0 / 60.0);
+	TestEqual(TEXT("the relief goes first, the picture keeps its size"), Governor.Resolution, 1.0);
+	for (int32 i = 0; i < 60 * 20; ++i) Governor.Update(19.0, 1.0 / 60.0);
+	TestEqual(TEXT("then the relief is at its floor"), Governor.Factor, G::MinFactor);
+	TestTrue(TEXT("and the picture shrinks"), Governor.Resolution < 1.0);
+	TestTrue(TEXT("but not below its floor"), Governor.Resolution >= G::MinResolution);
+	for (int32 i = 0; i < 60 * 30; ++i) Governor.Update(12.0, 1.0 / 60.0);
+	TestEqual(TEXT("fast frames give the picture back first"), Governor.Resolution, 1.0);
+	TestTrue(TEXT("before the relief"), Governor.Factor < 1.0);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetGovernorTest, "CodexMCPTest.Detail.Governor", DetailTestFlags)
 bool FPlanetGovernorTest::RunTest(const FString&)
 {

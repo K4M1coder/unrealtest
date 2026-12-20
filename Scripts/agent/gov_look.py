@@ -13,7 +13,7 @@ def scenario():
     planet = unreal.GameplayStatics.get_all_actors_of_class(w, unreal.ProceduralPlanet)[0]
     pawn = unreal.GameplayStatics.get_player_controller(w, 0).get_controlled_pawn()
     rows = C.results['rows'] = []
-    C.hooks.append(lambda dt: rows.append([round(dt * 1000, 2)] + [round(v, 2) for v in (lambda f: (f.x, f.y, f.z))(planet.get_frame_work())] + [round(planet.get_detail_factor(), 2)]))
+    C.hooks.append(lambda dt: rows.append([round(dt * 1000, 2)] + [round(v, 2) for v in (lambda f: (f.x, f.y, f.z))(planet.get_frame_work())] + [round(planet.get_detail_factor(), 2), round(unreal.SystemLibrary.get_console_variable_float_value('r.ScreenPercentage'), 1)]))
     yield 30.0
     C.walking[0] = pawn
     yield 30.0

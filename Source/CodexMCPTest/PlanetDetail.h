@@ -72,6 +72,8 @@ namespace PlanetDetail
 		static constexpr double BudgetMs = 16.7;
 		static constexpr double Step = 0.15;
 		static constexpr double MinFactor = 0.4;
+		/** Share of the picture's resolution kept once the relief is at its floor and frames are still slow. */
+		static constexpr double MinResolution = 0.7;
 		/** Vegetation instances alive at most (criteria): more is as bad as slow frames. */
 		static constexpr int32 InstanceBudget = 60000;
 
@@ -79,6 +81,7 @@ namespace PlanetDetail
 		static constexpr double MinCrowd = 0.1;
 
 		double Factor = 1.0;
+		double Resolution = 1.0;
 		double Crowd = 1.0;
 		double Over = 0.0;
 		double Under = 0.0;

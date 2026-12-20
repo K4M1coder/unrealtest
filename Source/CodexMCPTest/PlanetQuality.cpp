@@ -53,6 +53,18 @@ void PlanetQuality::SetVSync(bool bOn)
 	if (IConsoleVariable* Var = Console.FindConsoleVariable(TEXT("t.MaxFPS"))) Var->Set(0.f, ECVF_SetByConsole);
 }
 
+void PlanetQuality::ScaleResolution(double Share)
+{
+	static double Applied = 1.0;
+	static ELevel AppliedLevel = ELevel::Count;
+	if (FMath::IsNearlyEqual(Share, Applied, 1.e-3) && AppliedLevel == Chosen) return;
+	if (Share >= 1.0 - 1.e-3 && AppliedLevel == ELevel::Count) return;   // never scaled: Apply's value stands
+	Applied = Share;
+	AppliedLevel = Chosen;
+	const double Base = FCString::Atod(Settings()[0].Values[int32(Chosen)]);
+	if (IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"))) Var->Set(float(Base * Share), ECVF_SetByCode);
+}
+
 bool PlanetQuality::HasVSync()
 {
 	const IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VSync"));

@@ -108,14 +108,18 @@ void PlanetDetail::FGovernor::Update(double FrameMs, double Dt, int32 Instances,
 	else if (Instances < InstanceBudget * 0.8 && MemoryMB < MemoryBudgetMB * 0.9) Crowd = FMath::Min(1.0, Crowd + 0.02 * Dt);
 	if (Over >= 1.0)
 	{
-		Factor = FMath::Max(MinFactor, Factor - Step);
+		// The relief first; once at its floor, the size of the picture (the card was still late in Balanced, 2026-12-20).
+		if (Factor > MinFactor) Factor = FMath::Max(MinFactor, Factor - Step);
+		else Resolution = FMath::Max(MinResolution, Resolution - 0.1);
 		Patience = SinceRise < 20.0 ? FMath::Min(Patience * 2.0, 160.0) : 5.0;
 		Over = 0.0;
 	}
 	else if (Under >= Patience)
 	{
-		if (Factor < 1.0) SinceRise = 0.0;
-		Factor = FMath::Min(1.0, Factor + Step);
+		if (Factor < 1.0 || Resolution < 1.0) SinceRise = 0.0;
+		// The picture's size comes back before the relief: it is what a player sees first.
+		if (Resolution < 1.0) Resolution = FMath::Min(1.0, Resolution + 0.1);
+		else Factor = FMath::Min(1.0, Factor + Step);
 		Under = 0.0;
 	}
 }

@@ -19,6 +19,8 @@ namespace PlanetQuality
 
 	/** Waits for the screen before each picture (no tearing, never more frames than it shows), or draws as many as the machine can. */
 	CODEXMCPTEST_API void SetVSync(bool bOn);
+	/** The chosen level's screen percentage times Share (the governor's), applied when it changes. */
+	CODEXMCPTEST_API void ScaleResolution(double Share);
 	CODEXMCPTEST_API bool HasVSync();
 
 	/** Cards instead of strands for the hair: 3 ms, the single dearest thing in the picture. */
