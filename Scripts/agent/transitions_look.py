@@ -86,8 +86,11 @@ def scenario():
     run = None
     C.save()
     comp.teleport_to_direction(planet.find_biome('water:warmsea').normal())
-    yield 10.0
+    # Start above water, with enough air time to let the teleport settle before measuring entry.
+    comp.lift_to(1200)
+    yield 0.4
     begin('swim')
+    yield 4.0
     controls(0.5, down=True)
     yield 3.0
     controls(jump=True)
