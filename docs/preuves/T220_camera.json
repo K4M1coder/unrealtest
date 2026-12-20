@@ -1,0 +1,54 @@
+{
+ "radius_cm": 10000000.0,
+ "volumes": [
+  {
+   "name": "PostProcessVolume_1",
+   "weight": 1.0,
+   "enabled": true,
+   "auto_exposure_bias": [
+    true,
+    0.0
+   ],
+   "auto_exposure_min_brightness": [
+    true,
+    -2.0
+   ],
+   "auto_exposure_max_brightness": [
+    true,
+    2.5
+   ],
+   "auto_exposure_speed_up": [
+    true,
+    2.0
+   ],
+   "auto_exposure_speed_down": [
+    true,
+    1.0
+   ],
+   "vignette_intensity": [
+    true,
+    0.30000001192092896
+   ],
+   "motion_blur_amount": [
+    true,
+    0.20000000298023224
+   ],
+   "local_exposure_highlight_contrast_scale": [
+    false,
+    1.0
+   ],
+   "local_exposure_shadow_contrast_scale": [
+    false,
+    1.0
+   ]
+  }
+ ],
+ "cvars": {
+  "r.MotionBlurQuality": 3.0,
+  "r.EyeAdaptationQuality": 2.0,
+  "r.DefaultFeature.LocalExposure.HighlightContrastScale": 0.800000011920929,
+  "r.DefaultFeature.LocalExposure.ShadowContrastScale": 0.6499999761581421,
+  "r.MotionBlur.Amount": -1.0
+ },
+ "complete": true
+}
