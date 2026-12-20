@@ -512,6 +512,7 @@ private:
 		FVector Center = FVector::ZeroVector;
 		/** Instance collision bodies exist only next to the player. */
 		bool bSolid = false;
+		bool bPartly = false;   // some of its components are done, not all
 		/** Far trees: counted apart from the plant budget. */
 		bool bFar = false;
 		/** Per component: 0 plants a vehicle crushes, 1 trees it fells, 2 left alone (far), 3 rocks it may break. */
@@ -615,7 +616,10 @@ private:
 	UMaterialInterface* BarrenRock();
 	TSharedPtr<PlanetSites::FAtlas> Atlas;
 	void DestroyCell(FCell& Cell);
-	void SetCellSolid(FCell& Cell, bool bSolid);
+	/** False when Deadline (seconds) came first: call again. */
+	bool SetCellSolid(FCell& Cell, bool bSolid, double Deadline);
+	/** Above this height over the ground, cm, trunks and rocks are not solid: nothing can touch them. */
+	static constexpr double SolidHeight = 8000.0;
 	void AttachExplorer();
 	void RecenterOnPlayer();
 	int32 RecenterCount = 0;

@@ -1,5 +1,6 @@
 #include "ProceduralPlanet.h"
 #include "PlanetWetness.h"
+#include "PlanetQuality.h"
 #include "PlanetExposure.h"
 #include "PlanetReentry.h"
 #include "PlanetVehicleFx.h"
@@ -935,6 +936,7 @@ void AProceduralPlanet::HoldCameraLag(AActor* Actor)
 
 void AProceduralPlanet::Recenter(const FVector& Pivot)
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(Planet.Recenter);
 	const FVector Up = UpAt(Pivot);
 	const FQuat Turn = FQuat::FindBetweenNormals(Up, FVector::UpVector);
 	// Physics and the graphics card compute in part with floats: the player stays near the origin.
@@ -1111,6 +1113,7 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 
 	if (GetWorld()->IsGameWorld())
 	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(Planet.World);
 		// Ignore the loading hitches of the first seconds.
 		if (GetWorld()->GetTimeSeconds() > 20.f) 
 		{
@@ -1162,8 +1165,16 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 	}
 	UpdateTerrain(Local);
 	UpdateScatter(Local);
-	if (Fauna && !Shape.IsDry()) Fauna->Update(Shape, Local, GetWorld()->GetTimeSeconds());
-	if (Sites) Sites->Update(Atlas, Local);
+	if (Fauna && !Shape.IsDry())
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(Planet.Fauna);
+		Fauna->Update(Shape, Local, GetWorld()->GetTimeSeconds());
+	}
+	if (Sites)
+	{
+		TRACE_CPUPROFILER_EVENT_SCOPE(Planet.Sites);
+		Sites->Update(Atlas, Local);
+	}
 	if (bVehicleDamage) UpdateDamage(DeltaSeconds);
 }
 
@@ -1507,6 +1518,7 @@ bool AProceduralPlanet::Resolve(const FPlanetKey& Key, const FVector& LocalView,
 
 void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(Planet.Terrain);
 	int32 Uploads = 0;
 	for (auto& Pair : Chunks)
 	{
@@ -1574,6 +1586,7 @@ void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
 
 void AProceduralPlanet::MorphSquares()
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(Planet.Morph);
 	constexpr double MorphSeconds = 0.45;
 	const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
 	for (auto& Pair : Chunks)
@@ -1607,6 +1620,7 @@ void AProceduralPlanet::MorphSquares()
 
 void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const TSharedPtr<FPlanetChunkData>& Shared)
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(Planet.UploadSquare);
 	const FPlanetChunkData& Data = *Shared;
 	const bool bCollide = Key.Level >= FinestLevel - 1;
 	// Squares with collision never morph: moving their vertices would cook their collision again every frame.
@@ -1625,6 +1639,7 @@ void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const TShar
 	Mesh->SetCollisionProfileName(TEXT("BlockAll"));
 	Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Mesh->SetCanEverAffectNavigation(false);
+	Mesh->SetGenerateOverlapEvents(false);   // nothing listens, and each recentring asked the question for every square
 	Mesh->SetVisibility(false);
 	Mesh->RegisterComponent();
 
@@ -1678,6 +1693,7 @@ void AProceduralPlanet::BuildNow(const FVector& Dir)
 
 void AProceduralPlanet::DestroyCell(FCell& Cell)
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(Planet.DestroyCell);
 	if (Cell.Pending.IsValid()) Cell.Pending.Wait();
 	for (auto& C : Cell.Components)
 	{
@@ -1686,21 +1702,26 @@ void AProceduralPlanet::DestroyCell(FCell& Cell)
 	Cell.Components.Empty();
 }
 
-void AProceduralPlanet::SetCellSolid(FCell& Cell, bool bSolid)
+bool AProceduralPlanet::SetCellSolid(FCell& Cell, bool bSolid, double Deadline)
 {
-	if (Cell.bSolid == bSolid) return;
-	Cell.bSolid = bSolid;
+	if (Cell.bSolid == bSolid && !Cell.bPartly) return true;
+	TRACE_CPUPROFILER_EVENT_SCOPE(Planet.CellSolid);
+	const ECollisionEnabled::Type Wanted = bSolid ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision;
 	for (auto& C : Cell.Components)
 	{
-		if (C.IsValid() && C->ComponentHasTag(TEXT("Solid")))
-		{
-			C->SetCollisionEnabled(bSolid ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
-		}
+		if (!C.IsValid() || C->GetCollisionEnabled() == Wanted || !C->ComponentHasTag(TEXT("Solid"))) continue;
+		if (FPlatformTime::Seconds() > Deadline) return false;   // the rest next frame
+		Cell.bPartly = true;
+		C->SetCollisionEnabled(Wanted);
 	}
+	Cell.bSolid = bSolid;
+	Cell.bPartly = false;
+	return true;
 }
 
 void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(Planet.Scatter);
 	const double Altitude = LocalView.Size() - Shape.Radius;
 	const FVector ViewDir = LocalView.GetSafeNormal();
 	const double Ground = FMath::Max(0.0, Shape.Height(ViewDir));
@@ -1780,12 +1801,24 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 		Cells.Remove(Key);
 	}
 
+	// Trunks and rocks are solid near the viewer only. Every one of them is a physics body to create: from a plane this
+	// took up to 185 ms in one frame, so nothing is solid below someone high above the trees, and the work is
+	// spread over the frames, nearest first.
+	TArray<TPair<double, FPlanetKey>> ToChange;
+	const bool bLow = Altitude - Ground < SolidHeight;
 	for (auto& Pair : Cells)
 	{
-		FCell& Cell = Pair.Value;
-		if (!Cell.bBuilt) continue;
-		const double Reach = 6000.0 + KeySize(Pair.Key, Shape.Radius);
-		SetCellSolid(Cell, FVector::DistSquared(Cell.Center, Anchor) < Reach * Reach);
+		if (!Pair.Value.bBuilt) continue;
+		const double Away = FVector::Dist(Pair.Value.Center, Anchor);
+		const bool bSolid = bLow && Away < 6000.0 + KeySize(Pair.Key, Shape.Radius);
+		// What must become solid goes first; what no longer needs to be can wait.
+		if (bSolid != Pair.Value.bSolid || Pair.Value.bPartly) ToChange.Emplace(bSolid ? Away : 1.0e9 + Away, Pair.Key);
+	}
+	ToChange.Sort([](const TPair<double, FPlanetKey>& A, const TPair<double, FPlanetKey>& B) { return A.Key < B.Key; });
+	const double Deadline = FPlatformTime::Seconds() + 0.0015;
+	for (const auto& Item : ToChange)
+	{
+		if (!SetCellSolid(Cells[Item.Value], Item.Key < 1.0e9, Deadline)) break;
 	}
 }
 
@@ -1807,6 +1840,7 @@ UMaterialInterface* AProceduralPlanet::BarrenRock()
 
 void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 {
+	TRACE_CPUPROFILER_EVENT_SCOPE(Planet.UploadCell);
 	Cell.Center = Data.Center;
 	Cell.bFar = Data.bFar;
 	for (int32 k = 0; k < Data.Instances.Num() && k < Species.Num(); ++k)
@@ -1828,6 +1862,7 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		C->ComponentTags.Add(Sp.bCollision ? TEXT("Solid") : TEXT("Soft"));
 		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		C->SetCanEverAffectNavigation(false);
+		C->SetGenerateOverlapEvents(false);
 		if (IsGrassTier(Sp.Tier)) C->SetCastShadow(false);
 		if (Sp.Tier == CarpetTier || Sp.Tier == FarGrassTier)
 		{
@@ -1837,8 +1872,12 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 			C->bAffectDistanceFieldLighting = false;
 		}
 
+		if (Sp.Mesh->GetName().Contains(TEXT("Pine")) || Sp.Mesh->GetName().Contains(TEXT("Spruce")))
+		{
+			C->NanitePixelProgrammableDistance = PlanetQuality::WholeNeedles();
+		}
 		// Wind sways only the near plants: still ones keep their cached virtual shadow.
-		C->SetWorldPositionOffsetDisableDistance(Sp.Tier == TreeTier ? 5000 : 2500);
+		C->SetWorldPositionOffsetDisableDistance(int32(PlanetQuality::WindReach(Sp.Tier == TreeTier)));
 		// The sway must not redraw the cached shadow maps every frame: the shadows of the foliage hold still.
 		C->ShadowCacheInvalidationBehavior = EShadowCacheInvalidationBehavior::Rigid;
 		const float End = Tier == FarTreeTier ? FarTreeRadius : TierRadius.IsValidIndex(Tier) ? TierRadius[Tier] : 10000.f;

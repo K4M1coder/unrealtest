@@ -20,6 +20,8 @@
 #include "ProceduralPlanet.h"
 #include "PlanetCraft.h"
 #include "PlanetKeys.h"
+#include "PlanetActions.h"
+#include "PlanetQuality.h"
 #include "Misc/App.h"
 #include "Misc/ConfigCacheIni.h"
 #include "PlanetMoves.h"
@@ -988,6 +990,9 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		PlanetKeys::Force(FApp::IsUnattended() ? 0 : Layout);
 		// The player's keys and look sensitivities; scripted runs keep the defaults they were written for.
 		if (!FApp::IsUnattended()) FPlanetMenu::LoadSettings();
+		int32 Quality = int32(PlanetQuality::Current());
+		FParse::Value(FCommandLine::Get(), TEXT("PlanetQuality="), Quality);
+		PlanetQuality::Apply(PlanetQuality::Clamped(Quality));
 		if (FPlanetMenu::ShouldShow(FCommandLine::Get(), GetWorld()->URL.GetOption(TEXT("Seed="), nullptr), FApp::IsUnattended()))
 		{
 			OpenMenu(PC);
@@ -1007,23 +1012,24 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		Outfit->Air.Density = Around == PlanetHair::EMedium::Vacuum ? 0.0 : Around == PlanetHair::EMedium::Water ? 30.0 : 1.0;
 		Outfit->Air.Flow = Around == PlanetHair::EMedium::Air ? PlanetWaves::Wind(GetWorld()->GetTimeSeconds()) : FVector::ZeroVector;
 	}
+	PlanetActions::Watch(PC);
 	const FPlanetIntent In = UPlanetInput::Read(PC);
 	const bool bInteract = In.bInteractPressed;
-	if (PC->WasInputKeyJustPressed(EKeys::BackSpace)) Respawn();
-	if (PC->WasInputKeyJustPressed(EKeys::N))
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Home)) Respawn();
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::NewPlanet))
 	{
 		NewPlanet(FMath::RandRange(1, 999999));
 	}
-	if (PC->WasInputKeyJustPressed(EKeys::F10)) OpenMenu(PC);
-	if (PC->WasInputKeyJustPressed(EKeys::O)) SetOrbitView(!bOrbit);
-	if (PC->WasInputKeyJustPressed(EKeys::G)) TakeCourse(PC);
-	if (PC->WasInputKeyJustPressed(EKeys::V))
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Menu)) OpenMenu(PC);
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Orbit)) SetOrbitView(!bOrbit);
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Course)) TakeCourse(PC);
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::View))
 	{
 		if (APlanetCraft* Craft = Cast<APlanetCraft>(Vehicle)) Craft->SetInside(!Craft->IsInside());
 	}
-	if (PC->WasInputKeyJustPressed(EKeys::H)) Hud.ToggleHelp();
-	if (Outfit && PC->WasInputKeyJustPressed(EKeys::T)) Outfit->Next();
-	if (PC->WasInputKeyJustPressed(EKeys::I)) CVarInfo->Set(CVarInfo.GetValueOnGameThread() ? 0 : 1, ECVF_SetByConsole);
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Help)) Hud.ToggleHelp();
+	if (Outfit && PlanetActions::Pressed(PC, PlanetActions::EAct::Outfit)) Outfit->Next();
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Info)) CVarInfo->Set(CVarInfo.GetValueOnGameThread() ? 0 : 1, ECVF_SetByConsole);
 
 	if (Action == EPlanetAction::Driving)
 	{
@@ -1037,7 +1043,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	else
 	{
 		if (bInteract) EnterVehicle(NearestVehicle());
-		if (PC->WasInputKeyJustPressed(EKeys::R) || PC->WasInputKeyJustPressed(EKeys::Gamepad_RightThumbstick)) ToggleRagdoll();
+		if (PlanetActions::Pressed(PC, PlanetActions::EAct::Ragdoll)) ToggleRagdoll();
 
 		UCharacterMovementComponent* Move = Character->GetCharacterMovement();
 		if (Action != EPlanetAction::Driving && Action != EPlanetAction::Ragdoll)
@@ -1078,7 +1084,8 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	const bool bEyeUnder = Planet->IsUnderSea(Eye);
 	if (Underwater) Underwater->BlendWeight = bEyeUnder ? 1.f : 0.f;
 	// Strands leave no depth behind: the water pass would wash them away as something far off. Cards do.
-	if (Hair.IsValid() && Hair->bUseCards != bEyeUnder) Hair->SetUseCards(bEyeUnder);
+	const bool bCards = bEyeUnder || PlanetQuality::HairCards();
+	if (Hair.IsValid() && Hair->bUseCards != bCards) Hair->SetUseCards(bCards);
 	UpdateAmbience(Eye, bEyeUnder, PC);
 
 	UpdateHud(PC);
@@ -1137,7 +1144,7 @@ void UPlanetCharacterComponent::UpdateHair()
 		if (!Hair.IsValid()) return;
 	}
 
-	const bool bSimulate = CVarHairSimulation.GetValueOnGameThread() != 0;
+	const bool bSimulate = CVarHairSimulation.GetValueOnGameThread() != 0 && !PlanetQuality::HairCards();
 	if (Hair->SimulationSettings.SolverSettings.bEnableSimulation != bSimulate) Hair->SetEnableSimulation(bSimulate);
 	using namespace PlanetHair;
 	const FForces Flow = Forces(Medium(), PlanetWaves::Wind(GetWorld()->GetTimeSeconds()), Character->GetVelocity());
@@ -1351,27 +1358,36 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 		FRotator Look;
 		PC->GetPlayerViewPoint(Eye, Look);
 		const int32 Aim = Ship->GetCourse() != INDEX_NONE ? Ship->GetCourse() : Space.Aimed(Eye, Look.Vector(), 8.0);
-		Hint = TEXT("E  descendre");
+		Hint = PlanetActions::Prompt(PlanetActions::EAct::Use, TEXT("descendre"));
 		const int32 Star = Aim == INDEX_NONE && Ship->IsCosmic() ? Space.AimedStar(Look.Vector(), 6.0) : INDEX_NONE;
 		if (Space.IsLeaping()) Hint = TEXT("saut vers une autre étoile");
 		else if (Star != INDEX_NONE)
 		{
-			Hint = FString::Printf(TEXT("%s, %s  —  %.0f millions de km     G  sauter"), *Space.GetStarName(Star), PlanetGalaxy::Sort(Space.GetStar(Star).Mass), Space.GetStarDistance(Star));
+			Hint = FString::Printf(TEXT("%s, %s  —  %.0f millions de km     %s"), *Space.GetStarName(Star), PlanetGalaxy::Sort(Space.GetStar(Star).Mass), Space.GetStarDistance(Star),
+				*PlanetActions::Prompt(PlanetActions::EAct::Course, TEXT("sauter")));
 		}
 		else if (Aim != INDEX_NONE)
 		{
 			const double Km = FMath::Max(0.0, FVector::Dist(Eye, Space.GetBodyCentre(Aim)) - Space.GetBodyRadius(Aim)) / 1.0e5;
-			Hint = FString::Printf(TEXT("%s, %s  —  %s km     G  %s"), *Space.GetBodyName(Aim), *Space.GetBodyKind(Aim), *FText::AsNumber(FMath::RoundToInt64(Km)).ToString(),
-				Ship->GetCourse() != INDEX_NONE ? TEXT("reprendre les commandes") : TEXT("mettre le cap"));
+			Hint = FString::Printf(TEXT("%s, %s  —  %s km     %s"), *Space.GetBodyName(Aim), *Space.GetBodyKind(Aim), *FText::AsNumber(FMath::RoundToInt64(Km)).ToString(),
+				*PlanetActions::Prompt(PlanetActions::EAct::Course, Ship->GetCourse() != INDEX_NONE ? TEXT("reprendre les commandes") : TEXT("mettre le cap")));
 		}
 	}
-	else if (Action == EPlanetAction::Driving) Hint = TEXT("E  descendre");
-	else if (Action == EPlanetAction::Ragdoll) Hint = TEXT("R  se relever");
-	else if (Action == EPlanetAction::Climb) Hint = TEXT("C  lâcher");
-	else if (!bOrbit && NearestVehicle()) Hint = TEXT("E  monter");
+	else if (Action == EPlanetAction::Driving) Hint = PlanetActions::Prompt(PlanetActions::EAct::Use, TEXT("descendre"));
+	else if (Action == EPlanetAction::Ragdoll) Hint = PlanetActions::Prompt(PlanetActions::EAct::Ragdoll, TEXT("se relever"));
+	else if (Action == EPlanetAction::Climb) Hint = PlanetActions::Prompt(PlanetActions::EAct::Crouch, TEXT("lâcher"));
+	else if (!bOrbit && NearestVehicle()) Hint = PlanetActions::Prompt(PlanetActions::EAct::Use, TEXT("monter"));
 	else if (Action == EPlanetAction::Space) Hint = Altitude * 100.0 - Planet->SpaceBase() > PlanetMoves::ZeroGAltitude
-		? TEXT("Apesanteur — Espace monter, C descendre, Maj pousser") : TEXT("Rentrée — Espace freiner");
+		? FString(TEXT("Apesanteur")) : TEXT("Rentrée — ") + PlanetActions::Prompt(PlanetActions::EAct::Jump, TEXT("freiner"));
 	Hud.Update(Status, Hint);
+
+	using PlanetActions::EPlace;
+	const ACharacter* Body = Cast<ACharacter>(GetOwner());
+	const bool bSwimNow = Body && Body->GetCharacterMovement()->IsSwimming();
+	const bool bRoad = Action == EPlanetAction::Driving && (!Ship || Ship->IsRoadCraft());
+	Hud.ShowHelp(Action == EPlanetAction::Driving ? (bRoad ? EPlace::Road : EPlace::Air)
+		: Action == EPlanetAction::Space ? EPlace::Space
+		: bUnderwater || Breath < 1.0 || bSwimNow ? EPlace::Water : EPlace::Foot);
 
 	FString Info;
 	if (CVarInfo.GetValueOnGameThread() && Sky)

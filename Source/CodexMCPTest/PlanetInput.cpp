@@ -1,4 +1,5 @@
 #include "PlanetInput.h"
+#include "PlanetActions.h"
 #include "PlanetKeys.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -76,13 +77,16 @@ FPlanetIntent UPlanetInput::Read(const APlayerController* PC)
 	// Every keyboard key goes through the player's bindings (menu, F10).
 	const FKey Jump = PlanetKeys::Localize(EKeys::SpaceBar), Crouch = PlanetKeys::Localize(EKeys::C);
 	const FKey Run = PlanetKeys::Localize(EKeys::LeftShift), Use = PlanetKeys::Localize(EKeys::E), Mode = PlanetKeys::Localize(EKeys::F);
-	Out.bJump = Down(Jump) || Down(EKeys::Gamepad_FaceButton_Bottom);
-	Out.bJumpPressed = Pressed(Jump) || Pressed(EKeys::Gamepad_FaceButton_Bottom);
-	Out.bCrouch = Down(Crouch) || Down(EKeys::LeftControl) || Down(EKeys::Gamepad_FaceButton_Right);
-	Out.bCrouchPressed = Pressed(Crouch) || Pressed(EKeys::LeftControl) || Pressed(EKeys::Gamepad_FaceButton_Right);
-	Out.bBoost = Down(Run) || Down(EKeys::Gamepad_LeftThumbstick) || Down(EKeys::Gamepad_FaceButton_Left);
-	Out.bInteractPressed = Pressed(Use) || Pressed(EKeys::Gamepad_FaceButton_Top);
-	Out.bModePressed = Pressed(Mode);
+	using PlanetActions::EAct;
+	const FKey PadJump = PlanetActions::Key(EAct::Jump, true), PadCrouch = PlanetActions::Key(EAct::Crouch, true);
+	const FKey PadRun = PlanetActions::Key(EAct::Run, true);
+	Out.bJump = Down(Jump) || Down(PadJump);
+	Out.bJumpPressed = Pressed(Jump) || Pressed(PadJump);
+	Out.bCrouch = Down(Crouch) || Down(EKeys::LeftControl) || Down(PadCrouch);
+	Out.bCrouchPressed = Pressed(Crouch) || Pressed(EKeys::LeftControl) || Pressed(PadCrouch);
+	Out.bBoost = Down(Run) || Down(PadRun);
+	Out.bInteractPressed = Pressed(Use) || Pressed(PlanetActions::Key(EAct::Use, true));
+	Out.bModePressed = Pressed(Mode) || Pressed(PlanetActions::Key(EAct::Mode, true));
 	Out.Lift = FMath::Clamp((Out.bJump ? 1.0 : 0.0) - (Out.bCrouch ? 1.0 : 0.0)
 		+ PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis) - PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis), -1.0, 1.0);
 	return Out;

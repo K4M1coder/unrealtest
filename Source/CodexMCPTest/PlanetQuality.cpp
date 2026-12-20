@@ -1,0 +1,50 @@
+#include "PlanetQuality.h"
+
+#include "HAL/IConsoleManager.h"
+
+namespace
+{
+	PlanetQuality::ELevel Chosen = PlanetQuality::ELevel::Balanced;
+}
+
+TConstArrayView<PlanetQuality::FSetting> PlanetQuality::Settings()
+{
+	static const FSetting Table[] = {
+		{ TEXT("r.ScreenPercentage"), { TEXT("60"), TEXT("66.7"), TEXT("100") } },
+		{ TEXT("sg.GlobalIlluminationQuality"), { TEXT("2"), TEXT("2"), TEXT("3") } },
+		{ TEXT("sg.AntiAliasingQuality"), { TEXT("1"), TEXT("3"), TEXT("3") } },
+		{ TEXT("r.Shadow.Virtual.ResolutionLodBiasDirectional"), { TEXT("1.5"), TEXT("0.5"), TEXT("0.0") } },
+		{ TEXT("r.Nanite.MaxPixelsPerEdge"), { TEXT("2"), TEXT("1"), TEXT("1") } },
+		{ TEXT("r.VolumetricCloud.ShadowMap"), { TEXT("0"), TEXT("1"), TEXT("1") } } };
+	// Not r.RayTracing.Enable: turned off in the first frames it crashes the renderer (2026-12-20), for 0.4 ms.
+	return Table;
+}
+
+PlanetQuality::ELevel PlanetQuality::Clamped(int32 Level)
+{
+	return ELevel(FMath::Clamp(Level, 0, int32(ELevel::Count) - 1));
+}
+
+const TCHAR* PlanetQuality::Name(ELevel Level)
+{
+	static const TCHAR* Names[] = { TEXT("Fluide"), TEXT("Équilibré"), TEXT("Qualité") };
+	return Names[int32(Level)];
+}
+
+void PlanetQuality::Apply(ELevel Level)
+{
+	Chosen = Level;
+	for (const FSetting& Setting : Settings())
+	{
+		if (IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(Setting.Name))
+		{
+			Var->Set(Setting.Values[int32(Level)], ECVF_SetByCode);
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("Planet quality: %d"), int32(Level));
+}
+
+PlanetQuality::ELevel PlanetQuality::Current() { return Chosen; }
+bool PlanetQuality::HairCards() { return Chosen == ELevel::Fluid; }
+float PlanetQuality::WholeNeedles() { return Chosen == ELevel::Fluid ? 4000.f : 0.f; }
+float PlanetQuality::WindReach(bool bTree) { return (bTree ? 5000.f : 2500.f) * (Chosen == ELevel::Fluid ? 0.6f : 1.f); }

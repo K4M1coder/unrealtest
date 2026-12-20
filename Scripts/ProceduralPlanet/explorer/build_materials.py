@@ -248,6 +248,8 @@ if (volcano > 0.01)
     float hot = (1.0 - smoothstep(0.0, width, ridge)) * field * volcano;
     float crust = 1.0 - smoothstep(width, width * 4.0, ridge) * 1.0;
     Glow = (float3(6.0, 1.1, 0.12) * hot * hot + float3(1.2, 0.08, 0.0) * hot) * (0.5 + 0.8 * SnowLaw.Value(P / 23.0));
+    // From afar the cracks are thinner than a pixel: they would sparkle.
+    Glow *= 1.0 - smoothstep(40000.0, 160000.0, dist);
     ground = lerp(ground, ground * 0.35, crust * field * volcano);
 }
 return ground;

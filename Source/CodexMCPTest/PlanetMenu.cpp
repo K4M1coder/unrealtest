@@ -1,6 +1,8 @@
 #include "PlanetMenu.h"
 #include "PlanetShape.h"
 #include "PlanetKeys.h"
+#include "PlanetActions.h"
+#include "PlanetQuality.h"
 
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
@@ -10,6 +12,8 @@
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Widgets/SCompoundWidget.h"
@@ -33,7 +37,7 @@ namespace
 					.BorderBackgroundColor_Lambda([this]() { return bListening ? FLinearColor(0.25f, 0.45f, 0.9f, 0.9f) : FLinearColor(0.2f, 0.2f, 0.2f, 0.9f); })
 				[
 					SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular", 12)).ColorAndOpacity(FSlateColor(FLinearColor::White)).MinDesiredWidth(110.f)
-						.Text_Lambda([this]() { return bListening ? FText::FromString(TEXT("appuyer…")) : PlanetKeys::Localize(Default).GetDisplayName(); })
+						.Text_Lambda([this]() { return bListening ? FText::FromString(TEXT("appuyer…")) : FText::FromString(PlanetActions::NameOf(PlanetKeys::Localize(Default))); })
 				]
 			];
 		}
@@ -50,7 +54,8 @@ namespace
 		{
 			if (!bListening) return FReply::Unhandled();
 			bListening = false;
-			if (Event.GetKey() != EKeys::Escape)
+			// A pad button for a pad action, a key for a keyboard one.
+			if (Event.GetKey() != EKeys::Escape && Event.GetKey().IsGamepadKey() == Default.IsGamepadKey())
 			{
 				PlanetKeys::Rebind(Default, Event.GetKey());
 				FPlanetMenu::SaveSettings();
@@ -76,6 +81,9 @@ void FPlanetMenu::LoadSettings()
 	GConfig->GetFloat(TEXT("Planet"), TEXT("PadLook"), Pad, GGameUserSettingsIni);
 	PlanetKeys::SetLookScale(false, Mouse);
 	PlanetKeys::SetLookScale(true, Pad);
+	int32 Quality = int32(PlanetQuality::ELevel::Balanced);
+	GConfig->GetInt(TEXT("Planet"), TEXT("Quality"), Quality, GGameUserSettingsIni);
+	PlanetQuality::Apply(PlanetQuality::Clamped(Quality));
 }
 
 void FPlanetMenu::SaveSettings()
@@ -83,6 +91,7 @@ void FPlanetMenu::SaveSettings()
 	GConfig->SetString(TEXT("Planet"), TEXT("Bindings"), *PlanetKeys::SaveBindings(), GGameUserSettingsIni);
 	GConfig->SetFloat(TEXT("Planet"), TEXT("MouseLook"), PlanetKeys::LookScale(false), GGameUserSettingsIni);
 	GConfig->SetFloat(TEXT("Planet"), TEXT("PadLook"), PlanetKeys::LookScale(true), GGameUserSettingsIni);
+	GConfig->SetInt(TEXT("Planet"), TEXT("Quality"), int32(PlanetQuality::Current()), GGameUserSettingsIni);
 	GConfig->Flush(false, GGameUserSettingsIni);
 }
 
@@ -145,12 +154,19 @@ void FPlanetMenu::Open(APlayerController* PC, int32 Seed, int32 RadiusKm, TFunct
 		});
 	};
 
+	auto Picture = [&Button](PlanetQuality::ELevel Level)
+	{
+		return Button(PlanetQuality::Name(Level), [Level]() { PlanetQuality::Apply(Level); SaveSettings(); });
+	};
+
 	// The keys the player may move, by their default (QWERTY) place.
-	struct FAction { const TCHAR* Label; FKey Default; };
+	struct FAction { const TCHAR* Label; FKey Default; FKey Pad = EKeys::Invalid; };
 	const FAction Actions[] = {
 		{ TEXT("Avancer"), EKeys::W }, { TEXT("Reculer"), EKeys::S }, { TEXT("Gauche"), EKeys::A }, { TEXT("Droite"), EKeys::D },
-		{ TEXT("Sauter / grimper"), EKeys::SpaceBar }, { TEXT("S’accroupir / glisser"), EKeys::C }, { TEXT("Courir"), EKeys::LeftShift },
-		{ TEXT("Monter / descendre"), EKeys::E }, { TEXT("Décoller"), EKeys::F } };
+		{ TEXT("Sauter / grimper"), EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom }, { TEXT("S’accroupir / glisser"), EKeys::C, EKeys::Gamepad_FaceButton_Right }, { TEXT("Courir"), EKeys::LeftShift, EKeys::Gamepad_LeftThumbstick },
+		{ TEXT("Monter / descendre"), EKeys::E, EKeys::Gamepad_FaceButton_Top }, { TEXT("Décoller"), EKeys::F, EKeys::Gamepad_RightShoulder },
+		{ TEXT("Cap sur un astre"), EKeys::G, EKeys::Gamepad_DPad_Right }, { TEXT("Vue du conducteur"), EKeys::V, EKeys::Gamepad_DPad_Left },
+		{ TEXT("Tenue"), EKeys::T, EKeys::Gamepad_DPad_Down } };
 	TSharedRef<SVerticalBox> Keys = SNew(SVerticalBox);
 	for (const FAction& Action : Actions)
 	{
@@ -158,7 +174,14 @@ void FPlanetMenu::Open(APlayerController* PC, int32 Seed, int32 RadiusKm, TFunct
 		[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(Action.Label, 12)]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(12.f, 0.f, 0.f, 0.f)[SNew(SPlanetKeyField).Default(Action.Default)]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(12.f, 0.f, 0.f, 0.f)[SNew(SBox).WidthOverride(130.f)[SNew(SPlanetKeyField).Default(Action.Default)]]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(6.f, 0.f, 0.f, 0.f)
+			[
+				SNew(SBox).WidthOverride(130.f)
+				[
+				Action.Pad.IsValid() ? StaticCastSharedRef<SWidget>(SNew(SPlanetKeyField).Default(Action.Pad)) 	: SNullWidget::NullWidget
+				]
+			]
 		];
 	}
 	auto Sensitivity = [&Text, &Button](const FString& Label, bool bPad)
@@ -196,43 +219,59 @@ void FPlanetMenu::Open(APlayerController* PC, int32 Seed, int32 RadiusKm, TFunct
 	Root = SNew(SBorder).HAlign(HAlign_Center).VAlign(VAlign_Center)
 		.BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.75f))
 		[
-			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Text(TEXT("Planète"), 32, "Light")]
-			+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Text(TEXT("Graine : la même donne la même planète"), 12)]
-			+ SVerticalBox::Slot().AutoHeight().Padding(8.f)
+			// Two columns, shrunk as a whole on a small window: everything, and the button above all, stays in sight.
+			SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth()[SeedBox.ToSharedRef()]
-				+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)
+				+ SHorizontalBox::Slot().AutoWidth().Padding(32.f, 24.f)
 				[
-					Button(TEXT("Au hasard"), [this]()
-					{
-						if (SeedBox) SeedBox->SetText(FText::AsCultureInvariant(FString::FromInt(FMath::RandRange(1, 999999))));
-					})
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Text(TEXT("Planète"), 32, "Light")]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Text(TEXT("Graine : la même donne la même planète"), 12)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8.f)
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth()[SeedBox.ToSharedRef()]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)
+						[
+							Button(TEXT("Au hasard"), [this]()
+							{
+								if (SeedBox) SeedBox->SetText(FText::AsCultureInvariant(FString::FromInt(FMath::RandRange(1, 999999))));
+							})
+						]
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Text(TEXT("Rayon en km : de 100 à 10 000"), 12)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[RadiusBox.ToSharedRef()]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8.f, 24.f)[Button(TEXT("Jouer"), [this]() { Play(); })]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8.f)
+					[
+						SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular", 12)).ColorAndOpacity(FSlateColor(FLinearColor::White))
+							.Text_Lambda([]() { return FText::FromString(FString(TEXT("Image : ")) + PlanetQuality::Name(PlanetQuality::Current())); })
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8.f)
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth()[Picture(PlanetQuality::ELevel::Fluid)]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[Picture(PlanetQuality::ELevel::Balanced)]
+						+ SHorizontalBox::Slot().AutoWidth()[Picture(PlanetQuality::ELevel::Best)]
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Text(TEXT("Disposition du clavier"), 12)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8.f)
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth()[Layout(TEXT("Système"), 0)]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[Layout(TEXT("AZERTY"), 1)]
+						+ SHorizontalBox::Slot().AutoWidth()[Layout(TEXT("QWERTY"), 2)]
+					]
+				]
+				+ SHorizontalBox::Slot().AutoWidth().Padding(32.f, 24.f)
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Text(TEXT("Touches"), 20, "Light")]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Text(TEXT("Cliquer sur une case, puis appuyer sur la touche ou le bouton voulu"), 12)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Keys]
 				]
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Text(TEXT("Rayon en km : de 100 à 10 000"), 12)]
-			+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[RadiusBox.ToSharedRef()]
-			+ SVerticalBox::Slot().AutoHeight().Padding(8.f)
-			[
-				Text(TEXT("Souris  regarder          Z Q S D / W A S D  avancer\n")
-					TEXT("Maj  courir          Espace  sauter / grimper\n")
-					TEXT("C  s’accroupir / glisser / plonger          R  ragdoll\n")
-					TEXT("E  monter ou descendre          F  décoller (hybride)\n")
-					TEXT("O  orbite     N  nouvelle planète     Retour  départ\n")
-					TEXT("I  informations     H  masquer l’aide     F10  ce menu"), 12)
-			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Text(TEXT("Touches : cliquer sur une case puis appuyer sur la touche voulue"), 12)]
-			+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Keys]
-			+ SVerticalBox::Slot().AutoHeight().Padding(8.f)[Text(TEXT("Disposition du clavier"), 12)]
-			+ SVerticalBox::Slot().AutoHeight().Padding(8.f)
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth()[Layout(TEXT("Système"), 0)]
-				+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[Layout(TEXT("AZERTY"), 1)]
-				+ SHorizontalBox::Slot().AutoWidth()[Layout(TEXT("QWERTY"), 2)]
-			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(8.f, 24.f)[Button(TEXT("Jouer"), [this]() { Play(); })]
 		];
 
 	Viewport->AddViewportWidgetContent(Root.ToSharedRef(), 100);

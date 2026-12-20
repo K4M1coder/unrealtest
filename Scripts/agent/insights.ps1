@@ -9,7 +9,7 @@ $csv = "$root/Saved/Profiling/timers.csv"
 $arguments = "-OpenTraceFile=`"$full`" -AutoQuit -NoUI -ABSLOG=`"$root/Saved/Profiling/insights.log`" " +
     "-ExecOnAnalysisCompleteCmd=`"TimingInsights.ExportTimerStatistics $csv`" -log"
 Remove-Item $csv -ErrorAction SilentlyContinue
-Start-Process 'C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealInsights.exe' -ArgumentList $arguments -Wait
+Start-Process 'C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealInsights.exe' -ArgumentList $arguments -Wait
 
 # Seconds of own time (children excluded) over the whole capture, idle waits left out.
 Import-Csv $csv |

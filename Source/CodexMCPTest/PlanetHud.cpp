@@ -1,4 +1,5 @@
 #include "PlanetHud.h"
+#include "PlanetKeys.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "Styling/CoreStyle.h"
@@ -19,9 +20,8 @@ void FPlanetHud::Create(UWorld* World)
 	PromptText = Line("Regular", 13);
 	HelpText = Line("Regular", 11);
 	InfoText = Line("Regular", 12);
-	HelpText->SetText(FText::FromString(TEXT("Maj  courir     Espace  sauter / grimper     C  s’accroupir / glisser / plonger\n")
-		TEXT("E  monter ou descendre     F  décoller (hybride)     G  cap sur l’astre visé     V  vue du conducteur     R  ragdoll     T  tenue\n")
-		TEXT("O  orbite     N  nouvelle planète     Retour  départ     I  informations     H  masquer")));
+	HelpText->SetJustification(ETextJustify::Right);
+	Shown.Reset();
 
 	Root = SNew(SOverlay)
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(32.f)[InfoText.ToSharedRef()]
@@ -55,6 +55,16 @@ void FPlanetHud::Update(const FString& Status, const FString& Prompt)
 	if (!StatusText.IsValid()) return;
 	StatusText->SetText(FText::FromString(Status));
 	PromptText->SetText(FText::FromString(Prompt));
+}
+
+void FPlanetHud::ShowHelp(PlanetActions::EPlace Place)
+{
+	if (!HelpText.IsValid()) return;
+	// Written again only when the place, the device or the keys change.
+	const uint64 Key = PlanetKeys::LayoutId() * 31 + uint64(Place) * 2 + (PlanetActions::UsesPad() ? 1 : 0);
+	if (Shown.IsSet() && Shown.GetValue() == Key) return;
+	Shown = Key;
+	HelpText->SetText(FText::FromString(PlanetActions::HelpText(Place)));
 }
 
 void FPlanetHud::ToggleHelp()

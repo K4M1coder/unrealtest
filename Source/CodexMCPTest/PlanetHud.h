@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "PlanetActions.h"
 
 class UWorld;
 class STextBlock;
@@ -16,8 +17,11 @@ public:
 	/** The panel shows while Info is not empty. */
 	void SetInfo(const FString& Info);
 	void ToggleHelp();
+	/** The help of the place the player is in, with the buttons of the device in hand. */
+	void ShowHelp(PlanetActions::EPlace Place);
 
 private:
+	TOptional<uint64> Shown;
 	TSharedPtr<SWidget> Root;
 	TSharedPtr<STextBlock> StatusText;
 	TSharedPtr<STextBlock> PromptText;
