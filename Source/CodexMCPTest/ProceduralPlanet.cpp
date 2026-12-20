@@ -1849,8 +1849,11 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 		// What already stands stays a little longer than what is asked to come: the range moves with the number of plants and the
 		// height of the ground under a plane, and whole woods came and went with them.
 		constexpr double Hold = 1.25;
-		if (Altitude - Ground > Range * Hold) continue;
-		const bool bHigh = Altitude - Ground > Range;
+		// A fast plane over valleys and ridges went above and below the range by the second: the whole tier came back at once,
+		// 500 m under it, by squares of wood. Built higher up, the plants wait unseen behind their own cull distance.
+		const double Ceiling = bAhead ? 2.5 : 1.0;
+		if (Altitude - Ground > Range * Hold * Ceiling) continue;
+		const bool bHigh = Altitude - Ground > Range * Ceiling;
 
 		// Walk the quadtree, keeping only squares within range of the ground below the viewer.
 		TArray<FPlanetKey> Stack;
