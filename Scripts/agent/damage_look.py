@@ -40,7 +40,7 @@ def scenario():
         cam = min(planes, key=lambda v: (v.get_actor_location() - p).length()) if planes else None
         start = car.get_actor_location()
         up = (start - planet.get_actor_location()).normal()
-        aim = os.environ.get('AIM', 'tree' if os.environ.get('AIM_TREE') else '')
+        aim = os.environ.get('AIM') or ('tree' if os.environ.get('AIM_TREE') else '')
         if aim:
             # Face the nearest tree (or rock under 4 m) 12 to 40 m away, so the run ends against it.
             keys = ('Rock',) if aim == 'rock' else ('Tree', 'Pine', 'Spruce', 'Birch', 'Beech', 'Oak', 'Fir')
