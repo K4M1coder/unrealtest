@@ -26,6 +26,10 @@ namespace PlanetSystem
 	};
 
 	CODEXMCPTEST_API const TCHAR* KindName(EKind Kind);
+	/** What can be told of a star from its seed alone, without drawing its system: suns, colour, name. */
+	CODEXMCPTEST_API double StarMass(int32 Seed);
+	CODEXMCPTEST_API FLinearColor StarColour(double Mass);
+	CODEXMCPTEST_API FString StarName(int32 Seed);
 	/** False for the star and the giants, where one only flies. */
 	CODEXMCPTEST_API bool HasGround(EKind Kind);
 	/** Smallest and largest real radius of the kind, km. */

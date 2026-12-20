@@ -63,3 +63,8 @@ double PlanetMoves::CruiseScale(double Radius)
 {
 	return FMath::Clamp(FMath::Sqrt(FMath::Max(Radius, 1.0) / 300000.0), 1.0, 8.0);
 }
+
+double PlanetMoves::LiftSpeed(double Clearance)
+{
+	return FMath::Min(1600.0 + 0.25 * FMath::Max(0.0, Clearance - 1000.0), 16000.0);
+}

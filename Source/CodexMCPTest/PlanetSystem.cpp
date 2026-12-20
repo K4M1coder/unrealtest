@@ -140,9 +140,29 @@ namespace PlanetSystem
 		Star.SpinPeriod = Day * 25.0;
 		Star.Influence = UE_BIG_NUMBER;
 		// Red when small, white when big.
-		Star.Tint = FLinearColor::MakeFromColorTemperature(float(FMath::Clamp(5778.0 * FMath::Pow(Mass, 0.55), 2600.0, 9500.0)));
+		Star.Tint = StarColour(Mass);
 		return Star;
 	}
+}
+
+double PlanetSystem::StarMass(int32 Seed)
+{
+	// Most stars are small and red.
+	FRandomStream Rng(Seed);
+	const bool bSmall = Rng.FRand() < 0.5f;
+	return bSmall ? Rng.FRandRange(0.15f, 0.6f) : Rng.FRandRange(0.6f, 1.9f);
+}
+
+FLinearColor PlanetSystem::StarColour(double Mass)
+{
+	// Red when small, white when big.
+	return FLinearColor::MakeFromColorTemperature(float(FMath::Clamp(5778.0 * FMath::Pow(Mass, 0.55), 2600.0, 9500.0)));
+}
+
+FString PlanetSystem::StarName(int32 Seed)
+{
+	FRandomStream Rng(Seed ^ 0x51AB);
+	return Word(Rng);
 }
 
 const TCHAR* PlanetSystem::KindName(EKind Kind)
@@ -181,7 +201,8 @@ PlanetSystem::FSystem PlanetSystem::FSystem::Make(int32 Seed)
 {
 	FRandomStream Rng(Seed);
 	// Most stars are small and red.
-	const double Mass = Rng.FRand() < 0.5f ? Rng.FRandRange(0.15f, 0.6f) : Rng.FRandRange(0.6f, 1.9f);
+	const double Mass = StarMass(Seed);
+	for (int32 i = 0; i < 2; ++i) Rng.FRand();   // the two draws of the mass
 	const double Light = FMath::Pow(Mass, 3.5), Reach = FMath::Sqrt(Light);
 	FSystem S;
 	S.Bodies.Add(MakeStar(Seed, FMath::Pow(Mass, 0.9), Mass));

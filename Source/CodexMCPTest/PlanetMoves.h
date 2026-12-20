@@ -47,4 +47,7 @@ namespace PlanetMoves
 	/** Speed factor of the hybrid in flight, by its height above the start of space (cm): 1 below, growing above. */
 	constexpr double MaxClimbScale = 30.0;
 	double ClimbScale(double AboveSpace);
+
+	/** Vertical speed of the hybrid in flight, cm/s: gentle near the ground, a quarter of the height more each second above. */
+	double LiftSpeed(double Clearance);
 }

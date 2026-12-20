@@ -21,4 +21,7 @@ namespace PlanetWeather
 	constexpr double FrontSeconds = 180.0;
 
 	CODEXMCPTEST_API FState At(int32 Seed, double Seconds, const FVector& Dir, const FPlanetClimate& Climate, EPlanetBiome Biome);
+
+	/** What becomes of that weather on a world of another kind: nothing without air, dust on the deserts, a lid of cloud on the dense ones. */
+	CODEXMCPTEST_API FState OnWorld(const FState& Weather, const FPlanetShape& World);
 }

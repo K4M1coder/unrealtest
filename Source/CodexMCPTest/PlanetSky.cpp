@@ -103,7 +103,7 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, bool 
 	Daylight = 1.f;
 	if (Sun)
 	{
-		Sun->SetIntensity(SunIntensity * (1.f - Overcast * Closed));
+		Sun->SetIntensity(SunIntensity * SunShare * (1.f - Overcast * Closed));
 		Daylight = FMath::Clamp(0.2f - 4.f * float(Sun->GetForwardVector().Z), 0.03f, 1.f);
 	}
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "PlanetSystem.h"
 
 /**
  * The ground of the sky atmosphere. The sun is cut off below it, so it has to lie under the deepest sea bed;
@@ -31,6 +32,16 @@ namespace PlanetAir
 	 * same ratio; the top of the sky goes up to 8 scale heights so the air is not cut off.
 	 */
 	CODEXMCPTEST_API FAir Thickened(const FAir& Air, double ScaleKm);
+
+	/** What makes the sky of a world its own: shares of the gas and dust of home, colour over that of home, and clouds or not. */
+	struct FHue
+	{
+		double Gas = 1.0;
+		double Dust = 1.0;
+		FLinearColor Colour = FLinearColor::White;
+		bool bClouds = true;
+	};
+	CODEXMCPTEST_API FHue HueOf(PlanetSystem::EKind Kind, double AirShare);
 
 	/** The same air over a ground brought down to FloorKm. A ground already lower is left as it is. */
 	CODEXMCPTEST_API FAir Sunk(const FAir& Air, double FloorKm);

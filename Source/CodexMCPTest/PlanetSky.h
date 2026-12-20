@@ -31,6 +31,9 @@ public:
 	/** Sun light reaching the ground now, in the sun's own unit: what lights anything that has no shading. */
 	float Illuminance() const { return SunIntensity * Daylight; }
 
+	/** Light of the star here over that of home (PlanetSystemView), and whether there is any air to fog. */
+	float SunShare = 1.f;
+
 	const PlanetWetness::FSurface& GroundSurface() const { return Soil; }
 	/** What the last Weather call put the surfaces through. */
 	const PlanetWetness::FExposure& Air() const { return Last; }

@@ -174,13 +174,18 @@ void UPlanetVehicleFx::Gather(TArray<FSource>& Sources)
 		const FVector Low = Bounds.Origin - Bounds.BoxExtent, High = Bounds.Origin + Bounds.BoxExtent;
 		const FTransform& Here = Body->GetComponentTransform();
 		Drive.Vehicle = Craft->Kind == EPlanetCraftKind::Boat ? EVehicle::Boat
-			: Craft->Kind == EPlanetCraftKind::Plane ? EVehicle::Plane : EVehicle::Hybrid;
+			: Craft->Kind == EPlanetCraftKind::Submarine ? EVehicle::Boat
+			: Craft->Kind == EPlanetCraftKind::Plane ? EVehicle::Plane
+			: Craft->Kind == EPlanetCraftKind::Hybrid || Craft->Kind == EPlanetCraftKind::Helicopter ? EVehicle::Hybrid : EVehicle::Car;
 		const double Ground = Planet->GroundAt(Pawn->GetActorLocation());
 		const double Surface = Ground < Planet->WaterLevelAt(Pawn->GetActorLocation()) ? Planet->SeaHeightAt(Pawn->GetActorLocation()) : Ground;
 		Drive.ClearanceCm = Planet->AltitudeAt(Pawn->GetActorLocation()) - Craft->GetKeel() - Surface;
-		Drive.bTouching = Drive.ClearanceCm < (Drive.Vehicle == EVehicle::Boat ? 90.0 : Drive.Vehicle == EVehicle::Plane ? 150.0 : 600.0);
+		if (Craft->Kind == EPlanetCraftKind::Submarine) Drive.ClearanceCm = Surface - Planet->AltitudeAt(Pawn->GetActorLocation());   // its depth
+		Drive.bTouching = Drive.ClearanceCm < (Drive.Vehicle == EVehicle::Car ? 15.0 : Drive.Vehicle == EVehicle::Boat ? 90.0 : Drive.Vehicle == EVehicle::Plane ? 150.0 : 600.0);
 		Drive.Ground = Under(Pawn->GetActorLocation());
-		const FEmission E = Emission(Drive);
+		FEmission E = Emission(Drive);
+		if (Craft->Kind == EPlanetCraftKind::Helicopter) E.Jet = 0.f;
+		if (Craft->Kind == EPlanetCraftKind::Bicycle || Craft->Kind == EPlanetCraftKind::Submarine) E.Exhaust = 0.f;
 
 		// Where each thing comes out, on the surface or at the tail.
 		auto Down = [&](const FVector& Local)
@@ -221,6 +226,11 @@ void UPlanetVehicleFx::Gather(TArray<FSource>& Sources)
 				Bows.Place = Down(FVector(High.X * 0.45, Side * Bounds.BoxExtent.Y, 0.0)) + Body->GetRightVector() * Side * 30.0;
 				Sources.Add(Bows);
 			}
+		}
+		else if (Drive.Vehicle == EVehicle::Car)
+		{
+			Below.Place = Down(FVector(Low.X * 0.8, 0.0, 0.0));
+			Sources.Add(Below);
 		}
 		else
 		{
@@ -504,7 +514,9 @@ void UPlanetVehicleFx::Draw(float Dt)
 	{
 		Quads->SetCustomData(i, MakeArrayView(&Data[i * 5], 5), false);
 	}
-	Quads->BatchUpdateInstancesTransforms(0, Transforms, true, true, true);
+	// Not "mark the render state dirty": that makes the whole proxy anew, and now and then the engine then reads the
+	// instances while its own task is still writing them (assertion in InstanceDataSceneProxy.h, 2026-12-20).
+	Quads->BatchUpdateInstancesTransforms(0, Transforms, true, false, true);
 }
 
 void UPlanetVehicleFx::TickComponent(float Dt, ELevelTick TickType, FActorComponentTickFunction* Tick)

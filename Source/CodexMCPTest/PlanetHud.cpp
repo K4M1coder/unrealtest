@@ -20,7 +20,7 @@ void FPlanetHud::Create(UWorld* World)
 	HelpText = Line("Regular", 11);
 	InfoText = Line("Regular", 12);
 	HelpText->SetText(FText::FromString(TEXT("Maj  courir     Espace  sauter / grimper     C  s’accroupir / glisser / plonger\n")
-		TEXT("E  monter ou descendre     F  décoller (hybride)     R  ragdoll     T  tenue\n")
+		TEXT("E  monter ou descendre     F  décoller (hybride)     G  cap sur l’astre visé     V  vue du conducteur     R  ragdoll     T  tenue\n")
 		TEXT("O  orbite     N  nouvelle planète     Retour  départ     I  informations     H  masquer")));
 
 	Root = SNew(SOverlay)

@@ -4,7 +4,7 @@
 
 État au 2026-12-19 : moteur **Unreal 5.9**, branche `agent/claude/T183-ue59`. `verify.sh` vert sur `eb95dfa` ; ce résultat historique ne vérifie pas les modifications locales actuelles.
 
-L0, L1 et L2 atteints (L2 le 20/12, 18/18 à 1 ; preuves `docs/preuves/L2_*`). **Suite : L3 (espace)**, `python Scripts/agent/lots.py`. Avant le passage de lot : empaquetage à refaire (vérifier que les assets trouvés par ConstructorHelpers sont cuits). Restent ouvertes T066 (falaises et Geometry Collections) et T075 (Chaos Cloth). Objectif du titulaire (19/12, D136) : terminer le projet, éditeur et MCP autorisés. Faune : `PlanetFaunaView` (formes simples) ; vrais modèles en T124. Avant chaque empaquetage : compilation avec -DisableAdaptiveUnity. Paquet : RunUAT BuildCookRun vers Saved/Package (réglages dans DefaultGame.ini). Suites niveau 2 : T192 (régulateur bloqué à 0,4), T193, T194, T195. Le titulaire autorise l'agent à ouvrir et fermer l'éditeur (19/12) ; jugement visuel du titulaire à demander pour le passage de L1.
+L0 à L3 atteints (L3 le 20/12, 7/7 à 1 ; preuves `docs/preuves/L3_*`). **Suite : L4 (tous les critères du jeu à 2)**, `python Scripts/agent/lots.py`. Paquet à refaire après L3. Espace : `PlanetSystem` et `PlanetGalaxy` (purs), `PlanetSystemView` (globes, soleil, étoiles, passages), `PlanetCraft::TickCosmic` ; l'acteur `AProceduralPlanet` est toujours le corps de référence. Commandes : `planet.Land <n>`, `planet.Sun 0` (soleil fixe pour les images), touches G (cap ou saut) et V (vue du conducteur). Véhicules : `PlanetFleet` et `build_fleet.py`. Restent ouvertes T066 (falaises, Geometry Collections), T075 (Chaos Cloth), T056 et T057 (vrais modèles de véhicules), T113 (FastNoise2, à télécharger avec accord). Instances : ne jamais passer `bMarkRenderStateDirty=true` à chaque image. Avant chaque empaquetage : compilation avec -DisableAdaptiveUnity. Paquet : RunUAT BuildCookRun vers Saved/Package. Suites niveau 2 : T192 à T195. Objectif du titulaire (19/12, D136) : terminer le projet, éditeur et MCP autorisés ; jugement visuel à demander à chaque passage de lot.
 
 T188 : documentation active actualisée pour 5.9 ; inventaire des dépendances régénéré. Clôture bloquée par `tasks.py done` : `.uproject` et `PlanetBiomeExtentTests.cpp` portent des modifications préexistantes non enregistrées. Les examiner avant clôture, sans les inclure dans un commit documentaire. La réservation `build` de l'agent précédent a été libérée sur ordre du titulaire ; l'état des ressources doit être contrôlé avant chaque compilation.
 
@@ -16,7 +16,7 @@ Une fonction qui atteint la cible du lot en cours s'arrête là.
 1. **L0 atteint** : T184, planète de 100 km par défaut, rayon réglable jusqu'à de grandes planètes, 3 km retirée.
 2. **L1** : boucle de jeu complète (transitions, sol-orbite-sol, lointain, images/s, 15 min sans erreur, budgets,
    touches réglables, version empaquetée), chaque critère au niveau 1.
-3. L2 monde peuplé, L3 espace, puis L4 (tout à 2) et L5 (finition).
+3. **L2 et L3 atteints**. En cours : L4 (tout à 2), puis L5 (finition).
 Le cadre de spécification alterne avec le jeu, hors lots.
 
 ### Attend le titulaire
@@ -26,6 +26,15 @@ Le cadre de spécification alterne avec le jeu, hors lots.
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-20 — L3 atteint (7/7) : voyage dans le système et entre étoiles, parc de véhicules, échelles
+
+- Voyage vers la lune et retour, saut vers une autre étoile, huit types de mondes parcourus à pied (L3_espace.md).
+- Vélo, moto, voiture, hélicoptère et sous-marin (L3_D10_vehicules.md) ; huit échelles de carte (L3_D12_echelles.md).
+- Plantage rare du rendu (`InstanceDataSceneProxy.h`) : `BatchUpdateInstancesTransforms(..., bMarkRenderStateDirty=true)`
+  recrée l'objet de rendu, que le moteur lit pendant que sa propre tâche l'écrit. Passer `false` : les changements partent seuls.
+- L'atmosphère d'Unreal coupe le soleil sous son sol : la masquer quand le corps de référence est l'étoile.
+- Couleurs de sommets en 8 bits : une lumière faible s'y casse en paliers ; la passer par une coordonnée de texture.
 
 ### 2026-12-20 — L3 commencé : système solaire et types de mondes (partie pure)
 

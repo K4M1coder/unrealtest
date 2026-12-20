@@ -25,3 +25,21 @@ PlanetWeather::FState PlanetWeather::At(int32 Seed, double Seconds, const FVecto
 	Out.Fog = float(FMath::Clamp(Damp * Calm + 0.35 * Falling, 0.0, 1.0));
 	return Out;
 }
+
+PlanetWeather::FState PlanetWeather::OnWorld(const FState& Weather, const FPlanetShape& World)
+{
+	using PlanetSystem::EKind;
+	if (!World.HasAir()) return {};
+	if (!World.IsDry()) return Weather;
+	FState Out;
+	switch (World.Nature)
+	{
+	// The fronts raise dust there.
+	case EKind::Desert: Out.Fog = 0.05f + 0.6f * Weather.Cloud * Weather.Cloud; break;
+	case EKind::Volcanic: Out.Fog = 0.12f + 0.4f * Weather.Cloud; break;
+	case EKind::Dense: Out.Cloud = 1.f; Out.Fog = 0.45f + 0.2f * Weather.Fog; break;
+	case EKind::Ice: Out.Cloud = 0.7f * Weather.Cloud; Out.Snow = FMath::Max(Weather.Snow, 0.6f * Weather.Rain); Out.Fog = 0.5f * Weather.Fog; break;
+	default: break;
+	}
+	return Out;
+}

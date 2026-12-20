@@ -55,6 +55,7 @@ struct FPlanetSpecies
 	bool bCollision = false;
 
 	uint32 BiomeMask = 0;
+	bool bMineral = false;   // stones: all there is on the worlds where nothing grows
 	float MeshHeight = 0.f;  // top of the mesh above its pivot, cm
 	bool bSeagrass = false;  // added at start for the sea floor, thinned by depth and temperature
 };
@@ -235,6 +236,25 @@ public:
 
 	UPROPERTY(Transient, BlueprintReadOnly, Category = "Planet|Vegetation")
 	TObjectPtr<class UPlanetSitesComponent> Sites;
+
+	/** The other bodies, the sun and the time (PlanetSystemView). Null outside a game. */
+	UPROPERTY(Transient, BlueprintReadOnly, Category = "Planet|System")
+	TObjectPtr<class UPlanetSystemComponent> Systems;
+
+	/** Turns this actor into another body of the system, standing at Where; what was parked on the former one is kept for the way back. */
+	void Become(const FPlanetShape& World, const FTransform& Where, int32 Number, bool bHome, double Pull);
+	/** Every part of the visible ground is there. */
+	bool IsCovered() const { return bCovered; }
+	/** The planet slides by Offset under a ship that stays where it is (travel at any speed, without leaving the origin). */
+	void Slide(const FVector& Offset, const AActor* Ship);
+	/** While true the ship holds its own attitude: the planet is not turned back under it. */
+	bool bAdrift = false;
+	/** Weight on this body, 1 at home. */
+	UFUNCTION(BlueprintPure, Category = "Planet|System")
+	float GetGravityShare() const { return GravityShare; }
+	/** Seed and radius of the planet the game was started on, whatever the body one stands on. */
+	int32 GetHomeSeed() const { return bAway ? HomeSeed : Seed; }
+	float GetHomeRadius() const { return bAway ? HomeRadius : Radius; }
 
 	/** What carries a body at World, cm above sea level: the ground, or the floor of the cave it is in. */
 	double FloorAt(const FVector& World) const;
@@ -519,7 +539,25 @@ private:
 		TSubclassOf<APawn> Class;
 		FTransform Local;
 		TWeakObjectPtr<APawn> Actor;
+		int32 World = 0;
 	};
+	/** A craft parked on a body one has left (planet space of that body). */
+	struct FLeftBehind
+	{
+		TWeakObjectPtr<AActor> Actor;
+		int32 World = 0;
+		FTransform Local;
+	};
+	TArray<FLeftBehind> LeftBehind;
+	/** The body of the system this actor stands for, and its ground when it is not the planet of the map. */
+	int32 WorldNumber = 0;
+	TSharedPtr<const FPlanetShape> Given;
+	bool bAway = false;
+	int32 HomeSeed = 0;
+	float HomeRadius = 0.f;
+	float GravityShare = 1.f;
+	bool bCovered = false;
+	void SetGravity(double Share);
 	TArray<FParkedCar> Cars;
 	TWeakObjectPtr<APawn> DrivenVehicle;
 
@@ -533,6 +571,8 @@ private:
 	int32 FinestLevel = 6;
 	/** The sky as the map made it, kept before the first fit. */
 	TOptional<PlanetAir::FAir> MapAir;
+	FLinearColor MapRayleigh = FLinearColor::White;
+	float MapAbsorption = 1.f;
 	/** Sheds detail when frames are too slow (game only). */
 	PlanetDetail::FGovernor Governor;
 	int32 CountedInstances = 0;
@@ -565,6 +605,10 @@ private:
 	void Upload(const FPlanetKey& Key, FChunk& Chunk, const TSharedPtr<FPlanetChunkData>& Data);
 	void UpdateScatter(const FVector& LocalView);
 	void UploadCell(FCell& Cell, const FPlanetScatterData& Data);
+	UPROPERTY(Transient)
+	TObjectPtr<class UMaterialInstanceDynamic> BareRock;
+	/** What the stones are made of on the worlds where nothing grows; null elsewhere. */
+	UMaterialInterface* BarrenRock();
 	TSharedPtr<PlanetSites::FAtlas> Atlas;
 	void DestroyCell(FCell& Cell);
 	void SetCellSolid(FCell& Cell, bool bSolid);
@@ -577,7 +621,7 @@ private:
 	double RebaseLimit() const;
 	void UpdateVehicles(const FVector& PlayerLocation);
 	APawn* SpawnCar(FParkedCar& Car);
-	FVector FindSiteNear(const FVector& Dir, double MinDistance, bool bWater, const TArray<FVector>& Taken) const;
+	FVector FindSiteNear(const FVector& Dir, double MinDistance, bool bWater, const TArray<FVector>& Taken, double Depth = 250.0) const;
 
 	FPlanetTrails Trails;
 	/** One decal per trail slot, created on demand. */

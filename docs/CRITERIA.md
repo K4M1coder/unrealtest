@@ -75,9 +75,9 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | D7 | Passage continu sol → orbite → sol, sans chargement | 1 | Aller-retour sol-orbite-sol en hybride sans chargement (T022) ; docs/preuves/T022.md |
 | D8 | Dérapage contrôlable au frein à main sur les véhicules terrestres | 2 | playtest PIE 2026-12-12 : même virage, dérive 6 degrés sans frein à main, 35 avec |
 | D9 | Personnage assis et visible dans chaque véhicule, entrée et sortie animées | 1 | PIE 2026-12-12 : conducteur assis visible dans le buggy (capture), voiture de sport vitres opaques ; un pied dépasse ; bateau, avion, hybride sans cockpit ; entrée/sortie non animées |
-| D10 | Vélo, moto, voiture, course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin, avec intérieur | 0 |  |
-| D11 | Corps à 1 % de leur taille réelle et distances réduites, valeurs vérifiées par des tests et vues en jeu | 0 |  |
-| D12 | Niveaux de détail en puissances de dix : chaque échelle calculée vite, identique d’un lancement à l’autre (mesuré) | 0 |  |
+| D10 | Vélo, moto, voiture, course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin, avec intérieur | 1 | L3_D10_vehicules.md : velo, moto, voiture, helicoptere, sous-marin conduits en jeu ; formes simples, avion/bateau/hybride sans interieur |
+| D11 | Corps à 1 % de leur taille réelle et distances réduites, valeurs vérifiées par des tests et vues en jeu | 1 | L3_espace.md : rayons et distances a 1 % verifies par System.Bodies et lus en jeu |
+| D12 | Niveaux de détail en puissances de dix : chaque échelle calculée vite, identique d’un lancement à l’autre (mesuré) | 1 | L3_D12_echelles.md : 8 echelles, moins de 5 ms chacune, empreintes identiques entre deux lancements |
 | D13 | Origine flottante : aucun tremblement ni dérive mesurable loin de l’origine, physique stable après un saut | 2 | 8cce3ef : position a 1 m de l'origine au depart, quart de tour et antipode, ecart-type 0 cm ; marche p99 31-42 ms, max 62 ms ; a-coup de teleport 420 ms non isole |
 
 ## E. Interface, performance, qualité
@@ -151,11 +151,11 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G18 | Personnes, animaux, véhicules et objets se mouillent (jusqu’à la ligne d’eau), s’enneigent et sèchent | 1 | personnages : mouillé et enneigé vus en jeu, ligne d'eau testée (pas vue en jeu) ; véhicules : effet faible, rien sur les maillages Nanite (sportive, hybride) ; pas encore d'animaux |
 | G19 | Couleur et transparence de l’eau selon la profondeur et le lieu : limpide au large, trouble, verte ou brune en marais, rivière et lac | 2 | vu en jeu ; visibilite mesuree par la regle, pas a l'ecran ; lacs au niveau de la mer |
 | G20 | Taille de la planète adaptée : chaque biome et chaque type de relief occupe une étendue praticable, sans perte de fluidité | 2 | T184.md : rayon 100 km, 15 biomes x 3 graines avec segment classe de 400 m, 13 sites terrestres testes en jeu, plage contournable, p99 par site 23,9-42,1 ms. Cinq ecarts statistiques et pics a 112,9 ms conserves pour la suite. |
-| G21 | Système solaire explorable : étoile, planètes en orbite, au moins une lune, voyage de l’une à l’autre et atterrissage | 0 |  |
-| G22 | Types de planètes connus (tellurique, désertique, océanique, glacée, volcanique, à atmosphère dense, géante gazeuse, géante de glace, naine, lune) distincts et tirés de la graine | 0 |  |
-| G23 | Orbites et rotations calculées depuis la graine et le temps ; repère du corps le plus influent, changement de repère sans à-coup | 0 |  |
+| G21 | Système solaire explorable : étoile, planètes en orbite, au moins une lune, voyage de l’une à l’autre et atterrissage | 1 | L3_espace.md : lune aller 65 s et retour 46 s, atterrissage, marche, remontee a bord ; mediane 16,7 ms |
+| G22 | Types de planètes connus (tellurique, désertique, océanique, glacée, volcanique, à atmosphère dense, géante gazeuse, géante de glace, naine, lune) distincts et tirés de la graine | 1 | L3_espace.md : 8 types vus et parcourus a pied, geantes et etoile vues de loin ; type oceanique teste, pas encore vu en jeu |
+| G23 | Orbites et rotations calculées depuis la graine et le temps ; repère du corps le plus influent, changement de repère sans à-coup | 1 | L3_espace.md : orbites et reperes testes ; passage 5,4 ms, image tournee de 0,07 degre au plus |
 | G24 | Échauffement à l’entrée atmosphérique selon vitesse et densité de l’air, avec traînée de feu (testé et vu en jeu) | 2 | chute en PIE (captures) ; traits provisoires sans particules ni son, avion non essayé |
-| G25 | Plusieurs étoiles et leur galaxie, tirées de la graine, et voyage entre étoiles | 0 |  |
+| G25 | Plusieurs étoiles et leur galaxie, tirées de la graine, et voyage entre étoiles | 1 | L3_espace.md : 1412 etoiles atteignables, saut de 7 s vers un autre systeme, sortie a pied sur sa planete temperee |
 
 ## Historique
 

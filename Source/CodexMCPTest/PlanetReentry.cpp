@@ -185,7 +185,7 @@ void UPlanetReentry::TickComponent(float Dt, ELevelTick TickType, FActorComponen
 	const bool bRiding = GetOwner()->GetAttachParentActor() != nullptr;
 	const bool bEntering = !bRiding && StepEntry(Entry, Altitude, DownSpeed, bGrounded, Dt);
 	const float ForcedHeat = CVarEntryHeat.GetValueOnGameThread();
-	const float Wanted = ForcedHeat >= 0.f && !bRiding ? ForcedHeat : bEntering && DownSpeed > 0.0 ? Glow(Velocity.Size(), Altitude) : 0.f;
+	const float Wanted = ForcedHeat >= 0.f && !bRiding ? ForcedHeat : bEntering && DownSpeed > 0.0 ? Glow(Velocity.Size(), Altitude) * float(FMath::Min(1.0, Planet->GetShape().AirShare)) : 0.f;
 	// Fades in and out in the air; on landing it is gone at once.
 	Heat = bGrounded && ForcedHeat < 0.f ? 0.f : FMath::FInterpTo(Heat, Wanted, Dt, 4.f);
 

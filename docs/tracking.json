@@ -3420,8 +3420,8 @@
   {
    "id": "D10",
    "text": "Vélo, moto, voiture, course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin, avec intérieur",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "L3_D10_vehicules.md : velo, moto, voiture, helicoptere, sous-marin conduits en jeu ; formes simples, avion/bateau/hybride sans interieur"
   },
   {
    "id": "E1",
@@ -3678,14 +3678,14 @@
   {
    "id": "G21",
    "text": "Système solaire explorable : étoile, planètes en orbite, au moins une lune, voyage de l’une à l’autre et atterrissage",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "L3_espace.md : lune aller 65 s et retour 46 s, atterrissage, marche, remontee a bord ; mediane 16,7 ms"
   },
   {
    "id": "G22",
    "text": "Types de planètes connus (tellurique, désertique, océanique, glacée, volcanique, à atmosphère dense, géante gazeuse, géante de glace, naine, lune) distincts et tirés de la graine",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "L3_espace.md : 8 types vus et parcourus a pied, geantes et etoile vues de loin ; type oceanique teste, pas encore vu en jeu"
   },
   {
    "id": "E11",
@@ -3720,8 +3720,8 @@
   {
    "id": "G23",
    "text": "Orbites et rotations calculées depuis la graine et le temps ; repère du corps le plus influent, changement de repère sans à-coup",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "L3_espace.md : orbites et reperes testes ; passage 5,4 ms, image tournee de 0,07 degre au plus"
   },
   {
    "id": "G24",
@@ -3732,8 +3732,8 @@
   {
    "id": "G25",
    "text": "Plusieurs étoiles et leur galaxie, tirées de la graine, et voyage entre étoiles",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "L3_espace.md : 1412 etoiles atteignables, saut de 7 s vers un autre systeme, sortie a pied sur sa planete temperee"
   },
   {
    "id": "F13",
@@ -3744,14 +3744,14 @@
   {
    "id": "D11",
    "text": "Corps à 1 % de leur taille réelle et distances réduites, valeurs vérifiées par des tests et vues en jeu",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "L3_espace.md : rayons et distances a 1 % verifies par System.Bodies et lus en jeu"
   },
   {
    "id": "D12",
    "text": "Niveaux de détail en puissances de dix : chaque échelle calculée vite, identique d’un lancement à l’autre (mesuré)",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "L3_D12_echelles.md : 8 echelles, moins de 5 ms chacune, empreintes identiques entre deux lancements"
   },
   {
    "id": "D13",

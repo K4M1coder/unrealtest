@@ -339,7 +339,7 @@ void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& Loc
 			const int32 Used = Want.Num();
 			Want.SetNum(C->GetInstanceCount());
 			for (int32 i = Used; i < Want.Num(); ++i) Want[i] = FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector);
-			if (Want.Num() > 0 && (Used > 0 || Body.LastUsed[p] > 0)) C->BatchUpdateInstancesTransforms(0, Want, false, true, true);
+			if (Want.Num() > 0 && (Used > 0 || Body.LastUsed[p] > 0)) C->BatchUpdateInstancesTransforms(0, Want, false, false, true);
 			Body.LastUsed[p] = Used;
 		}
 	}

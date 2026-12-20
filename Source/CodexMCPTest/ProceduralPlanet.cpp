@@ -8,6 +8,7 @@
 #include "Components/DecalComponent.h"
 #include "PlanetCharacterComponent.h"
 #include "PlanetCraft.h"
+#include "PlanetFleet.h"
 #include "ChaosWheeledVehicleMovementComponent.h"
 #include "Components/ChildActorComponent.h"
 #include "ProceduralMeshComponent.h"
@@ -31,8 +32,10 @@
 #include "PlanetCaves.h"
 #include "PlanetSites.h"
 #include "PlanetSitesView.h"
+#include "PlanetSystemView.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
 
 namespace
 {
@@ -265,7 +268,7 @@ namespace
 				const double Slope = FVector::DotProduct(Nm, Dirs[I]);
 				C = Shape.Weights(Dirs[I], Heights[I], Slope);
 				const EPlanetBiome Here = Shape.Biome(Dirs[I], Heights[I], C, Slope);
-				Tint = FPlanetShape::GroundTint(Here);
+				Tint = Shape.Tint(Here, Dirs[I]);
 				Tint.A = PlanetWetness::ShoreBaseline(Shape.Climate(Dirs[I], Heights[I]), Here, Heights[I]);
 			});
 		Data->LandFrom = PlanetDetail::ParentShape(Data->Land.Vertices, LandQuads);
@@ -338,9 +341,10 @@ namespace
 		// A far cell holds the trees again, at a share of their density.
 		const bool bFar = FarShare > 0.0 && Key.Level == TierLevel[FarTreeTier] + Shift;
 		Data->bFar = bFar;
-		auto Here = [&Key, Shift, bFar](const FPlanetSpecies& S)
+		const bool bBarren = Shape.IsDry();
+		auto Here = [&Key, Shift, bFar, bBarren](const FPlanetSpecies& S)
 		{
-			if (!S.Mesh) return false;
+			if (!S.Mesh || (bBarren && !S.bMineral)) return false;
 			if (bFar) return S.Tier == TreeTier;
 			return S.Tier >= 0 && S.Tier < FarTreeTier && TierLevel[S.Tier] + Shift == Key.Level;
 		};
@@ -520,7 +524,12 @@ void AProceduralPlanet::Initialise()
 {
 	double Mountains = MountainHeight, Depth = OceanDepth;
 	if (bReliefFromRadius) PlanetDetail::ReliefFromRadius(Radius, Mountains, Depth);
-	Shape.Init(Seed, Radius, Mountains, Depth);
+	if (Given) Shape = *Given;
+	else
+	{
+		Shape = FPlanetShape();
+		Shape.Init(Seed, Radius, Mountains, Depth);
+	}
 	FinestLevel = bLevelFromRadius ? PlanetDetail::FinestLevel(Radius, 240.0, RootLevel) : MaxLevel;
 	// Sea floor life: a sea grass copied from a meadow grass, the rocks also laid under water.
 	// Only in a game world, so that a map saved from the editor never keeps the copy.
@@ -550,6 +559,11 @@ void AProceduralPlanet::Initialise()
 		{
 			if (S.Biomes.Contains(FPlanetShape::BiomeName(EPlanetBiome(b)))) S.BiomeMask |= 1u << b;
 		}
+		S.bMineral = S.Mesh && (S.Mesh->GetName().Contains(TEXT("Rock")) || S.Mesh->GetName().Contains(TEXT("Stone")) || S.Mesh->GetName().Contains(TEXT("Boulder")));
+		if (S.bMineral && Shape.IsDry())
+		{
+			for (EPlanetBiome Bare : { EPlanetBiome::Desert, EPlanetBiome::Rock, EPlanetBiome::Snow, EPlanetBiome::Glacier, EPlanetBiome::Volcanic }) S.BiomeMask |= 1u << int32(Bare);
+		}
 		if (bSeabedLife && S.Mesh && (S.Tier == 1 || S.Tier == 2) && S.Mesh->GetName().Contains(TEXT("Rock")))
 		{
 			S.BiomeMask |= (1u << int32(EPlanetBiome::Underwater)) | (1u << int32(EPlanetBiome::Trench));
@@ -557,7 +571,7 @@ void AProceduralPlanet::Initialise()
 	}
 	// Only in a game: the sites are not part of the map.
 	Atlas.Reset();
-	if (bPointsOfInterest && GetWorld() && GetWorld()->IsGameWorld()) Atlas = MakeShared<PlanetSites::FAtlas>(Shape);
+	if (bPointsOfInterest && !bAway && GetWorld() && GetWorld()->IsGameWorld()) Atlas = MakeShared<PlanetSites::FAtlas>(Shape);
 	bInitialised = true;
 }
 
@@ -630,6 +644,94 @@ void AProceduralPlanet::Clear()
 	bWaterLaid = false;
 	InFlight = 0;
 	bInitialised = false;
+	bCovered = false;
+}
+
+void AProceduralPlanet::SetGravity(double Share)
+{
+	GravityShare = float(Share);
+	// The whole world falls as one does here: the walker, the cars, the ragdolls and the stones.
+	if (AWorldSettings* Settings = GetWorld() ? GetWorld()->GetWorldSettings() : nullptr)
+	{
+		Settings->bGlobalGravitySet = true;
+		Settings->GlobalGravityZ = float(-980.0 * FMath::Clamp(Share, 0.02, 2.5));
+	}
+}
+
+void AProceduralPlanet::Become(const FPlanetShape& World, const FTransform& Where, int32 Number, bool bHome, double Pull)
+{
+	const FTransform Was(GetActorQuat(), GetActorLocation());
+	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	const APawn* Pilot = PC ? PC->GetPawn() : nullptr;
+	// What is parked stays on the body it is parked on, out of sight until one comes back.
+	for (int32 i = Riders.Num() - 1; i >= 0; --i)
+	{
+		AActor* Actor = Riders[i].Get();
+		if (!Actor || Actor == Pilot) continue;
+		FParkedCar* Car = Cars.FindByPredicate([Actor](const FParkedCar& C) { return C.Actor == Actor; });
+		const FTransform Local = Actor->GetActorTransform().GetRelativeTransform(Was);
+		Vehicles.Remove(Cast<APawn>(Actor));
+		Riders.RemoveAt(i);
+		if (Car)
+		{
+			Car->Local = Local;
+			Car->Actor = nullptr;
+			Actor->Destroy();
+			continue;
+		}
+		LeftBehind.Add({ Actor, WorldNumber, Local });
+		Actor->SetActorHiddenInGame(true);
+		Actor->SetActorEnableCollision(false);
+		Actor->SetActorTickEnabled(false);
+	}
+	if (!bAway)
+	{
+		HomeSeed = Seed;
+		HomeRadius = Radius;
+	}
+	Clear();
+	Given = MakeShared<FPlanetShape>(World);
+	bAway = !bHome;
+	WorldNumber = Number;
+	Seed = World.Seed;
+	Radius = float(World.Radius);
+	bHasLastView = false;
+	SetActorLocationAndRotation(Where.GetLocation(), Where.GetRotation(), false, nullptr, ETeleportType::TeleportPhysics);
+	Initialise();
+	SetGravity(Pull);
+	SinkAtmosphereGround();
+	Trails.Clear();
+	for (UDecalComponent* Decal : MarkDecals)
+	{
+		if (Decal) Decal->SetVisibility(false);
+	}
+	if (Fauna) Fauna->SetVisibility(!Shape.IsDry(), true);
+	const FTransform Now(GetActorQuat(), GetActorLocation());
+	for (int32 i = LeftBehind.Num() - 1; i >= 0; --i)
+	{
+		if (LeftBehind[i].World != Number) continue;
+		if (AActor* Actor = LeftBehind[i].Actor.Get())
+		{
+			Actor->SetActorTransform(LeftBehind[i].Local * Now, false, nullptr, ETeleportType::TeleportPhysics);
+			Actor->SetActorHiddenInGame(false);
+			Actor->SetActorEnableCollision(true);
+			Actor->SetActorTickEnabled(true);
+			Riders.AddUnique(Actor);
+			if (APawn* Parked = Cast<APawn>(Actor)) Vehicles.AddUnique(Parked);
+		}
+		LeftBehind.RemoveAt(i);
+	}
+}
+
+void AProceduralPlanet::Slide(const FVector& Offset, const AActor* Ship)
+{
+	SetActorLocation(GetActorLocation() + Offset, false, nullptr, ETeleportType::TeleportPhysics);
+	for (const TWeakObjectPtr<AActor>& Rider : Riders)
+	{
+		AActor* Actor = Rider.Get();
+		if (Actor && Actor != Ship) Actor->SetActorLocation(Actor->GetActorLocation() + Offset, false, nullptr, ETeleportType::TeleportPhysics);
+	}
+	for (TActorIterator<ASkyAtmosphere> It(GetWorld()); It; ++It) It->SetActorLocation(GetActorLocation());
 }
 
 void AProceduralPlanet::LayWater()
@@ -660,7 +762,19 @@ void AProceduralPlanet::LayWater()
 void AProceduralPlanet::Regenerate()
 {
 	Clear();
+	// A new planet is a new home, in its own system.
+	Given.Reset();
+	bAway = false;
+	LeftBehind.Empty();
+	bAdrift = false;
 	Initialise();
+	if (Systems)
+	{
+		Systems->Restart();
+		WorldNumber = Systems->GetHome();
+		SetGravity(1.0);
+		if (Fauna) Fauna->SetVisibility(true, true);
+	}
 	// A planet resized in play (tests, tools) takes its sky and its parked vehicles along: they were set down on the old ground.
 	if (UWorld* World = GetWorld(); World && World->IsGameWorld() && HasActorBegunPlay())
 	{
@@ -696,6 +810,8 @@ void AProceduralPlanet::BeginPlay()
 	GetWorld()->GetWorldSettings()->bEnableWorldBoundsChecks = false;
 	Seed = FPlanetShape::ChooseSeed(Seed, FCommandLine::Get(), GetWorld()->URL.GetOption(TEXT("Seed="), nullptr));
 	Radius = float(FPlanetShape::ChooseRadius(Radius, FCommandLine::Get(), GetWorld()->URL.GetOption(TEXT("Radius="), nullptr)));
+	Systems = NewObject<UPlanetSystemComponent>(this, TEXT("Systems"));
+	Systems->RegisterComponent();
 	Regenerate();
 	SinkAtmosphereGround();
 	if (bWildlife)
@@ -724,6 +840,8 @@ void AProceduralPlanet::SinkAtmosphereGround()
 		{
 			MapAir = PlanetAir::FAir{ Sky->BottomRadius, Sky->AtmosphereHeight, Sky->RayleighScatteringScale,
 				Sky->RayleighExponentialDistribution, Sky->MieScatteringScale, Sky->MieExponentialDistribution };
+			MapRayleigh = Sky->RayleighScattering;
+			MapAbsorption = Sky->OtherAbsorptionScale;
 		}
 		// The air reaches at least where space begins: under it the sky stays blue around the clouds.
 		const double SpaceStart = SpaceBase() + PlanetMoves::SpaceAltitude;
@@ -733,10 +851,16 @@ void AProceduralPlanet::SinkAtmosphereGround()
 		const PlanetAir::FAir Deep = PlanetAir::Sunk(Fit, (Radius - Shape.OceanDepth - 1000.0) / 100000.0);
 		Sky->SetBottomRadius(float(Deep.BottomKm));
 		Sky->SetAtmosphereHeight(float(Deep.HeightKm));
-		Sky->SetRayleighScatteringScale(float(Deep.Rayleigh));
-		Sky->SetMieScatteringScale(float(Deep.Mie));
+		// Each world has its own air: how much, and the colour it gives the sky.
+		const PlanetAir::FHue Hue = PlanetAir::HueOf(Shape.Nature, Shape.AirShare);
+		Sky->SetRayleighScatteringScale(float(Deep.Rayleigh * Hue.Gas));
+		Sky->SetMieScatteringScale(float(Deep.Mie * Hue.Dust));
+		Sky->SetRayleighScattering(MapRayleigh * Hue.Colour);
+		Sky->SetOtherAbsorptionScale(MapAbsorption * float(FMath::Min(1.0, Hue.Gas)));
 		Sky->SetRayleighExponentialDistribution(float(Deep.RayleighScaleKm));
 		Sky->SetMieExponentialDistribution(float(Deep.MieScaleKm));
+		// Around a star there is neither air nor ground: left there, its ground would hide the very light of the star.
+		Sky->SetVisibility(Shape.Nature != PlanetSystem::EKind::Star);
 		// Its centre is the planet's.
 		It->SetActorLocation(GetActorLocation(), false, nullptr, ETeleportType::TeleportPhysics);
 
@@ -746,6 +870,7 @@ void AProceduralPlanet::SinkAtmosphereGround()
 		{
 			if (UVolumetricCloudComponent* Layer = Cloud->FindComponentByClass<UVolumetricCloudComponent>())
 			{
+				Layer->SetVisibility(Hue.bClouds);
 				// Under the ceiling of the planes, so they can fly through the clouds and over them.
 				const double Top = FMath::Min(double(CloudTopKm), SpaceStart / 100000.0 - 0.1);
 				const double Bottom = FMath::Min(double(CloudBaseKm), Top - 0.3);
@@ -828,8 +953,10 @@ void AProceduralPlanet::Recenter(const FVector& Pivot)
 	} Timer{ this, RecenterStart };
 	OriginShift += Shift;
 
-	// A long jump: unload terrain and vegetation, the destination streams in afterwards.
-	if (Turn.GetAngle() > FMath::DegreesToRadians(5.0))
+	// A long jump: unload terrain and vegetation, the destination streams in afterwards. Not when the world only turns
+	// about someone who is already there (a ship coming down from space).
+	const bool bThere = bHasLastView && FVector::DotProduct(LastView.GetSafeNormal(), DirectionAt(Pivot)) > FMath::Cos(FMath::DegreesToRadians(5.0));
+	if (Turn.GetAngle() > FMath::DegreesToRadians(5.0) && !bThere)
 	{
 		Clear();
 		Initialise();
@@ -995,7 +1122,8 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 			Governor.Update(DeltaSeconds * 1000.0, FMath::Min(DeltaSeconds, 0.1f), CountedInstances, Chunks.Num(), CountedMemoryMB);
 		}
 		AttachExplorer();
-		RecenterOnPlayer();
+		if (!bAdrift) RecenterOnPlayer();
+		if (Systems) Systems->Update(DeltaSeconds);
 		if (const APlayerController* PC = GetWorld()->GetFirstPlayerController())
 		{
 			if (const APawn* Pawn = PC->GetPawn()) UpdateVehicles(Pawn->GetActorLocation());
@@ -1034,7 +1162,7 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 	}
 	UpdateTerrain(Local);
 	UpdateScatter(Local);
-	if (Fauna) Fauna->Update(Shape, Local, GetWorld()->GetTimeSeconds());
+	if (Fauna && !Shape.IsDry()) Fauna->Update(Shape, Local, GetWorld()->GetTimeSeconds());
 	if (Sites) Sites->Update(Atlas, Local);
 	if (bVehicleDamage) UpdateDamage(DeltaSeconds);
 }
@@ -1076,11 +1204,11 @@ TArray<APawn*> AProceduralPlanet::GetVehiclePawns() const
 }
 
 /** Rings around Dir until a flat dry spot (or open water) away from the Taken ones is found. */
-FVector AProceduralPlanet::FindSiteNear(const FVector& Dir, double MinDistance, bool bWater, const TArray<FVector>& Taken) const
+FVector AProceduralPlanet::FindSiteNear(const FVector& Dir, double MinDistance, bool bWater, const TArray<FVector>& Taken, double Depth) const
 {
 	FVector T, B;
 	Dir.FindBestAxisVectors(T, B);
-	for (double Distance = MinDistance; Distance < MinDistance + 600000.0; Distance += Distance < 6000.0 ? 300.0 : 2000.0)
+	for (double Distance = MinDistance; Distance < MinDistance + (Depth > 1000.0 ? 5000000.0 : 600000.0); Distance += Distance < 6000.0 ? 300.0 : FMath::Max(2000.0, Distance * 0.02))
 	{
 		const int32 Steps = FMath::Clamp(int32(Distance / 200.0), 8, 72);
 		for (int32 i = 0; i < Steps; ++i)
@@ -1090,7 +1218,7 @@ FVector AProceduralPlanet::FindSiteNear(const FVector& Dir, double MinDistance, 
 			// 12 m apart, so that no vehicle drives off into its neighbour.
 			if (Taken.ContainsByPredicate([&](const FVector& Other) { return FVector::Dist(D, Other) * Shape.Radius < 1200.0; })) continue;
 			const double H = Shape.Height(D);
-			if (bWater ? H < -250.0 : (H > 100.0 && FVector::DotProduct(Shape.Normal(D, 400.0), D) > 0.975))
+			if (bWater ? H < -Depth : (H > 100.0 && FVector::DotProduct(Shape.Normal(D, 400.0), D) > 0.975))
 			{
 				return D;
 			}
@@ -1125,6 +1253,7 @@ bool AProceduralPlanet::FindSeat(const APawn* Vehicle, FVector& Seat) const
 {
 	if (CarClass && Vehicle && Vehicle->IsA(CarClass)) Seat = CarSeat;
 	else if (SecondCarClass && Vehicle && Vehicle->IsA(SecondCarClass)) Seat = SecondCarSeat;
+	else if (const APlanetCraft* Craft = Cast<APlanetCraft>(Vehicle)) return Craft->FindSeat(Seat);
 	else return false;
 	return true;
 }
@@ -1204,21 +1333,27 @@ void AProceduralPlanet::SpawnVehicles()
 		const FTransform World = Place(Site, 90.0);
 		FParkedCar& Car = Cars.AddDefaulted_GetRef();
 		Car.Class = Class;
+		Car.World = WorldNumber;
 		Car.Local = World.GetRelativeTransform(FTransform(GetActorQuat(), GetActorLocation()));
 		if (APawn* Pawn = SpawnCar(Car)) Vehicles.Add(Pawn);
 		Offset += 500.0;
 	}
 
-	struct FCraftSpec { EPlanetCraftKind Kind; UStaticMesh* Mesh; double Distance; bool bWater; };
-	const FCraftSpec Specs[] = {
+	struct FCraftSpec { EPlanetCraftKind Kind; UStaticMesh* Mesh; double Distance; bool bWater; double Depth = 250.0; };
+	TArray<FCraftSpec> Specs = {
 		{ EPlanetCraftKind::Hybrid, HybridMesh, 1500.0, false },
 		{ EPlanetCraftKind::Plane, PlaneMesh, 2500.0, false },
 		{ EPlanetCraftKind::Boat, BoatMesh, 600.0, true },
 	};
+	for (const EPlanetCraftKind Kind : PlanetFleet::Kinds())
+	{
+		const PlanetFleet::FMachine& Machine = *PlanetFleet::Find(Kind);
+		Specs.Add({ Kind, LoadObject<UStaticMesh>(nullptr, Machine.Mesh), Machine.Distance, Machine.bWater, Machine.Depth });
+	}
 	for (const FCraftSpec& Spec : Specs)
 	{
 		if (!Spec.Mesh) continue;
-		const FVector Site = Taken.Add_GetRef(FindSiteNear(Home, Spec.Distance, Spec.bWater, Taken));
+		const FVector Site = Taken.Add_GetRef(FindSiteNear(Home, Spec.Distance, Spec.bWater, Taken, Spec.Depth));
 		APlanetCraft* Craft = GetWorld()->SpawnActor<APlanetCraft>(APlanetCraft::StaticClass(), Place(Site, 200.0), Params);
 		if (!Craft) continue;
 		Craft->Setup(this, Spec.Kind, Spec.Mesh, 1.f);
@@ -1274,6 +1409,7 @@ void AProceduralPlanet::UpdateVehicles(const FVector& PlayerLocation)
 	const FTransform Planet(GetActorQuat(), GetActorLocation());
 	for (FParkedCar& Car : Cars)
 	{
+		if (Car.World != WorldNumber) continue;   // left on another body
 		APawn* Pawn = Car.Actor.Get();
 		if (Pawn && Pawn != DrivenVehicle.Get() && FVector::DistSquared(PlayerLocation, Pawn->GetActorLocation()) > FMath::Square(9000.0))
 		{
@@ -1386,6 +1522,9 @@ void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
 
 	TArray<FPlanetKey> Visible;
 	HorizonCulled = 0;
+	// The star and the giants are clouds all the way down: their globe is all there is to see.
+	if (!PlanetSystem::HasGround(Shape.Nature)) return;
+	bool bAll = true;
 	const int32 Count = 1 << RootLevel;
 	for (int32 Face = 0; Face < 6; ++Face)
 	{
@@ -1393,10 +1532,11 @@ void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
 		{
 			for (int32 x = 0; x < Count; ++x)
 			{
-				Resolve({ uint8(Face), uint8(RootLevel), x, y }, LocalView, Visible);
+				bAll &= Resolve({ uint8(Face), uint8(RootLevel), x, y }, LocalView, Visible);
 			}
 		}
 	}
+	bCovered = bAll;
 
 	const TSet<FPlanetKey> Shown(Visible);
 	TArray<FPlanetKey> Dead;
@@ -1649,6 +1789,22 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 	}
 }
 
+UMaterialInterface* AProceduralPlanet::BarrenRock()
+{
+	// Nothing lives there: no moss on the stones, and the colour of the ground they broke from.
+	if (!Shape.IsDry()) return nullptr;
+	if (!BareRock)
+	{
+		UMaterialInterface* Stone = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_PlanetStone.M_PlanetStone"));
+		if (!Stone) return nullptr;
+		BareRock = UMaterialInstanceDynamic::Create(Stone, this);
+	}
+	FLinearColor Tint = Shape.Tint(EPlanetBiome::Rock, FVector(0.6, 0.0, 0.8));
+	if (Shape.Nature == PlanetSystem::EKind::Ice) Tint = FLinearColor(0.42f, 0.50f, 0.58f);
+	BareRock->SetVectorParameterValue(TEXT("Tint"), Tint);
+	return BareRock;
+}
+
 void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 {
 	Cell.Center = Data.Center;
@@ -1661,6 +1817,10 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		UHierarchicalInstancedStaticMeshComponent* C = NewObject<UHierarchicalInstancedStaticMeshComponent>(this, NAME_None, RF_Transient);
 		C->SetMobility(EComponentMobility::Movable);
 		C->SetStaticMesh(Sp.Mesh);
+		if (UMaterialInterface* Bare = Sp.bMineral ? BarrenRock() : nullptr)
+		{
+			for (int32 m = 0; m < C->GetNumMaterials(); ++m) C->SetMaterial(m, Bare);
+		}
 		C->SetupAttachment(GetRootComponent());
 		C->SetRelativeLocation(Data.Center);
 		C->SetCollisionProfileName(Sp.bCollision ? TEXT("BlockAll") : TEXT("NoCollision"));
@@ -1719,7 +1879,7 @@ void AProceduralPlanet::BreakRock(UHierarchicalInstancedStaticMeshComponent& C, 
 	FTransform Gone = World;
 	Gone.SetScale3D(FVector(0.001));
 	Gone.AddToTranslation(-Up * 500.0);
-	C.UpdateInstanceTransform(Index, Gone, true, true, true);
+	C.UpdateInstanceTransform(Index, Gone, true, false, true);
 
 	// Its pieces: smaller copies of the rock on Chaos rigid bodies (spheres, whatever collision the mesh has).
 	const FBoxSphereBounds Bounds = Mesh->GetBounds();
@@ -1795,7 +1955,7 @@ void AProceduralPlanet::UpdateDamage(float DeltaSeconds)
 						C->GetInstanceTransform(Index, T, false);
 						if (IsCrushed(T.GetScale3D())) continue;
 						T.SetScale3D(Crushed(T.GetScale3D()));
-						C->UpdateInstanceTransform(Index, T, false, true, true);
+						C->UpdateInstanceTransform(Index, T, false, false, true);
 						++CrushedCount;
 					}
 				}
@@ -1838,6 +1998,6 @@ void AProceduralPlanet::UpdateDamage(float DeltaSeconds)
 		F.Seconds += DeltaSeconds;
 		FTransform T = F.Start;
 		T.SetRotation(FQuat(F.Axis, FMath::DegreesToRadians(FallAngleDeg(F.Seconds))) * F.Start.GetRotation());
-		F.Component->UpdateInstanceTransform(F.Index, T, false, true, true);
+		F.Component->UpdateInstanceTransform(F.Index, T, false, false, true);
 	}
 }

@@ -189,6 +189,8 @@ private:
 	bool FindWall(FHitResult& Hit, double HeightOffset) const;
 	void UpdateClimb(const FPlanetIntent& In, float Dt);
 	void UpdateOrbit(APlayerController* PC, float Dt);
+	/** Sets the ship on the world in front of the view, or takes the controls back. */
+	void TakeCourse(APlayerController* PC);
 	void UpdateHud(APlayerController* PC);
 	void OpenMenu(APlayerController* PC);
 	/** Rebuilds the planet from Seed and puts the player back at the start. */

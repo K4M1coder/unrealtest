@@ -17,7 +17,7 @@ namespace
 		const double Slope = FVector::DotProduct(Normal, Dir);
 		C = Shape.Weights(Dir, H, Slope);
 		const EPlanetBiome Biome = Shape.Biome(Dir, H, C, Slope);
-		Tint = FPlanetShape::GroundTint(Biome);
+		Tint = Shape.Tint(Biome, Dir);
 		Tint.A = PlanetWetness::ShoreBaseline(Shape.Climate(Dir, H), Biome, H);
 	}
 

@@ -1,4 +1,5 @@
 #include "PlanetCharacterComponent.h"
+#include "PlanetSystemView.h"
 #include "GroomAsset.h"
 #include "GroomBindingAsset.h"
 #include "GroomComponent.h"
@@ -131,6 +132,13 @@ void UPlanetCharacterComponent::EndPlay(const EEndPlayReason::Type Reason)
 	Super::EndPlay(Reason);
 }
 
+/** Speed and height for a ship between worlds: km, then thousands of km. */
+static FString SpaceReadout(double KmPerSecond, double Km, const TCHAR* From)
+{
+	const FString Away = Km < 10000.0 ? FString::Printf(TEXT("%.0f km"), Km) : FString::Printf(TEXT("%.1f milliers de km"), Km / 1000.0);
+	return FString::Printf(TEXT("%.1f km/s   %s de %s"), KmPerSecond, *Away, From);
+}
+
 static FAutoConsoleCommandWithWorldAndArgs PlanetMenuPlay(TEXT("planet.MenuPlay"),
 	TEXT("Presses the launch menu's play button with the given seed."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
@@ -178,17 +186,17 @@ void UPlanetCharacterComponent::NewPlanet(int32 Seed, int32 RadiusKm)
 	SetOrbitView(false);
 	if (Action == EPlanetAction::Driving) ExitVehicle();
 	Planet->Seed = Seed;
-	if (RadiusKm > 0) Planet->Radius = float(RadiusKm * 100000.0);
+	Planet->Radius = RadiusKm > 0 ? float(RadiusKm * 100000.0) : Planet->GetHomeRadius();
 	// In play, Regenerate sets the player down on the new ground and parks the vehicles next to them.
 	Planet->Regenerate();
 }
 
 void UPlanetCharacterComponent::OpenMenu(APlayerController* PC)
 {
-	Menu.Open(PC, Planet->Seed, FMath::RoundToInt32(Planet->Radius / 100000.f), [Weak = TWeakObjectPtr<UPlanetCharacterComponent>(this)](int32 Seed, int32 Km)
+	Menu.Open(PC, Planet->GetHomeSeed(), FMath::RoundToInt32(Planet->GetHomeRadius() / 100000.f), [Weak = TWeakObjectPtr<UPlanetCharacterComponent>(this)](int32 Seed, int32 Km)
 	{
 		UPlanetCharacterComponent* Self = Weak.Get();
-		if (Self && Self->Planet && (Seed != Self->Planet->Seed || Km != FMath::RoundToInt32(Self->Planet->Radius / 100000.f))) Self->NewPlanet(Seed, Km);
+		if (Self && Self->Planet && (Seed != Self->Planet->GetHomeSeed() || Km != FMath::RoundToInt32(Self->Planet->GetHomeRadius() / 100000.f))) Self->NewPlanet(Seed, Km);
 	});
 }
 
@@ -492,7 +500,7 @@ void UPlanetCharacterComponent::UpdateSpace(const FPlanetIntent& In, const APlay
 	const FVector Look = View.Vector();
 	const FVector Right = FRotationMatrix(View).GetUnitAxis(EAxis::Y);
 
-	FVector Velocity = Move->Velocity - Up * (980.0 * Gravity * Dt);
+	FVector Velocity = Move->Velocity - Up * (980.0 * Planet->GetGravityShare() * Gravity * Dt);
 	// Inertial thrusters; in full gravity they can only brake the fall.
 	const double Thrust = In.bBoost ? 1800.0 : 600.0;
 	Velocity += (Look * In.Move.X + Right * In.Move.Y + Up * In.Lift).GetClampedToMaxSize(1.0) * Thrust * (1.0 - Gravity) * Dt;
@@ -728,6 +736,7 @@ void UPlanetCharacterComponent::ExitVehicle()
 	APlayerController* PC = GetPlayer();
 	if (Action != EPlanetAction::Driving || !PC || !Character) return;
 	APawn* Left = Vehicle;
+	if (APlanetCraft* Ship = Cast<APlanetCraft>(Left)) Ship->LeaveCosmic();   // the vertical first: the rest is told from it
 	RearGrip = 1.0;
 	UpdateDrift(false, 0.f);   // park it with its tyres gripping
 
@@ -993,7 +1002,8 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		// Water holds cloth far more than air, and carries it.
 		const PlanetHair::EMedium Around = Medium();
 		const PlanetHair::FForces Pull = PlanetHair::Forces(Around, FVector::ZeroVector, FVector::ZeroVector);
-		Outfit->Air.Gravity = Pull.Gravity;
+		Outfit->Air.Gravity = Pull.Gravity * Planet->GetGravityShare();
+		if (Around == PlanetHair::EMedium::Vacuum && Action != EPlanetAction::Space) Outfit->Air.Gravity = FVector(0.0, 0.0, -980.0 * Planet->GetGravityShare());
 		Outfit->Air.Density = Around == PlanetHair::EMedium::Vacuum ? 0.0 : Around == PlanetHair::EMedium::Water ? 30.0 : 1.0;
 		Outfit->Air.Flow = Around == PlanetHair::EMedium::Air ? PlanetWaves::Wind(GetWorld()->GetTimeSeconds()) : FVector::ZeroVector;
 	}
@@ -1006,6 +1016,11 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	}
 	if (PC->WasInputKeyJustPressed(EKeys::F10)) OpenMenu(PC);
 	if (PC->WasInputKeyJustPressed(EKeys::O)) SetOrbitView(!bOrbit);
+	if (PC->WasInputKeyJustPressed(EKeys::G)) TakeCourse(PC);
+	if (PC->WasInputKeyJustPressed(EKeys::V))
+	{
+		if (APlanetCraft* Craft = Cast<APlanetCraft>(Vehicle)) Craft->SetInside(!Craft->IsInside());
+	}
 	if (PC->WasInputKeyJustPressed(EKeys::H)) Hud.ToggleHelp();
 	if (Outfit && PC->WasInputKeyJustPressed(EKeys::T)) Outfit->Next();
 	if (PC->WasInputKeyJustPressed(EKeys::I)) CVarInfo->Set(CVarInfo.GetValueOnGameThread() ? 0 : 1, ECVF_SetByConsole);
@@ -1127,7 +1142,8 @@ void UPlanetCharacterComponent::UpdateHair()
 	using namespace PlanetHair;
 	const FForces Flow = Forces(Medium(), PlanetWaves::Wind(GetWorld()->GetTimeSeconds()), Character->GetVelocity());
 	FHairSimulationSettings& Settings = Hair->SimulationSettings;
-	Settings.ExternalForces.GravityVector = Flow.Gravity;
+	Settings.ExternalForces.GravityVector = Medium() == EMedium::Vacuum && Action != EPlanetAction::Space
+		? FVector(0.0, 0.0, -980.0 * Planet->GetGravityShare()) : Flow.Gravity * Planet->GetGravityShare();
 	Settings.ExternalForces.AirDrag = Flow.AirDrag;
 	Settings.ExternalForces.AirVelocity = Flow.AirVelocity;
 }
@@ -1136,7 +1152,7 @@ PlanetHair::EMedium UPlanetCharacterComponent::Medium() const
 {
 	using PlanetHair::EMedium;
 	return Action == EPlanetAction::Driving ? EMedium::Cabin
-		: Action == EPlanetAction::Space ? EMedium::Vacuum
+		: Action == EPlanetAction::Space || (Planet && !Planet->GetShape().HasAir()) ? EMedium::Vacuum
 		: bUnderwater ? EMedium::Water : EMedium::Air;
 }
 
@@ -1164,6 +1180,7 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 
 	PlanetWeather::FState Weather = PlanetWeather::At(Shape.Seed, GetWorld()->GetTimeSeconds(), Below,
 		Shape.Climate(Below, Around.GroundHeight), Around.Biome);
+	Weather = PlanetWeather::OnWorld(Weather, Shape);
 	switch (CVarWeather.GetValueOnGameThread())
 	{
 	case 0: Weather = {}; break;
@@ -1177,6 +1194,7 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 		Sky->RegisterComponent();
 	}
 	const float Height = Around.Altitude - FMath::Max(0.f, Around.GroundHeight);
+	Sky->SunShare = Planet->Systems ? Planet->Systems->GetSunShare() : 1.f;
 	Sky->Apply(Weather, Eye.Z - Height, Around.Altitude < 30000.f && !bEyeUnder, GetWorld()->GetDeltaSeconds());
 	Sky->Weather(Shape.Climate(Below, Around.GroundHeight).TemperatureC, Around.WindSpeed, GetWorld()->GetDeltaSeconds());
 	Planet->Air = Sky->Air();
@@ -1194,7 +1212,7 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 		WaterView->SetScalarParameterValue(TEXT("Sunlight"), Sky->Illuminance());
 	}
 
-	UpdateMotes(Eye, uint8(Around.Biome), Around.Medium == PlanetHair::EMedium::Air, Height, Sky->Shown().Rain, Sky->Shown().Snow);
+	UpdateMotes(Eye, uint8(Around.Biome), Around.Medium == PlanetHair::EMedium::Air && Shape.HasAir(), Height, Sky->Shown().Rain, Sky->Shown().Snow);
 }
 
 void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, bool bInAir, float HeightAboveGround, float Rain, float Snow)
@@ -1256,7 +1274,9 @@ void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, boo
 		const FRotator Turn = bStreak ? FRotator(90.f, i * 53.f, 0.f) : FRotator(Spin, i * 53.f, Spin * 0.6f);
 		Transforms.Emplace(Turn, Place, Scale);
 	}
-	Motes->BatchUpdateInstancesTransforms(0, Transforms, true, true, true);
+	// Not "mark the render state dirty": that makes the whole proxy anew, and now and then the engine then reads the
+	// instances while its own task is still writing them (assertion in InstanceDataSceneProxy.h, 2026-12-20).
+	Motes->BatchUpdateInstancesTransforms(0, Transforms, true, false, true);
 }
 
 void UPlanetCharacterComponent::UpdateWind(float Dt)
@@ -1295,6 +1315,23 @@ void UPlanetCharacterComponent::LiftTo(float Altitude)
 	Character->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
 }
 
+void UPlanetCharacterComponent::TakeCourse(APlayerController* PC)
+{
+	APlanetCraft* Ship = Cast<APlanetCraft>(Vehicle);
+	if (!Ship || !Planet->Systems) return;
+	if (Ship->GetCourse() != INDEX_NONE)
+	{
+		Ship->SetCourse(INDEX_NONE);
+		return;
+	}
+	FVector Eye;
+	FRotator Look;
+	PC->GetPlayerViewPoint(Eye, Look);
+	const int32 World = Planet->Systems->Aimed(Eye, Look.Vector(), 8.0);
+	if (World != INDEX_NONE) Ship->SetCourse(World);
+	else if (Ship->IsCosmic()) Planet->Systems->Leap(Planet->Systems->AimedStar(Look.Vector(), 6.0));
+}
+
 void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 {
 	const APawn* Pawn = PC->GetPawn();
@@ -1302,10 +1339,33 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 	const double Altitude = Planet->AltitudeAt(Pawn->GetActorLocation()) / 100.0;
 	const double Speed = Pawn->GetVelocity().Size() * 0.036;
 	FString Status = FString::Printf(TEXT("%.0f km/h   %.0f m"), Speed, Altitude);
+	const APlanetCraft* Ship = Cast<APlanetCraft>(Vehicle);
+	if (Ship && Ship->IsCosmic()) Status = FString::Printf(TEXT("%s"), *SpaceReadout(Speed / 3600.0, Altitude / 1000.0, *Planet->Systems->GetBodyName(Planet->Systems->GetReference())));
 	if (Breath < 1.0) Status += FString::Printf(TEXT("   air %.0f %%"), Breath * 100.0);
 
 	FString Hint;
-	if (Action == EPlanetAction::Driving) Hint = TEXT("E  descendre");
+	if (Action == EPlanetAction::Driving && Ship && Planet->Systems && Ship->Kind == EPlanetCraftKind::Hybrid)
+	{
+		const UPlanetSystemComponent& Space = *Planet->Systems;
+		FVector Eye;
+		FRotator Look;
+		PC->GetPlayerViewPoint(Eye, Look);
+		const int32 Aim = Ship->GetCourse() != INDEX_NONE ? Ship->GetCourse() : Space.Aimed(Eye, Look.Vector(), 8.0);
+		Hint = TEXT("E  descendre");
+		const int32 Star = Aim == INDEX_NONE && Ship->IsCosmic() ? Space.AimedStar(Look.Vector(), 6.0) : INDEX_NONE;
+		if (Space.IsLeaping()) Hint = TEXT("saut vers une autre étoile");
+		else if (Star != INDEX_NONE)
+		{
+			Hint = FString::Printf(TEXT("%s, %s  —  %.0f millions de km     G  sauter"), *Space.GetStarName(Star), PlanetGalaxy::Sort(Space.GetStar(Star).Mass), Space.GetStarDistance(Star));
+		}
+		else if (Aim != INDEX_NONE)
+		{
+			const double Km = FMath::Max(0.0, FVector::Dist(Eye, Space.GetBodyCentre(Aim)) - Space.GetBodyRadius(Aim)) / 1.0e5;
+			Hint = FString::Printf(TEXT("%s, %s  —  %s km     G  %s"), *Space.GetBodyName(Aim), *Space.GetBodyKind(Aim), *FText::AsNumber(FMath::RoundToInt64(Km)).ToString(),
+				Ship->GetCourse() != INDEX_NONE ? TEXT("reprendre les commandes") : TEXT("mettre le cap"));
+		}
+	}
+	else if (Action == EPlanetAction::Driving) Hint = TEXT("E  descendre");
 	else if (Action == EPlanetAction::Ragdoll) Hint = TEXT("R  se relever");
 	else if (Action == EPlanetAction::Climb) Hint = TEXT("C  lâcher");
 	else if (!bOrbit && NearestVehicle()) Hint = TEXT("E  monter");

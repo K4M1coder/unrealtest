@@ -1,0 +1,668 @@
+{
+ "radius_cm": 10000000.0,
+ "bodies": [
+  {
+   "name": "Betheel",
+   "kind": "\u00e9toile",
+   "radius_km": 6957.0,
+   "away_km": 0
+  },
+  {
+   "name": "Betheel b",
+   "kind": "rocheuse",
+   "radius_km": 41.8,
+   "away_km": 553597
+  },
+  {
+   "name": "Betheel c",
+   "kind": "\u00e0 atmosph\u00e8re dense",
+   "radius_km": 73.1,
+   "away_km": 1067563
+  },
+  {
+   "name": "Betheel d",
+   "kind": "temp\u00e9r\u00e9e",
+   "radius_km": 100.0,
+   "away_km": 1514140
+  },
+  {
+   "name": "Betheel d 1",
+   "kind": "lune",
+   "radius_km": 17.4,
+   "away_km": 1513076
+  },
+  {
+   "name": "Betheel e",
+   "kind": "d\u00e9sertique",
+   "radius_km": 59.1,
+   "away_km": 2257835
+  },
+  {
+   "name": "Betheel e 1",
+   "kind": "lune",
+   "radius_km": 12.6,
+   "away_km": 2258113
+  },
+  {
+   "name": "Betheel f",
+   "kind": "volcanique",
+   "radius_km": 58.5,
+   "away_km": 4159139
+  },
+  {
+   "name": "Betheel g",
+   "kind": "g\u00e9ante gazeuse",
+   "radius_km": 797.5,
+   "away_km": 7590918
+  },
+  {
+   "name": "Betheel g 1",
+   "kind": "lune",
+   "radius_km": 21.0,
+   "away_km": 7588562
+  },
+  {
+   "name": "Betheel g 2",
+   "kind": "lune",
+   "radius_km": 15.8,
+   "away_km": 7620953
+  },
+  {
+   "name": "Betheel g 3",
+   "kind": "lune",
+   "radius_km": 21.3,
+   "away_km": 7610074
+  },
+  {
+   "name": "Betheel g 4",
+   "kind": "lune",
+   "radius_km": 12.0,
+   "away_km": 7489266
+  },
+  {
+   "name": "Betheel h",
+   "kind": "glac\u00e9e",
+   "radius_km": 71.0,
+   "away_km": 15104162
+  },
+  {
+   "name": "Betheel h 1",
+   "kind": "lune",
+   "radius_km": 13.3,
+   "away_km": 15106655
+  },
+  {
+   "name": "Betheel i",
+   "kind": "g\u00e9ante de glace",
+   "radius_km": 252.4,
+   "away_km": 29608390
+  },
+  {
+   "name": "Betheel i 1",
+   "kind": "lune",
+   "radius_km": 18.5,
+   "away_km": 29639569
+  },
+  {
+   "name": "Betheel i 2",
+   "kind": "lune",
+   "radius_km": 11.5,
+   "away_km": 29623658
+  },
+  {
+   "name": "Betheel j",
+   "kind": "naine",
+   "radius_km": 9.9,
+   "away_km": 64306322
+  }
+ ],
+ "ready": [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true
+ ],
+ "shots": [
+  "start",
+  "moon from home",
+  "climb",
+  "leaving",
+  "on the way",
+  "near",
+  "above the moon",
+  "landed, in the ship",
+  "on the moon",
+  "home from the moon",
+  "back",
+  "above home",
+  "home again"
+ ],
+ "track": [
+  {
+   "t": 5.0,
+   "ref": "Betheel d",
+   "alt_km": 0.0,
+   "speed_km_s": 0.0,
+   "cosmic": false,
+   "tiles": 149
+  },
+  {
+   "t": 7.1,
+   "ref": "Betheel d",
+   "alt_km": 0.1,
+   "speed_km_s": 0.0,
+   "cosmic": false,
+   "tiles": 160
+  },
+  {
+   "t": 9.1,
+   "ref": "Betheel d",
+   "alt_km": 0.2,
+   "speed_km_s": 0.0,
+   "cosmic": false,
+   "tiles": 170
+  },
+  {
+   "t": 11.1,
+   "ref": "Betheel d",
+   "alt_km": 0.3,
+   "speed_km_s": 0.1,
+   "cosmic": false,
+   "tiles": 165
+  },
+  {
+   "t": 13.2,
+   "ref": "Betheel d",
+   "alt_km": 0.5,
+   "speed_km_s": 0.1,
+   "cosmic": false,
+   "tiles": 145
+  },
+  {
+   "t": 15.2,
+   "ref": "Betheel d",
+   "alt_km": 0.8,
+   "speed_km_s": 0.2,
+   "cosmic": false,
+   "tiles": 132
+  },
+  {
+   "t": 17.2,
+   "ref": "Betheel d",
+   "alt_km": 1.1,
+   "speed_km_s": 0.2,
+   "cosmic": false,
+   "tiles": 120
+  },
+  {
+   "t": 19.3,
+   "ref": "Betheel d",
+   "alt_km": 1.5,
+   "speed_km_s": 0.2,
+   "cosmic": false,
+   "tiles": 120
+  },
+  {
+   "t": 21.3,
+   "ref": "Betheel d",
+   "alt_km": 1.8,
+   "speed_km_s": 0.2,
+   "cosmic": false,
+   "tiles": 111
+  },
+  {
+   "t": 23.3,
+   "ref": "Betheel d",
+   "alt_km": 2.1,
+   "speed_km_s": 0.1,
+   "cosmic": true,
+   "tiles": 111
+  },
+  {
+   "t": 25.4,
+   "ref": "Betheel d",
+   "alt_km": 2.2,
+   "speed_km_s": 0.3,
+   "cosmic": true,
+   "tiles": 106
+  },
+  {
+   "t": 27.4,
+   "ref": "Betheel d",
+   "alt_km": 2.3,
+   "speed_km_s": 0.4,
+   "cosmic": true,
+   "tiles": 101
+  },
+  {
+   "t": 29.4,
+   "ref": "Betheel d",
+   "alt_km": 2.5,
+   "speed_km_s": 0.5,
+   "cosmic": true,
+   "tiles": 112
+  },
+  {
+   "t": 31.5,
+   "ref": "Betheel d",
+   "alt_km": 2.8,
+   "speed_km_s": 0.7,
+   "cosmic": true,
+   "tiles": 112
+  },
+  {
+   "t": 33.5,
+   "ref": "Betheel d",
+   "alt_km": 3.3,
+   "speed_km_s": 1.0,
+   "cosmic": true,
+   "tiles": 109
+  },
+  {
+   "t": 35.6,
+   "ref": "Betheel d",
+   "alt_km": 3.9,
+   "speed_km_s": 1.4,
+   "cosmic": true,
+   "tiles": 104
+  },
+  {
+   "t": 37.6,
+   "ref": "Betheel d",
+   "alt_km": 4.9,
+   "speed_km_s": 2.0,
+   "cosmic": true,
+   "tiles": 106
+  },
+  {
+   "t": 39.6,
+   "ref": "Betheel d",
+   "alt_km": 6.5,
+   "speed_km_s": 3.1,
+   "cosmic": true,
+   "tiles": 111
+  },
+  {
+   "t": 41.7,
+   "ref": "Betheel d",
+   "alt_km": 9.4,
+   "speed_km_s": 4.8,
+   "cosmic": true,
+   "tiles": 112
+  },
+  {
+   "t": 43.7,
+   "ref": "Betheel d",
+   "alt_km": 15.2,
+   "speed_km_s": 8.1,
+   "cosmic": true,
+   "tiles": 104
+  },
+  {
+   "t": 45.7,
+   "ref": "Betheel d",
+   "alt_km": 28.2,
+   "speed_km_s": 15.2,
+   "cosmic": true,
+   "tiles": 106
+  },
+  {
+   "t": 47.8,
+   "ref": "Betheel d",
+   "alt_km": 60.9,
+   "speed_km_s": 32.1,
+   "cosmic": true,
+   "tiles": 136
+  },
+  {
+   "t": 49.8,
+   "ref": "Betheel d",
+   "alt_km": 150.5,
+   "speed_km_s": 77.0,
+   "cosmic": true,
+   "tiles": 172
+  },
+  {
+   "t": 51.9,
+   "ref": "Betheel d",
+   "alt_km": 407.5,
+   "speed_km_s": 204.9,
+   "cosmic": true,
+   "tiles": 213
+  },
+  {
+   "t": 53.9,
+   "ref": "Betheel d",
+   "alt_km": 1122.9,
+   "speed_km_s": 562.3,
+   "cosmic": true,
+   "tiles": 240
+  },
+  {
+   "t": 56.0,
+   "ref": "Betheel d",
+   "alt_km": 2818.5,
+   "speed_km_s": 660.5,
+   "cosmic": true,
+   "tiles": 244
+  },
+  {
+   "t": 58.0,
+   "ref": "Betheel d 1",
+   "alt_km": 156.9,
+   "speed_km_s": 126.8,
+   "cosmic": true,
+   "tiles": 244
+  },
+  {
+   "t": 60.0,
+   "ref": "Betheel d 1",
+   "alt_km": 31.9,
+   "speed_km_s": 25.5,
+   "cosmic": true,
+   "tiles": 244
+  },
+  {
+   "t": 62.1,
+   "ref": "Betheel d 1",
+   "alt_km": 8.2,
+   "speed_km_s": 6.2,
+   "cosmic": true,
+   "tiles": 244
+  },
+  {
+   "t": 64.1,
+   "ref": "Betheel d 1",
+   "alt_km": 3.3,
+   "speed_km_s": 2.0,
+   "cosmic": true,
+   "tiles": 284
+  },
+  {
+   "t": 66.2,
+   "ref": "Betheel d 1",
+   "alt_km": 1.1,
+   "speed_km_s": 0.5,
+   "cosmic": true,
+   "tiles": 404
+  },
+  {
+   "t": 67.7,
+   "ref": "Betheel d 1",
+   "alt_km": 0.7,
+   "speed_km_s": 0.1,
+   "cosmic": false,
+   "tiles": 404
+  },
+  {
+   "t": 79.6,
+   "ref": "Betheel d 1",
+   "alt_km": 0.1,
+   "speed_km_s": 0.0,
+   "cosmic": false,
+   "tiles": 369
+  },
+  {
+   "t": 115.8,
+   "ref": "Betheel d 1",
+   "alt_km": 0.2,
+   "speed_km_s": 0.0,
+   "cosmic": false,
+   "tiles": 361
+  },
+  {
+   "t": 117.8,
+   "ref": "Betheel d 1",
+   "alt_km": 0.2,
+   "speed_km_s": 0.0,
+   "cosmic": false,
+   "tiles": 372
+  },
+  {
+   "t": 119.9,
+   "ref": "Betheel d 1",
+   "alt_km": 0.3,
+   "speed_km_s": 0.1,
+   "cosmic": false,
+   "tiles": 373
+  },
+  {
+   "t": 121.9,
+   "ref": "Betheel d 1",
+   "alt_km": 0.4,
+   "speed_km_s": 0.1,
+   "cosmic": false,
+   "tiles": 360
+  },
+  {
+   "t": 123.9,
+   "ref": "Betheel d 1",
+   "alt_km": 0.6,
+   "speed_km_s": 0.1,
+   "cosmic": false,
+   "tiles": 339
+  },
+  {
+   "t": 126.0,
+   "ref": "Betheel d 1",
+   "alt_km": 0.9,
+   "speed_km_s": 0.0,
+   "cosmic": true,
+   "tiles": 331
+  },
+  {
+   "t": 128.0,
+   "ref": "Betheel d 1",
+   "alt_km": 1.0,
+   "speed_km_s": 0.2,
+   "cosmic": true,
+   "tiles": 306
+  },
+  {
+   "t": 130.0,
+   "ref": "Betheel d 1",
+   "alt_km": 1.4,
+   "speed_km_s": 0.5,
+   "cosmic": true,
+   "tiles": 307
+  },
+  {
+   "t": 132.1,
+   "ref": "Betheel d 1",
+   "alt_km": 2.5,
+   "speed_km_s": 1.1,
+   "cosmic": true,
+   "tiles": 284
+  },
+  {
+   "t": 134.1,
+   "ref": "Betheel d 1",
+   "alt_km": 5.2,
+   "speed_km_s": 2.5,
+   "cosmic": true,
+   "tiles": 272
+  },
+  {
+   "t": 136.2,
+   "ref": "Betheel d 1",
+   "alt_km": 12.2,
+   "speed_km_s": 6.1,
+   "cosmic": true,
+   "tiles": 248
+  },
+  {
+   "t": 138.2,
+   "ref": "Betheel d 1",
+   "alt_km": 31.6,
+   "speed_km_s": 15.8,
+   "cosmic": true,
+   "tiles": 244
+  },
+  {
+   "t": 140.3,
+   "ref": "Betheel d 1",
+   "alt_km": 86.4,
+   "speed_km_s": 43.2,
+   "cosmic": true,
+   "tiles": 244
+  },
+  {
+   "t": 142.3,
+   "ref": "Betheel d 1",
+   "alt_km": 238.9,
+   "speed_km_s": 119.5,
+   "cosmic": true,
+   "tiles": 244
+  },
+  {
+   "t": 144.6,
+   "ref": "Betheel d",
+   "alt_km": 2994.2,
+   "speed_km_s": 308.4,
+   "cosmic": true,
+   "tiles": 245
+  },
+  {
+   "t": 146.7,
+   "ref": "Betheel d",
+   "alt_km": 1871.9,
+   "speed_km_s": 881.7,
+   "cosmic": true,
+   "tiles": 245
+  },
+  {
+   "t": 148.7,
+   "ref": "Betheel d",
+   "alt_km": 403.9,
+   "speed_km_s": 325.9,
+   "cosmic": true,
+   "tiles": 245
+  },
+  {
+   "t": 150.7,
+   "ref": "Betheel d",
+   "alt_km": 84.1,
+   "speed_km_s": 66.7,
+   "cosmic": true,
+   "tiles": 245
+  },
+  {
+   "t": 152.8,
+   "ref": "Betheel d",
+   "alt_km": 24.2,
+   "speed_km_s": 11.8,
+   "cosmic": true,
+   "tiles": 249
+  },
+  {
+   "t": 154.8,
+   "ref": "Betheel d",
+   "alt_km": 7.0,
+   "speed_km_s": 4.2,
+   "cosmic": true,
+   "tiles": 281
+  },
+  {
+   "t": 156.8,
+   "ref": "Betheel d",
+   "alt_km": 2.8,
+   "speed_km_s": 0.8,
+   "cosmic": true,
+   "tiles": 377
+  },
+  {
+   "t": 158.8,
+   "ref": "Betheel d",
+   "alt_km": 2.0,
+   "speed_km_s": 0.2,
+   "cosmic": true,
+   "tiles": 420
+  },
+  {
+   "t": 159.4,
+   "ref": "Betheel d",
+   "alt_km": 1.9,
+   "speed_km_s": 0.1,
+   "cosmic": false,
+   "tiles": 419
+  },
+  {
+   "t": 178.6,
+   "ref": "Betheel d",
+   "alt_km": 0.2,
+   "speed_km_s": 0.0,
+   "cosmic": false,
+   "tiles": 414
+  }
+ ],
+ "passage_jumps": [
+  {
+   "to": "Betheel d 1",
+   "nose_to_sun_deg": 0.065
+  },
+  {
+   "to": "Betheel d",
+   "nose_to_sun_deg": 0.048
+  }
+ ],
+ "trips": [
+  {
+   "frames": 3719,
+   "median_ms": 16.7,
+   "p99_ms": 33.8,
+   "max_ms": 163.9,
+   "to": "Betheel d 1",
+   "seconds": 64.7,
+   "reference": "Betheel d 1"
+  },
+  {
+   "frames": 2650,
+   "median_ms": 16.7,
+   "p99_ms": 31.7,
+   "max_ms": 400.0,
+   "to": "Betheel d",
+   "seconds": 45.6,
+   "reference": "Betheel d"
+  }
+ ],
+ "landings": [
+  {
+   "frames": 590,
+   "median_ms": 16.5,
+   "p99_ms": 27.0,
+   "max_ms": 132.9,
+   "seconds": 9.9,
+   "agl_m": 3.8
+  },
+  {
+   "frames": 1033,
+   "median_ms": 16.3,
+   "p99_ms": 27.9,
+   "max_ms": 34.3,
+   "seconds": 17.2,
+   "agl_m": 3.8
+  }
+ ],
+ "gravity": 0.165,
+ "jump_m": 7.71,
+ "walked_m": 17.4,
+ "boarded_again": true,
+ "vehicles_home": 8,
+ "passages": 2,
+ "longest_passage_ms": 5.4
+}

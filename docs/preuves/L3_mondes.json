@@ -1,0 +1,103 @@
+{
+ "radius_cm": 10000000.0,
+ "worlds": [
+  {
+   "name": "Betheel",
+   "kind": "\u00e9toile",
+   "radius_km": 6957.0,
+   "landed": false
+  },
+  {
+   "name": "Betheel b",
+   "kind": "rocheuse",
+   "radius_km": 41.8,
+   "landed": true,
+   "gravity": 0.573,
+   "above_ground_m": 0.94,
+   "walked_m": 23.4,
+   "median_ms": 16.6
+  },
+  {
+   "name": "Betheel c",
+   "kind": "\u00e0 atmosph\u00e8re dense",
+   "radius_km": 73.1,
+   "landed": true,
+   "gravity": 1.107,
+   "above_ground_m": 1.26,
+   "walked_m": 19.7,
+   "median_ms": 16.9
+  },
+  {
+   "name": "Betheel d",
+   "kind": "temp\u00e9r\u00e9e",
+   "radius_km": 100.0,
+   "landed": true,
+   "gravity": 1.0,
+   "above_ground_m": 0.92,
+   "walked_m": 21.9,
+   "median_ms": 21.9
+  },
+  {
+   "name": "Betheel d 1",
+   "kind": "lune",
+   "radius_km": 17.4,
+   "landed": true,
+   "gravity": 0.165,
+   "above_ground_m": 0.92,
+   "walked_m": 11.6,
+   "median_ms": 16.4
+  },
+  {
+   "name": "Betheel e",
+   "kind": "d\u00e9sertique",
+   "radius_km": 59.1,
+   "landed": true,
+   "gravity": 0.872,
+   "above_ground_m": 0.92,
+   "walked_m": 22.9,
+   "median_ms": 16.5
+  },
+  {
+   "name": "Betheel f",
+   "kind": "volcanique",
+   "radius_km": 58.5,
+   "landed": true,
+   "gravity": 0.849,
+   "above_ground_m": 0.91,
+   "walked_m": 23.4,
+   "median_ms": 16.5
+  },
+  {
+   "name": "Betheel g",
+   "kind": "g\u00e9ante gazeuse",
+   "radius_km": 797.5,
+   "landed": false
+  },
+  {
+   "name": "Betheel h",
+   "kind": "glac\u00e9e",
+   "radius_km": 71.0,
+   "landed": true,
+   "gravity": 0.974,
+   "above_ground_m": 0.9,
+   "walked_m": 23.1,
+   "median_ms": 16.6
+  },
+  {
+   "name": "Betheel i",
+   "kind": "g\u00e9ante de glace",
+   "radius_km": 252.4,
+   "landed": false
+  },
+  {
+   "name": "Betheel j",
+   "kind": "naine",
+   "radius_km": 9.9,
+   "landed": true,
+   "gravity": 0.054,
+   "above_ground_m": 0.79,
+   "walked_m": 17.8,
+   "median_ms": 16.5
+  }
+ ]
+}

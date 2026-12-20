@@ -38,6 +38,10 @@ def start(scenario):
         wait[0] -= dt
         if wait[0] > 0 or not world():
             return
+        if os.environ.get('DAYLIGHT') and not results.get('still_sun'):
+            # The sun follows the turn of the planet: the pictures need it where they put it.
+            unreal.SystemLibrary.execute_console_command(world(), 'planet.Sun 0')
+            results['still_sun'] = True
         try:
             wait[0] = next(steps)
         except StopIteration:

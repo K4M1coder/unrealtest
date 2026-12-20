@@ -499,6 +499,7 @@ double FPlanetShape::DryHeight(const FVector& Dir) const
 {
 	using PlanetSystem::EKind;
 	const FVector P = Warped(*this, Dir);
+	if (!PlanetSystem::HasGround(Nature)) return 0.0;   // the top of the clouds, or the face of the star
 	const double M = MountainHeight;
 	const double Swell = Fbm(P * 2.3 + Offset[3], 5);      // about -0.4 to 0.4
 	const double Belt = Smooth(0.0, 0.30, Noise(P * 2.7 + Offset[5]));
@@ -570,13 +571,13 @@ FLinearColor FPlanetShape::Tint(EPlanetBiome Biome, const FVector& Dir) const
 	FLinearColor Ground;
 	switch (Nature)
 	{
-	case EKind::Desert: Ground = FLinearColor(1.22f, 0.70f, 0.44f); break;
+	case EKind::Desert: Ground = FLinearColor(1.15f, 0.66f, 0.46f); break;
 	case EKind::Ice: Ground = FLinearColor(0.82f, 0.95f, 1.10f); break;
 	case EKind::Volcanic: Ground = FLinearColor(0.17f, 0.135f, 0.125f); break;
 	case EKind::Dense: Ground = FLinearColor(1.02f, 0.76f, 0.40f); break;
-	case EKind::Dwarf: Ground = FLinearColor(0.56f, 0.53f, 0.52f); break;
-	case EKind::Moon: Ground = FLinearColor(0.80f, 0.79f, 0.78f); break;
-	default: Ground = FLinearColor(0.84f, 0.68f, 0.56f); break;
+	case EKind::Dwarf: Ground = FLinearColor(0.40f, 0.50f, 0.66f); break;
+	case EKind::Moon: Ground = FLinearColor(0.58f, 0.70f, 0.92f); break;   // grey, once over a sand that is not
+	default: Ground = FLinearColor(0.72f, 0.68f, 0.68f); break;
 	}
 	// Wide darker plains, and no two worlds of a kind quite alike.
 	const float Dark = float(Smooth(0.02, 0.16, Noise(Dir * 2.1 + Offset[10])));

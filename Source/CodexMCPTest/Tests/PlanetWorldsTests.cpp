@@ -16,7 +16,7 @@ bool FPlanetWorldsTest::RunTest(const FString&)
 	const EKind Kinds[] = { EKind::Temperate, EKind::Ocean, EKind::Rocky, EKind::Desert, EKind::Ice, EKind::Volcanic, EKind::Dense, EKind::Dwarf, EKind::Moon };
 	for (const EKind Kind : Kinds)
 	{
-		FBody B;
+		PlanetSystem::FBody B;
 		B.Kind = Kind;
 		B.Seed = 4242;
 		B.Radius = (RealRadiusKm(Kind).X + RealRadiusKm(Kind).Y) * 0.5 * SizeShare * KmToCm;
