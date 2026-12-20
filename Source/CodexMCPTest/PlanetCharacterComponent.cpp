@@ -457,6 +457,7 @@ void UPlanetCharacterComponent::PoseSwimmer(float Dt)
 	{
 		// One frame behind the step below, which a lag like this does not show.
 		Layer->State = Action == EPlanetAction::Ragdoll ? PlanetSwim::FState() : Stroke;
+		Layer->Rider = RiderPose;
 	}
 	if (Action != EPlanetAction::Swim)
 	{
@@ -476,6 +477,42 @@ void UPlanetCharacterComponent::PoseSwimmer(float Dt)
 	// The hips of the flat stroke are a little above the middle of the capsule.
 	const FTransform Posed = PlanetSwim::Tilted(Stroke, Base, FVector(0.0, 0.0, 10.0));
 	Character->GetMesh()->SetRelativeLocationAndRotation(Posed.GetLocation(), Posed.GetRotation());
+}
+
+void UPlanetCharacterComponent::PoseRider(float Dt)
+{
+	ACharacter* Character = GetCharacter();
+	USkeletalMeshComponent* Mesh = Character->GetMesh();
+	const bool bRiding = Action == EPlanetAction::Driving && Vehicle;
+	if (Action == EPlanetAction::Ragdoll) Glide.Time = Glide.Length;
+	if (Glide.IsActive())
+	{
+		Glide.Time += Dt;
+		const FTransform Base(Character->GetBaseRotationOffset(), Character->GetBaseTranslationOffset(), Mesh->GetRelativeScale3D());
+		const FTransform Now = Glide.IsActive() ? Glide.At(Base) : Base;
+		Mesh->SetRelativeLocationAndRotation(Now.GetLocation(), Now.GetRotation());
+	}
+	// The hands leave the controls before the body does, and find them once it is seated.
+	const double Wanted = bRiding && (!Glide.IsActive() || Glide.Share() > 0.6) ? 1.0 : 0.0;
+	RiderWeight = FMath::FInterpConstantTo(RiderWeight, Wanted, Dt, 4.0);
+	if (RiderWeight <= 0.0)
+	{
+		RiderPose.Weight = 0.0;
+		return;
+	}
+	FVector Seat;
+	if (!bRiding || !Planet->FindSeat(Vehicle, Seat))
+	{
+		RiderPose.Weight = FMath::SmoothStep(0.0, 1.0, RiderWeight);
+		return;
+	}
+	// A landing or a step up that was still playing takes the slot back: sit down again.
+	const UAnimInstance* Anim = Mesh->GetAnimInstance();
+	if (Anim && Planet->SitAnimation && !(ActionMontage && Anim->Montage_IsPlaying(ActionMontage))) PlayAction(Planet->SitAnimation, 1.f, 0.3f);
+	const APlanetCraft* Craft = Cast<APlanetCraft>(Vehicle);
+	const PlanetRider::FHold Hold = Craft ? PlanetRider::Hold(Craft->Kind, Seat, Craft->GetPartAngle(2)) : PlanetRider::InCar(Seat);
+	const FTransform ToMesh = Vehicle->GetActorTransform().GetRelativeTransform(Mesh->GetComponentTransform());
+	RiderPose = PlanetRider::Pose(Hold, Seat, ToMesh, FMath::SmoothStep(0.0, 1.0, RiderWeight));
 }
 
 void UPlanetCharacterComponent::UpdateSpace(const FPlanetIntent& In, const APlayerController* PC, float Dt)
@@ -698,6 +735,7 @@ bool UPlanetCharacterComponent::EnterVehicle(APawn* Target)
 	Character->SetActorEnableCollision(false);
 	// Cars have a seat: the driver stays visible in it. The placeholder craft have no cockpit yet.
 	FVector Seat;
+	const FTransform Stood = Character->GetMesh()->GetComponentTransform();
 	const bool bSeated = Planet->FindSeat(Target, Seat);
 	Character->SetActorHiddenInGame(!bSeated);
 	if (bSeated)
@@ -705,7 +743,10 @@ bool UPlanetCharacterComponent::EnterVehicle(APawn* Target)
 		// The sit pose puts the pelvis 42 cm under the capsule centre.
 		Character->SetActorLocationAndRotation(Target->GetActorTransform().TransformPosition(Seat + FVector(0.0, 0.0, 42.0)),
 			Target->GetActorQuat(), false, nullptr, ETeleportType::TeleportPhysics);
-		PlayAction(Planet->SitAnimation, 1.f, 0.15f);
+		PlayAction(Planet->SitAnimation, 1.f, 0.45f);
+		// The body crosses from where it stood to the seat; only its capsule is there already.
+		Glide.Start(Stood.GetRelativeTransform(Character->GetActorTransform()),
+			FTransform(Character->GetBaseRotationOffset(), Character->GetBaseTranslationOffset(), Character->GetMesh()->GetRelativeScale3D()));
 	}
 	Character->AttachToActor(Target, FAttachmentTransformRules::KeepWorldTransform);
 	Planet->SetVehicleActive(Target, true);
@@ -768,9 +809,15 @@ void UPlanetCharacterComponent::ExitVehicle()
 		Location = Planet->GetActorLocation() + Planet->UpAt(Location) * (Planet->Radius + Altitude);
 	}
 
-	StopAction(0.15f);
+	const FTransform Sat = Character->GetMesh()->GetComponentTransform();
+	StopAction(0.4f);
 	Character->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 	Character->SetActorLocationAndRotation(Location, FRotator(0.0, PC->GetControlRotation().Yaw, 0.0), false, nullptr, ETeleportType::TeleportPhysics);
+	if (FVector::DistSquared(Sat.GetLocation(), Location) < FMath::Square(1200.0))
+	{
+		Glide.Start(Sat.GetRelativeTransform(Character->GetActorTransform()),
+			FTransform(Character->GetBaseRotationOffset(), Character->GetBaseTranslationOffset(), Character->GetMesh()->GetRelativeScale3D()));
+	}
 	Character->SetActorHiddenInGame(false);
 	Character->SetActorEnableCollision(true);
 	Character->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
@@ -1002,6 +1049,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	LeaveMarks();
 	UpdateHair();
 	UpdateWind(DeltaTime);
+	UpdateRipples();
 	if (Outfit)
 	{
 		// Water holds cloth far more than air, and carries it.
@@ -1009,6 +1057,13 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		const PlanetHair::FForces Pull = PlanetHair::Forces(Around, FVector::ZeroVector, FVector::ZeroVector);
 		Outfit->Air.Gravity = Pull.Gravity * Planet->GetGravityShare();
 		if (Around == PlanetHair::EMedium::Vacuum && Action != EPlanetAction::Space) Outfit->Air.Gravity = FVector(0.0, 0.0, -980.0 * Planet->GetGravityShare());
+		Outfit->bSuited = Around == PlanetHair::EMedium::Vacuum;
+		// Long hair does not fit in a helmet.
+		// Nor does anything on the head belong in the view of one who looks through its eyes.
+		const APlanetCraft* Boarded = Action == EPlanetAction::Driving ? Cast<APlanetCraft>(Vehicle) : nullptr;
+		Outfit->bEyes = Boarded && Boarded->IsInside();
+		const bool bLoose = !Outfit->bSuited && !Outfit->bEyes;
+		if (Hair.IsValid() && Hair->IsVisible() != bLoose) Hair->SetVisibility(bLoose);
 		Outfit->Air.Density = Around == PlanetHair::EMedium::Vacuum ? 0.0 : Around == PlanetHair::EMedium::Water ? 30.0 : 1.0;
 		Outfit->Air.Flow = Around == PlanetHair::EMedium::Air ? PlanetWaves::Wind(GetWorld()->GetTimeSeconds()) : FVector::ZeroVector;
 	}
@@ -1077,6 +1132,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 			Character->SetActorLocation(Character->GetActorLocation() + Up * (Ground - Feet + 40.0), false, nullptr, ETeleportType::TeleportPhysics);
 		}
 	}
+	PoseRider(DeltaTime);
 	PoseSwimmer(DeltaTime);
 	FVector Eye;
 	FRotator Unused;
@@ -1310,6 +1366,56 @@ void UPlanetCharacterComponent::UpdateWind(float Dt)
 	Scalar(TEXT("Radius"), bDriving ? 320.0 : 90.0);
 	Vector(TEXT("Direction"), Wind.GetSafeNormal());
 	Vector(TEXT("Walker"), Walker);
+}
+
+void UPlanetCharacterComponent::UpdateRipples()
+{
+	if (!WindParameters || !Planet) return;
+	const double Time = GetWorld()->GetTimeSeconds();
+	const ACharacter* Character = GetCharacter();
+	const FTransform& Home = Planet->GetActorTransform();
+	const FVector Near = Character->GetActorLocation();
+
+	auto Look = [&](const AActor* Body, double Size)
+	{
+		const FVector At = Body->GetActorLocation();
+		if (FVector::DistSquared(At, Near) > FMath::Square(8000.0)) return;
+		// Cheap first: most bodies are nowhere near the water.
+		const double Altitude = Planet->AltitudeAt(At);
+		const double Level = Planet->WaterLevelAt(At);
+		if (Level < Planet->GroundAt(At) || FMath::Abs(Altitude - Level) > Size + 400.0) return;
+		const FVector Up = Planet->UpAt(At);
+		const double Water = Planet->SeaHeightAt(At);
+		const FVector Velocity = Body->GetVelocity();
+		const double Rising = FVector::DotProduct(Velocity, Up);
+		const FVector Surface = Planet->GetActorLocation() + Up * (Planet->Radius + Water);
+		Ripples.Touch(Body->GetUniqueID(), Home.InverseTransformPositionNoScale(Surface), Altitude - Water, Size,
+			(Velocity - Up * Rising).Size(), -Rising, Time);
+	};
+	if (!(Action == EPlanetAction::Driving && Vehicle)) Look(Character, Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+	for (const TWeakObjectPtr<AActor>& Rider : Planet->GetRiders())
+	{
+		const AActor* Body = Rider.Get();
+		if (!Body || Body == Character) continue;
+		FVector Origin, Extent;
+		Body->GetActorBounds(true, Origin, Extent);
+		Look(Body, FMath::Clamp(double(Extent.Z), 10.0, 400.0));
+	}
+
+	static const TArray<FName> Names = []()
+	{
+		TArray<FName> Out;
+		for (int32 i = 0; i < FPlanetRipples::Count; ++i) Out.Add(*FString::Printf(TEXT("Ring%d"), i));
+		return Out;
+	}();
+	for (int32 i = 0; i < FPlanetRipples::Count; ++i)
+	{
+		const FPlanetRipples::FRing& Ring = Ripples.Rings[i];
+		const float W = FPlanetRipples::Pack(Ring, Time);
+		if (W <= 0.f && Time - Ring.Born > FPlanetRipples::Life + 1.0) continue;   // already told once it was over
+		const FVector World = Home.TransformPositionNoScale(Ring.Local);
+		UKismetMaterialLibrary::SetVectorParameterValue(this, WindParameters, Names[i], FLinearColor(float(World.X), float(World.Y), float(World.Z), W));
+	}
 }
 
 void UPlanetCharacterComponent::LiftTo(float Altitude)

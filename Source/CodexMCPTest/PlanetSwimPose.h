@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimInstanceProxy.h"
+#include "PlanetRider.h"
 #include "PlanetSwim.h"
 #include "PlanetSwimPose.generated.h"
 
@@ -19,7 +20,11 @@ protected:
 	virtual bool Evaluate(FPoseContext& Output) override;
 
 private:
+	/** Hands and feet to the controls of the machine. */
+	void Ride(FPoseContext& Output) const;
+
 	PlanetSwim::FState State;
+	PlanetRider::FPose Rider;
 };
 
 /**
@@ -35,6 +40,7 @@ class UPlanetSwimPose : public UAnimInstance
 public:
 	/** Set by the character component on the game thread. */
 	PlanetSwim::FState State;
+	PlanetRider::FPose Rider;
 
 protected:
 	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override { return new FPlanetSwimPoseProxy(this); }

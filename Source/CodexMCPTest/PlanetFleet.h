@@ -46,6 +46,8 @@ namespace PlanetFleet
 
 	/** Null for the machines that are not of this fleet (boat, plane, hybrid). */
 	CODEXMCPTEST_API const FMachine* Find(EPlanetCraftKind Kind);
+	/** Seat and turning parts of every machine, the boat, the plane and the hybrid included. */
+	CODEXMCPTEST_API const FMachine* Fit(EPlanetCraftKind Kind);
 	/** Those of the fleet, in the order they are parked. */
 	CODEXMCPTEST_API TArrayView<const EPlanetCraftKind> Kinds();
 

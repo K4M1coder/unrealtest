@@ -140,6 +140,8 @@ bool FPlanetOutfitTest::RunTest(const FString&)
 		TestTrue(What + TEXT("complete vertices"), M.Normals.Num() == M.Vertices.Num() && M.Colors.Num() == M.Vertices.Num() && M.TintRG.Num() == M.Vertices.Num());
 		const FBox Box(M.Vertices);
 		if (Kind == EAccessory::Hat || Kind == EAccessory::Beanie) TestTrue(What + TEXT("on the head, over the eyes"), Box.Min.Z > 163.0 && Box.Max.Z > 178.0 && Box.Max.Z < 200.0);
+		if (Kind == EAccessory::Helmet) TestTrue(What + TEXT("holds the whole head"), Box.Min.Z < 153.0 && Box.Max.Z > 185.0 && Box.GetSize().X > 34.0);
+		if (Kind == EAccessory::Visor) TestTrue(What + TEXT("in front of the face"), Box.Min.Y > 4.0 && Box.Max.Y > 21.0);
 		if (Kind == EAccessory::Pack) TestTrue(What + TEXT("reaches behind the back"), Box.Min.Y < -25.0);
 		if (Kind == EAccessory::Scarf) TestTrue(What + TEXT("around the neck"), Box.Min.Z > 138.0 && Box.Max.Z < 162.0);
 		// Solid: wound so that the sheet encloses a volume seen from outside (Unreal: clockwise).

@@ -55,6 +55,8 @@ public:
 	/** From outside, or from the eyes of the driver. */
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	void SetInside(bool bNewInside);
+	/** Angle of one of the turning parts, rad (the cranks of the bicycle). */
+	double GetPartAngle(int32 Part) const { return PartAngles.IsValidIndex(Part) ? PartAngles[Part] : 0.0; }
 	bool IsInside() const { return bInside; }
 
 	/** Distance from the pivot down to the lowest point of the mesh, cm. */

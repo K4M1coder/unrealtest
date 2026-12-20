@@ -7,12 +7,90 @@ void FPlanetSwimPoseProxy::PreUpdate(UAnimInstance* Instance, float DeltaSeconds
 {
 	FAnimInstanceProxy::PreUpdate(Instance, DeltaSeconds);
 	State = CastChecked<UPlanetSwimPose>(Instance)->State;
+	Rider = CastChecked<UPlanetSwimPose>(Instance)->Rider;
+}
+
+void FPlanetSwimPoseProxy::Ride(FPoseContext& Output) const
+{
+	const FBoneContainer& Bones = Output.Pose.GetBoneContainer();
+	auto Find = [&Bones](const TCHAR* Name)
+	{
+		const int32 Index = Bones.GetPoseBoneIndexForBoneName(FName(Name));
+		return Index == INDEX_NONE ? FCompactPoseBoneIndex(INDEX_NONE) : Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(Index));
+	};
+	// The pelvis rests on the seat even when another clip (a landing, a step up) plays below.
+	const FCompactPoseBoneIndex Hips = Find(TEXT("pelvis"));
+	if (Hips.IsValid() && Bones.GetParentBoneIndex(Hips).IsValid())
+	{
+		FCSPose<FCompactPose> Before;
+		Before.InitPose(Output.Pose);
+		const FVector Was = Before.GetComponentSpaceTransform(Hips).GetLocation();
+		const FTransform Above = Before.GetComponentSpaceTransform(Bones.GetParentBoneIndex(Hips));
+		Output.Pose[Hips].SetLocation(Above.InverseTransformPosition(FMath::Lerp(Was, Rider.Seat, Rider.Weight)));
+	}
+	// The chest leans first: the arms reach from where the shoulders end up.
+	const FQuat Share(Rider.Right, FMath::DegreesToRadians(Rider.Lean * Rider.Weight / 5.0));
+	{
+		FCSPose<FCompactPose> Before;
+		Before.InitPose(Output.Pose);
+		for (const TCHAR* Name : { TEXT("spine_01"), TEXT("spine_02"), TEXT("spine_03"), TEXT("spine_04"), TEXT("spine_05") })
+		{
+			const FCompactPoseBoneIndex Bone = Find(Name);
+			if (!Bone.IsValid()) return;
+			const FQuat Above = Before.GetComponentSpaceTransform(Bones.GetParentBoneIndex(Bone)).GetRotation();
+			Output.Pose[Bone].SetRotation(PlanetSwim::Turned(Output.Pose[Bone].GetRotation(), Above, Share).GetNormalized());
+		}
+		// The eyes stay on the road.
+		const FCompactPoseBoneIndex Neck = Find(TEXT("neck_01"));
+		if (Neck.IsValid())
+		{
+			const FQuat Above = Before.GetComponentSpaceTransform(Bones.GetParentBoneIndex(Neck)).GetRotation();
+			Output.Pose[Neck].SetRotation(PlanetSwim::Turned(Output.Pose[Neck].GetRotation(), Above,
+				FQuat(Rider.Right, FMath::DegreesToRadians(-Rider.Lean * Rider.Weight * 0.85))).GetNormalized());
+		}
+	}
+
+	FCSPose<FCompactPose> Posed;
+	Posed.InitPose(Output.Pose);
+	auto Reach = [&](const TCHAR* Upper, const TCHAR* Lower, const TCHAR* End, const TCHAR* Follower, const FVector& Goal, const FVector& Pole)
+	{
+		const FCompactPoseBoneIndex A = Find(Upper), B = Find(Lower), C = Find(End), Ik = Find(Follower);
+		if (!A.IsValid() || !B.IsValid() || !C.IsValid()) return;
+		FTransform TA = Posed.GetComponentSpaceTransform(A), TB = Posed.GetComponentSpaceTransform(B), TC = Posed.GetComponentSpaceTransform(C);
+		const FVector OldA = TA.GetLocation(), OldB = TB.GetLocation(), OldC = TC.GetLocation();
+		FVector To = FMath::Lerp(OldC, Goal, Rider.Weight);
+		const FVector Joint = PlanetRider::Bend(OldA, FVector::Dist(OldA, OldB), FVector::Dist(OldB, OldC), To, FMath::Lerp(OldB, Pole, Rider.Weight));
+		const FQuat TurnA = FQuat::FindBetweenVectors(OldB - OldA, Joint - OldA);
+		const FQuat TurnB = FQuat::FindBetweenVectors(TurnA.RotateVector(OldC - OldB), To - Joint) * TurnA;
+		TA.SetRotation((TurnA * TA.GetRotation()).GetNormalized());
+		TB.SetRotation((TurnB * TB.GetRotation()).GetNormalized());
+		TB.SetLocation(Joint);
+		// The hand follows the forearm; the sole keeps the slant the clip gave it.
+		const bool bArm = End[0] == TEXT('h');
+		if (bArm) TC.SetRotation((TurnB * TC.GetRotation()).GetNormalized());
+		TC.SetLocation(To);
+		TArray<FBoneTransform> Out = { FBoneTransform(A, TA), FBoneTransform(B, TB), FBoneTransform(C, TC) };
+		Out.Sort(FCompareBoneTransformIndex());
+		Posed.SafeSetCSBoneTransforms(Out);
+		// The retargeting to the visible body reads these.
+		if (Ik.IsValid()) Posed.SafeSetCSBoneTransforms({ FBoneTransform(Ik, TC) });
+	};
+	Reach(TEXT("upperarm_l"), TEXT("lowerarm_l"), TEXT("hand_l"), TEXT("ik_hand_l"), Rider.Hands[0], Rider.Elbows[0]);
+	Reach(TEXT("upperarm_r"), TEXT("lowerarm_r"), TEXT("hand_r"), TEXT("ik_hand_r"), Rider.Hands[1], Rider.Elbows[1]);
+	Reach(TEXT("thigh_l"), TEXT("calf_l"), TEXT("foot_l"), TEXT("ik_foot_l"), Rider.Feet[0], Rider.Knees[0]);
+	Reach(TEXT("thigh_r"), TEXT("calf_r"), TEXT("foot_r"), TEXT("ik_foot_r"), Rider.Feet[1], Rider.Knees[1]);
+	FCSPose<FCompactPose>::ConvertComponentPosesToLocalPosesSafe(Posed, Output.Pose);
 }
 
 bool FPlanetSwimPoseProxy::Evaluate(FPoseContext& Output)
 {
 	// The blueprint graph first: it only hands over the pose of the character's own blueprint.
 	EvaluateAnimationNode(Output);
+	if (Rider.Weight > 0.01)
+	{
+		Ride(Output);
+		return true;
+	}
 	if (State.Gait < 0.01 && FMath::Abs(State.LookYaw) + FMath::Abs(State.LookPitch) + FMath::Abs(State.LegSwing) < 0.1)
 	{
 		return true;

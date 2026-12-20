@@ -37,7 +37,9 @@ namespace
 			M.Mesh = TEXT("/Game/ProceduralPlanet/Explorer/SM_Bicycle.SM_Bicycle");
 			M.Name = TEXT("vélo");
 			M.Seat = FVector(-22.0, 0.0, 98.0);
-			M.Turning = { Wheel(BikeWheel, 54.0, 0.0, 34.0, true), Wheel(BikeWheel, -52.0, 0.0, 34.0, false) };
+			// The cranks come third, geared down: PlanetRider reads their angle.
+			M.Turning = { Wheel(BikeWheel, 54.0, 0.0, 34.0, true), Wheel(BikeWheel, -52.0, 0.0, 34.0, false), Wheel(TEXT("/Game/ProceduralPlanet/Explorer/SM_Crank.SM_Crank"), -6.0, 0.0, 90.0, false) };
+			M.Turning[2].Place = FVector(-6.0, 0.0, 30.0);
 			M.Cruise = 650.0;
 			M.Sprint = 1150.0;
 			M.Push = 220.0;
@@ -112,6 +114,27 @@ const PlanetFleet::FMachine* PlanetFleet::Find(EPlanetCraftKind Kind)
 {
 	static const TMap<EPlanetCraftKind, FMachine> All = Build();
 	return All.Find(Kind);
+}
+
+const PlanetFleet::FMachine* PlanetFleet::Fit(EPlanetCraftKind Kind)
+{
+	if (const FMachine* Machine = Find(Kind)) return Machine;
+	static const TMap<EPlanetCraftKind, FMachine> Others = []()
+	{
+		TMap<EPlanetCraftKind, FMachine> Out;
+		FMachine& Boat = Out.Add(EPlanetCraftKind::Boat);
+		Boat.Seat = FVector(-28.0, 0.0, 92.0);
+		Boat.Turning = { Blades(TEXT("/Game/ProceduralPlanet/Explorer/SM_Outboard.SM_Outboard"), FVector(-306.0, 0.0, 6.0), FVector::ForwardVector, 9.0) };
+		FMachine& Plane = Out.Add(EPlanetCraftKind::Plane);
+		Plane.Seat = FVector(8.0, -27.0, 104.0);
+		Plane.Turning = { Blades(TEXT("/Game/ProceduralPlanet/Explorer/SM_Propeller.SM_Propeller"), FVector(240.0, 0.0, 124.0), FVector::ForwardVector, 17.0) };
+		FMachine& Hybrid = Out.Add(EPlanetCraftKind::Hybrid);
+		Hybrid.Seat = FVector(0.0, 0.0, 66.0);
+		Hybrid.Turning = { Blades(TEXT("/Game/ProceduralPlanet/Explorer/SM_Fan.SM_Fan"), FVector(-30.0, -205.0, 78.0), FVector::ForwardVector, 11.0),
+			Blades(TEXT("/Game/ProceduralPlanet/Explorer/SM_Fan.SM_Fan"), FVector(-30.0, 205.0, 78.0), FVector::ForwardVector, -11.0) };
+		return Out;
+	}();
+	return Others.Find(Kind);
 }
 
 TArrayView<const EPlanetCraftKind> PlanetFleet::Kinds()

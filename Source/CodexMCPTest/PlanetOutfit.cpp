@@ -118,6 +118,19 @@ namespace PlanetOutfit
 	}
 
 	constexpr double HeadY = 2.0;      // middle of the head, in front of the spine
+
+	/** A point of the helmet: Turn from the front, Tilt from level, Out of its skin. */
+	FVector OnHelmet(double Turn, double Tilt, double Out)
+	{
+		const FVector Half(17.5 + Out, 19.0 + Out, 18.5 + Out);
+		return FVector(0.0, HeadY + 1.0, 168.5) + Half * FVector(FMath::Cos(Tilt) * FMath::Sin(Turn), FMath::Cos(Tilt) * FMath::Cos(Turn), FMath::Sin(Tilt));
+	}
+	/** Edge of the visor, seen from the front: wider than high, round corners. */
+	FVector2D VisorEdge(double T)
+	{
+		auto Round = [](double V) { return FMath::Sign(V) * FMath::Pow(FMath::Abs(V), 0.72); };
+		return FVector2D(FMath::DegreesToRadians(66.0) * Round(FMath::Cos(T)), FMath::DegreesToRadians(4.0 + 33.0 * Round(FMath::Sin(T))));
+	}
 }
 
 const TArray<PlanetOutfit::FOutfit>& PlanetOutfit::All()
@@ -129,8 +142,14 @@ const TArray<PlanetOutfit::FOutfit>& PlanetOutfit::All()
 		{ TEXT("Nomade"), true, F(0.2f, 0.07f, 0.03f), F(0.5f, 0.42f, 0.3f), F(0.09f, 0.07f, 0.055f), F(0.07f, 0.04f, 0.025f), F(0.28f, 0.05f, 0.025f), F(0.55f, 0.36f, 0.12f), { EAccessory::Scarf, EAccessory::Cape } },
 		{ TEXT("Polaire"), true, F(0.05f, 0.16f, 0.34f), F(0.62f, 0.68f, 0.74f), F(0.045f, 0.06f, 0.09f), F(0.12f, 0.13f, 0.15f), F(0.55f, 0.07f, 0.05f), F(0.75f, 0.75f, 0.72f), { EAccessory::Beanie, EAccessory::Scarf, EAccessory::Pack } },
 		{ TEXT("Forestier"), true, F(0.045f, 0.085f, 0.035f), F(0.12f, 0.13f, 0.07f), F(0.06f, 0.05f, 0.035f), F(0.05f, 0.03f, 0.02f), F(0.035f, 0.075f, 0.04f), F(0.2f, 0.13f, 0.05f), { EAccessory::Hat, EAccessory::Cape } },
+		{ TEXT("Combinaison spatiale"), true, F(0.62f, 0.62f, 0.6f), F(0.7f, 0.7f, 0.68f), F(0.6f, 0.6f, 0.58f), F(0.2f, 0.2f, 0.21f), F(0.72f, 0.72f, 0.7f), F(0.62f, 0.13f, 0.03f), { EAccessory::Helmet, EAccessory::Visor, EAccessory::LifePack } },
 	};
 	return Outfits;
+}
+
+int32 PlanetOutfit::Suit()
+{
+	return All().Num() - 1;
 }
 
 FName PlanetOutfit::Bone(EAccessory Kind)
@@ -138,7 +157,9 @@ FName PlanetOutfit::Bone(EAccessory Kind)
 	switch (Kind)
 	{
 	case EAccessory::Hat:
-	case EAccessory::Beanie: return TEXT("head");
+	case EAccessory::Beanie:
+	case EAccessory::Helmet:
+	case EAccessory::Visor: return TEXT("head");
 	case EAccessory::Scarf: return TEXT("neck_01");
 	default: return TEXT("spine_05");
 	}
@@ -194,6 +215,63 @@ void PlanetOutfit::Build(EAccessory Kind, const FLinearColor& Main, const FLinea
 			}
 			Band(Out, Loop, true, 3.1, 2.5, [](int32) { return FVector::UpVector; }, [&](int32 i) { return i % 12 < 2 ? Trim : Main; });
 		}
+		break;
+	}
+	case EAccessory::Helmet:
+	{
+		// The shell, closed: the visor lies over its front.
+		Sweep(Out, 20, 40, false, [&](int32 r, double T) { return OnHelmet(T, PI * ((r + 0.15) / 19.3 - 0.5), 0.0); }, [&](int32 r) { return r < 4 ? Trim * 0.25f : Main; });
+		// The frame of the visor.
+		TArray<FVector> Frame;
+		for (int32 i = 0; i < 48; ++i)
+		{
+			const FVector2D E = VisorEdge(2.0 * PI * i / 48.0);
+			Frame.Add(OnHelmet(E.X, E.Y, 0.3));
+		}
+		Band(Out, Frame, true, 1.1, 1.1, [](int32) { return FVector::ForwardVector; }, [&](int32) { return Main * 0.25f; });
+		// The locking ring at the neck, and a lamp on each side.
+		TArray<FVector> Ring;
+		for (int32 i = 0; i < 40; ++i) Ring.Add(FVector(14.5 * FMath::Cos(2.0 * PI * i / 40.0), HeadY - 1.0 + 15.0 * FMath::Sin(2.0 * PI * i / 40.0), 152.5));
+		Band(Out, Ring, true, 1.6, 1.6, [](int32) { return FVector::UpVector; }, [&](int32) { return FLinearColor(0.3f, 0.31f, 0.33f); });
+		for (const double Edge : { -1.0, 1.0 }) Cushion(Out, OnHelmet(Edge * 1.32, 0.35, 1.2), FVector(1.6, 4.0, 2.2), 3.0, Trim);
+		break;
+	}
+	case EAccessory::Visor:
+	{
+		// A lens a little proud of the shell: its middle bulges, its edge sinks under the frame.
+		Sweep(Out, 12, 48, false, [&](int32 r, double T)
+		{
+			const double R = FMath::Max(0.02, double(r) / 11.0);
+			const FVector2D E = VisorEdge(T), Middle(0.0, FMath::DegreesToRadians(4.0));
+			const FVector2D At = Middle + (E - Middle) * R;
+			return OnHelmet(At.X, At.Y, 0.9 * (1.0 - R * R * R) - 0.1);
+		}, Plain);
+		break;
+	}
+	case EAccessory::LifePack:
+	{
+		// The life support on the back, its two bottles, the thrusters at its corners, the control box on the chest.
+		Cushion(Out, FVector(0.0, -27.0, 124.0), FVector(21.0, 11.0, 29.0), 5.0, Main);
+		Cushion(Out, FVector(0.0, -38.0, 133.0), FVector(13.0, 2.4, 10.0), 5.0, Main * 0.8f);
+		Cushion(Out, FVector(0.0, -38.6, 114.0), FVector(13.0, 2.0, 2.2), 4.0, Trim);
+		for (const double Edge : { -1.0, 1.0 })
+		{
+			TArray<FVector> Bottle;
+			for (int32 i = 0; i <= 12; ++i) Bottle.Add(FVector(9.5 * Edge, -25.0, 78.0 + 18.0 * i / 12.0));
+			Band(Out, Bottle, false, 6.5, 6.5, [](int32) { return FVector::ForwardVector; }, [&](int32 i) { return i == 2 || i == 10 ? Trim : FLinearColor(0.35f, 0.36f, 0.38f); });
+			for (const double Up : { 99.0, 150.0 }) Cushion(Out, FVector(22.5 * Edge, -27.0, Up), FVector(3.4, 4.0, 3.4), 3.0, FLinearColor(0.12f, 0.12f, 0.13f));
+			// Over the shoulder and under the arm.
+			const FVector Strap[] = { { 10.0 * Edge, -17.0, 140.0 }, { 11.0 * Edge, -9.0, 149.0 }, { 12.0 * Edge, 2.0, 150.0 }, { 12.5 * Edge, 12.0, 140.0 }, { 13.0 * Edge, 14.5, 126.0 }, { 16.0 * Edge, 9.0, 112.0 }, { 17.0 * Edge, -4.0, 106.0 }, { 14.0 * Edge, -18.0, 104.0 } };
+			const TArray<FVector> Path = Smooth(Strap, 5);
+			Band(Out, Path, false, 2.6, 0.9, [](int32) { return FVector(1.0, 0.0, 0.15); }, [&](int32) { return FLinearColor(0.16f, 0.16f, 0.17f); });
+			// A hose from the pack to the box.
+			const FVector Hose[] = { { 18.0 * Edge, -20.0, 116.0 }, { 23.0 * Edge, -6.0, 113.0 }, { 20.0 * Edge, 12.0, 116.0 }, { 8.0 * Edge, 19.0, 121.0 } };
+			const TArray<FVector> Tube = Smooth(Hose, 8);
+			Band(Out, Tube, false, 1.5, 1.5, [](int32) { return FVector::UpVector; }, [&](int32 i) { return i % 2 ? Trim * 0.7f : Main * 0.7f; });
+		}
+		Cushion(Out, FVector(0.0, 18.5, 122.0), FVector(10.5, 4.5, 8.0), 5.0, Main);
+		Cushion(Out, FVector(0.0, 22.6, 124.5), FVector(6.5, 0.9, 2.8), 5.0, FLinearColor(0.02f, 0.05f, 0.07f));
+		for (int32 i = -1; i <= 1; ++i) Cushion(Out, FVector(4.0 * i, 22.8, 118.0), FVector(1.2, 1.2, 1.2), 2.0, i ? Trim : FLinearColor(0.08f, 0.3f, 0.1f));
 		break;
 	}
 	case EAccessory::Cape:

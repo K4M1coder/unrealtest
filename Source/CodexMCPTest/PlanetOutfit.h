@@ -6,7 +6,7 @@
 /** What the character can wear (C13): dyes for the clothes and accessories laid over them. */
 namespace PlanetOutfit
 {
-	enum class EAccessory : uint8 { Hat, Beanie, Pack, Scarf, Cape, Count };
+	enum class EAccessory : uint8 { Hat, Beanie, Pack, Scarf, Cape, Helmet, Visor, LifePack, Count };
 
 	struct FOutfit
 	{
@@ -19,6 +19,8 @@ namespace PlanetOutfit
 	};
 
 	CODEXMCPTEST_API const TArray<FOutfit>& All();
+	/** The last one is the space suit: worn by itself where there is no air, never picked by hand. */
+	CODEXMCPTEST_API int32 Suit();
 
 	/** The bone that carries an accessory. */
 	CODEXMCPTEST_API FName Bone(EAccessory Kind);

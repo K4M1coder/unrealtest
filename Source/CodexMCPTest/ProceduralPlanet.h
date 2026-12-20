@@ -364,6 +364,7 @@ public:
 	/** Actors resting or flying on the planet: they are carried along when it turns. */
 	UFUNCTION(BlueprintCallable, Category = "Planet|World")
 	void AddRider(AActor* Actor);
+	const TArray<TWeakObjectPtr<AActor>>& GetRiders() const { return Riders; }
 
 	/** The weather where the player is, as everything exposed to it feels it; negative forced values are off. */
 	PlanetWetness::FExposure Air;

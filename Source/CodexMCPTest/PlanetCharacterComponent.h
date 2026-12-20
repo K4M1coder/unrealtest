@@ -5,6 +5,8 @@
 #include "PlanetHud.h"
 #include "PlanetInput.h"
 #include "PlanetMenu.h"
+#include "PlanetRider.h"
+#include "PlanetRipples.h"
 #include "PlanetSwim.h"
 #include "PlanetCharacterComponent.generated.h"
 
@@ -127,6 +129,14 @@ private:
 
 	/** Feeds the vegetation materials: wind, gust fronts and who is pushing through the plants. */
 	void UpdateWind(float Dt);
+	/** Rings on the water around every body that crosses its surface near the viewer. */
+	void UpdateRipples();
+	/** Hands and feet on the controls of the machine, and the way in and out of it. */
+	void PoseRider(float Dt);
+	PlanetRider::FGlide Glide;
+	double RiderWeight = 0.0;
+	PlanetRider::FPose RiderPose;
+	FPlanetRipples Ripples;
 	UPROPERTY()
 	TObjectPtr<class UMaterialParameterCollection> WindParameters;
 	double GustTravel = 0.0;

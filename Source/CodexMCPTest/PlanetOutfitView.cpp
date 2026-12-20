@@ -20,6 +20,8 @@ UPlanetOutfitComponent::UPlanetOutfitComponent()
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> FindFabric(TEXT("/Game/ProceduralPlanet/Explorer/M_PlanetCloth"));
 	Garment = FindGarment.Object;
 	Fabric = FindFabric.Object;
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> FindVisor(TEXT("/Game/ProceduralPlanet/Explorer/MI_Visor"));
+	Glass = FindVisor.Object;
 }
 
 FString UPlanetOutfitComponent::GetOutfitName() const
@@ -29,7 +31,7 @@ FString UPlanetOutfitComponent::GetOutfitName() const
 
 void UPlanetOutfitComponent::Next()
 {
-	CVarOutfit->Set((FMath::Max(CVarOutfit.GetValueOnGameThread(), 0) + 1) % PlanetOutfit::All().Num(), ECVF_SetByConsole);
+	CVarOutfit->Set((FMath::Max(CVarOutfit.GetValueOnGameThread(), 0) + 1) % PlanetOutfit::Suit(), ECVF_SetByConsole);
 }
 
 TArray<FVector> UPlanetOutfitComponent::GetHangs() const
@@ -128,7 +130,7 @@ void UPlanetOutfitComponent::Wear(int32 Outfit)
 		C->SetRelativeTransform(ToBone);
 		C->RegisterComponent();
 		C->CreateMeshSection_LinearColor(0, M.Vertices, M.Triangles, M.Normals, M.TintRG, M.Colors, TArray<FProcMeshTangent>(), false);
-		C->SetMaterial(0, Fabric);
+		C->SetMaterial(0, Kind == PlanetOutfit::EAccessory::Visor && Glass ? Glass : Fabric);
 		Solid.Add(C);
 
 		const PlanetOutfit::FHanging H = PlanetOutfit::Hanging(Kind);
@@ -206,7 +208,11 @@ void UPlanetOutfitComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 	if (!FindBody()) return;
-	Wear(CVarOutfit.GetValueOnGameThread());
+	Wear(bSuited ? PlanetOutfit::Suit() : CVarOutfit.GetValueOnGameThread());
+	for (UProceduralMeshComponent* C : Solid)
+	{
+		if (C && C->GetAttachSocketName() == TEXT("head") && C->IsVisible() == bEyes) C->SetVisibility(!bEyes);
+	}
 	if (Loose.Num() == 0 || CVarCloth.GetValueOnGameThread() == 0 || Body->GetOwner()->IsHidden()) return;
 	const TArray<PlanetCloth::FCapsule> Shape = BodyShape();
 	for (FLoose& L : Loose)

@@ -2,150 +2,11 @@
 propellers. Sizes in cm, X forward, pivot on the ground between the axles (the submarine: in its middle). The places of the seats,
 wheels and propellers are those of Source/CodexMCPTest/PlanetFleet.cpp. Run with UnrealEditor-Cmd -run=pythonscript."""
 import math
+import os
+import sys
 import unreal
-
-FOLDER = '/Game/ProceduralPlanet/Explorer'
-EAL = unreal.EditorAssetLibrary
-MEL = unreal.MaterialEditingLibrary
-TOOLS = unreal.AssetToolsHelpers.get_asset_tools()
-PRIM = unreal.GeometryScript_Primitives
-EDIT = unreal.GeometryScript_MeshEdits
-MATS = unreal.GeometryScript_Materials
-OPTIONS = unreal.GeometryScriptPrimitiveOptions()
-CENTER = unreal.GeometryScriptPrimitiveOriginMode.CENTER
-
-
-def paint(name, color, metallic, roughness):
-    path = FOLDER + '/' + name
-    made = unreal.load_asset(path) if EAL.does_asset_exist(path) else TOOLS.create_asset(
-        name, FOLDER, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-    MEL.set_material_instance_parent(made, unreal.load_asset(FOLDER + '/M_Paint'))
-    MEL.set_material_instance_vector_parameter_value(made, 'Color', unreal.LinearColor(*color, 1.0))
-    MEL.set_material_instance_scalar_parameter_value(made, 'Metallic', metallic)
-    MEL.set_material_instance_scalar_parameter_value(made, 'Roughness', roughness)
-    EAL.save_loaded_asset(made)
-    return made
-
-
-def glass():
-    path = FOLDER + '/M_FleetGlass'
-    if EAL.does_asset_exist(path):
-        made = unreal.load_asset(path)
-        MEL.delete_all_material_expressions(made)
-    else:
-        made = TOOLS.create_asset('M_FleetGlass', FOLDER, unreal.Material, unreal.MaterialFactoryNew())
-    made.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
-    made.set_editor_property('translucency_lighting_mode', unreal.TranslucencyLightingMode.TLM_SURFACE)
-    made.set_editor_property('two_sided', True)
-    for y, value, prop in ((0, 0.08, unreal.MaterialProperty.MP_ROUGHNESS), (100, 0.0, unreal.MaterialProperty.MP_METALLIC),
-                           (200, 0.16, unreal.MaterialProperty.MP_OPACITY)):
-        node = MEL.create_material_expression(made, unreal.MaterialExpressionConstant, -300, y)
-        node.set_editor_property('r', value)
-        MEL.connect_material_property(node, '', prop)
-    node = MEL.create_material_expression(made, unreal.MaterialExpressionConstant3Vector, -300, -150)
-    node.set_editor_property('constant', unreal.LinearColor(0.03, 0.06, 0.07, 1.0))
-    MEL.connect_material_property(node, '', unreal.MaterialProperty.MP_BASE_COLOR)
-    MEL.recompile_material(made)
-    EAL.save_loaded_asset(made)
-    return made
-
-
-PAINTS = [paint('MI_FleetBody', (0.02, 0.12, 0.3), 0.5, 0.28), paint('MI_FleetAccent', (0.8, 0.5, 0.03), 0.3, 0.35),
-          paint('MI_FleetDark', (0.02, 0.02, 0.022), 0.0, 0.75), paint('MI_FleetMetal', (0.5, 0.51, 0.53), 1.0, 0.3),
-          paint('MI_FleetSeat', (0.11, 0.055, 0.03), 0.0, 0.6), glass(), paint('MI_FleetLamp', (0.95, 0.93, 0.85), 0.1, 0.1),
-          paint('MI_FleetRed', (0.5, 0.01, 0.01), 0.1, 0.2)]
-BODY, ACCENT, DARK, METAL, SEAT, GLASS, LAMP, RED = range(8)
-
-
-class Builder:
-    def __init__(self):
-        self.mesh = unreal.DynamicMesh()
-
-    def add(self, material, build, bevel=0.0):
-        part = unreal.DynamicMesh()
-        build(part)
-        if bevel > 0.0:
-            options = unreal.GeometryScriptMeshBevelOptions()
-            options.set_editor_property('bevel_distance', bevel)
-            options.set_editor_property('subdivisions', 2)
-            unreal.GeometryScript_MeshModeling.apply_mesh_polygroup_bevel(part, options)
-        MATS.enable_material_i_ds(part)
-        MATS.clear_material_i_ds(part, material)
-        EDIT.append_mesh(self.mesh, part, unreal.Transform())
-
-    @staticmethod
-    def at(x, y, z, pitch=0.0, yaw=0.0, roll=0.0, scale=(1, 1, 1)):
-        return unreal.Transform(unreal.Vector(x, y, z), unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw), unreal.Vector(*scale))
-
-    def box(self, material, center, size, bevel=1.5, **rotation):
-        where = self.at(*center, **rotation)
-        self.add(material, lambda m: PRIM.append_box(m, OPTIONS, where, size[0], size[1], size[2], 0, 0, 0, CENTER), min(bevel, min(size) * 0.3))
-
-    def ball(self, material, center, radius, scale=(1, 1, 1)):
-        where = self.at(*center, scale=scale)
-        self.add(material, lambda m: PRIM.append_sphere_lat_long(m, OPTIONS, where, radius, 24, 36, CENTER))
-
-    def tube(self, material, a, b, radius, end=None, sides=20):
-        a, b = unreal.Vector(*a), unreal.Vector(*b)
-        way = b - a
-        where = unreal.Transform(a, unreal.MathLibrary.make_rot_from_z(way), unreal.Vector(1, 1, 1))
-        self.add(material, lambda m: PRIM.append_cone(m, OPTIONS, where, radius, radius if end is None else end, way.length(), sides, 1, True,
-                                                      unreal.GeometryScriptPrimitiveOriginMode.BASE))
-
-    def ring(self, material, center, radius, thick, **rotation):
-        where = self.at(*center, **rotation)
-        turn = unreal.GeometryScriptRevolveOptions()
-        self.add(material, lambda m: PRIM.append_torus(m, OPTIONS, where, turn, radius, thick, 48, 14, CENTER))
-
-    def side(self, material, outline, y, thick):
-        """A panel cut in the plane of the sides: outline in (x, z), from y to y + thick."""
-        points = [unreal.Vector2D(x, z) for x, z in outline]
-        where = self.at(0, y + thick, 0, roll=-90.0)
-        self.add(material, lambda m: PRIM.append_simple_extrude_polygon(m, OPTIONS, where, points, thick))
-
-    def save(self, name, collision=()):
-        path = FOLDER + '/' + name
-        split = unreal.GeometryScriptSplitNormalsOptions()
-        split.set_editor_property('opening_angle_deg', 32.0)
-        unreal.GeometryScript_Normals.compute_split_normals(self.mesh, split, unreal.GeometryScriptCalculateNormalsOptions())
-        if EAL.does_asset_exist(path):
-            EAL.delete_asset(path)
-        options = unreal.GeometryScriptCreateNewStaticMeshAssetOptions()
-        options.set_editor_property('enable_recompute_normals', False)
-        unreal.GeometryScript_NewAssetUtils.create_new_static_mesh_asset_from_mesh(self.mesh, path, options)
-        asset = unreal.load_asset(path)
-        for i, material in enumerate(PAINTS):
-            if i < len(asset.get_editor_property('static_materials')):
-                asset.set_material(i, material)
-            else:
-                asset.add_material(material)
-        setup = asset.get_editor_property('body_setup')
-        geometry = setup.get_editor_property('agg_geom')
-        boxes = []
-        for center, size in collision:
-            box = unreal.KBoxElem()
-            box.set_editor_property('center', unreal.Vector(*center))
-            for axis, value in zip('xyz', size):
-                box.set_editor_property(axis, value)
-            boxes.append(box)
-        geometry.set_editor_property('box_elems', boxes)
-        setup.set_editor_property('agg_geom', geometry)
-        asset.set_editor_property('body_setup', setup)
-        EAL.save_loaded_asset(asset)
-        unreal.log('FLEET %s saved, extent %s' % (name, asset.get_bounds().box_extent))
-
-
-def both(build):
-    for s in (-1.0, 1.0):
-        build(s)
-
-
-def seat(b, x, y, z, width=46.0):
-    """A car seat whose cushion top is at z."""
-    b.box(SEAT, (x, y, z - 7), (50, width, 14), bevel=4)
-    b.box(SEAT, (x - 30, y, z + 24), (13, width, 62), bevel=4, pitch=12.0)
-    b.box(SEAT, (x - 39, y, z + 64), (9, 24, 16), bevel=3, pitch=12.0)
-
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/ProceduralPlanet/explorer')
+from craft_kit import *
 
 # ---------------------------------------------------------------- wheels: the axle is Y
 w = Builder()
@@ -199,6 +60,15 @@ for i in range(5):
     r.box(ACCENT, (0, -30 * math.sin(math.radians(a)), 30 * math.cos(math.radians(a))), (3.0, 20, 52), bevel=0.8, roll=a)
 r.save('SM_Screw')
 
+# ---------------------------------------------------------------- cranks and pedals: turn with the road, the rider's feet on them
+w = Builder()
+w.tube(METAL, (0, 5, 0), (0, 5.8, 0), 9.5, sides=32)
+w.tube(METAL, (0, 8, 0), (10, 8, -14), 1.0)
+w.tube(METAL, (0, -8, 0), (-10, -8, 14), 1.0)
+w.box(DARK, (10, 14, -14), (9, 10, 2.2), bevel=0.6)
+w.box(DARK, (-10, -14, 14), (9, 10, 2.2), bevel=0.6)
+w.save('SM_Crank')
+
 # ---------------------------------------------------------------- bicycle
 b = Builder()
 rear, front, pedal, saddle, top, low = (-52, 34), (54, 34), (-6, 30), (-24, 88), (37, 90), (40, 76)
@@ -219,11 +89,6 @@ b.tube(METAL, P(saddle), P((-26, 94)), 1.3)
 b.box(SEAT, (-30, 0, 96), (16, 17, 5), bevel=1.4)
 b.box(SEAT, (-16, 0, 96), (18, 7, 4), bevel=1.2)
 b.tube(METAL, P(pedal, -8), P(pedal, 8), 2.2)
-b.tube(METAL, P(pedal, 5), P(pedal, 5.8), 9.5)
-b.tube(METAL, P(pedal, 8), (4, 8, 16), 1.0)
-b.tube(METAL, P(pedal, -8), (-16, -8, 44), 1.0)
-b.box(DARK, (4, 14, 16), (9, 10, 2.2), bevel=0.6)
-b.box(DARK, (-16, -14, 44), (9, 10, 2.2), bevel=0.6)
 b.tube(DARK, (-6, 5.4, 39), (-52, 5.4, 37), 0.5, sides=6)
 b.tube(DARK, (-6, 5.4, 21), (-52, 5.4, 31), 0.5, sides=6)
 b.ball(LAMP, (46, 0, 88), 3.2)

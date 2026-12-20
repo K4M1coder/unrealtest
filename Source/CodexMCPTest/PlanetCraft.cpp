@@ -56,6 +56,9 @@ void APlanetCraft::Setup(AProceduralPlanet* InPlanet, EPlanetCraftKind InKind, U
 		if (Machine->Wheelbase > 0.0) Keel = 0.0;
 		Middle = Machine->bWater ? 0.0 : Machine->Seat.Z + 30.0;
 		Boom->SetRelativeLocation(FVector(0.0, 0.0, Middle));
+	}
+	if (const PlanetFleet::FMachine* Machine = PlanetFleet::Fit(Kind))
+	{
 		for (const PlanetFleet::FTurning& Part : Machine->Turning)
 		{
 			UStaticMeshComponent* Mesh2 = NewObject<UStaticMeshComponent>(this);
@@ -73,7 +76,7 @@ void APlanetCraft::Setup(AProceduralPlanet* InPlanet, EPlanetCraftKind InKind, U
 
 bool APlanetCraft::FindSeat(FVector& Seat) const
 {
-	const PlanetFleet::FMachine* Machine = PlanetFleet::Find(Kind);
+	const PlanetFleet::FMachine* Machine = PlanetFleet::Fit(Kind);
 	if (Machine) Seat = Machine->Seat;
 	return Machine != nullptr;
 }
@@ -93,10 +96,10 @@ void APlanetCraft::SetInside(bool bNewInside)
 
 void APlanetCraft::TurnParts(float Dt)
 {
-	const PlanetFleet::FMachine* Machine = PlanetFleet::Find(Kind);
+	const PlanetFleet::FMachine* Machine = PlanetFleet::Fit(Kind);
 	if (!Machine) return;
 	// A big propeller takes its time to start and to stop.
-	Engine = FMath::FInterpTo(Engine, !bDriven ? 0.0 : Kind == EPlanetCraftKind::Submarine ? FMath::Clamp(Speed / 600.0, -1.0, 1.0) : 1.0, Dt, 1.2f);
+	Engine = FMath::FInterpTo(Engine, !bDriven ? 0.0 : Kind == EPlanetCraftKind::Submarine || Kind == EPlanetCraftKind::Boat ? FMath::Clamp(Speed / 600.0, -1.0, 1.0) : 1.0, Dt, 1.2f);
 	for (int32 i = 0; i < Parts.Num(); ++i)
 	{
 		const PlanetFleet::FTurning& Part = Machine->Turning[i];

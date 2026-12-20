@@ -41,6 +41,10 @@ public:
 
 	/** What surrounds the character, set by its owner each frame. */
 	PlanetCloth::FAir Air;
+	/** Nothing to breathe: the space suit, whatever the chosen outfit. */
+	bool bSuited = false;
+	/** Seen through the eyes of the wearer: what is on the head does not show. */
+	bool bEyes = false;
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
@@ -71,6 +75,8 @@ private:
 	TObjectPtr<UMaterialInterface> Garment;
 	UPROPERTY()
 	TObjectPtr<UMaterialInterface> Fabric;
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> Glass;
 	TArray<FLoose> Loose;
 	int32 Worn = -1;
 };

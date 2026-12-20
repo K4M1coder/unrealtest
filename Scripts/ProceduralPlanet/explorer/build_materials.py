@@ -310,6 +310,68 @@ BEND = '''float3 Q = P + 1200.0 * float3(sin(dot(P, float3(0.000231, 0.000147, -
                               sin(dot(P, float3(0.000101, -0.000337, 0.000173))));
 '''
 
+# Rings spreading from whatever crosses the surface (PlanetRipples.h): world space slope of the water, and foam.
+RING_COUNT = 12
+RINGS = r'''
+float3 tilt = 0;
+Foam = 0;
+float away = length(World - Eye);
+if (away > 9000.0) return 0;
+float4 rings[@COUNT@] = { @LIST@ };
+for (int i = 0; i < @COUNT@; ++i)
+{
+    if (rings[i].w <= 0.0) continue;
+    float strength = floor(rings[i].w / 10.0);
+    float age = rings[i].w - strength * 10.0;
+    strength *= 0.5;   // cm
+    float3 from = World - rings[i].xyz;
+    from -= Up * dot(from, Up);
+    float d = length(from);
+    // A packet of wavelets runs outwards, widens and flattens.
+    float front = 25.0 + 115.0 * age;
+    float width = 22.0 + 26.0 * age;
+    float x = (d - front) / width;
+    if (abs(x) > 3.0) continue;
+    float wave = 26.0 + 10.0 * age;
+    float k = 6.2831853 / wave;
+    float amp = strength * exp(-x * x) * exp(-0.75 * age) * saturate((5.0 - age) * 2.0) * saturate(d / 20.0);
+    tilt += from / max(d, 1.0) * (amp * k * cos((d - front) * k));
+    // The bigger the splash, the whiter its first second.
+    Foam += saturate(strength * 0.16 - 0.25) * exp(-x * x * 2.0) * saturate(1.0 - age * 0.9);
+}
+Foam = saturate(Foam);
+return tilt * saturate(1.0 - away / 9000.0);
+'''.replace('@COUNT@', str(RING_COUNT)).replace('@LIST@', ', '.join('Ring%d' % i for i in range(RING_COUNT)))
+
+
+def rings(material, world, eye, up):
+    """The ring shader of one water material: the slope in the space of the mesh, and the node whose Foam output to read."""
+    mpc = unreal.load_asset(FOLDER + '/MPC_PlanetWind')
+    vectors = list(mpc.get_editor_property('vector_parameters'))
+    known = [str(p.get_editor_property('parameter_name')) for p in vectors]
+    for i in range(RING_COUNT):
+        if 'Ring%d' % i not in known:
+            p = unreal.CollectionVectorParameter()
+            p.set_editor_property('parameter_name', 'Ring%d' % i)
+            p.set_editor_property('default_value', unreal.LinearColor(0, 0, 0, 0))
+            vectors.append(p)
+    if len(vectors) > len(known):
+        mpc.set_editor_property('vector_parameters', vectors)
+        assert unreal.EditorAssetLibrary.save_loaded_asset(mpc, False), 'collection not saved'
+    names = ['Ring%d' % i for i in range(RING_COUNT)]
+    shader = custom(material, RINGS, ['World', 'Eye', 'Up'] + names, [('Foam', unreal.CustomMaterialOutputType.CMOT_FLOAT1)], -1000, 1400)
+    for pin, source in (('World', world), ('Eye', eye), ('Up', up)):
+        assert MEL.connect_material_expressions(source, '', shader, pin), pin
+    for i, name in enumerate(names):
+        ring = node(material, unreal.MaterialExpressionCollectionParameter, -1250, 1400 + 60 * i, collection=mpc, parameter_name=name)
+        assert MEL.connect_material_expressions(ring, '', shader, name), name
+    local = node(material, unreal.MaterialExpressionTransform, -800, 1400,
+                 transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD,
+                 transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_LOCAL)
+    assert MEL.connect_material_expressions(shader, '', local, '')
+    return local, shader
+
+
 OCEAN = r'''
 float3 up = normalize(P);
 float t = Time;
@@ -450,6 +512,7 @@ if (bedTan > 0.002 && SurfHs > 0.0)
 }
 #undef KEPT
 #undef SEEN
+tilt += Rings;
 NormalOut = normalize(NormalOut - (tilt - up * dot(tilt, up)));
 
 // Sea current (same table as PlanetWaves::Current).
@@ -492,6 +555,7 @@ float gust = lerp(lerp(lerp(H3(gc), H3(gc + float3(1,0,0)), gf.x), lerp(H3(gc + 
 #undef H3
 float caps = lerp(saturate((height - 42.0) / 22.0), saturate((gust - 0.68) * 7.0), saturate((dist - 4000.0) / 6000.0));
 foam = max(foam, caps * saturate(breakup * 1.6) * saturate(1.0 - dist / 40000.0));
+foam = max(foam, RingFoam * saturate(0.55 + breakup));
 // Streaks of foam where the current runs fast.
 foam = max(foam, saturate((speed - 0.55) * 2.0) * saturate(breakup * 1.3 - 0.25) * saturate(1.0 - dist / 30000.0));
 // GGX: alpha is roughness squared, and alpha squared grows by the variance of the unseen slopes.
@@ -600,7 +664,7 @@ world_up = node(ocean, unreal.MaterialExpressionVertexNormalWS, -1000, 960)
 spread = node(ocean, unreal.MaterialExpressionScalarParameter, -1000, 1020, parameter_name='ShadowSpread',
               default_value=SHADOW_SPREAD)
 shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope',
-                               'SunLight', 'SkyLight', 'Side', 'WorldUp', 'Spread'],
+                               'SunLight', 'SkyLight', 'Side', 'WorldUp', 'Spread', 'Rings', 'RingFoam'],
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
                  ('Scattering', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
@@ -609,6 +673,9 @@ shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker'
                  ('Glow', unreal.CustomMaterialOutputType.CMOT_FLOAT3)], -600, 0)
 for pin, source in (('SunLight', sunlight), ('SkyLight', skylight), ('Side', side), ('WorldUp', world_up), ('Spread', spread)):
     assert MEL.connect_material_expressions(source, '', shader, pin), pin
+ring_slope, ring_shader = rings(ocean, world, eye, world_up)
+assert MEL.connect_material_expressions(ring_slope, '', shader, 'Rings')
+assert MEL.connect_material_expressions(ring_shader, 'Foam', shader, 'RingFoam')
 assert MEL.connect_material_property(shader, 'Glow', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
 MEL.connect_material_property(shader, 'Coverage', unreal.MaterialProperty.MP_OPACITY)
 MEL.connect_material_expressions(world, '', shader, 'World')
@@ -735,10 +802,12 @@ for (int c = 0; c < 2; ++c)
     Noise.Slope(drawn / 31.0 + 5.1, b);
     froth += (a * 1.3 + b * 0.7) * weight;
 }
+slope += Rings;
 slope -= face * dot(slope, face);
 NormalOut = normalize(face - slope);
 // Still water wears no foam; white water is almost covered.
 float foam = saturate(White * 1.15 - 0.35 + froth * 1.3 * White) * saturate(White * 3.0);
+foam = max(foam, RingFoam * saturate(0.6 + froth));
 Roughness = lerp(pow(pow(0.07, 4.0) + lost, 0.25), 0.65, foam);
 Absorption = lerp(float3(0.0045, 0.0009, 0.0006), lerp(float3(0.009, 0.0045, 0.012), float3(0.006, 0.009, 0.016), Mud), Turbid);
 Scattering = lerp(float3(0.00006, 0.00016, 0.00020), lerp(float3(0.002, 0.006, 0.002), float3(0.006, 0.0045, 0.002), Mud), Turbid);
@@ -775,6 +844,9 @@ sources = {
     'Side': (node(river, unreal.MaterialExpressionTwoSidedSign, -1000, 900), ''),
     'WorldUp': (node(river, unreal.MaterialExpressionVertexNormalWS, -1000, 960), ''),
 }
+ring_slope, ring_shader = rings(river, world, eye, sources['WorldUp'][0])
+sources['Rings'] = (ring_slope, '')
+sources['RingFoam'] = (ring_shader, 'Foam')
 shader = custom(river, RIVER, list(sources),
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
