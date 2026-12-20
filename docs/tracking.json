@@ -3360,7 +3360,7 @@
    "milestone": "M6",
    "title": "Synchronisation verticale reglable (F6 et menu) ; trouver ce qui bride a 60 images/s meme sans elle (message 106)",
    "status": "doing",
-   "agent": "claude",
+   "agent": "codex-l4",
    "criteria": [
     "E18"
    ],
@@ -3463,6 +3463,21 @@
    "note": "",
    "updated": "2026-12-20",
    "rev": "993c9dab0bc30bfc9235497b21007b11cdf1199f"
+  },
+  {
+   "id": "T219",
+   "milestone": "M7",
+   "title": "R106 : installer et vérifier PresentMon pour la mesure de présentation Windows",
+   "status": "done",
+   "agent": "codex-l4",
+   "criteria": [
+    "E18"
+   ],
+   "depends": [],
+   "proof": "ec48e31, PresentMon 2.6.1 x64 installé, SHA-256 et signature valides. Capture élevée sortie 0, PID 23904, 1188 images, docs/preuves/T219_presentmon.json.",
+   "note": "",
+   "updated": "2026-12-20",
+   "rev": "ec48e31970e0fece624896b3374d1d96c583f923"
   }
  ],
  "criteria": [

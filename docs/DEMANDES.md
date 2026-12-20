@@ -161,3 +161,4 @@ cela demande une relecture (T139).
 | D145 | 111 | nouvelle | L’avion abat les arbres mais s’écrase s’il y en a trop ou si le tronc est trop gros ; frottement des cimes qui ralentit et déséquilibre ; bande dégagée pour décoller et atterrir ; système commun à tous les véhicules, pour un jalon ultérieur | R105 | T213, T214, T215, T216 |
 | D146 | 109 | question | Pourquoi autant de changements non commités ? Réponse : travail du vol gardé hors commit pendant sa validation ; commit wip 7bebce1, puis commit dès qu’une étape compile | R101 | T201 |
 | D147 | 110 | question | Combien de tâches restent avant la fin du projet, et court résumé : 93 sur 212 (67 à faire, 7 en cours, 19 bloquées) | — | — |
+| D148 | 112 | ajout | Télécharger et installer PresentMon, le référencer dans les outils nécessaires au projet | R106 | T219, T212 |

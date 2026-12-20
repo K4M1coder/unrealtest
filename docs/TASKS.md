@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**125 / 218 tâches vérifiées.**
+**126 / 219 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 17 / 26 |
 | M5 | Rendu photoréaliste | 5 / 18 |
 | M6 | Performance et finition | 9 / 18 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 33 / 48 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 34 / 49 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 | M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 9 |
 
@@ -193,7 +193,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T191 · Nuages de 1,2 a 11 km, comptes depuis le sol enfonce de l'atmosphere, types differents par canal de motif (R99) — A7
 - [x] T201 · Vol rapide : nuages qui sautent, avion qui recule, planete qui tremble, carres de terrain qui clignotent (message 103) — E16
 - [x] T211 · Compteur d'images par seconde a l'ecran, touche F7 et reglage du menu (message 105) — E17
-- [~] T212 · Synchronisation verticale reglable (F6 et menu) ; trouver ce qui bride a 60 images/s meme sans elle (message 106) — E18 **[claude]**
+- [~] T212 · Synchronisation verticale reglable (F6 et menu) ; trouver ce qui bride a 60 images/s meme sans elle (message 106) — E18 **[codex-l4]**
 
 ## M7 — Monde vivant : eau, traces, végétation réactive, destruction
 
@@ -245,6 +245,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T215 · Decollage et atterrissage : longueur de bande degagee selon le vehicule (avion, hybride ; helicoptere et vaisseau verticaux), vegetation et rochers qui l'empechent, aide discrete au HUD — D15 (après T213)
 - [ ] T216 · Verification en jeu du contact avec la vegetation pour chaque vehicule (avion, hybride, voitures, bateau en mangrove) : films, scenarios et score D15 — D15 (après T214, T215)
 - [x] T218 · L4 : rejouer les dégâts de la voiture sur la grande planète — G5
+- [x] T219 · R106 : installer et vérifier PresentMon pour la mesure de présentation Windows — E18
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 

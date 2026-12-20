@@ -10,7 +10,7 @@ L0 à L3 atteints ; **lot en cours : L4** (`python Scripts/agent/lots.py` dit ce
 L4 à 89/97. E15 à 2 confirmé dans Saved/Package/scenarios.txt. G5 à 2 (T218).
 Reprendre A3 (exposition de surface et flou), A8 (bande mouillée par les vagues), B10 (descente continue), C12 (états non couverts), E9 (déplacements en jeu), G6 (falaises Chaos), G7 (rivage), E18 (T212).
 FPS en fenêtre réelle sans AgentMode avec MSYS_NO_PATHCONV=1 et timeout.
-Aucun téléchargement sans accord, y compris PresentMon. Push du distant public désactivé localement. Choix du stockage privé en attente.
+PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans accord. Push du distant public désactivé localement. Choix du stockage privé en attente.
 
 ### En cours : T212, synchro verticale et limite de 60 i/s (message 106, R104, E18 à 1)
 
@@ -18,7 +18,7 @@ T201 (vol rapide, E16 à 2) et T211 (FPS et mode à l'écran, E17 à 2) sont clo
 Mesures du 20/12 (`Scripts/agent/vsync_look.py`, **fenêtre réelle, sans `-AgentMode`** : ce mode ajoute `-RenderOffScreen` et la synchro n'y agit pas) :
 - En D3D12, le jeu est plafonné à 60 i/s, quel que soit l'affichage (fenêtre, plein écran, plein écran fenêtré 4K), même à 25 % de résolution. C'est vrai avec `r.VSync 0`, `rhi.SyncInterval 0` et `AllowTearing=1`, avec Reflex coupé, et aussi sur la carte vide `/Engine/Maps/Entry`.
 - Ce n'est ni le projet ni la charge : en D3D11, on a 51 à 55 i/s non plafonnés ; hors écran, 80 i/s. `r.OneFrameThreadLag 0` lève le plafond mais sérialise les fils (20 ms).
-- Selon le titulaire, la cause n'est pas le pilote Intel. La piste suivante est de regarder le mode de présentation (PresentMon, téléchargement à faire approuver).
+- Selon le titulaire, la cause n'est pas le pilote Intel. Rejouer les onze paliers avec PresentMon actif avant le premier palier et la fenêtre au premier plan (docs/PERF.md).
 - 4K plein écran, synchro coupée : Fluide 60, Équilibré 44, Qualité 26 i/s (carte graphique saturée).
 
 ### Ensuite, dans l'ordre
@@ -52,6 +52,12 @@ Défauts connus : T200 (plantage rare du bassin, NaN), T066 (Geometry Collection
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-20 — T219, PresentMon installé et capture E18
+
+- Console x64 2.6.1, empreinte vérifiée, signature Windows valide. Code 6 sans élévation. Avec presentmon.ps1 -Elevate -Seconds 180, sortie 0. Jeu en fenêtre réelle, vsync_look.sh borné à 300 s, sortie 0.
+- Capture partielle du PID 23904 après acceptation UAC. 1188 images en Hardware Composed Independent Flip, 768 à SyncInterval 0 et 420 à 1. Voir docs/preuves/T219_presentmon.json et T219_vsync.json.
+- Avant la capture, le scénario rapporte 76/60/78 i/s hors synchro, avec puis sans synchro pendant la demande UAC. En fin de scénario, 60 i/s dans les deux cas. Ne pas conclure sur la cause ni relever E18 sans reproduire au premier plan.
 
 ### 2026-12-20 — Vérifications L4 et reprise des essais véhicule
 

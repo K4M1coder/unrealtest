@@ -1,0 +1,25 @@
+{
+  "file": "vsync-20261220-225413-17640.csv",
+  "sha256": "c2ea0620b1c9badc7fc3ea4a947b3d9d8844d620a07fd46e0401b7370e02a40e",
+  "pid": 23904,
+  "frames": 1188,
+  "modes": [
+    "Hardware Composed: Independent Flip"
+  ],
+  "intervals": {
+    "0": {
+      "frames": 768,
+      "medianFrameMs": 16.531100000000002,
+      "tearing": [
+        "1"
+      ]
+    },
+    "1": {
+      "frames": 420,
+      "medianFrameMs": 16.643900000000002,
+      "tearing": [
+        "0"
+      ]
+    }
+  }
+}

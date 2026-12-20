@@ -1,0 +1,60 @@
+{
+ "radius_cm": 10000000.0,
+ "states": [
+  [
+   "r.VSync 0",
+   "median 13.1 ms",
+   "76 fps"
+  ],
+  [
+   "r.VSync 1",
+   "median 16.6 ms",
+   "60 fps"
+  ],
+  [
+   "r.VSync 0",
+   "median 12.6 ms",
+   "78 fps"
+  ],
+  [
+   "r.GTSyncType 0",
+   "median 12.5 ms",
+   "79 fps"
+  ],
+  [
+   "r.GTSyncType 1",
+   "median 13.9 ms",
+   "70 fps"
+  ],
+  [
+   "r.ScreenPercentage 30",
+   "median 13.5 ms",
+   "72 fps"
+  ],
+  [
+   "r.SetRes 1920x1080wf",
+   "median 13.2 ms",
+   "75 fps"
+  ],
+  [
+   "r.SetRes 1920x1080f",
+   "median 13.2 ms",
+   "75 fps"
+  ],
+  [
+   "r.SetRes 1280x720w",
+   "median 16.5 ms",
+   "60 fps"
+  ],
+  [
+   "r.VSync 1",
+   "median 16.6 ms",
+   "60 fps"
+  ],
+  [
+   "r.VSync 0",
+   "median 16.6 ms",
+   "60 fps"
+  ]
+ ]
+}

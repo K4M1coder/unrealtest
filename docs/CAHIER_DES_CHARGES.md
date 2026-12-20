@@ -113,6 +113,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R103 | Les images par seconde s’affichent à l’écran ; une touche et un réglage du menu les masquent ou les réaffichent, et le choix est conservé | E17 |
 | R104 | La synchronisation verticale s’active et se désactive ; désactivée, rien ne limite les images par seconde | E18 |
 | R105 | Tous les véhicules (avion d’abord) touchent la végétation : frottement des cimes qui ralentit et peut déséquilibrer selon l’épaisseur et le nombre d’arbres, petits arbres abattus, écrasement si le tronc est trop gros ou le bois trop dense ; pour décoller et atterrir, une bande dégagée suffisamment longue, sans excès. Pour un jalon ultérieur (après L4) | D15 |
+| R106 | Installer PresentMon et l’intégrer aux outils requis pour diagnostiquer la présentation des images sous Windows | E18 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 
