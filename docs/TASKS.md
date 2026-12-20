@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**126 / 219 tâches vérifiées.**
+**128 / 221 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 17 / 26 |
 | M5 | Rendu photoréaliste | 5 / 18 |
 | M6 | Performance et finition | 9 / 18 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 34 / 49 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 36 / 51 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 | M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 9 |
 
@@ -205,7 +205,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T066 · Rochers et falaises destructibles en Geometry Collections — G6
 - [x] T074 · Cheveux longs simulés et vent commun sur la végétation — C14, G4
 - [~] T075 · Vêtements réagissant au vent (Chaos Cloth) — C15 **[claude]**
-- [ ] T077 · Courants marins : houle, rivages, écume — G7
+- [~] T077 · Courants marins : houle, rivages, écume — G7 **[codex-l4]**
 - [x] T084 · Ambiance sonore synthétisée : vent, ressac, grondement sous-marin — B8
 - [x] T085 · Rivières au niveau de la mer et réparation de l'océan — B11, G7
 - [x] T087 · Particules en suspension : pollen, feuilles, neige — B8
@@ -246,6 +246,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T216 · Verification en jeu du contact avec la vegetation pour chaque vehicule (avion, hybride, voitures, bateau en mangrove) : films, scenarios et score D15 — D15 (après T214, T215)
 - [x] T218 · L4 : rejouer les dégâts de la voiture sur la grande planète — G5
 - [x] T219 · R106 : installer et vérifier PresentMon pour la mesure de présentation Windows — E18
+- [x] T220 · L4 : vérifier en jeu l’exposition, le contraste local, la vignette et le flou de la caméra — A3
+- [x] T221 · E9 : tester les touches imprimées sans traduction à pied et en voiture dans PlanetExplorer — E9
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 

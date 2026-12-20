@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**100 / 121 critères acquis.**
+**102 / 121 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -13,7 +13,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 |---|---|---|---|
 | A1 | Matériaux PBR sans répétition visible à 2 m comme à 200 m (triplanaire multi-échelle, normales) | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | A2 | Lumen (GI et reflets) et ombres virtuelles actifs, aucune zone noire ou brûlée | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
-| A3 | Exposition et étalonnage « caméra réelle » (contraste local, flou de mouvement, vignettage discret) | 1 | post-process posé |
+| A3 | Exposition et étalonnage « caméra réelle » (contraste local, flou de mouvement, vignettage discret) | 2 | 9eea633, camera_look.sh sortie 0 sur rayon 100 km. Sol, ciel, retour et rotation 55 deg/s. Volume actif EV -2 à 2,5, vignette 0,3, flou 0,2 qualité 3, contraste local 0,8/0,65. docs/preuves/T220_camera.jpg et .json |
 | A4 | Ciel physique, nuages volumétriques, perspective atmosphérique cohérents du sol à l'orbite | 2 | captures sol et orbite 0.1.0 |
 | A5 | Eau crédible vue de dessus (vagues, profondeur, écume) | 2 | L4_A5_rivage.md : ecume en dentelle, fond visible (e113d2f) |
 | A6 | Rendu sous-marin (teinte, atténuation, lumière, particules) | 2 | Capture PIE : absorption par couleur selon distance et profondeur, surface vue d'en dessous ; ni particules ni caustiques (T154) |
@@ -94,7 +94,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E6 | Aide des touches en jeu, clavier/souris et manette | 2 | L4_fluidite.md (mesure du 2026-12-20) |
 | E7 | Nanite pour les maillages denses, Niagara et PCG utilisés ; MetaHuman en personnage | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | E8 | Budgets de tuiles, d’instances, de mémoire et de temps respectés par délestage automatique | 2 | Quatre budgets (temps, plantes, tuiles, memoire) tenus par delestage : le regulateur ne compte plus l'attente de l'ecran (WeighedFrameMs), descend le relief puis la resolution (jusqu'a 70 %) et rend l'image avant le relief. Mesures 2026-12-20 en fenetre reelle (gov_look.sh) : Fluide detail 1,0 a 60 i/s ; Equilibre 16,7 ms en regime ; essais Detail.WeighedFrame, Detail.GovernorResolution, GovernorBudgets ; suite 129/129 |
-| E9 | Commandes adaptées automatiquement aux claviers QWERTY et AZERTY (pied et véhicules) | 1 | 818345b, test.sh CodexMCPTest.Keys : 3/3 sortie 0, Windows 040c automatique Z Q S D pour Foot, Water, Road, Air et Space. QWERTY et AZERTY forcés. Reste à vérifier les mouvements en jeu. |
+| E9 | Commandes adaptées automatiquement aux claviers QWERTY et AZERTY (pied et véhicules) | 2 | e711013, keyboard_look.sh, PID 47572 sortie 0. 12/12 touches brutes simulées en jeu à 100 km : Windows FR auto et AZERTY Z/Q, QWERTY forcé W/A. Vitesse avant 440 à 452 cm/s, gauche 350, accélérateur et direction Chaos à 1 en valeur absolue. docs/preuves/T221_keyboard.json |
 | E10 | Coûts identifiés par Unreal Insights, fonction par fonction | 2 | Trace Insights exportée et triée par Scripts/agent/insights.ps1 |
 | E11 | Menu de lancement : graine réglable, rappel et réglage des contrôles, départ du jeu | 2 | menu vu en jeu, graine appliquée ; clic à la souris et réouverture F10 non essayés, réglage limité à la disposition du clavier |
 | E12 | Une même graine redonne le même monde (relief, végétation, météo, placements), aussi depuis la ligne de commande des essais | 2 | test et scenario a graine imposee ; faune et placements futurs a brancher ; la meteo depend du temps ecoule |
@@ -173,4 +173,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-17 | 48 | 115 |
 | 2026-12-18 | 48 | 115 |
 | 2026-12-19 | 50 | 115 |
-| 2026-12-20 | 100 | 121 |
+| 2026-12-20 | 102 | 121 |

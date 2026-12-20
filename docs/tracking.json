@@ -1236,15 +1236,15 @@
    "id": "T077",
    "milestone": "M7",
    "title": "Courants marins : houle, rivages, écume",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "codex-l4",
    "criteria": [
     "G7"
    ],
    "depends": [],
    "proof": "",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-20"
   },
   {
    "id": "T078",
@@ -3478,6 +3478,36 @@
    "note": "",
    "updated": "2026-12-20",
    "rev": "ec48e31970e0fece624896b3374d1d96c583f923"
+  },
+  {
+   "id": "T220",
+   "milestone": "M7",
+   "title": "L4 : vérifier en jeu l’exposition, le contraste local, la vignette et le flou de la caméra",
+   "status": "done",
+   "agent": "codex-l4",
+   "criteria": [
+    "A3"
+   ],
+   "depends": [],
+   "proof": "camera_look.sh rejoué e711013, sortie 0 PID 38252, complete true. Réglages et vues docs/preuves/T220_camera.json et .jpg",
+   "note": "",
+   "updated": "2026-12-20",
+   "rev": "e711013b5962140c359e3a0bc8562e5b35d4d486"
+  },
+  {
+   "id": "T221",
+   "milestone": "M7",
+   "title": "E9 : tester les touches imprimées sans traduction à pied et en voiture dans PlanetExplorer",
+   "status": "done",
+   "agent": "codex-l4",
+   "criteria": [
+    "E9"
+   ],
+   "depends": [],
+   "proof": "e711013, keyboard_look.sh, PID 47572 sortie 0. 12/12 touches brutes simulées en jeu à 100 km : Windows FR auto et AZERTY Z/Q, QWERTY forcé W/A. Vitesse avant 440 à 452 cm/s, gauche 350, accélérateur et direction Chaos à 1 en valeur absolue. docs/preuves/T221_keyboard.json",
+   "note": "",
+   "updated": "2026-12-20",
+   "rev": "e711013b5962140c359e3a0bc8562e5b35d4d486"
   }
  ],
  "criteria": [
@@ -3496,8 +3526,8 @@
   {
    "id": "A3",
    "text": "Exposition et étalonnage « caméra réelle » (contraste local, flou de mouvement, vignettage discret)",
-   "score": 1,
-   "proof": "post-process posé"
+   "score": 2,
+   "proof": "9eea633, camera_look.sh sortie 0 sur rayon 100 km. Sol, ciel, retour et rotation 55 deg/s. Volume actif EV -2 à 2,5, vignette 0,3, flou 0,2 qualité 3, contraste local 0,8/0,65. docs/preuves/T220_camera.jpg et .json"
   },
   {
    "id": "A4",
@@ -3832,8 +3862,8 @@
   {
    "id": "E9",
    "text": "Commandes adaptées automatiquement aux claviers QWERTY et AZERTY (pied et véhicules)",
-   "score": 1,
-   "proof": "818345b, test.sh CodexMCPTest.Keys : 3/3 sortie 0, Windows 040c automatique Z Q S D pour Foot, Water, Road, Air et Space. QWERTY et AZERTY forcés. Reste à vérifier les mouvements en jeu."
+   "score": 2,
+   "proof": "e711013, keyboard_look.sh, PID 47572 sortie 0. 12/12 touches brutes simulées en jeu à 100 km : Windows FR auto et AZERTY Z/Q, QWERTY forcé W/A. Vitesse avant 440 à 452 cm/s, gauche 350, accélérateur et direction Chaos à 1 en valeur absolue. docs/preuves/T221_keyboard.json"
   },
   {
    "id": "E10",
@@ -4241,7 +4271,7 @@
   },
   {
    "date": "2026-12-20",
-   "got": 100,
+   "got": 102,
    "total": 121
   }
  ]

@@ -7,8 +7,8 @@ L0 à L3 atteints ; **lot en cours : L4** (`python Scripts/agent/lots.py` dit ce
 
 ### Relais du 20 décembre au soir
 
-L4 à 89/97. E15 à 2 confirmé dans Saved/Package/scenarios.txt. G5 à 2 (T218).
-Reprendre A3 (exposition de surface et flou), A8 (bande mouillée par les vagues), B10 (descente continue), C12 (états non couverts), E9 (déplacements en jeu), G6 (falaises Chaos), G7 (rivage), E18 (T212).
+L4 à 91/97. A3 et E9 à 2. E15 à 2 confirmé dans Saved/Package/scenarios.txt. G5 à 2 (T218).
+Reprendre A8 (bande mouillée par les vagues), B10 (descente continue), C12 (états non couverts), G6 (falaises Chaos), G7 (rivage), E18 (T212).
 FPS en fenêtre réelle sans AgentMode avec MSYS_NO_PATHCONV=1 et timeout.
 PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans accord. Push du distant public désactivé localement. Choix du stockage privé en attente.
 
@@ -52,6 +52,12 @@ Défauts connus : T200 (plantage rare du bassin, NaN), T066 (Geometry Collection
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-20 — L4, caméra et commandes, pic avant fermeture
+
+- A3 : camera_look.sh en jeu 100 km, vues sol, ciel, retour et rotation. Volume global actif, EV -2 à 2,5, flou 0,2, vignette 0,3. La vue vers le ciel traverse des brins d’herbe. docs/preuves/T220_camera.*
+- E9 : keyboard_look.sh, PID 47572 sortie 0, 12/12. Lettres brutes simulées via PlayerController, sans passer par la traduction du scénario. Windows FR automatique, QWERTY puis AZERTY forcés. Vitesse à pied et entrées Chaos en voiture, pas de frappe physique. docs/preuves/T221_keyboard.json.
+- E18 : vsync_look.sh et presentmon.ps1 -Elevate -Seconds 180, PID 30668, sorties 0. vsync_tail.py aligne les compteurs QPC, docs/preuves/T212_tail.json. 300 images affichées en cinq secondes, jeu en arrière-plan sur 5221 échantillons. Le pic signalé avant fermeture reste à reproduire au premier plan.
 
 ### 2026-12-20 — T219, PresentMon installé et capture E18
 
