@@ -1,4 +1,8 @@
 #include "ProceduralPlanet.h"
+#include "GeometryCollection/GeometryCollectionActor.h"
+#include "GeometryCollection/GeometryCollectionComponent.h"
+#include "GeometryCollection/GeometryCollectionObject.h"
+#include "GeometryCollection/GeometryCollectionSimulationTypes.h"
 #include "PlanetSeaFlora.h"
 #include "PlanetWetness.h"
 #include "PlanetQuality.h"
@@ -2066,7 +2070,8 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		C->RegisterComponent();
 		C->AddInstances(Data.Instances[k], false, false);
 		Cell.Components.Add(C);
-		const bool bRock = Sp.Mesh && Sp.Mesh->GetName().Contains(TEXT("Rock"));
+		const bool bRock = Sp.Mesh && (Sp.Mesh->GetName().Contains(TEXT("Rock")) ||
+			Sp.Mesh->GetName() == TEXT("S_Cliff_Slab_01_Desert"));
 		Cell.Kinds.Add(Data.bFar ? 2 : bRock ? 3 : Sp.Tier == TreeTier ? 1 : 0);
 	}
 }
@@ -2101,7 +2106,36 @@ void AProceduralPlanet::BreakRock(UHierarchicalInstancedStaticMeshComponent& C, 
 	Gone.AddToTranslation(-Up * 500.0);
 	C.UpdateInstanceTransform(Index, Gone, true, false, true);
 
-	// Its pieces: smaller copies of the rock on Chaos rigid bodies (spheres, whatever collision the mesh has).
+	// Replace only matching meshes. The cook includes /Game/ProceduralPlanet/Explorer.
+	const bool bCliff = Mesh->GetName() == TEXT("S_Cliff_Slab_01_Desert");
+	if (bCliff || Mesh->GetName() == TEXT("SM_BF_RockLarge_A"))
+	{
+		UGeometryCollection* Asset = LoadObject<UGeometryCollection>(nullptr, bCliff
+			? TEXT("/Game/ProceduralPlanet/Explorer/GC_PlanetCliff.GC_PlanetCliff")
+			: TEXT("/Game/ProceduralPlanet/Explorer/GC_PlanetRock.GC_PlanetRock"));
+		if (Asset)
+		{
+			AGeometryCollectionActor* Debris = GetWorld()->SpawnActorDeferred<AGeometryCollectionActor>(
+				AGeometryCollectionActor::StaticClass(), World, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+			if (Debris)
+			{
+				UGeometryCollectionComponent* Parts = Debris->GetGeometryCollectionComponent();
+				Parts->SetRestCollection(Asset);
+				Parts->EnableClustering = false;
+				Parts->InitialVelocityType = EInitialVelocityTypeEnum::Chaos_Initial_Velocity_User_Defined;
+				Parts->InitialLinearVelocity = Velocity * 0.18 + Up * 160.0;
+				Parts->InitialAngularVelocity = FVector::CrossProduct(Up, Velocity.GetSafeNormal()) * 1.8;
+				Debris->FinishSpawning(World);
+				Debris->SetLifeSpan(40.f);
+				AddRider(Debris);
+				++BrokenCount;
+				LastBreak = GetActorTransform().InverseTransformPositionNoScale(World.GetLocation());
+				return;
+			}
+		}
+	}
+
+	// Other rock meshes still use small rigid bodies.
 	const FBoxSphereBounds Bounds = Mesh->GetBounds();
 	const double Size = Bounds.SphereRadius * World.GetScale3D().GetMax();
 	const int32 Count = PlanetDetail::FragmentCount(2.0 * Size);
@@ -2188,7 +2222,8 @@ void AProceduralPlanet::UpdateDamage(float DeltaSeconds)
 						FTransform T;
 						C->GetInstanceTransform(Index, T, true);
 						const double Across = Mesh ? 2.0 * Mesh->GetBounds().SphereRadius * T.GetScale3D().GetMax() : 0.0;
-						if (T.GetScale3D().GetMax() < 0.01 || !Breaks(Speed, Across)) continue;
+						const bool bSlab = Mesh && Mesh->GetName() == TEXT("S_Cliff_Slab_01_Desert");
+						if (T.GetScale3D().GetMax() < 0.01 || (bSlab ? Speed < 1500.0 || Across > 1200.0 : !Breaks(Speed, Across))) continue;
 						BreakRock(*C, Index, T, Velocity);
 					}
 				}
