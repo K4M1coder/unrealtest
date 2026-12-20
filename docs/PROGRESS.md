@@ -7,8 +7,8 @@ L0 à L3 atteints ; **lot en cours : L4** (`python Scripts/agent/lots.py` dit ce
 
 ### Relais du 20 décembre au soir
 
-L4 à 93/97. A3, E9, A8 et G7 à 2. E15 à 2 confirmé dans Saved/Package/scenarios.txt. G5 à 2 (T218).
-Reprendre B10 (descente continue), C12 (états non couverts), G6 (falaises Chaos), E18 (T212).
+L4 à 94/97. A3, E9, A8 et G7 à 2. E15 à 2 confirmé dans Saved/Package/scenarios.txt. G5 à 2 (T218).
+Reprendre B10 (descente continue), G6 (falaises Chaos), E18 (T212).
 FPS en fenêtre réelle sans AgentMode avec MSYS_NO_PATHCONV=1 et timeout.
 PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans accord. Push du distant public désactivé localement. Choix du stockage privé en attente.
 
@@ -52,6 +52,10 @@ Défauts connus : T200 (plantage rare du bassin, NaN), T066 (Geometry Collection
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-20 — C12, passages mesurés en jeu
+
+- Deux sorties 0, PID 39832 et 44764. Les états CLIMB, SPACE et SWIM sont effectivement observés. Le second essai ajoute la chute dans l’eau. Les séquences d’escalade sur bloc artificiel comportent plusieurs reprises de prise avec saut maintenu. La métrique borne les sauts de caméra, elle ne juge pas la qualité de chaque animation. Voir docs/preuves/T223_entry.json et T223_transitions.json.
 
 ### 2026-12-20 — Sable et rouleaux en jeu
 

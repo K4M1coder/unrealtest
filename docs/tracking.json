@@ -1076,15 +1076,15 @@
    "id": "T066",
    "milestone": "M7",
    "title": "Rochers et falaises destructibles en Geometry Collections",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "codex-l4",
    "criteria": [
     "G6"
    ],
    "depends": [],
    "proof": "",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-20"
   },
   {
    "id": "T067",
@@ -3529,15 +3529,16 @@
    "id": "T223",
    "milestone": "M7",
    "title": "C12 : mesurer les transitions nage, escalade et EVA en complément de T018",
-   "status": "doing",
+   "status": "done",
    "agent": "codex-l4",
    "criteria": [
     "C12"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "fd6095f, transitions_look.sh sorties 0 (39832, 44764). pics caméra hors déplacement en cm sur les deux essais : escalade 17,34, EVA 1,22, retour 17,16, nage 18,66. Entrée eau, plongée, remontée vérifiées. T018 et paquet transitions PASS pour les autres états (limite 60). docs/preuves/T223_entry.json et T223_transitions.json",
    "note": "",
-   "updated": "2026-12-20"
+   "updated": "2026-12-20",
+   "rev": "fd6095f262ea25d285741e5cf8266c09d49809a1"
   },
   {
    "id": "T224",
@@ -3768,8 +3769,8 @@
   {
    "id": "C12",
    "text": "Transitions sans à-coups entre tous les états",
-   "score": 1,
-   "proof": "Scenario des transitions avec mesure camjump, vehicules en fondu (T018) ; docs/preuves/T018.md"
+   "score": 2,
+   "proof": "fd6095f, transitions_look.sh sorties 0 (39832, 44764). pics caméra hors déplacement en cm sur les deux essais : escalade 17,34, EVA 1,22, retour 17,16, nage 18,66. Entrée eau, plongée, remontée vérifiées. T018 et paquet transitions PASS pour les autres états (limite 60). docs/preuves/T223_entry.json et T223_transitions.json"
   },
   {
    "id": "C13",
@@ -4315,7 +4316,7 @@
   },
   {
    "date": "2026-12-20",
-   "got": 104,
+   "got": 105,
    "total": 121
   }
  ]

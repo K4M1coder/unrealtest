@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**104 / 121 critères acquis.**
+**105 / 121 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -56,7 +56,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | C9 | Nage sous-marine : plonger, remonter, direction 3D, animation, souffle | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : plongee a -7,2 m, souffle 0,92, remontee ; rendu sous l'eau defectueux (A6) |
 | C10 | EVA en orbite : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
 | C11 | Ragdoll et relevé | 2 | L4_C11_chute.md : a plat, en pente et pendant un voyage (e113d2f) |
-| C12 | Transitions sans à-coups entre tous les états | 1 | Scenario des transitions avec mesure camjump, vehicules en fondu (T018) ; docs/preuves/T018.md |
+| C12 | Transitions sans à-coups entre tous les états | 2 | fd6095f, transitions_look.sh sorties 0 (39832, 44764). pics caméra hors déplacement en cm sur les deux essais : escalade 17,34, EVA 1,22, retour 17,16, nage 18,66. Entrée eau, plongée, remontée vérifiées. T018 et paquet transitions PASS pour les autres états (limite 60). docs/preuves/T223_entry.json et T223_transitions.json |
 | C13 | Tenues et accessoires visibles sur le personnage (plusieurs au choix) | 2 | docs/preuves/L4_C13_tenues.jpg et .json, vu en jeu 2026-12-20 |
 | C14 | Cheveux longs simulés : inertie, collisions, vent | 2 | PIE : coupe longue simulée (captures repos, course, arrêt), vent commun, collisions avec le corps ; 75 000 mèches |
 | C15 | Vêtements qui réagissent au vent et au mouvement | 2 | docs/preuves/L4_C13_tenues.json : cape a 6,6 degres a l'arret, 85,5 en course ; vu en jeu 2026-12-20 |
@@ -173,4 +173,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-17 | 48 | 115 |
 | 2026-12-18 | 48 | 115 |
 | 2026-12-19 | 50 | 115 |
-| 2026-12-20 | 104 | 121 |
+| 2026-12-20 | 105 | 121 |

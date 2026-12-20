@@ -1,0 +1,108 @@
+{
+ "radius_cm": 10000000.0,
+ "runs": {
+  "wall": {
+   "frames": 381,
+   "peak_cm": 13.182,
+   "states": [
+    [
+     0,
+     "NONE",
+     false
+    ],
+    [
+     9,
+     "CLIMB",
+     false
+    ],
+    [
+     99,
+     "NONE",
+     false
+    ],
+    [
+     165,
+     "CLIMB",
+     false
+    ],
+    [
+     174,
+     "NONE",
+     false
+    ],
+    [
+     244,
+     "CLIMB",
+     false
+    ],
+    [
+     253,
+     "NONE",
+     false
+    ]
+   ],
+   "peak_frame": 358
+  },
+  "space": {
+   "frames": 278,
+   "peak_cm": 1.187,
+   "states": [
+    [
+     0,
+     "NONE",
+     false
+    ],
+    [
+     19,
+     "SPACE",
+     false
+    ]
+   ],
+   "peak_frame": 37
+  },
+  "landing": {
+   "frames": 312,
+   "peak_cm": 17.151,
+   "states": [
+    [
+     0,
+     "SPACE",
+     false
+    ],
+    [
+     175,
+     "NONE",
+     false
+    ]
+   ],
+   "peak_frame": 180
+  },
+  "swim": {
+   "frames": 1008,
+   "peak_cm": 15.465,
+   "states": [
+    [
+     0,
+     "NONE",
+     false
+    ],
+    [
+     42,
+     "SWIM",
+     false
+    ],
+    [
+     45,
+     "SWIM",
+     true
+    ],
+    [
+     657,
+     "SWIM",
+     false
+    ]
+   ],
+   "peak_frame": 52
+  }
+ }
+}
