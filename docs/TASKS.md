@@ -4,18 +4,18 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**123 / 217 tâches vérifiées.**
+**125 / 218 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 30 / 38 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 10 / 11 |
 | M2 | Déplacements (Apex, escalade, plongée) | 13 / 31 |
-| M3 | Véhicules, orbite et EVA | 6 / 13 |
+| M3 | Véhicules, orbite et EVA | 7 / 13 |
 | M4 | Richesse des environnements | 17 / 26 |
 | M5 | Rendu photoréaliste | 5 / 18 |
 | M6 | Performance et finition | 9 / 18 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 32 / 47 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 33 / 48 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 | M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 9 |
 
@@ -115,7 +115,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T021 · Vérifier bateau, avion, hybride en jeu — D2, D3, D4, D5 (après T020, T010)
 - [x] T022 · Sortie d’atmosphère et retour au sol sans chargement — D7, A4 (après T021)
 - [ ] T023 · EVA : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage — C10 (après T022)
-- [ ] T058 · Disposition clavier détectée (QWERTY/AZERTY) à pied et en véhicule — E9 — Remise à faire le 13/12 : marquée en cours sans réservation active.
+- [x] T058 · Disposition clavier détectée (QWERTY/AZERTY) à pied et en véhicule — E9
 - [x] T059 · Dérapage au frein à main (pneus arrière, couple, aide au contre-braquage) — D8
 - [ ] T060 · Personnage au volant : sièges, pose assise, entrée et sortie — D9 — Remise à faire le 13/12 : marquée en cours sans réservation active.
 - [!] T179 · Vehicules : effets de particules et comportement propres a chacun (R89) — D1, D2, D3, D4 — Corrige (027533c, docs/preuves/T179.md), a juger en jeu par le titulaire
@@ -244,6 +244,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T214 · Arbres abattus : seuil selon section, vitesse et masse du vehicule ; chute physique, souche et debris, arbre retire de la cellule et souvenu ; au-dela du seuil ou bois trop dense, ecrasement (degats, ragdoll du pilote) — D15 (après T213)
 - [ ] T215 · Decollage et atterrissage : longueur de bande degagee selon le vehicule (avion, hybride ; helicoptere et vaisseau verticaux), vegetation et rochers qui l'empechent, aide discrete au HUD — D15 (après T213)
 - [ ] T216 · Verification en jeu du contact avec la vegetation pour chaque vehicule (avion, hybride, voitures, bateau en mangrove) : films, scenarios et score D15 — D15 (après T214, T215)
+- [x] T218 · L4 : rejouer les dégâts de la voiture sur la grande planète — G5
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 

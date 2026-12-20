@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**99 / 121 critères acquis.**
+**100 / 121 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -94,7 +94,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E6 | Aide des touches en jeu, clavier/souris et manette | 2 | L4_fluidite.md (mesure du 2026-12-20) |
 | E7 | Nanite pour les maillages denses, Niagara et PCG utilisés ; MetaHuman en personnage | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | E8 | Budgets de tuiles, d’instances, de mémoire et de temps respectés par délestage automatique | 2 | Quatre budgets (temps, plantes, tuiles, memoire) tenus par delestage : le regulateur ne compte plus l'attente de l'ecran (WeighedFrameMs), descend le relief puis la resolution (jusqu'a 70 %) et rend l'image avant le relief. Mesures 2026-12-20 en fenetre reelle (gov_look.sh) : Fluide detail 1,0 a 60 i/s ; Equilibre 16,7 ms en regime ; essais Detail.WeighedFrame, Detail.GovernorResolution, GovernorBudgets ; suite 129/129 |
-| E9 | Commandes adaptées automatiquement aux claviers QWERTY et AZERTY (pied et véhicules) | 1 | règle testée (Keys.Layout) ; pas encore essayé sur clavier AZERTY réel |
+| E9 | Commandes adaptées automatiquement aux claviers QWERTY et AZERTY (pied et véhicules) | 1 | 818345b, test.sh CodexMCPTest.Keys : 3/3 sortie 0, Windows 040c automatique Z Q S D pour Foot, Water, Road, Air et Space. QWERTY et AZERTY forcés. Reste à vérifier les mouvements en jeu. |
 | E10 | Coûts identifiés par Unreal Insights, fonction par fonction | 2 | Trace Insights exportée et triée par Scripts/agent/insights.ps1 |
 | E11 | Menu de lancement : graine réglable, rappel et réglage des contrôles, départ du jeu | 2 | menu vu en jeu, graine appliquée ; clic à la souris et réouverture F10 non essayés, réglage limité à la disposition du clavier |
 | E12 | Une même graine redonne le même monde (relief, végétation, météo, placements), aussi depuis la ligne de commande des essais | 2 | test et scenario a graine imposee ; faune et placements futurs a brancher ; la meteo depend du temps ecoule |
@@ -140,7 +140,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G2 | Eau réactive au personnage, aux objets et au vent | 2 | docs/preuves/L4_C16_nage.jpg (ondes autour du nageur) ; ondes au passage des vehicules (4500877) |
 | G3 | Traces persistantes dans la neige (personnage et véhicules) | 2 | PIE 2026-12-12 : empreintes posées par les pieds animés et ornières du buggy visibles sur neige (captures) ; 192 marques, les plus anciennes s'effacent |
 | G4 | Végétation qui s’écarte au passage du joueur et des véhicules | 2 | PIE : touffe couchée sous le joueur et champ entier plié par vent forcé ; arbres non observés séparément |
-| G5 | Plantes fauchées par les véhicules, arbres abîmés ou abattus | 1 | docs/preuves/L2_G5_degats.md : plantes couchees sous les vehicules, arbre abattu au choc (0fadd7e) |
+| G5 | Plantes fauchées par les véhicules, arbres abîmés ou abattus | 2 | Jeu autonome 100 km de rayon, AIM=tree DRIVE_S=4 DAYLIGHT=1 sh Scripts/agent/damage_look.sh, sortie 0, 1026 plantes couchées et un arbre abattu. docs/preuves/T218_arbre.json et T218_1536.jpg, T218_1537.jpg |
 | G6 | Certains rochers et falaises destructibles (Chaos) | 1 | docs/preuves/L2_G6_rochers.md : rocher de 3,7 m brise en 6 eclats physiques par une voiture ; sans Geometry Collections ni falaises, T066 reste ouverte (ba20cc9) |
 | G7 | Courants marins : houle, vagues de rivage et écume cohérentes | 1 | Courants, écume et rivières en jeu ; vagues de rivage inchangées |
 | G8 | Eau transparente à turbidité variable | 2 | PIE après redémarrage : fond visible en rivière et sous l'eau ; matériau réparé |
@@ -173,4 +173,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-17 | 48 | 115 |
 | 2026-12-18 | 48 | 115 |
 | 2026-12-19 | 50 | 115 |
-| 2026-12-20 | 99 | 121 |
+| 2026-12-20 | 100 | 121 |

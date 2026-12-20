@@ -959,15 +959,16 @@
    "id": "T058",
    "milestone": "M3",
    "title": "Disposition clavier détectée (QWERTY/AZERTY) à pied et en véhicule",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "codex-l4",
    "criteria": [
     "E9"
    ],
    "depends": [],
-   "proof": "",
-   "note": "Remise à faire le 13/12 : marquée en cours sans réservation active.",
-   "updated": "2026-12-12"
+   "proof": "818345b : build.sh réussi, test.sh CodexMCPTest.Keys 3/3 sortie 0 (18996). Windows 040c automatique Z Q S D dans les 5 modes, QWERTY et AZERTY forcés. Pas de frappe physique en jeu.",
+   "note": "",
+   "updated": "2026-12-20",
+   "rev": "818345b4f1d12159504fd9cdcf89cb35838eee12"
   },
   {
    "id": "T059",
@@ -3447,6 +3448,21 @@
    "note": "",
    "updated": "2026-12-20",
    "rev": "9c222e06ba038c4f4edb697dd3c8f6768814aad0"
+  },
+  {
+   "id": "T218",
+   "milestone": "M7",
+   "title": "L4 : rejouer les dégâts de la voiture sur la grande planète",
+   "status": "done",
+   "agent": "codex-l4",
+   "criteria": [
+    "G5"
+   ],
+   "depends": [],
+   "proof": "Jeu autonome 100 km de rayon, AIM=tree DRIVE_S=4 DAYLIGHT=1 sh Scripts/agent/damage_look.sh, sortie 0, 1026 plantes couchées et un arbre abattu. docs/preuves/T218_arbre.json et T218_1536.jpg, T218_1537.jpg",
+   "note": "",
+   "updated": "2026-12-20",
+   "rev": "993c9dab0bc30bfc9235497b21007b11cdf1199f"
   }
  ],
  "criteria": [
@@ -3802,7 +3818,7 @@
    "id": "E9",
    "text": "Commandes adaptées automatiquement aux claviers QWERTY et AZERTY (pied et véhicules)",
    "score": 1,
-   "proof": "règle testée (Keys.Layout) ; pas encore essayé sur clavier AZERTY réel"
+   "proof": "818345b, test.sh CodexMCPTest.Keys : 3/3 sortie 0, Windows 040c automatique Z Q S D pour Foot, Water, Road, Air et Space. QWERTY et AZERTY forcés. Reste à vérifier les mouvements en jeu."
   },
   {
    "id": "E10",
@@ -3903,8 +3919,8 @@
   {
    "id": "G5",
    "text": "Plantes fauchées par les véhicules, arbres abîmés ou abattus",
-   "score": 1,
-   "proof": "docs/preuves/L2_G5_degats.md : plantes couchees sous les vehicules, arbre abattu au choc (0fadd7e)"
+   "score": 2,
+   "proof": "Jeu autonome 100 km de rayon, AIM=tree DRIVE_S=4 DAYLIGHT=1 sh Scripts/agent/damage_look.sh, sortie 0, 1026 plantes couchées et un arbre abattu. docs/preuves/T218_arbre.json et T218_1536.jpg, T218_1537.jpg"
   },
   {
    "id": "G6",
@@ -4210,7 +4226,7 @@
   },
   {
    "date": "2026-12-20",
-   "got": 99,
+   "got": 100,
    "total": 121
   }
  ]

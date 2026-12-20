@@ -1,0 +1,35 @@
+{
+ "radius_cm": 10000000.0,
+ "still_sun": true,
+ "runs": [
+  {
+   "biome": "spawn",
+   "car": true,
+   "entered": true,
+   "aimed_tree": null,
+   "top_speed_kmh": 89.5,
+   "distance_m": 93.9,
+   "crushed": 2696,
+   "felled": 0,
+   "broken": 0,
+   "track": [
+    {
+     "at_m": 2.7,
+     "standing": 26,
+     "crushed": 0
+    },
+    {
+     "at_m": 13.9,
+     "standing": 28,
+     "crushed": 0
+    },
+    {
+     "at_m": 35.0,
+     "standing": 18,
+     "crushed": 0
+    }
+   ],
+   "speed_kmh_and_tree_m": []
+  }
+ ]
+}
