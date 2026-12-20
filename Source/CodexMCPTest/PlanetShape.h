@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "PlanetHydrology.h"
+#include "PlanetSystem.h"
 
 namespace PlanetWater
 {
@@ -53,6 +54,22 @@ struct FPlanetShape
 	double OceanDepth = 6000.0;        // cm below sea level
 
 	FVector Offset[11];
+
+	/** What kind of world it is (G22). Temperate is the planet as it always was; set before Init. */
+	PlanetSystem::EKind Nature = PlanetSystem::EKind::Temperate;
+	/** Mean temperature at the ground and share of the home planet's air. */
+	double MeanC = 15.0;
+	double AirShare = 1.0;
+
+	/** The ground of a body of a system, ready to use. */
+	static FPlanetShape Of(const PlanetSystem::FBody& Body);
+	/** Worlds without sea, rivers nor plants. */
+	bool IsDry() const { return Nature != PlanetSystem::EKind::Temperate && Nature != PlanetSystem::EKind::Ocean; }
+	bool HasAir() const { return AirShare > 0.05; }
+	/** Height left by the impacts, cm: bowls below zero, rims above. Zero where the air or the lava wiped them. */
+	double Craters(const FVector& Dir) const;
+	/** Multiplies the ground colour: the biome's own on living worlds, the rock's on the others. */
+	FLinearColor Tint(EPlanetBiome Biome, const FVector& Dir) const;
 
 	/**
 	 * The shape is written in metres (docs/specs/planete-100km.md, step 2). Everything that has a size of its own
@@ -168,5 +185,8 @@ struct FPlanetShape
 	FVector FindSpawnDirection() const;
 
 private:
+	/** Height of a world without sea: never below DryFloor. */
+	double DryHeight(const FVector& Dir) const;
+	static constexpr double DryFloor = 100.0;
 	void BuildHydrology();
 };

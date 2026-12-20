@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**110 / 197 tâches vérifiées.**
+**111 / 197 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 10 / 11 |
 | M2 | Déplacements (Apex, escalade, plongée) | 13 / 31 |
 | M3 | Véhicules, orbite et EVA | 5 / 12 |
-| M4 | Richesse des environnements | 14 / 25 |
+| M4 | Richesse des environnements | 15 / 25 |
 | M5 | Rendu photoréaliste | 5 / 16 |
 | M6 | Performance et finition | 7 / 15 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 25 / 43 |
@@ -137,7 +137,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T067 · Rivières, lacs et cascades déterministes (tests d’abord) — B11
 - [x] T068 · Grottes : entrées dans les falaises et volumes intérieurs — B12
 - [x] T069 · Déserts, dunes et canyons identifiables — B13
-- [~] T070 · Tenues et accessoires du personnage — C13 **[claude]**
+- [x] T070 · Tenues et accessoires du personnage — C13
 - [x] T076 · Tapis d’herbe dense autour du joueur — B14
 - [ ] T079 · Étude de la démo Unity et des tutoriels, compétence de veille — B15, F8
 - [x] T083 · Herbe à perte de vue : anneaux lointains — B14
@@ -216,10 +216,10 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T102 · Graine de la partie : ligne de commande et un seul tirage pour tout le monde procédural — E12
 - [x] T103 · Menu de lancement : graine, contrôles, départ — E11
 - [x] T104 · Spec du système solaire (corps, échelles, voyage, types de planètes) avant tout code — G21, G22
-- [ ] T105 · Lune explorable : premier second corps, voyage et atterrissage — G21
-- [ ] T106 · Types de planètes générés par la graine et système solaire — G22, G21 — R52 demande une génération « avec PCG » : dire ce qui passe par PCG et ce qui reste en C++.
+- [~] T105 · Lune explorable : premier second corps, voyage et atterrissage — G21 **[claude]**
+- [~] T106 · Types de planètes générés par la graine et système solaire — G22, G21 **[claude]** — R52 demande une génération « avec PCG » : dire ce qui passe par PCG et ce qui reste en C++.
 - [x] T107 · Panneau d'informations du HUD : milieu, déplacement, vent, précipitations, courant, lumière — E13
-- [ ] T108 · Orbites, rotations et repères de référence (corps purs et testés) — G23
+- [~] T108 · Orbites, rotations et repères de référence (corps purs et testés) — G23 **[claude]**
 - [x] T109 · Entrée atmosphérique : échauffement et traînée de feu — G24
 - [x] T110 · Chute libre : pose en T signalée, non reproduite de face (animation de chute présente)
 - [ ] T113 · Essai de bruit multi-échelle : C++ actuel contre FastNoise2 (vitesse, déterminisme) — D12 (après T104)

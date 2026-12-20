@@ -27,6 +27,14 @@ Le cadre de spécification alterne avec le jeu, hors lots.
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-20 — L3 commencé : système solaire et types de mondes (partie pure)
+
+- `PlanetSystem` : étoile, planètes et lunes tirées de la graine (tailles et distances à 1 %), orbites, rotations, zone
+  d’influence, changement de repère (position et vitesse). `FPlanetShape::Of(corps)` : sol propre à chaque type (cratères,
+  dunes, glace fissurée, lave, îles…). 4 essais neufs, vus en échec puis verts ; suite 103/103. Pas encore en jeu.
+- Paquet Windows refait après L2 : `gait` et `transitions` PASS. Lancer ces scénarios avec `-benchmark -fps=60` : sans pas
+  de temps fixe ils échouent (chargement), ce n’est pas un défaut du jeu.
+
 ### 2026-12-20 — L2 atteint (18/18) : véhicules contre plantes et rochers, sites, grottes, tenues, tissus
 
 - G5, G6 : plantes couchées, arbres abattus, rochers brisés par les véhicules. B7 : camps, quais, pistes, ruines.

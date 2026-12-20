@@ -1,4 +1,5 @@
 #include "PlanetShape.h"
+#include "PlanetDetail.h"
 
 namespace
 {
@@ -52,13 +53,16 @@ namespace
 			Fbm(Dir * 2.6 + Shape.Offset[2], 3)) * 0.35;
 	}
 
+	/** An ocean world is the same one, sunk: only its heights stand out of the sea. */
+	double Sunk(const FPlanetShape& Shape) { return Shape.Nature == PlanetSystem::EKind::Ocean ? 0.17 : 0.0; }
+
 	/** Normalised temperature (about 0.1 freezing, 1 hot) and moisture, shared by ground and biomes. */
 	void Air(const FPlanetShape& Shape, const FVector& Dir, double HeightCm, double& Temperature, double& Moisture, double& Jitter)
 	{
 		const double Alt = HeightCm / FMath::Max(1.0, Shape.MountainHeight);
 		Jitter = Fbm(Dir * (38.0 * Shape.Scale) + Shape.Offset[2], 3);
 		Temperature = 1.05 - FMath::Abs(Dir.Z) * 0.95 - FMath::Max(0.0, Alt) * 0.75 + Jitter * 0.18
-			+ Noise(Dir * 3.3 + Shape.Offset[1]) * 0.18;
+			+ Noise(Dir * 3.3 + Shape.Offset[1]) * 0.18 + (Shape.MeanC - 15.0) / 40.0;
 		Moisture = 0.5 + Fbm(Dir * 3.1 + Shape.Offset[4], 4) * 1.5 + Jitter * 0.25;
 	}
 }
@@ -78,7 +82,8 @@ void FPlanetShape::Init(int32 InSeed, double InRadius, double InMountainHeight, 
 	}
 
 	// As many per square kilometre as at 3 km, up to what a distance test per height can bear (a grid, later).
-	const int32 Wanted = FMath::Clamp(FMath::RoundToInt(MaxVolcanoes * Scale * Scale), MaxVolcanoes, MostVolcanoes);
+	const int32 Wanted = IsDry() && Nature != PlanetSystem::EKind::Volcanic ? 0
+		: FMath::Clamp(FMath::RoundToInt(MaxVolcanoes * Scale * Scale), MaxVolcanoes, MostVolcanoes);
 	Volcanoes.Reset();
 	for (int32 Try = 0; Try < 500 * Wanted && Volcanoes.Num() < Wanted; ++Try)
 	{
@@ -98,7 +103,7 @@ void FPlanetShape::Init(int32 InSeed, double InRadius, double InMountainHeight, 
 void FPlanetShape::BuildHydrology()
 {
 	Hydrology.Reset();
-	if (!bHydrology) return;
+	if (!bHydrology || IsDry()) return;
 
 	// Tracing takes a second or so: once per planet, however often the world is laid out again.
 	static FCriticalSection Guard;
@@ -169,7 +174,8 @@ double FPlanetShape::WaterLevel(const FVector& Dir) const
 
 double FPlanetShape::Continent(const FVector& Dir) const
 {
-	return Fbm(Warped(*this, Dir) * 1.9 + Offset[3], ContinentOctaves()) + 0.03;
+	if (IsDry()) return 0.3;   // all inland
+	return Fbm(Warped(*this, Dir) * 1.9 + Offset[3], ContinentOctaves()) + 0.03 - Sunk(*this);
 }
 
 double FPlanetShape::CoastDistance(const FVector& Dir) const
@@ -196,6 +202,7 @@ int32 FPlanetShape::ContinentOctaves() const
 
 double FPlanetShape::MarshMask(const FVector& Dir) const
 {
+	if (IsDry()) return 0.0;
 	const double Region = Smooth(0.0, 0.25, Noise(Dir * (6.0 * Scale) + Offset[8]));
 	if (Region <= 0.0) return 0.0;
 	double Temperature, Moisture, Jitter;
@@ -221,8 +228,9 @@ double FPlanetShape::Height(const FVector& Dir) const
 
 double FPlanetShape::RawHeight(const FVector& Dir) const
 {
+	if (IsDry()) return DryHeight(Dir);
 	const FVector P = Warped(*this, Dir);
-	const double Continent = Fbm(P * 1.9 + Offset[3], ContinentOctaves()) + 0.03;
+	const double Continent = Fbm(P * 1.9 + Offset[3], ContinentOctaves()) + 0.03 - Sunk(*this);
 	const double Land = Smooth(0.0, 0.16, Continent);
 
 	double H;
@@ -294,12 +302,14 @@ double FPlanetShape::RawHeight(const FVector& Dir) const
 
 double FPlanetShape::LakeMask(const FVector& Dir) const
 {
+	if (IsDry()) return 0.0;
 	const double Inland = Smooth(0.08, 0.14, Continent(Dir));
 	return Inland <= 0.0 ? 0.0 : Inland * Smooth(0.36, 0.52, Noise(Dir * (13.0 * Scale) + Offset[9]));
 }
 
 double FPlanetShape::River(const FVector& Dir) const
 {
+	if (IsDry()) return 0.0;
 	// The channels follow the zero line of a noise field, bent by a second one so they meander.
 	const double Fine = 14.0 * Scale;
 	const FVector Bend(Noise(Dir * Fine + Offset[2]), Noise(Dir * Fine + Offset[3]), Noise(Dir * Fine + Offset[4]));
@@ -340,6 +350,14 @@ FLinearColor FPlanetShape::Weights(const FVector& Dir, double HeightCm, double S
 	double Temperature, Moisture, Jitter;
 	Air(*this, Dir, HeightCm, Temperature, Moisture, Jitter);
 
+	if (IsDry())
+	{
+		// Bare rock on the slopes and in patches, dust, sand or snow where they can lie.
+		const double Bare = FMath::Clamp(FMath::Max(1.0 - Smooth(0.78, 0.90, SlopeCos + Jitter * 0.06), 0.8 * Smooth(0.10, 0.30, Jitter)), 0.0, 1.0);
+		const bool bIce = Nature == PlanetSystem::EKind::Ice;
+		return FLinearColor(float(Bare), 0.f, bIce ? 0.f : float(1.0 - Bare), bIce ? float(1.0 - Bare) : 0.f);
+	}
+
 	double Snow = 1.0 - Smooth(0.10, 0.20, Temperature);
 	const double Rock = FMath::Max(1.0 - Smooth(0.74, 0.86, SlopeCos + Jitter * 0.06), Smooth(0.55, 0.75, Alt + Jitter * 0.2));
 	double Beach = 1.0 - Smooth(90.0, 260.0, HeightCm + Jitter * 160.0);
@@ -364,6 +382,12 @@ FLinearColor FPlanetShape::Weights(const FVector& Dir, double HeightCm, double S
 
 EPlanetBiome FPlanetShape::Biome(const FVector& Dir, double HeightCm, const FLinearColor& W, double SlopeCos) const
 {
+	if (IsDry())
+	{
+		if (W.A > 0.5f) return SlopeCos > 0.9 && HeightCm > 0.2 * MountainHeight ? EPlanetBiome::Glacier : EPlanetBiome::Snow;
+		if (W.R > 0.5f) return EPlanetBiome::Rock;
+		return Nature == PlanetSystem::EKind::Volcanic ? EPlanetBiome::Volcanic : EPlanetBiome::Desert;
+	}
 	if (HeightCm < 30.0) return HeightCm < -0.75 * OceanDepth ? EPlanetBiome::Trench : EPlanetBiome::Underwater;
 	if (HeightCm < WaterLevel(Dir)) return EPlanetBiome::Underwater;
 	if (VolcanoDistance(Dir) < 0.85) return EPlanetBiome::Volcanic;
@@ -417,6 +441,154 @@ FLinearColor FPlanetShape::GroundTint(EPlanetBiome Biome)
 	}
 }
 
+FPlanetShape FPlanetShape::Of(const PlanetSystem::FBody& Body)
+{
+	using PlanetSystem::EKind;
+	FPlanetShape W;
+	W.Nature = Body.Kind;
+	W.MeanC = Body.TemperatureC;
+	W.AirShare = Body.Air;
+	double Mountains = BaseMountains, Depth = 6000.0;
+	PlanetDetail::ReliefFromRadius(Body.Radius, Mountains, Depth);
+	// Rivers are traced on the planets that are like home; a sea of islands has none worth the wait.
+	W.bHydrology = Body.Kind == EKind::Temperate;
+	W.Init(Body.Seed, Body.Radius, Mountains, Depth);
+	return W;
+}
+
+double FPlanetShape::Craters(const FVector& Dir) const
+{
+	using PlanetSystem::EKind;
+	if (Nature != EKind::Rocky && Nature != EKind::Dwarf && Nature != EKind::Moon) return 0.0;
+	// Bowls of every size, the small ones the most numerous: one grid of cells per size, one impact per cell at most.
+	// Those kept lie close to the sphere, so that the cells around a place hold all that can reach it.
+	double Sum = 0.0;
+	double Cell = Radius * 0.45;
+	for (int32 Layer = 0; Layer < 7 && Cell > 3000.0; ++Layer, Cell *= 0.27)
+	{
+		const double F = Radius / Cell;
+		const FVector Q = Dir * F;
+		const FIntVector Base(FMath::FloorToInt32(Q.X), FMath::FloorToInt32(Q.Y), FMath::FloorToInt32(Q.Z));
+		for (int32 i = 0; i < 27; ++i)
+		{
+			const FIntVector C = Base + FIntVector(i % 3 - 1, (i / 3) % 3 - 1, i / 9 - 1);
+			uint32 Hash = uint32(C.X) * 73856093u ^ uint32(C.Y) * 19349663u ^ uint32(C.Z) * 83492791u ^ uint32(Seed + Layer * 7919) * 2654435761u;
+			auto Next = [&Hash]()
+			{
+				Hash ^= Hash >> 16; Hash *= 0x7feb352du; Hash ^= Hash >> 15; Hash *= 0x846ca68bu; Hash ^= Hash >> 16;
+				return double(Hash) / 4294967296.0;
+			};
+			const double X = Next(), Y = Next(), Z = Next();
+			const FVector Centre(C.X + X, C.Y + Y, C.Z + Z);
+			const double Shell = Centre.Size();
+			if (FMath::Abs(Shell - F) > 0.5) continue;
+			const double Wide = 0.12 + 0.33 * FMath::Square(Next());
+			const double Away = FVector::Dist(Q, Centre * (F / Shell)) / Wide;
+			if (Away >= 1.6) continue;
+			// A fifth of their width when small, shallower and flat-floored when big; the old ones are worn.
+			const double Fresh = 0.35 + 0.65 * Next();
+			const double Deep = FMath::Min(0.36 * Wide * Cell, 0.16 * MountainHeight + 0.02 * Wide * Cell) * Fresh;
+			const double Rim = 0.22 * Deep;
+			Sum += Away < 1.0 ? FMath::Lerp(-Deep, Rim, Away * Away * Away) : Rim * FMath::Square((1.6 - Away) / 0.6);
+		}
+	}
+	return Sum;
+}
+
+double FPlanetShape::DryHeight(const FVector& Dir) const
+{
+	using PlanetSystem::EKind;
+	const FVector P = Warped(*this, Dir);
+	const double M = MountainHeight;
+	const double Swell = Fbm(P * 2.3 + Offset[3], 5);      // about -0.4 to 0.4
+	const double Belt = Smooth(0.0, 0.30, Noise(P * 2.7 + Offset[5]));
+	const double Peaks = Belt > 0.0 ? Ridged(P * (7.5 * Scale / Rise) + Offset[6], 5) * Belt : 0.0;
+	double H;
+	switch (Nature)
+	{
+	case EKind::Desert:
+	{
+		H = M * (0.10 + 0.16 * Swell + 0.60 * Peaks);
+		// Tablelands cut in steps.
+		const double Mesa = Smooth(0.10, 0.20, Noise(P * (9.0 * Scale / Rise) + Offset[1])) * (1.0 - Belt);
+		H += Mesa * 0.12 * M;
+		// Dunes 200 m apart, with smaller ones on their backs, away from the rock.
+		const double Field = Smooth(-0.15, 0.15, Noise(P * 6.0 + Offset[10])) * (1.0 - Mesa) * (1.0 - Smooth(0.0, 0.3, Peaks));
+		if (Field > 0.0)
+		{
+			const double Crest = 1.0 - FMath::Abs(Noise(Dir * (15.0 * Scale) + Offset[8]));
+			const double Back = 1.0 - FMath::Abs(Noise(Dir * (75.0 * Scale) + Offset[9]));
+			H += Field * (Crest * Crest * 2600.0 + Back * Back * 220.0);
+		}
+		break;
+	}
+	case EKind::Ice:
+	{
+		H = M * (0.14 + 0.16 * Swell + 0.65 * Peaks);
+		// Long cracks where the ice was pulled apart, with a lip on each side.
+		const double Line = FMath::Abs(Noise(P * (3.0 * Scale / Rise) + Offset[9]));
+		H += 900.0 * (1.0 - Smooth(0.03, 0.09, Line)) - 3600.0 * (1.0 - Smooth(0.008, 0.032, Line));
+		break;
+	}
+	case EKind::Volcanic:
+	{
+		// Sheets of lava one over the other.
+		const double Sheets = Smooth(-0.05, 0.05, Noise(P * (4.0 * Scale / Rise) + Offset[10]));
+		H = M * (0.10 + 0.16 * Swell + 0.35 * Peaks) + Sheets * 700.0;
+		const double Cone = VolcanoDistance(Dir);
+		if (Cone < 1.0)
+		{
+			const double Flank = 1.0 - FMath::Max(Cone, 0.2);
+			H += VolcanoRise() * Flank * Flank;
+			if (Cone < 0.2) H -= 2000.0 * Rise * (1.0 - FMath::Square(Cone / 0.2));
+		}
+		break;
+	}
+	case EKind::Dense:
+	{
+		// Wide plains, and high ground broken into blocks.
+		const double High = Smooth(0.05, 0.16, Noise(P * 2.2 + Offset[10]));
+		H = M * (0.10 + 0.14 * Swell + 0.28 * High + 0.35 * Peaks);
+		if (High > 0.0) H += High * 0.05 * M * Smooth(-0.1, 0.1, Noise(P * (12.0 * Scale / Rise) + Offset[1]));
+		break;
+	}
+	default:
+		H = M * (0.34 + 0.22 * Swell + 0.22 * Peaks) + Craters(Dir);
+		break;
+	}
+	H += Fbm(Dir * (90.0 * Scale) + Offset[7], 3) * 260.0 + Noise(Dir * (420.0 * Scale) + Offset[0]) * 22.0;
+	// The lowest ground flattens out instead of being cut.
+	constexpr double Ease = 300.0;
+	if (H < DryFloor + Ease) H = DryFloor + Ease * FMath::Exp((H - DryFloor - Ease) / Ease);
+	return FMath::Min(H, M);
+}
+
+FLinearColor FPlanetShape::Tint(EPlanetBiome Biome, const FVector& Dir) const
+{
+	using PlanetSystem::EKind;
+	if (!IsDry()) return GroundTint(Biome);
+	FLinearColor Ground;
+	switch (Nature)
+	{
+	case EKind::Desert: Ground = FLinearColor(1.22f, 0.70f, 0.44f); break;
+	case EKind::Ice: Ground = FLinearColor(0.82f, 0.95f, 1.10f); break;
+	case EKind::Volcanic: Ground = FLinearColor(0.17f, 0.135f, 0.125f); break;
+	case EKind::Dense: Ground = FLinearColor(1.02f, 0.76f, 0.40f); break;
+	case EKind::Dwarf: Ground = FLinearColor(0.56f, 0.53f, 0.52f); break;
+	case EKind::Moon: Ground = FLinearColor(0.80f, 0.79f, 0.78f); break;
+	default: Ground = FLinearColor(0.84f, 0.68f, 0.56f); break;
+	}
+	// Wide darker plains, and no two worlds of a kind quite alike.
+	const float Dark = float(Smooth(0.02, 0.16, Noise(Dir * 2.1 + Offset[10])));
+	const float Share = Nature == EKind::Moon ? 0.5f : 0.22f;
+	const float Own = float(((uint32(Seed) * 2654435761u) >> 16) & 0xff) / 255.f - 0.5f;
+	Ground *= (1.f - Share * Dark) * (Biome == EPlanetBiome::Rock ? 0.88f : 1.f);
+	Ground.R *= 1.f + 0.10f * Own;
+	Ground.B *= 1.f - 0.10f * Own;
+	Ground.A = 1.f;
+	return Ground;
+}
+
 FVector FPlanetShape::FindBiomeDirection(EPlanetBiome Wanted) const
 {
 	auto At = [this](const FVector& Dir)
@@ -465,6 +637,20 @@ FVector FPlanetShape::FindSpawnDirection() const
 		const double R = FMath::Sqrt(FMath::Max(0.0, 1.0 - Z * Z));
 		const FVector Dir(FMath::Cos(Golden * i) * R, FMath::Sin(Golden * i) * R, Z);
 		const double H = Height(Dir);
+		if (IsDry())
+		{
+			// Any flat ground that is not the bottom of a hole, with flat ground around.
+			FVector T, B;
+			Dir.FindBestAxisVectors(T, B);
+			bool bFlat = Craters(Dir) > -400.0;
+			for (int32 k = 0; k < 4 && bFlat; ++k)
+			{
+				const FVector Near = (Dir + (k & 1 ? T : B) * ((k & 2 ? 1500.0 : -1500.0) / Radius)).GetSafeNormal();
+				bFlat = FMath::Abs(Height(Near) - H) < 250.0;
+			}
+			if (bFlat && FVector::DotProduct(Normal(Dir, 300.0), Dir) > 0.975) return Dir;
+			continue;
+		}
 		if (H < 350.0 || H > 1800.0) continue;
 		if (Continent(Dir) * Radius / 2.2 < InlandCm) continue;
 		if (Hydrology && Hydrology->BankDistance(Dir) < 500.0) continue;
@@ -588,6 +774,7 @@ FVector FPlanetShape::FindWaterDirection(const FString& Kind) const
 	{
 		return FVector::ZeroVector;
 	}
+	if (IsDry()) return FVector::ZeroVector;
 	FRandomStream Rng(Seed + 17);
 	// "warmsea": the warmest shallow sea of the samples.
 	FVector Warmest = FVector::ZeroVector;

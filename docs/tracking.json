@@ -1133,15 +1133,16 @@
    "id": "T070",
    "milestone": "M4",
    "title": "Tenues et accessoires du personnage",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "C13"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/L2_C13_C15_tenues.md",
    "note": "",
-   "updated": "2026-12-20"
+   "updated": "2026-12-20",
+   "rev": "ad094c7bd70fa9540e263b18322c227f6ca78e13"
   },
   {
    "id": "T071",
@@ -1638,22 +1639,22 @@
    "id": "T105",
    "milestone": "M7",
    "title": "Lune explorable : premier second corps, voyage et atterrissage",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "G21"
    ],
    "depends": [],
    "proof": "",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-20"
   },
   {
    "id": "T106",
    "milestone": "M7",
    "title": "Types de planètes générés par la graine et système solaire",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "G22",
     "G21"
@@ -1661,7 +1662,7 @@
    "depends": [],
    "proof": "",
    "note": "R52 demande une génération « avec PCG » : dire ce qui passe par PCG et ce qui reste en C++.",
-   "updated": "2026-12-13"
+   "updated": "2026-12-20"
   },
   {
    "id": "T107",
@@ -1681,15 +1682,15 @@
    "id": "T108",
    "milestone": "M7",
    "title": "Orbites, rotations et repères de référence (corps purs et testés)",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "G23"
    ],
    "depends": [],
    "proof": "",
    "note": "",
-   "updated": "2026-12-13"
+   "updated": "2026-12-20"
   },
   {
    "id": "T109",
