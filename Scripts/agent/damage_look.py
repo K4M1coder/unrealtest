@@ -43,7 +43,8 @@ def scenario():
         aim = os.environ.get('AIM') or ('tree' if os.environ.get('AIM_TREE') else '')
         if aim:
             # Face the nearest tree (or rock under 4 m) 12 to 40 m away, so the run ends against it.
-            keys = {'rock': ('Rock',), 'cliff': ('S_Cliff_Slab_01_Desert',)}.get(
+            fixture = os.environ.get('SLAB_FIXTURE') == '1' and aim == 'cliff'
+            keys = {'rock': ('Rock',), 'cliff': ('SM_BF_RockLarge_A',) if fixture else ('S_Cliff_Slab_01_Desert',)}.get(
                 aim, ('Tree', 'Pine', 'Spruce', 'Birch', 'Beech', 'Oak', 'Fir'))
             best = None
             for c in planet.get_components_by_class(unreal.HierarchicalInstancedStaticMeshComponent):
@@ -51,22 +52,33 @@ def scenario():
                 if not any(k in mesh for k in keys):
                     continue
                 radius = c.static_mesh.get_bounds().sphere_radius
-                for i in c.get_instances_overlapping_sphere(start, 4000.0, True):
+                # The rock at the landing site can sit just beyond the old 40 m query.
+                for i in c.get_instances_overlapping_sphere(start, 6500.0 if aim in ('rock', 'cliff') else 4000.0, True):
                     t = c.get_instance_transform(i, True)
                     across = 2.0 * radius * max(t.scale3d.x, t.scale3d.y, t.scale3d.z)
                     if aim == 'rock' and not (80.0 < across < 380.0):
                         continue
-                    if aim == 'cliff' and not (400.0 < across < 1200.0):
+                    if aim == 'cliff' and not fixture and not (400.0 < across < 1200.0):
                         continue
                     q = t.translation
                     d = (q - start).length()
-                    if d > 1200.0 and (best is None or d < best[0]):
-                        best = (d, q, mesh, round(across / 100.0, 1))
+                    if d > (3500.0 if fixture else 1200.0) and (best is None or d < best[0]):
+                        best = (d, q, mesh, round(across / 100.0, 1), c, i, t)
             if best:
+                if fixture:
+                    # Isolated game only. Reuse an existing rock cell, no map or source asset is saved.
+                    slab = unreal.load_asset('/Game/Brushify/Materials/Landscape/ProceduralMeshes/Rocks/Slab_01/S_Cliff_Slab_01_Desert')
+                    target, idx, pose = best[4:]
+                    target.set_static_mesh(slab)
+                    scale = 300.0 / slab.get_bounds().sphere_radius
+                    pose.scale3d = unreal.Vector(scale, scale, scale)
+                    target.update_instance_transform(idx, pose, True, True, True)
+                    best = (best[0], best[1], slab.get_name(), 6.0)
                 to = best[1] - start
                 to = (to - up * to.dot(up)).normal()
                 car.set_actor_rotation(unreal.MathLibrary.make_rot_from_xz(to, up), True)
                 run_tree = {'mesh': best[2], 'distance_m': round(best[0] / 100.0, 1), 'across_m': best[3]}
+                run_tree['staged_slab'] = fixture
                 yield 1.0
         fwd = car.get_actor_forward_vector()
         fwd = (fwd - up * fwd.dot(up)).normal()
