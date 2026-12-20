@@ -211,7 +211,7 @@ void UPlanetOutfitComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	Wear(bSuited ? PlanetOutfit::Suit() : CVarOutfit.GetValueOnGameThread());
 	for (UProceduralMeshComponent* C : Solid)
 	{
-		if (C && C->GetAttachSocketName() == TEXT("head") && C->IsVisible() == bEyes) C->SetVisibility(!bEyes);
+		if (C && C->GetAttachSocketName() == TEXT("head") && C->IsVisible() == (bEyes || bBareHead)) C->SetVisibility(!(bEyes || bBareHead));
 	}
 	if (Loose.Num() == 0 || CVarCloth.GetValueOnGameThread() == 0 || Body->GetOwner()->IsHidden()) return;
 	const TArray<PlanetCloth::FCapsule> Shape = BodyShape();

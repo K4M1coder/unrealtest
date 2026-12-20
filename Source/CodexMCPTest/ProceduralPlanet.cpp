@@ -1374,6 +1374,27 @@ void AProceduralPlanet::SpawnVehicles()
 	}
 }
 
+void AProceduralPlanet::MoveCars(FVector Direction)
+{
+	if (!Direction.Normalize()) return;
+	const FTransform Planet(GetActorQuat(), GetActorLocation());
+	const FVector Aside = FVector::CrossProduct(Direction, FMath::Abs(Direction.Z) < 0.9 ? FVector::UpVector : FVector::ForwardVector).GetSafeNormal();
+	double Offset = 800.0;
+	for (FParkedCar& Car : Cars)
+	{
+		APawn* Pawn = Car.Actor.Get();
+		if (Car.World != WorldNumber || (Pawn && Pawn == DrivenVehicle.Get())) continue;
+		const FVector At = (Direction * Radius + Aside * Offset).GetSafeNormal();
+		const FVector Local = At * (Radius + Shape.Height(At) + 90.0);
+		Car.Local = FTransform(FRotationMatrix::MakeFromZX(At, FVector::CrossProduct(Aside, At)).ToQuat(), Local);
+		Offset += 800.0;
+		if (!Pawn) continue;
+		Vehicles.Remove(Pawn);
+		Pawn->Destroy();
+		Car.Actor = nullptr;
+	}
+}
+
 void AProceduralPlanet::AddRider(AActor* Actor)
 {
 	Riders.AddUnique(Actor);

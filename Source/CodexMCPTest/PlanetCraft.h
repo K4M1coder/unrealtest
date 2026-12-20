@@ -2,10 +2,12 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
+#include "PlanetHandling.h"
 #include "PlanetCraft.generated.h"
 
 class AProceduralPlanet;
 class UCameraComponent;
+class USpotLightComponent;
 class USpringArmComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
@@ -57,6 +59,26 @@ public:
 	void SetInside(bool bNewInside);
 	/** Angle of one of the turning parts, rad (the cranks of the bicycle). */
 	double GetPartAngle(int32 Part) const { return PartAngles.IsValidIndex(Part) ? PartAngles[Part] : 0.0; }
+	/** Where a point of the machine at rest is now, carried by what the left (0) or right (1) hand holds. */
+	FVector Held(int32 Hand, const FVector& Place) const;
+	/** 1: stopped on two wheels, a foot on the ground. */
+	double GetFootDown() const { return FootDown; }
+
+	/** The controls as they really act, for the moving parts: steer, pitch, roll, yaw, throttle, lift, flaps, gear, tilt, stand, door. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Test")
+	TArray<float> GetControls() const;
+	/** How far each part stands from its rest, degrees (measurements). */
+	UFUNCTION(BlueprintPure, Category = "Planet|Test")
+	TArray<float> GetPartTurns() const;
+	/** Along the nose, to the right, up, cm/s; then yaw, deg/s, and pitch and roll, deg (measurements). */
+	UFUNCTION(BlueprintPure, Category = "Planet|Test")
+	TArray<float> GetMotion() const;
+	UFUNCTION(BlueprintCallable, Category = "Planet")
+	void SetLights(bool bOn);
+	UFUNCTION(BlueprintPure, Category = "Planet")
+	bool HasLights() const { return bLights; }
+	/** Opens for someone who gets in or out, closes by itself. */
+	void OpenDoor() { DoorTime = 1.1; }
 	bool IsInside() const { return bInside; }
 
 	/** Distance from the pivot down to the lowest point of the mesh, cm. */
@@ -115,6 +137,16 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<UStaticMeshComponent>> Parts;
 	TArray<double> PartAngles;
+	/** How far each wheel is pushed up by the ground, cm. */
+	TArray<double> PartLifts;
+	UPROPERTY()
+	TObjectPtr<USpotLightComponent> Lamp;
+	bool bLights = false;
+	PlanetHandling::FControls Controls;
+	/** Way of the boat, the helicopter, the submarine and the hybrid, in their own frame. */
+	PlanetHandling::FMotion Motion;
+	double Tank = 0.0, DoorTime = 0.0, FootDown = 0.0, Slide = 0.0, Nose = 0.0;
+	bool bPedals = false;
 	double Yawing = 0.0, Steering = 0.0, Engine = 0.0;
 	bool bInside = false;
 	float Arm = 600.f;

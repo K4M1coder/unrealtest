@@ -140,8 +140,11 @@ class Builder:
         for p in points[1:-1]:
             self.ball(material, p, radius)
 
-    def save(self, name, collision=()):
+    def save(self, name, collision=(), pivot=(0, 0, 0)):
+        """pivot: the point drawn there becomes the origin of the mesh (the hinge of a moving part)."""
         path = FOLDER + '/' + name
+        if pivot != (0, 0, 0):
+            unreal.GeometryScript_MeshTransforms.translate_mesh(self.mesh, unreal.Vector(-pivot[0], -pivot[1], -pivot[2]))
         split = unreal.GeometryScriptSplitNormalsOptions()
         split.set_editor_property('opening_angle_deg', 32.0)
         unreal.GeometryScript_Normals.compute_split_normals(self.mesh, split, unreal.GeometryScriptCalculateNormalsOptions())
@@ -190,6 +193,18 @@ def oval(x, y, z, half_y, half_z, square=2.0, count=48):
     for i in range(count):
         c, s = math.cos(2 * math.pi * (i + 0.5) / count), math.sin(2 * math.pi * (i + 0.5) / count)
         ring.append((x, y + half_y * math.copysign(abs(c) ** (2 / square), c), z + half_z * math.copysign(abs(s) ** (2 / square), s)))
+    return ring
+
+
+def piece(front, y, z, chord, thick, start=0.0, end=1.0, upright=False, count=14):
+    """The part of a wing section between two shares of its chord: what is ahead of a hinge, or behind it."""
+    ring = []
+    for side in (1, -1):
+        for i in range(count):
+            t = i / (count - 1)
+            t = start + (end - start) * (t if side > 0 else 1 - t)
+            h = thick * 5 * (0.2969 * math.sqrt(t) - 0.126 * t - 0.3516 * t * t + 0.2843 * t ** 3 - 0.1015 * t ** 4) * side
+            ring.append((front - chord * t, y + h, z) if upright else (front - chord * t, y, z + h))
     return ring
 
 

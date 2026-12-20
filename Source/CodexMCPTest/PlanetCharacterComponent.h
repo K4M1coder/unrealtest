@@ -134,6 +134,9 @@ private:
 	/** Hands and feet on the controls of the machine, and the way in and out of it. */
 	void PoseRider(float Dt);
 	PlanetRider::FGlide Glide;
+	/** What the body collided with before it left a seat: restored once it is clear of the machine. */
+	TOptional<ECollisionEnabled::Type> BodyCollision;
+	void RestoreBody();
 	double RiderWeight = 0.0;
 	PlanetRider::FPose RiderPose;
 	FPlanetRipples Ripples;

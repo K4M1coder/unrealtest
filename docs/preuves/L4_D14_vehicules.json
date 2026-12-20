@@ -1,0 +1,455 @@
+{
+ "radius_cm": 10000000.0,
+ "still_sun": true,
+ "bench": [
+  {
+   "kind": "BICYCLE",
+   "found": true,
+   "gear_parked": 1.0,
+   "stand_out": 1.0,
+   "worst_pitch": [
+    10.4,
+    [
+     649,
+     0,
+     114,
+     0,
+     10,
+     0
+    ],
+    0,
+    [
+     -62,
+     -36,
+     -14,
+     12,
+     26,
+     35
+    ],
+    0.016
+   ],
+   "boarded": true,
+   "door": 0.0,
+   "stand_in": 0.0,
+   "top": 23.4,
+   "to_top_s": 3.6,
+   "bow_up": 3.3,
+   "radius_m": 1.8,
+   "skid": 2.0,
+   "lean": 40.4,
+   "parts": [
+    21,
+    269,
+    267,
+    266,
+    85
+   ],
+   "fork": 21,
+   "freewheel": 0.0,
+   "stop_m": 3.9,
+   "back": 4.7,
+   "on_foot": true,
+   "bad": {}
+  },
+  {
+   "kind": "MOTORBIKE",
+   "found": true,
+   "gear_parked": 1.0,
+   "stand_out": 1.0,
+   "worst_pitch": [
+    51.8,
+    [
+     504,
+     0,
+     1017,
+     0,
+     52,
+     0
+    ],
+    79,
+    [
+     -350,
+     -164,
+     -58,
+     53,
+     129,
+     214
+    ],
+    0.016
+   ],
+   "boarded": true,
+   "door": 0.0,
+   "stand_in": 0.0,
+   "top": 93.6,
+   "to_top_s": 10.9,
+   "bow_up": 53.4,
+   "radius_m": 29.4,
+   "skid": 0.5,
+   "lean": 40.4,
+   "parts": [
+    6,
+    261,
+    267,
+    85
+   ],
+   "fork": 6,
+   "stop_m": 52.2,
+   "back": 4.0,
+   "wheelie": 19.9,
+   "on_foot": true,
+   "bad": {}
+  },
+  {
+   "kind": "CAR",
+   "found": true,
+   "gear_parked": 1.0,
+   "stand_out": 1.0,
+   "worst_pitch": [
+    -10.8,
+    [
+     1886,
+     -545,
+     -305,
+     48,
+     -11,
+     -11
+    ],
+    6,
+    [
+     70,
+     33,
+     11,
+     -9,
+     -18,
+     -22
+    ],
+    0.017
+   ],
+   "boarded": true,
+   "door": 62.0,
+   "stand_in": 0.0,
+   "top": 79.2,
+   "to_top_s": 6.1,
+   "bow_up": 8.5,
+   "radius_m": 21.2,
+   "skid": 0.6,
+   "lean": 5.8,
+   "parts": [
+    269,
+    269,
+    268,
+    268,
+    48,
+    0
+   ],
+   "helm": 48,
+   "slide": 27.0,
+   "stop_m": 26.2,
+   "back": 25.2,
+   "on_foot": true,
+   "bad": {}
+  },
+  {
+   "kind": "OFFROAD",
+   "found": true,
+   "worst_pitch": [
+    14.4,
+    [
+     1346,
+     -37,
+     310,
+     8,
+     14,
+     -12
+    ],
+    -8,
+    [
+     -92,
+     -53,
+     -20,
+     19,
+     45,
+     78
+    ],
+    0.014
+   ],
+   "boarded": true,
+   "door": 0.0,
+   "stand_in": 0.0,
+   "top": 78.8,
+   "to_top_s": 3.9,
+   "bow_up": 10.0,
+   "radius_m": 11.8,
+   "skid": -2.5,
+   "lean": 9.1,
+   "stop_m": 23.1,
+   "back": 79.8,
+   "on_foot": true,
+   "bad": {}
+  },
+  {
+   "kind": "ROADSTER",
+   "found": true,
+   "worst_pitch": [
+    12.7,
+    [
+     2064,
+     -24,
+     439,
+     1,
+     13,
+     -9
+    ],
+    8,
+    [
+     -72,
+     -39,
+     -14,
+     13,
+     34,
+     68
+    ],
+    0.017
+   ],
+   "boarded": true,
+   "door": 0.0,
+   "stand_in": 0.0,
+   "top": 109.1,
+   "to_top_s": 7.6,
+   "bow_up": 10.3,
+   "radius_m": 51.7,
+   "skid": 6.3,
+   "lean": 9.2,
+   "stop_m": 30.9,
+   "back": 80.0,
+   "on_foot": true,
+   "bad": {}
+  },
+  {
+   "kind": "BOAT",
+   "found": true,
+   "gear_parked": 1.0,
+   "stand_out": 1.0,
+   "worst_pitch": [
+    10.4,
+    [
+     775,
+     20,
+     57,
+     0,
+     10,
+     0
+    ],
+    5630,
+    [
+     -47,
+     -22,
+     -7,
+     6,
+     17,
+     32
+    ],
+    0.017
+   ],
+   "boarded": true,
+   "door": 0.0,
+   "stand_in": 0.0,
+   "top": 48.5,
+   "to_top_s": 17.3,
+   "bow_up": 10.4,
+   "radius_m": 23.0,
+   "skid": 17.9,
+   "lean": 17.2,
+   "parts": [
+    32,
+    180,
+    130,
+    32
+   ],
+   "motor": 32,
+   "stop_m": 77.8,
+   "back": 10.0,
+   "on_foot": true,
+   "bad": {}
+  },
+  {
+   "kind": "SUBMARINE",
+   "found": true,
+   "gear_parked": 1.0,
+   "stand_out": 1.0,
+   "worst_pitch": [
+    -25.8,
+    [
+     865,
+     -64,
+     -446,
+     0,
+     -26,
+     0
+    ],
+    2886,
+    [
+     -29,
+     -17,
+     -6,
+     5,
+     11,
+     13
+    ],
+    0.017
+   ],
+   "boarded": true,
+   "door": 0.0,
+   "stand_in": 0.0,
+   "top": 34.5,
+   "to_top_s": 10.9,
+   "bow_up": 3.2,
+   "radius_m": 21.4,
+   "skid": 20.5,
+   "lean": 9.4,
+   "parts": [
+    178,
+    0,
+    28,
+    16,
+    16,
+    0
+   ],
+   "rudder": 28,
+   "stop_m": 14.0,
+   "back": 14.3,
+   "nose_down": 25.8,
+   "planes": 28,
+   "dive_m": 33.7,
+   "held_m": 0.04,
+   "on_foot": true,
+   "bad": {}
+  },
+  {
+   "kind": "HYBRID",
+   "found": true,
+   "gear_parked": 1.0,
+   "stand_out": 1.0,
+   "worst_pitch": [
+    -6.0,
+    [
+     3475,
+     -1035,
+     0,
+     67,
+     -6,
+     24
+    ],
+    8488,
+    [
+     46,
+     27,
+     11,
+     -11,
+     -29,
+     -46
+    ],
+    0.021
+   ],
+   "boarded": true,
+   "door": 0.0,
+   "stand_in": 0.0,
+   "cushion": 65,
+   "slide": 46,
+   "tilt_hover": 1.0,
+   "top": 126,
+   "tilt_fast": 0.0,
+   "gear_fast": 0.0,
+   "radius_m": 31,
+   "on_foot": true,
+   "bad": {}
+  },
+  {
+   "kind": "HELICOPTER",
+   "found": true,
+   "gear_parked": 1.0,
+   "stand_out": 1.0,
+   "worst_pitch": [
+    17.2,
+    [
+     2881,
+     -51,
+     1,
+     1,
+     17,
+     1
+    ],
+    8633,
+    [
+     16,
+     11,
+     5,
+     -4,
+     -13,
+     -21
+    ],
+    0.017
+   ],
+   "boarded": true,
+   "door": 0.0,
+   "stand_in": 0.0,
+   "climb": 50,
+   "spin": 75,
+   "top": 146,
+   "nose_down": 16,
+   "to_top_s": 27.1,
+   "bank": 32,
+   "disc": 9.9,
+   "hover_drift": 0.3,
+   "on_foot": true,
+   "bad": {}
+  },
+  {
+   "kind": "PLANE",
+   "found": true,
+   "gear_parked": 1.0,
+   "stand_out": 1.0,
+   "worst_pitch": [
+    -90.0,
+    [
+     12346,
+     -8,
+     -29643,
+     10603,
+     -90,
+     180
+    ],
+    98803,
+    [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    0.017
+   ],
+   "boarded": true,
+   "door": 0.0,
+   "stand_in": 0.0,
+   "run_m": 116,
+   "takeoff": 9.9,
+   "flaps_slow": 1.0,
+   "top": 1244,
+   "flaps_fast": 0.0,
+   "low_m": 703,
+   "loop": 1,
+   "elevator": 26,
+   "bank": 70,
+   "aileron": 18,
+   "roll": 1,
+   "on_foot": true,
+   "bad": {}
+  }
+ ],
+ "field": {
+  "span_m": 2.6,
+  "biome": "Desert"
+ }
+}

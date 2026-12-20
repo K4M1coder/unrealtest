@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**50 / 115 critères acquis.**
+**50 / 116 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -79,6 +79,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | D11 | Corps à 1 % de leur taille réelle et distances réduites, valeurs vérifiées par des tests et vues en jeu | 1 | L3_espace.md : rayons et distances a 1 % verifies par System.Bodies et lus en jeu |
 | D12 | Niveaux de détail en puissances de dix : chaque échelle calculée vite, identique d’un lancement à l’autre (mesuré) | 1 | L3_D12_echelles.md : 8 echelles, moins de 5 ms chacune, empreintes identiques entre deux lancements |
 | D13 | Origine flottante : aucun tremblement ni dérive mesurable loin de l’origine, physique stable après un saut | 2 | 8cce3ef : position a 1 m de l'origine au depart, quart de tour et antipode, ecart-type 0 cm ; marche p99 31-42 ms, max 62 ms ; a-coup de teleport 420 ms non isole |
+| D14 | Chaque véhicule a sa conduite propre, ses modes de fonctionnement et ses pièces mobiles ; maniabilité, déplacement et comportement mesurés engin par engin | 1 |  |
 
 ## E. Interface, performance, qualité
 

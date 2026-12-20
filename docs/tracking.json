@@ -3130,6 +3130,37 @@
    "id": "T198",
    "milestone": "M5",
    "title": "Blocage rare de la carte graphique au demarrage du paquet (DXGI_ERROR_DEVICE_HUNG, GPUSkinCache, image 1) : 1 lancement sur 12 le 20/12, pilote Intel 32.0.101.8805 ; a reproduire en serie",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "E15",
+    "E5"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T199",
+   "milestone": "M3",
+   "title": "Véhicules : conduite propre, modes et pièces mobiles de chaque engin, banc d'essai en jeu",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "D14",
+    "D9",
+    "D10"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
+  },
+  {
+   "id": "T200",
+   "milestone": "M5",
+   "title": "Plantage rare a l'arret : AnimationWarping FootPlacement, PelvisTransformCS.ContainsNaN (4 fois du 17 au 20/12, personnage immobile) ; une heure simulee sans le reproduire (idle_soak.sh)",
    "status": "todo",
    "agent": "",
    "criteria": [
@@ -3778,6 +3809,12 @@
    "text": "Origine flottante : aucun tremblement ni dérive mesurable loin de l’origine, physique stable après un saut",
    "score": 2,
    "proof": "8cce3ef : position a 1 m de l'origine au depart, quart de tour et antipode, ecart-type 0 cm ; marche p99 31-42 ms, max 62 ms ; a-coup de teleport 420 ms non isole"
+  },
+  {
+   "id": "D14",
+   "text": "Chaque véhicule a sa conduite propre, ses modes de fonctionnement et ses pièces mobiles ; maniabilité, déplacement et comportement mesurés engin par engin",
+   "score": 1,
+   "proof": ""
   },
   {
    "id": "F14",

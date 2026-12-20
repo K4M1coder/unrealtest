@@ -258,9 +258,17 @@ void UPlanetCharacterComponent::StopAction(float BlendOut)
 	ActionMontage = nullptr;
 }
 
+void UPlanetCharacterComponent::RestoreBody()
+{
+	if (!BodyCollision) return;
+	GetCharacter()->GetMesh()->SetCollisionEnabled(*BodyCollision);
+	BodyCollision.Reset();
+}
+
 void UPlanetCharacterComponent::ToggleRagdoll()
 {
 	if (Action == EPlanetAction::Driving) return;
+	RestoreBody();
 	if (Action == EPlanetAction::Ragdoll)
 	{
 		CallEvent(TEXT("Ragdoll_End"));
@@ -485,6 +493,7 @@ void UPlanetCharacterComponent::PoseRider(float Dt)
 	USkeletalMeshComponent* Mesh = Character->GetMesh();
 	const bool bRiding = Action == EPlanetAction::Driving && Vehicle;
 	if (Action == EPlanetAction::Ragdoll) Glide.Time = Glide.Length;
+	if (!Glide.IsActive()) RestoreBody();
 	if (Glide.IsActive())
 	{
 		Glide.Time += Dt;
@@ -493,7 +502,7 @@ void UPlanetCharacterComponent::PoseRider(float Dt)
 		Mesh->SetRelativeLocationAndRotation(Now.GetLocation(), Now.GetRotation());
 	}
 	// The hands leave the controls before the body does, and find them once it is seated.
-	const double Wanted = bRiding && (!Glide.IsActive() || Glide.Share() > 0.6) ? 1.0 : 0.0;
+	const double Wanted = bRiding && (!Glide.IsActive() || Glide.Share() > 0.45) ? 1.0 : 0.0;
 	RiderWeight = FMath::FInterpConstantTo(RiderWeight, Wanted, Dt, 4.0);
 	if (RiderWeight <= 0.0)
 	{
@@ -510,7 +519,9 @@ void UPlanetCharacterComponent::PoseRider(float Dt)
 	const UAnimInstance* Anim = Mesh->GetAnimInstance();
 	if (Anim && Planet->SitAnimation && !(ActionMontage && Anim->Montage_IsPlaying(ActionMontage))) PlayAction(Planet->SitAnimation, 1.f, 0.3f);
 	const APlanetCraft* Craft = Cast<APlanetCraft>(Vehicle);
-	const PlanetRider::FHold Hold = Craft ? PlanetRider::Hold(Craft->Kind, Seat, Craft->GetPartAngle(2)) : PlanetRider::InCar(Seat);
+	PlanetRider::FHold Hold = Craft ? PlanetRider::Hold(Craft->Kind, Seat, Craft->GetPartAngle(2), Craft->GetFootDown()) : PlanetRider::InCar(Seat);
+	// The hands go where the handlebar, the wheel or the stick takes them.
+	for (int32 i = 0; Craft && i < 2; ++i) Hold.Hands[i] = Craft->Held(i, Hold.Hands[i]);
 	const FTransform ToMesh = Vehicle->GetActorTransform().GetRelativeTransform(Mesh->GetComponentTransform());
 	RiderPose = PlanetRider::Pose(Hold, Seat, ToMesh, FMath::SmoothStep(0.0, 1.0, RiderWeight));
 }
@@ -743,8 +754,7 @@ bool UPlanetCharacterComponent::EnterVehicle(APawn* Target)
 		// The sit pose puts the pelvis 42 cm under the capsule centre.
 		Character->SetActorLocationAndRotation(Target->GetActorTransform().TransformPosition(Seat + FVector(0.0, 0.0, 42.0)),
 			Target->GetActorQuat(), false, nullptr, ETeleportType::TeleportPhysics);
-		PlayAction(Planet->SitAnimation, 1.f, 0.45f);
-		// The body crosses from where it stood to the seat; only its capsule is there already.
+		// The body crosses from where it stood to the seat; only its capsule is there already. PoseRider sits it down once it is over the seat.
 		Glide.Start(Stood.GetRelativeTransform(Character->GetActorTransform()),
 			FTransform(Character->GetBaseRotationOffset(), Character->GetBaseTranslationOffset(), Character->GetMesh()->GetRelativeScale3D()));
 	}
@@ -819,6 +829,9 @@ void UPlanetCharacterComponent::ExitVehicle()
 			FTransform(Character->GetBaseRotationOffset(), Character->GetBaseTranslationOffset(), Character->GetMesh()->GetRelativeScale3D()));
 	}
 	Character->SetActorHiddenInGame(false);
+	// The body is still crossing the cabin: its solid limbs would throw the car away at 900 km/h.
+	if (!BodyCollision) BodyCollision = Character->GetMesh()->GetCollisionEnabled();
+	Character->GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Character->SetActorEnableCollision(true);
 	Character->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
 	FallSpeed = 0.0;
@@ -1062,6 +1075,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		// Nor does anything on the head belong in the view of one who looks through its eyes.
 		const APlanetCraft* Boarded = Action == EPlanetAction::Driving ? Cast<APlanetCraft>(Vehicle) : nullptr;
 		Outfit->bEyes = Boarded && Boarded->IsInside();
+		Outfit->bBareHead = Action == EPlanetAction::Driving && Vehicle && !Boarded;   // the sports car and the buggy are low
 		const bool bLoose = !Outfit->bSuited && !Outfit->bEyes;
 		if (Hair.IsValid() && Hair->IsVisible() != bLoose) Hair->SetVisibility(bLoose);
 		Outfit->Air.Density = Around == PlanetHair::EMedium::Vacuum ? 0.0 : Around == PlanetHair::EMedium::Water ? 30.0 : 1.0;
@@ -1388,6 +1402,8 @@ void UPlanetCharacterComponent::UpdateRipples()
 		const double Water = Planet->SeaHeightAt(At);
 		const FVector Velocity = Body->GetVelocity();
 		const double Rising = FVector::DotProduct(Velocity, Up);
+		// Under way a hull leaves a wake, not rings.
+		if (Body != Character && (Velocity - Up * Rising).SizeSquared() > FMath::Square(350.0)) return;
 		const FVector Surface = Planet->GetActorLocation() + Up * (Planet->Radius + Water);
 		Ripples.Touch(Body->GetUniqueID(), Home.InverseTransformPositionNoScale(Surface), Altitude - Water, Size,
 			(Velocity - Up * Rising).Size(), -Rising, Time);

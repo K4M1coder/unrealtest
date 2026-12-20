@@ -9,11 +9,11 @@ PlanetRider::FHold PlanetRider::InCar(const FVector& Seat)
 		Out.Hands[i] = Seat + FVector(46.0, 16.0 * Side, 42.0);
 		Out.Feet[i] = Seat + FVector(70.0, 9.0 * Side, -8.0);
 	}
-	Out.Lean = -6.0;
+	Out.Lean = Seat.Z < 40.0 ? -22.0 : -6.0;   // lying back in a sports car
 	return Out;
 }
 
-PlanetRider::FHold PlanetRider::Hold(EPlanetCraftKind Kind, const FVector& Seat, double Turn)
+PlanetRider::FHold PlanetRider::Hold(EPlanetCraftKind Kind, const FVector& Seat, double Turn, double FootDown)
 {
 	FHold Out = InCar(Seat);
 	auto Both = [](FVector (&To)[2], double X, double Y, double Z, double Middle = 0.0)
@@ -49,7 +49,7 @@ PlanetRider::FHold PlanetRider::Hold(EPlanetCraftKind Kind, const FVector& Seat,
 		break;
 	case EPlanetCraftKind::Helicopter:
 		// Collective on the left of the seat, cyclic between the knees.
-		Out.Hands[0] = FVector(88.0, Seat.Y - 25.0, 100.0);
+		Out.Hands[0] = FVector(82.0, Seat.Y - 25.0, 94.0);
 		Out.Hands[1] = FVector(90.0, Seat.Y + 3.0, 110.0);
 		Both(Out.Feet, 136.0, 10.0, 78.0, Seat.Y);
 		Out.Lean = 2.0;
@@ -74,6 +74,12 @@ PlanetRider::FHold PlanetRider::Hold(EPlanetCraftKind Kind, const FVector& Seat,
 		Both(Out.Feet, 74.0, 12.0, 60.0);
 		Out.Lean = -8.0;
 		break;
+	}
+	if (Kind == EPlanetCraftKind::Bicycle || Kind == EPlanetCraftKind::Motorbike)
+	{
+		// The machine leans 8 degrees that way: the ground is that much nearer.
+		Out.Feet[0] = FMath::Lerp(Out.Feet[0], FVector(Seat.X + 14.0, -36.0, 16.0), FootDown);
+		Out.Lean *= 1.0 - 0.6 * FootDown;
 	}
 	return Out;
 }

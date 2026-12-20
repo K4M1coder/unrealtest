@@ -45,6 +45,8 @@ public:
 	bool bSuited = false;
 	/** Seen through the eyes of the wearer: what is on the head does not show. */
 	bool bEyes = false;
+	/** Under a low roof: the hat comes off, the hair stays. */
+	bool bBareHead = false;
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 

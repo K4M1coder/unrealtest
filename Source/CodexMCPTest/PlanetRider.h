@@ -14,8 +14,8 @@ namespace PlanetRider
 		double Lean = 0.0;    // of the chest, degrees ahead
 	};
 
-	/** Seat: where the pelvis rests. Turn: angle of the cranks of the bicycle, rad. */
-	CODEXMCPTEST_API FHold Hold(EPlanetCraftKind Kind, const FVector& Seat, double Turn);
+	/** Seat: where the pelvis rests. Turn: angle of the cranks of the bicycle, rad. FootDown 1: stopped on two wheels, the left foot on the ground. */
+	CODEXMCPTEST_API FHold Hold(EPlanetCraftKind Kind, const FVector& Seat, double Turn, double FootDown = 0.0);
 	/** A car whose controls are not known: the usual places, from the seat. */
 	CODEXMCPTEST_API FHold InCar(const FVector& Seat);
 

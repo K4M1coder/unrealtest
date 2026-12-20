@@ -108,9 +108,9 @@ FString PlanetActions::HelpText(EPlace Place)
 			{ EAct::Use, TEXT("monter dans un véhicule") }, { EAct::Ragdoll, TEXT("se laisser tomber") }, { EAct::Outfit, TEXT("changer de tenue") },
 			{ EAct::Orbit, TEXT("vue d’orbite") }, { EAct::NewPlanet, TEXT("nouvelle planète") }, { EAct::Home, TEXT("retour au départ") } },
 		{ { EAct::Run, TEXT("nager vite") }, { EAct::Jump, TEXT("remonter") }, { EAct::Crouch, TEXT("plonger") }, { EAct::Use, TEXT("monter à bord") } },
-		{ { EAct::Jump, TEXT("frein à main") }, { EAct::Run, TEXT("accélérer plus") }, { EAct::View, TEXT("vue du conducteur") }, { EAct::Use, TEXT("descendre") } },
+		{ { EAct::Jump, TEXT("frein à main") }, { EAct::Run, TEXT("accélérer plus") }, { EAct::Mode, TEXT("phares") }, { EAct::View, TEXT("vue du conducteur") }, { EAct::Use, TEXT("descendre") } },
 		{ { EAct::Jump, TEXT("monter, cabrer") }, { EAct::Crouch, TEXT("descendre, piquer") }, { EAct::Run, TEXT("pleine puissance") },
-			{ EAct::Mode, TEXT("décoller, se poser (hybride)") }, { EAct::Course, TEXT("cap sur l’astre visé") }, { EAct::View, TEXT("vue du pilote") },
+			{ EAct::Mode, TEXT("hybride : décoller, se poser ; autres : phares") }, { EAct::Course, TEXT("cap sur l’astre visé") }, { EAct::View, TEXT("vue du pilote") },
 			{ EAct::Use, TEXT("descendre") } },
 		{ { EAct::Jump, TEXT("monter") }, { EAct::Crouch, TEXT("descendre") }, { EAct::Run, TEXT("pousser") } } };
 	TArray<FString> Lines;

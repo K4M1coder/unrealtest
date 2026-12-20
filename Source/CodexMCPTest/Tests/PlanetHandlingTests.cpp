@@ -1,0 +1,151 @@
+#include "Misc/AutomationTest.h"
+#include "PlanetFleet.h"
+#include "PlanetHandling.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetHandlingBoatTest, "CodexMCPTest.Handling.Boat", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetHandlingBoatTest::RunTest(const FString&)
+{
+	using namespace PlanetHandling;
+	constexpr double Dt = 1.0 / 60.0;
+	FMotion M;
+	double Bow = 0.0;
+	for (double T = 0.0; T < 40.0; T += Dt) { M = Sail(M, 1.0, 0.0, false, Dt); Bow = FMath::Max(Bow, M.Pitch); }
+	TestTrue(FString::Printf(TEXT("cruises at 50 km/h or so (%.0f)"), M.Ahead), M.Ahead > 1300.0 && M.Ahead < 1600.0);
+	TestTrue(TEXT("planes, flatter than when it climbed on its wave"), Planing(M.Ahead) > 0.95 && M.Pitch < Bow * 0.7 && Bow > 0.06);
+
+	FMotion Turn = M;
+	for (double T = 0.0; T < 8.0; T += Dt) Turn = Sail(Turn, 1.0, 1.0, false, Dt);
+	const double Radius = Turn.Ahead / Turn.Yaw;
+	TestTrue(FString::Printf(TEXT("turns in %.0f m, skidding %.0f cm/s"), Radius / 100.0, Turn.Aside), Radius > 1200.0 && Radius < 6000.0 && Turn.Aside < -80.0);
+	TestTrue(TEXT("leans into the turn and loses way"), Turn.Roll > 0.1 && Turn.Ahead < M.Ahead * 0.95);
+
+	FMotion Coast = M;
+	double Way = 0.0;
+	for (double T = 0.0; T < 5.0; T += Dt) { Coast = Sail(Coast, 0.0, 0.0, false, Dt); Way += Coast.Ahead * Dt; }
+	TestTrue(FString::Printf(TEXT("runs on, engine off (%.0f m, still %.0f)"), Way / 100.0, Coast.Ahead), Way > 2500.0 && Coast.Ahead > 100.0);
+	FMotion Back;
+	for (double T = 0.0; T < 20.0; T += Dt) Back = Sail(Back, -1.0, 1.0, false, Dt);
+	TestTrue(TEXT("backs slowly, the stern going the other way"), Back.Ahead < -200.0 && Back.Ahead > -600.0 && Back.Yaw < 0.0);
+	FMotion Idle;
+	for (double T = 0.0; T < 5.0; T += Dt) Idle = Sail(Idle, 0.0, 1.0, false, Dt);
+	TestTrue(TEXT("the wheel alone does nothing at rest"), FMath::IsNearlyZero(Idle.Yaw, 1.0e-6));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetHandlingHoverTest, "CodexMCPTest.Handling.Helicopter", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetHandlingHoverTest::RunTest(const FString&)
+{
+	using namespace PlanetHandling;
+	constexpr double Dt = 1.0 / 60.0, G = 980.0;
+	auto Fly = [&](FMotion M, double X, double Y, bool bBoost, double Seconds)
+	{
+		for (double T = 0.0; T < Seconds; T += Dt) M = Hover(M, X, Y, 0.0, bBoost, 1.0, 5000.0, G, Dt);
+		return M;
+	};
+	const FMotion Cruise = Fly(FMotion(), 1.0, 0.0, false, 60.0);
+	TestTrue(FString::Printf(TEXT("cruises nose down (%.0f, %.2f)"), Cruise.Ahead, Cruise.Pitch), Cruise.Ahead > 4200.0 && Cruise.Ahead < 5200.0 && Cruise.Pitch < -0.2);
+	TestTrue(TEXT("faster leaning more"), Fly(FMotion(), 1.0, 0.0, true, 60.0).Ahead > 7000.0);
+	const FMotion Stopped = Fly(Cruise, 0.0, 0.0, false, 25.0);
+	TestTrue(FString::Printf(TEXT("hands off, back to a hover (%.0f)"), Stopped.Ahead), FMath::Abs(Stopped.Ahead) < 120.0 && FMath::Abs(Stopped.Aside) < 120.0);
+	const FMotion Spun = Fly(FMotion(), 0.0, 1.0, false, 2.0);
+	TestTrue(TEXT("turns on the spot"), Spun.Yaw > 0.8 && FMath::Abs(Spun.Ahead) < 60.0);
+	const FMotion Turn = Fly(Cruise, 1.0, 1.0, false, 4.0);
+	TestTrue(FString::Printf(TEXT("banks into a turn at speed (%.2f rad/s)"), Turn.Yaw), Turn.Roll > 0.3 && Turn.Yaw > 0.08 && Turn.Yaw < 0.4);
+	// What makes it a helicopter: the nose can turn away from where it goes.
+	FMotion Slow = Fly(FMotion(), 1.0, 0.0, false, 3.0);
+	const FMotion Drift = Fly(Slow, 0.0, 1.0, false, 0.8);
+	TestTrue(FString::Printf(TEXT("keeps its way when the nose turns (%.0f aside)"), Drift.Aside), Drift.Aside < -100.0);
+	FMotion Fall;
+	for (double T = 0.0; T < 1.0; T += Dt) Fall = Hover(Fall, 0.0, 0.0, 1.0, false, 0.0, 5000.0, G, Dt);
+	TestTrue(TEXT("no air, no lift"), Fall.Up < -900.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetHandlingDiveTest, "CodexMCPTest.Handling.Submarine", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetHandlingDiveTest::RunTest(const FString&)
+{
+	using namespace PlanetHandling;
+	constexpr double Dt = 1.0 / 60.0, Bottom = 6000.0;
+	double Tank = 0.0, Depth = PlanetFleet::Afloat;
+	FMotion M;
+	auto Run = [&](double X, double Lift, double Seconds)
+	{
+		for (double T = 0.0; T < Seconds; T += Dt) { M = Dive(M, Tank, X, 0.0, Lift, false, Depth, Bottom - Depth, Dt); Depth -= M.Up * Dt; }
+	};
+	Run(0.0, 0.0, 10.0);
+	TestTrue(TEXT("floats"), FMath::IsNearlyEqual(Depth, PlanetFleet::Afloat, 12.0));
+	Run(0.0, -1.0, 0.5);
+	TestTrue(TEXT("the tanks take their time"), M.Up > -120.0);
+	Run(1.0, -1.0, 5.0);
+	TestTrue(FString::Printf(TEXT("dives nose down (%.0f cm, %.2f)"), Depth, M.Pitch), Depth > 800.0 && M.Pitch < -0.15);
+	Run(0.0, 0.0, 5.0);
+	const double Held = Depth;
+	Run(0.0, 0.0, 10.0);
+	TestTrue(TEXT("holds its depth"), FMath::IsNearlyEqual(Depth, Held, 5.0));
+	Run(0.0, 1.0, 40.0);
+	TestTrue(FString::Printf(TEXT("comes up and does not leap out (%.0f)"), Depth), Depth > 20.0 && Depth < 100.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetHandlingModesTest, "CodexMCPTest.Handling.Modes", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetHandlingModesTest::RunTest(const FString&)
+{
+	using namespace PlanetHandling;
+	TestTrue(TEXT("engines down to hover, back to cruise or ride the cushion"), WantedTilt(true, 0.0) == 1.0 && WantedTilt(true, 4000.0) == 0.0 && WantedTilt(false, 0.0) == 0.0);
+	TestTrue(TEXT("legs out to land, in to fly"), WantsGear(true, 0.0, 200.0) && !WantsGear(true, 0.0, 2000.0) && !WantsGear(true, 3000.0, 200.0) && WantsGear(false, 0.0, 0.0));
+	TestTrue(TEXT("flaps out when slow"), WantedFlaps(1200.0, 1200.0) == 1.0 && WantedFlaps(4000.0, 1200.0) == 0.0);
+
+	const PlanetFleet::FMachine& Car = *PlanetFleet::Find(EPlanetCraftKind::Car);
+	auto Corner = [&](bool bHandbrake)
+	{
+		PlanetFleet::FRoad R;
+		R.Speed = 1800.0;
+		for (int32 i = 0; i < 60; ++i) R = PlanetFleet::Roll(Car, R, 0.5, 1.0, false, 0.0, 0.0, 980.0, 1.0 / 60.0, bHandbrake);
+		return R;
+	};
+	TestTrue(TEXT("the tyres hold in a turn"), FMath::Abs(Corner(false).Slide) < 30.0);
+	TestTrue(FString::Printf(TEXT("the handbrake lets the tail go (%.0f)"), Corner(true).Slide), Corner(true).Slide < -250.0);
+	PlanetFleet::FRoad Stop;
+	Stop.Speed = 2000.0;
+	for (int32 i = 0; i < 20; ++i) Stop = PlanetFleet::Roll(Car, Stop, -1.0, 0.0, false, 0.0, 0.0, 980.0, 1.0 / 60.0);
+	TestTrue(TEXT("dives on its nose when it brakes"), Stop.Nose < -0.02);
+	return true;
+}
+
+// Every part of every machine moves with its control, the way it must.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetHandlingPartsTest, "CodexMCPTest.Handling.Parts", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetHandlingPartsTest::RunTest(const FString&)
+{
+	using namespace PlanetFleet;
+	PlanetHandling::FControls Rest, Right, Pull;
+	Right.Steer = Right.Yaw = Right.Roll = 1.0;
+	Pull.Pitch = 1.0;
+	int32 Moving = 0;
+	for (const EPlanetCraftKind Kind : { EPlanetCraftKind::Boat, EPlanetCraftKind::Plane, EPlanetCraftKind::Hybrid, EPlanetCraftKind::Bicycle,
+		EPlanetCraftKind::Motorbike, EPlanetCraftKind::Car, EPlanetCraftKind::Helicopter, EPlanetCraftKind::Submarine })
+	{
+		const FMachine& M = *Fit(Kind);
+		bool bSpins = false, bObeys = false;
+		for (int32 i = 0; i < M.Turning.Num(); ++i)
+		{
+			const FTurning& P = M.Turning[i];
+			TestTrue(TEXT("hangs on an earlier part"), P.On < i);
+			TestNotNull(FString(P.Mesh), LoadObject<UObject>(nullptr, P.Mesh));
+			bSpins |= P.By == EMove::Road || P.By == EMove::Engine;
+			bObeys |= !Turn(P, Right, 0.0).Equals(Turn(P, Rest, 0.0), 0.01);
+			++Moving;
+			// The trailing edge of the rudders and the propeller of the boat go to the side of the turn.
+			if (P.By == EMove::Yaw || (Kind == EPlanetCraftKind::Boat && P.By == EMove::Steer && P.Axis.Z > 0.9))
+				TestTrue(FString::Printf(TEXT("%s to the right"), P.Mesh), Turn(P, Right, 0.0).RotateVector(-FVector::ForwardVector).Y > 0.2);
+			if (P.By == EMove::Pitch) TestTrue(FString::Printf(TEXT("%s up to raise the nose"), P.Mesh), Turn(P, Pull, 0.0).RotateVector(-FVector::ForwardVector).Z > 0.2);
+		}
+		TestTrue(FString::Printf(TEXT("machine %d has parts that spin and parts that obey"), int32(Kind)), bSpins && bObeys);
+		for (const int32 Grip : M.Grip) TestTrue(TEXT("the hands hold a part"), Grip >= 0 && Grip < M.Turning.Num());
+	}
+	TestTrue(FString::Printf(TEXT("%d parts"), Moving), Moving > 45);
+	return true;
+}
+
+#endif

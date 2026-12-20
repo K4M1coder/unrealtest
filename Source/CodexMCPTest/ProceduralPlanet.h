@@ -328,7 +328,7 @@ public:
 	FVector CarSeat = FVector(-5.0, -38.0, 80.0);
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")
-	FVector SecondCarSeat = FVector(-15.0, -38.0, 45.0);
+	FVector SecondCarSeat = FVector(-15.0, -38.0, 36.0);
 
 	/** Where the driver sits in this vehicle; false when it has no modelled seat. */
 	bool FindSeat(const APawn* Vehicle, FVector& Seat) const;
@@ -341,6 +341,10 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Planet|Vehicles")
 	TArray<APawn*> GetVehiclePawns() const;
+
+	/** Parks the Chaos cars side by side at this direction of the planet; they appear there once the player is near. */
+	UFUNCTION(BlueprintCallable, Category = "Planet")
+	void MoveCars(FVector Direction);
 
 	/** Freezes or wakes a parked vehicle; terrain collision only exists near the player. */
 	void SetVehicleActive(APawn* Vehicle, bool bDriven);

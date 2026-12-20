@@ -89,13 +89,19 @@ b.box(WHITE, (40, 0, 78), (44, 74, 72), bevel=7)
 b.box(DARK, (24, 0, 114), (26, 66, 5), bevel=2, pitch=-28.0)
 both(lambda s: b.tube(METAL, (21, 18 * s, 117), (19.4, 18 * s, 120), 5.2))
 b.box(METAL, (27, 0, 119), (11, 18, 1), bevel=0.3, pitch=-28.0)
-b.ring(DARK, (14, 0, 117), 16.0, 1.5, pitch=60.0)
-b.tube(METAL, (14, 0, 117), (30, 0, 108), 2.0)
-for a in (90, 210, 330):
-    c, n = math.cos(math.radians(a)), math.sin(math.radians(a))
-    b.tube(METAL, (14, 0, 117), (14 + 14 * n * -0.5, 15 * c, 117 + 13 * n), 0.9)
-b.tube(DARK, (34, 34, 108), (30, 35, 124), 1.6)                          # throttle
-b.ball(RED, (30, 35, 126), 3.2)
+b.tube(METAL, (16, 0, 116), (30, 0, 108), 2.0)
+b.box(DARK, (34, 34, 106), (14, 8, 8), bevel=2)                          # throttle box
+helm = Builder()
+helm.ring(DARK, (0, 0, 0), 16.0, 1.5)
+helm.ball(METAL, (0, 0, 0), 3.4, scale=(1, 1, 0.6))
+for a in (0, 120, 240):
+    helm.tube(METAL, (0, 0, 0), (15 * math.cos(math.radians(a)), 15 * math.sin(math.radians(a)), 0), 0.9)
+unreal.GeometryScript_MeshTransforms.transform_mesh(helm.mesh, unreal.Transform(unreal.Vector(0, 0, 0), unreal.Rotator(roll=0, pitch=60, yaw=0), unreal.Vector(1, 1, 1)))
+helm.save('SM_BoatHelm')
+lever = Builder()
+lever.tube(DARK, (34, 34, 108), (34, 35, 125), 1.6)
+lever.ball(RED, (34, 35, 127), 3.2)
+lever.save('SM_Lever', pivot=(34, 34, 108))
 # Windscreen: three panes in a tube frame.
 b.box(GLASS, (66, 0, 133), (0.8, 78, 46), bevel=0, pitch=24.0)
 both(lambda s: b.box(GLASS, (54, 46 * s, 131), (34, 0.8, 42), bevel=0, yaw=-28.0 * s))
@@ -121,14 +127,17 @@ b.ball(LAMP, (300, 8, 103), 3.0)
 b.tube(METAL, (-252, 60, 76), (-252, 60, 176), 1.2)
 b.ball(LAMP, (-252, 60, 178), 3.4)
 # Outboard: bracket, cowl, leg, cavitation plate; the screw is a part of its own.
-b.box(METAL, (-278, 0, 66), (14, 34, 40), bevel=3)
-b.loft(DARK, [oval(-296, 0, z, hy, 1, 2.0) and [(-296 + hx * math.cos(a), hy * math.sin(a), z) for a in [2 * math.pi * k / 32 for k in range(32)]]
+b.box(METAL, (-276, 0, 66), (12, 34, 40), bevel=3)
+motor = Builder()
+motor.tube(METAL, (-282, 0, 44), (-282, 0, 82), 5.0)
+motor.loft(DARK, [oval(-296, 0, z, hy, 1, 2.0) and [(-296 + hx * math.cos(a), hy * math.sin(a), z) for a in [2 * math.pi * k / 32 for k in range(32)]]
               for z, hx, hy in ((78, 18, 13), (84, 24, 18), (108, 27, 20), (126, 24, 18), (134, 15, 11), (136, 3, 3))])
-b.tube(ORANGE, (-322, 0, 112), (-321.5, 0, 112), 9.0)
-b.box(DARK, (-294, 0, 44), (20, 9, 76), bevel=3)
-b.box(DARK, (-304, 0, 22), (44, 24, 2), bevel=0.6)
-b.loft(DARK, [oval(x, 0, 6, r, r) for x, r in ((-306, 4.5), (-298, 6), (-284, 5.5), (-274, 1))])
-b.box(DARK, (-290, 0, -4), (16, 2, 18), bevel=0.6)
+motor.tube(ORANGE, (-322, 0, 112), (-321.5, 0, 112), 9.0)
+motor.box(DARK, (-294, 0, 44), (20, 9, 76), bevel=3)
+motor.box(DARK, (-304, 0, 22), (44, 24, 2), bevel=0.6)
+motor.loft(DARK, [oval(x, 0, 6, r, r) for x, r in ((-306, 4.5), (-298, 6), (-284, 5.5), (-274, 1))])
+motor.box(DARK, (-290, 0, -4), (16, 2, 18), bevel=0.6)
+motor.save('SM_BoatMotor', pivot=(-282, 0, 60))
 b.save('SM_Boat', [((-10, 0, 40), (540, 200, 76))])
 
 # ---------------------------------------------------------------- plane: high wing bush plane, 9.8 m span
@@ -139,14 +148,26 @@ TAIL = [(-400, 170, 7, 13, 2.0), (-260, 160, 25, 30, 2.4), (-160, 150, 42, 49, 3
 b.loft(WHITE, [oval(x, 0, *lerp(TAIL, x)[:3], lerp(TAIL, x)[3]) for x in (-94, -110, -135, -160, -190, -225, -260, -300, -340, -375, -400)])
 # The cabin: floor, sides up to the windows, posts, roof.
 b.box(WHITE, (1, 0, 76), (196, 104, 5), bevel=1)
-both(lambda s: b.side(WHITE, [(-96, 75), (98, 75), (98, 146), (60, 142), (-96, 142)], 54 * s - 1.5, 3))
-both(lambda s: b.box(ORANGE, (1, 55.8 * s, 128), (194, 0.8, 10), bevel=0))
-both(lambda s: b.box(METAL, (-34, 56.2 * s, 119), (10, 1.5, 3), bevel=0.5))       # door handle
+b.side(WHITE, [(-96, 75), (98, 75), (98, 146), (60, 142), (-96, 142)], 52.5, 3)
+b.box(ORANGE, (1, 55.8, 128), (194, 0.8, 10), bevel=0)
+# The pilot's side around the door, which opens on its front edge.
+b.side(WHITE, [(-96, 75), (-22, 75), (-22, 142), (-96, 142)], -55.5, 3)
+b.side(WHITE, [(54, 75), (98, 75), (98, 146), (60, 142), (54, 142)], -55.5, 3)
+b.side(WHITE, [(-22, 75), (54, 75), (54, 82), (-22, 82)], -55.5, 3)
+b.box(ORANGE, (-59, -55.8, 128), (74, 0.8, 10), bevel=0)
+b.box(ORANGE, (76, -55.8, 128), (44, 0.8, 10), bevel=0)
+door = Builder()
+door.side(WHITE, [(-21, 83), (53, 83), (53, 142), (-21, 142)], -55.5, 3)
+door.box(ORANGE, (16, -55.8, 128), (74, 0.8, 10), bevel=0)
+door.box(METAL, (-13, -56.4, 118), (10, 1.5, 3), bevel=0.5)
+door.box(GLASS, (16, -54, 174), (72, 0.8, 62), bevel=0)
+door.pipe(WHITE, [(-20, -54, 142), (-20, -54, 204), (52, -54, 204), (52, -54, 142)], 1.2, sides=8)
+door.save('SM_PlaneDoor', pivot=(54, -55, 130))
 both(lambda s: b.tube(WHITE, (98, 52 * s, 145), (56, 52 * s, 206), 2.4))
 both(lambda s: b.tube(WHITE, (-22, 54 * s, 142), (-22, 54 * s, 206), 2.2))
 b.box(WHITE, (-20, 0, 207), (156, 110, 5), bevel=2)
 b.box(GLASS, (77, 0, 175.5), (0.8, 102, 74), bevel=0, pitch=34.5)
-both(lambda s: b.box(GLASS, (17, 54 * s, 174), (76, 0.8, 62), bevel=0))
+b.box(GLASS, (17, 54, 174), (76, 0.8, 62), bevel=0)
 both(lambda s: b.side(GLASS, [(55, 206), (96, 146), (56, 143)], 54 * s - 0.4, 0.8))
 both(lambda s: b.box(GLASS, (-58, 54 * s, 174), (70, 0.8, 62), bevel=0))
 # Dashboard with its dials, two yokes, pedals, four seats.
@@ -156,9 +177,7 @@ for y in (-38, -27, -16, 6, 20, 34):
         b.tube(METAL, (72.6, y, z), (71.4, y, z), 4.4)
         b.tube(DARK, (71.8, y, z), (71.0, y, z), 3.7)
 for y in (-27, 27):
-    b.tube(DARK, (74, y, 124), (55, y, 128), 1.6)
-    b.box(DARK, (55, y, 128), (3, 20, 4), bevel=1.2)
-    both(lambda s: b.box(DARK, (54, y + 11 * s, 132), (3.4, 4, 13), bevel=1.4))
+    b.tube(DARK, (74, y, 124), (56, y, 128), 1.6)
     both(lambda s: b.box(METAL, (86, y + 10 * s, 88), (3, 8, 12), bevel=0.8, pitch=-25.0))
     b.box(SEAT, (8, y, 95), (46, 42, 13), bevel=4)
     b.box(SEAT, (-18, y, 122), (11, 42, 52), bevel=4, pitch=10.0)
@@ -166,25 +185,57 @@ for y in (-27, 27):
 b.box(SEAT, (-68, 0, 92), (40, 94, 14), bevel=4)
 both(lambda s: b.tube(RED, (70, 4 * s, 120), (64, 4 * s, 121), 1.8))               # throttle and mixture
 # Wings: the tips swept up, ailerons and flaps marked, struts.
-wing = lambda y: foil(92 - 0.012 * abs(y), y, 214 + 0.022 * abs(y), 152 - 0.055 * abs(y), 20 - 0.012 * abs(y))
-b.loft(WHITE, [wing(y) for y in (-430, -300, -150, -56, 0, 56, 150, 300, 430)])
+HINGE = 0.78                                                              # flaps and ailerons: the last part of the chord
+wing = lambda y, start=0.0, end=1.0: piece(92 - 0.012 * abs(y), y, 214 + 0.022 * abs(y), 152 - 0.055 * abs(y), 20 - 0.012 * abs(y), start, end)
+b.loft(WHITE, [wing(-430), wing(-427)] + [wing(y, end=HINGE) for y in (-426.5, -300, -150, -58)] + [wing(-57), wing(0), wing(57)]
+       + [wing(y, end=HINGE) for y in (58, 150, 300, 426.5)] + [wing(427), wing(430)])
+for s, side in ((-1, 'L'), (1, 'R')):
+    for name, paint_, span in (('SM_Flap', WHITE, (60, 120, 190, 254)), ('SM_Aileron', ORANGE, (257, 310, 370, 425))):
+        part = Builder()
+        part.loft(paint_, [wing(s * y, start=HINGE + 0.006) for y in span])
+        part.save(name + side, pivot=(-26.6, 0, 214))
+yoke = Builder()
+yoke.box(DARK, (0, 0, 0), (3, 20, 4), bevel=1.2)
+both(lambda s: yoke.box(DARK, (-1, 11 * s, 4), (3.4, 4, 13), bevel=1.4))
+yoke.tube(DARK, (8, 0, -1.5), (0, 0, 0), 1.8)
+yoke.save('SM_PlaneYoke')
 tip = [(430, 1.0, 0), (462, 0.93, 3), (484, 0.72, 8), (496, 0.36, 14)]
 both(lambda s: b.loft(ORANGE, [[(x if k == 0 else 80 - (80 - x) * k2, y, z + up) for x, y, z in foil(87, s * at, 223.5, 128, 15)] for at, k2, up in tip for k in (1,)]))
-both(lambda s: b.box(DARK, (-38, 175 * s, 219.6), (1.4, 230, 0.8), bevel=0))
-both(lambda s: b.tube(METAL, (34, 54 * s, 88), (30, 252 * s, 217), 3.4))
-both(lambda s: b.tube(METAL, (-12, 54 * s, 92), (-16, 246 * s, 217), 2.6))
+both(lambda s: b.tube(METAL, (61, 54 * s, 79), (57, 252 * s, 217), 3.6))          # one strut a side, ahead of the door
 b.ball(RED, (40, -497, 238), 3.2)
 b.ball(LAMP, (40, 497, 238), 3.2)
 # Tail.
-b.loft(WHITE, [foil(-330 - 0.16 * abs(y), y, 172, 78 - 0.16 * abs(y), 8) for y in (-158, -80, 0, 80, 158)])
-b.loft(ORANGE, [foil(-300 - 0.62 * (z - 176), 0, z, 104 - 0.5 * (z - 176), 8, upright=True) for z in (176, 210, 250, 285, 298)])
+# Elevators turn about x = -374, the rudder about a line that leans back.
+share = lambda y: (374 - 330 - 0.16 * abs(y)) / (78 - 0.16 * abs(y))
+stab = lambda y, start=0.0, end=1.0: piece(-330 - 0.16 * abs(y), y, 172, 78 - 0.16 * abs(y), 8, start, end)
+b.loft(WHITE, [stab(y, end=share(y)) for y in (-158, -80, 0, 80, 158)])
+part = Builder()
+both(lambda s: part.loft(ORANGE, [stab(s * y, start=share(y) + 0.01) for y in (9, 60, 110, 158)]))
+part.tube(METAL, (-374, -9, 172), (-374, 9, 172), 1.0)
+part.save('SM_Elevator', pivot=(-374, 0, 172))
+lean = lambda z: -378.7 - 0.344 * (z - 236)
+fin = lambda z: (-300 - 0.62 * (z - 176), 104 - 0.5 * (z - 176))
+cut = lambda z: (fin(z)[0] - lean(z)) / fin(z)[1]
+b.loft(WHITE, [piece(fin(z)[0], 0, z, fin(z)[1], 8, 0.0, cut(z), upright=True) for z in (174, 210, 250, 285, 298)])
+part = Builder()
+part.loft(ORANGE, [piece(fin(z)[0], 0, z, fin(z)[1], 8, cut(z) + 0.01, 1.0, upright=True) for z in (190, 220, 250, 285, 297)])
+part.save('SM_Rudder', pivot=(-378.7, 0, 236))
 b.ball(RED, (-404, 0, 296), 3.0)
 # Landing gear with fat tyres, tail wheel, exhausts, air intakes, lamp, aerial, step.
 both(lambda s: b.pipe(METAL, [(66, 46 * s, 78), (64, 88 * s, 50), (62, 104 * s, 34)], 4.2))
-both(lambda s: b.ring(DARK, (62, 112 * s, 33), 20.0, 13.0, roll=90.0))
-both(lambda s: b.tube(METAL, (62, 102 * s, 33), (62, 121 * s, 33), 11.0))
-b.ring(DARK, (-372, 0, 12), 7.5, 4.5, roll=90.0)
-b.pipe(METAL, [(-372, 5, 12), (-366, 5, 30), (-350, 0, 150)], 1.8)
+part = Builder()
+part.ring(DARK, (0, 0, 0), 20.0, 13.0, roll=90.0)
+part.tube(METAL, (0, -9.5, 0), (0, 9.5, 0), 11.0)
+for i in range(5):
+    a = 2 * math.pi * i / 5
+    both(lambda s: part.tube(DARK, (7 * math.cos(a), 9.6 * s, 7 * math.sin(a)), (7 * math.cos(a), 10.1 * s, 7 * math.sin(a)), 2.0))
+part.save('SM_PlaneWheel')
+b.tube(METAL, (-352, 0, 58), (-350, 0, 160), 2.2)
+part = Builder()
+part.ring(DARK, (-372, 0, 12), 7.5, 4.5, roll=90.0)
+part.pipe(METAL, [(-372, 6, 12), (-362, 6, 32), (-352, 0, 58)], 1.6)
+part.pipe(METAL, [(-372, -6, 12), (-362, -6, 32), (-352, 0, 58)], 1.6)
+part.save('SM_TailWheel', pivot=(-352, 0, 60))
 both(lambda s: b.pipe(DARK, [(176, 26 * s, 90), (168, 28 * s, 76), (150, 28 * s, 70)], 3.6))
 both(lambda s: b.box(DARK, (235.5, 13 * s, 112), (3, 13, 9), bevel=1.5))
 b.box(DARK, (212, 0, 92), (20, 26, 6), bevel=2)
@@ -218,37 +269,43 @@ b.box(SEAT, (0, 0, 56), (48, 48, 12), bevel=5)
 b.box(SEAT, (-30, 0, 88), (13, 48, 62), bevel=5, pitch=14.0)
 b.box(SEAT, (-41, 0, 124), (10, 26, 16), bevel=4, pitch=14.0)
 both(lambda s: b.box(DARK, (14, 30 * s, 76), (58, 11, 10), bevel=3))
-both(lambda s: b.tube(DARK, (40, 28 * s, 80), (43, 27 * s, 94), 1.7))
-both(lambda s: b.ball(ORANGE, (43, 27 * s, 96), 3.0))
 b.box(DARK, (86, 0, 92), (26, 74, 22), bevel=5, pitch=-14.0)
 both(lambda s: b.box(LAMP, (72.6, 17 * s, 98), (0.8, 25, 12), bevel=0.2, pitch=-14.0))
 both(lambda s: b.box(METAL, (84, 12 * s, 58), (3, 10, 14), bevel=1, pitch=-30.0))
 # Canopy: glass over the well, two hoops, a dark sill.
+glaze = Builder()
 canopy = [(-70, 16, 30), (-52, 34, 50), (-20, 42, 60), (20, 43, 60), (60, 40, 48), (95, 33, 30), (122, 18, 12)]
 arc = lambda x, hy, hz, out=0.0: [(x, (hy + out) * math.cos(math.pi * k / 24), 104 - 0.06 * x + (hz + out) * math.sin(math.pi * k / 24)) for k in range(25)]
 for (x0, y0, z0), (x1, y1, z1) in zip(canopy, canopy[1:]):
     r0, r1 = arc(x0, y0, z0), arc(x1, y1, z1)
     inner0, inner1 = arc(x0, y0, z0, -0.6), arc(x1, y1, z1, -0.6)
-    b.loft(GLASS, [r0 + inner0[::-1], r1 + inner1[::-1]])
+    glaze.loft(GLASS, [r0 + inner0[::-1], r1 + inner1[::-1]])
 for x, hy, hz in (canopy[1], canopy[4]):
-    b.pipe(DARK, arc(x, hy, hz), 1.6, sides=8)
-both(lambda s: b.pipe(DARK, [(x, hy * s, 104 - 0.06 * x) for x, hy, _ in canopy], 2.4, sides=10))
+    glaze.pipe(DARK, arc(x, hy, hz), 1.6, sides=8)
+both(lambda s: glaze.pipe(DARK, [(x, hy * s, 104 - 0.06 * x) for x, hy, _ in canopy], 2.4, sides=10))
+glaze.save('SM_HybridCanopy', pivot=(-68, 0, 112))
 # Stub wings to the two ducted engines.
-both(lambda s: b.loft(HULL, [foil(20 - 0.35 * (abs(y) - 70), s * y, 78, 170 - 0.35 * (abs(y) - 70), 17 - 0.04 * (abs(y) - 70)) for y in (70, 110, 150, 182)]))
+both(lambda s: b.loft(HULL, [foil(20 - 0.35 * (abs(y) - 70), s * y, 78, 170 - 0.35 * (abs(y) - 70), 17 - 0.04 * (abs(y) - 70)) for y in (70, 110, 150, 163)]))
+both(lambda s: b.tube(METAL, (-30, 150 * s, 84), (-30, 172 * s, 84), 7.0))      # trunnions of the engines
 both(lambda s: b.loft(ORANGE, [foil(-5, s * y, 84.8, 26, 1.2) for y in (104, 150)]))
 
 
-def duct(y):
-    outer = [(-12, 32), (-18, 37), (-50, 40), (-120, 40), (-190, 34), (-236, 27)]
-    inner = [(-236, 25), (-190, 29), (-120, 31), (-50, 31), (-18, 30)]
-    b.loft(HULL, [oval(x, y, 78, r, r) for x, r in outer + inner], loop=True)
-    b.loft(METAL, [oval(x, y, 78, r, r) for x, r in ((-44, 8), (-90, 15), (-160, 17), (-215, 12), (-250, 2))])
-    b.ring(LAMP, (-232, y, 78), 21.0, 1.6, pitch=90.0)
-    b.ring(ORANGE, (-28, y, 78), 38.6, 1.2, pitch=90.0)
-
-
-duct(-205)
-duct(205)
+# One engine, drawn about its trunnion: it swings from flight to hover.
+part = Builder()
+outer = [(40, 32), (34, 37), (6, 40), (-30, 38.5), (-60, 28)]
+inner = [(-60, 26), (-30, 31), (6, 32), (34, 31)]
+part.loft(HULL, [oval(x, 0, 0, r, r) for x, r in outer + inner], loop=True)
+part.loft(METAL, [oval(x, 0, 0, r, r) for x, r in ((12, 7), (0, 12), (-30, 14), (-52, 9), (-70, 1.5))])
+for a in (0, 90, 180, 270):
+    part.box(DARK, (-34, -21 * math.sin(math.radians(a)), 21 * math.cos(math.radians(a))), (22, 1.6, 20), bevel=0.4, roll=a)
+part.ring(LAMP, (-58, 0, 0), 21.0, 1.4, pitch=90.0)
+part.ring(ORANGE, (26, 0, 0), 38.0, 1.2, pitch=90.0)
+part.save('SM_Nacelle')
+part = Builder()
+part.pipe(METAL, [(0, 0, 0), (5, 0, -26), (5, 0, -42)], 3.0)
+part.tube(METAL, (0, 0, -6), (14, 0, -26), 1.6)
+part.tube(DARK, (5, 0, -48), (5, 0, -42), 11.0)
+part.save('SM_HybridLeg')
 # Main nozzle, twin fins, lights, lift jets under the belly, short legs.
 b.loft(DARK, [oval(x, 0, 84, a, c, 2.6) for x, a, c in ((-284, 40, 19), (-306, 37, 17), (-306, 32, 13), (-286, 30, 11))])
 b.box(LAMP, (-288, 0, 84), (2, 54, 14), bevel=0.5)
@@ -259,9 +316,7 @@ for s in (-1, 1):
     b.ball(RED if s < 0 else LAMP, (-40, 247 * s, 78), 3.0)
     b.box(DARK, (40, 101 * s, 74), (120, 4, 8), bevel=1.5)
     for x in (-150, 130):
-        b.tube(DARK, (x, 46 * s, 46), (x, 46 * s, 30), 17.0, end=20.0)
-        b.tube(LAMP, (x, 46 * s, 30.5), (x, 46 * s, 29.6), 14.0)
-        b.pipe(METAL, [(x + 24, 60 * s, 48), (x + 30, 80 * s, 14), (x + 30, 82 * s, 3)], 2.8)
-        b.tube(DARK, (x + 30, 82 * s, 0), (x + 30, 82 * s, 4), 10.0)
+        b.tube(DARK, (x + 44, 34 * s, 46), (x + 44, 34 * s, 32), 15.0, end=18.0)
+        b.tube(LAMP, (x + 44, 34 * s, 32.5), (x + 44, 34 * s, 31.6), 13.0)
 b.save('SM_Hybrid', [((0, 0, 72), (560, 190, 70)), ((-100, 0, 78), (200, 480, 66)), ((10, 0, 130), (140, 76, 56))])
 unreal.log('CRAFT done')

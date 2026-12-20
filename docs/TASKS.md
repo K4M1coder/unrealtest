@@ -4,16 +4,16 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**116 / 198 tâches vérifiées.**
+**116 / 200 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 30 / 38 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 10 / 11 |
 | M2 | Déplacements (Apex, escalade, plongée) | 13 / 31 |
-| M3 | Véhicules, orbite et EVA | 5 / 12 |
+| M3 | Véhicules, orbite et EVA | 5 / 13 |
 | M4 | Richesse des environnements | 15 / 25 |
-| M5 | Rendu photoréaliste | 5 / 17 |
+| M5 | Rendu photoréaliste | 5 / 18 |
 | M6 | Performance et finition | 7 / 15 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 30 / 43 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
@@ -121,6 +121,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T180 · Voiture de sport : comportement anormal au demarrage (R90) — D1
 - [!] T181 · Entree atmospherique : calcul juste, effet epousant la forme de l'objet dans le sens du deplacement (R91) — D7 — Corrige (eda5b4a, docs/preuves/T181.md), a juger en jeu par le titulaire
 - [ ] T195 · Sol-orbite plus fluide : montee plus rapide sous le debut de l'espace, images longues (984 ms) a supprimer, rentree de l'hybride (suite de T022) — D7, C12
+- [~] T199 · Véhicules : conduite propre, modes et pièces mobiles de chaque engin, banc d'essai en jeu — D14, D9, D10 **[claude]**
 
 ## M4 — Richesse des environnements
 
@@ -168,7 +169,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T154 · Caustiques près de la surface (terme dans le matériau du terrain, mesuré) — A6, A8 (après T034)
 - [ ] T155 · Cheveux qui flottent visibles sous l’eau : les mèches ne sont pas dans la profondeur, la passe les efface (cartes rigides en attendant) — A5
 - [x] T156 · La pellicule mouillée recouvre les particules de pluie et de neige (matériau gris, erreurs en boucle) — A8
-- [ ] T198 · Blocage rare de la carte graphique au demarrage du paquet (DXGI_ERROR_DEVICE_HUNG, GPUSkinCache, image 1) : 1 lancement sur 12 le 20/12, pilote Intel 32.0.101.8805 ; a reproduire en serie — E15, E5
+- [~] T198 · Blocage rare de la carte graphique au demarrage du paquet (DXGI_ERROR_DEVICE_HUNG, GPUSkinCache, image 1) : 1 lancement sur 12 le 20/12, pilote Intel 32.0.101.8805 ; a reproduire en serie — E15, E5 **[claude]**
+- [ ] T200 · Plantage rare a l'arret : AnimationWarping FootPlacement, PelvisTransformCS.ContainsNaN (4 fois du 17 au 20/12, personnage immobile) ; une heure simulee sans le reproduire (idle_soak.sh) — E15, E5
 
 ## M6 — Performance et finition
 

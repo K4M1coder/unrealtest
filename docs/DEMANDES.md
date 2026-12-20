@@ -151,3 +151,4 @@ cela demande une relecture (T139).
 | D135 | 99 | changement | Objectif de session : continuer les lots (L1 : B9, E14, puis E8, D7, C12, A7, E15) | — | T026, T119 |
 | D136 | 100 | changement | Objectif de session : terminer le projet ; ouvrir et fermer l’éditeur, utiliser le MCP et tout outil nécessaire | — | T027, T091, T092 |
 | D137 | 101 | correction | Grottes : pas de lumière sans source ni de soleil là où il n'entre pas ; mousse, lichen, parois rugueuses ; plantes bioluminescentes pour une pénombre légèrement éclairée | R24 | T197 |
+| D138 | 102 | nouvelle | Vérifier la maniabilité, les déplacements et le comportement de chaque véhicule : caractéristiques, modes de fonctionnement et parties mobiles propres à chacun | R100 | T199 |

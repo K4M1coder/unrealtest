@@ -28,7 +28,7 @@ def scenario():
             continue
         if kind in ('ROADSTER', 'OFFROAD'):
             cars = [v for v in planet.get_vehicle_pawns() if v and not isinstance(v, unreal.PlanetCraft)]
-            craft = cars[KINDS.index(kind) - 8] if len(cars) > KINDS.index(kind) - 8 else None
+            craft = next((v for v in cars if ('offroad' in v.get_class().get_name().lower()) == (kind == 'OFFROAD')), None)
         else:
             craft = next((v for v in planet.get_vehicle_pawns() if kind_of(v) == kind), None)
         if not craft:
@@ -77,10 +77,17 @@ def scenario():
         yield 2.0
         run('HighResShot 1')
         yield 1.0
+        # The controls turned to the right, engine idling: the hands and the moving parts follow.
+        unreal.PlanetInput.simulate(unreal.Vector2D(0.0, 1.0), False, False, False, False, False)
         seat[0] = (25.0, -far * 0.8, 60.0, 100.0)
         yield 1.0
         run('HighResShot 1')
+        yield 0.5
+        seat[0] = (-far * 0.8, -far * 0.7, far * 0.35, 90.0)
+        yield 0.5
+        run('HighResShot 1')
         yield 1.0
+        unreal.PlanetInput.clear_simulation()
         seat[0] = None
         pc.set_view_target_with_blend(craft, 0.0)
         if isinstance(craft, unreal.PlanetCraft):
