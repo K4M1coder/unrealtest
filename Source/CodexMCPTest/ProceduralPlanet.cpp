@@ -1817,6 +1817,7 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		UHierarchicalInstancedStaticMeshComponent* C = NewObject<UHierarchicalInstancedStaticMeshComponent>(this, NAME_None, RF_Transient);
 		C->SetMobility(EComponentMobility::Movable);
 		C->SetStaticMesh(Sp.Mesh);
+		if (Sp.Material) C->SetMaterial(0, Sp.Material);
 		if (UMaterialInterface* Bare = Sp.bMineral ? BarrenRock() : nullptr)
 		{
 			for (int32 m = 0; m < C->GetNumMaterials(); ++m) C->SetMaterial(m, Bare);

@@ -1,5 +1,6 @@
 #include "PlanetReentry.h"
 #include "PlanetMoves.h"
+#include "PlanetWaterCamera.h"
 #include "ProceduralPlanet.h"
 
 #include "Camera/PlayerCameraManager.h"
@@ -173,6 +174,7 @@ void UPlanetReentry::TickComponent(float Dt, ELevelTick TickType, FActorComponen
 	if (Driver && Driver->PlayerCameraManager && !Driver->PlayerCameraManager->FindCameraModifierByClass(UPlanetDiveCamera::StaticClass()))
 	{
 		Driver->PlayerCameraManager->AddNewCameraModifier(UPlanetDiveCamera::StaticClass());
+		Driver->PlayerCameraManager->AddNewCameraModifier(UPlanetWaterCamera::StaticClass());
 	}
 	const FVector Velocity = GetOwner()->GetVelocity();
 	const FVector Body = GetOwner()->GetActorLocation();

@@ -25,6 +25,10 @@ struct FPlanetSpecies
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Species")
 	TObjectPtr<UStaticMesh> Mesh;
 
+	/** Worn instead of the mesh's own material, when set (the same stone, black on a volcano). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Species")
+	TObjectPtr<UMaterialInterface> Material;
+
 	/** 0 = ground cover, 1 = shrubs and stones, 2 = trees and boulders, 3 = dense grass carpet, 4 = far grass. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Species", meta = (ClampMin = 0, ClampMax = 4))
 	int32 Tier = 0;

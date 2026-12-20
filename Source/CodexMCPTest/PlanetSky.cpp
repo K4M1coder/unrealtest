@@ -23,7 +23,7 @@ namespace
 		TEXT("Cloud type of each channel of the cloud pattern, then the alpha (Layout_CloudType)."));
 
 	/** Share of the sunlight an overcast sky takes away. */
-	constexpr float Overcast = 0.65f;
+	constexpr float Overcast = 0.55f;
 	/** Fog density when it is at its thickest, and its colour in full daylight. */
 	constexpr float ThickFog = 0.35f;
 	const FLinearColor FogColour(0.3f, 0.34f, 0.4f);
@@ -61,9 +61,9 @@ void UPlanetSky::FindSky()
 	Grade->Priority = 5.f; // over the map's volume, under the underwater look
 	Grade->BlendWeight = 0.f;
 	Grade->Settings.bOverride_AutoExposureBias = true;
-	Grade->Settings.AutoExposureBias = -0.7f; // or the eye adapts and the dull day looks sunny again
+	Grade->Settings.AutoExposureBias = 0.3f; // the meter reads the pale sky: open up, or the undergrowth goes black
 	Grade->Settings.bOverride_ColorSaturation = true;
-	Grade->Settings.ColorSaturation = FVector4(0.7, 0.7, 0.72, 1.0);
+	Grade->Settings.ColorSaturation = FVector4(0.82, 0.82, 0.85, 1.0);
 	Grade->RegisterComponent();
 }
 

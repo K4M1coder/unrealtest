@@ -363,6 +363,16 @@ FLinearColor FPlanetShape::Weights(const FVector& Dir, double HeightCm, double S
 	double Beach = 1.0 - Smooth(90.0, 260.0, HeightCm + Jitter * 160.0);
 	const double Desert = Smooth(0.60, 0.75, Temperature) * (1.0 - Smooth(0.30, 0.45, Moisture));
 	double Lush = Smooth(0.42, 0.66, Moisture);
+	double Bare = Rock;
+
+	// A volcano keeps its flanks warm: no snow holds there, whatever the altitude; scoria between the outcrops.
+	const double Warm = 1.0 - Smooth(0.80, 0.95, VolcanoDistance(Dir));
+	if (Warm > 0.0)
+	{
+		Snow *= 1.0 - Warm;
+		Lush *= 1.0 - Warm;
+		Bare = FMath::Max(Bare, Warm * (0.55 + 0.45 * Smooth(-0.1, 0.25, Jitter)));
+	}
 
 	// The bed and the edge of a course or a lake: bare shingle and sand, where neither snow nor grass holds.
 	FPlanetHydrology::FWaterAt Water;
@@ -374,7 +384,7 @@ FLinearColor FPlanetShape::Weights(const FVector& Dir, double HeightCm, double S
 	}
 
 	return FLinearColor(
-		float(FMath::Clamp(Rock, 0.0, 1.0)),
+		float(FMath::Clamp(Bare, 0.0, 1.0)),
 		float(FMath::Clamp(Lush, 0.0, 1.0)),
 		float(FMath::Clamp(FMath::Max(Beach, Desert), 0.0, 1.0)),
 		float(FMath::Clamp(Snow, 0.0, 1.0)));
@@ -436,7 +446,7 @@ FLinearColor FPlanetShape::GroundTint(EPlanetBiome Biome)
 	case EPlanetBiome::TropicalForest: return FLinearColor(0.70f, 1.00f, 0.60f);
 	case EPlanetBiome::MountainForest: return FLinearColor(0.82f, 0.90f, 0.85f);
 	case EPlanetBiome::Glacier: return FLinearColor(0.80f, 0.95f, 1.12f);
-	case EPlanetBiome::Volcanic: return FLinearColor(0.11f, 0.09f, 0.085f);
+	case EPlanetBiome::Volcanic: return FLinearColor(0.19f, 0.17f, 0.16f);
 	default: return FLinearColor::White;
 	}
 }

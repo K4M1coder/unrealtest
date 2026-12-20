@@ -151,8 +151,12 @@ ground = lerp(ground, rock * strata * float3(1.02, 0.94, 0.85), rockAmount);
 // A trace of snow weight must not bleach the meadow: it starts to show where the grass thins out.
 float snowAmount = saturate(smoothstep(0.18, 0.6, Snow) - steep * 0.8) * (1.0 - washed);
 // Fresh snow is nearly uniform: keep only a hint of the texture's dark pebbles.
-snow = lerp(float3(0.74, 0.76, 0.80), snow, 0.4);
+snow = lerp(float3(0.74, 0.76, 0.80), snow, 0.25);
 ground = lerp(ground, snow * 1.15, snowAmount);
+
+// A volcano (dark tint) is bare rock and cinder: no blade of grass shows through.
+float volcano = 1.0 - smoothstep(0.30, 0.45, TintRG.x);
+ground = lerp(ground, lerp(0.35, dot(rock, float3(0.3, 0.59, 0.11)), 0.8) * float3(1.0, 0.95, 0.93) * (0.55 + 0.9 * macro), volcano);
 
 // Colour proper to the biome: straw savanna, black scoria, blue ice.
 ground *= float3(TintRG, TintB.x);
@@ -160,7 +164,7 @@ ground *= float3(TintRG, TintB.x);
 // Water and snow (docs/specs/humidite.md): what the place holds (TintB.y), plus what the weather added.
 float water = Forced >= 0.0 ? saturate(Forced) : saturate(TintB.y + Soak);
 water = lerp(water, 0.1, sunk);
-float parched = 1.0 - smoothstep(0.02, 0.1, water);
+float parched = (1.0 - smoothstep(0.02, 0.1, water)) * (1.0 - snowAmount);
 ground = lerp(ground, dot(ground, float3(0.3, 0.59, 0.11)) * float3(1.35, 1.2, 0.98), parched * 0.7);
 ground *= 1.0 - saturate((water - 0.2) / 0.65) * 0.55;
 float level = dot(n, normalize(P));
@@ -195,7 +199,17 @@ puddle *= 1.0 - sunk;
 ground *= 1.0 - puddle * 0.35;
 // Settled snow by stage: dusting, patches, blanket, deep. The forest canopy keeps part of it off the floor.
 float snowDepth;
-float cover = SnowLaw.Mask(SnowCover, level, 0.3 * smoothstep(0.55, 0.95, lush), PT, snowDepth) * (1.0 - washed) * (1.0 - sunk);
+float shelter = 0.3 * smoothstep(0.55, 0.95, lush);
+SnowLaw.Mask(SnowCover, level, shelter, PT, snowDepth);
+// Same law, but the edge follows the ground: thin snow settles between the blades, leaves and stones, whatever stands
+// out stays bare. The last of the cover closes over everything.
+float relief = dot(ground, float3(0.3, 0.59, 0.11));
+relief = saturate(relief / (relief + 0.10));
+float settled = (SnowCover * SnowLaw.Lean(SnowCover, level) * (1.0 - shelter) - SnowLaw.Noise(PT, SnowCover) * 0.9) / 0.1;
+float cover = saturate(settled * lerp(0.16, 1.0, SnowCover * SnowCover) + (0.55 - relief) * 1.8 * (1.0 - SnowCover) * step(0.01, SnowCover));
+cover *= smoothstep(-2.5, 0.5, settled);
+// A volcano's ground (dark tint) is warm: it melts what falls.
+cover *= (1.0 - volcano) * (1.0 - washed) * (1.0 - sunk);
 ground = lerp(ground, snow * 1.15, cover);
 snowAmount = max(snowAmount, cover);
 // Thick snow rounds the ground off: the detail normals fade.
@@ -213,7 +227,7 @@ TRIN(SnowN, 600.0, nN);
 float3 detail = lerp(gN, fN, smoothstep(0.55, 0.95, lush));
 detail = lerp(detail, sN, sandAmount);
 detail = lerp(detail, rN * 1.4, rockAmount);
-detail = lerp(detail, nN * 0.6, snowAmount);
+detail = lerp(detail, nN * 0.4, snowAmount);
 float fade = 1.0 - saturate((dist - 4000.0) / 20000.0) * 0.7;
 NormalOut = normalize(n + detail * 0.9 * fade * (1.0 - 0.8 * smoothing));
 
@@ -223,6 +237,19 @@ Roughness = lerp(Roughness, 0.55, snowAmount);
 Roughness = lerp(Roughness, 0.04, puddle * (1.0 - cover));
 Roughness = lerp(Roughness, 0.9, sunk);
 NormalOut = normalize(lerp(NormalOut, n, puddle * (1.0 - cover)));
+// Lava in the cracks of the volcano: thin ridges of noise, only in some stretches, dull red at the rims, orange inside.
+Glow = 0;
+if (volcano > 0.01)
+{
+    float3 bent = P + 90.0 * (float3(SnowLaw.Value(P / 130.0), SnowLaw.Value(P.yzx / 130.0), SnowLaw.Value(P.zxy / 130.0)) - 0.5);
+    float ridge = abs(SnowLaw.Value(bent / 420.0) - 0.5);
+    float field = smoothstep(0.56, 0.74, SnowLaw.Value(P / 5200.0));
+    float width = 0.012 + 0.02 * SnowLaw.Value(P / 170.0);
+    float hot = (1.0 - smoothstep(0.0, width, ridge)) * field * volcano;
+    float crust = 1.0 - smoothstep(width, width * 4.0, ridge) * 1.0;
+    Glow = (float3(6.0, 1.1, 0.12) * hot * hot + float3(1.2, 0.08, 0.0) * hot) * (0.5 + 0.8 * SnowLaw.Value(P / 23.0));
+    ground = lerp(ground, ground * 0.35, crust * field * volcano);
+}
 return ground;
 '''
 
@@ -247,7 +274,9 @@ MEL.connect_material_expressions(texture_offset, '', texture_position, 'B')
 names = ['P', 'PT', 'N', 'Weights', 'Snow', 'Camera', 'PlanetRadius', 'TintRG', 'TintB', 'Soak', 'SnowCover', 'Forced'] + list(TEXTURES)
 shader = custom(terrain, TERRAIN, names,
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
-                 ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1)], -600, 0)
+                 ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
+                 ('Glow', unreal.CustomMaterialOutputType.CMOT_FLOAT3)], -600, 0)
+MEL.connect_material_property(shader, 'Glow', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
 MEL.connect_material_expressions(position, '', shader, 'P')
 MEL.connect_material_expressions(texture_position, '', shader, 'PT')
 MEL.connect_material_expressions(normal, '', shader, 'N')

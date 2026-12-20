@@ -9,10 +9,11 @@ levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 
 BROAD = '/Game/MWBroadleafForest/Meshes/'
 NORDIC = '/Game/NordicForest/Meshes/SM_'
+BARE = '/Game/Brushify/Materials/Landscape/ProceduralMeshes/Rocks/'
 MEADOW = '/Game/Meadow_Environment_Set/Environment/Foliage/Meshes/SM_'
 
 
-def species(path, tier, biomes, density, scale=(0.8, 1.2), sink=3.0, align=0.5, collision=False):
+def species(path, tier, biomes, density, scale=(0.8, 1.2), sink=3.0, align=0.5, collision=False, material=None):
     mesh = unreal.load_asset(path)
     if not mesh:
         print('MISSING', path)
@@ -27,7 +28,23 @@ def species(path, tier, biomes, density, scale=(0.8, 1.2), sink=3.0, align=0.5, 
     entry.set_editor_property('sink', sink)
     entry.set_editor_property('normal_align', align)
     entry.set_editor_property('collision', collision)
+    if material:
+        entry.set_editor_property('material', material)
     return entry
+
+
+def basalt(i):
+    """The bare rock i, black."""
+    name = 'MI_Basalt_0%d' % i
+    look = unreal.load_asset(FOLDER + '/' + name)
+    if not look:
+        look = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
+            name, FOLDER, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    library = unreal.MaterialEditingLibrary
+    library.set_material_instance_parent(look, unreal.load_asset(BARE + 'Rock_0%d/MI_Rock_0%d' % (i, i)))
+    library.set_material_instance_vector_parameter_value(look, 'AlbedoTint', unreal.LinearColor(0.15, 0.135, 0.13, 0))
+    EAL.save_loaded_asset(look, False)
+    return look
 
 
 def vegetation():
@@ -63,7 +80,7 @@ def vegetation():
         out.append(species(MEADOW + 'maple_bush_0%d' % i, 1, 'Grassland,Forest', 0.12, (0.7, 1.1)))
     out.append(species(BROAD + 'Trees/Beech/SM_BF_TreeBeechSapling_A', 1, 'Forest', 0.6))
     for name in ('A', 'B'):
-        out.append(species(NORDIC + 'Rock_' + name, 1, 'Rock,Desert,Beach', 0.5, (0.5, 1.4), 12.0, 1.0, True))
+        out.append(species(NORDIC + 'Rock_' + name, 1, 'Rock,Beach', 0.5, (0.5, 1.4), 12.0, 1.0, True))
     out.append(species(NORDIC + 'Log_A', 1, 'Forest', 0.08, (0.9, 1.1), 8.0, 1.0, True))
 
     # Trees and boulders (tier 2).
@@ -76,7 +93,7 @@ def vegetation():
     out.append(species(NORDIC + 'Spruce_A', 2, 'Snow,Rock', 0.10, (0.6, 1.0), 25.0, 0.0, True))
     out.append(species(BROAD + 'Trees/Oak/SM_BF_TreeOakLarge_A', 2, 'Grassland', 0.012, (0.7, 1.0), 30.0, 0.0, True))
     out.append(species(NORDIC + 'Birch_A', 2, 'Grassland', 0.03, (0.8, 1.1), 20.0, 0.0, True))
-    out.append(species(NORDIC + 'Rock_F', 2, 'Rock,Desert,Snow', 0.08, (1.0, 2.8), 40.0, 0.8, True))
+    out.append(species(NORDIC + 'Rock_F', 2, 'Rock,Snow', 0.08, (1.0, 2.8), 40.0, 0.8, True))
     out.append(species(BROAD + 'Rocks/SM_BF_RockLarge_A', 2, 'Rock,Grassland', 0.01, (0.7, 1.5), 40.0, 0.6, True))
     out += biome_vegetation()
     return [s for s in out if s]
@@ -124,10 +141,14 @@ def biome_vegetation():
     out.append(species(NORDIC + 'Fern_A', 1, 'MountainForest', 1.0))
     out.append(species(NORDIC + 'Grass_B', 0, 'MountainForest', 8.0, (0.6, 1.0)))
     out.append(species(NORDIC + 'Aspen_A', 2, 'Forest', 0.05, (0.8, 1.1), 20.0, 0.0, True))
-    # Bare ground: volcanic scoria, ice boulders.
-    for name in ('Rock_G', 'Rock_H'):
-        out.append(species(NORDIC + name, 1, 'Volcanic', 0.9, (0.5, 1.6), 12.0, 1.0, True))
-    out.append(species(NORDIC + 'Rock_I', 2, 'Volcanic,Glacier', 0.05, (1.0, 2.5), 40.0, 0.8, True))
+    # Bare ground: no moss on the desert slabs nor on the volcano's blocks; ice boulders.
+    for i in (1, 2):
+        out.append(species(BARE + 'Slab_0%d/S_Cliff_Slab_0%d_Desert' % (i, i), 1, 'Desert', 0.10, (0.3, 1.1), 15.0, 1.0, True))
+    out.append(species(BARE + 'Slab_01/S_Cliff_Slab_01_Desert', 2, 'Desert', 0.012, (1.5, 3.5), 35.0, 0.9, True))
+    for i in (1, 2, 4, 6):
+        out.append(species(BARE + 'Rock_0%d/S_Rock_0%d' % (i, i), 1, 'Volcanic', 0.35, (0.25, 0.9), 15.0, 0.8, True, basalt(i)))
+    out.append(species(BARE + 'Rock_05/S_Rock_05', 2, 'Volcanic', 0.03, (1.0, 2.2), 40.0, 0.8, True, basalt(5)))
+    out.append(species(NORDIC + 'Rock_I', 2, 'Glacier', 0.05, (1.0, 2.5), 40.0, 0.8, True))
     return out
 
 

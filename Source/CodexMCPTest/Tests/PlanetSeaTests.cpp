@@ -1,3 +1,4 @@
+#include "../PlanetWaterCamera.h"
 #include "Misc/AutomationTest.h"
 #include "ProceduralPlanet.h"
 
@@ -49,6 +50,20 @@ bool FPlanetSeagrassTest::RunTest(const FString&)
 	TestTrue(TEXT("thinner as it deepens"), PlanetSea::SeagrassShare(1800.0, 18.0) > 0.0 && PlanetSea::SeagrassShare(1800.0, 18.0) < 1.0);
 	TestEqual(TEXT("frozen sea"), PlanetSea::SeagrassShare(500.0, 0.0), 0.0);
 	TestTrue(TEXT("cold sea is sparse"), PlanetSea::SeagrassShare(500.0, 5.0) < 1.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetWaterCameraTest, "CodexMCPTest.Sea.Camera",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+bool FPlanetWaterCameraTest::RunTest(const FString&)
+{
+	bool bUnder = false;
+	TestEqual(TEXT("well above, nothing moves"), PlanetWaterCamera::Hold(200.0, bUnder), 200.0);
+	TestEqual(TEXT("a wave that comes up lifts the eye"), PlanetWaterCamera::Hold(5.0, bUnder), PlanetWaterCamera::Clear);
+	TestEqual(TEXT("even a little under"), PlanetWaterCamera::Hold(-30.0, bUnder), PlanetWaterCamera::Clear);
+	TestEqual(TEXT("further down it dives"), PlanetWaterCamera::Hold(-80.0, bUnder), -80.0);
+	TestEqual(TEXT("and stays under near the surface"), PlanetWaterCamera::Hold(20.0, bUnder), -PlanetWaterCamera::Clear);
+	TestEqual(TEXT("until it comes out"), PlanetWaterCamera::Hold(60.0, bUnder), 60.0);
 	return true;
 }
 #endif
