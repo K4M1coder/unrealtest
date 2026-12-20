@@ -94,6 +94,10 @@ namespace PlanetDetail
 		static constexpr double MemoryBudgetMB = 12000.0;
 
 		void Update(double FrameMs, double Dt, int32 Instances = 0, int32 Tiles = 0, double MemoryMB = 0.0);
+
+		/** What a frame weighs: its length, except at the screen's pace (60 a second) where the render thread and the card
+		 *  only waited; there the game thread says what it cost, and a frame on time counts as having some room. */
+		static CODEXMCPTEST_API double WeighedFrameMs(double FrameMs, double GameThreadMs);
 	};
 
 	/** A vehicle on the ground at this speed (cm/s) flattens the plants under it. */

@@ -1175,9 +1175,9 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 				CountedInstances = GetInstanceCount();
 				CountedMemoryMB = double(FPlatformMemory::GetStats().UsedPhysical) / (1024.0 * 1024.0);
 			}
-			// What the frame cost, not what it lasted: waiting for the screen at 60 images a second leaves no room on the clock.
-			const double Work = FPlatformTime::ToMilliseconds(FMath::Max3(GGameThreadTime, GRenderThreadTime, RHIGetGPUFrameCycles()));
-			Governor.Update(Work > 0.5 ? FMath::Min(Work, DeltaSeconds * 1000.0) : DeltaSeconds * 1000.0, FMath::Min(DeltaSeconds, 0.1f), CountedInstances, Chunks.Num(), CountedMemoryMB);
+			// The render thread's and the card's times include their wait for the screen: only the game thread is weighed apart.
+			const double GameMs = FPlatformTime::ToMilliseconds(GGameThreadTime);
+			Governor.Update(PlanetDetail::FGovernor::WeighedFrameMs(DeltaSeconds * 1000.0, GameMs), FMath::Min(DeltaSeconds, 0.1f), CountedInstances, Chunks.Num(), CountedMemoryMB);
 		}
 		AttachExplorer();
 		if (!bAdrift) RecenterOnPlayer();
@@ -1818,6 +1818,11 @@ bool AProceduralPlanet::SetCellSolid(FCell& Cell, bool bSolid, double Deadline)
 	Cell.bSolid = bSolid;
 	Cell.bPartly = false;
 	return true;
+}
+
+FVector AProceduralPlanet::GetFrameWork() const
+{
+	return FVector(FPlatformTime::ToMilliseconds(GGameThreadTime), FPlatformTime::ToMilliseconds(GRenderThreadTime), FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
 }
 
 void AProceduralPlanet::UpdateScatter(const FVector& LocalView)

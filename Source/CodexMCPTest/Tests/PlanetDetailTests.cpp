@@ -152,6 +152,23 @@ bool FPlanetReliefTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetWeighedFrameTest, "CodexMCPTest.Detail.WeighedFrame", DetailTestFlags)
+bool FPlanetWeighedFrameTest::RunTest(const FString&)
+{
+	using G = PlanetDetail::FGovernor;
+	// Held to the screen's 60 images a second, the frame is not slow: the render thread and the card only waited (T192).
+	TestTrue(TEXT("at the screen's pace with a light game thread: room to rise"), G::WeighedFrameMs(16.7, 10.8) < G::BudgetMs * 0.9);
+	TestTrue(TEXT("a heavy game thread still counts"), G::WeighedFrameMs(16.7, 19.0) > G::BudgetMs);
+	TestTrue(TEXT("frames longer than the screen's are slow"), G::WeighedFrameMs(20.0, 10.0) > G::BudgetMs);
+	TestTrue(TEXT("free of the screen, a fast frame is fast"), G::WeighedFrameMs(11.0, 9.0) < G::BudgetMs * 0.9);
+	// Fed what a capped screen shows, the governor climbs off its floor.
+	G Governor;
+	Governor.Factor = G::MinFactor;
+	for (int32 i = 0; i < 600; ++i) Governor.Update(G::WeighedFrameMs(16.7, 10.8), 1.0 / 60.0);
+	TestTrue(TEXT("rises off the floor at the screen's pace"), Governor.Factor > G::MinFactor);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetGovernorTest, "CodexMCPTest.Detail.Governor", DetailTestFlags)
 bool FPlanetGovernorTest::RunTest(const FString&)
 {

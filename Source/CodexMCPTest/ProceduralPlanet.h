@@ -471,6 +471,9 @@ public:
 	/** 1 = full detail; lower when the frame budget is exceeded. */
 	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
 	float GetDetailFactor() const { return float(Governor.Factor); }
+	/** What the last frame cost, ms: game thread, render thread, graphics card (what the governor weighs). */
+	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
+	FVector GetFrameWork() const;
 	/** Share of the plants' range kept under the plant budget (1: all). */
 	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
 	float GetPlantShare() const { return float(Governor.Crowd); }

@@ -84,6 +84,15 @@ double PlanetDetail::FallAngleDeg(double Seconds)
 	return 88.0 * FMath::Min(1.0, T * T);
 }
 
+double PlanetDetail::FGovernor::WeighedFrameMs(double FrameMs, double GameThreadMs)
+{
+	// On time to the screen (within 4 %): the render thread and the card measured their wait for it, which says nothing of
+	// their cost (2026-12-20: render 17.9 ms, card 16.6 ms, game thread 10.8 ms, governor stuck at its floor). The game
+	// thread and a share of the frame stand in for the cost; a rise that makes frames late is taken back by Update.
+	if (FrameMs <= BudgetMs * 1.04) return FMath::Max(GameThreadMs, FrameMs * 0.85);
+	return FrameMs;
+}
+
 void PlanetDetail::FGovernor::Update(double FrameMs, double Dt, int32 Instances, int32 Tiles, double MemoryMB)
 {
 	// Too many squares or too much memory weigh like slow frames; memory also trims the plants.
