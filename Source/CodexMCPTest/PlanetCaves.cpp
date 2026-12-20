@@ -30,6 +30,53 @@ namespace
 		S.TintB.Add(FVector2D(Tint.B, Tint.A));
 	}
 
+	/** Upright at a place, turned and leaning a little (radians). */
+	FQuat CaveUpright(const FVector& Up, double Turn, double Lean)
+	{
+		return FQuat(Up, Turn) * FQuat::FindBetweenNormals(FVector::UpVector, Up) * FQuat(FVector::ForwardVector, Lean);
+	}
+
+	/** The relief of the rock: what it takes from the smooth hollow. */
+	struct FCaveRock
+	{
+		float Offset;
+
+		explicit FCaveRock(const PlanetSites::FSite& Site) : Offset(float(Site.Seed & 4095) * 0.37f) {}
+
+		/** Uneven from the mouth, more so inside. */
+		static double Rough(double X) { return FMath::Clamp((X + 150.0) / 800.0, 0.0, 1.0) * CaveEnd(X); }
+
+		/** Point of the vault at an angle from the right hand side: across the axis, and above the floor. */
+		FVector2D Vault(double X, double Angle) const
+		{
+			const double Half = PlanetCaves::HalfWidth(X), High = PlanetCaves::Headroom(X);
+			const double C = FMath::Cos(Angle), S = FMath::Sin(Angle);
+			const FVector P(X, C * Half, S * High);
+			const FVector Seed(Offset, Offset * 0.7f, -Offset);
+			// Bulges and recesses, boulders' worth of knobs, then cracks and the edges of the strata.
+			double In = 0.45 + 0.75 * FMath::PerlinNoise3D(P / 310.0 + Seed) + 0.4 * FMath::PerlinNoise3D(P / 125.0 + Seed);
+			In += 0.22 * (1.0 - 2.0 * FMath::Abs(FMath::PerlinNoise3D(P / 70.0 + Seed)));
+			const double Bed = P.Z / 62.0 + 0.8 * FMath::PerlinNoise3D(P / 400.0 + Seed);
+			In += 0.22 * FMath::SmoothStep(0.55, 0.8, Bed - FMath::FloorToDouble(Bed));
+			const double Pull = Rough(X) * FMath::Min(0.3 * FMath::Min(Half, High), 175.0) * FMath::Clamp(In, 0.0, 1.0);
+			const double Y = C * (Half - Pull);
+			return FVector2D(Y, FMath::Lerp(Bumps(X, Y, Half), High - Pull, S));
+		}
+		/** How far the wall stands on one side, at the floor. */
+		double Side(double X, double Which) const { return FMath::Abs(Vault(X, Which > 0.0 ? 0.0 : PI).X); }
+		/** Height of the uneven floor over the smooth one; rubble banks up against the walls. */
+		double Ground(double X, double Y) const { return Bumps(X, Y, PlanetCaves::HalfWidth(X)); }
+
+	private:
+		double Bumps(double X, double Y, double Half) const
+		{
+			const FVector P(X, Y, Offset * 100.0);
+			const double T = FMath::Min(1.0, FMath::Abs(Y) / FMath::Max(Half, 1.0));
+			// Flat at the threshold: one walks in without a step.
+			return FMath::Clamp((X - 150.0) / 900.0, 0.0, 1.0) * CaveEnd(X) * (20.0 * FMath::PerlinNoise3D(P / 130.0) + 7.0 * FMath::PerlinNoise3D(P / 45.0) + 50.0 * FMath::Pow(T, 4.0));
+		}
+	};
+
 	/** The point between From and To where Past becomes true: false at From, true at To. */
 	FVector CaveEdge(FVector From, FVector To, TFunctionRef<bool(const FVector&)> Past)
 	{
@@ -65,12 +112,12 @@ double PlanetCaves::Floor(double X)
 
 double PlanetCaves::HalfWidth(double X)
 {
-	return (230.0 + 520.0 * CaveBump(X, 3000.0, 900.0) + 330.0 * CaveBump(X, 5400.0, 600.0)) * CaveEnd(X);
+	return (270.0 + 520.0 * CaveBump(X, 3000.0, 900.0) + 330.0 * CaveBump(X, 5400.0, 600.0)) * CaveEnd(X);
 }
 
 double PlanetCaves::Headroom(double X)
 {
-	return (300.0 + 300.0 * CaveBump(X, 3000.0, 900.0) + 200.0 * CaveBump(X, 5400.0, 600.0)) * CaveEnd(X);
+	return (350.0 + 300.0 * CaveBump(X, 3000.0, 900.0) + 200.0 * CaveBump(X, 5400.0, 600.0)) * CaveEnd(X);
 }
 
 bool PlanetCaves::Inside(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height, double Margin)
@@ -81,6 +128,19 @@ bool PlanetCaves::Inside(const PlanetSites::FSite& Site, double Radius, const FV
 	if (W <= 0.0 || FMath::Abs(Y) >= W) return false;
 	const double Z = Height - Site.Level - Floor(P.X);
 	return Z > -Margin && Z < (Headroom(P.X) + Margin) * FMath::Sqrt(1.0 - FMath::Square(Y / W));
+}
+
+bool PlanetCaves::Hollow(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height)
+{
+	if (!Inside(Site, Radius, Dir, Height)) return false;
+	const double X = Site.Where(Radius, Dir).X;
+	const double Y = Site.Where(Radius, Dir).Y - Axis(Site, X), Z = Height - Site.Level - Floor(X);
+	const FCaveRock Rock(Site);
+	if (Z <= Rock.Ground(X, Y)) return false;
+	// Compared with the rock in the same direction from the middle of the floor.
+	const double Half = HalfWidth(X), High = Headroom(X);
+	const FVector2D Wall = Rock.Vault(X, FMath::Atan2(Z / High, Y / Half));
+	return FMath::Square(Y / Half) + FMath::Square(Z / High) < FMath::Square(Wall.X / Half) + FMath::Square(Wall.Y / High);
 }
 
 bool PlanetCaves::Fits(const FPlanetShape& Shape, const PlanetSites::FSite& Site)
@@ -102,7 +162,7 @@ bool PlanetCaves::Fits(const FPlanetShape& Shape, const PlanetSites::FSite& Site
 		if (FMath::Abs(H - Last) > 60.0 || H > 40.0) return false;
 		Last = H;
 	}
-	for (const double Y : { -230.0, 230.0 }) if (FMath::Abs(Ground(0.0, Y)) > 120.0) return false;
+	for (const double Y : { -270.0, 270.0 }) if (FMath::Abs(Ground(0.0, Y)) > 120.0) return false;
 	for (double X = 100.0; X < MouthEnd; X += 100.0) if (Ground(X, Axis(Site, X)) < Floor(X) + 10.0) return false;
 	// Then the hill covers everything.
 	for (double X = MouthEnd; X <= Length + 300.0; X += 100.0)
@@ -121,52 +181,101 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 	Out.Origin = Shape.Surface(Site.Dir);
 	const FVector Up = Site.Dir;
 
-	// Walls: rings of 12 steps across the floor and 20 over the vault.
-	constexpr int32 FloorSteps = 12, VaultSteps = 20, Ring = FloorSteps + VaultSteps;
-	constexpr double Step = 40.0;
-	const int32 Rings = FMath::CeilToInt32(Length / Step) + 1;
-	const float Offset = float(Site.Seed & 4095) * 0.37f;
+	// Walls: rings across the floor and over the vault, fine enough for the relief of the rock.
+	constexpr int32 FloorSteps = 20, VaultSteps = 44, Ring = FloorSteps + VaultSteps;
+	constexpr double Step = 40.0, RingStep = 26.0;
+	const int32 Rings = FMath::CeilToInt32(Length / RingStep) + 1;
+	const FCaveRock Rock(Site);
+	FRandomStream Rng(Site.Seed ^ 0x5ca1e);
+	auto Place = [&](double X, double Y, double Z) { return Site.At(R, X, Axis(Site, X) + Y) * (R + Site.Level + Floor(X) + Z) - Out.Origin; };
+
+	// Glowing mushrooms: patches at the foot of the walls, with gaps left to the dark.
+	struct FPatch { FVector At; FLinearColor Color; };
+	TArray<FPatch> Patches;
+	const FLinearColor Hues[] = { FLinearColor(0.1f, 0.8f, 0.72f), FLinearColor(0.16f, 0.42f, 1.f), FLinearColor(1.f, 0.58f, 0.2f) };
+	int32 Family = Rng.RandRange(0, 2);
+	double Wall = Rng.FRand() < 0.5f ? -1.0 : 1.0;
+	for (double X = 1500.0; X < Length - 500.0; X += Rng.FRandRange(330.0f, 760.0f))
+	{
+		// Mostly from one wall to the other, or a whole side of a hall stays black.
+		if (Rng.FRand() < 0.85f) Wall = -Wall;
+		const double Side = Wall;
+		const double Y = Side * (Rock.Side(X, Side) - Rng.FRandRange(45.0f, 90.0f));
+		const FLinearColor Color = Hues[(Family += Rng.RandRange(1, 2)) % 3];
+		const int32 Count = Rng.RandRange(16, 34);
+		FVector Middle = FVector::ZeroVector;
+		for (int32 i = 0; i < Count; ++i)
+		{
+			const double Turn = Rng.FRand() * 2.0 * PI, Far = 70.0 * FMath::Sqrt(Rng.FRand());
+			const double Mx = X + Far * FMath::Cos(Turn);
+			const double Edge = Rock.Side(Mx, Side) - 12.0;
+			const double My = Side * FMath::Min(FMath::Abs(Y + Far * FMath::Sin(Turn)), Edge);
+			FDecor& D = Out.Decor.AddDefaulted_GetRef();
+			D.Kind = Rng.FRand() < 0.5f ? EDecor::Mushroom : EDecor::TallMushroom;
+			D.Place = FTransform(CaveUpright(Up, Rng.FRand() * 2.0 * PI, Rng.FRandRange(-0.2f, 0.2f)), Place(Mx, My, Rock.Ground(Mx, My) - 2.0));
+			D.Size = FMath::Lerp(0.12, 0.75, FMath::Pow(double(Rng.FRand()), 1.8));   // 4 to 25 cm tall
+			D.Glow = Color;
+			Middle += D.Place.GetLocation() / Count;
+		}
+		FGlow& G = Out.Glows.AddDefaulted_GetRef();
+		G.At = Middle + Up * 45.0;
+		G.Color = Color;
+		G.Reach = 720.0 + 10.0 * Count;
+		Patches.Add({ Middle, Color });
+	}
+
+	// What grows on a point of the rock, and how wet it is.
+	auto Grow = [&](double X, const FVector& P, double Upward, bool bFloor, FLinearColor& C, FLinearColor& Tint)
+	{
+		const FVector Q = P / 90.0 + FVector(Rock.Offset);
+		const double Patchy = FMath::Clamp(0.5 + 1.1 * FMath::PerlinNoise3D(Q) + 0.4 * FMath::PerlinNoise3D(Q * 2.7), 0.0, 1.0);
+		// Moss needs daylight, and holds on what faces up.
+		const double Day = FMath::Square(1.0 - FMath::SmoothStep(700.0, 2200.0, X));
+		C.R = float(FMath::Clamp(Day * (0.55 + 0.6 * Upward) * FMath::SmoothStep(0.35, 0.7, Patchy), 0.0, 1.0));
+		double Lichen = 0.0;
+		Tint = FLinearColor(Hues[0].R, Hues[0].G, Hues[0].B, 0.f);
+		for (const FPatch& Near : Patches)
+		{
+			const double Here = FMath::Exp(-FVector::DistSquared(P, Near.At) / FMath::Square(260.0));
+			if (Here <= Lichen) continue;
+			Lichen = Here;
+			Tint = FLinearColor(Near.Color.R, Near.Color.G, Near.Color.B, 0.f);
+		}
+		C.G = float(FMath::Clamp(Lichen * (0.35 + Patchy), 0.0, 1.0));
+		C.B = bFloor ? float(FMath::Clamp(0.25 + Patchy, 0.0, 1.0)) : 0.f;
+		// Seeping water runs down in streaks.
+		C.A = float(FMath::SmoothStep(0.05, 0.4, double(FMath::PerlinNoise3D(FVector(X / 70.0, Upward * 0.6, Rock.Offset)))));
+	};
+
 	TArray<bool> Above;       // vertices that stand over the ground
-	TArray<FVector> Hearts;
 	FPlanetSection& W = Out.Walls;
 	for (int32 r = 0; r < Rings; ++r)
 	{
-		const double X = FMath::Min(r * Step, Length);
-		const double Middle = Axis(Site, X), Half = HalfWidth(X), High = Headroom(X);
-		// Smooth where it meets the ground, rough inside.
-		const double Rough = FMath::Clamp((X - MouthEnd + 400.0) / 800.0, 0.0, 1.0) * CaveEnd(X);
-		auto Vault = [&](double Angle)
-		{
-			const FVector Q(X / 260.0, FMath::Cos(Angle) * Half / 260.0, FMath::Sin(Angle) * High / 260.0 + Offset);
-			const double Bulge = 0.5 + 0.35 * FMath::PerlinNoise3D(Q) + 0.2 * FMath::PerlinNoise3D(Q * 3.1);
-			return 1.0 - Rough * 0.22 * FMath::Clamp(Bulge, 0.0, 1.0);
-		};
-		const double Right = Half * Vault(0.0), Left = -Half * Vault(PI);
+		const double X = FMath::Min(r * RingStep, Length);
+		const double Right = Rock.Side(X, 1.0), Left = -Rock.Side(X, -1.0);
 		for (int32 k = 0; k < Ring; ++k)
 		{
 			double Y, Z;
-			if (k < FloorSteps)
+			const bool bFloor = k < FloorSteps;
+			if (bFloor)
 			{
-				const double T = double(k) / FloorSteps;
-				Y = FMath::Lerp(Left, Right, T);
-				Z = k == 0 ? 0.0 : Rough * 14.0 * FMath::PerlinNoise3D(FVector(X / 120.0, Y / 120.0, Offset));
+				Y = FMath::Lerp(Left, Right, double(k) / FloorSteps);
+				Z = Rock.Ground(X, Y);
 			}
 			else
 			{
-				const double Angle = PI * double(k - FloorSteps) / VaultSteps;
-				const double Pull = Vault(Angle);
-				Y = Half * FMath::Cos(Angle) * Pull;
-				Z = High * FMath::Sin(Angle) * Pull;
+				const FVector2D V = Rock.Vault(X, PI * double(k - FloorSteps) / VaultSteps);
+				Y = V.X;
+				Z = V.Y;
 			}
-			const FVector Dir = Site.At(R, X, Middle + Y);
-			const double H = Site.Level + Floor(X) + Z;
-			// Bare rock, sand gathered on the floor.
-			const FLinearColor C = k < FloorSteps && k > 0 ? FLinearColor(0.45f, 0.f, 0.55f, 0.f) : FLinearColor(1.f, 0.f, 0.f, 0.f);
-			CaveVertex(W, Dir * (R + H) - Out.Origin, FVector::ZeroVector, C, FLinearColor(1.f, 1.f, 1.f, 0.f));
-			Above.Add(X < MouthEnd + 400.0 && H > Shape.Height(Dir) + 1.0);
+			const FVector P = Place(X, Y, Z);
+			const double Upward = bFloor ? 1.0 : FMath::Max(0.0, 1.0 - 1.6 * double(k - FloorSteps) / VaultSteps * (1.0 - double(k - FloorSteps) / VaultSteps) * 4.0);
+			FLinearColor C, Tint;
+			Grow(X, P, Upward, bFloor, C, Tint);
+			CaveVertex(W, P, FVector::ZeroVector, C, Tint);
+			const FVector At = P + Out.Origin;
+			Above.Add(X < MouthEnd + 400.0 && At.Size() - R > Shape.Height(At.GetSafeNormal()) + 1.0);
 		}
-		const FVector Dir = Site.At(R, X, Middle);
-		Hearts.Add(Dir * (R + Site.Level + Floor(X) + High * 0.4) - Out.Origin);
 	}
 	// The last vertices out in the open come back to the line where the wall meets the ground.
 	auto Aloft = [&](const FVector& P)
@@ -193,12 +302,18 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 		for (int32 k = 0; k < Ring; ++k)
 		{
 			const int32 A = r * Ring + k, B = r * Ring + (k + 1) % Ring, C = A + Ring, D = B + Ring;
-			const FVector Towards = (Hearts[r] + Hearts[r + 1]) * 0.5 - (W.Vertices[A] + W.Vertices[D]) * 0.5;
+			// Always the same turn, facing in: an overhang may look away from the middle, it must not be flipped.
 			// The tunnel stops where it would come out of the ground: the edge of the mouth.
-			if (!(Above[A] && Above[B] && Above[C])) CaveTriangle(W, A, B, C, Towards);
-			if (!(Above[B] && Above[D] && Above[C])) CaveTriangle(W, B, D, C, Towards);
+			if (!(Above[A] && Above[B] && Above[C])) W.Triangles.Append({ A, B, C });
+			if (!(Above[B] && Above[D] && Above[C])) W.Triangles.Append({ B, D, C });
 		}
 	}
+	// The far end is closed.
+	const int32 LastRing = (Rings - 1) * Ring;
+	const int32 Tip = W.Vertices.Num();
+	const FLinearColor LastColor = W.Colors[LastRing];
+	CaveVertex(W, Place(Length + 10.0, 0.0, 10.0), FVector::ZeroVector, LastColor, FLinearColor(0.f, 0.f, 0.f, 0.f));
+	for (int32 k = 0; k < Ring; ++k) W.Triangles.Append({ LastRing + k, LastRing + (k + 1) % Ring, Tip });
 	for (int32 t = 0; t + 2 < W.Triangles.Num(); t += 3)
 	{
 		const int32 A = W.Triangles[t], B = W.Triangles[t + 1], C = W.Triangles[t + 2];
@@ -224,14 +339,14 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 			FLinearColor C, Tint;
 			CaveGroundLook(Shape, Dir, H, N, C, Tint);
 			CaveVertex(G, Dir * (R + H - 2.0) - Out.Origin, N, C, Tint);
-			Hole.Add(Inside(Site, R, Dir, H));
+			Hole.Add(Hollow(Site, R, Dir, H));
 		}
 	}
 	// Likewise for the ground: its edge follows the mouth instead of the grid.
 	auto Open = [&](const FVector& P)
 	{
 		const FVector Dir = (P + Out.Origin).GetSafeNormal();
-		return Inside(Site, R, Dir, Shape.Height(Dir));
+		return Hollow(Site, R, Dir, Shape.Height(Dir));
 	};
 	const TArray<FVector> Flat = G.Vertices;
 	for (int32 i = 0; i < Flat.Num(); ++i)
@@ -257,8 +372,93 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 		}
 	}
 
-	for (const double X : { 3000.0, 5400.0 })
+
+	// Stalactites, stalagmites, and pillars where they met.
+	FPlanetSection& K = Out.Columns;
+	auto Spike = [&](double X, double Y, double From, double To, double Wide, double Tip, bool bBlunt = false)
 	{
-		Out.Lights.Add(Site.At(R, X, Axis(Site, X)) * (R + Site.Level + Floor(X) + Headroom(X) * 0.6) - Out.Origin);
+		constexpr int32 Sides = 9, Steps = 9;
+		const int32 First = K.Vertices.Num();
+		const float Own = Rng.FRand() * 100.f;
+		for (int32 i = 0; i <= Steps; ++i)
+		{
+			const double T = double(i) / Steps;
+			for (int32 j = 0; j < Sides; ++j)
+			{
+				const double A = 2.0 * PI * j / Sides;
+				const double Knot = 1.0 + 0.35 * FMath::PerlinNoise3D(FVector(FMath::Cos(A), FMath::Sin(A), T * 5.0 + Own)) + 0.12 * FMath::Sin(T * 23.0 + Own);
+				// Drops build a blunt stalagmite under a slender stalactite.
+				const double Shape01 = bBlunt ? 1.0 - FMath::Sqrt(FMath::Max(0.0, 1.0 - T)) * (1.0 - 0.45 * T) : FMath::Pow(T, 0.6);
+				const double Radius = FMath::Lerp(Wide, Tip, Shape01) * Knot;
+				const FVector P = Place(X + Radius * FMath::Cos(A), Y + Radius * FMath::Sin(A), FMath::Lerp(From, To, T));
+				FLinearColor C, Tint;
+				Grow(X, P, 0.3, false, C, Tint);
+				C.A = 1.f;   // they drip
+				CaveVertex(K, P, (Site.Forward * FMath::Cos(A) + Site.Right() * FMath::Sin(A)), C, Tint);
+			}
+		}
+		for (int32 i = 0; i < Steps; ++i)
+		{
+			for (int32 j = 0; j < Sides; ++j)
+			{
+				const int32 A = First + i * Sides + j, B = First + i * Sides + (j + 1) % Sides, C = A + Sides, D = B + Sides;
+				const FVector Outward = K.Normals[A] + K.Normals[B];
+				CaveTriangle(K, A, B, C, Outward);
+				CaveTriangle(K, B, D, C, Outward);
+			}
+		}
+		++Out.Concretions;
+	};
+	for (int32 i = 0; i < 70; ++i)
+	{
+		const double X = Rng.FRandRange(1900.0f, float(Length - 500.0));
+		const double Angle = Rng.FRandRange(0.2f, 0.8f) * PI;
+		const FVector2D Root = Rock.Vault(X, Angle);
+		const double Ground = Rock.Ground(X, Root.X), Gap = Root.Y - Ground;
+		const bool bAside = FMath::Abs(Root.X) > 130.0;
+		if (bAside && Gap > 120.0 && Gap < 420.0 && Rng.FRand() < 0.18f)
+		{
+			Spike(X, Root.X, Root.Y + 15.0, Ground + Gap * 0.45, 34.0, 13.0);
+			Spike(X, Root.X, Ground - 10.0, Ground + Gap * 0.5, 38.0, 12.0);
+			continue;
+		}
+		// Over the path they stop above the head.
+		const double Room = bAside ? Gap * 0.75 : Gap - 235.0;
+		const double Long = FMath::Min(Rng.FRandRange(35.0f, 190.0f), Room);
+		if (Long > 25.0) Spike(X, Root.X, Root.Y + 12.0, Root.Y - Long, 7.0 + Long * 0.11, 1.2);
+		if (bAside && Rng.FRand() < 0.6f) Spike(X, Root.X, Ground - 10.0, Ground + FMath::Min(Long * 0.6, Gap * 0.4), 14.0 + Long * 0.13, 0.5, true);
 	}
+
+	// Rubble fallen from the vault, pebbles everywhere, ferns under the porch.
+	auto Lay = [&](EDecor Kind, double X, double Y, double Sink, double Size)
+	{
+		FDecor& D = Out.Decor.AddDefaulted_GetRef();
+		D.Kind = Kind;
+		D.Place = FTransform(CaveUpright(Up, Rng.FRand() * 2.0 * PI, Kind == EDecor::Stone ? Rng.FRandRange(-0.5f, 0.5f) : 0.0), Place(X, Y, Rock.Ground(X, Y) - Sink));
+		D.Size = Size;
+	};
+	for (int32 i = 0; i < 90; ++i)
+	{
+		const double X = Rng.FRandRange(500.0f, float(Length - 400.0)), Side = Rng.FRand() < 0.5f ? -1.0 : 1.0;
+		const double Size = FMath::Lerp(0.08, 0.6, FMath::Pow(double(Rng.FRand()), 2.5));   // of a rock 1.7 m wide
+		const double Edge = Rock.Side(X, Side) - 15.0;
+		const double Near = FMath::Min(Edge, 60.0 + 100.0 * Size);
+		Lay(EDecor::Stone, X, Side * FMath::Lerp(Near, Edge, FMath::Sqrt(Rng.FRand())), 20.0 * Size, Size);
+	}
+	for (int32 i = 0; i < 70; ++i)
+	{
+		const double X = Rng.FRandRange(300.0f, float(Length - 400.0)), Side = Rng.FRand() < 0.5f ? -1.0 : 1.0;
+		Lay(EDecor::Pebbles, X, Side * Rng.FRand() * (Rock.Side(X, Side) - 25.0), 0.5, Rng.FRandRange(0.6f, 1.5f));
+	}
+	for (int32 i = 0; i < 12; ++i)
+	{
+		const double X = Rng.FRandRange(650.0f, 1500.0f), Side = i & 1 ? -1.0 : 1.0;
+		Lay(EDecor::Fern, X, Side * (Rock.Side(X, Side) - Rng.FRandRange(10.0f, 60.0f)), 2.0, Rng.FRandRange(0.35f, 0.75f));
+	}
+}
+
+double PlanetCaves::Daylight(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height)
+{
+	if (!Inside(Site, Radius, Dir, Height, 60.0)) return 1.0;
+	return 1.0 - FMath::SmoothStep(500.0, 2150.0, Site.Where(Radius, Dir).X);
 }

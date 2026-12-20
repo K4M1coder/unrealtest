@@ -26,15 +26,45 @@ namespace PlanetCaves
 	/** Whether the point at Height (cm above sea level) over Dir is in the hollow, widened by Margin. */
 	CODEXMCPTEST_API bool Inside(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height, double Margin = 0.0);
 
+	/** The same, up to the uneven rock that the walls are made of. */
+	CODEXMCPTEST_API bool Hollow(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height);
+
 	/** Whether the hill can hold the cave whose mouth is at Site.Dir, entered along Site.Forward. */
 	CODEXMCPTEST_API bool Fits(const FPlanetShape& Shape, const PlanetSites::FSite& Site);
+
+	/** Daylight left at a point, 1 outside to 0 in the depths: the sky must not shine through the rock. */
+	CODEXMCPTEST_API double Daylight(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height);
+
+	/** What lies on the floor of a cave. */
+	enum class EDecor : uint8 { Mushroom, TallMushroom, Stone, Pebbles, Fern, Count };
+	struct FDecor
+	{
+		EDecor Kind = EDecor::Stone;
+		FTransform Place;                        // from Origin, scale 1
+		double Size = 1.0;                       // scale of the mesh
+		FLinearColor Glow = FLinearColor::Black; // of a mushroom
+	};
+	/** Light left at a distance from a patch: (1 - (distance / Reach)^2) ^ GlowFalloff. */
+	constexpr double GlowFalloff = 2.5;
+
+	/** The light of one patch of glowing mushrooms: never one without them. */
+	struct FGlow
+	{
+		FVector At = FVector::ZeroVector;        // from Origin
+		FLinearColor Color = FLinearColor::White;
+		double Reach = 500.0;                    // cm
+	};
 
 	struct FMesh
 	{
 		FVector Origin = FVector::ZeroVector;    // planet space; the vertices count from it
+		// Colours of the walls and concretions: R moss, G glowing lichen, B sand, A water; the tint is the lichen's colour.
 		FPlanetSection Walls;                    // seen from inside
+		FPlanetSection Columns;                  // stalactites, stalagmites and pillars
 		FPlanetSection Patch;                    // the ground around the mouth, finer than the squares, with the hole
-		TArray<FVector> Lights;                  // in the chambers, from Origin
+		TArray<FDecor> Decor;
+		TArray<FGlow> Glows;
+		int32 Concretions = 0;
 	};
 	CODEXMCPTEST_API void Build(const FPlanetShape& Shape, const PlanetSites::FSite& Site, FMesh& Out);
 }

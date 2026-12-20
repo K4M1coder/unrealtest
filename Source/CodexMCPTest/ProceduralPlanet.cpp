@@ -157,7 +157,8 @@ namespace
 
 	/** Opens a fine square of ground over the mouths of the caves: the quads that reach into the hollow go, and the
 	 *  walls of the skirt that would hang into it (PlanetCaves::FMesh::Patch fills in around the hole). */
-	void OpenCaves(FPlanetSection& Land, const FPlanetShape& Shape, const FPlanetKey& Key, const FVector& Center, double SkirtDepth, PlanetSites::FAtlas& Atlas)
+	/** From: where each vertex stands at the coarser level, kept in step with the vertices. */
+	void OpenCaves(FPlanetSection& Land, TArray<FVector>& From, const FPlanetShape& Shape, const FPlanetKey& Key, const FVector& Center, double SkirtDepth, PlanetSites::FAtlas& Atlas)
 	{
 		const double Size = KeySize(Key, Shape.Radius);
 		if (Size / LandQuads > PlanetCaves::LargestQuad) return;
@@ -168,6 +169,7 @@ namespace
 		const int32 Grid = (LandQuads + 1) * (LandQuads + 1);
 		TArray<int32> Kept;
 		Kept.Reserve(Land.Triangles.Num());
+		TArray<FIntPoint> Cut;
 		for (int32 t = 0; t + 2 < Land.Triangles.Num(); t += 3)
 		{
 			const FVector A = Land.Vertices[Land.Triangles[t]] + Center, B = Land.Vertices[Land.Triangles[t + 1]] + Center, C = Land.Vertices[Land.Triangles[t + 2]] + Center;
@@ -187,6 +189,34 @@ namespace
 				}
 			}
 			if (!bOpen) Kept.Append({ Land.Triangles[t], Land.Triangles[t + 1], Land.Triangles[t + 2] });
+			else for (int32 e = 0; e < 3; ++e) Cut.Emplace(Land.Triangles[t + e], Land.Triangles[t + (e + 1) % 3]);
+		}
+		// A hem along the cut: wide squares lie a few centimetres over the fine ground, and one saw under them.
+		constexpr double Hem = 15.0;
+		TSet<FIntPoint> Left;
+		for (int32 t = 0; t + 2 < Kept.Num(); t += 3)
+		{
+			for (int32 e = 0; e < 3; ++e) Left.Add(FIntPoint(Kept[t + e], Kept[t + (e + 1) % 3]));
+		}
+		TMap<int32, int32> Below;
+		auto Lower = [&](int32 V)
+		{
+			if (const int32* Known = Below.Find(V)) return *Known;
+			const FVector P = Land.Vertices[V], N = Land.Normals[V], F = From[V], Down = -Hem * (P + Center).GetSafeNormal();
+			const FLinearColor C = Land.Colors[V];
+			const FVector2D RG = Land.TintRG[V], B = Land.TintB[V];
+			Land.Normals.Add(N);
+			Land.Colors.Add(C);
+			Land.TintRG.Add(RG);
+			Land.TintB.Add(B);
+			From.Add(F + Down);
+			return Below.Add(V, Land.Vertices.Add(P + Down));
+		};
+		for (const FIntPoint& E : Cut)
+		{
+			if (!Left.Contains(FIntPoint(E.Y, E.X))) continue;
+			const int32 A = Lower(E.X), B = Lower(E.Y);
+			Kept.Append({ E.X, E.Y, A, E.Y, B, A });
 		}
 		Land.Triangles = MoveTemp(Kept);
 	}
@@ -239,7 +269,7 @@ namespace
 				Tint.A = PlanetWetness::ShoreBaseline(Shape.Climate(Dirs[I], Heights[I]), Here, Heights[I]);
 			});
 		Data->LandFrom = PlanetDetail::ParentShape(Data->Land.Vertices, LandQuads);
-		if (Atlas) OpenCaves(Data->Land, Shape, Key, Data->Center, Size * 0.04 + 200.0, *Atlas);
+		if (Atlas) OpenCaves(Data->Land, Data->LandFrom, Shape, Key, Data->Center, Size * 0.04 + 200.0, *Atlas);
 
 		if (MinHeight < 60.0)
 		{
@@ -1105,7 +1135,9 @@ bool AProceduralPlanet::LeaveMark(int32 Source, const FVector& World, const FVec
 	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(World);
 	const FVector Dir = Local.GetSafeNormal();
 	// Only soft ground keeps a print: snow (A) and sand (B).
-	const FLinearColor Ground = Shape.Weights(Dir, Shape.Height(Dir), 1.0);
+	const double Height = Shape.Height(Dir);
+	if (Local.Size() - Shape.Radius < Height - 100.0) return false;   // in a cave: the snow lies on the hill above
+	const FLinearColor Ground = Shape.Weights(Dir, Height, 1.0);
 	if (Ground.A < 0.3f && Ground.B < 0.3f) return false;
 	const int32 Slot = Trails.Add(Source, Local, Size, Spacing);
 	if (Slot == INDEX_NONE) return false;

@@ -67,7 +67,6 @@ bool FPlanetCavesMeshTest::RunTest(const FString&)
 	FMesh Mesh;
 	Build(Shape, Site, Mesh);
 	TestTrue(TEXT("walls and ground"), Mesh.Walls.Triangles.Num() > 3000 && Mesh.Patch.Triangles.Num() > 3000);
-	TestTrue(TEXT("light in the chambers"), Mesh.Lights.Num() >= 2);
 	int32 Away = 0, Aloft = 0;
 	const FPlanetSection& W = Mesh.Walls;
 	for (int32 t = 0; t + 2 < W.Triangles.Num(); t += 3)
@@ -82,17 +81,142 @@ bool FPlanetCavesMeshTest::RunTest(const FString&)
 		if (Face.Size() > 1.0 && X < Length - 700.0 && FVector::DotProduct(Face, Heart - M) < 0.0) ++Away;
 		if (M.Size() - R > Shape.Height(Dir) + 15.0) ++Aloft;
 	}
-	TestTrue(FString::Printf(TEXT("%d of %d faces turned away"), Away, W.Triangles.Num() / 3), Away < W.Triangles.Num() / 3 / 50);
+	TestTrue(FString::Printf(TEXT("%d of %d faces turned away"), Away, W.Triangles.Num() / 3), Away < W.Triangles.Num() / 3 / 20);
 	TestEqual(TEXT("no wall above the ground"), Aloft, 0);
-	// The patch is open over the hollow.
+	// No hole in the rock: each side of a triangle is shared with a neighbour turned the same way.
+	TSet<FIntPoint> Sides;
+	for (int32 t = 0; t + 2 < W.Triangles.Num(); t += 3)
+	{
+		for (int32 e = 0; e < 3; ++e) Sides.Add(FIntPoint(W.Triangles[t + e], W.Triangles[t + (e + 1) % 3]));
+	}
+	int32 Torn = 0;
+	for (const FIntPoint& E : Sides)
+	{
+		const double X = Site.Where(R, (W.Vertices[E.X] + Mesh.Origin).GetSafeNormal()).X;
+		if (X > MouthEnd + 450.0 && X < Length - 100.0 && !Sides.Contains(FIntPoint(E.Y, E.X))) ++Torn;
+	}
+	TestEqual(TEXT("torn sides in the walls"), Torn, 0);
+	// The mouth is no perfect arch: its rock is uneven too.
+	double Least = 1.0e30, Most = 0.0;
+	for (double A = 0.5; A < 2.6; A += 0.1)
+	{
+		double Far = 0.0;
+		while (Far < 500.0 && Hollow(Site, R, Site.At(R, 700.0, Axis(Site, 700.0) + Far * FMath::Cos(A)), Site.Level + Floor(700.0) + Far * FMath::Sin(A))) Far += 2.0;
+		const double Smooth = 1.0 / FMath::Sqrt(FMath::Square(FMath::Cos(A) / HalfWidth(700.0)) + FMath::Square(FMath::Sin(A) / Headroom(700.0)));
+		Least = FMath::Min(Least, Smooth - Far);
+		Most = FMath::Max(Most, Smooth - Far);
+	}
+	TestTrue(FString::Printf(TEXT("the rock of the mouth varies by %.0f cm"), Most - Least), Most - Least >= 25.0);
+	// The patch, laid 2 cm under the ground, is open over the hollow. Lower, one would probe under the lip of the arch.
 	int32 Closed = 0;
 	const FPlanetSection& G = Mesh.Patch;
 	for (int32 t = 0; t + 2 < G.Triangles.Num(); t += 3)
 	{
 		const FVector M = (G.Vertices[G.Triangles[t]] + G.Vertices[G.Triangles[t + 1]] + G.Vertices[G.Triangles[t + 2]]) / 3.0 + Mesh.Origin;
-		if (Inside(Site, R, M.GetSafeNormal(), M.Size() - R, -15.0)) ++Closed;
+		// The edge is drawn with triangles 40 cm wide: what counts is ground further than 15 cm over the void.
+		bool bOver = true;
+		for (int32 k = 0; k < 8; ++k)
+		{
+			const FVector2D Near = Site.Where(R, M.GetSafeNormal()) + 15.0 * FVector2D(FMath::Cos(k * PI / 4.0), FMath::Sin(k * PI / 4.0));
+			const FVector Dir = Site.At(R, Near.X, Near.Y);
+			bOver &= Hollow(Site, R, Dir, Shape.Height(Dir));
+		}
+		if (bOver) ++Closed;
 	}
 	TestEqual(TEXT("no ground across the mouth"), Closed, 0);
+	return true;
+}
+
+// No daylight in the depths, no light without its mushrooms, dark stretches between them.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetCavesLightTest, "CodexMCPTest.Caves.Light", PlanetCavesTests::Flags)
+bool FPlanetCavesLightTest::RunTest(const FString&)
+{
+	using namespace PlanetCaves;
+	PlanetSites::FSite Site;
+	if (!TestTrue(TEXT("found"), PlanetCavesTests::Find(Site))) return false;
+	const FPlanetShape& Shape = PlanetCavesTests::Atlas().GetShape();
+	const double R = Shape.Radius;
+	auto Day = [&](double X) { return Daylight(Site, R, Site.At(R, X, Axis(Site, X)), Site.Level + Floor(X) + 160.0); };
+	TestEqual(TEXT("full daylight in front of the cave"), Day(-400.0), 1.0);
+	const FVector Over = Site.At(R, 3000.0, 0.0);
+	TestEqual(TEXT("and on the hill above it"), Daylight(Site, R, Over, Shape.Height(Over) + 160.0), 1.0);
+	double Last = 1.0;
+	for (double X = 0.0; X < Length - 600.0; X += 100.0)
+	{
+		TestTrue(TEXT("it only fades going in"), Day(X) <= Last + 1e-9);
+		Last = Day(X);
+		if (X >= 2200.0) TestTrue(FString::Printf(TEXT("none left at %.0f (%.3f)"), X, Last), Last <= 0.0);
+	}
+	TestTrue(TEXT("half light under the porch"), Day(900.0) > 0.2 && Day(900.0) < 0.9);
+
+	FMesh Mesh;
+	Build(Shape, Site, Mesh);
+	TestTrue(FString::Printf(TEXT("%d patches of mushrooms give light"), Mesh.Glows.Num()), Mesh.Glows.Num() >= 5);
+	for (const FGlow& G : Mesh.Glows)
+	{
+		const int32 Sources = Mesh.Decor.FilterByPredicate([&G](const FDecor& D)
+			{ return (D.Kind == EDecor::Mushroom || D.Kind == EDecor::TallMushroom) && FVector::Dist(D.Place.GetLocation(), G.At) < 120.0; }).Num();
+		TestTrue(FString::Printf(TEXT("a light comes from %d mushrooms"), Sources), Sources >= 4);
+	}
+	int32 Dark = 0, Black = 0, All = 0;
+	// Along the path and by both walls.
+	for (int32 k = 0; k < 3 * 76; ++k, ++All)
+	{
+		const double X = 2000.0 + 50.0 * (k / 3);
+		const FVector P = Site.At(R, X, Axis(Site, X) + (k % 3 - 1) * 0.85 * HalfWidth(X)) * (R + Site.Level + Floor(X) + 160.0) - Mesh.Origin;
+		double Light = 0.0;
+		for (const FGlow& G : Mesh.Glows) Light += FMath::Pow(FMath::Max(0.0, 1.0 - FVector::DistSquared(G.At, P) / FMath::Square(G.Reach)), GlowFalloff);
+		if (Light < 0.25) ++Dark;
+		if (Light < 0.01) ++Black;
+	}
+	TestTrue(FString::Printf(TEXT("%d of %d places stay dark"), Dark, All), Dark * 100 >= All * 5 && Dark * 100 <= All * 70);
+	TestTrue(FString::Printf(TEXT("%d of %d pitch black: half light, not night"), Black, All), Black * 100 <= All * 15);
+	return true;
+}
+
+// Rough walls, concretions, rubble, moss where the day comes in, and still room to walk through.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetCavesLookTest, "CodexMCPTest.Caves.Look", PlanetCavesTests::Flags)
+bool FPlanetCavesLookTest::RunTest(const FString&)
+{
+	using namespace PlanetCaves;
+	PlanetSites::FSite Site;
+	if (!TestTrue(TEXT("found"), PlanetCavesTests::Find(Site))) return false;
+	const FPlanetShape& Shape = PlanetCavesTests::Atlas().GetShape();
+	const double R = Shape.Radius;
+	FMesh Mesh;
+	Build(Shape, Site, Mesh);
+	double Sum = 0.0, Sum2 = 0.0;
+	int32 N = 0, InTheWay = 0, MossInTheDark = 0, Moss = 0, Lichen = 0;
+	auto Look = [&](const FPlanetSection& S, bool bWalls)
+	{
+		for (int32 i = 0; i < S.Vertices.Num(); ++i)
+		{
+			const FVector P = S.Vertices[i] + Mesh.Origin;
+			const FVector Dir = P.GetSafeNormal();
+			const FVector2D Q = Site.Where(R, Dir);
+			const double Y = Q.Y - Axis(Site, Q.X), Z = P.Size() - R - Site.Level - Floor(Q.X);
+			if (Q.X < Length - 700.0 && FMath::Abs(Y) < 45.0 && Z > 45.0 && Z < 195.0) ++InTheWay;
+			if (!bWalls) continue;
+			if (S.Colors[i].R > 0.1f) { ++Moss; if (Q.X > 2400.0) ++MossInTheDark; }
+			if (S.Colors[i].G > 0.3f) ++Lichen;
+			if (Q.X < 2500.0 || Q.X > 3500.0 || Z < 150.0) continue;
+			// How far the wall stands inside the smooth vault, cm.
+			const double In = (1.0 - FMath::Sqrt(FMath::Square(Y / HalfWidth(Q.X)) + FMath::Square(Z / Headroom(Q.X)))) * HalfWidth(Q.X);
+			Sum += In; Sum2 += In * In; ++N;
+		}
+	};
+	Look(Mesh.Walls, true);
+	Look(Mesh.Columns, false);
+	const double Spread = N > 0 ? FMath::Sqrt(FMath::Max(0.0, Sum2 / N - FMath::Square(Sum / N))) : 0.0;
+	TestTrue(FString::Printf(TEXT("the walls of the chamber vary by %.0f cm"), Spread), Spread >= 20.0);
+	TestEqual(TEXT("nothing in the way"), InTheWay, 0);
+	TestTrue(FString::Printf(TEXT("%d concretions"), Mesh.Concretions), Mesh.Concretions >= 25);
+	TestTrue(TEXT("moss near the mouth"), Moss > 50);
+	TestEqual(TEXT("no moss without light"), MossInTheDark, 0);
+	TestTrue(TEXT("lichen around the mushrooms"), Lichen > 50);
+	int32 Count[int32(EDecor::Count)] = { 0 };
+	for (const FDecor& D : Mesh.Decor) ++Count[int32(D.Kind)];
+	TestTrue(FString::Printf(TEXT("%d stones, %d pebbles, %d ferns"), Count[2], Count[3], Count[4]), Count[2] >= 30 && Count[3] >= 20 && Count[4] >= 5);
 	return true;
 }
 
@@ -125,8 +249,29 @@ bool FPlanetCavesGroundTest::RunTest(const FString&)
 			if (Dot > Best) { Best = Dot; Key = Child; }
 		}
 		if (Level < Finest - 3) continue;
-		const int32 Whole = BuildPlanetChunk(Shape, Key)->Land.Triangles.Num();
-		const int32 Opened = BuildPlanetChunk(Shape, Key, &PlanetCavesTests::Atlas())->Land.Triangles.Num();
+		const TSharedPtr<FPlanetChunkData> Before = BuildPlanetChunk(Shape, Key), After = BuildPlanetChunk(Shape, Key, &PlanetCavesTests::Atlas());
+		const int32 Whole = Before->Land.Triangles.Num(), Ground = Before->Land.Vertices.Num();
+		// The relief given up, without the hem sewn along the cut.
+		int32 Opened = 0;
+		auto Edges = [](const FPlanetSection& Land)
+		{
+			TSet<FIntPoint> Out;
+			for (int32 t = 0; t + 2 < Land.Triangles.Num(); t += 3)
+			{
+				for (int32 e = 0; e < 3; ++e) Out.Add(FIntPoint(Land.Triangles[t + e], Land.Triangles[t + (e + 1) % 3]));
+			}
+			return Out;
+		};
+		for (int32 t = 0; t + 2 < After->Land.Triangles.Num(); t += 3)
+		{
+			if (FMath::Max3(After->Land.Triangles[t], After->Land.Triangles[t + 1], After->Land.Triangles[t + 2]) < Ground) Opened += 3;
+		}
+		// One must not see under the edge of the cut, which lies a few centimetres over the fine ground.
+		const TSet<FIntPoint> Old = Edges(Before->Land), New = Edges(After->Land);
+		int32 Bare = 0;
+		for (const FIntPoint& E : Old) Bare += Old.Contains(FIntPoint(E.Y, E.X)) && New.Contains(E) && !New.Contains(FIntPoint(E.Y, E.X));
+		TestEqual(TEXT("sides of the cut left bare"), Bare, 0);
+		TestEqual(TEXT("each vertex has its place at the coarser level"), After->LandFrom.Num(), After->Land.Vertices.Num());
 		if (Level >= Finest - 1) TestTrue(FString::Printf(TEXT("level %d opens over the mouth (%d of %d)"), Level, Opened / 3, Whole / 3), Opened < Whole && Opened > Whole / 2);
 		else TestEqual(FString::Printf(TEXT("level %d stays whole"), Level), Opened, Whole);
 	}

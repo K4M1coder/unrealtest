@@ -473,8 +473,8 @@
    "id": "T028",
    "milestone": "M4",
    "title": "Points d’intérêt PCG : camp, quai, piste, ruines",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "B7",
     "E7"
@@ -482,9 +482,10 @@
    "depends": [
     "T009"
    ],
-   "proof": "",
-   "note": "Veille samples-ue.md T9 : composer des assemblages (rochers, troncs, débris) posés par le semis C++ ; ne pas télécharger Electric Dreams sans accord.",
-   "updated": "2026-12-13"
+   "proof": "docs/preuves/L2_B7_sites.md : camp, quai, piste et ruines trouves et praticables en jeu ; 5 essais Sites",
+   "note": "",
+   "updated": "2026-12-20",
+   "rev": "ebb556c47886ed20790fe44dd23c7653c09b2c1d"
   },
   {
    "id": "T029",
@@ -1058,15 +1059,16 @@
    "id": "T065",
    "milestone": "M7",
    "title": "Fauchage des plantes et dégâts aux arbres",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "G5"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/L2_G5_degats.md : 696 a 1917 plantes couchees par course, bouleau abattu a 55 km/h ; essai Detail.VehicleDamage",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-19",
+   "rev": "0fadd7e15bd9bcfc729f5fe6d64c2feb7d3e20eb"
   },
   {
    "id": "T066",
@@ -1101,15 +1103,16 @@
    "id": "T068",
    "milestone": "M4",
    "title": "Grottes : entrées dans les falaises et volumes intérieurs",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "B12"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/L2_B12_grottes.md : entree a pied, 58 m de tunnel, 15,8 m sous terre ; 3 essais Caves",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-20",
+   "rev": "8c38b6ea2c875fcd445a746f0c5c50c841eb58ab"
   },
   {
    "id": "T069",
@@ -3086,6 +3089,35 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-19"
+  },
+  {
+   "id": "T196",
+   "milestone": "M7",
+   "title": "Algues et herbiers marins : maillages propres au lieu de l'herbe de prairie copiee (suite de B6, G11)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G11",
+    "A9"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-19"
+  },
+  {
+   "id": "T197",
+   "milestone": "M4",
+   "title": "Grottes credibles : aucune lumiere du ciel au fond, sources visibles (champignons et lichens bioluminescents), parois accidentees, mousse, concretions, eboulis",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "B12"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-20"
   }
  ],
  "criteria": [
@@ -3134,14 +3166,14 @@
   {
    "id": "A8",
    "text": "Grain de sable et sable mouillé par les vagues crédibles à 1 m (matériau)",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "docs/preuves/L2_A8_sable.md : plage au bord de l'eau vue a 1,2 m, grain du sable lisible, sable mouille assombri et brillant, flaques (929433d)"
   },
   {
    "id": "A9",
    "text": "Assets au standard visé (photoréaliste, PBR, LOD ou Nanite) ; aucun placeholder sans remplaçant prévu",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "docs/preuves/L2_A9_inventaire.md : chaque asset provisoire (faune, engins, herbe marine) a son remplacant prevu (T124, T020/T057, T196) (929433d)"
   },
   {
    "id": "B1",
@@ -3182,8 +3214,8 @@
   {
    "id": "B7",
    "text": "Points d'intérêt générés (PCG) : camp, quai, piste, ruines",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "docs/preuves/L2_B7_sites.md : quatre types de sites places par la graine, praticables (ebb556c)"
   },
   {
    "id": "B8",
@@ -3212,8 +3244,8 @@
   {
    "id": "B12",
    "text": "Grottes explorables",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "docs/preuves/L2_B12_grottes.md : grotte de 64 m a deux salles, parcourue a pied (8c38b6e)"
   },
   {
    "id": "B13",
@@ -3326,8 +3358,8 @@
   {
    "id": "C16",
    "text": "Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant",
-   "score": 0,
-   "proof": "Essai Mixamo refusé par le titulaire (2026-12-14), anciens clips rétablis"
+   "score": 1,
+   "proof": "docs/preuves/L2_C16_nage.md : sur-place au repos, nage horizontale a 2,5 m/s, crawl alterne avec roulis a 4 m/s ; couche procedurale PlanetSwim + CR_PlanetSwim, 7 essais Swim verts (ba14629)"
   },
   {
    "id": "D1",
@@ -3542,14 +3574,14 @@
   {
    "id": "G5",
    "text": "Plantes fauchées par les véhicules, arbres abîmés ou abattus",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "docs/preuves/L2_G5_degats.md : plantes couchees sous les vehicules, arbre abattu au choc (0fadd7e)"
   },
   {
    "id": "G6",
    "text": "Certains rochers et falaises destructibles (Chaos)",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "docs/preuves/L2_G6_rochers.md : rocher de 3,7 m brise en 6 eclats physiques par une voiture ; sans Geometry Collections ni falaises, T066 reste ouverte (ba20cc9)"
   },
   {
    "id": "G7",
@@ -3808,6 +3840,11 @@
   },
   {
    "date": "2026-12-19",
+   "got": 50,
+   "total": 115
+  },
+  {
+   "date": "2026-12-20",
    "got": 50,
    "total": 115
   }

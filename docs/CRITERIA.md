@@ -18,8 +18,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | A5 | Eau crédible vue de dessus (vagues, profondeur, écume) | 1 | matériau créé |
 | A6 | Rendu sous-marin (teinte, atténuation, lumière, particules) | 2 | Capture PIE : absorption par couleur selon distance et profondeur, surface vue d'en dessous ; ni particules ni caustiques (T154) |
 | A7 | Aucun défaut flagrant : fissures de LOD, apparition brutale, flottement d'objets, scintillement | 1 | Chasse aux defauts automatisee, aucun objet flottant (T035) ; docs/preuves/T035.md |
-| A8 | Grain de sable et sable mouillé par les vagues crédibles à 1 m (matériau) | 0 |  |
-| A9 | Assets au standard visé (photoréaliste, PBR, LOD ou Nanite) ; aucun placeholder sans remplaçant prévu | 0 |  |
+| A8 | Grain de sable et sable mouillé par les vagues crédibles à 1 m (matériau) | 1 | docs/preuves/L2_A8_sable.md : plage au bord de l'eau vue a 1,2 m, grain du sable lisible, sable mouille assombri et brillant, flaques (929433d) |
+| A9 | Assets au standard visé (photoréaliste, PBR, LOD ou Nanite) ; aucun placeholder sans remplaçant prévu | 1 | docs/preuves/L2_A9_inventaire.md : chaque asset provisoire (faune, engins, herbe marine) a son remplacant prevu (T124, T020/T057, T196) (929433d) |
 
 ## B. Environnements (The Forest, GTA 6, Star Citizen Genesis)
 
@@ -31,12 +31,12 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | B4 | Détails au sol : rochers, troncs, souches, branches, fleurs | 1 | partiel |
 | B5 | Végétation animée par le vent, avec un mouvement aussi crédible que celui des cheveux | 1 | Vegetation animee par le vent commun, mesuree (T025) ; docs/preuves/T025.md |
 | B6 | Fonds marins peuplés (rochers, végétation aquatique) | 1 | docs/preuves/L2_fonds_marins.md : rochers et herbe marine sous l'eau ; herbe selon profondeur et temperature (essai Sea.Seagrass), 81 essais verts ; haut-fond 9,7 m 6,5 C rochers+herbe, fond 18 m -4 C rochers seuls |
-| B7 | Points d'intérêt générés (PCG) : camp, quai, piste, ruines | 0 |  |
+| B7 | Points d'intérêt générés (PCG) : camp, quai, piste, ruines | 1 | docs/preuves/L2_B7_sites.md : quatre types de sites places par la graine, praticables (ebb556c) |
 | B8 | Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière) | 1 | Vent, ressac, grondement, oiseaux et insectes par biome synthétisés (testés, non écoutés) ; pas d'effets Niagara d'ambiance |
 | B9 | Végétation et terrain lointains visibles (pas de « calvitie » au-delà de 700 m) | 1 | Arbres lointains a 4 km et vegetation proche sans calvitie (T026) ; docs/preuves/L1_B9_E14_E8.md |
 | B10 | Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers | 1 | Orbite -> sol continu (T022), arbres lointains (T026), transition douce entre niveaux de detail (R99) ; docs/preuves/T022.md, L1_B9_E14_E8.md, R99.md |
 | B11 | Rivières et cascades | 2 | docs/preuves/T067.md : cours des sources a la mer, lacs et cascades en jeu ; commande planet.Visit water:fall-view ; sans embruns ni son |
-| B12 | Grottes explorables | 0 |  |
+| B12 | Grottes explorables | 1 | docs/preuves/L2_B12_grottes.md : grotte de 64 m a deux salles, parcourue a pied (8c38b6e) |
 | B13 | Déserts et falaises marqués, identifiables comme des lieux distincts | 1 | Desert et falaises distincts en jeu ; docs/preuves/L2_biomes.md |
 | B14 | Tapis d’herbe dense autour du joueur, dans le budget d’image | 2 | Prairie dense jusqu'à 150 m puis couleur du sol (captures PIE) ; 19,5 ms pour 16,7 visés ; non mesuré en déplacement |
 | B15 | Forêt dense et structures rocheuses au niveau des démos de référence | 1 | Foret dense et structures rocheuses presentes ; docs/preuves/L2_biomes.md |
@@ -60,7 +60,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | C13 | Tenues et accessoires visibles sur le personnage (plusieurs au choix) | 0 |  |
 | C14 | Cheveux longs simulés : inertie, collisions, vent | 2 | PIE : coupe longue simulée (captures repos, course, arrêt), vent commun, collisions avec le corps ; 75 000 mèches |
 | C15 | Vêtements qui réagissent au vent et au mouvement | 0 |  |
-| C16 | Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant | 0 | Essai Mixamo refusé par le titulaire (2026-12-14), anciens clips rétablis |
+| C16 | Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant | 1 | docs/preuves/L2_C16_nage.md : sur-place au repos, nage horizontale a 2,5 m/s, crawl alterne avec roulis a 4 m/s ; couche procedurale PlanetSwim + CR_PlanetSwim, 7 essais Swim verts (ba14629) |
 
 ## D. Véhicules et échelle planétaire
 
@@ -135,8 +135,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G2 | Eau réactive au personnage, aux objets et au vent | 1 | PIE : bateau -67 à +51 cm et nageur suivent la houle ; pas d'ondes autour des corps |
 | G3 | Traces persistantes dans la neige (personnage et véhicules) | 2 | PIE 2026-12-12 : empreintes posées par les pieds animés et ornières du buggy visibles sur neige (captures) ; 192 marques, les plus anciennes s'effacent |
 | G4 | Végétation qui s’écarte au passage du joueur et des véhicules | 2 | PIE : touffe couchée sous le joueur et champ entier plié par vent forcé ; arbres non observés séparément |
-| G5 | Plantes fauchées par les véhicules, arbres abîmés ou abattus | 0 |  |
-| G6 | Certains rochers et falaises destructibles (Chaos) | 0 |  |
+| G5 | Plantes fauchées par les véhicules, arbres abîmés ou abattus | 1 | docs/preuves/L2_G5_degats.md : plantes couchees sous les vehicules, arbre abattu au choc (0fadd7e) |
+| G6 | Certains rochers et falaises destructibles (Chaos) | 1 | docs/preuves/L2_G6_rochers.md : rocher de 3,7 m brise en 6 eclats physiques par une voiture ; sans Geometry Collections ni falaises, T066 reste ouverte (ba20cc9) |
 | G7 | Courants marins : houle, vagues de rivage et écume cohérentes | 1 | Courants, écume et rivières en jeu ; vagues de rivage inchangées |
 | G8 | Eau transparente à turbidité variable | 2 | PIE après redémarrage : fond visible en rivière et sous l'eau ; matériau réparé |
 | G9 | Quatorze biomes distincts et plausiblement répartis (désert, marécage, savane, plaines, hauts plateaux, forêts tropicale, continentale et de montagne, glaciers, pics rocheux, océan, fosses, volcanique, plages) | 2 | test des 15 biomes sur 3 graines ; vus en jeu ; vegetation locale, sans cactus ni palmiers |
@@ -167,3 +167,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-17 | 48 | 115 |
 | 2026-12-18 | 48 | 115 |
 | 2026-12-19 | 50 | 115 |
+| 2026-12-20 | 50 | 115 |

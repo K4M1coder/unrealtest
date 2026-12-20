@@ -5,7 +5,16 @@
 #include "Components/PointLightComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Async/Async.h"
+#include "Components/SkyLightComponent.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/SkyLight.h"
+#include "EngineUtils.h"
+#include "Materials/MaterialInterface.h"
 #include "UObject/ConstructorHelpers.h"
+
+static TAutoConsoleVariable<float> CVarCaveGlow(TEXT("planet.CaveGlow"), 0.6f,
+	TEXT("Brightness of one patch of glowing mushrooms (read when a cave is laid out)."));
 
 UPlanetSitesComponent::UPlanetSitesComponent()
 {
@@ -15,6 +24,12 @@ UPlanetSitesComponent::UPlanetSitesComponent()
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Stone(TEXT("/Game/Brushify/Materials/Landscape/ProceduralMeshes/Rocks/Rock_02/S_Rock_02"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Block(TEXT("/Game/Brushify/Materials/Landscape/ProceduralMeshes/Rocks/Slab_02/S_Cliff_Slab_02"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> Fence(TEXT("/Game/Meadow_Environment_Set/Environment/Fence/Meshes/Fence_Merged/SM_wood_fence_type_02_A"));
+	// In the order of PlanetCaves::EDecor.
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Mushroom(TEXT("/Game/Meadow_Environment_Set/Environment/Foliage/Meshes/SM_mushroom_01"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Tall(TEXT("/Game/Meadow_Environment_Set/Environment/Foliage/Meshes/SM_mushroom_02"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Pebbles(TEXT("/Game/Brushify/Materials/Landscape/ProceduralMeshes/Rocks/Pebbles_01/S_Pebbles_01_mud"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Fern(TEXT("/Game/NordicForest/Meshes/SM_Fern_A"));
+	CaveMeshes = { Mushroom.Object, Tall.Object, Stone.Object, Pebbles.Object, Fern.Object };
 	Meshes = { Log.Object, Plank.Object, Stone.Object, Block.Object, Fence.Object };
 }
 
@@ -61,14 +76,22 @@ void UPlanetSitesComponent::Show(const PlanetSites::FSite& Site)
 		C->AddInstances(Places, false, false);
 		New.Parts.Add(C);
 	}
-	if (Site.Kind == PlanetSites::EKind::Cave) ShowCave(New);
+	if (Site.Kind == PlanetSites::EKind::Cave)
+	{
+		New.Cave = Async(EAsyncExecution::ThreadPool, [Planet = Atlas, Site]()
+		{
+			TSharedPtr<PlanetCaves::FMesh> Mesh = MakeShared<PlanetCaves::FMesh>();
+			PlanetCaves::Build(Planet->GetShape(), Site, *Mesh);
+			return Mesh;
+		});
+	}
 }
 
-void UPlanetSitesComponent::ShowCave(FShown& Place)
+void UPlanetSitesComponent::ShowCave(FShown& Place, const PlanetCaves::FMesh& Cave)
 {
 	const FPlanetShape& Shape = Atlas->GetShape();
-	PlanetCaves::FMesh Cave;
-	PlanetCaves::Build(Shape, Place.Site, Cave);
+	UMaterialInterface* Rock = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_PlanetCave.M_PlanetCave"));
+	UMaterialInterface* Glowing = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_CaveMushroom.M_CaveMushroom"));
 	UProceduralMeshComponent* C = NewObject<UProceduralMeshComponent>(GetOwner(), NAME_None, RF_Transient);
 	C->SetMobility(EComponentMobility::Movable);
 	C->bUseAsyncCooking = true;
@@ -79,36 +102,110 @@ void UPlanetSitesComponent::ShowCave(FShown& Place)
 	C->SetCustomPrimitiveDataFloat(3, float(Shape.Radius));
 	C->SetCustomPrimitiveDataVector3(4, PlanetDetail::TextureOffset(Cave.Origin));
 	C->SetCollisionProfileName(TEXT("BlockAll"));
-	C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	C->SetCollisionEnabled(Place.bSolid ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
 	C->SetCanEverAffectNavigation(false);
 	C->RegisterComponent();
 	int32 Index = 0;
-	for (const FPlanetSection* S : { &Cave.Walls, &Cave.Patch })
+	for (const FPlanetSection* S : { &Cave.Patch, &Cave.Walls, &Cave.Columns })
 	{
 		C->CreateMeshSection_LinearColor(Index, S->Vertices, S->Triangles, S->Normals, TArray<FVector2D>(), S->TintRG, S->TintB,
 			TArray<FVector2D>(), S->Colors, TArray<FProcMeshTangent>(), true, false);
-		C->SetMaterial(Index++, Ground);
+		C->SetMaterial(Index, Index > 0 && Rock ? Rock : Ground.Get());
+		++Index;
 	}
 	Place.Parts.Add(C);
-	for (const FVector& At : Cave.Lights)
+
+	for (int32 Kind = 0; Kind < CaveMeshes.Num(); ++Kind)
+	{
+		UStaticMesh* Mesh = CaveMeshes[Kind];
+		TArray<FTransform> Places;
+		TArray<FLinearColor> Glows;
+		for (const PlanetCaves::FDecor& D : Cave.Decor)
+		{
+			if (int32(D.Kind) != Kind) continue;
+			Places.Emplace(D.Place.GetRotation(), D.Place.GetLocation(), FVector(D.Size));
+			Glows.Add(D.Glow);
+		}
+		if (!Mesh || Places.Num() == 0) continue;
+		const bool bGlows = Kind <= int32(PlanetCaves::EDecor::TallMushroom);
+		UInstancedStaticMeshComponent* Many = NewObject<UInstancedStaticMeshComponent>(GetOwner(), NAME_None, RF_Transient);
+		Many->SetMobility(EComponentMobility::Movable);
+		Many->SetStaticMesh(Mesh);
+		Many->SetupAttachment(this);
+		Many->SetRelativeLocation(Cave.Origin);
+		Many->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Many->SetCanEverAffectNavigation(false);
+		Many->SetCullDistances(0, 12000);
+		if (bGlows)
+		{
+			Many->NumCustomDataFloats = 3;
+			for (int32 m = 0; Glowing && m < Many->GetNumMaterials(); ++m) Many->SetMaterial(m, Glowing);
+		}
+		Many->RegisterComponent();
+		Many->AddInstances(Places, false, false);
+		for (int32 i = 0; bGlows && i < Glows.Num(); ++i)
+		{
+			Many->SetCustomData(i, { Glows[i].R, Glows[i].G, Glows[i].B }, i + 1 == Glows.Num());
+		}
+		Place.Decor.Add(Many);
+	}
+
+	// The light the mushrooms give: weak, close to them, of their colour.
+	for (const PlanetCaves::FGlow& Glow : Cave.Glows)
 	{
 		UPointLightComponent* Light = NewObject<UPointLightComponent>(GetOwner(), NAME_None, RF_Transient);
 		Light->SetMobility(EComponentMobility::Movable);
 		Light->SetupAttachment(this);
-		Light->SetRelativeLocation(Cave.Origin + At);
-		Light->SetIntensityUnits(ELightUnits::Lumens);
-		Light->SetIntensity(350.f);
-		Light->SetLightColor(FLinearColor(1.f, 0.72f, 0.42f));
-		Light->SetAttenuationRadius(1600.f);
-		Light->SetSourceRadius(40.f);
+		Light->SetRelativeLocation(Cave.Origin + Glow.At);
+		// A soft fall-off: the glow is spread over the patch, no point of it burns the rock.
+		Light->bUseInverseSquaredFalloff = false;
+		Light->SetLightFalloffExponent(float(PlanetCaves::GlowFalloff));
+		Light->SetIntensity(CVarCaveGlow.GetValueOnGameThread());
+		Light->SetLightColor(FMath::Lerp(Glow.Color, FLinearColor::White, 0.35f));
+		Light->SetAttenuationRadius(float(Glow.Reach));
+		Light->SetSourceRadius(45.f);
+		Light->SetCastShadows(false);
 		Light->RegisterComponent();
-		Place.Parts.Add(Light);
+		Place.Decor.Add(Light);
 	}
+}
+
+void UPlanetSitesComponent::DimSky(const FVector& LocalView)
+{
+	double Left = 1.0;
+	for (const FShown& S : Shown)
+	{
+		if (S.Site.Kind == PlanetSites::EKind::Cave)
+		{
+			Left = FMath::Min(Left, PlanetCaves::Daylight(S.Site, Atlas->GetShape().Radius, LocalView.GetSafeNormal(), LocalView.Size() - Atlas->GetShape().Radius));
+		}
+	}
+	if (Left == Daylight) return;
+	if (!Sky.IsValid())
+	{
+		for (TActorIterator<ASkyLight> It(GetWorld()); It && !Sky.IsValid(); ++It) Sky = It->GetLightComponent();
+		if (!Sky.IsValid()) return;
+		SkyIntensity = Sky->Intensity;
+		// The glow of the night casts no shadow: it would shine through the rock too.
+		for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It)
+		{
+			if (It->GetLightComponent()->CastShadows) continue;
+			NightFill = It->GetLightComponent();
+			NightIntensity = NightFill->Intensity;
+		}
+	}
+	Daylight = Left;
+	Sky->SetIntensity(SkyIntensity * float(Left));
+	if (NightFill.IsValid()) NightFill->SetIntensity(NightIntensity * float(Left));
 }
 
 void UPlanetSitesComponent::Hide(int32 Index)
 {
 	for (const TWeakObjectPtr<USceneComponent>& C : Shown[Index].Parts)
+	{
+		if (C.IsValid()) C->DestroyComponent();
+	}
+	for (const TWeakObjectPtr<USceneComponent>& C : Shown[Index].Decor)
 	{
 		if (C.IsValid()) C->DestroyComponent();
 	}
@@ -123,7 +220,13 @@ void UPlanetSitesComponent::Update(const TSharedPtr<PlanetSites::FAtlas>& Planet
 		Atlas = Planet;
 		LastLook = FVector(1.0e30);
 	}
-	if (!Atlas.IsValid() || FVector::DistSquared(LocalView, LastLook) < FMath::Square(1000.0)) return;
+	if (!Atlas.IsValid()) return;
+	for (FShown& S : Shown)
+	{
+		if (S.Cave.IsValid() && S.Cave.IsReady()) ShowCave(S, *S.Cave.Consume());
+	}
+	DimSky(LocalView);
+	if (FVector::DistSquared(LocalView, LastLook) < FMath::Square(1000.0)) return;
 	LastLook = LocalView;
 	const double Radius = Atlas->GetShape().Radius;
 	TArray<PlanetSites::FSite> Here;

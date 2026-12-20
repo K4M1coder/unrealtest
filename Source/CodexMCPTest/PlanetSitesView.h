@@ -2,12 +2,15 @@
 
 #include "CoreMinimal.h"
 #include "Components/SceneComponent.h"
+#include "Async/Future.h"
 #include "PlanetSites.h"
 #include "PlanetSitesView.generated.h"
 
 class UInstancedStaticMeshComponent;
 class UMaterialInterface;
 class UPrimitiveComponent;
+class USkyLightComponent;
+namespace PlanetCaves { struct FMesh; }
 class UStaticMesh;
 
 /**
@@ -44,19 +47,33 @@ private:
 	{
 		PlanetSites::FSite Site;
 		TArray<TWeakObjectPtr<USceneComponent>> Parts;
+		TArray<TWeakObjectPtr<USceneComponent>> Decor;   // one never touches it
 		int32 Pieces = 0;
 		bool bSolid = false;
+		/** The inside of a cave, worked out away from the game thread. */
+		TFuture<TSharedPtr<PlanetCaves::FMesh>> Cave;
 	};
 
 	void Hide(int32 Index);
-	void ShowCave(FShown& Place);
+	void ShowCave(FShown& Place, const PlanetCaves::FMesh& Cave);
+	/** The sky does not shine through the rock: its light follows the viewer into a cave. */
+	void DimSky(const FVector& LocalView);
 	void Show(const PlanetSites::FSite& Site);
 
 	/** One per EPart. Found by the class itself, so that they are packaged with it. */
 	UPROPERTY()
 	TArray<TObjectPtr<UStaticMesh>> Meshes;
 
+	/** One per PlanetCaves::EDecor. */
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMesh>> CaveMeshes;
+
 	TSharedPtr<PlanetSites::FAtlas> Atlas;
 	TArray<FShown> Shown;
 	FVector LastLook = FVector(1.0e30);
+	TWeakObjectPtr<USkyLightComponent> Sky;
+	float SkyIntensity = 1.f;
+	TWeakObjectPtr<class ULightComponent> NightFill;
+	float NightIntensity = 0.f;
+	double Daylight = 1.0;
 };

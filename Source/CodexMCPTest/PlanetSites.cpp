@@ -2,8 +2,8 @@
 #include "PlanetCaves.h"
 #include "Misc/ScopeLock.h"
 
-using namespace PlanetSites;
-
+namespace PlanetSites
+{
 namespace
 {
 	constexpr double MaxStep = 50.0;      // height difference over 3 m that a camp or a strip accepts, cm
@@ -231,6 +231,7 @@ namespace
 			}
 		}
 	}
+}
 }
 
 const TCHAR* PlanetSites::KindName(EKind Kind)

@@ -77,7 +77,7 @@ def scenario():
         if heading[0]:
             pawn.add_movement_input(heading[0], 1.0, False)
     C.hooks.append(push)
-    shots = {1500.0: (1500.0, -200.0, 180.0, 150.0), 3000.0: (2250.0, 3300.0, 230.0, 120.0)}
+    shots = {1500.0: (1500.0, -200.0, 180.0, 150.0), 2600.0: (2000.0, 3000.0, 190.0, 110.0), 3600.0: (3500.0, 2500.0, 210.0, 90.0), 4600.0: (4000.0, 5000.0, 180.0, 120.0)}
     while x < LENGTH - 600.0 and stuck < 6.0:
         goal = planet.cave_point(me(), x + 250.0, half)
         if (goal - me()).length() < 260.0:
@@ -102,6 +102,7 @@ def scenario():
     heading[0] = None
     C.results['reached_m'] = x / 100.0
     C.results['stuck'] = stuck >= 6.0
+    C.results['sky_light_inside'] = round(unreal.GameplayStatics.get_all_actors_of_class(w, unreal.SkyLight)[0].light_component.get_editor_property('intensity'), 3)
     yield from shoot(lambda: planet.cave_point(me(), 4900.0, 200.0), lambda: planet.cave_point(me(), 5900.0, 120.0))
     C.save()
     unreal.SystemLibrary.execute_console_command(w, 'quit')

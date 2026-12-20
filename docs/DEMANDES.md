@@ -150,3 +150,4 @@ cela demande une relecture (T139).
 | D134 | 98 | validation | Éditeur du titulaire fermé : compilation et essais de R99 possibles | R99 | T189, T190, T191 |
 | D135 | 99 | changement | Objectif de session : continuer les lots (L1 : B9, E14, puis E8, D7, C12, A7, E15) | — | T026, T119 |
 | D136 | 100 | changement | Objectif de session : terminer le projet ; ouvrir et fermer l’éditeur, utiliser le MCP et tout outil nécessaire | — | T027, T091, T092 |
+| D137 | 101 | correction | Grottes : pas de lumière sans source ni de soleil là où il n'entre pas ; mousse, lichen, parois rugueuses ; plantes bioluminescentes pour une pénombre légèrement éclairée | B12 | T197 |
