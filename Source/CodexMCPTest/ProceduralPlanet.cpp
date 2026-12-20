@@ -1154,6 +1154,9 @@ bool AProceduralPlanet::GetViewLocation(FVector& Out) const
 	return false;
 }
 
+static TAutoConsoleVariable<int32> CVarJournal(TEXT("planet.Journal"), 0, TEXT("1 records which squares and plants come and go; 0 writes Saved/journal.csv."));
+static bool CVarJournalOn();
+
 void AProceduralPlanet::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -1208,13 +1211,19 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 	if (Fast > 200.0 && Fast < 2.0e5)
 	{
 		Pace = FMath::Lerp(Velocity, Pace, Pace.IsZero() ? 0.0 : FMath::Exp(-Dt / 0.4));
-		AheadView = Local + Pace.GetClampedToMaxSize(1.0e5) * 2.0;
+		// Along the ground, at the height the viewer flies now: following the nose up and down, it dived to the ground at each
+		// push of the stick and climbed at each pull, and the squares ahead went finer and coarser again by the second.
+		AheadView = (Local + Pace.GetClampedToMaxSize(1.0e5) * 2.0).GetSafeNormal() * Local.Size();
 		BuildSlots = Fast > 6000.0 ? MaxInFlight * 2 : MaxInFlight;
 	}
 	else
 	{
 		AheadView = Pace = FVector::ZeroVector;
 		BuildSlots = MaxInFlight;
+	}
+	if (CVarJournalOn())
+	{
+		Journal.Add(FString::Printf(TEXT("%d,view,0,0,0,0,%.0f,%.0f,%.0f,%.3f"), int32(Frame), (AheadView.IsZero() ? 0.0 : FVector::Dist(AheadView, Local)), Fast, Dt * 1000.0, Governor.Factor));
 	}
 	UpdateTerrain(Local);
 	UpdateScatter(Local);
@@ -1575,7 +1584,8 @@ FPlanetCover::EWant AProceduralPlanet::Want(const FPlanetKey& Key, const FVector
 	return Key.Level < FinestLevel && Distance < Size * SplitDistance * Governor.Factor * Hold ? FPlanetCover::EWant::Split : FPlanetCover::EWant::Whole;
 }
 
-static TAutoConsoleVariable<int32> CVarJournal(TEXT("planet.Journal"), 0, TEXT("1 records which squares and plants come and go; 0 writes Saved/journal.csv."));
+
+static bool CVarJournalOn() { return CVarJournal.GetValueOnGameThread() != 0; }
 
 void AProceduralPlanet::Note(const TCHAR* What, const FPlanetKey& Key)
 {
@@ -1864,7 +1874,9 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 				if (!bStands && (bHigh || Distance - Reach > Range)) continue;
 				bool bAlready = false;
 				Wanted.Add(Key, &bAlready);
-				if (!bAlready && !bStands) Ordered.Emplace(Distance, Key);
+				// Made in the order the viewer comes to them: by the whole way ahead, all of the path ranked alike, and the woods
+				// 1 km ahead waited behind those beside the plane until they sprang up 500 m in front of it.
+				if (!bAlready && !bStands) Ordered.Emplace(FVector::Dist(Anchor, Middle), Key);
 			}
 		}
 	}
@@ -1877,7 +1889,7 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 	}
 	for (const auto& Item : Ordered)
 	{
-		if (Busy++ >= (bAhead ? 16 : 8)) break;
+		if (Busy++ >= (bAhead ? 32 : 8)) break;
 		FCell& Cell = Cells.Add(Item.Value);
 		Cell.Pending = Async(EAsyncExecution::ThreadPool, [S = Shape, Key = Item.Value, Sp = Species, Far = double(FarTreeShare), Places = Atlas]() { return BuildCell(S, Key, Sp, Far, Places.Get()); });
 	}
@@ -1891,7 +1903,7 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 		{
 			if (!Cell.Pending.IsValid() || Cell.Pending.IsReady()) Dead.Add(Pair.Key);
 		}
-		else if (Uploads < (bAhead ? 5 : 3) && Cell.Pending.IsValid() && Cell.Pending.IsReady())
+		else if (Uploads < (bAhead ? 8 : 3) && Cell.Pending.IsValid() && Cell.Pending.IsReady())
 		{
 			UploadCell(Cell, *Cell.Pending.Get());
 			Cell.Pending.Reset();
