@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**97 / 121 critères acquis.**
+**98 / 121 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -93,7 +93,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E5 | 15 minutes de jeu sans crash ni erreur répétée dans le journal | 2 | docs/preuves/L4_E5_endurance.md : 900 s de jeu, sortie 0, 0 erreur au journal, 104 338 plantes au plus |
 | E6 | Aide des touches en jeu, clavier/souris et manette | 2 | L4_fluidite.md (mesure du 2026-12-20) |
 | E7 | Nanite pour les maillages denses, Niagara et PCG utilisés ; MetaHuman en personnage | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
-| E8 | Budgets de tuiles, d’instances, de mémoire et de temps respectés par délestage automatique | 1 | Regulateur a quatre budgets (temps, plantes, tuiles, memoire), essai GovernorBudgets (T048) ; docs/preuves/L1_B9_E14_E8.md |
+| E8 | Budgets de tuiles, d’instances, de mémoire et de temps respectés par délestage automatique | 2 | Quatre budgets (temps, plantes, tuiles, memoire) tenus par delestage : le regulateur ne compte plus l'attente de l'ecran (WeighedFrameMs), descend le relief puis la resolution (jusqu'a 70 %) et rend l'image avant le relief. Mesures 2026-12-20 en fenetre reelle (gov_look.sh) : Fluide detail 1,0 a 60 i/s ; Equilibre 16,7 ms en regime ; essais Detail.WeighedFrame, Detail.GovernorResolution, GovernorBudgets ; suite 129/129 |
 | E9 | Commandes adaptées automatiquement aux claviers QWERTY et AZERTY (pied et véhicules) | 1 | règle testée (Keys.Layout) ; pas encore essayé sur clavier AZERTY réel |
 | E10 | Coûts identifiés par Unreal Insights, fonction par fonction | 2 | Trace Insights exportée et triée par Scripts/agent/insights.ps1 |
 | E11 | Menu de lancement : graine réglable, rappel et réglage des contrôles, départ du jeu | 2 | menu vu en jeu, graine appliquée ; clic à la souris et réouverture F10 non essayés, réglage limité à la disposition du clavier |
@@ -173,4 +173,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-17 | 48 | 115 |
 | 2026-12-18 | 48 | 115 |
 | 2026-12-19 | 50 | 115 |
-| 2026-12-20 | 97 | 121 |
+| 2026-12-20 | 98 | 121 |

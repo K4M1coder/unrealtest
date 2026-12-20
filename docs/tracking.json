@@ -3435,17 +3435,18 @@
    "id": "T217",
    "milestone": "M4",
    "title": "E8 en Equilibre : au plancher du regulateur l'image prend encore 17,9 ms en 1080p (carte) ; delester aussi la resolution (r.ScreenPercentage par paliers) ou les ombres quand le relief est au plancher",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "E8"
    ],
    "depends": [
     "T192"
    ],
-   "proof": "",
+   "proof": "Au plancher du relief le regulateur reduit r.ScreenPercentage par paliers de 10 % (min 70 %) et le rend avant le relief (essai Detail.GovernorResolution). Equilibre 1080p fenetre reelle (gov_look.sh) : 66,7 -> 60 %, image 17,9 -> 17,0 ms mediane, 16,7 ms sur le dernier quart ; Fluide : detail 1,0 a 60 i/s. Suite 129/129",
    "note": "",
-   "updated": "2026-12-20"
+   "updated": "2026-12-20",
+   "rev": "9c222e06ba038c4f4edb697dd3c8f6768814aad0"
   }
  ],
  "criteria": [
@@ -3794,8 +3795,8 @@
   {
    "id": "E8",
    "text": "Budgets de tuiles, d’instances, de mémoire et de temps respectés par délestage automatique",
-   "score": 1,
-   "proof": "Regulateur a quatre budgets (temps, plantes, tuiles, memoire), essai GovernorBudgets (T048) ; docs/preuves/L1_B9_E14_E8.md"
+   "score": 2,
+   "proof": "Quatre budgets (temps, plantes, tuiles, memoire) tenus par delestage : le regulateur ne compte plus l'attente de l'ecran (WeighedFrameMs), descend le relief puis la resolution (jusqu'a 70 %) et rend l'image avant le relief. Mesures 2026-12-20 en fenetre reelle (gov_look.sh) : Fluide detail 1,0 a 60 i/s ; Equilibre 16,7 ms en regime ; essais Detail.WeighedFrame, Detail.GovernorResolution, GovernorBudgets ; suite 129/129"
   },
   {
    "id": "E9",
@@ -4209,7 +4210,7 @@
   },
   {
    "date": "2026-12-20",
-   "got": 97,
+   "got": 98,
    "total": 121
   }
  ]
