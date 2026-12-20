@@ -5,29 +5,25 @@
 État au 2026-12-20 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
 L0 à L3 atteints ; **lot en cours : L4** (`python Scripts/agent/lots.py` dit ce qui manque), puis L5 (tout à 3), puis L6 (mondes déclinés).
 
-### En cours : T201, défauts d'affichage en vol rapide (message 103, R101, critère E16)
+### En cours : T212, synchro verticale et limite de 60 i/s (message 106, R104, E18 à 1)
 
-Cause : à 518 m/s, le monde était ramené autour du joueur toutes les 4 s et tourné de 0,6° toutes les 2 s (`AProceduralPlanet::Recenter`).
-
-| Symptôme | Cause | État |
-|---|---|---|
-| Nuages qui sautent | motif calculé en coordonnées du monde | matériau `M_PlanetClouds` (`build_clouds.py`) et repère `PlanetClouds` (`PlanetSky`), essai `CodexMCPTest.Sky` ; à voir en jeu |
-| Avion qui recule | mémoire du bras de caméra remise à zéro | `CarryArms` la déplace avec le monde ; à voir en jeu |
-| Planète qui tremble | bras à rotation absolue non tourné | `CarryArms` le tourne ; à voir en jeu |
-| Carrés de terrain qui clignotent | **inexpliqué** | filmer image par image : `sh Scripts/agent/flight_film.sh -PlanetQuality=0` (pistes : relais parent/enfant des tuiles, ombres virtuelles et occlusion au recentrage) |
-
-En vol rapide, les recentrages sont aussi plus rares (3° et 20 km au lieu de 0,6° et 2 km).
+T201 (vol rapide, E16 à 2) et T211 (FPS et mode à l'écran, E17 à 2) sont closes.
+Mesures du 20/12 (`Scripts/agent/vsync_look.py`, **fenêtre réelle, sans `-AgentMode`** : ce mode ajoute `-RenderOffScreen` et la synchro n'y agit pas) :
+- En D3D12, le jeu est plafonné à 60 i/s, quel que soit l'affichage (fenêtre, plein écran, plein écran fenêtré 4K), même à 25 % de résolution. C'est vrai avec `r.VSync 0`, `rhi.SyncInterval 0` et `AllowTearing=1`, avec Reflex coupé, et aussi sur la carte vide `/Engine/Maps/Entry`.
+- Ce n'est ni le projet ni la charge : en D3D11, on a 51 à 55 i/s non plafonnés ; hors écran, 80 i/s. `r.OneFrameThreadLag 0` lève le plafond mais sérialise les fils (20 ms).
+- Selon le titulaire, la cause n'est pas le pilote Intel. La piste suivante est de regarder le mode de présentation (PresentMon, téléchargement à faire approuver).
+- 4K plein écran, synchro coupée : Fluide 60, Équilibré 44, Qualité 26 i/s (carte graphique saturée).
 
 ### Ensuite, dans l'ordre
 
-1. Clore T201 : film, `FILM=0` en temps réel, preuve `docs/preuves/L4_E16_vol.*`, note de E16.
+1. T212 : trouver le plafond D3D12 (voir ci-dessus).
 2. Suite complète, scénarios `gait` et `transitions` (la caméra et le recentrage ont changé).
 3. Critères L4 restants : A3, A8, B10, C12, E8 (régulateur refait, T192 : montrer que le facteur de détail remonte au-dessus de 0,4), E9, G5, G6, G7.
 4. Clore les tâches déjà satisfaites après contrôle : T017, T023, T029, T036, T039, T045, T075, T178, T192, T193, T195. T198 (blocages graphiques) attend une série plus longue.
 5. E15 : compiler avec `-DisableAdaptiveUnity`, empaqueter (`sh Scripts/agent/package.sh`), passer les scénarios.
 6. `docs/PERF.md` : réglages, ramasse-miettes, voxels Nanite et chiffres du 20/12 (16,9 ms debout, en marche et en course ; 16,6 en vol).
 
-Plus tard : jalon **M9**, lot L6 (R102, T202 à T210) : biomes déclinés pour les lunes, les autres planètes, systèmes et galaxies. Ne pas le commencer avant L5 : le titulaire veut des composants mûrs d'abord (T202 le vérifie).
+Plus tard : contact des véhicules avec la végétation (R105, D15, T213 à T216, jalon M7, après L4). Puis jalon **M9**, lot L6 (R102, T202 à T210) : biomes déclinés pour les lunes, les autres planètes, systèmes et galaxies. Ne pas le commencer avant L5 : le titulaire veut des composants mûrs d'abord (T202 le vérifie).
 
 Défauts connus : T200 (plantage rare du bassin, NaN), T066 (Geometry Collections), une seule coupe de vêtement, côtes crénelées vues d'orbite, nuages en points sur les globes lointains, sol de lune sombre, 1 à 2 s de reconstruction après une téléportation, une image de 1,9 s vue une fois en fin de montée.
 
@@ -49,6 +45,15 @@ Défauts connus : T200 (plantage rare du bassin, NaN), T066 (Geometry Collection
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-20 — Vol rapide fini (E16 à 2), FPS et mode à l'écran (E17 à 2), plafond de 60 i/s en D3D12 cerné
+
+- **Carrés qui clignotent** : le point d'anticipation suivait le nez de l'avion vers le haut et vers le bas. Il reste maintenant à la hauteur actuelle. Allers-retours visibles : 70 → 9.
+- **Blocs de forêt qui surgissent à 500 m** : au-dessus des vallées, l'avion dépassait la hauteur des arbres préparés. En vol rapide, ils sont préparés jusqu'à 2,5 fois cette hauteur. Blocs : 32 → 2. Forêts qui vont et viennent : 91 → 9.
+- **Coût** : nul, 25,1 ms contre 25,5 ms en médiane en temps réel.
+- **Mode sous les FPS** : vu en jeu.
+- **Synchro** : voir « Reprendre ici ».
+- **Demande 111 consignée** (R105, D15, T213 à T216) : arbres abattus, écrasement, frottement des cimes, piste dégagée, pour tous les véhicules.
 
 ### 2026-12-20 — L4 : forêts, grottes, pluie et neige, nage, tenues ; vol rapide commencé (T201) ; mondes déclinés planifiés (M9)
 

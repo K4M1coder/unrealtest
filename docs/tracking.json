@@ -3342,15 +3342,16 @@
    "id": "T211",
    "milestone": "M6",
    "title": "Compteur d'images par seconde a l'ecran, touche F7 et reglage du menu (message 105)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "E17"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "Compteur et mode vus en jeu (ui_look), F7 et menu, tests unitaires",
    "note": "",
-   "updated": "2026-12-20"
+   "updated": "2026-12-20",
+   "rev": "95f284d6e399fc4bdcae2c5c151464b57bd187ea"
   },
   {
    "id": "T212",
@@ -4034,14 +4035,14 @@
   {
    "id": "E17",
    "text": "Images par seconde affichées à l’écran, masquables et réaffichables par une touche et dans le menu, choix conservé ; avec elles la qualité graphique, la synchro et le scénario ou relevé en cours",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "En jeu (ui_look) : ligne du haut '60 FPS 16.6 ms max 18 ms' puis 'Equilibre . synchro activee . releve ui_look' ; F7 et planet.Fps 0 masquent, menu avec bouton ; tests PlanetReadout (FramesPerSecond, Mode). docs/preuves/L4_E17_fps.jpg"
   },
   {
    "id": "E18",
    "text": "Synchronisation verticale réglable ; désactivée, les images par seconde dépassent la fréquence de l’écran quand la machine le peut",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "F6 et menu basculent r.VSync (verifie par les cvars) et le choix est garde. Mesures 2026-12-20 (vsync_look, fenetre reelle) : D3D12 plafonne a 60 i/s dans tous les modes d'affichage (fenetre, plein ecran, plein ecran fenetre 4K), meme a 25 % de resolution, avec r.VSync 0, rhi.SyncInterval 0, AllowTearing=1, Reflex coupe, et sur la carte vide Entry ; D3D11 n'est pas plafonne (51-55 i/s) ; hors ecran 80 i/s. 4K plein ecran : Fluide 60, Equilibre 44, Qualite 26"
   },
   {
    "id": "G23",
@@ -4191,7 +4192,7 @@
   },
   {
    "date": "2026-12-20",
-   "got": 96,
+   "got": 97,
    "total": 121
   }
  ]
