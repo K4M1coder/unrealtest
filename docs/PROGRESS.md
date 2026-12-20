@@ -5,6 +5,22 @@
 État au 2026-12-20 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
 L0 à L3 atteints ; **lot en cours : L4** (`python Scripts/agent/lots.py` dit ce qui manque), puis L5 (tout à 3), puis L6 (mondes déclinés).
 
+### Relais (2026-12-20, fin de session Claude) : à faire en premier
+
+1. **E15, empaquetage.** Il a été relancé avec `sh Scripts/agent/package.sh` après le correctif `HasValidNaniteData`. Le premier échec venait de `IsNaniteEnabled`, réservé à l'éditeur, dans `PlanetExposure.cpp`.
+   - Si l'exécution a été coupée, la relancer.
+   - Résultat dans `Saved/Package/scenarios.txt` (attendu : `gait` et `transitions` en PASS).
+   - Erreurs de compilation dans `Intermediate/agent_package.log`.
+   - Si tout passe, noter E15 à 2 avec `tasks.py score E15 2 --proof ...`.
+2. **T212 / E18, plafond de 60 i/s en D3D12** (voir ci-dessous).
+   - Prochaine étape : PresentMon, pour voir le mode de présentation (composé ou flip indépendant). **Le téléchargement attend l'accord du titulaire.**
+   - Le titulaire affirme que ce n'est pas le pilote.
+3. **Critères L4 restants** : A3, A8, B10, C12, E9, G5, G6, G7, E15, E18 (`python Scripts/agent/lots.py`).
+4. **Relevés en fenêtre réelle :**
+   - Ne jamais passer `-AgentMode` (rendu hors écran) : borner avec `timeout`.
+   - Toujours `MSYS_NO_PATHCONV=1`, sinon le chemin de la carte est déformé.
+   - Scripts : `vsync_look.sh` et `gov_look.sh` (régulateur : temps fil de jeu, fil de rendu, carte, facteur, résolution).
+
 ### En cours : T212, synchro verticale et limite de 60 i/s (message 106, R104, E18 à 1)
 
 T201 (vol rapide, E16 à 2) et T211 (FPS et mode à l'écran, E17 à 2) sont closes.
