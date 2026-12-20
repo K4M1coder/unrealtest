@@ -1,0 +1,76 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "PlanetCloth.h"
+#include "PlanetOutfitView.generated.h"
+
+class UMaterialInstanceDynamic;
+class UMaterialInterface;
+class UProceduralMeshComponent;
+class USkeletalMeshComponent;
+
+/**
+ * Dresses the visible character (PlanetOutfit): dyes its clothes, hangs the accessories on its bones and moves their
+ * loose cloth with the wind (PlanetCloth). Works after the animation of the frame.
+ */
+UCLASS()
+class CODEXMCPTEST_API UPlanetOutfitComponent : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:
+	UPlanetOutfitComponent();
+
+	/** The next outfit, after the last the first again. */
+	UFUNCTION(BlueprintCallable, Category = "Planet|Outfit")
+	void Next();
+
+	UFUNCTION(BlueprintCallable, Category = "Planet|Outfit")
+	void Wear(int32 Outfit);
+
+	UFUNCTION(BlueprintPure, Category = "Planet|Outfit")
+	int32 GetOutfit() const { return Worn; }
+
+	UFUNCTION(BlueprintPure, Category = "Planet|Outfit")
+	FString GetOutfitName() const;
+
+	/** From the sewn edge to the free edge of each loose cloth, cm (measurements). */
+	UFUNCTION(BlueprintPure, Category = "Planet|Outfit")
+	TArray<FVector> GetHangs() const;
+
+	/** What surrounds the character, set by its owner each frame. */
+	PlanetCloth::FAir Air;
+
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+
+private:
+	struct FLoose
+	{
+		FName Bone;
+		TArray<FVector> Top;          // on the bone
+		PlanetCloth::FSheet Sheet;
+		TWeakObjectPtr<UProceduralMeshComponent> Look;
+		TArray<int32> Triangles;
+		TArray<FVector2D> Uv;
+		TArray<FLinearColor> Colors;
+	};
+
+	bool FindBody();
+	void Dye(int32 Outfit);
+	void DrawLoose(FLoose& Cloth, bool bNew);
+	TArray<PlanetCloth::FCapsule> BodyShape() const;
+
+	TWeakObjectPtr<USkeletalMeshComponent> Body;
+	UPROPERTY()
+	TArray<TObjectPtr<UProceduralMeshComponent>> Solid;
+	/** The clothes as they were made, by component. */
+	UPROPERTY()
+	TMap<TObjectPtr<USkeletalMeshComponent>, TObjectPtr<UMaterialInterface>> Made;
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> Garment;
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> Fabric;
+	TArray<FLoose> Loose;
+	int32 Worn = -1;
+};

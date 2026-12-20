@@ -1133,15 +1133,15 @@
    "id": "T070",
    "milestone": "M4",
    "title": "Tenues et accessoires du personnage",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "C13"
    ],
    "depends": [],
    "proof": "",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-20"
   },
   {
    "id": "T071",
@@ -1205,15 +1205,15 @@
    "id": "T075",
    "milestone": "M7",
    "title": "Vêtements réagissant au vent (Chaos Cloth)",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "C15"
    ],
    "depends": [],
    "proof": "",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-20"
   },
   {
    "id": "T076",
@@ -3109,15 +3109,16 @@
    "id": "T197",
    "milestone": "M4",
    "title": "Grottes credibles : aucune lumiere du ciel au fond, sources visibles (champignons et lichens bioluminescents), parois accidentees, mousse, concretions, eboulis",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "B12"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/L2_B12_grottes.md : 97 essais verts, lumiere du ciel 0 a l'interieur, 58 m marches",
    "note": "",
-   "updated": "2026-12-20"
+   "updated": "2026-12-20",
+   "rev": "ae937f25fcbbdad1c13802aefd7493e00e3fbc57"
   }
  ],
  "criteria": [
@@ -3340,8 +3341,8 @@
   {
    "id": "C13",
    "text": "Tenues et accessoires visibles sur le personnage (plusieurs au choix)",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "docs/preuves/L2_C13_C15_tenues.md : 5 tenues, 5 accessoires, touche T"
   },
   {
    "id": "C14",
@@ -3352,8 +3353,8 @@
   {
    "id": "C15",
    "text": "Vêtements qui réagissent au vent et au mouvement",
-   "score": 0,
-   "proof": ""
+   "score": 1,
+   "proof": "docs/preuves/L2_C13_C15_tenues.md : cape et echarpe simulees, 5,7 deg debout, 61,5 deg en course"
   },
   {
    "id": "C16",

@@ -3,6 +3,7 @@
 #include "GroomBindingAsset.h"
 #include "GroomComponent.h"
 #include "PlanetHair.h"
+#include "PlanetOutfitView.h"
 #include "PlanetAmbience.h"
 #include "PlanetMotes.h"
 #include "PlanetSky.h"
@@ -116,6 +117,9 @@ void UPlanetCharacterComponent::BeginPlay()
 	Look.bOverride_VignetteIntensity = true;
 	Look.VignetteIntensity = 0.6f;
 	Underwater->RegisterComponent();
+
+	Outfit = NewObject<UPlanetOutfitComponent>(Character, TEXT("PlanetOutfit"));
+	Outfit->RegisterComponent();
 
 	Hud.Create(GetWorld());
 }
@@ -984,6 +988,15 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	LeaveMarks();
 	UpdateHair();
 	UpdateWind(DeltaTime);
+	if (Outfit)
+	{
+		// Water holds cloth far more than air, and carries it.
+		const PlanetHair::EMedium Around = Medium();
+		const PlanetHair::FForces Pull = PlanetHair::Forces(Around, FVector::ZeroVector, FVector::ZeroVector);
+		Outfit->Air.Gravity = Pull.Gravity;
+		Outfit->Air.Density = Around == PlanetHair::EMedium::Vacuum ? 0.0 : Around == PlanetHair::EMedium::Water ? 30.0 : 1.0;
+		Outfit->Air.Flow = Around == PlanetHair::EMedium::Air ? PlanetWaves::Wind(GetWorld()->GetTimeSeconds()) : FVector::ZeroVector;
+	}
 	const FPlanetIntent In = UPlanetInput::Read(PC);
 	const bool bInteract = In.bInteractPressed;
 	if (PC->WasInputKeyJustPressed(EKeys::BackSpace)) Respawn();
@@ -994,6 +1007,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	if (PC->WasInputKeyJustPressed(EKeys::F10)) OpenMenu(PC);
 	if (PC->WasInputKeyJustPressed(EKeys::O)) SetOrbitView(!bOrbit);
 	if (PC->WasInputKeyJustPressed(EKeys::H)) Hud.ToggleHelp();
+	if (Outfit && PC->WasInputKeyJustPressed(EKeys::T)) Outfit->Next();
 	if (PC->WasInputKeyJustPressed(EKeys::I)) CVarInfo->Set(CVarInfo.GetValueOnGameThread() ? 0 : 1, ECVF_SetByConsole);
 
 	if (Action == EPlanetAction::Driving)

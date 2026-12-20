@@ -122,6 +122,8 @@ private:
 	UPROPERTY()
 	TObjectPtr<class UMaterialInstanceDynamic> MoteMaterial;
 	TWeakObjectPtr<class UGroomComponent> Hair;
+	UPROPERTY()
+	TObjectPtr<class UPlanetOutfitComponent> Outfit;
 
 	/** Feeds the vegetation materials: wind, gust fronts and who is pushing through the plants. */
 	void UpdateWind(float Dt);

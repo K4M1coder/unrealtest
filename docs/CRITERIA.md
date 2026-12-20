@@ -57,9 +57,9 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | C10 | EVA en orbite : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage | 1 | playtest PIE 2026-12-12 : apesanteur, poussée, rentrée et atterrissage ; pas de combinaison |
 | C11 | Ragdoll et relevé | 1 | PIE : ragdoll puis relevé changent d'état ; visuel non contrôlé |
 | C12 | Transitions sans à-coups entre tous les états | 1 | Scenario des transitions avec mesure camjump, vehicules en fondu (T018) ; docs/preuves/T018.md |
-| C13 | Tenues et accessoires visibles sur le personnage (plusieurs au choix) | 0 |  |
+| C13 | Tenues et accessoires visibles sur le personnage (plusieurs au choix) | 1 | docs/preuves/L2_C13_C15_tenues.md : 5 tenues, 5 accessoires, touche T |
 | C14 | Cheveux longs simulés : inertie, collisions, vent | 2 | PIE : coupe longue simulée (captures repos, course, arrêt), vent commun, collisions avec le corps ; 75 000 mèches |
-| C15 | Vêtements qui réagissent au vent et au mouvement | 0 |  |
+| C15 | Vêtements qui réagissent au vent et au mouvement | 1 | docs/preuves/L2_C13_C15_tenues.md : cape et echarpe simulees, 5,7 deg debout, 61,5 deg en course |
 | C16 | Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant | 1 | docs/preuves/L2_C16_nage.md : sur-place au repos, nage horizontale a 2,5 m/s, crawl alterne avec roulis a 4 m/s ; couche procedurale PlanetSwim + CR_PlanetSwim, 7 essais Swim verts (ba14629) |
 
 ## D. Véhicules et échelle planétaire

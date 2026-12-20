@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**109 / 197 tâches vérifiées.**
+**110 / 197 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 10 / 11 |
 | M2 | Déplacements (Apex, escalade, plongée) | 13 / 31 |
 | M3 | Véhicules, orbite et EVA | 5 / 12 |
-| M4 | Richesse des environnements | 13 / 25 |
+| M4 | Richesse des environnements | 14 / 25 |
 | M5 | Rendu photoréaliste | 5 / 16 |
 | M6 | Performance et finition | 7 / 15 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 25 / 43 |
@@ -137,7 +137,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T067 · Rivières, lacs et cascades déterministes (tests d’abord) — B11
 - [x] T068 · Grottes : entrées dans les falaises et volumes intérieurs — B12
 - [x] T069 · Déserts, dunes et canyons identifiables — B13
-- [ ] T070 · Tenues et accessoires du personnage — C13
+- [~] T070 · Tenues et accessoires du personnage — C13 **[claude]**
 - [x] T076 · Tapis d’herbe dense autour du joueur — B14
 - [ ] T079 · Étude de la démo Unity et des tutoriels, compétence de veille — B15, F8
 - [x] T083 · Herbe à perte de vue : anneaux lointains — B14
@@ -148,7 +148,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T145 · Veille des exemples Unreal : techniques retenues, puis plan et tâches du jeu mis à jour (docs/veille/samples-ue.md) — F8
 - [ ] T192 · Regulateur bloque au plancher (0,4) : la remontee exige 5 s sous 13,4 ms alors que la mediane au sol est de 17 ms ; seuils a revoir, compteurs a l'ecran (suite de T048) — E8, E2
 - [ ] T193 · Forets lisibles de haut : teinte du sol forestier ou imposteurs au-dela des arbres lointains (suite de T026) — B9
-- [~] T197 · Grottes credibles : aucune lumiere du ciel au fond, sources visibles (champignons et lichens bioluminescents), parois accidentees, mousse, concretions, eboulis — B12 **[claude]**
+- [x] T197 · Grottes credibles : aucune lumiere du ciel au fond, sources visibles (champignons et lichens bioluminescents), parois accidentees, mousse, concretions, eboulis — B12
 
 ## M5 — Rendu photoréaliste
 
@@ -196,7 +196,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T065 · Fauchage des plantes et dégâts aux arbres — G5
 - [ ] T066 · Rochers et falaises destructibles en Geometry Collections — G6
 - [x] T074 · Cheveux longs simulés et vent commun sur la végétation — C14, G4
-- [ ] T075 · Vêtements réagissant au vent (Chaos Cloth) — C15
+- [~] T075 · Vêtements réagissant au vent (Chaos Cloth) — C15 **[claude]**
 - [ ] T077 · Courants marins : houle, rivages, écume — G7
 - [x] T084 · Ambiance sonore synthétisée : vent, ressac, grondement sous-marin — B8
 - [x] T085 · Rivières au niveau de la mer et réparation de l'océan — B11, G7
