@@ -51,7 +51,8 @@ def scenario():
                             ('socket_offset', unreal.Vector()), ('target_offset', unreal.Vector())):
             arm.set_editor_property(prop, value)
         rot = unreal.Rotator(roll=0, pitch=-32, yaw=yaw)
-        eye = here + unreal.Vector(0, 0, 115 + planet.ground_at(here) - planet.altitude_at(here))
+        ahead = here + unreal.Vector(math.cos(math.radians(yaw)), math.sin(math.radians(yaw)), 0) * 260
+        eye = ahead + unreal.Vector(0, 0, 115 + planet.ground_at(ahead) - planet.altitude_at(ahead))
         cam.set_actor_hidden_in_game(True)
         cam.set_actor_location_and_rotation(eye, rot, False, True)
         arm.set_world_rotation(rot, False, True)
