@@ -11,7 +11,7 @@ $dir = Join-Path $PSScriptRoot '..\..\Saved\PresentMon'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 $out = Join-Path $dir ("vsync-{0}-{1}.csv" -f (Get-Date -Format yyyyMMdd-HHmmss),$PID)
 $options = @{ FilePath=$exe; WindowStyle='Hidden'; PassThru=$true
-    ArgumentList="--process_id $($game[0].Id) --session_name Planet$PID --timed $Seconds --terminate_after_timed --terminate_on_proc_exit --no_console_stats --v2_metrics --output_file `"$out`"" }
+    ArgumentList="--process_id $($game[0].Id) --session_name Planet$PID --timed $Seconds --terminate_after_timed --terminate_on_proc_exit --no_console_stats --v2_metrics --qpc_time --output_file `"$out`"" }
 if ($Elevate) { $options.Verb = 'RunAs' }
 $trace = Start-Process @options
 if (!$trace.WaitForExit(($Seconds + 20) * 1000)) { throw 'PresentMon timeout' }

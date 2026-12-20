@@ -1,5 +1,7 @@
 """E18: frames per second with and without vertical synchronisation, and what else may hold them back. Looks at the sky so that the
 picture itself is cheap. Run: sh Scripts/agent/vsync_look.sh -> Saved/vsync_10000000.json"""
+import ctypes
+import os
 import sys
 import unreal
 sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
@@ -9,6 +11,23 @@ STATES = ['r.VSync 0', 'r.VSync 1', 'r.VSync 0', 'r.GTSyncType 0', 'r.GTSyncType
 
 
 def scenario():
+    # Match the Windows performance counter used by PresentMon --qpc_time.
+    user = ctypes.windll.user32
+    user.GetForegroundWindow.restype = ctypes.c_void_p
+    counter = ctypes.c_longlong()
+    owner = ctypes.c_ulong()
+    kernel = ctypes.windll.kernel32
+    kernel.QueryPerformanceFrequency(ctypes.byref(counter))
+    samples = []
+    C.results.update(pid=os.getpid(), frequency=counter.value, phases=[])
+
+    def sample(dt):
+        kernel.QueryPerformanceCounter(ctypes.byref(counter))
+        owner.value = 0
+        user.GetWindowThreadProcessId(ctypes.c_void_p(user.GetForegroundWindow()), ctypes.byref(owner))
+        samples.append((counter.value, owner.value == os.getpid()))
+
+    C.hooks.append(sample)
     yield 14.0
     w = C.world()
     run = lambda text: unreal.SystemLibrary.execute_console_command(w, text)
@@ -16,6 +35,7 @@ def scenario():
     C.hooks.append(lambda dt: pc.set_control_rotation(unreal.Rotator(0, 60, 0)))
     C.results['states'] = []
     for state in STATES:
+        C.results['phases'].append([state, samples[-1][0]])
         run(state)
         yield 3.0
         first = len(C.frames)
@@ -23,6 +43,9 @@ def scenario():
         times = sorted(dt for _, dt in C.frames[first:])
         C.results['states'].append([state, 'median %.1f ms' % (times[len(times) // 2] * 1000), '%.0f fps' % (len(times) / sum(times))])
         C.save()
+    C.results['samples'] = samples
+    C.results['quit_requested_after'] = samples[-1][0]
+    C.save()
     run('quit')
 
 
