@@ -40,6 +40,11 @@ def scenario():
         lights = unreal.GameplayStatics.get_all_actors_of_class(world, unreal.DirectionalLight)
         C.results['views'] = []
         for site, angle in [('day', 55), ('sunset', 5), ('night', -30), ('dawn', 5)]:
+            if os.environ.get('CAMERA_SHADOW'):
+                value = float(os.environ['CAMERA_SHADOW']) if angle < 0 else C.results['cvars']['r.DefaultFeature.LocalExposure.ShadowContrastScale']
+                system.execute_console_command(world, 'r.DefaultFeature.LocalExposure.ShadowContrastScale %g' % value)
+                C.results.setdefault('shadow_scale', {})[site] = system.get_console_variable_float_value(
+                    'r.DefaultFeature.LocalExposure.ShadowContrastScale')
             for light in lights:
                 source = light.get_component_by_class(unreal.DirectionalLightComponent)
                 sun = (source.get_editor_property('atmosphere_sun_light') and

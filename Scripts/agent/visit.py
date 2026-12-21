@@ -37,8 +37,10 @@ def console(command):
 def noon():
     """Put the sun over the viewer: a place visited on the night side would give black pictures."""
     ue("""for a in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.DirectionalLight):
-    if a.get_component_by_class(unreal.DirectionalLightComponent).get_editor_property('atmosphere_sun_light'):
-        a.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=-50.0, yaw=35.0), False)
+    source = a.get_component_by_class(unreal.DirectionalLightComponent)
+    if source.get_editor_property('atmosphere_sun_light'):
+        sun = source.get_editor_property('atmosphere_sun_light_index') == 0
+        a.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=-50 if sun else 50, yaw=35 if sun else 215), False)
 """)
 
 

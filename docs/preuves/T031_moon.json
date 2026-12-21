@@ -1,0 +1,253 @@
+{
+  "radius_cm": 10000000.0,
+  "volumes": [
+    {
+      "name": "PostProcessVolume_1",
+      "weight": 1.0,
+      "enabled": true,
+      "auto_exposure_bias": [
+        true,
+        0.0
+      ],
+      "auto_exposure_min_brightness": [
+        true,
+        -2.0
+      ],
+      "auto_exposure_max_brightness": [
+        true,
+        2.5
+      ],
+      "auto_exposure_speed_up": [
+        true,
+        2.0
+      ],
+      "auto_exposure_speed_down": [
+        true,
+        1.0
+      ],
+      "vignette_intensity": [
+        true,
+        0.30000001192092896
+      ],
+      "motion_blur_amount": [
+        true,
+        0.20000000298023224
+      ],
+      "local_exposure_highlight_contrast_scale": [
+        false,
+        1.0
+      ],
+      "local_exposure_shadow_contrast_scale": [
+        false,
+        1.0
+      ]
+    }
+  ],
+  "cvars": {
+    "r.MotionBlurQuality": 3.0,
+    "r.EyeAdaptationQuality": 2.0,
+    "r.DefaultFeature.LocalExposure.HighlightContrastScale": 0.800000011920929,
+    "r.DefaultFeature.LocalExposure.ShadowContrastScale": 0.6499999761581421,
+    "r.MotionBlur.Amount": -1.0,
+    "r.DynamicGlobalIlluminationMethod": 1.0,
+    "r.ReflectionMethod": 1.0,
+    "r.Shadow.Virtual.Enable": 1.0,
+    "r.Lumen.DiffuseIndirect.Allow": 1.0,
+    "r.Lumen.Reflections.Allow": 1.0
+  },
+  "views": [
+    {
+      "site": "day",
+      "view": "land",
+      "light_z": [
+        -0.819,
+        0.819
+      ],
+      "file": "ScreenShot00094.png",
+      "black_pct": 0.385,
+      "white_pct": 0.0,
+      "mean": 115.1
+    },
+    {
+      "site": "day",
+      "view": "backlight",
+      "light_z": [
+        -0.819,
+        0.819
+      ],
+      "file": "ScreenShot00095.png",
+      "black_pct": 0.055,
+      "white_pct": 0.002,
+      "mean": 118.77
+    },
+    {
+      "site": "day",
+      "view": "return",
+      "light_z": [
+        -0.819,
+        0.819
+      ],
+      "file": "ScreenShot00096.png",
+      "black_pct": 0.265,
+      "white_pct": 0.0,
+      "mean": 115.49
+    },
+    {
+      "site": "day",
+      "view": "settled",
+      "light_z": [
+        -0.819,
+        0.819
+      ],
+      "file": "ScreenShot00097.png",
+      "black_pct": 0.401,
+      "white_pct": 0.0,
+      "mean": 115.36
+    },
+    {
+      "site": "sunset",
+      "view": "land",
+      "light_z": [
+        -0.087,
+        0.087
+      ],
+      "file": "ScreenShot00098.png",
+      "black_pct": 0.059,
+      "white_pct": 0.0,
+      "mean": 77.88
+    },
+    {
+      "site": "sunset",
+      "view": "backlight",
+      "light_z": [
+        -0.087,
+        0.087
+      ],
+      "file": "ScreenShot00099.png",
+      "black_pct": 0.043,
+      "white_pct": 0.0,
+      "mean": 68.52
+    },
+    {
+      "site": "sunset",
+      "view": "return",
+      "light_z": [
+        -0.087,
+        0.087
+      ],
+      "file": "ScreenShot00100.png",
+      "black_pct": 0.133,
+      "white_pct": 0.0,
+      "mean": 76.83
+    },
+    {
+      "site": "sunset",
+      "view": "settled",
+      "light_z": [
+        -0.087,
+        0.087
+      ],
+      "file": "ScreenShot00101.png",
+      "black_pct": 0.06,
+      "white_pct": 0.0,
+      "mean": 78.11
+    },
+    {
+      "site": "night",
+      "view": "land",
+      "light_z": [
+        0.5,
+        -0.5
+      ],
+      "file": "ScreenShot00102.png",
+      "black_pct": 2.893,
+      "white_pct": 0.0,
+      "mean": 61.31
+    },
+    {
+      "site": "night",
+      "view": "backlight",
+      "light_z": [
+        0.5,
+        -0.5
+      ],
+      "file": "ScreenShot00103.png",
+      "black_pct": 0.053,
+      "white_pct": 0.0,
+      "mean": 65.47
+    },
+    {
+      "site": "night",
+      "view": "return",
+      "light_z": [
+        0.5,
+        -0.5
+      ],
+      "file": "ScreenShot00104.png",
+      "black_pct": 3.222,
+      "white_pct": 0.0,
+      "mean": 60.51
+    },
+    {
+      "site": "night",
+      "view": "settled",
+      "light_z": [
+        0.5,
+        -0.5
+      ],
+      "file": "ScreenShot00105.png",
+      "black_pct": 3.207,
+      "white_pct": 0.0,
+      "mean": 60.97
+    },
+    {
+      "site": "dawn",
+      "view": "land",
+      "light_z": [
+        -0.087,
+        0.087
+      ],
+      "file": "ScreenShot00106.png",
+      "black_pct": 0.073,
+      "white_pct": 0.0,
+      "mean": 75.17
+    },
+    {
+      "site": "dawn",
+      "view": "backlight",
+      "light_z": [
+        -0.087,
+        0.087
+      ],
+      "file": "ScreenShot00107.png",
+      "black_pct": 0.033,
+      "white_pct": 0.0,
+      "mean": 65.97
+    },
+    {
+      "site": "dawn",
+      "view": "return",
+      "light_z": [
+        -0.087,
+        0.087
+      ],
+      "file": "ScreenShot00108.png",
+      "black_pct": 0.148,
+      "white_pct": 0.0,
+      "mean": 73.37
+    },
+    {
+      "site": "dawn",
+      "view": "settled",
+      "light_z": [
+        -0.087,
+        0.087
+      ],
+      "file": "ScreenShot00109.png",
+      "black_pct": 0.068,
+      "white_pct": 0.0,
+      "mean": 75.55
+    }
+  ],
+  "complete": true
+}
