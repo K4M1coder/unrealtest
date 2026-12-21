@@ -1,5 +1,5 @@
 """D7/B10: continuous flight with the hybrid. Lift becomes pitch in space.
-Thrust outwards, reverse back over the same ground, then descend in hover mode.
+Thrust outwards, set course for home, then descend in hover mode.
 Run: sh Scripts/agent/perf_orbit.sh; result Saved/orbit_<radius>.json, pictures in Saved/Screenshots."""
 import os, sys, time
 import unreal
@@ -82,9 +82,8 @@ def scenario():
     if agl() < ORBIT_KM * 1000:
         raise RuntimeError('Orbit not reached')
     yield 3.0
-    eye = unreal.GameplayStatics.get_player_camera_manager(w, 0).get_camera_location()
-    pc.set_control_rotation(unreal.MathLibrary.make_rot_from_x((planet.get_actor_location() - eye).normal()))
-    yield 1.0
+    craft.set_course(planet.get_editor_property('systems').get_home())
+    yield 2.8
     unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
     shots.append('orbit')
     yield 2.0
@@ -92,12 +91,13 @@ def scenario():
 
     # Down: crouch held until the ground.
     down = time.perf_counter()
-    sim(V(-0.65, 0), False, False, False, False, False)
     marks = [5.0, 2.0, 0.3, 0.08, 0.03]
     while agl() > 15.0 and time.perf_counter() < down + 240.0:
         if not craft.is_cosmic() and space:
             space = False
             C.results['space_exit_m'] = round(agl())
+            boom = craft.get_component_by_class(unreal.SpringArmComponent)
+            boom.set_world_rotation(unreal.Rotator(pitch=-65, yaw=craft.get_actor_rotation().yaw, roll=0), False, True)
             sim(V(0, 0), False, True, False, False, False)
             C.save()
         if marks and agl() <= marks[0] * 1000.0:
