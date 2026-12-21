@@ -34,6 +34,30 @@ def scenario():
         'r.Lumen.DiffuseIndirect.Allow', 'r.Lumen.Reflections.Allow')}
     C.save()
     yaw = pc.get_control_rotation().yaw
+    if os.environ.get('CAMERA_RANGE') == 'cycle':
+        # Test-only time of day at one fixed location. Keep the two lights opposed.
+        system.execute_console_command(world, 'planet.Sun 0')
+        lights = unreal.GameplayStatics.get_all_actors_of_class(world, unreal.DirectionalLight)
+        C.results['views'] = []
+        for site, angle in [('day', 55), ('sunset', 5), ('night', -30), ('dawn', 5)]:
+            for light in lights:
+                source = light.get_component_by_class(unreal.DirectionalLightComponent)
+                sun = source.get_editor_property('atmosphere_sun_light')
+                light.set_actor_rotation(unreal.Rotator(
+                    pitch=-angle if sun else angle, yaw=40 if sun else 220, roll=0), False)
+            for label, bearing, wait in (('land', 40, 6), ('backlight', 220, 4),
+                                         ('return', 40, 0.3), ('settled', 40, 5)):
+                pc.set_control_rotation(unreal.Rotator(pitch=-10, yaw=bearing, roll=0))
+                yield wait
+                C.results['views'].append(dict(site=site, view=label,
+                    light_z=[round(a.get_actor_forward_vector().z, 3) for a in lights]))
+                system.execute_console_command(world, 'Shot')
+                yield 0.6
+            C.save()
+        C.results['complete'] = True
+        C.save()
+        system.execute_console_command(world, 'quit')
+        return
     if os.environ.get('CAMERA_RANGE'):
         pawn = pc.get_controlled_pawn()
         comp = pawn.get_component_by_class(unreal.PlanetCharacterComponent)

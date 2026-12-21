@@ -55,6 +55,9 @@ def camera_range(data, files, archive):
     from PIL import Image, ImageDraw
     expected = [(s, v) for s in ('spawn', 'Forest', 'Glacier', 'Desert')
                 for v in ('land', 'sky', 'return', 'settled')]
+    if os.environ.get('CAMERA_RANGE') == 'cycle':
+        expected = [(s, v) for s in ('day', 'sunset', 'night', 'dawn')
+                    for v in ('land', 'backlight', 'return', 'settled')]
     views = data['views']
     if len(files) != len(expected) or [(v['site'], v['view']) for v in views] != expected:
         raise ValueError('Incomplete camera series or unrelated screenshots')
