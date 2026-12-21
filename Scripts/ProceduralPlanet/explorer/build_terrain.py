@@ -111,6 +111,52 @@ float3 w = pow(abs(n), 4.0);
 w /= (w.x + w.y + w.z);
 float dist = length(Camera);
 
+// Trace only the dominant projection near the camera. Blend out before the
+// projection or material changes to avoid popping at a boundary. Camera, N
+// and the wrapped PT coordinates are all in the rotating terrain frame.
+float3 reliefPT = PT;
+float3 ray = Camera / max(dist, 0.01);
+float incidence = saturate(-dot(ray, n));
+float dominant = max(w.x, max(w.y, w.z));
+float strength = (1.0 - smoothstep(350.0, 900.0, dist)) * smoothstep(0.55, 0.95, dominant)
+               * smoothstep(0.10, 0.32, incidence) * (1.0 - smoothstep(0.05, 0.55, Weights.r))
+               * (1.0 - smoothstep(0.05, 0.4, Snow + SnowCover));
+float3 dx = ddx(PT), dy = ddy(PT);
+[branch] if (strength > 0.001)
+{
+    bool sandLayer = Weights.b > 0.38;
+    bool forestLayer = Weights.g > 0.75;
+    float period = (sandLayer || forestLayer) ? 220.0 : 150.0;
+    float thickness = sandLayer ? 2.0 : 1.4;
+    strength *= smoothstep(0.0, 0.20, abs(Weights.b - 0.38));
+    if (!sandLayer) strength *= smoothstep(0.0, 0.16, abs(Weights.g - 0.75));
+    float3 travel = (ray + n * incidence) * (strength * thickness / max(incidence, 0.25));
+    #define PLANET_UV(X) ((dominant == w.z ? (X).xy : (dominant == w.x ? (X).yz : (X).xz)) / period)
+    float2 gx = PLANET_UV(dx), gy = PLANET_UV(dy);
+    float2 beginUV = PLANET_UV(PT - travel * 0.5);
+    float2 spanUV = PLANET_UV(travel);
+    #undef PLANET_UV
+    float depth = 1.0;
+    float previous = 1.0;
+    [loop] for (int layer = 0; layer <= 8; ++layer)
+    {
+        float t = layer * 0.125;
+        float2 uv = beginUV + spanUV * t;
+        float h;
+        [branch] if (sandLayer) h = Texture2DSampleGrad(SandC, SandCSampler, uv, gx, gy).a;
+        else if (forestLayer) h = Texture2DSampleGrad(ForestC, ForestCSampler, uv, gx, gy).a;
+        else h = Texture2DSampleGrad(GrassC, GrassCSampler, uv, gx, gy).a;
+        float gap = 1.0 - h - t;
+        if (gap <= 0.0)
+        {
+            depth = max(0.0, t + 0.125 * gap / max(previous - gap, 0.00001));
+            break;
+        }
+        previous = gap;
+    }
+    reliefPT += travel * (depth - 0.5);
+}
+
 // Triplanar albedo at two scales so tiling never reads from a distance.
 // PT is the position wrapped by the period of the textures (a whole number of 150, 220, 600 and 900 cm): far from
 // the planet centre P has coarse 32-bit digits, PT keeps the fine ones and lines up from one square to the next.
@@ -118,7 +164,7 @@ float dist = length(Camera);
 #define TRIP(T, S, Q) (Texture2DSample(T, T##Sampler, Q.yz / (S)).rgb * w.x + Texture2DSample(T, T##Sampler, Q.xz / (S)).rgb * w.y + Texture2DSample(T, T##Sampler, Q.xy / (S)).rgb * w.z)
 #define TRI(T, S) TRIP(T, S, P)
 // Up close only the true-size copy: a much larger one underfoot reads as stretched blades.
-#define BLEND(T, S) lerp(TRIP(T, S, PT), TRI(T, (S) * 7.3), saturate((dist - 700.0) / 3500.0) * 0.8)
+#define BLEND(T, S) lerp(TRIP(T, S, reliefPT), TRI(T, (S) * 7.3), saturate((dist - 700.0) / 3500.0) * 0.8)
 
 float3 grass = BLEND(GrassC, 150.0);
 float3 forest = BLEND(ForestC, 220.0);
@@ -235,7 +281,7 @@ float smoothing = saturate(snowDepth / 18.0) * cover;
 
 // Detail normals, same projections (whiteout blend).
 #define NRM(T, S, U) (Texture2DSample(T, T##Sampler, U / (S)).rg * 2.0 - 1.0)
-#define TRIN(T, S, OUT) { float2 a = NRM(T, S, PT.yz); float2 b = NRM(T, S, PT.xz); float2 c = NRM(T, S, PT.xy); OUT = float3(0, a.x, a.y) * w.x + float3(b.x, 0, b.y) * w.y + float3(c.x, c.y, 0) * w.z; }
+#define TRIN(T, S, OUT) { float2 a = NRM(T, S, reliefPT.yz); float2 b = NRM(T, S, reliefPT.xz); float2 c = NRM(T, S, reliefPT.xy); OUT = float3(0, a.x, a.y) * w.x + float3(b.x, 0, b.y) * w.y + float3(c.x, c.y, 0) * w.z; }
 float3 gN, rN, sN, nN, fN;
 TRIN(GrassN, 150.0, gN);
 TRIN(ForestN, 220.0, fN);
@@ -304,7 +350,11 @@ MEL.connect_material_expressions(texture_position, '', shader, 'PT')
 MEL.connect_material_expressions(normal, '', shader, 'N')
 MEL.connect_material_expressions(vertex, '', shader, 'Weights')
 MEL.connect_material_expressions(vertex, 'A', shader, 'Snow')
-MEL.connect_material_expressions(camera, '', shader, 'Camera')
+local_ray = node(terrain, unreal.MaterialExpressionTransform, -800, 350,
+                 transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD,
+                 transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_LOCAL)
+assert MEL.connect_material_expressions(camera, '', local_ray, '')
+assert MEL.connect_material_expressions(local_ray, '', shader, 'Camera')
 MEL.connect_material_expressions(radius, '', shader, 'PlanetRadius')
 MEL.connect_material_expressions(node(terrain, unreal.MaterialExpressionTime, -1250, 1300), '', shader, 'Time')
 for index, pin in ((7, 'SurfHs'), (8, 'SurfPeriod')):

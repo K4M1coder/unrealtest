@@ -1,0 +1,77 @@
+{
+ "radius_cm": 10000000.0,
+ "shots": [
+  {
+   "site": "Desert",
+   "distance": 2,
+   "water": 0,
+   "height_m": 1.0
+  },
+  {
+   "site": "Desert",
+   "distance": 2,
+   "water": 0.85,
+   "height_m": 1.0
+  },
+  {
+   "site": "Desert",
+   "distance": 200,
+   "water": 0,
+   "height_m": 100.0
+  },
+  {
+   "site": "Desert",
+   "distance": 200,
+   "water": 0.85,
+   "height_m": 100.0
+  },
+  {
+   "site": "Forest",
+   "distance": 2,
+   "water": 0,
+   "height_m": 1.0
+  },
+  {
+   "site": "Forest",
+   "distance": 2,
+   "water": 0.85,
+   "height_m": 1.0
+  },
+  {
+   "site": "Forest",
+   "distance": 200,
+   "water": 0,
+   "height_m": 100.0
+  },
+  {
+   "site": "Forest",
+   "distance": 200,
+   "water": 0.85,
+   "height_m": 100.0
+  },
+  {
+   "site": "Grassland",
+   "distance": 2,
+   "water": 0,
+   "height_m": 1.0
+  },
+  {
+   "site": "Grassland",
+   "distance": 2,
+   "water": 0.85,
+   "height_m": 1.0
+  },
+  {
+   "site": "Grassland",
+   "distance": 200,
+   "water": 0,
+   "height_m": 100.0
+  },
+  {
+   "site": "Grassland",
+   "distance": 200,
+   "water": 0.85,
+   "height_m": 100.0
+  }
+ ]
+}
