@@ -49,6 +49,31 @@ def check(name, data, aim=''):
         raise ValueError(f'Incomplete or failed survey: {name}')
 
 
+def camera_range(data, files, archive):
+    """Keep the original frames. Measure 8-bit output levels, not scene radiance."""
+    from PIL import Image, ImageDraw
+    expected = [(s, v) for s in ('spawn', 'Forest', 'Glacier', 'Desert')
+                for v in ('land', 'sky', 'return', 'settled')]
+    views = data['views']
+    if len(files) != len(expected) or [(v['site'], v['view']) for v in views] != expected:
+        raise ValueError('Incomplete camera series or unrelated screenshots')
+    sheet = Image.new('RGB', (1600, 1000))
+    draw = ImageDraw.Draw(sheet)
+    for i, (view, path) in enumerate(zip(views, files)):
+        with Image.open(path) as frame:
+            gray = frame.convert('L')
+            hist = gray.histogram()
+            pixels = gray.width * gray.height
+            view.update(file=path.name, black_pct=round(sum(hist[:5]) * 100 / pixels, 3),
+                        white_pct=round(sum(hist[251:]) * 100 / pixels, 3),
+                        mean=round(sum(k * n for k, n in enumerate(hist)) / pixels, 2))
+            x, y = 400 * (i % 4), 250 * (i // 4)
+            sheet.paste(frame.convert('RGB').resize((400, 225)), (x, y))
+            draw.text((x + 4, y + 230), '{site} / {view}   Y {mean}   dark {black_pct}%   bright {white_pct}%'.format(**view))
+    sheet.save(archive.with_suffix('.jpg'), quality=94)
+    archive.with_suffix('.levels.json').write_text(json.dumps(data, indent=2), encoding='utf-8')
+
+
 def main(name, *extra):
     subprocess.run([sys.executable, str(Path(__file__).with_name('coord.py')), 'guard', 'editor'], check=True)
     env = dict(os.environ, PERF_NAME=name, MSYS_NO_PATHCONV='1')
@@ -80,7 +105,12 @@ def main(name, *extra):
     archive.parent.mkdir(exist_ok=True)
     shutil.copyfile(path, archive)
     print(archive)
-    check(name, json.loads(archive.read_bytes()), env.get('AIM') or ('tree' if env.get('AIM_TREE') else ''))
+    data = json.loads(archive.read_bytes())
+    check(name, data, env.get('AIM') or ('tree' if env.get('AIM_TREE') else ''))
+    if name == 'camera' and env.get('CAMERA_RANGE'):
+        files = sorted((p for p in (saved / 'Screenshots/WindowsEditor').glob('ScreenShot*.png')
+                        if p.stat().st_mtime_ns >= start), key=lambda p: p.stat().st_mtime_ns)
+        camera_range(data, files, archive)
 
 
 if __name__ == '__main__':

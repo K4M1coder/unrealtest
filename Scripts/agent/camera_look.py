@@ -29,9 +29,37 @@ def scenario():
         C.results['volumes'].append(values)
     C.results['cvars'] = {key: system.get_console_variable_float_value(key) for key in (
         'r.MotionBlurQuality', 'r.EyeAdaptationQuality', 'r.DefaultFeature.LocalExposure.HighlightContrastScale',
-        'r.DefaultFeature.LocalExposure.ShadowContrastScale', 'r.MotionBlur.Amount')}
+        'r.DefaultFeature.LocalExposure.ShadowContrastScale', 'r.MotionBlur.Amount',
+        'r.DynamicGlobalIlluminationMethod', 'r.ReflectionMethod', 'r.Shadow.Virtual.Enable',
+        'r.Lumen.DiffuseIndirect.Allow', 'r.Lumen.Reflections.Allow')}
     C.save()
     yaw = pc.get_control_rotation().yaw
+    if os.environ.get('CAMERA_RANGE'):
+        pawn = pc.get_controlled_pawn()
+        comp = pawn.get_component_by_class(unreal.PlanetCharacterComponent)
+        C.results['views'] = []
+        for site in ('spawn', 'Forest', 'Glacier', 'Desert'):
+            if site != 'spawn':
+                direction = planet.find_biome(site)
+                if direction.length() < 0.5:
+                    raise ValueError('Missing biome ' + site)
+                comp.teleport_to_direction(direction.normal())
+                yield 16.0
+            yaw = pc.get_control_rotation().yaw
+            for label, pitch, wait in (('land', -12, 5), ('sky', 65, 5),
+                                       ('return', -12, 0.3), ('settled', -12, 5)):
+                pc.set_control_rotation(unreal.Rotator(pitch=pitch, yaw=yaw, roll=0))
+                yield wait
+                location = pawn.get_actor_location()
+                C.results['views'].append(dict(site=site, view=label,
+                    agl_m=round((planet.altitude_at(location) - planet.ground_at(location)) / 100, 2)))
+                system.execute_console_command(world, 'Shot')
+                yield 0.6
+            C.save()
+        C.results['complete'] = True
+        C.save()
+        system.execute_console_command(world, 'quit')
+        return
     for pitch in (-12, 65, -12):
         pc.set_control_rotation(unreal.Rotator(pitch=pitch, yaw=yaw, roll=0))
         yield 5.0
