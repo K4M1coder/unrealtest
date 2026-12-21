@@ -8,7 +8,7 @@ L0 à L3 atteints ; **lot en cours : L4** (`python Scripts/agent/lots.py` dit ce
 ### Relais du 21 décembre
 
 L4 à 94/97. A3, E9, A8 et G7 à 2. E15 à 2 confirmé dans Saved/Package/scenarios.txt. G5 à 2 (T218).
-Reprendre G6 (T066, choc sur dalle puis cible jeu), B10 (T224, descente continue), E18 (T212).
+Reprendre G6 (T066, vérifier la dispersion amortie puis recompiler la cible jeu), B10 (T224, descente continue), E18 (T212).
 FPS en fenêtre réelle sans AgentMode avec MSYS_NO_PATHCONV=1 et timeout.
 PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans accord. Push du distant public désactivé localement. Choix du stockage privé en attente.
 
@@ -53,10 +53,16 @@ Défauts connus : T200 (plantage rare du bassin, NaN), T066 (Geometry Collection
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-21 — Fractures et mesure dans le monde
+
+T066. Matériaux dédiés aux deux collections enregistrés par le processus 38188, sortie 0. Plus de nouvel avertissement de matériau pendant les impacts. Le rocher de 3,50 m donne 6,23 m de dispersion entre centres (24904). La dalle de 6 m atteint 239,45 m (41728). Les deux sorties sont à 0, mais ce deuxième résultat est aberrant. La vérification rejette désormais les dispersions de 40 m ou plus pour ce trajet de 40 m. Relecture des deux JSON confirmée. Amortissement spécifique aux dalles compilé (7ee32e8), nouvel essai en cours. Voir docs/preuves/T066_*_world.*.
+
+T224 et T212. Scripts de trajet orbital et de comparaison des attentes de rendu préparés, syntaxe vérifiée. Aucune nouvelle note avant exécution.
+
 ### 2026-12-21 — Reprise G6 et pratiques 5.9
 
 - T225, vérification des déclarations du .uproject et correction des guides. Les tests fonctionnels contrôlent le fichier de résultat associé au PID et archivent les données avant validation. Les mesures de présentation restent en fenêtre réelle avec timeout. Ne pas déduire la disponibilité MCP de la seule activation d’un plugin.
-- T066, trois trajets sans cible conservés. Le rocher le plus proche faisait 4,23 m, hors seuil. En jeu autonome, cible de 3,50 m placée sur le trajet, GC_PlanetRock chargée, 10 transformations, simulation active et écartement de 10,09 m. PID 44012 sortie 0, reason ok. Essai de dalle et compilation de la cible jeu à vérifier.
+- T066, trois trajets sans cible conservés. Le rocher le plus proche faisait 4,23 m, hors seuil. En jeu autonome, cible de 3,50 m placée sur le trajet, GC_PlanetRock chargée, 10 transformations, simulation active et écartement en coordonnées locales de 1 009 unités (mesure remplacée par T066_rock_world.json). PID 44012 sortie 0, reason ok. Essai de dalle et compilation de la cible jeu à vérifier.
 
 ### 2026-12-20 — C12, passages mesurés en jeu
 

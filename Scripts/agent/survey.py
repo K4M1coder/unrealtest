@@ -37,7 +37,8 @@ def check(name, data, aim=''):
                 asset = 'GC_PlanetRock' if aim == 'rock' else 'GC_PlanetCliff'
                 valid &= bool(run.get('aimed_tree') and run.get('broken') and any(
                     c['asset'] == asset and c['transforms'] > 1 and c['simulating']
-                    and c['world_spread_cm'] > run['aimed_tree']['across_m'] * 100
+                    # The calibrated impact starts 40 m from the car. Reject explosive separation.
+                    and run['aimed_tree']['across_m'] * 100 < c['world_spread_cm'] < 4000
                     for c in run.get('collections', [])))
             elif aim == 'tree':
                 valid &= bool(run.get('aimed_tree') and run.get('felled'))
