@@ -58,7 +58,7 @@ void UPlanetSky::FindSky()
 			Sun = Light;
 			SunIntensity = Light->Intensity;
 		}
-		else if (It->GetName().StartsWith(TEXT("NightFill")) || !Light->IsUsedAsAtmosphereSunLight())
+		else if (!Light->IsUsedAsAtmosphereSunLight() && !Light->CastShadows)
 		{
 			// Scatter the existing opposing light through the atmosphere. The live
 			// skylight then captures moonlight for surfaces facing away from it.
@@ -122,7 +122,10 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, bool 
 	const float Closed = FMath::SmoothStep(0.45f, 1.f, Current.Cloud) * Ground;
 	const float Night = Sun ? FMath::SmoothStep(0.0f, 0.18f, float(Sun->GetForwardVector().Z)) * Ground : 0.f;
 	Grade->BlendWeight = FMath::Max(Closed, Night);
-	Grade->Settings.AutoExposureBias = FMath::Lerp(0.3f, 0.9f, Night);
+	Grade->Settings.AutoExposureBias = FMath::Lerp(0.3f, 0.65f, Night);
+	// Preserve the map's exposure in daylight, even under cloud cover.
+	Grade->Settings.bOverride_LocalExposureShadowContrastScale = Night > 0.f;
+	Grade->Settings.LocalExposureShadowContrastScale = FMath::Lerp(0.65f, 0.53f, Night);
 	if (Clouds)
 	{
 		FVector Eye = FVector::ZeroVector;
