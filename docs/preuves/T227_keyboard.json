@@ -1,0 +1,92 @@
+{
+ "radius_cm": 10000000.0,
+ "tests": [
+  {
+   "mode": "foot",
+   "layout": 0,
+   "key": "Z",
+   "value": 447.8049637592068,
+   "passed": true
+  },
+  {
+   "mode": "foot",
+   "layout": 0,
+   "key": "Q",
+   "value": 350.0,
+   "passed": true
+  },
+  {
+   "mode": "foot",
+   "layout": 2,
+   "key": "W",
+   "value": 447.45472360184846,
+   "passed": true
+  },
+  {
+   "mode": "foot",
+   "layout": 2,
+   "key": "A",
+   "value": 350.0,
+   "passed": true
+  },
+  {
+   "mode": "foot",
+   "layout": 1,
+   "key": "Z",
+   "value": 449.1611177683416,
+   "passed": true
+  },
+  {
+   "mode": "foot",
+   "layout": 1,
+   "key": "Q",
+   "value": 350.0,
+   "passed": true
+  },
+  {
+   "mode": "car",
+   "layout": 0,
+   "key": "Z",
+   "value": 1.0,
+   "passed": true
+  },
+  {
+   "mode": "car",
+   "layout": 0,
+   "key": "Q",
+   "value": 1.0,
+   "passed": true
+  },
+  {
+   "mode": "car",
+   "layout": 2,
+   "key": "W",
+   "value": 1.0,
+   "passed": true
+  },
+  {
+   "mode": "car",
+   "layout": 2,
+   "key": "A",
+   "value": 1.0,
+   "passed": true
+  },
+  {
+   "mode": "car",
+   "layout": 1,
+   "key": "Z",
+   "value": 1.0,
+   "passed": true
+  },
+  {
+   "mode": "car",
+   "layout": 1,
+   "key": "Q",
+   "value": 1.0,
+   "passed": true
+  }
+ ],
+ "entered_by_key": true,
+ "exited_by_key": true,
+ "passed": true
+}
