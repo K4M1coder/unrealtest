@@ -8,7 +8,7 @@ L0 à L3 atteints ; **lot en cours : L4** (`python Scripts/agent/lots.py` dit ce
 ### Relais du 21 décembre
 
 L4 à 95/97. G6 à 2 (T066). A3, E9, A8 et G7 à 2. E15 à 2 confirmé dans Saved/Package/scenarios.txt. G5 à 2 (T218).
-Reprendre B10 (T224, descente continue), E18 (T212).
+Reprendre B10 (T224, revérifier la descente automatique et le vent), E18 (T212).
 FPS en fenêtre réelle sans AgentMode avec MSYS_NO_PATHCONV=1 et timeout.
 PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans accord. Push du distant public désactivé localement. Choix du stockage privé en attente.
 
@@ -52,6 +52,12 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-21 — Trajet orbital remis à jour et mesure avant fermeture
+
+T224. La commande de montée devient une commande de tangage en vol spatial. Premier trajet interrompu après le palier de 2 km (13052). Retour en marche arrière complet (28644), 769 échantillons, mais caméra vers les étoiles. Retour automatique (18292), 674 échantillons et niveaux 11 à 4 à 11. Les captures T224.jpg montrent la descente. Le script modifié pendant son exécution a fini à 127 après la fermeture. Quatre erreurs de relevé statistique GPU comparées au vol précédent. Répétition requise.
+
+T212. Le balayage des demi-secondes des cinq dernières secondes de la trace 30668 trouve des pics de 62,53 appels du jeu et 61,92 débuts de trame CPU par seconde. Une seule chaîne, jeu en arrière-plan, 70 non reproduit ici. Voir docs/preuves/T212_peak.json et docs/PERF.md.
 
 ### 2026-12-21 — G6 à 2, fractures en jeu
 
