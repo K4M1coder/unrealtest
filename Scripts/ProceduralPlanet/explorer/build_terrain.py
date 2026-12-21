@@ -344,36 +344,37 @@ shader = custom(terrain, TERRAIN, names,
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
                  ('Glow', unreal.CustomMaterialOutputType.CMOT_FLOAT3)], -600, 0)
-MEL.connect_material_property(shader, 'Glow', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
-MEL.connect_material_expressions(position, '', shader, 'P')
-MEL.connect_material_expressions(texture_position, '', shader, 'PT')
-MEL.connect_material_expressions(normal, '', shader, 'N')
-MEL.connect_material_expressions(vertex, '', shader, 'Weights')
-MEL.connect_material_expressions(vertex, 'A', shader, 'Snow')
+assert MEL.connect_material_expressions(position, '', shader, 'P')
+assert MEL.connect_material_expressions(texture_position, '', shader, 'PT')
+assert MEL.connect_material_expressions(normal, '', shader, 'N')
+assert MEL.connect_material_expressions(vertex, '', shader, 'Weights')
+assert MEL.connect_material_expressions(vertex, 'A', shader, 'Snow')
 local_ray = node(terrain, unreal.MaterialExpressionTransform, -800, 350,
                  transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD,
                  transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_LOCAL)
 assert MEL.connect_material_expressions(camera, '', local_ray, '')
 assert MEL.connect_material_expressions(local_ray, '', shader, 'Camera')
-MEL.connect_material_expressions(radius, '', shader, 'PlanetRadius')
-MEL.connect_material_expressions(node(terrain, unreal.MaterialExpressionTime, -1250, 1300), '', shader, 'Time')
+assert MEL.connect_material_expressions(radius, '', shader, 'PlanetRadius')
+assert MEL.connect_material_expressions(node(terrain, unreal.MaterialExpressionTime, -1250, 1300), '', shader, 'Time')
 for index, pin in ((7, 'SurfHs'), (8, 'SurfPeriod')):
     scalar = node(terrain, unreal.MaterialExpressionScalarParameter, -1250, 1400 + (index - 7) * 90,
                   parameter_name=pin, default_value=0.0, use_custom_primitive_data=True, primitive_data_index=index)
-    MEL.connect_material_expressions(scalar, '', shader, pin)
+    assert MEL.connect_material_expressions(scalar, '', shader, pin), pin
 for index, (pin, parameter) in enumerate((('Soak', 'GroundSoak'), ('SnowCover', 'SnowCover'), ('Forced', 'WaterForced'))):
     value = node(terrain, unreal.MaterialExpressionCollectionParameter, -1250, 1000 + index * 90,
                  collection=weathering(), parameter_name=parameter)
-    MEL.connect_material_expressions(value, '', shader, pin)
+    assert MEL.connect_material_expressions(value, '', shader, pin), pin
 for index, pin in ((1, 'TintRG'), (2, 'TintB')):
     coordinate = node(terrain, unreal.MaterialExpressionTextureCoordinate, -1250, 750 + index * 80, coordinate_index=index)
-    MEL.connect_material_expressions(coordinate, '', shader, pin)
+    assert MEL.connect_material_expressions(coordinate, '', shader, pin), pin
 for i, (pin, path) in enumerate(TEXTURES.items()):
     texture = unreal.load_asset(path)
     obj = node(terrain, unreal.MaterialExpressionTextureObject, -1000, 650 + i * 90, texture=texture)
-    MEL.connect_material_expressions(obj, '', shader, pin)
-MEL.connect_material_property(shader, '', unreal.MaterialProperty.MP_BASE_COLOR)
-MEL.connect_material_property(shader, 'Roughness', unreal.MaterialProperty.MP_ROUGHNESS)
+    assert MEL.connect_material_expressions(obj, '', shader, pin), pin
+# Connecting a material output triggers compilation. Wire all inputs first.
+assert MEL.connect_material_property(shader, 'Glow', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+assert MEL.connect_material_property(shader, '', unreal.MaterialProperty.MP_BASE_COLOR)
+assert MEL.connect_material_property(shader, 'Roughness', unreal.MaterialProperty.MP_ROUGHNESS)
 to_world_normal(terrain, shader, 'NormalOut', -200, 250)
 MEL.recompile_material(terrain)
 
