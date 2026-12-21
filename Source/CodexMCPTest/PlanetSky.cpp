@@ -52,11 +52,19 @@ void UPlanetSky::FindSky()
 	for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It)
 	{
 		UDirectionalLightComponent* Light = Cast<UDirectionalLightComponent>(It->GetLightComponent());
-		if (Light && Light->IsUsedAsAtmosphereSunLight())
+		if (!Light) continue;
+		if (Light->IsUsedAsAtmosphereSunLight() && Light->GetAtmosphereSunLightIndex() == 0)
 		{
 			Sun = Light;
 			SunIntensity = Light->Intensity;
-			break;
+		}
+		else if (It->GetName().StartsWith(TEXT("NightFill")) || !Light->IsUsedAsAtmosphereSunLight())
+		{
+			// Scatter the existing opposing light through the atmosphere. The live
+			// skylight then captures moonlight for surfaces facing away from it.
+			Light->SetAtmosphereSunLightIndex(1);
+			Light->SetAtmosphereSunDiskColorScale(FLinearColor::Black);
+			Light->SetAtmosphereSunLight(true);
 		}
 	}
 	for (TActorIterator<AVolumetricCloud> It(GetWorld()); It; ++It)
@@ -112,7 +120,9 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, bool 
 
 	if (!bSearched) FindSky();
 	const float Closed = FMath::SmoothStep(0.45f, 1.f, Current.Cloud) * Ground;
-	Grade->BlendWeight = Closed;
+	const float Night = Sun ? FMath::SmoothStep(0.0f, 0.18f, float(Sun->GetForwardVector().Z)) * Ground : 0.f;
+	Grade->BlendWeight = FMath::Max(Closed, Night);
+	Grade->Settings.AutoExposureBias = FMath::Lerp(0.3f, 0.9f, Night);
 	if (Clouds)
 	{
 		FVector Eye = FVector::ZeroVector;

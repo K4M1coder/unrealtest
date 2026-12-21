@@ -42,7 +42,8 @@ def scenario():
         for site, angle in [('day', 55), ('sunset', 5), ('night', -30), ('dawn', 5)]:
             for light in lights:
                 source = light.get_component_by_class(unreal.DirectionalLightComponent)
-                sun = source.get_editor_property('atmosphere_sun_light')
+                sun = (source.get_editor_property('atmosphere_sun_light') and
+                       source.get_editor_property('atmosphere_sun_light_index') == 0)
                 light.set_actor_rotation(unreal.Rotator(
                     pitch=-angle if sun else angle, yaw=40 if sun else 220, roll=0), False)
             for label, bearing, wait in (('land', 40, 6), ('backlight', 220, 4),
@@ -73,7 +74,8 @@ def scenario():
                 # Recenter also moves lights. Restore the same light angle at each test site.
                 for light in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.DirectionalLight):
                     source = light.get_component_by_class(unreal.DirectionalLightComponent)
-                    sun = source.get_editor_property('atmosphere_sun_light')
+                    sun = (source.get_editor_property('atmosphere_sun_light') and
+                           source.get_editor_property('atmosphere_sun_light_index') == 0)
                     light.set_actor_rotation(unreal.Rotator(
                         pitch=-55 if sun else 55, yaw=40 if sun else 220, roll=0), False)
                 yield 4.0

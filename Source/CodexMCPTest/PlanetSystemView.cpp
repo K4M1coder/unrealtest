@@ -527,7 +527,7 @@ void UPlanetSystemComponent::SetSun(const FVector& At)
 		for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It)
 		{
 			UDirectionalLightComponent* Light = Cast<UDirectionalLightComponent>(It->GetLightComponent());
-			(Light && Light->IsUsedAsAtmosphereSunLight() ? Sun : NightFill) = *It;
+			(Light && Light->IsUsedAsAtmosphereSunLight() && Light->GetAtmosphereSunLightIndex() == 0 ? Sun : NightFill) = *It;
 		}
 		if (!Sun.IsValid()) return;
 		SunColour = Sun->GetLightComponent()->GetLightColor();
