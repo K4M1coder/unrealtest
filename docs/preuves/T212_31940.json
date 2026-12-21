@@ -1,0 +1,232 @@
+{
+  "radius_cm": 10000000.0,
+  "pid": 31940,
+  "frequency": 10000000,
+  "phases": [
+    [
+      "r.ScreenPercentage 30",
+      6593044302230
+    ],
+    [
+      "r.VSync 1",
+      6593114278349
+    ],
+    [
+      "r.VSync 0",
+      6593184524177
+    ],
+    [
+      "r.D3D12.PresentOnSubmissionThread 1",
+      6593254609404
+    ],
+    [
+      "r.VSync 1",
+      6593324722899
+    ],
+    [
+      "r.VSync 0",
+      6593394938719
+    ],
+    [
+      "r.D3D12.PresentOnSubmissionThread 0",
+      6593465080643
+    ],
+    [
+      "r.VSync 1",
+      6593535287709
+    ],
+    [
+      "r.VSync 0",
+      6593605412373
+    ]
+  ],
+  "states": [
+    [
+      "r.ScreenPercentage 30",
+      "median 13.0 ms",
+      "76 fps"
+    ],
+    [
+      "r.VSync 1",
+      "median 16.7 ms",
+      "60 fps"
+    ],
+    [
+      "r.VSync 0",
+      "median 12.5 ms",
+      "79 fps"
+    ],
+    [
+      "r.D3D12.PresentOnSubmissionThread 1",
+      "median 12.4 ms",
+      "79 fps"
+    ],
+    [
+      "r.VSync 1",
+      "median 13.6 ms",
+      "60 fps"
+    ],
+    [
+      "r.VSync 0",
+      "median 12.3 ms",
+      "80 fps"
+    ],
+    [
+      "r.D3D12.PresentOnSubmissionThread 0",
+      "median 12.4 ms",
+      "80 fps"
+    ],
+    [
+      "r.VSync 1",
+      "median 16.6 ms",
+      "60 fps"
+    ],
+    [
+      "r.VSync 0",
+      "median 12.7 ms",
+      "74 fps"
+    ]
+  ],
+  "measured": [
+    {
+      "command": "r.ScreenPercentage 30",
+      "frames": 303,
+      "foreground": 303,
+      "begin": 6593074538208,
+      "end": 6593114278349,
+      "fps": 75.69,
+      "settings": {
+        "r.VSync": 0,
+        "r.FinishCurrentFrame": 0,
+        "r.OneFrameThreadLag": 1,
+        "r.D3D12.PresentOnSubmissionThread": 0,
+        "r.D3D12.NumViewportBuffers": 4
+      }
+    },
+    {
+      "command": "r.VSync 1",
+      "frames": 241,
+      "foreground": 241,
+      "begin": 6593144675132,
+      "end": 6593184524177,
+      "fps": 60.02,
+      "settings": {
+        "r.VSync": 1,
+        "r.FinishCurrentFrame": 0,
+        "r.OneFrameThreadLag": 1,
+        "r.D3D12.PresentOnSubmissionThread": 0,
+        "r.D3D12.NumViewportBuffers": 4
+      }
+    },
+    {
+      "command": "r.VSync 0",
+      "frames": 316,
+      "foreground": 316,
+      "begin": 6593214860000,
+      "end": 6593254609404,
+      "fps": 78.93,
+      "settings": {
+        "r.VSync": 0,
+        "r.FinishCurrentFrame": 0,
+        "r.OneFrameThreadLag": 1,
+        "r.D3D12.PresentOnSubmissionThread": 0,
+        "r.D3D12.NumViewportBuffers": 4
+      }
+    },
+    {
+      "command": "r.D3D12.PresentOnSubmissionThread 1",
+      "frames": 317,
+      "foreground": 317,
+      "begin": 6593284985269,
+      "end": 6593324722899,
+      "fps": 79.15,
+      "settings": {
+        "r.VSync": 0,
+        "r.FinishCurrentFrame": 0,
+        "r.OneFrameThreadLag": 1,
+        "r.D3D12.PresentOnSubmissionThread": 1,
+        "r.D3D12.NumViewportBuffers": 4
+      }
+    },
+    {
+      "command": "r.VSync 1",
+      "frames": 241,
+      "foreground": 241,
+      "begin": 6593355091758,
+      "end": 6593394938719,
+      "fps": 60.08,
+      "settings": {
+        "r.VSync": 1,
+        "r.FinishCurrentFrame": 0,
+        "r.OneFrameThreadLag": 1,
+        "r.D3D12.PresentOnSubmissionThread": 1,
+        "r.D3D12.NumViewportBuffers": 4
+      }
+    },
+    {
+      "command": "r.VSync 0",
+      "frames": 322,
+      "foreground": 322,
+      "begin": 6593425315782,
+      "end": 6593465080643,
+      "fps": 80.41,
+      "settings": {
+        "r.VSync": 0,
+        "r.FinishCurrentFrame": 0,
+        "r.OneFrameThreadLag": 1,
+        "r.D3D12.PresentOnSubmissionThread": 1,
+        "r.D3D12.NumViewportBuffers": 4
+      }
+    },
+    {
+      "command": "r.D3D12.PresentOnSubmissionThread 0",
+      "frames": 320,
+      "foreground": 320,
+      "begin": 6593495426931,
+      "end": 6593535287709,
+      "fps": 79.79,
+      "settings": {
+        "r.VSync": 0,
+        "r.FinishCurrentFrame": 0,
+        "r.OneFrameThreadLag": 1,
+        "r.D3D12.PresentOnSubmissionThread": 0,
+        "r.D3D12.NumViewportBuffers": 4
+      }
+    },
+    {
+      "command": "r.VSync 1",
+      "frames": 240,
+      "foreground": 240,
+      "begin": 6593565675558,
+      "end": 6593605412373,
+      "fps": 60.0,
+      "settings": {
+        "r.VSync": 1,
+        "r.FinishCurrentFrame": 0,
+        "r.OneFrameThreadLag": 1,
+        "r.D3D12.PresentOnSubmissionThread": 0,
+        "r.D3D12.NumViewportBuffers": 4
+      }
+    },
+    {
+      "command": "r.VSync 0",
+      "frames": 296,
+      "foreground": 296,
+      "begin": 6593635736513,
+      "end": 6593675492327,
+      "fps": 73.96,
+      "settings": {
+        "r.VSync": 0,
+        "r.FinishCurrentFrame": 0,
+        "r.OneFrameThreadLag": 1,
+        "r.D3D12.PresentOnSubmissionThread": 0,
+        "r.D3D12.NumViewportBuffers": 4
+      }
+    }
+  ],
+  "quit_requested_after": 6593675492327,
+  "peak_ticks": {
+    "fps": 80.97,
+    "end_s": -4.3009
+  }
+}
