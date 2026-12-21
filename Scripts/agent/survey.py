@@ -36,7 +36,8 @@ def check(name, data, aim=''):
             if aim in ('rock', 'cliff'):
                 asset = 'GC_PlanetRock' if aim == 'rock' else 'GC_PlanetCliff'
                 valid &= bool(run.get('aimed_tree') and run.get('broken') and any(
-                    c['asset'] == asset and c['transforms'] > 1 and c['spread_cm'] > 0
+                    c['asset'] == asset and c['transforms'] > 1 and c['simulating']
+                    and c['world_spread_cm'] > run['aimed_tree']['across_m'] * 100
                     for c in run.get('collections', [])))
             elif aim == 'tree':
                 valid &= bool(run.get('aimed_tree') and run.get('felled'))

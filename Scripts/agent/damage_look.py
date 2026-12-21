@@ -175,10 +175,13 @@ def scenario():
             for actor in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.GeometryCollectionActor):
                 gc = actor.get_component_by_class(unreal.GeometryCollectionComponent)
                 poses = gc.get_current_transforms()
+                frame = gc.get_world_transform()
+                points = [unreal.MathLibrary.transform_location(frame, pose.translation) for pose in poses]
                 run['collections'].append(dict(asset=gc.get_editor_property('rest_collection').get_name(),
                                                transforms=len(poses), simulating=gc.is_simulating_physics(),
-                                               spread_cm=round(max(((p.translation - q.translation).length()
-                                                                    for p in poses for q in poses), default=0), 2)))
+                                               scale=[frame.scale3d.x, frame.scale3d.y, frame.scale3d.z],
+                                               world_spread_cm=round(max(((p - q).length()
+                                                                          for p in points for q in points), default=0), 2)))
             C.results['runs'] = runs + [run]
             C.save()
             up2 = (spot - planet.get_actor_location()).normal()

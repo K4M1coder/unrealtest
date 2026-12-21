@@ -1,0 +1,196 @@
+{
+ "radius_cm": 10000000.0,
+ "still_sun": true,
+ "nearest": [
+  [
+   56.54,
+   "SM_BF_RockLarge_A",
+   4.23
+  ],
+  [
+   68.77,
+   "SM_BF_RockLarge_A",
+   6.99
+  ],
+  [
+   82.36,
+   "SM_BF_RockLarge_A",
+   7.32
+  ],
+  [
+   84.2,
+   "SM_Rock_B",
+   3.41
+  ],
+  [
+   84.85,
+   "SM_Rock_F",
+   4.63
+  ],
+  [
+   86.23,
+   "SM_Rock_B",
+   2.5
+  ],
+  [
+   88.68,
+   "SM_Rock_B",
+   2.38
+  ],
+  [
+   89.28,
+   "SM_Rock_A",
+   0.98
+  ],
+  [
+   91.56,
+   "SM_BF_RockLarge_A",
+   6.66
+  ],
+  [
+   93.16,
+   "SM_Rock_B",
+   2.72
+  ],
+  [
+   93.22,
+   "SM_Rock_A",
+   1.26
+  ],
+  [
+   93.55,
+   "SM_Rock_A",
+   0.83
+  ],
+  [
+   93.82,
+   "SM_BF_RockLarge_A",
+   4.19
+  ],
+  [
+   94.17,
+   "SM_Rock_B",
+   2.8
+  ],
+  [
+   94.39,
+   "SM_BF_RockLarge_A",
+   3.69
+  ]
+ ],
+ "runs": [
+  {
+   "biome": "spawn",
+   "car": true,
+   "entered": true,
+   "aimed_tree": {
+    "mesh": "SM_BF_RockLarge_A",
+    "distance_m": 39.5,
+    "across_m": 3.5,
+    "staged": true
+   },
+   "top_speed_kmh": 80.5,
+   "distance_m": 11.5,
+   "crushed": 1610,
+   "felled": 0,
+   "broken": 1,
+   "track": [
+    {
+     "at_m": 2.8,
+     "standing": 5,
+     "crushed": 25
+    },
+    {
+     "at_m": 13.9,
+     "standing": 2,
+     "crushed": 27
+    },
+    {
+     "at_m": 32.8,
+     "standing": 1,
+     "crushed": 23
+    }
+   ],
+   "pieces": [],
+   "collections": [
+    {
+     "asset": "GC_PlanetRock",
+     "transforms": 10,
+     "simulating": true,
+     "scale": [
+      0.6730279450254095,
+      0.6730279450254096,
+      0.6730279450254099
+     ],
+     "world_spread_cm": 623.26
+    }
+   ],
+   "speed_kmh_and_tree_m": [
+    [
+     0.0,
+     39.5
+    ],
+    [
+     3.6,
+     39.4
+    ],
+    [
+     9.5,
+     38.9
+    ],
+    [
+     15.1,
+     38.0
+    ],
+    [
+     21.0,
+     36.7
+    ],
+    [
+     30.2,
+     34.9
+    ],
+    [
+     39.0,
+     32.4
+    ],
+    [
+     48.6,
+     29.3
+    ],
+    [
+     57.4,
+     25.7
+    ],
+    [
+     68.6,
+     21.1
+    ],
+    [
+     73.4,
+     16.0
+    ],
+    [
+     80.5,
+     10.5
+    ],
+    [
+     79.6,
+     6.8
+    ],
+    [
+     13.8,
+     3.4
+    ],
+    [
+     3.6,
+     2.9
+    ],
+    [
+     3.2,
+     2.7
+    ]
+   ]
+  }
+ ]
+}
