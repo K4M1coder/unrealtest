@@ -13,7 +13,7 @@ PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans a
 
 ### Ensuite, dans l'ordre
 
-1. T227 vérifiée en paquet. Rejouer verify.sh après T226. T031, comparer les captures de nuit et en mouvement. La commande de contrôle des commits relève des messages historiques sans identifiant de tâche. Ne pas réécrire les signatures.
+1. T032 en cours, relief des matériaux de terrain après les références T031. Vérification générale du 21 à 10 h 19 en échec uniquement sur les commits. Refaire le paquet après les modifications L5. La commande de contrôle des commits relève des messages historiques sans identifiant de tâche. Ne pas réécrire les signatures.
 2. Examiner T224_final.jpg, T066_cliff_final.jpg et les captures L4 avec le titulaire.
 3. L5 selon lots.py. E18 à 2, voir docs/PERF.md pour les quatre tampons et la mesure de latence encore à faire.
 4. Clore les tâches déjà satisfaites après contrôle : T017, T023, T029, T036, T039, T045, T075, T178, T192, T193, T195. T198 (blocages graphiques) attend une série plus longue.
@@ -42,6 +42,10 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-21 — Référence T031 et passage aux matériaux
+
+Vérification 20261221-101909-af5bf20 avant la correction nocturne, 129/129 tests Unreal, scénario, compilation, tests Python, suivi et LFS réussis. Seul le contrôle des 22 messages de commit historiques échoue. T031, quatre séries comparées, voir docs/preuves/T031.md. Le réglage de nuit compilé réduit les pixels presque noirs de 33,41 % à 2,83 % sur la même vue. Le jour reste stable. Dernier essai 11000, sortie 0. La référence est prête, la finition A2/A3 en mouvement et sur d’autres sites reste à vérifier. Le paquet testé précède cette correction nocturne.
 
 ### 2026-12-21 — Nouveau paquet et commandes vérifiés
 

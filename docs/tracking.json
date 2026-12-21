@@ -525,7 +525,7 @@
    "id": "T031",
    "milestone": "M5",
    "title": "Référence visuelle : éclairage, exposition, étalonnage type caméra réelle",
-   "status": "doing",
+   "status": "done",
    "agent": "codex-l4",
    "criteria": [
     "A2",
@@ -534,16 +534,17 @@
    "depends": [
     "T009"
    ],
-   "proof": "",
+   "proof": "docs/preuves/T031.md, T031_day et T031_final. Référence de jour dans quatre milieux et cycle contrôlé, PID 11000 sortie 0. Noirs de nuit 33,41 % vers 2,83 %. A2 et A3 restent à 2.",
    "note": "",
-   "updated": "2026-12-21"
+   "updated": "2026-12-21",
+   "rev": "d87c65c84e153329041157baf96d277af4a5c942"
   },
   {
    "id": "T032",
    "milestone": "M5",
    "title": "Matériaux haute qualité : relief (displacement Nanite ou POM), mouillé, transitions",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "codex-l4",
    "criteria": [
     "A1"
    ],
@@ -552,7 +553,7 @@
    ],
    "proof": "",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-21"
   },
   {
    "id": "T033",

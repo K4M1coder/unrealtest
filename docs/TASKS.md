@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**137 / 227 tâches vérifiées.**
+**138 / 227 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -13,7 +13,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M2 | Déplacements (Apex, escalade, plongée) | 13 / 31 |
 | M3 | Véhicules, orbite et EVA | 7 / 13 |
 | M4 | Richesse des environnements | 17 / 26 |
-| M5 | Rendu photoréaliste | 5 / 18 |
+| M5 | Rendu photoréaliste | 6 / 18 |
 | M6 | Performance et finition | 10 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 44 / 57 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
@@ -155,8 +155,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
 ## M5 — Rendu photoréaliste
 
-- [~] T031 · Référence visuelle : éclairage, exposition, étalonnage type caméra réelle — A2, A3 (après T009) **[codex-l4]**
-- [ ] T032 · Matériaux haute qualité : relief (displacement Nanite ou POM), mouillé, transitions — A1 (après T031)
+- [x] T031 · Référence visuelle : éclairage, exposition, étalonnage type caméra réelle — A2, A3 (après T009)
+- [~] T032 · Matériaux haute qualité : relief (displacement Nanite ou POM), mouillé, transitions — A1 (après T031) **[codex-l4]**
 - [ ] T033 · Eau : réflexions, réfraction, rivage — A5 (après T031)
 - [x] T034 · Rendu sous-marin — A6 (après T016)
 - [x] T035 · Chasse aux défauts : LOD, apparitions, objets flottants, scintillement — A7 (après T009)
