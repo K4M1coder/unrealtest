@@ -7,8 +7,8 @@ L0 à L3 atteints ; **lot en cours : L4** (`python Scripts/agent/lots.py` dit ce
 
 ### Relais du 21 décembre
 
-L4 à 95/97. G6 à 2 (T066). A3, E9, A8 et G7 à 2. E15 à 2 confirmé dans Saved/Package/scenarios.txt. G5 à 2 (T218).
-Reprendre B10 (T224, revérifier la descente automatique et le vent), E18 (T212).
+L4 à 96/97. B10 à 2 (T224). G6 à 2 (T066). A3, E9, A8 et G7 à 2. E15 à 2 confirmé dans Saved/Package/scenarios.txt. G5 à 2 (T218).
+Reprendre E18 (T212).
 FPS en fenêtre réelle sans AgentMode avec MSYS_NO_PATHCONV=1 et timeout.
 PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans accord. Push du distant public désactivé localement. Choix du stockage privé en attente.
 
@@ -25,7 +25,7 @@ Mesures du 20/12 (`Scripts/agent/vsync_look.py`, **fenêtre réelle, sans `-Agen
 
 1. T212 : trouver le plafond D3D12 (voir ci-dessus).
 2. (Fait le 20/12 : suite 129/129, `gait` et `transitions` réussis.)
-3. Critères L4 restants : B10, E18 (E8 à 2 le 20/12 : régulateur libéré de l'attente de l'écran, résolution délestée au plancher, `Scripts/agent/gov_look.sh`).
+3. Critères L4 restants : E18 (E8 à 2 le 20/12 : régulateur libéré de l'attente de l'écran, résolution délestée au plancher, `Scripts/agent/gov_look.sh`).
 4. Clore les tâches déjà satisfaites après contrôle : T017, T023, T029, T036, T039, T045, T075, T178, T192, T193, T195. T198 (blocages graphiques) attend une série plus longue.
 5. E15 déjà à 2. Avant fusion, recompiler avec `-DisableAdaptiveUnity`, empaqueter (`sh Scripts/agent/package.sh`), passer les scénarios.
 6. `docs/PERF.md` : réglages, ramasse-miettes, voxels Nanite et chiffres du 20/12 (16,9 ms debout, en marche et en course ; 16,6 en vol).
@@ -52,6 +52,10 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-21 — B10 à 2, trajet de 22 km jusqu’à l’herbe
+
+T224 close. DAYLIGHT=1 MSYS_NO_PATHCONV=1 timeout 670 sh Scripts/agent/perf_orbit.sh. PID 5156 en fenêtre réelle, sortie 0 et aucune erreur ou alerte supplémentaire par rapport au vol 28644. Pic à 22 044 m, 677 relevés toutes les six images, niveaux 11 à 4 puis 4 à 11 sans palier manquant. Retour à pied à 0,90 m, 58 114 instances. Voir docs/preuves/T224_final.json, T224_final.jpg et T224_wind.jpg (trois vues à 0,6 s d’intervalle), en complément de B5 et R99. Les captures échantillonnées ne garantissent pas toutes les images ni tous les biomes. Les prises haute résolution perturbent les temps de trame.
 
 ### 2026-12-21 — Trajet orbital remis à jour et mesure avant fermeture
 

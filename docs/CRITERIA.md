@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**106 / 121 critères acquis.**
+**107 / 121 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -34,7 +34,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | B7 | Points d'intérêt générés (PCG) : camp, quai, piste, ruines | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | B8 | Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière) | 2 | L4_B8_nuees.md : desert, glacier, volcan et rivage vus en jeu (e113d2f) |
 | B9 | Végétation et terrain lointains visibles (pas de « calvitie » au-delà de 700 m) | 2 | docs/preuves/L4_B9_lointain.jpg : arbres lointains en voxels Nanite, vus en jeu 2026-12-20 |
-| B10 | Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers | 1 | Orbite -> sol continu (T022), arbres lointains (T026), transition douce entre niveaux de detail (R99) ; docs/preuves/T022.md, L1_B9_E14_E8.md, R99.md |
+| B10 | Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers | 2 | docs/preuves/T224_final.json et .jpg, T224_wind.jpg, B5 et R99. PID 5156 sortie 0, 22 044 m puis 0,90 m a pied, 677 echantillons, niveaux 11 a 4 puis 11 sans palier saute, 58 114 instances. Observation par sondage sur un trajet. |
 | B11 | Rivières et cascades | 2 | docs/preuves/T067.md : cours des sources a la mer, lacs et cascades en jeu ; commande planet.Visit water:fall-view ; sans embruns ni son |
 | B12 | Grottes explorables | 2 | Grotte parcourue a pied en jeu (58 m, sans blocage), noire hors de la lueur des champignons ; camera collee a la paroi : le personnage quitte sa propre vue ; docs/preuves/L4_B12_grottes.jpg et .json |
 | B13 | Déserts et falaises marqués, identifiables comme des lieux distincts | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
@@ -174,4 +174,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-18 | 48 | 115 |
 | 2026-12-19 | 50 | 115 |
 | 2026-12-20 | 105 | 121 |
-| 2026-12-21 | 106 | 121 |
+| 2026-12-21 | 107 | 121 |
