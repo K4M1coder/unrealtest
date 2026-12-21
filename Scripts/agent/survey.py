@@ -38,7 +38,8 @@ def check(name, data, aim=''):
                 valid &= bool(run.get('aimed_tree') and run.get('broken') and any(
                     c['asset'] == asset and c['transforms'] > 1 and c['simulating']
                     # The calibrated impact starts 40 m from the car. Reject explosive separation.
-                    and run['aimed_tree']['across_m'] * 100 < c['world_spread_cm'] < 4000
+                    and c['world_spread_cm'] < 4000 and c['pair_changes_over_25cm'] >= 2
+                    and len(c['heights_m']) == c['transforms'] and min(c['heights_m']) >= -0.25
                     for c in run.get('collections', [])))
             elif aim == 'tree':
                 valid &= bool(run.get('aimed_tree') and run.get('felled'))

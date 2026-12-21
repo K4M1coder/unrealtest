@@ -177,7 +177,16 @@ def scenario():
                 poses = gc.get_current_transforms()
                 frame = gc.get_world_transform()
                 points = [unreal.MathLibrary.transform_location(frame, pose.translation) for pose in poses]
+                rest = [unreal.MathLibrary.transform_location(frame, pose.translation)
+                        for pose in gc.get_initial_local_rest_transforms()]
+                if len(rest) != len(points):
+                    raise ValueError('Rest and simulated transform counts differ')
+                # Pair distances are invariant under translation and rigid rotation.
+                changes = [abs((points[i] - points[j]).length() - (rest[i] - rest[j]).length())
+                           for i in range(len(points)) for j in range(i)]
                 run['collections'].append(dict(asset=gc.get_editor_property('rest_collection').get_name(),
+                                               pair_changes_over_25cm=sum(d > 25 for d in changes),
+                                               max_pair_change_cm=round(max(changes, default=0), 2),
                                                transforms=len(poses), simulating=gc.is_simulating_physics(),
                                                scale=[frame.scale3d.x, frame.scale3d.y, frame.scale3d.z],
                                                heights_m=[round((planet.altitude_at(p) - planet.ground_at(p)) / 100, 2)
