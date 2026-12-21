@@ -3553,6 +3553,23 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-20"
+  },
+  {
+   "id": "T225",
+   "milestone": "M7",
+   "title": "R97 : actualiser l’inventaire 5.9 et vérifier les lanceurs des essais L4",
+   "status": "done",
+   "agent": "codex-l4",
+   "criteria": [
+    "F2",
+    "F8",
+    "F12"
+   ],
+   "depends": [],
+   "proof": "d064510 et 6f722ab : 7 déclarations de plugins vérifiées, 5 lanceurs sh -n, 4 relevés conformes acceptés et 3 sans cible rejetés. Essai réel survey.py damage PID 44012 sortie 0 reason ok, mesure archivée.",
+   "note": "",
+   "updated": "2026-12-21",
+   "rev": "6f722ab1ad59dba968937215030d3f38760b3211"
   }
  ],
  "criteria": [

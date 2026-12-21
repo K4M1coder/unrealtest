@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**131 / 224 tâches vérifiées.**
+**132 / 225 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 17 / 26 |
 | M5 | Rendu photoréaliste | 5 / 18 |
 | M6 | Performance et finition | 9 / 18 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 39 / 54 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 40 / 55 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 | M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 9 |
 
@@ -251,6 +251,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T222 · A8 : animer le mouillage du sable par le ressac et vérifier le rendu à hauteur de plage — A8
 - [x] T223 · C12 : mesurer les transitions nage, escalade et EVA en complément de T018 — C12
 - [~] T224 · B10 : vérifier le retour de l’orbite au sol et le mouvement de la végétation au vent — B10 **[codex-l4]**
+- [x] T225 · R97 : actualiser l’inventaire 5.9 et vérifier les lanceurs des essais L4 — F2, F8, F12
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 

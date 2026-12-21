@@ -2,13 +2,13 @@
 
 ## Reprendre ici
 
-État au 2026-12-20 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
+État au 2026-12-21 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
 L0 à L3 atteints ; **lot en cours : L4** (`python Scripts/agent/lots.py` dit ce qui manque), puis L5 (tout à 3), puis L6 (mondes déclinés).
 
-### Relais du 20 décembre au soir
+### Relais du 21 décembre
 
 L4 à 94/97. A3, E9, A8 et G7 à 2. E15 à 2 confirmé dans Saved/Package/scenarios.txt. G5 à 2 (T218).
-Reprendre B10 (descente continue), G6 (falaises Chaos), E18 (T212).
+Reprendre G6 (T066, choc sur dalle puis cible jeu), B10 (T224, descente continue), E18 (T212).
 FPS en fenêtre réelle sans AgentMode avec MSYS_NO_PATHCONV=1 et timeout.
 PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans accord. Push du distant public désactivé localement. Choix du stockage privé en attente.
 
@@ -52,6 +52,11 @@ Défauts connus : T200 (plantage rare du bassin, NaN), T066 (Geometry Collection
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-21 — Reprise G6 et pratiques 5.9
+
+- T225, vérification des déclarations du .uproject et correction des guides. Les tests fonctionnels contrôlent le fichier de résultat associé au PID et archivent les données avant validation. Les mesures de présentation restent en fenêtre réelle avec timeout. Ne pas déduire la disponibilité MCP de la seule activation d’un plugin.
+- T066, trois trajets sans cible conservés. Le rocher le plus proche faisait 4,23 m, hors seuil. En jeu autonome, cible de 3,50 m placée sur le trajet, GC_PlanetRock chargée, 10 transformations, simulation active et écartement de 10,09 m. PID 44012 sortie 0, reason ok. Essai de dalle et compilation de la cible jeu à vérifier.
 
 ### 2026-12-20 — C12, passages mesurés en jeu
 
