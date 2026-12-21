@@ -2115,8 +2115,24 @@ void AProceduralPlanet::BreakRock(UHierarchicalInstancedStaticMeshComponent& C, 
 			: TEXT("/Game/ProceduralPlanet/Explorer/GC_PlanetRock.GC_PlanetRock"));
 		if (Asset)
 		{
+			// A planted slab is partially buried. Start its loose pieces above the
+			// one-sided terrain or the submerged pieces will fall through it.
+			FTransform Release = World;
+			if (bCliff)
+			{
+				const FBox Box = Mesh->GetBoundingBox();
+				double Lift = 0.0;
+				for (int32 Corner = 0; Corner < 8; ++Corner)
+				{
+					const FVector P = Release.TransformPosition(FVector(
+						Corner & 1 ? Box.Max.X : Box.Min.X, Corner & 2 ? Box.Max.Y : Box.Min.Y,
+						Corner & 4 ? Box.Max.Z : Box.Min.Z));
+					Lift = FMath::Max(Lift, double(GroundAt(P) - AltitudeAt(P)) + 5.0);
+				}
+				Release.AddToTranslation(Up * Lift);
+			}
 			AGeometryCollectionActor* Debris = GetWorld()->SpawnActorDeferred<AGeometryCollectionActor>(
-				AGeometryCollectionActor::StaticClass(), World, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+				AGeometryCollectionActor::StaticClass(), Release, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 			if (Debris)
 			{
 				UGeometryCollectionComponent* Parts = Debris->GetGeometryCollectionComponent();
@@ -2125,7 +2141,7 @@ void AProceduralPlanet::BreakRock(UHierarchicalInstancedStaticMeshComponent& C, 
 				Parts->InitialVelocityType = EInitialVelocityTypeEnum::Chaos_Initial_Velocity_User_Defined;
 				Parts->InitialLinearVelocity = Velocity * 0.18 + Up * 160.0;
 				Parts->InitialAngularVelocity = FVector::CrossProduct(Up, Velocity.GetSafeNormal()) * 1.8;
-				Debris->FinishSpawning(World);
+				Debris->FinishSpawning(Release);
 				// Large, flat pieces can overlap the ground and the chassis at fracture.
 				if (bCliff)
 				{
