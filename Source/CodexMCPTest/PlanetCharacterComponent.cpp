@@ -42,6 +42,7 @@
 #include "Engine/World.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputMappingContext.h"
+#include "InputAction.h"
 #include "InputModifiers.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -985,13 +986,14 @@ void UPlanetCharacterComponent::AdaptInputToKeyboard(APlayerController* PC)
 	}
 	const bool bPlain = PlanetKeys::Localize(EKeys::W) == EKeys::W && PlanetKeys::Localize(EKeys::A) == EKeys::A
 		&& PlanetKeys::SaveBindings().IsEmpty() && PlanetKeys::LookScale(false) == 1.f && PlanetKeys::LookScale(true) == 1.f;
-	if (bPlain) return;
-
 	TArray<UInputMappingContext*> Sources = { FootInput.Get() };
 	for (const TObjectPtr<UInputMappingContext>& Context : Planet->VehicleInput) Sources.Add(Context.Get());
 	for (UInputMappingContext* Source : Sources)
 	{
 		if (!Source || !Input->HasMappingContext(Source, Priority)) continue;
+		// Even on the default layout the sandbox Use key must not also start the
+		// sample Smart Object interaction when the player enters a vehicle.
+		if (bPlain && Source != FootInput.Get()) continue;
 		TObjectPtr<UInputMappingContext>& Local = LocalInput.FindOrAdd(Source);
 		if (!Local)
 		{
@@ -1020,6 +1022,18 @@ void UPlanetCharacterComponent::AdaptInputToKeyboard(APlayerController* PC)
 					UInputModifierScalar* Scalar = NewObject<UInputModifierScalar>(Local);
 					Scalar->Scalar = FVector(Scale);
 					Mapping.Modifiers.Add(Scalar);
+				}
+			}
+			if (Source == FootInput.Get())
+			{
+				const TArray<FEnhancedActionKeyMapping> Mappings = Local->GetMappings();
+				for (const FEnhancedActionKeyMapping& Mapping : Mappings)
+				{
+					if (Mapping.Action && Mapping.Action->GetFName() == TEXT("IA_Interact")
+						&& Mapping.Key == PlanetActions::Key(PlanetActions::EAct::Use, Mapping.Key.IsGamepadKey()))
+					{
+						Local->UnmapKey(Mapping.Action, Mapping.Key);
+					}
 				}
 			}
 		}
