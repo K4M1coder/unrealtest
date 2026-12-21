@@ -34,7 +34,25 @@ def scenario():
     sim = unreal.PlanetInput.simulate
     agl = lambda: (planet.altitude_at(craft.get_actor_location()) - planet.ground_at(craft.get_actor_location())) / 100.0
     log = []
-    C.hooks.append(lambda dt: log.append((time.perf_counter(), round(agl()))))
+    levels = []
+    C.results['detail_changes'] = levels
+    C.results['radius_cm'] = planet.get_editor_property('radius')
+    C.results['missing_samples'] = 0
+
+    def sample(dt):
+        now = time.perf_counter()
+        altitude = round(agl())
+        log.append((now, altitude))
+        if len(log) % 6:
+            return
+        level = planet.get_tile_level_at(planet.direction_at(craft.get_actor_location()))
+        if level < 0:
+            C.results['missing_samples'] += 1
+        if not levels or levels[-1]['level'] != level:
+            levels.append(dict(t=round(now - log[0][0], 3), altitude_m=altitude, level=level,
+                               plants=planet.get_instance_count(), far_trees=planet.get_far_tree_count()))
+
+    C.hooks.append(sample)
     C.results['start_agl_m'] = round(agl())
 
     # Take off: F switches the hybrid to flight.
@@ -63,7 +81,7 @@ def scenario():
     # Down: crouch held until the ground.
     down = time.perf_counter()
     sim(V(0.3, 0), False, True, False, False, False)
-    marks = [5.0, 2.0, 0.3]
+    marks = [5.0, 2.0, 0.3, 0.08, 0.03]
     while agl() > 15.0 and time.perf_counter() < down + 240.0:
         if marks and agl() <= marks[0] * 1000.0:
             unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
@@ -80,6 +98,24 @@ def scenario():
     C.results['peak_agl_m'] = round(max(a for t, a in log))
     C.results['shots'] = shots
     unreal.PlanetInput.clear_simulation()
+    C.hooks.remove(sample)
+    C.results['detail_samples'] = len(log) // 6
+    if agl() < 25:
+        # Settle the craft before leaving it. Keep the final camera still to observe wind.
+        sim(V(0, 0), False, True, False, False, False)
+        yield 1.6
+        unreal.PlanetInput.clear_simulation()
+        comp.exit_vehicle()
+        yield 4.0
+        pc.set_control_rotation(unreal.Rotator(pitch=-42, yaw=pawn.get_actor_rotation().yaw, roll=0))
+        yield 2.0
+        C.results['end_agl_m'] = round((planet.altitude_at(pawn.get_actor_location()) -
+                                       planet.ground_at(pawn.get_actor_location())) / 100, 2)
+        C.results['end_plants'] = planet.get_instance_count()
+        for i in range(3):
+            unreal.SystemLibrary.execute_console_command(w, 'Shot')
+            shots.append('foot %d' % i)
+            yield 0.6
     C.save()
     yield 2.0
     unreal.SystemLibrary.execute_console_command(w, 'quit')
