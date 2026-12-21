@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**134 / 225 tâches vérifiées.**
+**135 / 225 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -14,7 +14,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M3 | Véhicules, orbite et EVA | 7 / 13 |
 | M4 | Richesse des environnements | 17 / 26 |
 | M5 | Rendu photoréaliste | 5 / 18 |
-| M6 | Performance et finition | 9 / 18 |
+| M6 | Performance et finition | 10 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 42 / 55 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 | M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 9 |
@@ -193,7 +193,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T191 · Nuages de 1,2 a 11 km, comptes depuis le sol enfonce de l'atmosphere, types differents par canal de motif (R99) — A7
 - [x] T201 · Vol rapide : nuages qui sautent, avion qui recule, planete qui tremble, carres de terrain qui clignotent (message 103) — E16
 - [x] T211 · Compteur d'images par seconde a l'ecran, touche F7 et reglage du menu (message 105) — E17
-- [~] T212 · Synchronisation verticale reglable (F6 et menu) ; trouver ce qui bride a 60 images/s meme sans elle (message 106) — E18 **[codex-l4]**
+- [x] T212 · Synchronisation verticale reglable (F6 et menu) ; trouver ce qui bride a 60 images/s meme sans elle (message 106) — E18
 
 ## M7 — Monde vivant : eau, traces, végétation réactive, destruction
 

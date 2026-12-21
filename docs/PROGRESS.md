@@ -3,29 +3,19 @@
 ## Reprendre ici
 
 État au 2026-12-21 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
-L0 à L3 atteints ; **lot en cours : L4** (`python Scripts/agent/lots.py` dit ce qui manque), puis L5 (tout à 3), puis L6 (mondes déclinés).
+L0 à L4 atteints. **Lot en cours : L5** (finition, 98 critères à 3), puis L6 (mondes déclinés).
 
 ### Relais du 21 décembre
 
-L4 à 96/97. B10 à 2 (T224). G6 à 2 (T066). A3, E9, A8 et G7 à 2. E15 à 2 confirmé dans Saved/Package/scenarios.txt. G5 à 2 (T218).
-Reprendre E18 (T212).
+L4 atteint, 97/97. Pour L5, commencer par les vérifications générales et le jugement visuel des captures. Les critères F suivent leur propre file.
 FPS en fenêtre réelle sans AgentMode avec MSYS_NO_PATHCONV=1 et timeout.
 PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans accord. Push du distant public désactivé localement. Choix du stockage privé en attente.
 
-### En cours : T212, synchro verticale et limite de 60 i/s (message 106, R104, E18 à 1)
-
-T201 (vol rapide, E16 à 2) et T211 (FPS et mode à l'écran, E17 à 2) sont closes.
-Mesures du 20/12 (`Scripts/agent/vsync_look.py`, **fenêtre réelle, sans `-AgentMode`** : ce mode ajoute `-RenderOffScreen` et la synchro n'y agit pas) :
-- En D3D12, le jeu est plafonné à 60 i/s, quel que soit l'affichage (fenêtre, plein écran, plein écran fenêtré 4K), même à 25 % de résolution. C'est vrai avec `r.VSync 0`, `rhi.SyncInterval 0` et `AllowTearing=1`, avec Reflex coupé, et aussi sur la carte vide `/Engine/Maps/Entry`.
-- Ce n'est ni le projet ni la charge : en D3D11, on a 51 à 55 i/s non plafonnés ; hors écran, 80 i/s. `r.OneFrameThreadLag 0` lève le plafond mais sérialise les fils (20 ms).
-- Selon le titulaire, la cause n'est pas le pilote Intel. Rejouer les onze paliers avec PresentMon actif avant le premier palier et la fenêtre au premier plan (docs/PERF.md).
-- 4K plein écran, synchro coupée : Fluide 60, Équilibré 44, Qualité 26 i/s (carte graphique saturée).
-
 ### Ensuite, dans l'ordre
 
-1. T212 : trouver le plafond D3D12 (voir ci-dessus).
-2. (Fait le 20/12 : suite 129/129, `gait` et `transitions` réussis.)
-3. Critères L4 restants : E18 (E8 à 2 le 20/12 : régulateur libéré de l'attente de l'écran, résolution délestée au plancher, `Scripts/agent/gov_look.sh`).
+1. Vérification générale, puis nouveau paquet pour les changements de L4. La commande de contrôle des commits relève des messages historiques sans identifiant de tâche. Ne pas réécrire les signatures.
+2. Examiner T224_final.jpg, T066_cliff_final.jpg et les captures L4 avec le titulaire.
+3. L5 selon lots.py. E18 à 2, voir docs/PERF.md pour les quatre tampons et la mesure de latence encore à faire.
 4. Clore les tâches déjà satisfaites après contrôle : T017, T023, T029, T036, T039, T045, T075, T178, T192, T193, T195. T198 (blocages graphiques) attend une série plus longue.
 5. E15 déjà à 2. Avant fusion, recompiler avec `-DisableAdaptiveUnity`, empaqueter (`sh Scripts/agent/package.sh`), passer les scénarios.
 6. `docs/PERF.md` : réglages, ramasse-miettes, voxels Nanite et chiffres du 20/12 (16,9 ms debout, en marche et en course ; 16,6 en vol).
@@ -52,6 +42,10 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-21 — L4 atteint, E18 à 2
+
+T212 close, quatre tampons D3D12 par défaut (fbadafd). Contrôle 20568, 1080p au premier plan, ciel à 30 %, neuf paliers, sortie 0. Synchro 60,00 à 60,14 FPS, sans synchro 76,02 à 80,21. Comparaison à trois et quatre tampons dans docs/PERF.md. La cause de l'observation ancienne en fin de fenêtre reste incertaine. L4 atteint selon lots.py, 97/97. L5 commence à 0/98.
 
 ### 2026-12-21 — B10 à 2, trajet de 22 km jusqu’à l’herbe
 

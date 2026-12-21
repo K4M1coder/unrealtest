@@ -3361,15 +3361,16 @@
    "id": "T212",
    "milestone": "M6",
    "title": "Synchronisation verticale reglable (F6 et menu) ; trouver ce qui bride a 60 images/s meme sans elle (message 106)",
-   "status": "doing",
+   "status": "done",
    "agent": "codex-l4",
    "criteria": [
     "E18"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/PERF.md et preuves/T212_20568.json : D3D12 4 tampons, fenetre 1080p au premier plan, ciel a 30 %, ecran 60 Hz. Synchro 60,00-60,14 FPS, sans synchro 76,02-80,21. Sortie 0. Comparaison 3 et 4 tampons 32648/31940.",
    "note": "",
-   "updated": "2026-12-20"
+   "updated": "2026-12-21",
+   "rev": "357d42587088018ae7ad18bbf141c50deda48b19"
   },
   {
    "id": "T213",
@@ -4184,8 +4185,8 @@
   {
    "id": "E18",
    "text": "Synchronisation verticale réglable ; désactivée, les images par seconde dépassent la fréquence de l’écran quand la machine le peut",
-   "score": 1,
-   "proof": "F6 et menu basculent r.VSync (verifie par les cvars) et le choix est garde. Mesures 2026-12-20 (vsync_look, fenetre reelle) : D3D12 plafonne a 60 i/s dans tous les modes d'affichage (fenetre, plein ecran, plein ecran fenetre 4K), meme a 25 % de resolution, avec r.VSync 0, rhi.SyncInterval 0, AllowTearing=1, Reflex coupe, et sur la carte vide Entry ; D3D11 n'est pas plafonne (51-55 i/s) ; hors ecran 80 i/s. 4K plein ecran : Fluide 60, Equilibre 44, Qualite 26"
+   "score": 2,
+   "proof": "docs/PERF.md et preuves/T212_20568.json : D3D12 4 tampons, fenetre 1080p au premier plan, ciel a 30 %, ecran 60 Hz. Synchro 60,00-60,14 FPS, sans synchro 76,02-80,21. Sortie 0. Comparaison 3 et 4 tampons 32648/31940."
   },
   {
    "id": "G23",
@@ -4340,7 +4341,7 @@
   },
   {
    "date": "2026-12-21",
-   "got": 107,
+   "got": 108,
    "total": 121
   }
  ]
