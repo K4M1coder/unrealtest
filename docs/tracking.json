@@ -3573,6 +3573,21 @@
    "note": "",
    "updated": "2026-12-21",
    "rev": "6f722ab1ad59dba968937215030d3f38760b3211"
+  },
+  {
+   "id": "T226",
+   "milestone": "M7",
+   "title": "Propager les échecs du contrôle des messages de commit à la vérification générale",
+   "status": "done",
+   "agent": "codex-l4",
+   "criteria": [
+    "F3"
+   ],
+   "depends": [],
+   "proof": "99729ad : test CLI rouge avant correction puis 18/18 verts. La plage master..HEAD retourne 1 pour 22 messages non lies. Aucun historique reecrit.",
+   "note": "",
+   "updated": "2026-12-21",
+   "rev": "99729ad33c4b58d0a5fb88da25e84a3bb6cc2ee0"
   }
  ],
  "criteria": [

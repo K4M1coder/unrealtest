@@ -13,7 +13,7 @@ PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans a
 
 ### Ensuite, dans l'ordre
 
-1. Vérification générale, puis nouveau paquet pour les changements de L4. La commande de contrôle des commits relève des messages historiques sans identifiant de tâche. Ne pas réécrire les signatures.
+1. Contrôler le nouveau paquet de L4 puis rejouer verify.sh après T226. La commande de contrôle des commits relève des messages historiques sans identifiant de tâche. Ne pas réécrire les signatures.
 2. Examiner T224_final.jpg, T066_cliff_final.jpg et les captures L4 avec le titulaire.
 3. L5 selon lots.py. E18 à 2, voir docs/PERF.md pour les quatre tampons et la mesure de latence encore à faire.
 4. Clore les tâches déjà satisfaites après contrôle : T017, T023, T029, T036, T039, T045, T075, T178, T192, T193, T195. T198 (blocages graphiques) attend une série plus longue.
@@ -42,6 +42,10 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-21 — Vérification de L4 et code de sortie des contrôles
+
+Saved/Verify/20261221-060653-6f59ac3, compilation réussie, 129 essais Unreal verts, scénario autonome et suite Python réussis. Le résumé attribuait à tort un succès aux commits malgré 22 messages non liés. T226, essai en échec avant correction puis 18/18 verts. Le processus relaie maintenant le code 1. La plage 6f59ac3..99729ad passe. Ne pas considérer la branche entière comme prête à fusionner. Nouveau paquet Win64 en cours.
 
 ### 2026-12-21 — L4 atteint, E18 à 2
 
