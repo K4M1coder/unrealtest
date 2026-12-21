@@ -6,6 +6,24 @@ from collections import Counter
 from pathlib import Path
 
 
+def peak_half_second(timestamps, freq, end):
+    """Scan all half-second alignments, including those between fixed windows."""
+    times = sorted(t for t in timestamps if end - 5 * freq <= t <= end)
+    peak = None
+    left = 0
+    for right, t in enumerate(times):
+        while left < right and 2 * (t - times[left + 1]) >= freq:
+            left += 1
+        span = t - times[left]
+        if 2 * span >= freq:
+            fps = (right - left) * freq / span
+            if peak is None or fps > peak['fps']:
+                peak = dict(fps=fps, end_s=round((t - end) / freq, 4))
+    if peak:
+        peak['fps'] = round(peak['fps'], 2)
+    return peak
+
+
 def summarize(run, trace):
     freq = run['frequency']
     end = run['quit_requested_after']
@@ -18,6 +36,9 @@ def summarize(run, trace):
         raise ValueError('No trace coverage at the end of the run')
     result = dict(pid=run['pid'], states=run['states'], samples=len(run['samples']),
                   after_last_tick=sum(t > end for t, _ in events), windows=[])
+    result['peak_ticks'] = peak_half_second((t for t, _ in run['samples']), freq, end)
+    result['peak_frame_starts'] = peak_half_second((t for t, _ in events), freq, end)
+    result['swap_chains'] = Counter(r['SwapChainAddress'] for t, r in events if end - 5 * freq < t <= end)
     for i in range(-10, 0):
         lo, hi = end + i * freq // 2, end + (i + 1) * freq // 2
         ticks = [active for t, active in run['samples'] if lo < t <= hi]

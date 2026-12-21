@@ -1,0 +1,205 @@
+{
+  "pid": 30668,
+  "states": [
+    [
+      "r.VSync 0",
+      "median 16.4 ms",
+      "60 fps"
+    ],
+    [
+      "r.VSync 1",
+      "median 16.5 ms",
+      "60 fps"
+    ],
+    [
+      "r.VSync 0",
+      "median 16.6 ms",
+      "60 fps"
+    ],
+    [
+      "r.GTSyncType 0",
+      "median 16.6 ms",
+      "60 fps"
+    ],
+    [
+      "r.GTSyncType 1",
+      "median 16.7 ms",
+      "60 fps"
+    ],
+    [
+      "r.ScreenPercentage 30",
+      "median 16.8 ms",
+      "59 fps"
+    ],
+    [
+      "r.SetRes 1920x1080wf",
+      "median 16.5 ms",
+      "60 fps"
+    ],
+    [
+      "r.SetRes 1920x1080f",
+      "median 16.5 ms",
+      "60 fps"
+    ],
+    [
+      "r.SetRes 1280x720w",
+      "median 16.5 ms",
+      "60 fps"
+    ],
+    [
+      "r.VSync 1",
+      "median 16.6 ms",
+      "60 fps"
+    ],
+    [
+      "r.VSync 0",
+      "median 16.5 ms",
+      "60 fps"
+    ]
+  ],
+  "samples": 5221,
+  "after_last_tick": 0,
+  "windows": [
+    {
+      "start_s": -5.0,
+      "game_ticks": 30,
+      "foreground": 0,
+      "presents": 30,
+      "modes": {
+        "Hardware Composed: Independent Flip": 30
+      },
+      "intervals": {
+        "0": 30
+      },
+      "displayed": 30
+    },
+    {
+      "start_s": -4.5,
+      "game_ticks": 30,
+      "foreground": 0,
+      "presents": 30,
+      "modes": {
+        "Hardware Composed: Independent Flip": 30
+      },
+      "intervals": {
+        "0": 30
+      },
+      "displayed": 30
+    },
+    {
+      "start_s": -4.0,
+      "game_ticks": 30,
+      "foreground": 0,
+      "presents": 30,
+      "modes": {
+        "Hardware Composed: Independent Flip": 30
+      },
+      "intervals": {
+        "0": 30
+      },
+      "displayed": 30
+    },
+    {
+      "start_s": -3.5,
+      "game_ticks": 30,
+      "foreground": 0,
+      "presents": 30,
+      "modes": {
+        "Hardware Composed: Independent Flip": 30
+      },
+      "intervals": {
+        "0": 30
+      },
+      "displayed": 30
+    },
+    {
+      "start_s": -3.0,
+      "game_ticks": 30,
+      "foreground": 0,
+      "presents": 30,
+      "modes": {
+        "Hardware Composed: Independent Flip": 30
+      },
+      "intervals": {
+        "0": 30
+      },
+      "displayed": 30
+    },
+    {
+      "start_s": -2.5,
+      "game_ticks": 30,
+      "foreground": 0,
+      "presents": 30,
+      "modes": {
+        "Hardware Composed: Independent Flip": 30
+      },
+      "intervals": {
+        "0": 30
+      },
+      "displayed": 30
+    },
+    {
+      "start_s": -2.0,
+      "game_ticks": 30,
+      "foreground": 0,
+      "presents": 30,
+      "modes": {
+        "Hardware Composed: Independent Flip": 30
+      },
+      "intervals": {
+        "0": 30
+      },
+      "displayed": 30
+    },
+    {
+      "start_s": -1.5,
+      "game_ticks": 30,
+      "foreground": 0,
+      "presents": 30,
+      "modes": {
+        "Hardware Composed: Independent Flip": 30
+      },
+      "intervals": {
+        "0": 30
+      },
+      "displayed": 30
+    },
+    {
+      "start_s": -1.0,
+      "game_ticks": 30,
+      "foreground": 0,
+      "presents": 30,
+      "modes": {
+        "Hardware Composed: Independent Flip": 30
+      },
+      "intervals": {
+        "0": 30
+      },
+      "displayed": 30
+    },
+    {
+      "start_s": -0.5,
+      "game_ticks": 31,
+      "foreground": 0,
+      "presents": 30,
+      "modes": {
+        "Hardware Composed: Independent Flip": 30
+      },
+      "intervals": {
+        "0": 30
+      },
+      "displayed": 30
+    }
+  ],
+  "peak_ticks": {
+    "fps": 62.53,
+    "end_s": -0.6837
+  },
+  "peak_frame_starts": {
+    "fps": 61.92,
+    "end_s": -0.6939
+  },
+  "swap_chains": {
+    "0x1DAA8F72030": 300
+  }
+}
