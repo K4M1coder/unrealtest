@@ -33,6 +33,44 @@ Le [relevé du PID 30668](preuves/T212_peak.json) donne 62,53 et 61,92 au maximu
 avec 300 présentations en cinq secondes sur une seule chaîne. Le jeu était en arrière-plan.
 Pour comparer les attentes GPU, ajouter `SYNC_QUEUE_TEST=1` avant la commande du scénario.
 
+## D3D12 et synchronisation verticale, 21 décembre 2026
+
+Sur l’Arc Pro B60 et l’écran 3840 × 2160 à 60 Hz, trois tampons de présentation
+plafonnaient le jeu à 60 FPS. Le projet en demande désormais quatre dans
+`[SystemSettings]` de DefaultEngine.ini. Redémarrer le jeu après un changement
+de `r.D3D12.NumViewportBuffers`, lu à la création de la fenêtre. La touche F6
+et le menu continuent de régler la synchronisation à chaud.
+
+Essai apparié sur PlanetExplorer, fenêtre 1920 × 1080 au premier plan, vue du ciel,
+résolution interne à 30 % pour laisser de la marge au GPU. Chaque palier comprend
+trois secondes de stabilisation puis quatre secondes de mesure.
+
+| Tampons | Synchro activée | Synchro désactivée | Relevé |
+|---|---|---|---|
+| 3 | 59,96 à 60,01 | 59,93 à 59,99 | [32648](preuves/T212_32648.json) |
+| 4 | 60,00 à 60,08 | 73,96 à 80,41 | [31940](preuves/T212_31940.json) |
+
+```sh
+for n in 3 4; do
+  MSYS_NO_PATHCONV=1 SYNC_PRESENT_TEST=1 timeout 320 sh Scripts/agent/vsync_look.sh \
+    -DisablePlugins=ExternalGPUStatistics "-ini:Engine:[SystemSettings]:r.D3D12.NumViewportBuffers=$n" || exit 1
+  cp Saved/vsync_10000000.json "Saved/vsync-buffers-$n.json"
+done
+```
+
+Le module de statistiques est écarté de ces deux essais à cause d’erreurs de lecture
+des compteurs matériels. Il reste activé dans le projet. Le changement de fil de présentation
+ne suffit pas à lever le plafond. [Supprimer le décalage entre fils](preuves/T212_41992.json)
+réduit la cadence. Le quatrième tampon consomme davantage de mémoire et peut modifier
+la latence, qui reste à mesurer. Ces valeurs comptent les images du jeu. L’écran reste
+à 60 Hz. Elles ne prédisent pas la cadence en exploration à pleine résolution.
+
+[Contrôle du projet sans surcharge de lancement](preuves/T212_20568.json), avec
+ExternalGPUStatistics et quatre tampons, neuf paliers au premier plan. La synchronisation
+donne 60,00 à 60,14 FPS, sa désactivation 76,02 à 80,21 FPS. Le dernier palier est à
+78,88 FPS. Le journal signale quatre tentatives du régulateur de modifier la résolution
+fixée par le scénario. La valeur de 30 % reste prioritaire pour ce test.
+
 ## Mesurer
 
 Jeu seul (sans l’éditeur), depuis Git Bash à la racine du projet :
