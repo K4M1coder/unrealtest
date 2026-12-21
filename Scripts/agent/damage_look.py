@@ -19,6 +19,7 @@ def scenario():
     yield 20.0
     runs = []
     for name in BIOMES:
+        run_tree = best = None
         if name != 'spawn':
             comp.teleport_to_direction(planet.find_biome(name).normal())
             yield 15.0
@@ -42,28 +43,35 @@ def scenario():
         up = (start - planet.get_actor_location()).normal()
         aim = os.environ.get('AIM') or ('tree' if os.environ.get('AIM_TREE') else '')
         if aim:
-            # Face the nearest tree (or rock under 4 m) 12 to 40 m away, so the run ends against it.
+            # Use world pivots for rocks, as in InstancesNear. The HISM tree can still be rebuilding.
             fixture = os.environ.get('SLAB_FIXTURE') == '1' and aim == 'cliff'
             keys = {'rock': ('Rock',), 'cliff': ('SM_BF_RockLarge_A',) if fixture else ('S_Cliff_Slab_01_Desert',)}.get(
                 aim, ('Tree', 'Pine', 'Spruce', 'Birch', 'Beech', 'Oak', 'Fir'))
-            best = None
+            candidates = []
             for c in planet.get_components_by_class(unreal.HierarchicalInstancedStaticMeshComponent):
                 mesh = c.static_mesh.get_name() if c.static_mesh else ''
                 if not any(k in mesh for k in keys):
                     continue
                 radius = c.static_mesh.get_bounds().sphere_radius
-                # The rock at the landing site can sit just beyond the old 40 m query.
-                for i in c.get_instances_overlapping_sphere(start, 6500.0 if aim in ('rock', 'cliff') else 4000.0, True):
+                indices = (range(c.get_instance_count()) if aim in ('rock', 'cliff')
+                           else c.get_instances_overlapping_sphere(start, 4000.0, True))
+                for i in indices:
                     t = c.get_instance_transform(i, True)
                     across = 2.0 * radius * max(t.scale3d.x, t.scale3d.y, t.scale3d.z)
+                    d = (t.translation - start).length()
+                    if aim in ('rock', 'cliff'):
+                        candidates.append((round(d / 100, 2), mesh, round(across / 100, 2)))
+                        if d > 8000:
+                            continue
                     if aim == 'rock' and not (80.0 < across < 380.0):
                         continue
                     if aim == 'cliff' and not fixture and not (400.0 < across < 1200.0):
                         continue
                     q = t.translation
-                    d = (q - start).length()
                     if d > (3500.0 if fixture else 1200.0) and (best is None or d < best[0]):
                         best = (d, q, mesh, round(across / 100.0, 1), c, i, t)
+            C.results['nearest'] = sorted(candidates)[:15]
+            C.save()
             if best:
                 if fixture:
                     # Isolated game only. Reuse an existing rock cell, no map or source asset is saved.
