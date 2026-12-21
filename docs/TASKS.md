@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**132 / 225 tâches vérifiées.**
+**133 / 225 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 17 / 26 |
 | M5 | Rendu photoréaliste | 5 / 18 |
 | M6 | Performance et finition | 9 / 18 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 40 / 55 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 41 / 55 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 | M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 9 |
 
@@ -202,7 +202,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T063 · Traces dans la neige et le sable (cible de rendu locale) — G3
 - [ ] T064 · Végétation écartée par le joueur et les véhicules (WPO) — G4, B5
 - [x] T065 · Fauchage des plantes et dégâts aux arbres — G5
-- [~] T066 · Rochers et falaises destructibles en Geometry Collections — G6 **[codex-l4]**
+- [x] T066 · Rochers et falaises destructibles en Geometry Collections — G6
 - [x] T074 · Cheveux longs simulés et vent commun sur la végétation — C14, G4
 - [~] T075 · Vêtements réagissant au vent (Chaos Cloth) — C15 **[claude]**
 - [x] T077 · Courants marins : houle, rivages, écume — G7

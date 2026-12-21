@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**105 / 121 critères acquis.**
+**106 / 121 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -141,7 +141,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G3 | Traces persistantes dans la neige (personnage et véhicules) | 2 | PIE 2026-12-12 : empreintes posées par les pieds animés et ornières du buggy visibles sur neige (captures) ; 192 marques, les plus anciennes s'effacent |
 | G4 | Végétation qui s’écarte au passage du joueur et des véhicules | 2 | PIE : touffe couchée sous le joueur et champ entier plié par vent forcé ; arbres non observés séparément |
 | G5 | Plantes fauchées par les véhicules, arbres abîmés ou abattus | 2 | Jeu autonome 100 km de rayon, AIM=tree DRIVE_S=4 DAYLIGHT=1 sh Scripts/agent/damage_look.sh, sortie 0, 1026 plantes couchées et un arbre abattu. docs/preuves/T218_arbre.json et T218_1536.jpg, T218_1537.jpg |
-| G6 | Certains rochers et falaises destructibles (Chaos) | 1 | docs/preuves/L2_G6_rochers.md : rocher de 3,7 m brise en 6 eclats physiques par une voiture ; sans Geometry Collections ni falaises, T066 reste ouverte (ba20cc9) |
+| G6 | Certains rochers et falaises destructibles (Chaos) | 2 | docs/preuves/T066.md : jeu autonome, rocher et dalle de falaise places sur le trajet, 10 transformations Chaos chacun, 44 et 36 paires deformees sur 45, hauteurs positives. PID 27736 et 8708, sorties 0. Win64 Development compile. |
 | G7 | Courants marins : houle, vagues de rivage et écume cohérentes | 2 | 539deda, 4 tests Waves verts, shore_look.sh rejoué 7c2d276 sortie 0, cinq sondes de 50 à 1175 cm, courant tangent et écume en jeu. docs/preuves/T077_T222.md |
 | G8 | Eau transparente à turbidité variable | 2 | PIE après redémarrage : fond visible en rivière et sous l'eau ; matériau réparé |
 | G9 | Quatorze biomes distincts et plausiblement répartis (désert, marécage, savane, plaines, hauts plateaux, forêts tropicale, continentale et de montagne, glaciers, pics rocheux, océan, fosses, volcanique, plages) | 2 | test des 15 biomes sur 3 graines ; vus en jeu ; vegetation locale, sans cactus ni palmiers |
@@ -174,3 +174,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-18 | 48 | 115 |
 | 2026-12-19 | 50 | 115 |
 | 2026-12-20 | 105 | 121 |
+| 2026-12-21 | 106 | 121 |

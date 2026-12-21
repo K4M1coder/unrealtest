@@ -1076,15 +1076,16 @@
    "id": "T066",
    "milestone": "M7",
    "title": "Rochers et falaises destructibles en Geometry Collections",
-   "status": "doing",
+   "status": "done",
    "agent": "codex-l4",
    "criteria": [
     "G6"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T066.md : jeu autonome, rocher et dalle de falaise places sur le trajet, 10 transformations Chaos chacun, 44 et 36 paires deformees sur 45, hauteurs positives. PID 27736 et 8708, sorties 0. Win64 Development compile.",
    "note": "",
-   "updated": "2026-12-20"
+   "updated": "2026-12-21",
+   "rev": "ab666bbf0b34e9959480d734a518c99b3dd5384a"
   },
   {
    "id": "T067",
@@ -4032,8 +4033,8 @@
   {
    "id": "G6",
    "text": "Certains rochers et falaises destructibles (Chaos)",
-   "score": 1,
-   "proof": "docs/preuves/L2_G6_rochers.md : rocher de 3,7 m brise en 6 eclats physiques par une voiture ; sans Geometry Collections ni falaises, T066 reste ouverte (ba20cc9)"
+   "score": 2,
+   "proof": "docs/preuves/T066.md : jeu autonome, rocher et dalle de falaise places sur le trajet, 10 transformations Chaos chacun, 44 et 36 paires deformees sur 45, hauteurs positives. PID 27736 et 8708, sorties 0. Win64 Development compile."
   },
   {
    "id": "G7",
@@ -4334,6 +4335,11 @@
   {
    "date": "2026-12-20",
    "got": 105,
+   "total": 121
+  },
+  {
+   "date": "2026-12-21",
+   "got": 106,
    "total": 121
   }
  ]

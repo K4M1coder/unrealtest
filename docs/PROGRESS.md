@@ -7,8 +7,8 @@ L0 à L3 atteints ; **lot en cours : L4** (`python Scripts/agent/lots.py` dit ce
 
 ### Relais du 21 décembre
 
-L4 à 94/97. A3, E9, A8 et G7 à 2. E15 à 2 confirmé dans Saved/Package/scenarios.txt. G5 à 2 (T218).
-Reprendre G6 (T066, vérifier la dispersion amortie puis recompiler la cible jeu), B10 (T224, descente continue), E18 (T212).
+L4 à 95/97. G6 à 2 (T066). A3, E9, A8 et G7 à 2. E15 à 2 confirmé dans Saved/Package/scenarios.txt. G5 à 2 (T218).
+Reprendre B10 (T224, descente continue), E18 (T212).
 FPS en fenêtre réelle sans AgentMode avec MSYS_NO_PATHCONV=1 et timeout.
 PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans accord. Push du distant public désactivé localement. Choix du stockage privé en attente.
 
@@ -25,14 +25,14 @@ Mesures du 20/12 (`Scripts/agent/vsync_look.py`, **fenêtre réelle, sans `-Agen
 
 1. T212 : trouver le plafond D3D12 (voir ci-dessus).
 2. (Fait le 20/12 : suite 129/129, `gait` et `transitions` réussis.)
-3. Critères L4 restants : A3, A8, B10, C12, E9, G5, G6, G7 (E8 à 2 le 20/12 : régulateur libéré de l'attente de l'écran, résolution délestée au plancher, `Scripts/agent/gov_look.sh`).
+3. Critères L4 restants : B10, E18 (E8 à 2 le 20/12 : régulateur libéré de l'attente de l'écran, résolution délestée au plancher, `Scripts/agent/gov_look.sh`).
 4. Clore les tâches déjà satisfaites après contrôle : T017, T023, T029, T036, T039, T045, T075, T178, T192, T193, T195. T198 (blocages graphiques) attend une série plus longue.
-5. E15 : compiler avec `-DisableAdaptiveUnity`, empaqueter (`sh Scripts/agent/package.sh`), passer les scénarios.
+5. E15 déjà à 2. Avant fusion, recompiler avec `-DisableAdaptiveUnity`, empaqueter (`sh Scripts/agent/package.sh`), passer les scénarios.
 6. `docs/PERF.md` : réglages, ramasse-miettes, voxels Nanite et chiffres du 20/12 (16,9 ms debout, en marche et en course ; 16,6 en vol).
 
 Plus tard : contact des véhicules avec la végétation (R105, D15, T213 à T216, jalon M7, après L4). Puis jalon **M9**, lot L6 (R102, T202 à T210) : biomes déclinés pour les lunes, les autres planètes, systèmes et galaxies. Ne pas le commencer avant L5 : le titulaire veut des composants mûrs d'abord (T202 le vérifie).
 
-Défauts connus : T200 (plantage rare du bassin, NaN), T066 (Geometry Collections), une seule coupe de vêtement, côtes crénelées vues d'orbite, nuages en points sur les globes lointains, sol de lune sombre, 1 à 2 s de reconstruction après une téléportation, une image de 1,9 s vue une fois en fin de montée.
+Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtement, côtes crénelées vues d'orbite, nuages en points sur les globes lointains, sol de lune sombre, 1 à 2 s de reconstruction après une téléportation, une image de 1,9 s vue une fois en fin de montée.
 
 ### Pièges
 
@@ -52,6 +52,10 @@ Défauts connus : T200 (plantage rare du bassin, NaN), T066 (Geometry Collection
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-21 — G6 à 2, fractures en jeu
+
+T066 close. Sorties 0, reason ok, PID 8708 et 27736. Les centres des fragments restent au-dessus du terrain après correction du départ des dalles. Les distances relatives changent sur 36 et 44 paires sur 45. Cible jeu Win64 Development recompilée avec succès. Voir docs/preuves/T066.md pour les limites et la reproduction. Le relief continu reste intact.
 
 ### 2026-12-21 — Fractures et mesure dans le monde
 
