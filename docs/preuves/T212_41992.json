@@ -1,0 +1,258 @@
+{
+  "radius_cm": 10000000.0,
+  "pid": 41992,
+  "frequency": 10000000,
+  "phases": [
+    [
+      "r.ScreenPercentage 30",
+      6589807094227
+    ],
+    [
+      "r.FinishCurrentFrame 0",
+      6589876964238
+    ],
+    [
+      "r.FinishCurrentFrame -1",
+      6589947092513
+    ],
+    [
+      "r.VSync 1",
+      6590017277715
+    ],
+    [
+      "r.VSync 0",
+      6590087277411
+    ],
+    [
+      "r.FinishCurrentFrame 1",
+      6590157452214
+    ],
+    [
+      "r.FinishCurrentFrame 0",
+      6590227526830
+    ],
+    [
+      "r.OneFrameThreadLag 0",
+      6590297626272
+    ],
+    [
+      "r.VSync 1",
+      6590368101776
+    ],
+    [
+      "r.VSync 0",
+      6590438361401
+    ],
+    [
+      "r.OneFrameThreadLag 1",
+      6590508755844
+    ]
+  ],
+  "states": [
+    [
+      "r.ScreenPercentage 30",
+      "median 16.3 ms",
+      "60 fps"
+    ],
+    [
+      "r.FinishCurrentFrame 0",
+      "median 16.6 ms",
+      "60 fps"
+    ],
+    [
+      "r.FinishCurrentFrame -1",
+      "median 16.5 ms",
+      "60 fps"
+    ],
+    [
+      "r.VSync 1",
+      "median 16.6 ms",
+      "60 fps"
+    ],
+    [
+      "r.VSync 0",
+      "median 16.6 ms",
+      "60 fps"
+    ],
+    [
+      "r.FinishCurrentFrame 1",
+      "median 16.6 ms",
+      "60 fps"
+    ],
+    [
+      "r.FinishCurrentFrame 0",
+      "median 16.6 ms",
+      "60 fps"
+    ],
+    [
+      "r.OneFrameThreadLag 0",
+      "median 23.0 ms",
+      "42 fps"
+    ],
+    [
+      "r.VSync 1",
+      "median 22.0 ms",
+      "44 fps"
+    ],
+    [
+      "r.VSync 0",
+      "median 21.8 ms",
+      "45 fps"
+    ],
+    [
+      "r.OneFrameThreadLag 1",
+      "median 16.7 ms",
+      "60 fps"
+    ]
+  ],
+  "measured": [
+    {
+      "command": "r.ScreenPercentage 30",
+      "frames": 240,
+      "foreground": 240,
+      "begin": 6589837331517,
+      "end": 6589876964238,
+      "fps": 59.99,
+      "settings": {
+        "r.VSync": 0,
+        "r.FinishCurrentFrame": 0,
+        "r.OneFrameThreadLag": 1
+      }
+    },
+    {
+      "command": "r.FinishCurrentFrame 0",
+      "frames": 241,
+      "foreground": 241,
+      "begin": 6589907305120,
+      "end": 6589947092513,
+      "fps": 60.1,
+      "settings": {
+        "r.VSync": 0,
+        "r.FinishCurrentFrame": 0,
+        "r.OneFrameThreadLag": 1
+      }
+    },
+    {
+      "command": "r.FinishCurrentFrame -1",
+      "frames": 240,
+      "foreground": 240,
+      "begin": 6589977556902,
+      "end": 6590017277715,
+      "fps": 59.96,
+      "settings": {
+        "r.VSync": 0,
+        "r.FinishCurrentFrame": -1,
+        "r.OneFrameThreadLag": 1
+      }
+    },
+    {
+      "command": "r.VSync 1",
+      "frames": 240,
+      "foreground": 240,
+      "begin": 6590047551762,
+      "end": 6590087277411,
+      "fps": 59.99,
+      "settings": {
+        "r.VSync": 1,
+        "r.FinishCurrentFrame": -1,
+        "r.OneFrameThreadLag": 1
+      }
+    },
+    {
+      "command": "r.VSync 0",
+      "frames": 240,
+      "foreground": 240,
+      "begin": 6590117719090,
+      "end": 6590157452214,
+      "fps": 59.98,
+      "settings": {
+        "r.VSync": 0,
+        "r.FinishCurrentFrame": -1,
+        "r.OneFrameThreadLag": 1
+      }
+    },
+    {
+      "command": "r.FinishCurrentFrame 1",
+      "frames": 240,
+      "foreground": 240,
+      "begin": 6590187779994,
+      "end": 6590227526830,
+      "fps": 59.97,
+      "settings": {
+        "r.VSync": 0,
+        "r.FinishCurrentFrame": 1,
+        "r.OneFrameThreadLag": 1
+      }
+    },
+    {
+      "command": "r.FinishCurrentFrame 0",
+      "frames": 240,
+      "foreground": 240,
+      "begin": 6590257879855,
+      "end": 6590297626272,
+      "fps": 60.01,
+      "settings": {
+        "r.VSync": 0,
+        "r.FinishCurrentFrame": 0,
+        "r.OneFrameThreadLag": 1
+      }
+    },
+    {
+      "command": "r.OneFrameThreadLag 0",
+      "frames": 168,
+      "foreground": 168,
+      "begin": 6590328140428,
+      "end": 6590368101776,
+      "fps": 41.79,
+      "settings": {
+        "r.VSync": 0,
+        "r.FinishCurrentFrame": 0,
+        "r.OneFrameThreadLag": 0
+      }
+    },
+    {
+      "command": "r.VSync 1",
+      "frames": 178,
+      "foreground": 178,
+      "begin": 6590398519522,
+      "end": 6590438361401,
+      "fps": 44.41,
+      "settings": {
+        "r.VSync": 1,
+        "r.FinishCurrentFrame": 0,
+        "r.OneFrameThreadLag": 0
+      }
+    },
+    {
+      "command": "r.VSync 0",
+      "frames": 182,
+      "foreground": 182,
+      "begin": 6590468810146,
+      "end": 6590508755844,
+      "fps": 45.29,
+      "settings": {
+        "r.VSync": 0,
+        "r.FinishCurrentFrame": 0,
+        "r.OneFrameThreadLag": 0
+      }
+    },
+    {
+      "command": "r.OneFrameThreadLag 1",
+      "frames": 240,
+      "foreground": 240,
+      "begin": 6590539058909,
+      "end": 6590578824696,
+      "fps": 59.97,
+      "settings": {
+        "r.VSync": 0,
+        "r.FinishCurrentFrame": 0,
+        "r.OneFrameThreadLag": 1
+      }
+    }
+  ],
+  "quit_requested_after": 6590578824696,
+  "peak_ticks": {
+    "fps": 60.9,
+    "end_s": -3.4675
+  }
+}

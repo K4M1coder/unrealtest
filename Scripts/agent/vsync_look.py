@@ -16,6 +16,12 @@ if os.environ.get('SYNC_QUEUE_TEST') == '1':
               'r.OneFrameThreadLag 0', 'r.VSync 1', 'r.VSync 0', 'r.OneFrameThreadLag 1']
 
 
+if os.environ.get('SYNC_PRESENT_TEST') == '1':
+    STATES = ['r.ScreenPercentage 30', 'r.VSync 1', 'r.VSync 0',
+              'r.D3D12.PresentOnSubmissionThread 1', 'r.VSync 1', 'r.VSync 0',
+              'r.D3D12.PresentOnSubmissionThread 0', 'r.VSync 1', 'r.VSync 0']
+
+
 def scenario():
     # Match the Windows performance counter used by PresentMon --qpc_time.
     user = ctypes.windll.user32
@@ -53,7 +59,8 @@ def scenario():
             begin=samples[start][0], end=samples[-1][0],
             fps=round(len(times) / sum(times), 2),
             settings={key: unreal.SystemLibrary.get_console_variable_int_value(key)
-                      for key in ['r.VSync', 'r.FinishCurrentFrame', 'r.OneFrameThreadLag']}))
+                      for key in ['r.VSync', 'r.FinishCurrentFrame', 'r.OneFrameThreadLag',
+                                  'r.D3D12.PresentOnSubmissionThread', 'r.D3D12.NumViewportBuffers']}))
         C.results['states'].append([state, 'median %.1f ms' % (times[len(times) // 2] * 1000), '%.0f fps' % (len(times) / sum(times))])
         C.save()
     C.results['samples'] = samples
