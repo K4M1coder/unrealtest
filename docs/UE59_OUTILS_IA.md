@@ -2,7 +2,7 @@
 
 **Source et limite.** L'éditeur des agents (MCP, port 8010) n'était pas lancé. J'ai donc fait l'inventaire en lisant directement les fichiers du moteur (`Engine/Plugins/Experimental/Toolsets`, `Engine/Extras/AgentTools`, skills du moteur) et le `.uproject`. Je n'ai pas interrogé l'éditeur en direct.
 
-Le nombre entre crochets compte les fonctions déclarées dans les en-têtes C++. C'est un ordre de grandeur : il inclut quelques fonctions d'essai. Les jeux d'outils écrits en Python n'ont pas de compte. Le projet active `AllToolsets` et `AllMetaHumanToolsets`, donc **tous les jeux d'outils ci-dessous sont disponibles chez nous**.
+Le nombre entre crochets compte les fonctions déclarées dans les en-têtes C++. Il inclut quelques fonctions d'essai. Les jeux d'outils écrits en Python n'ont pas de compte. La présence dans le moteur, l’activation pour une cible et la disponibilité dans une session MCP se vérifient séparément. Voir la section 10.
 
 ## 1. Le socle : comment l'IA se branche
 
@@ -115,9 +115,8 @@ Pour ces fonctions, l'IA passe par les matériaux et maillages d'`EditorToolset`
   Input, Cheats, SceneCapture, Perf, RewindDebugger, Shell, FileSystem, MCPClient, Config, Plugin, GameFeatures, etc.
 - `AllMetaHumanToolsets` n'apporte que `MetaHuman`, `MetaHumanCalibrationProcessing` et `CaptureManagerToolset`.
 - `KnowledgeBase(Toolset)` et `LiveDebugViewMcp` sont activés à part. Le plugin `AgentLook` aussi.
-- **Non activés** : `MetaHumanGenerator`, `GeometryToolset`, `UnrealConsoleRuntime`, `MeshTerrainMode`, `LearningAgents`.
-  Ces plugins existent dans le moteur. Les sections 1, 4, 5 et 9 les citent, mais ils ne sont pas disponibles tant qu'on
-  ne les a pas ajoutés au `.uproject`. `FabToolset` est un module du plugin `Fab`.
+- **Mise à jour du 21/12/2026** après lecture du descripteur. `MetaHumanGenerator` et `GeometryToolset` sont activés pour la cible Editor. `UnrealConsoleRuntime` est activé pour Win64, Mac et Linux. `MeshTerrainMode` et `LearningAgents` sont activés. `FabToolset` est un module du plugin `Fab`.
+- `GeometryCollectionPlugin` et `Fracture` sont activés. Pour T066, le module éditeur `FractureEngine` a généré les collections par commande Python (`Scripts/ProceduralPlanet/explorer/bake_rocks.py`, PID 30600). Cette génération ne vérifie pas l’exposition des outils via MCP.
 - La liste exacte des outils et de leurs paramètres se lit en direct dans l'éditeur des agents :
   `sh Scripts/agent/start_editor.sh`, puis `list_toolsets`, et `describe_toolsets` sur les seuls jeux utiles
   (voir `docs/UE59_PRATIQUES.md`, section 3).

@@ -7,7 +7,7 @@ moteur, `<P>` = chemin complet du `.uproject`.
 
 Inventaire des jeux d'outils IA du moteur, avec ce qui est activé chez nous : `docs/UE59_OUTILS_IA.md`.
 
-## 1. Lancer sans surveillance : toujours `-AgentMode` et des bornes
+## 1. Lancer sans surveillance avec `-AgentMode` et des bornes
 
 `-AgentMode` : pas de boîte de dialogue (réponse par défaut), plantage = code de sortie, journal JSON, fichier de résultat.
 Toujours ajouter `-ExitTimeout=<s>` (sortie 124), `-NoProgressTimeout=<s>` (125) ; `-HangTimeout=<s>` (126, piles de tous
@@ -15,10 +15,23 @@ les fils dans le journal). Pour finir exprès : `-Seconds=<N>` ou `-ExecCmds="..
 
 | But | Commande |
 |---|---|
-| Essais automatiques | `UnrealEditor-Cmd.exe <P> -AgentMode -nullrhi -ExecCmds="Automation RunTests CodexMCPTest; Quit" -TestExit="Automation Test Queue Empty" -ExitTimeout=1800` |
+| Essais automatiques | `UnrealEditor-Cmd.exe <P> -AgentMode -nullrhi -NoProgressTimeout=600 -ExecCmds="Automation RunTests CodexMCPTest; Quit" -TestExit="Automation Test Queue Empty" -ExitTimeout=1800` |
 | Jeu (scénario, mesure) | `UnrealEditor.exe <P> /Game/ProceduralPlanet/PlanetExplorer -game -AgentMode -ResX=1920 -ResY=1080 -ExitTimeout=600 -NoProgressTimeout=120` |
-| Script Python sans éditeur ouvert | `UnrealEditor-Cmd.exe <P> -AgentMode -run=pythonscript -script=<f.py>` |
-| Version empaquetée | `<Archive>\Windows\CodexMCPTest.exe -AgentMode` (Development) |
+| Script Python sans éditeur ouvert | `UnrealEditor-Cmd.exe <P> -AgentMode -ExitTimeout=480 -NoProgressTimeout=180 -run=pythonscript -script=<f.py>` |
+| Version empaquetée | `<Archive>\Windows\CodexMCPTest.exe -AgentMode -ExitTimeout=600 -NoProgressTimeout=180` (Development) |
+
+### Fenêtre réelle et résultats de scénario
+
+Pour mesurer la présentation à l’écran, `-AgentMode` ajoute un rendu hors écran et invalide ce relevé.
+Sous Git Bash, utiliser `MSYS_NO_PATHCONV=1 timeout 300 sh Scripts/agent/vsync_look.sh` en fenêtre réelle.
+Conserver le code de sortie et le relevé du jeu. Pour E18, joindre le CSV PresentMon avec le même PID
+et les horodatages QPC. Vérifier le focus sur la plage analysée. Voir [PERF.md](PERF.md#presentmon).
+
+Pour les essais fonctionnels caméra, clavier, transitions, dégâts et rivage, les lanceurs `*_look.sh`
+appellent `Scripts/agent/survey.py`. Le script vérifie la réservation, le résultat du PID et la fraîcheur
+du fichier de mesures. Il en archive une copie dans `Saved/Measurements/` avant de contrôler les données.
+Une sortie 0 du moteur ne valide pas une erreur Python enregistrée dans le JSON, une cible absente ou
+une séquence incomplète. Les images et la cohérence physique restent à examiner.
 
 ## 2. Lire le résultat sans lire le journal (grosse économie de jetons)
 

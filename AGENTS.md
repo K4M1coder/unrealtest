@@ -46,7 +46,7 @@ Sous-agents à petit modèle (ex. Haiku) autorisés pour les petites tâches ré
 
 ## Outils (Unreal 5.9 : lire `docs/UE59_PRATIQUES.md`)
 
-- Lancements sans surveillance : toujours `-AgentMode` et des bornes (`-ExitTimeout`, `-NoProgressTimeout`). Le code de
+- Lancements sans surveillance hors mesures de présentation : `-AgentMode` et des bornes (`-ExitTimeout`, `-NoProgressTimeout`). Le code de
   sortie et `Saved/Logs/<exe>-<pid>.result.json` font foi ; résumer un journal avec
   `python "C:/Program Files/Epic Games/UE_5.9/Engine/Extras/AgentTools/ue_log_digest.py" <log> --baseline <bon log>`,
   jamais de `grep` dans un journal entier.
@@ -61,7 +61,8 @@ Sous-agents à petit modèle (ex. Haiku) autorisés pour les petites tâches ré
 - Capture : `SceneCaptureToolset` (MCP) ; à défaut `python Scripts/agent/shot.py sortie.jpg [x y z pitch yaw]`.
 - Moteur : `C:\Program Files\Epic Games\UE_5.9` ; les assets enregistrés en 5.9 ne se rouvrent pas en 5.8.
 
-- Mesures de présentation Windows (E18) : PresentMon x64 requis, voir `docs/PERF.md`.
+- Mesures de présentation Windows (E18) en fenêtre réelle sans `-AgentMode`, avec `MSYS_NO_PATHCONV=1` et `timeout`.
+  PresentMon x64 requis, voir `docs/PERF.md`.
   Vérifier avec `python Scripts/agent/presentmon.py`. Ne télécharger qu’avec accord explicite.
 
 ## Architecture
