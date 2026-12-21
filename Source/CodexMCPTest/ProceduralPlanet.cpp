@@ -2126,6 +2126,12 @@ void AProceduralPlanet::BreakRock(UHierarchicalInstancedStaticMeshComponent& C, 
 				Parts->InitialLinearVelocity = Velocity * 0.18 + Up * 160.0;
 				Parts->InitialAngularVelocity = FVector::CrossProduct(Up, Velocity.GetSafeNormal()) * 1.8;
 				Debris->FinishSpawning(World);
+				// Large, flat pieces can overlap the ground and the chassis at fracture.
+				if (bCliff)
+				{
+					Parts->SetLinearDamping(3.f);
+					Parts->SetAngularDamping(4.f);
+				}
 				Debris->SetLifeSpan(40.f);
 				AddRider(Debris);
 				++BrokenCount;

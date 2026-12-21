@@ -180,6 +180,8 @@ def scenario():
                 run['collections'].append(dict(asset=gc.get_editor_property('rest_collection').get_name(),
                                                transforms=len(poses), simulating=gc.is_simulating_physics(),
                                                scale=[frame.scale3d.x, frame.scale3d.y, frame.scale3d.z],
+                                               offsets_m=[[round(x / 100, 2) for x in (d.x, d.y, d.z)]
+                                                          for d in (p - frame.translation for p in points)],
                                                world_spread_cm=round(max(((p - q).length()
                                                                           for p in points for q in points), default=0), 2)))
             C.results['runs'] = runs + [run]
