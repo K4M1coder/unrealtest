@@ -21,14 +21,26 @@ Sans argument il vérifie le fichier et la version hors ligne. Aucun binaire à 
    paliers du scénario. Exclure démarrage et changements de résolution des relevés stables.
    Une capture vide ou absente ne permet aucune conclusion sur le plafond.
 
+Pour examiner les cinq dernières secondes, utiliser deux fichiers issus du même processus.
+
+```sh
+python Scripts/agent/vsync_tail.py Saved/vsync_10000000.json Saved/PresentMon/vsync-20261220-231724-9660.csv
+```
+
+Le calcul décale une fenêtre d'au moins une demi-seconde à chaque image. Il compare les
+appels du jeu et les débuts de trame CPU. Seul DisplayedTime renseigne sur les images affichées.
+Le [relevé du PID 30668](preuves/T212_peak.json) donne 62,53 et 61,92 au maximum,
+avec 300 présentations en cinq secondes sur une seule chaîne. Le jeu était en arrière-plan.
+Pour comparer les attentes GPU, ajouter `SYNC_QUEUE_TEST=1` avant la commande du scénario.
+
 ## Mesurer
 
 Jeu seul (sans l’éditeur), depuis Git Bash à la racine du projet :
 
 ```sh
 export MSYS_NO_PATHCONV=1   # sinon Git Bash réécrit le chemin de la carte
-"/c/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe" "$(pwd -W)/CodexMCPTest.uproject" \
-  /Game/ProceduralPlanet/PlanetExplorer -game -windowed -ResX=1920 -ResY=1080 -AgentMode -ExitTimeout=600 -NoProgressTimeout=120 \
+timeout 600 "/c/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe" "$(pwd -W)/CodexMCPTest.uproject" \
+  /Game/ProceduralPlanet/PlanetExplorer -game -ModelContextProtocolPort=8010 -windowed -ResX=1920 -ResY=1080 -unattended \
   -csvCaptureFrames=2400 -ExecCmds="t.MaxFPS 0,r.VSync 0,r.GPUCsvStatsEnabled 1" -ExitAfterCsvProfiling
 python Scripts/agent/perf.py
 ```

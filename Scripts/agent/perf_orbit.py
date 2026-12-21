@@ -1,5 +1,5 @@
-"""D7 (T022): ground, orbit, ground without loading. The hybrid takes off (F), climbs (jump held) to ORBIT_KM above the
-ground, then comes down (crouch held) to the ground. Records the altitudes, times, frame times and pictures.
+"""D7/B10: continuous flight with the hybrid. Lift becomes pitch in space.
+Thrust outwards, reverse back over the same ground, then descend in hover mode.
 Run: sh Scripts/agent/perf_orbit.sh; result Saved/orbit_<radius>.json, pictures in Saved/Screenshots."""
 import os, sys, time
 import unreal
@@ -59,10 +59,17 @@ def scenario():
     sim(V(0, 0), False, False, False, False, True)
     yield 0.2
     began = time.perf_counter()
-    sim(V(0.3, 0), True, False, False, False, False)
+    sim(V(0, 0), True, False, False, False, False)
+    space = False
     shots, peak, deadline = [], 0.0, began + 240.0
     marks = [2.0, 5.0, ORBIT_KM]
     while agl() < ORBIT_KM * 1000.0 and time.perf_counter() < deadline:
+        if craft.is_cosmic() and not space:
+            space = True
+            C.results['space_entry_m'] = round(agl())
+            yield 1.8
+            sim(V(0.65, 0), False, False, False, False, False)
+            C.save()
         peak = max(peak, agl())
         if marks and agl() >= marks[0] * 1000.0:
             unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
@@ -72,7 +79,12 @@ def scenario():
     C.results['climb'] = {'seconds': round(top - began, 1), 'agl_m': round(agl()), 'tiles': planet.get_tile_count()}
     C.results['climb'].update(stats(began, top))
     sim(V(0, 0), False, False, False, False, False)
+    if agl() < ORBIT_KM * 1000:
+        raise RuntimeError('Orbit not reached')
     yield 3.0
+    eye = unreal.GameplayStatics.get_player_camera_manager(w, 0).get_camera_location()
+    pc.set_control_rotation(unreal.MathLibrary.make_rot_from_x((planet.get_actor_location() - eye).normal()))
+    yield 1.0
     unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
     shots.append('orbit')
     yield 2.0
@@ -80,9 +92,14 @@ def scenario():
 
     # Down: crouch held until the ground.
     down = time.perf_counter()
-    sim(V(0.3, 0), False, True, False, False, False)
+    sim(V(-0.65, 0), False, False, False, False, False)
     marks = [5.0, 2.0, 0.3, 0.08, 0.03]
     while agl() > 15.0 and time.perf_counter() < down + 240.0:
+        if not craft.is_cosmic() and space:
+            space = False
+            C.results['space_exit_m'] = round(agl())
+            sim(V(0, 0), False, True, False, False, False)
+            C.save()
         if marks and agl() <= marks[0] * 1000.0:
             unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
             shots.append('down %g km' % marks.pop(0))
