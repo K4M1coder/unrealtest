@@ -15,7 +15,8 @@ def check(name, data, aim=''):
     if data.get('error'):
         raise ValueError(data['error'])
     if name == 'keyboard':
-        valid = len(data['tests']) == 12 and data['passed'] and all(t['passed'] for t in data['tests'])
+        valid = (data['entered_by_key'] and data['exited_by_key'] and len(data['tests']) == 12
+                 and data['passed'] and all(t['passed'] for t in data['tests']))
     elif name == 'camera':
         valid = data['complete'] and any(v['enabled'] and v['weight'] > 0 for v in data['volumes'])
     elif name == 'shore':
