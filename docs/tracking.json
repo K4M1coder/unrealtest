@@ -525,8 +525,8 @@
    "id": "T031",
    "milestone": "M5",
    "title": "Référence visuelle : éclairage, exposition, étalonnage type caméra réelle",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "codex-l4",
    "criteria": [
     "A2",
     "A3"
@@ -536,7 +536,7 @@
    ],
    "proof": "",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-21"
   },
   {
    "id": "T032",
@@ -3588,6 +3588,20 @@
    "note": "",
    "updated": "2026-12-21",
    "rev": "99729ad33c4b58d0a5fb88da25e84a3bb6cc2ee0"
+  },
+  {
+   "id": "T227",
+   "milestone": "M7",
+   "title": "Contrôler les résultats par PID du paquet et diagnostiquer les erreurs StateTree et compteurs GPU pendant transitions",
+   "status": "doing",
+   "agent": "codex-l4",
+   "criteria": [
+    "E15"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-21"
   }
  ],
  "criteria": [

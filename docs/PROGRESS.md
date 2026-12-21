@@ -13,7 +13,7 @@ PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans a
 
 ### Ensuite, dans l'ordre
 
-1. Contrôler le nouveau paquet de L4 puis rejouer verify.sh après T226. La commande de contrôle des commits relève des messages historiques sans identifiant de tâche. Ne pas réécrire les signatures.
+1. T227, vérifier les commandes après a58d5b2, refaire le paquet et verify.sh. T031, comparer les captures de nuit et en mouvement. La commande de contrôle des commits relève des messages historiques sans identifiant de tâche. Ne pas réécrire les signatures.
 2. Examiner T224_final.jpg, T066_cliff_final.jpg et les captures L4 avec le titulaire.
 3. L5 selon lots.py. E18 à 2, voir docs/PERF.md pour les quatre tampons et la mesure de latence encore à faire.
 4. Clore les tâches déjà satisfaites après contrôle : T017, T023, T029, T036, T039, T045, T075, T178, T192, T193, T195. T198 (blocages graphiques) attend une série plus longue.
@@ -42,6 +42,12 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-21 — Début de L5, exposition et diagnostic du paquet
+
+T031. CAMERA_RANGE=1 DAYLIGHT=1 sh Scripts/agent/camera_look.sh. Les captures 33232 montrent un désert sombre après le recentrage. Correction de la mise en scène, lumière principale à −55° sur les quatre sites. PID 28264, sortie 0, aucune erreur. Lumen GI et reflets et ombres virtuelles à 1. Vues stabilisées, part des pixels de luminance 8 bits au plus 4 sur 255 de 0 à 0,91 %, au moins 251 sur 255 de 0,000 % après arrondi. Voir docs/preuves/T031_day.jpg et T031_day.json. Comparer encore le rendu naturel de nuit et en mouvement avant une note de finition.
+
+T227. Paquet Win64 construit. Les scénarios passent (gait 14448, 541 images, transitions 17140, 1 301 images). Trois erreurs sur transitions malgré une sortie 0 dont deux compteurs GPU et une référence StateTree absente. Même erreur StateTree en autonome 27680, ajout du composant sur SandboxCharacter_CMC. Contrôle du paquet par PID renforcé, correction des commandes compilée (a58d5b2), nouveau test requis.
 
 ### 2026-12-21 — Vérification de L4 et code de sortie des contrôles
 
