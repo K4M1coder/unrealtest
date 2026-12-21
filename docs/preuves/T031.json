@@ -1,0 +1,206 @@
+{
+  "radius_cm": 10000000.0,
+  "still_sun": true,
+  "volumes": [
+    {
+      "name": "PostProcessVolume_1",
+      "weight": 1.0,
+      "enabled": true,
+      "auto_exposure_bias": [
+        true,
+        0.0
+      ],
+      "auto_exposure_min_brightness": [
+        true,
+        -2.0
+      ],
+      "auto_exposure_max_brightness": [
+        true,
+        2.5
+      ],
+      "auto_exposure_speed_up": [
+        true,
+        2.0
+      ],
+      "auto_exposure_speed_down": [
+        true,
+        1.0
+      ],
+      "vignette_intensity": [
+        true,
+        0.30000001192092896
+      ],
+      "motion_blur_amount": [
+        true,
+        0.20000000298023224
+      ],
+      "local_exposure_highlight_contrast_scale": [
+        false,
+        1.0
+      ],
+      "local_exposure_shadow_contrast_scale": [
+        false,
+        1.0
+      ]
+    }
+  ],
+  "cvars": {
+    "r.MotionBlurQuality": 3.0,
+    "r.EyeAdaptationQuality": 2.0,
+    "r.DefaultFeature.LocalExposure.HighlightContrastScale": 0.800000011920929,
+    "r.DefaultFeature.LocalExposure.ShadowContrastScale": 0.6499999761581421,
+    "r.MotionBlur.Amount": -1.0,
+    "r.DynamicGlobalIlluminationMethod": 1.0,
+    "r.ReflectionMethod": 1.0,
+    "r.Shadow.Virtual.Enable": 1.0,
+    "r.Lumen.DiffuseIndirect.Allow": 1.0,
+    "r.Lumen.Reflections.Allow": 1.0
+  },
+  "views": [
+    {
+      "site": "spawn",
+      "view": "land",
+      "agl_m": 0.88,
+      "file": "ScreenShot00046.png",
+      "black_pct": 0.346,
+      "white_pct": 0.0,
+      "mean": 116.14
+    },
+    {
+      "site": "spawn",
+      "view": "sky",
+      "agl_m": 0.88,
+      "file": "ScreenShot00047.png",
+      "black_pct": 0.059,
+      "white_pct": 0.0,
+      "mean": 99.98
+    },
+    {
+      "site": "spawn",
+      "view": "return",
+      "agl_m": 0.88,
+      "file": "ScreenShot00048.png",
+      "black_pct": 0.286,
+      "white_pct": 0.0,
+      "mean": 117.46
+    },
+    {
+      "site": "spawn",
+      "view": "settled",
+      "agl_m": 0.88,
+      "file": "ScreenShot00049.png",
+      "black_pct": 0.296,
+      "white_pct": 0.0,
+      "mean": 116.35
+    },
+    {
+      "site": "Forest",
+      "view": "land",
+      "agl_m": 0.88,
+      "file": "ScreenShot00050.png",
+      "black_pct": 0.0,
+      "white_pct": 0.0,
+      "mean": 98.27
+    },
+    {
+      "site": "Forest",
+      "view": "sky",
+      "agl_m": 0.88,
+      "file": "ScreenShot00051.png",
+      "black_pct": 0.0,
+      "white_pct": 0.0,
+      "mean": 129.52
+    },
+    {
+      "site": "Forest",
+      "view": "return",
+      "agl_m": 0.88,
+      "file": "ScreenShot00052.png",
+      "black_pct": 0.0,
+      "white_pct": 0.0,
+      "mean": 96.95
+    },
+    {
+      "site": "Forest",
+      "view": "settled",
+      "agl_m": 0.88,
+      "file": "ScreenShot00053.png",
+      "black_pct": 0.0,
+      "white_pct": 0.0,
+      "mean": 96.53
+    },
+    {
+      "site": "Glacier",
+      "view": "land",
+      "agl_m": 0.93,
+      "file": "ScreenShot00054.png",
+      "black_pct": 1.228,
+      "white_pct": 0.0,
+      "mean": 110.45
+    },
+    {
+      "site": "Glacier",
+      "view": "sky",
+      "agl_m": 0.93,
+      "file": "ScreenShot00055.png",
+      "black_pct": 0.042,
+      "white_pct": 0.0,
+      "mean": 97.83
+    },
+    {
+      "site": "Glacier",
+      "view": "return",
+      "agl_m": 0.93,
+      "file": "ScreenShot00056.png",
+      "black_pct": 0.947,
+      "white_pct": 0.0,
+      "mean": 116.04
+    },
+    {
+      "site": "Glacier",
+      "view": "settled",
+      "agl_m": 0.93,
+      "file": "ScreenShot00057.png",
+      "black_pct": 1.333,
+      "white_pct": 0.0,
+      "mean": 110.52
+    },
+    {
+      "site": "Desert",
+      "view": "land",
+      "agl_m": 0.9,
+      "file": "ScreenShot00058.png",
+      "black_pct": 34.453,
+      "white_pct": 0.0,
+      "mean": 35.26
+    },
+    {
+      "site": "Desert",
+      "view": "sky",
+      "agl_m": 0.9,
+      "file": "ScreenShot00059.png",
+      "black_pct": 96.461,
+      "white_pct": 0.0,
+      "mean": 1.35
+    },
+    {
+      "site": "Desert",
+      "view": "return",
+      "agl_m": 0.9,
+      "file": "ScreenShot00060.png",
+      "black_pct": 34.656,
+      "white_pct": 0.0,
+      "mean": 40.91
+    },
+    {
+      "site": "Desert",
+      "view": "settled",
+      "agl_m": 0.9,
+      "file": "ScreenShot00061.png",
+      "black_pct": 34.36,
+      "white_pct": 0.0,
+      "mean": 39.15
+    }
+  ],
+  "complete": true
+}

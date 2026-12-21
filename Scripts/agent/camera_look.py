@@ -45,13 +45,23 @@ def scenario():
                     raise ValueError('Missing biome ' + site)
                 comp.teleport_to_direction(direction.normal())
                 yield 16.0
+            if os.environ.get('DAYLIGHT'):
+                # Recenter also moves lights. Restore the same light angle at each test site.
+                for light in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.DirectionalLight):
+                    source = light.get_component_by_class(unreal.DirectionalLightComponent)
+                    sun = source.get_editor_property('atmosphere_sun_light')
+                    light.set_actor_rotation(unreal.Rotator(
+                        pitch=-55 if sun else 55, yaw=40 if sun else 220, roll=0), False)
+                yield 4.0
             yaw = pc.get_control_rotation().yaw
             for label, pitch, wait in (('land', -12, 5), ('sky', 65, 5),
                                        ('return', -12, 0.3), ('settled', -12, 5)):
                 pc.set_control_rotation(unreal.Rotator(pitch=pitch, yaw=yaw, roll=0))
                 yield wait
                 location = pawn.get_actor_location()
+                lights = unreal.GameplayStatics.get_all_actors_of_class(world, unreal.DirectionalLight)
                 C.results['views'].append(dict(site=site, view=label,
+                    light_z=[round(a.get_actor_forward_vector().z, 3) for a in lights],
                     agl_m=round((planet.altitude_at(location) - planet.ground_at(location)) / 100, 2)))
                 system.execute_console_command(world, 'Shot')
                 yield 0.6
