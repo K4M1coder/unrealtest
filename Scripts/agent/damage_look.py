@@ -44,7 +44,7 @@ def scenario():
         aim = os.environ.get('AIM') or ('tree' if os.environ.get('AIM_TREE') else '')
         if aim:
             # Use world pivots for rocks, as in InstancesNear. The HISM tree can still be rebuilding.
-            fixture = os.environ.get('SLAB_FIXTURE') == '1' and aim == 'cliff'
+            fixture = os.environ.get('IMPACT_FIXTURE') == '1' and aim in ('rock', 'cliff')
             keys = {'rock': ('Rock',), 'cliff': ('SM_BF_RockLarge_A',) if fixture else ('S_Cliff_Slab_01_Desert',)}.get(
                 aim, ('Tree', 'Pine', 'Spruce', 'Birch', 'Beech', 'Oak', 'Fir'))
             candidates = []
@@ -63,30 +63,36 @@ def scenario():
                         candidates.append((round(d / 100, 2), mesh, round(across / 100, 2)))
                         if d > 8000:
                             continue
-                    if aim == 'rock' and not (80.0 < across < 380.0):
+                    if aim == 'rock' and not fixture and not (80.0 < across < 400.0):
                         continue
                     if aim == 'cliff' and not fixture and not (400.0 < across < 1200.0):
                         continue
                     q = t.translation
-                    if d > (3500.0 if fixture else 1200.0) and (best is None or d < best[0]):
+                    if fixture and mesh != 'SM_BF_RockLarge_A':
+                        continue
+                    if d > 1200.0 and (best is None or d < best[0]):
                         best = (d, q, mesh, round(across / 100.0, 1), c, i, t)
             C.results['nearest'] = sorted(candidates)[:15]
             C.save()
             if best:
                 if fixture:
                     # Isolated game only. Reuse an existing rock cell, no map or source asset is saved.
-                    slab = unreal.load_asset('/Game/Brushify/Materials/Landscape/ProceduralMeshes/Rocks/Slab_01/S_Cliff_Slab_01_Desert')
                     target, idx, pose = best[4:]
-                    target.set_static_mesh(slab)
-                    scale = 300.0 / slab.get_bounds().sphere_radius
+                    if aim == 'cliff':
+                        target.set_static_mesh(unreal.load_asset('/Game/Brushify/Materials/Landscape/ProceduralMeshes/Rocks/Slab_01/S_Cliff_Slab_01_Desert'))
+                    diameter = 600.0 if aim == 'cliff' else 350.0
+                    scale = diameter / (2 * target.static_mesh.get_bounds().sphere_radius)
+                    spot = start + car.get_actor_forward_vector() * 4000
+                    pose.translation = spot + up * (planet.ground_at(spot) - planet.altitude_at(spot))
                     pose.scale3d = unreal.Vector(scale, scale, scale)
-                    target.update_instance_transform(idx, pose, True, True, True)
-                    best = (best[0], best[1], slab.get_name(), 6.0)
+                    if not target.update_instance_transform(idx, pose, True, True, True):
+                        raise RuntimeError('Could not place impact fixture')
+                    best = ((pose.translation - start).length(), pose.translation, target.static_mesh.get_name(), diameter / 100)
                 to = best[1] - start
                 to = (to - up * to.dot(up)).normal()
                 car.set_actor_rotation(unreal.MathLibrary.make_rot_from_xz(to, up), True)
                 run_tree = {'mesh': best[2], 'distance_m': round(best[0] / 100.0, 1), 'across_m': best[3]}
-                run_tree['staged_slab'] = fixture
+                run_tree['staged'] = fixture
                 yield 1.0
         fwd = car.get_actor_forward_vector()
         fwd = (fwd - up * fwd.dot(up)).normal()

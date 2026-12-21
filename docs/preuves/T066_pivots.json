@@ -1,0 +1,112 @@
+{
+ "radius_cm": 10000000.0,
+ "still_sun": true,
+ "nearest": [
+  [
+   56.53,
+   "SM_BF_RockLarge_A",
+   4.23
+  ],
+  [
+   68.76,
+   "SM_BF_RockLarge_A",
+   6.99
+  ],
+  [
+   82.36,
+   "SM_BF_RockLarge_A",
+   7.32
+  ],
+  [
+   84.2,
+   "SM_Rock_B",
+   3.41
+  ],
+  [
+   84.86,
+   "SM_Rock_F",
+   4.63
+  ],
+  [
+   86.23,
+   "SM_Rock_B",
+   2.5
+  ],
+  [
+   88.69,
+   "SM_Rock_B",
+   2.38
+  ],
+  [
+   89.29,
+   "SM_Rock_A",
+   0.98
+  ],
+  [
+   91.56,
+   "SM_BF_RockLarge_A",
+   6.66
+  ],
+  [
+   93.17,
+   "SM_Rock_B",
+   2.72
+  ],
+  [
+   93.23,
+   "SM_Rock_A",
+   1.26
+  ],
+  [
+   93.55,
+   "SM_Rock_A",
+   0.83
+  ],
+  [
+   93.81,
+   "SM_BF_RockLarge_A",
+   4.19
+  ],
+  [
+   94.18,
+   "SM_Rock_B",
+   2.8
+  ],
+  [
+   94.39,
+   "SM_BF_RockLarge_A",
+   3.69
+  ]
+ ],
+ "runs": [
+  {
+   "biome": "spawn",
+   "car": true,
+   "entered": true,
+   "aimed_tree": null,
+   "top_speed_kmh": 86.7,
+   "distance_m": 92.8,
+   "crushed": 2700,
+   "felled": 0,
+   "broken": 0,
+   "track": [
+    {
+     "at_m": 2.7,
+     "standing": 26,
+     "crushed": 0
+    },
+    {
+     "at_m": 13.7,
+     "standing": 29,
+     "crushed": 0
+    },
+    {
+     "at_m": 34.8,
+     "standing": 22,
+     "crushed": 0
+    }
+   ],
+   "speed_kmh_and_tree_m": []
+  }
+ ]
+}
