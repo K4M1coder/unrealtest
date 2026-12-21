@@ -3593,15 +3593,16 @@
    "id": "T227",
    "milestone": "M7",
    "title": "Contrôler les résultats par PID du paquet et diagnostiquer les erreurs StateTree et compteurs GPU pendant transitions",
-   "status": "doing",
+   "status": "done",
    "agent": "codex-l4",
    "criteria": [
     "E15"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T227_package.txt et T227_keyboard.json : nouveau paquet 42936/23372, PASS 541 et 1301 images, 0 erreur. Entree et sortie E et 12 essais clavier valides, PID 34012. Erreurs GPU intermittentes non reproduites sur ce paquet.",
    "note": "",
-   "updated": "2026-12-21"
+   "updated": "2026-12-21",
+   "rev": "19f43626d01812db4c4d6b177b8d7fbfdef522e1"
   }
  ],
  "criteria": [

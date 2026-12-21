@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**136 / 227 tâches vérifiées.**
+**137 / 227 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 17 / 26 |
 | M5 | Rendu photoréaliste | 5 / 18 |
 | M6 | Performance et finition | 10 / 18 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 43 / 57 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 44 / 57 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 | M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 9 |
 
@@ -253,7 +253,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T224 · B10 : vérifier le retour de l’orbite au sol et le mouvement de la végétation au vent — B10
 - [x] T225 · R97 : actualiser l’inventaire 5.9 et vérifier les lanceurs des essais L4 — F2, F8, F12
 - [x] T226 · Propager les échecs du contrôle des messages de commit à la vérification générale — F3
-- [~] T227 · Contrôler les résultats par PID du paquet et diagnostiquer les erreurs StateTree et compteurs GPU pendant transitions — E15 **[codex-l4]**
+- [x] T227 · Contrôler les résultats par PID du paquet et diagnostiquer les erreurs StateTree et compteurs GPU pendant transitions — E15
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 

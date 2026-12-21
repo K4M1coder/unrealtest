@@ -13,7 +13,7 @@ PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans a
 
 ### Ensuite, dans l'ordre
 
-1. T227, vérifier les commandes après a58d5b2, refaire le paquet et verify.sh. T031, comparer les captures de nuit et en mouvement. La commande de contrôle des commits relève des messages historiques sans identifiant de tâche. Ne pas réécrire les signatures.
+1. T227 vérifiée en paquet. Rejouer verify.sh après T226. T031, comparer les captures de nuit et en mouvement. La commande de contrôle des commits relève des messages historiques sans identifiant de tâche. Ne pas réécrire les signatures.
 2. Examiner T224_final.jpg, T066_cliff_final.jpg et les captures L4 avec le titulaire.
 3. L5 selon lots.py. E18 à 2, voir docs/PERF.md pour les quatre tampons et la mesure de latence encore à faire.
 4. Clore les tâches déjà satisfaites après contrôle : T017, T023, T029, T036, T039, T045, T075, T178, T192, T193, T195. T198 (blocages graphiques) attend une série plus longue.
@@ -42,6 +42,10 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-21 — Nouveau paquet et commandes vérifiés
+
+T227 close. L’action IA_Interact du modèle ne double plus la commande du véhicule sur la même touche. Le scénario transitions a réussi en autonome (12952) et dans le paquet reconstruit (23372), 1 301 images. Gait 42936, 541 images. Résultats par PID, sortie 0 et zéro erreur. Les échecs intermittents de collecte GPU ne se sont pas reproduits sur ce passage. Le test clavier 34012 utilise E pour monter et descendre. Les douze contrôles de direction et d’accélération réussissent. Preuves T227_package.txt et T227_keyboard.json.
 
 ### 2026-12-21 — Début de L5, exposition et diagnostic du paquet
 
