@@ -1,6 +1,7 @@
 """python Scripts/agent/test_tasks.py"""
 import pathlib
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -22,6 +23,24 @@ class ProofRevision(unittest.TestCase):
         git(self.root, 'add', '.')
         git(self.root, 'commit', '-qm', 'one')
         self.rev = git(self.root, 'rev-parse', 'HEAD')
+
+    def test_commit_check_exit_codes(self):
+        script = self.root / 'Scripts/agent/tasks.py'
+        script.parent.mkdir(parents=True)
+        script.write_bytes(pathlib.Path(tasks.__file__).read_bytes())
+        data = self.root / 'docs/tracking.json'
+        data.parent.mkdir()
+        data.write_text('{}')
+
+        def check(revisions):
+            return subprocess.run([sys.executable, str(script), 'commits', revisions],
+                                  capture_output=True).returncode
+
+        git(self.root, 'commit', '--allow-empty', '-qm', 'fix: regression (T226)')
+        self.assertEqual(check('HEAD~1..HEAD'), 0)
+        git(self.root, 'commit', '--allow-empty', '-qm', 'fix: regression')
+        self.assertEqual(check('HEAD~1..HEAD'), 1)
+        self.assertEqual(check('missing..HEAD'), 1)
 
     def test_untouched_code_keeps_the_proof(self):
         (self.root / 'notes.md').write_text('2')
