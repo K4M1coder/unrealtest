@@ -2,18 +2,18 @@
 
 ## Reprendre ici
 
-État au 2026-12-21 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
+État au 2026-12-22 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
 L0 à L4 atteints. **Lot en cours : L5** (finition, 98 critères à 3), puis L6 (mondes déclinés).
 
-### Relais du 21 décembre
+### Relais du 22 décembre
 
-L4 atteint, 97/97. Pour L5, commencer par les vérifications générales et le jugement visuel des captures. Les critères F suivent leur propre file.
+L4 atteint, 97/97. Priorité au blocage GPU de gait dans le paquet du 22 (T198, T228), après reprise de la signature 1Password. Dernier commit signé 5db01cd. T032 reste ouverte. Les critères F suivent leur propre file.
 FPS en fenêtre réelle sans AgentMode avec MSYS_NO_PATHCONV=1 et timeout.
 PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans accord. Push du distant public désactivé localement. Choix du stockage privé en attente.
 
 ### Ensuite, dans l'ordre
 
-1. T032 en cours, relief des matériaux de terrain après les références T031. Vérification générale du 21 à 10 h 19 en échec uniquement sur les commits. Refaire le paquet après les modifications L5. La commande de contrôle des commits relève des messages historiques sans identifiant de tâche. Ne pas réécrire les signatures.
+1. T032 en cours, relief des matériaux de terrain après les références T031. Vérification générale du 21 à 10 h 19 en échec uniquement sur les commits. T228, vérifier les résultats du nouveau paquet après réglage des compteurs GPU. T032, vérifier le relief en mouvement. La commande de contrôle des commits relève des messages historiques sans identifiant de tâche. Ne pas réécrire les signatures.
 2. Examiner T224_final.jpg, T066_cliff_final.jpg et les captures L4 avec le titulaire.
 3. L5 selon lots.py. E18 à 2, voir docs/PERF.md pour les quatre tampons et la mesure de latence encore à faire.
 4. Clore les tâches déjà satisfaites après contrôle : T017, T023, T029, T036, T039, T045, T075, T178, T192, T193, T195. T198 (blocages graphiques) attend une série plus longue.
@@ -42,6 +42,14 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-22 — Échec du dernier contrôle du paquet
+
+T228, dernière tentative de commit non signée, erreur 1Password « failed to fill whole buffer ». Conserver les changements et reprendre après déverrouillage. La commande suivante a tout de même construit le paquet avec les fichiers locaux. Gait 10508, sortie 3, DXGI_ERROR_DEVICE_HUNG au démarrage (T198). Transitions 4712, 1 301 images, PASS et zéro erreur. Dernier paquet non validé, ne pas déduire une cause du seul marqueur actif du GPU. Voir Saved/Package/Windows/CodexMCPTest/Saved/Logs/CodexMCPTest-10508.result.json et docs/preuves/T228_crash.txt.
+
+### 2026-12-21 — Relief du sol et compteurs GPU
+
+T032. Carte de hauteur lue dans les textures locales de prairie, de forêt et de sable. Séries 33992 et 39780, 12 vues chacune, puis génération du terrain seul sans nouvel avertissement (45940). Voir docs/preuves/T032.md. Le paquet compile, mais son contrôle renforcé relève deux erreurs de compteurs GPU au démarrage de transitions (42940). Les assertions de gait et transitions passent. T228 ouverte pour conserver la collecte expérimentale sur demande. Tester le nouveau paquet après signature, puis mesurer A1 en mouvement.
 
 ### 2026-12-21 — Référence T031 et passage aux matériaux
 

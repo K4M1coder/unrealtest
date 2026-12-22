@@ -71,6 +71,20 @@ donne 60,00 à 60,14 FPS, sa désactivation 76,02 à 80,21 FPS. Le dernier palie
 78,88 FPS. Le journal signale quatre tentatives du régulateur de modifier la résolution
 fixée par le scénario. La valeur de 30 % reste prioritaire pour ce test.
 
+## Compteurs matériels facultatifs
+
+Le module expérimental ExternalGPUStatistics reste disponible. Depuis T228,
+`r.GPUStatistics=0` évite l’ouverture automatique du flux de compteurs du fabricant
+au démarrage. Sur Arc Pro B60, cette ouverture échouait par intermittence avec
+deux erreurs LogRHI, y compris dans un paquet où le scénario transitions réussissait
+(PID 42940). Les relevés ci-dessus précèdent ce changement.
+
+Pour une session de profilage qui utilise RHIGetGPUUsage, ajouter
+`"-ini:Engine:[SystemSettings]:r.GPUStatistics=1"` au lancement. Vérifier les erreurs
+du processus avant de retenir ses compteurs. PresentMon et les mesures de temps de
+trame fonctionnent indépendamment de ce flux. Le contrôle des scénarios exige
+toujours zéro erreur par processus.
+
 ## Mesurer
 
 Jeu seul (sans l’éditeur), depuis Git Bash à la racine du projet :

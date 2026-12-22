@@ -1,0 +1,6 @@
+== gait exit 0 PID 14688
+LogTemp: Display: PlanetScenario: PASS: gait.json | frames: 541 | csv: ../../../CodexMCPTest/Saved/Scenarios/gait.csv |
+ok errors 0
+== transitions exit 0 PID 42940
+LogTemp: Display: PlanetScenario: PASS: transitions.json | frames: 1301 | csv: ../../../CodexMCPTest/Saved/Scenarios/transitions.csv |
+ok errors 2

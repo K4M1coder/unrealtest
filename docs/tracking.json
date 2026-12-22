@@ -3604,6 +3604,20 @@
    "note": "",
    "updated": "2026-12-21",
    "rev": "19f43626d01812db4c4d6b177b8d7fbfdef522e1"
+  },
+  {
+   "id": "T228",
+   "milestone": "M7",
+   "title": "Fiabiliser les démarrages D3D12 et rendre la collecte expérimentale GPU activable sur demande",
+   "status": "doing",
+   "agent": "codex-l4",
+   "criteria": [
+    "E15"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-21"
   }
  ],
  "criteria": [
