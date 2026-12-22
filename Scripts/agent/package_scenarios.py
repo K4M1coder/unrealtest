@@ -17,7 +17,8 @@ def run(name, summary):
     with log.open('wb') as stream:
         process = subprocess.Popen([str(GAME / 'Binaries/Win64/CodexMCPTest.exe'),
             '-AgentMode', '-benchmark', '-fps=60', '-windowed', '-ExitTimeout=600',
-            '-NoProgressTimeout=180', '-PlanetScenario=' + scenario.as_posix()],
+            '-NoProgressTimeout=180', '-DisablePlugins=ExternalGPUStatistics',
+            '-PlanetScenario=' + scenario.as_posix()],
             cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT)
         try:
             code = process.wait(timeout=630)

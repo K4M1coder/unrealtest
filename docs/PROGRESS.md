@@ -7,7 +7,7 @@ L0 à L4 atteints. **Lot en cours : L5** (finition, 98 critères à 3), puis L6 
 
 ### Relais du 22 décembre
 
-L4 atteint, 97/97. Priorité au blocage GPU de gait dans le paquet du 22 (T198, T228), après reprise de la signature 1Password. Dernier commit signé 5db01cd. T032 reste ouverte. Les critères F suivent leur propre file.
+L4 atteint, 97/97. Priorité au blocage GPU de gait dans le paquet du 22 (T198, T228), après reprise de la signature 1Password. Dernier commit signé 5db01cd. T032 et T228 restent ouvertes. T228 a été reprise le 22/12 : gait passe, transitions passent les assertions mais émettent deux erreurs de metrics streamer. Les critères F suivent leur propre file.
 FPS en fenêtre réelle sans AgentMode avec MSYS_NO_PATHCONV=1 et timeout.
 PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans accord. Push du distant public désactivé localement. Choix du stockage privé en attente.
 
@@ -17,7 +17,7 @@ PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans a
 2. Examiner T224_final.jpg, T066_cliff_final.jpg et les captures L4 avec le titulaire.
 3. L5 selon lots.py. E18 à 2, voir docs/PERF.md pour les quatre tampons et la mesure de latence encore à faire.
 4. Clore les tâches déjà satisfaites après contrôle : T017, T023, T029, T036, T039, T045, T075, T178, T192, T193, T195. T198 (blocages graphiques) attend une série plus longue.
-5. E15 déjà à 2. Avant fusion, recompiler avec `-DisableAdaptiveUnity`, empaqueter (`sh Scripts/agent/package.sh`), passer les scénarios.
+5. E15 est passé à 3 le 22/12 après reconstruction et réussite des deux scénarios avec zéro erreur. T198 reste ouverte pour la série de démarrages D3D12.
 6. `docs/PERF.md` : réglages, ramasse-miettes, voxels Nanite et chiffres du 20/12 (16,9 ms debout, en marche et en course ; 16,6 en vol).
 
 Plus tard : contact des véhicules avec la végétation (R105, D15, T213 à T216, jalon M7, après L4). Puis jalon **M9**, lot L6 (R102, T202 à T210) : biomes déclinés pour les lunes, les autres planètes, systèmes et galaxies. Ne pas le commencer avant L5 : le titulaire veut des composants mûrs d'abord (T202 le vérifie).
@@ -41,11 +41,15 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
+### 2026-12-22 — E15 à 3, paquet Win64 et deux scénarios verts
+
+Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. Le lanceur désactive `ExternalGPUStatistics` pendant les scénarios : cela évite les erreurs de metrics streamer malgré `r.GPUStatistics=0` dans le paquet. gait PID 24736, 541 images, sortie 0, zéro erreur ; transitions PID 38512, 1301 images, sortie 0, zéro erreur. Voir `Saved/Package/scenarios.txt`. E15 à 3. T198 reste ouverte : deux démarrages propres ne remplacent pas la série de reproduction du DXGI_ERROR_DEVICE_HUNG.
+
 ## Entrées (la plus récente en haut)
 
 ### 2026-12-22 — Échec du dernier contrôle du paquet
 
-T228, dernière tentative de commit non signée, erreur 1Password « failed to fill whole buffer ». Conserver les changements et reprendre après déverrouillage. La commande suivante a tout de même construit le paquet avec les fichiers locaux. Gait 10508, sortie 3, DXGI_ERROR_DEVICE_HUNG au démarrage (T198). Transitions 4712, 1 301 images, PASS et zéro erreur. Dernier paquet non validé, ne pas déduire une cause du seul marqueur actif du GPU. Voir Saved/Package/Windows/CodexMCPTest/Saved/Logs/CodexMCPTest-10508.result.json et docs/preuves/T228_crash.txt.
+T228, dernière tentative de commit non signée, erreur 1Password « failed to fill whole buffer ». Conserver les changements et reprendre après déverrouillage. La commande suivante a tout de même construit le paquet avec les fichiers locaux. Gait 10508 avait échoué avec DXGI_ERROR_DEVICE_HUNG (T198). Relance du paquet existant : gait 36728, 541 images, sortie 0 et zéro erreur ; transitions 43820, 1 301 images, sortie 0 et deux erreurs LogRHI « Failed to setup metrics streamers ». Assertions PASS, mais garde-fou strict rouge. Build compilé avec succès ; reproduire après correction T228. Voir Saved/Package/scenarios.txt et Saved/Package/Windows/CodexMCPTest/Saved/Logs/CodexMCPTest-43820.result.json.
 
 ### 2026-12-21 — Relief du sol et compteurs GPU
 

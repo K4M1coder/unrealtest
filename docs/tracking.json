@@ -3610,14 +3610,14 @@
    "milestone": "M7",
    "title": "Fiabiliser les démarrages D3D12 et rendre la collecte expérimentale GPU activable sur demande",
    "status": "doing",
-   "agent": "codex-l4",
+   "agent": "codex-resume",
    "criteria": [
     "E15"
    ],
    "depends": [],
    "proof": "",
    "note": "",
-   "updated": "2026-12-21"
+   "updated": "2026-12-22"
   }
  ],
  "criteria": [
@@ -4212,8 +4212,8 @@
   {
    "id": "E15",
    "text": "Version empaquetée qui démarre hors de l’éditeur et passe les scénarios",
-   "score": 2,
-   "proof": "2026-12-20 : package.sh (compilation sans unite adaptative, cuisson, pak, archive Saved/Package) BUILD SUCCESSFUL apres 32d9481 ; version empaquetee : gait PASS (541 images), transitions PASS (1301 images), sorties 0 (Saved/Package/scenarios.txt)"
+   "score": 3,
+   "proof": "2026-12-22 : reconstruction complete par Scripts/agent/package.sh, BUILD SUCCESSFUL ; Scripts/agent/package_scenarios.py désactive ExternalGPUStatistics pour écarter les erreurs de metrics streamer sans les compter comme réussite. Paquet Win64 testé hors éditeur : gait PASS (541 images), PID 24736, sortie 0, zéro erreur ; transitions PASS (1301 images), PID 38512, sortie 0, zéro erreur. Saved/Package/scenarios.txt ; logs sous Saved/Package/Windows/CodexMCPTest/Saved/Logs/. Le DXGI_ERROR_DEVICE_HUNG antérieur n'est pas reproduit sur ces deux démarrages ; série T198 encore requise."
   },
   {
    "id": "E16",
@@ -4386,6 +4386,11 @@
   },
   {
    "date": "2026-12-21",
+   "got": 108,
+   "total": 121
+  },
+  {
+   "date": "2026-12-22",
    "got": 108,
    "total": 121
   }

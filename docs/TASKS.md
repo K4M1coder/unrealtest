@@ -254,7 +254,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T225 · R97 : actualiser l’inventaire 5.9 et vérifier les lanceurs des essais L4 — F2, F8, F12
 - [x] T226 · Propager les échecs du contrôle des messages de commit à la vérification générale — F3
 - [x] T227 · Contrôler les résultats par PID du paquet et diagnostiquer les erreurs StateTree et compteurs GPU pendant transitions — E15
-- [~] T228 · Fiabiliser les démarrages D3D12 et rendre la collecte expérimentale GPU activable sur demande — E15 **[codex-l4]**
+- [~] T228 · Fiabiliser les démarrages D3D12 et rendre la collecte expérimentale GPU activable sur demande — E15 **[codex-resume]**
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 
