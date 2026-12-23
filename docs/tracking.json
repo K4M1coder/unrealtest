@@ -663,7 +663,7 @@
    "id": "T039",
    "milestone": "M6",
    "title": "Essai d’endurance de 15 minutes sans erreur",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "E5"
@@ -671,10 +671,10 @@
    "depends": [
     "T037"
    ],
-   "proof": "INCOMPLET : perf_soak du 23/12 (processus 32160, code 23fd77d), 925 s, 56 687 images, sortie 0, mais 2 erreurs LogRHI au démarrage (compteurs GPU Intel, T228). À rejouer sans ce module",
+   "proof": "perf_soak du 24/12 (processus 3324, code 7a2fd42) : 925 s, 57 685 images, sortie 0, zéro erreur ; images jusqu'à 3 s aux téléportations, défaut connu",
    "note": "",
-   "updated": "2026-12-23",
-   "rev": "23fd77da794c677c46ca0504a0c6e9cf31d0982f"
+   "updated": "2026-12-24",
+   "rev": "7a2fd422ec77cba0322c927d18ff873abb3b85dc"
   },
   {
    "id": "T040",

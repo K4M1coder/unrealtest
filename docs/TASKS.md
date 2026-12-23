@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**143 / 231 tâches vérifiées.**
+**144 / 231 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -14,7 +14,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M3 | Véhicules, orbite et EVA | 8 / 13 |
 | M4 | Richesse des environnements | 17 / 26 |
 | M5 | Rendu photoréaliste | 6 / 18 |
-| M6 | Performance et finition | 10 / 18 |
+| M6 | Performance et finition | 11 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 44 / 58 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 | M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 9 |
@@ -183,7 +183,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T036 · HUD minimaliste vérifié (action, oxygène, propulsion) et aide des touches — E1, E6 (après T010)
 - [x] T037 · Mesures images/s et à-coups : forêt, vol, orbite ; réglages — E2, E3, E4 (après T009)
 - [x] T038 · Retirer les autres systèmes de déplacement après contrôle des références — C1 (après T010)
-- [~] T039 · Essai d’endurance de 15 minutes sans erreur — E5 (après T037) **[claude]**
+- [x] T039 · Essai d’endurance de 15 minutes sans erreur — E5 (après T037)
 - [ ] T040 · Documentation finale et bilan des critères — E5 (après T039)
 - [x] T080 · Profilage Unreal Insights outillé — E10
 - [!] T112 · Mesurer le recentrage en jeu (rayon 3 km) : verticale, physique, animations — Abandonnee : planete de 3 km et echelle 64 km remplacees par la grande planete (R93, T184)

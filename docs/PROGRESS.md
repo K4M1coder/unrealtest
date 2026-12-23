@@ -7,7 +7,7 @@ L0 à L4 atteints. **Lot en cours : L5** (finition, 98 critères à 3), puis L6 
 
 ### Relais du 23 décembre
 
-T229 et T230 faites le 23/12 : plus de planète de 3 km, documentation dans le même commit que le code. Ensuite : T198 (les deux réglages de défragmentation D3D12, série de 72 démarrages : 35/36 sans, 36/36 avec), puis rejouer fall_look, eva_look et perf_soak (T017, T023, T039).
+T229 et T230 faites : plus de planète de 3 km, documentation dans le même commit que le code. T017, T023, T039, T045 closes. T198 : défragmentation de la mémoire vidéo coupée par défaut, nouveau paquet et série de démarrages à lire (docs/preuves/T198_blocage_gpu.md). T231 ouverte (docs/preuves/T231.md, reste à faire). Ensuite T032 (pentes, frontières entre couches), puis L5.
 
 Claude a repris T032 de Codex, coupé par un redémarrage le 22 à 23 h 46. Relief en mouvement vérifié sur trois sols (docs/preuves/T032.md). Coût du relief : 0,11 ms (planet.Relief). Suite de T032 : pentes et frontières entre couches.
 
@@ -22,7 +22,7 @@ PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans a
 1. T032 en cours, relief des matériaux de terrain après les références T031. Vérification générale du 21 à 10 h 19 en échec uniquement sur les commits. T228, vérifier les résultats du nouveau paquet après réglage des compteurs GPU. T032, relief en mouvement vérifié le 23/12 ; coût GPU 0,11 ms. La commande de contrôle des commits relève des messages historiques sans identifiant de tâche. Ne pas réécrire les signatures.
 2. Examiner T224_final.jpg, T066_cliff_final.jpg et les captures L4 avec le titulaire.
 3. L5 selon lots.py. E18 à 2, voir docs/PERF.md pour les quatre tampons et la mesure de latence encore à faire.
-4. Contrôle du 23/12 : T192 est close. T017, T023 et T039 ont une preuve complète mais antérieure au code actuel : rejouer fall_look, eva_look et perf_soak avant de les clore. Les autres restent ouvertes car leur preuve ne couvre pas tout l’intitulé : T029 (propulseurs, sons jamais écoutés), T036 (oxygène et propulsion au HUD), T045 (départ doux corrigé et essayé le 23/12, reste à relire son intitulé), T075 (vrai Chaos Cloth), T178, T193, T195.
+4. T017, T023, T039, T045 et T192 sont closes. Les autres restent ouvertes car leur preuve ne couvre pas tout l’intitulé : T029 (propulseurs, sons jamais écoutés), T036 (oxygène et propulsion au HUD), T075 (vrai Chaos Cloth), T178, T193, T195.
 5. E15 est passé à 3 le 22/12 après reconstruction et réussite des deux scénarios avec zéro erreur. T198 reste ouverte pour la série de démarrages D3D12.
 6. `docs/PERF.md` : réglages, ramasse-miettes, voxels Nanite et chiffres du 20/12 (16,9 ms debout, en marche et en course ; 16,6 en vol).
 
