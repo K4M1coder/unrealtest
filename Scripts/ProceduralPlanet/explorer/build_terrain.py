@@ -14,7 +14,8 @@ def weathering():
     scalars = list(mpc.get_editor_property('scalar_parameters'))
     known = [str(p.get_editor_property('parameter_name')) for p in scalars]
     added = False
-    for name, default in (('GroundSoak', 0.0), ('FoliageSoak', 0.0), ('SnowCover', 0.0), ('WaterForced', -1.0)):
+    for name, default in (('GroundSoak', 0.0), ('FoliageSoak', 0.0), ('SnowCover', 0.0), ('WaterForced', -1.0),
+                          ('GroundRelief', 1.0)):
         if name not in known:
             p = unreal.CollectionScalarParameter()
             p.set_editor_property('parameter_name', name)
@@ -120,7 +121,7 @@ float incidence = saturate(-dot(ray, n));
 float dominant = max(w.x, max(w.y, w.z));
 float strength = (1.0 - smoothstep(350.0, 900.0, dist)) * smoothstep(0.55, 0.95, dominant)
                * smoothstep(0.10, 0.32, incidence) * (1.0 - smoothstep(0.05, 0.55, Weights.r))
-               * (1.0 - smoothstep(0.05, 0.4, Snow + SnowCover));
+               * (1.0 - smoothstep(0.05, 0.4, Snow + SnowCover)) * Relief;
 float3 dx = ddx(PT), dy = ddy(PT);
 [branch] if (strength > 0.001)
 {
@@ -338,7 +339,7 @@ texture_position = node(terrain, unreal.MaterialExpressionAdd, -1250, -450)
 MEL.connect_material_expressions(local_texture, '', texture_position, 'A')
 MEL.connect_material_expressions(texture_offset, '', texture_position, 'B')
 
-names = ['P', 'PT', 'N', 'Weights', 'Snow', 'Camera', 'PlanetRadius', 'TintRG', 'TintB', 'Soak', 'SnowCover', 'Forced',
+names = ['P', 'PT', 'N', 'Weights', 'Snow', 'Camera', 'PlanetRadius', 'TintRG', 'TintB', 'Soak', 'SnowCover', 'Forced', 'Relief',
          'Time', 'SurfHs', 'SurfPeriod'] + list(TEXTURES)
 shader = custom(terrain, TERRAIN, names,
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
@@ -360,7 +361,8 @@ for index, pin in ((7, 'SurfHs'), (8, 'SurfPeriod')):
     scalar = node(terrain, unreal.MaterialExpressionScalarParameter, -1250, 1400 + (index - 7) * 90,
                   parameter_name=pin, default_value=0.0, use_custom_primitive_data=True, primitive_data_index=index)
     assert MEL.connect_material_expressions(scalar, '', shader, pin), pin
-for index, (pin, parameter) in enumerate((('Soak', 'GroundSoak'), ('SnowCover', 'SnowCover'), ('Forced', 'WaterForced'))):
+for index, (pin, parameter) in enumerate((('Soak', 'GroundSoak'), ('SnowCover', 'SnowCover'), ('Forced', 'WaterForced'),
+                                          ('Relief', 'GroundRelief'))):
     value = node(terrain, unreal.MaterialExpressionCollectionParameter, -1250, 1000 + index * 90,
                  collection=weathering(), parameter_name=parameter)
     assert MEL.connect_material_expressions(value, '', shader, pin), pin
