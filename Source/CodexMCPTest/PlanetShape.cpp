@@ -208,7 +208,8 @@ int32 FPlanetShape::ContinentOctaves() const
 double FPlanetShape::MarshMask(const FVector& Dir) const
 {
 	if (IsDry()) return 0.0;
-	const double Region = Smooth(0.0, 0.25, Noise(Dir * (6.0 * Scale) + Offset[8]));
+	// Marshes some 2 km across: narrower, they were crumbs between two pools.
+	const double Region = Smooth(0.0, 0.25, Noise(Dir * (1.5 * Scale) + Offset[8]));
 	if (Region <= 0.0) return 0.0;
 	double Temperature, Moisture, Jitter;
 	Air(*this, Dir, 0.0, Temperature, Moisture, Jitter);
@@ -283,7 +284,7 @@ double FPlanetShape::RawHeight(const FVector& Dir) const
 			if (Marsh > 0.0) H = FMath::Lerp(H, 55.0 + Noise(Dir * (900.0 * Scale) + Offset[8]) * 130.0, Marsh);
 		}
 
-		// Lakes: round basins scattered over the inland lowlands.
+		// Lakes: basins of the inland lowlands.
 		if (H < 3000.0)
 		{
 			const double Basin = LakeMask(Dir) * (1.0 - Smooth(2000.0, 3000.0, H));
@@ -317,7 +318,12 @@ double FPlanetShape::LakeMask(const FVector& Dir) const
 {
 	if (IsDry()) return 0.0;
 	const double Inland = Smooth(0.08, 0.14, Continent(Dir));
-	return Inland <= 0.0 ? 0.0 : Inland * Smooth(0.36, 0.52, Noise(Dir * (13.0 * Scale) + Offset[9]));
+	if (Inland <= 0.0) return 0.0;
+	// Lake country some 12 km across, with few lakes elsewhere; in it, a ragged field 2.5 km wide down to 80 m, so that
+	// the lakes are of every size and their shores are indented.
+	const double Country = Smooth(0.05, 0.35, Noise(Dir * (0.25 * Scale) + Offset[2]));
+	const double From = FMath::Lerp(0.36, 0.15, Country);
+	return Inland * Smooth(From, From + 0.05, Fbm(Dir * (1.2 * Scale) + Offset[9], 6));
 }
 
 double FPlanetShape::River(const FVector& Dir) const
@@ -655,7 +661,7 @@ FVector FPlanetShape::FindSpawnDirection() const
 {
 	const double Golden = PI * (3.0 - FMath::Sqrt(5.0));
 	const int32 Count = 6000;
-	// Room to set off: no cliff nor gully within 60 m.
+	// Room to set off, for the plane too: no cliff nor gully within 60 m (and no forest, below).
 	auto IsOpen = [this](const FVector& Dir, double H)
 	{
 		FVector T, B;
@@ -736,7 +742,7 @@ FVector FPlanetShape::FindSpawnDirection() const
 		const FLinearColor W = Weights(Dir, H, Slope);
 		if (W.A > 0.01f) continue;
 		const EPlanetBiome B = Biome(Dir, H, W, Slope);
-		if ((B == EPlanetBiome::Grassland || B == EPlanetBiome::Forest) && (!Wish.bOpen || IsOpen(Dir, H)))
+		if ((B == EPlanetBiome::Grassland || (B == EPlanetBiome::Forest && !Wish.bOpen)) && (!Wish.bOpen || IsOpen(Dir, H)))
 		{
 			return Dir;
 		}
@@ -766,7 +772,8 @@ FVector2f FPlanetShape::WaterLook(const FVector& Dir) const
 	FPlanetHydrology::FWaterAt Course;
 	if (Hydrology && Hydrology->Water(Dir, Course) && Course.Level > 100.0)
 	{
-		return Course.bLake ? FVector2f(0.1f, 0.15f) : FVector2f(0.04f, 0.2f);
+		// Fresh water takes the blue away: without its share of peat it is as turquoise as a lagoon.
+		return Course.bLake ? FVector2f(0.14f, 0.8f) : FVector2f(0.10f, 0.95f);
 	}
 	// Water inside a land mass is a lake or a river; off the coasts it is the sea, left clear.
 	const double Inland = Smooth(0.02, 0.1, Continent(Dir));

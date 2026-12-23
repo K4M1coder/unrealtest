@@ -60,6 +60,39 @@ bool FPlanetWaterLookTest::RunTest(const FString&)
 		TestTrue(FString::Printf(TEXT("seed %d: lakes cover %.2f %% of the inland, expected 0.3 to 10"), Seed, Share * 100.f),
 			Share > 0.003f && Share < 0.1f);
 	}
+	// From above, ponds all alike look like confetti: the largest tenth is several times wider than the usual one, and
+	// they gather in some regions.
+	{
+		FPlanetShape World;
+		World.Init(1337, 10000000.0, 150000.0, 45000.0);
+		TArray<double> Widths;
+		int32 Regions = 0, Bare = 0;
+		constexpr double Step = 2000.0, Walk = 1000000.0;
+		for (int32 i = 0; i < 1500; ++i)
+		{
+			const FVector Dir = Rng.GetUnitVector();
+			if (World.Continent(Dir) < 0.2) continue;
+			FVector East, North;
+			Dir.FindBestAxisVectors(East, North);
+			double Run = 0.0;
+			bool bAny = false;
+			for (double D = 0.0; D < Walk; D += Step)
+			{
+				if (World.LakeMask((Dir + East * (D / World.Radius)).GetSafeNormal()) > 0.5) { Run += Step; bAny = true; }
+				else if (Run > 0.0) { Widths.Add(Run); Run = 0.0; }
+			}
+			++Regions;
+			Bare += !bAny;
+		}
+		Widths.Sort();
+		if (!TestTrue(TEXT("lakes crossed"), Widths.Num() > 50)) return false;
+		const double Usual = Widths[Widths.Num() / 2], Large = Widths[Widths.Num() * 9 / 10], Most = Widths.Last();
+		const double Empty = 100.0 * Bare / Regions;
+		AddInfo(FString::Printf(TEXT("%d lakes crossed: usual %.0f m, large %.0f m, widest %.0f m, %.0f %% of 10 km walks meet none"),
+			Widths.Num(), Usual / 100.0, Large / 100.0, Most / 100.0, Empty));
+		TestTrue(TEXT("lakes of all sizes"), Large > 3.0 * Usual && Most > 80000.0);
+		TestTrue(TEXT("gathered in regions"), Empty > 25.0);
+	}
 	// One table for the eye and for the distance one sees.
 	const PlanetWater::FWater Clear = FPlanetShape::WaterCoefficients({ 0.f, 0.f });
 	TestTrue(TEXT("red dies first, then green"), Clear.Absorption.X > Clear.Absorption.Y && Clear.Absorption.Y > Clear.Absorption.Z);

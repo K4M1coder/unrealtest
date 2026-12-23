@@ -4,14 +4,14 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**138 / 230 tâches vérifiées.**
+**143 / 231 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 30 / 40 |
-| M1 | Premier jouable : la planète se voit et se parcourt | 10 / 11 |
-| M2 | Déplacements (Apex, escalade, plongée) | 13 / 31 |
-| M3 | Véhicules, orbite et EVA | 7 / 13 |
+| M0 | Socle technique et suivi | 32 / 40 |
+| M1 | Premier jouable : la planète se voit et se parcourt | 11 / 12 |
+| M2 | Déplacements (Apex, escalade, plongée) | 14 / 31 |
+| M3 | Véhicules, orbite et EVA | 8 / 13 |
 | M4 | Richesse des environnements | 17 / 26 |
 | M5 | Rendu photoréaliste | 6 / 18 |
 | M6 | Performance et finition | 10 / 18 |
@@ -59,8 +59,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T185 · Lots et jalons : niveau a atteindre par critere avant de passer a la fonction suivante, docs/LOTS.md, docs/lots.json, Scripts/agent/lots.py (R94) — F1, F6
 - [ ] T186 · Assistant IA d'Unreal 5.9 : consignes (docs/ASSISTANT_UNREAL.md), modele selon la tache, 61 plugins 5.9 actives (outils IA, MetaHuman, PCG, UAF, Nanite, Niagara, Mass, graphes) (R95) — E7, F9
 - [ ] T187 · Protocoles Unreal 5.9 : scripts agent en -AgentMode avec bornes, result.json et ue_log_digest (test.sh, scenario.sh, perf_*.sh, verify.sh), editeur des agents sur le port MCP 8010, procedures en Skills/<nom>/SKILL.md (R97) — F2, F8, F12
-- [~] T229 · R107 : supprimer la planète de 3 km et tout vérifier aux tailles réelles (climat du départ, rivières, chutes, grottes) — G20, B1 **[claude]**
-- [~] T230 · R108, R109 : documentation dans le même commit que le code, contrôlée ; specs et règles à jour à chaque demande — F1 **[claude]**
+- [x] T229 · R107 : supprimer la planète de 3 km et tout vérifier aux tailles réelles (climat du départ, rivières, chutes, grottes) — G20, B1
+- [x] T230 · R108, R109 : documentation dans le même commit que le code, contrôlée ; specs et règles à jour à chaque demande — F1
 
 ## M1 — Premier jouable : la planète se voit et se parcourt
 
@@ -70,11 +70,12 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T009 · Vérifier en jeu relief, océan, biomes, végétation ; captures sol et orbite — A1, A4, A5, B1, B2, B3 (après T005)
 - [x] T010 · Vérifier en jeu marcher, courir, sauter, s’accroupir, traversée — C2, C6 (après T005)
 - [x] T011 · Vérifier le tour de planète (recentrage, gravité, filet de sécurité) — D6 (après T010)
-- [ ] T045 · Point de départ tempéré (loin de la limite des neiges) — B2
+- [x] T045 · Point de départ tempéré (loin de la limite des neiges) — B2
 - [x] T094 · Rejeu de scénarios clavier et souris à pas fixe, avec métriques — F12
 - [x] T183 · Passage du jeu sur Unreal Engine 5.9 : projet, compilation, scripts agent, MCP 5.9, connexion Anthropic et plugins IA experimentaux (R92) — F1
 - [x] T184 · Lot L0 : planete de 100 km par defaut, rayon reglable et pret pour de grandes planetes (100 a 1000 km), planete de 3 km abandonnee (essai fige, scenarios, valeurs par defaut) (R93) — G20, D6, D13, E4
 - [x] T188 · Actualiser la documentation active pour Unreal 5.9 et distinguer les archives (R98) — F1, F6
+- [~] T231 · R107 : eaux douces crédibles (lacs de tailles variées, rives sans plaques, teinte, écume des chutes, marais étendus) — A5, G20 **[claude]**
 
 ## M2 — Déplacements (Apex, escalade, plongée)
 
@@ -83,7 +84,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T014 · Rebond mural — C5 (après T010, T044)
 - [x] T015 · Vérifier escalade, rétablissement et nage en surface — C7, C8 (après T012, T010)
 - [x] T016 · Nage sous-marine : plongée 3D, souffle, animation — C9 (après T012)
-- [ ] T017 · Ragdoll et relevé, vérifiés en jeu — C11 (après T010)
+- [x] T017 · Ragdoll et relevé, vérifiés en jeu — C11 (après T010)
 - [x] T018 · Passe de transitions entre tous les états — C12 (après T013, T014, T015, T016, T017)
 - [ ] T044 · Découper le composant personnage (actions, HUD) avec specs et tests — C1, F1, F2 (après T010) — Veille samples-ue.md T11 : sortir la nage (avec T150) puis l'ambiance et les particules du composant (1157 lignes). Ne pas importer Lyra ni GAS.
 - [x] T119 · Menu : réassigner les touches, sensibilité de la souris et manette ; essayer clic et réouverture F10 — E14, E6, E11
@@ -116,7 +117,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T020 · Maillages bateau, avion et hybride (collisions simples) — D2, D3, D4 — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
 - [x] T021 · Vérifier bateau, avion, hybride en jeu — D2, D3, D4, D5 (après T020, T010)
 - [x] T022 · Sortie d’atmosphère et retour au sol sans chargement — D7, A4 (après T021)
-- [ ] T023 · EVA : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage — C10 (après T022)
+- [x] T023 · EVA : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage — C10 (après T022)
 - [x] T058 · Disposition clavier détectée (QWERTY/AZERTY) à pied et en véhicule — E9
 - [x] T059 · Dérapage au frein à main (pneus arrière, couple, aide au contre-braquage) — D8
 - [ ] T060 · Personnage au volant : sièges, pose assise, entrée et sortie — D9 — Remise à faire le 13/12 : marquée en cours sans réservation active.
@@ -182,7 +183,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T036 · HUD minimaliste vérifié (action, oxygène, propulsion) et aide des touches — E1, E6 (après T010)
 - [x] T037 · Mesures images/s et à-coups : forêt, vol, orbite ; réglages — E2, E3, E4 (après T009)
 - [x] T038 · Retirer les autres systèmes de déplacement après contrôle des références — C1 (après T010)
-- [ ] T039 · Essai d’endurance de 15 minutes sans erreur — E5 (après T037)
+- [~] T039 · Essai d’endurance de 15 minutes sans erreur — E5 (après T037) **[claude]**
 - [ ] T040 · Documentation finale et bilan des critères — E5 (après T039)
 - [x] T080 · Profilage Unreal Insights outillé — E10
 - [!] T112 · Mesurer le recentrage en jeu (rayon 3 km) : verticale, physique, animations — Abandonnee : planete de 3 km et echelle 64 km remplacees par la grande planete (R93, T184)

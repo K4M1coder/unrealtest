@@ -4,8 +4,10 @@
 namespace
 {
 	constexpr double UnderGround = 40.0;          // the water runs this far under the ground it found, cm
-	constexpr double FloodCells[] = { 600.0, 3000.0, 12000.0 };   // a wide hollow is searched again on a coarser grid
-	constexpr int32 FloodLimit = 4000;     // cells: lakes some 400 m, 2 km and 7.5 km across
+	// A wide hollow is searched again on coarser grids, for a way out only: the course cuts through its rim. Squares
+	// of 30 m would show along the shore of a lake.
+	struct FGrid { double Cell; int32 Limit; };
+	constexpr FGrid FloodGrids[] = { { 600.0, 8000 }, { 3000.0, 4000 }, { 12000.0, 4000 } };
 	constexpr double LakeMin = 100.0;      // a shallower hollow is just cut through
 	constexpr double HighestFall = 1200.0; // a higher drop falls in several steps
 	constexpr double PoolDepth = 150.0;
@@ -30,7 +32,7 @@ namespace
 	};
 
 	/** Fills the hollow around Pit like water would, until it finds a way down on the other side of the rim. */
-	FFlood Flood(FPlanetHydrology::FRelief Height, const FVector& Pit, double Radius, double FloodCell)
+	FFlood Flood(FPlanetHydrology::FRelief Height, const FVector& Pit, double Radius, double FloodCell, int32 FloodLimit)
 	{
 		struct FCell
 		{
@@ -221,13 +223,15 @@ bool FPlanetHydrology::Trace(FRelief Height, const FVector& Source)
 		}
 
 		FFlood Hollow;
-		for (const double Cell : FloodCells)
+		bool bFine = true;
+		for (const FGrid& Grid : FloodGrids)
 		{
-			Hollow = Flood(Height, Dir, Radius, Cell);
+			bFine = Grid.Cell == FloodGrids[0].Cell;
+			Hollow = Flood(Height, Dir, Radius, Grid.Cell, Grid.Limit);
 			if (Hollow.bOut) break;
 		}
 		int32 Filled = INDEX_NONE;
-		if (!Hollow.bOut || (Hollow.Lake.Level - Here >= LakeMin && Hollow.Lake.Cells.Num() >= 4))
+		if (!Hollow.bOut || (bFine && Hollow.Lake.Level - Here >= LakeMin && Hollow.Lake.Cells.Num() >= 4))
 		{
 			Filled = Lakes.Add(Hollow.Lake);
 			Lake.Last() = Filled;
@@ -561,7 +565,8 @@ TArray<FPlanetSheet> FPlanetHydrology::Sheets(FRelief Height, TFunctionRef<FVect
 		{
 			const FPlanetRiverNode& Node = Nodes[i];
 			const int32 Before = FMath::Max(0, i - 1), After = FMath::Min(Count - 1, i + 1);
-			const FVector Along = At(After) - At(Before);
+			// Beside a fall, the reach on its own side: across the drop the surface would be shaded as a wall.
+			const FVector Along = At(Node.bFall && i > 0 ? i : After) - At(i > 0 && Nodes[i - 1].bFall ? i : Before);
 			// Across the course, measured on the ground: at a fall the line between two points is almost vertical.
 			FVector Run2 = Nodes[After].Dir - Nodes[Before].Dir;
 			if (Node.bFall && i > 0) Run2 = Node.Dir - Nodes[Before].Dir;
@@ -575,15 +580,20 @@ TArray<FPlanetSheet> FPlanetHydrology::Sheets(FRelief Height, TFunctionRef<FVect
 			const FVector Run = At(From + 1) - At(From);
 			const double Slope = (Nodes[From].Level - Nodes[From + 1].Level) / FMath::Max(1.0, FVector::Dist(Nodes[From].Dir, Nodes[From + 1].Dir) * Radius);
 			const bool bStill = Node.Lake != INDEX_NONE;
-			double White = FMath::Clamp((Slope - 0.15) / 0.45, 0.0, 1.0);
+			// Torn foam at most: whiter, a steep reach is a blank panel. Only the falling sheet is all white.
+			double White = 0.55 * FMath::Clamp((Slope - 0.15) / 0.45, 0.0, 1.0);
 			double Speed = bStill ? 0.0 : FMath::Min(3.0, 0.9 + Slope * 4.0);
 			if (Node.bFall)
 			{
-				White = 1.0;
+				White = 0.5;
 				Speed = 6.0;
 			}
-			else if (i > 0 && Nodes[i - 1].bFall) White = 1.0;       // the foot
-			else if (i > 1 && Nodes[i - 2].bFall) White = FMath::Max(White, 0.55);
+			else
+			{
+				// The foam thins out over the pool.
+				constexpr double Froth[] = { 0.65, 0.5, 0.35, 0.18 };
+				for (int32 k = 0; k < 4; ++k) if (i > k && Nodes[i - 1 - k].bFall) { White = FMath::Max(White, Froth[k]); break; }
+			}
 			const FVector2f Water = Look(Node.Dir);
 			const FLinearColor Color(float(White), Water.X, Water.Y, 1.f);
 

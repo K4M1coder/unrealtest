@@ -281,7 +281,7 @@
    "id": "T017",
    "milestone": "M2",
    "title": "Ragdoll et relevé, vérifiés en jeu",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "C11"
@@ -289,9 +289,10 @@
    "depends": [
     "T010"
    ],
-   "proof": "",
+   "proof": "fall_look du 23/12 (processus 29188, code c6354d5, 0 erreur au journal) : à plat, en pente neigeuse et après un voyage, corps replacé sur la capsule (z -88), 18,4 m marchés ; docs/preuves/T017_releve.jpg",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-23",
+   "rev": "23fd77da794c677c46ca0504a0c6e9cf31d0982f"
   },
   {
    "id": "T018",
@@ -391,7 +392,7 @@
    "id": "T023",
    "milestone": "M3",
    "title": "EVA : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "C10"
@@ -399,9 +400,10 @@
    "depends": [
     "T022"
    ],
-   "proof": "",
+   "proof": "eva_look du 23/12 (code c6354d5) : apesanteur à 5 986 m, six poussées de 10,4 à 13,0, combinaison, rentrée de 48 s à 59,8 m/s au plus, posé debout, 23,4 m marchés ; docs/preuves/T023_eva.jpg",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-23",
+   "rev": "23fd77da794c677c46ca0504a0c6e9cf31d0982f"
   },
   {
    "id": "T024",
@@ -661,17 +663,18 @@
    "id": "T039",
    "milestone": "M6",
    "title": "Essai d’endurance de 15 minutes sans erreur",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "E5"
    ],
    "depends": [
     "T037"
    ],
-   "proof": "",
+   "proof": "INCOMPLET : perf_soak du 23/12 (processus 32160, code 23fd77d), 925 s, 56 687 images, sortie 0, mais 2 erreurs LogRHI au démarrage (compteurs GPU Intel, T228). À rejouer sans ce module",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-23",
+   "rev": "23fd77da794c677c46ca0504a0c6e9cf31d0982f"
   },
   {
    "id": "T040",
@@ -758,15 +761,16 @@
    "id": "T045",
    "milestone": "M1",
    "title": "Point de départ tempéré (loin de la limite des neiges)",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "B2"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "Départ entre 10 et 25 °C à 100, 300 et 1000 km pour trois graines (Planet.LargeSizes, 130/130) ; prairie vue en jeu, processus 4324, docs/preuves/T229_eaux.jpg",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-23",
+   "rev": "23fd77da794c677c46ca0504a0c6e9cf31d0982f"
   },
   {
    "id": "T046",
@@ -3623,30 +3627,47 @@
    "id": "T229",
    "milestone": "M0",
    "title": "R107 : supprimer la planète de 3 km et tout vérifier aux tailles réelles (climat du départ, rivières, chutes, grottes)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "G20",
     "B1"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T229.md : carte retirée, 130/130 essais Unreal de 17,4 à 10000 km, relevé water 4324 sortie 0 zéro erreur",
    "note": "",
-   "updated": "2026-12-23"
+   "updated": "2026-12-23",
+   "rev": "23fd77da794c677c46ca0504a0c6e9cf31d0982f"
   },
   {
    "id": "T230",
    "milestone": "M0",
    "title": "R108, R109 : documentation dans le même commit que le code, contrôlée ; specs et règles à jour à chaque demande",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "F1"
    ],
    "depends": [],
+   "proof": "test_tasks.py : commit de code sans documentation signalé ; tasks.py commits 6f1e388..HEAD passe ; AGENTS.md, INGENIERIE.md, R107 à R109",
+   "note": "",
+   "updated": "2026-12-23",
+   "rev": "23fd77da794c677c46ca0504a0c6e9cf31d0982f"
+  },
+  {
+   "id": "T231",
+   "milestone": "M1",
+   "title": "R107 : eaux douces crédibles (lacs de tailles variées, rives sans plaques, teinte, écume des chutes, marais étendus)",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "A5",
+    "G20"
+   ],
+   "depends": [],
    "proof": "",
    "note": "",
-   "updated": "2026-12-23"
+   "updated": "2026-12-24"
   }
  ],
  "criteria": [

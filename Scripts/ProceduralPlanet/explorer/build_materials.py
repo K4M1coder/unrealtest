@@ -510,11 +510,10 @@ for (int c = 0; c < 2; ++c)
         lost += 0.5 * rms * rms * (1.0 - keep * keep);
         R = mul(Turn, R);
     }
-    // Foam drawn out along the flow.
-    float3 drawn = carried - flow * dot(carried, flow) * 0.5;
+    // Not drawn out along the flow: 100 km from the centre, dot(P, flow) races wherever the flow turns.
     float a, b;
-    Noise.Slope(drawn / 90.0, a);
-    Noise.Slope(drawn / 31.0 + 5.1, b);
+    Noise.Slope(carried / 90.0, a);
+    Noise.Slope(carried / 31.0 + 5.1, b);
     froth += (a * 1.3 + b * 0.7) * weight;
 }
 slope += Rings;

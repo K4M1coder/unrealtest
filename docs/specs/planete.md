@@ -12,9 +12,11 @@ Des planètes et des lunes crédibles par leur taille et leur environnement, tou
   450 m.
 - Collines, falaises, rivières et lacs ont une taille en mètres ; leur nombre suit la surface.
 - Quatorze biomes (G9), selon le climat, l'altitude et l'eau. La neige couvre 2 à 20 % des terres.
+- Lacs du relief : de toutes tailles (quelques dizaines de mètres à 2 km), groupés en régions d'une douzaine de kilomètres ;
+  marais larges d'environ 2 km.
 - Volcans : autant par kilomètre carré, 400 au plus, à quatre cônes au moins l'un de l'autre.
-- Point de départ : terre ferme, prairie ou forêt, à 3 km au moins de la mer, sol dégagé sur 60 m, **de 10 à 25 °C**. Si
-  rien ne convient, on renonce d'abord au sol dégagé, puis au climat, puis à la distance.
+- Point de départ : terre ferme, prairie, à 3 km au moins de la mer, sol dégagé sur 60 m, **de 10 à 25 °C**. Si
+  rien ne convient, on renonce d'abord au sol dégagé (la forêt est alors admise), puis au climat, puis à la distance.
 
 ## Critères d'acceptation
 - Étant donné la même graine, quand on interroge la même direction, alors la hauteur est identique.

@@ -53,6 +53,10 @@ Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. 
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-24 — T231, eaux douces crédibles
+
+Lacs variés et groupés, marais élargis, teinte d'eau douce, écume réparée, départ en prairie : docs/preuves/T231.md. T017, T023 et T045 closes. T039 rejouée (925 s, sortie 0) mais 2 erreurs de compteurs GPU Intel au démarrage : `perf_soak.sh` écarte désormais ce module, à rejouer. Piège : dans un matériau, ne jamais projeter une position comptée depuis le centre sur une direction qui varie.
+
 ### 2026-12-23 — T229 et T230, planète de 3 km supprimée, règles de documentation
 
 Demandes R107 à R109. Carte prototype retirée ; code, essais, specs et règles ramenés aux tailles réelles. Quatre défauts cachés par les essais à 3 km sont corrigés (cascades invisibles, rivières sans issue, départ glacé, grotte murée) : voir docs/preuves/T229.md. 130/130 essais Unreal, relevé `water` 4324 sans erreur. Le point de départ a changé : les anciennes captures et mesures au départ ne sont plus comparables. `tasks.py commits` refuse désormais un commit de code sans documentation. `fall_look` contrôle les chutes du personnage, pas les cascades (`survey.py water`).

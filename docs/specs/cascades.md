@@ -77,8 +77,8 @@ chutes, `WaterLevel`. En jeu : source, confluent, lac, cascade vue d'en bas, d'e
 
 ## En service (première version, 23/12)
 22 cours suivent la pente depuis les hauteurs. Un creux se remplit jusqu'à déborder ; son exutoire se cherche sur une
-grille de 6 m, puis de 30 m, puis de 120 m (lacs jusqu'à 7,5 km). Sur la planète de départ, les 22 atteignent la mer, le
-plus long en 48,7 km, avec 360 lacs et 534 chutes. Calcul de 2,4 s au chargement (0,6 s avant, quand 17 cours
+grille de 6 m. Au-delà de 8 000 cases, il se cherche à 30 m puis 120 m et le cours entaille le rebord, sans lac. Sur la
+planète de départ, les 22 atteignent la mer, le plus long en 49 km, avec 314 lacs et 523 chutes. Calcul de 3,4 s au chargement (0,6 s avant, quand 17 cours
 finissaient dans un lac tronqué). Rubans dessinés par tronçons de 2,4 km. Essai `Hydrology.WidthAtEverySize` : rubans et
 chutes gardent leur largeur de 17 à 10 000 km. Limites : pas de confluents sur cette graine, débit et érosion à faire.
 

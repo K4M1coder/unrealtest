@@ -158,17 +158,31 @@ bool FPlanetCavesLightTest::RunTest(const FString&)
 			{ return (D.Kind == EDecor::Mushroom || D.Kind == EDecor::TallMushroom) && FVector::Dist(D.Place.GetLocation(), G.At) < 120.0; }).Num();
 		TestTrue(FString::Printf(TEXT("a light comes from %d mushrooms"), Sources), Sources >= 4);
 	}
-	int32 Dark = 0, Black = 0, All = 0;
+	int32 Dark = 0, Black = 0, All = 0, Caves = 0;
+	TSet<int32> Seen;
+	// The draw of one cave says little: judged over several, found from places 20 km around the landing site.
+	for (int32 c = 0; c < 8; ++c)
+	{
+	PlanetSites::FSite Other;
+	FVector East, North;
+	Site.Dir.FindBestAxisVectors(East, North);
+	const FVector From = (Site.Dir + (East * FMath::Cos(c * PI / 4.0) + North * FMath::Sin(c * PI / 4.0)) * (c ? 2.0e6 / R : 0.0)).GetSafeNormal();
+	if (!PlanetCavesTests::Atlas().Nearest(From, PlanetSites::EKind::Cave, 4.0e6, Other) || Seen.Contains(Other.Seed)) continue;
+	Seen.Add(Other.Seed);
+	++Caves;
+	Build(Shape, Other, Mesh);
 	// Along the path and by both walls.
 	for (int32 k = 0; k < 3 * 76; ++k, ++All)
 	{
 		const double X = 2000.0 + 50.0 * (k / 3);
-		const FVector P = Site.At(R, X, Axis(Site, X) + (k % 3 - 1) * 0.85 * HalfWidth(X)) * (R + Site.Level + Floor(X) + 160.0) - Mesh.Origin;
+		const FVector P = Other.At(R, X, Axis(Other, X) + (k % 3 - 1) * 0.85 * HalfWidth(X)) * (R + Other.Level + Floor(X) + 160.0) - Mesh.Origin;
 		double Light = 0.0;
 		for (const FGlow& G : Mesh.Glows) Light += FMath::Pow(FMath::Max(0.0, 1.0 - FVector::DistSquared(G.At, P) / FMath::Square(G.Reach)), GlowFalloff);
 		if (Light < 0.25) ++Dark;
 		if (Light < 0.01) ++Black;
 	}
+	}
+	TestTrue(FString::Printf(TEXT("%d caves compared"), Caves), Caves >= 3);
 	TestTrue(FString::Printf(TEXT("%d of %d places stay dark"), Dark, All), Dark * 100 >= All * 5 && Dark * 100 <= All * 70);
 	TestTrue(FString::Printf(TEXT("%d of %d pitch black: half light, not night"), Black, All), Black * 100 <= All * 15);
 	return true;
