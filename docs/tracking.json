@@ -544,7 +544,7 @@
    "milestone": "M5",
    "title": "Matériaux haute qualité : relief (displacement Nanite ou POM), mouillé, transitions",
    "status": "doing",
-   "agent": "codex-l4",
+   "agent": "claude",
    "criteria": [
     "A1"
    ],
@@ -553,7 +553,7 @@
    ],
    "proof": "",
    "note": "",
-   "updated": "2026-12-21"
+   "updated": "2026-12-23"
   },
   {
    "id": "T033",

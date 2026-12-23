@@ -156,7 +156,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 ## M5 — Rendu photoréaliste
 
 - [x] T031 · Référence visuelle : éclairage, exposition, étalonnage type caméra réelle — A2, A3 (après T009)
-- [~] T032 · Matériaux haute qualité : relief (displacement Nanite ou POM), mouillé, transitions — A1 (après T031) **[codex-l4]**
+- [~] T032 · Matériaux haute qualité : relief (displacement Nanite ou POM), mouillé, transitions — A1 (après T031) **[claude]**
 - [ ] T033 · Eau : réflexions, réfraction, rivage — A5 (après T031)
 - [x] T034 · Rendu sous-marin — A6 (après T016)
 - [x] T035 · Chasse aux défauts : LOD, apparitions, objets flottants, scintillement — A7 (après T009)

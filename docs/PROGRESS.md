@@ -2,8 +2,12 @@
 
 ## Reprendre ici
 
-État au 2026-12-22 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
+État au 2026-12-23 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
 L0 à L4 atteints. **Lot en cours : L5** (finition, 98 critères à 3), puis L6 (mondes déclinés).
+
+### Relais du 23 décembre
+
+Claude a repris T032 de Codex, coupé par un redémarrage le 22 à 23 h 46. Relief en mouvement vérifié sur trois sols (docs/preuves/T032.md). Suite de T032 : coût GPU, pentes et frontières entre couches.
 
 ### Relais du 22 décembre
 
@@ -13,7 +17,7 @@ PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans a
 
 ### Ensuite, dans l'ordre
 
-1. T032 en cours, relief des matériaux de terrain après les références T031. Vérification générale du 21 à 10 h 19 en échec uniquement sur les commits. T228, vérifier les résultats du nouveau paquet après réglage des compteurs GPU. T032, vérifier le relief en mouvement. La commande de contrôle des commits relève des messages historiques sans identifiant de tâche. Ne pas réécrire les signatures.
+1. T032 en cours, relief des matériaux de terrain après les références T031. Vérification générale du 21 à 10 h 19 en échec uniquement sur les commits. T228, vérifier les résultats du nouveau paquet après réglage des compteurs GPU. T032, relief en mouvement vérifié le 23/12 ; mesurer son coût GPU. La commande de contrôle des commits relève des messages historiques sans identifiant de tâche. Ne pas réécrire les signatures.
 2. Examiner T224_final.jpg, T066_cliff_final.jpg et les captures L4 avec le titulaire.
 3. L5 selon lots.py. E18 à 2, voir docs/PERF.md pour les quatre tampons et la mesure de latence encore à faire.
 4. Clore les tâches déjà satisfaites après contrôle : T017, T023, T029, T036, T039, T045, T075, T178, T192, T193, T195. T198 (blocages graphiques) attend une série plus longue.
@@ -46,6 +50,10 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. Le lanceur désactive `ExternalGPUStatistics` pendant les scénarios : cela évite les erreurs de metrics streamer malgré `r.GPUStatistics=0` dans le paquet. gait PID 24736, 541 images, sortie 0, zéro erreur ; transitions PID 38512, 1301 images, sortie 0, zéro erreur. Voir `Saved/Package/scenarios.txt`. E15 à 3. T198 reste ouverte : deux démarrages propres ne remplacent pas la série de reproduction du DXGI_ERROR_DEVICE_HUNG.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-23 — T032, relief du sol en mouvement
+
+Nouveau relevé `survey.py terrain_motion` : prairie, désert et forêt, sept positions tous les 10 cm. Processus 31000, sortie 0, zéro erreur, 21 positions exactes ; ni saut ni couture visible. Piège : un avion garé servant de caméra près du sol doit avoir ses collisions coupées, sinon il est repoussé, et la vue doit être rendue au personnage avant une téléportation. A1 reste à 2.
 
 ### 2026-12-22 — Échec du dernier contrôle du paquet
 

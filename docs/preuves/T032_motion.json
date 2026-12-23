@@ -1,0 +1,152 @@
+{
+ "radius_cm": 10000000.0,
+ "motion": [
+  {
+   "site": "Grassland",
+   "step": 0,
+   "offset_cm": -30.0,
+   "measured_cm": -30.0,
+   "height_m": 0.96
+  },
+  {
+   "site": "Grassland",
+   "step": 1,
+   "offset_cm": -20.0,
+   "measured_cm": -20.0,
+   "height_m": 0.96
+  },
+  {
+   "site": "Grassland",
+   "step": 2,
+   "offset_cm": -10.0,
+   "measured_cm": -10.0,
+   "height_m": 0.97
+  },
+  {
+   "site": "Grassland",
+   "step": 3,
+   "offset_cm": 0.0,
+   "measured_cm": 0.0,
+   "height_m": 1.0
+  },
+  {
+   "site": "Grassland",
+   "step": 4,
+   "offset_cm": 10.0,
+   "measured_cm": 10.0,
+   "height_m": 0.99
+  },
+  {
+   "site": "Grassland",
+   "step": 5,
+   "offset_cm": 20.0,
+   "measured_cm": 20.0,
+   "height_m": 1.0
+  },
+  {
+   "site": "Grassland",
+   "step": 6,
+   "offset_cm": 30.0,
+   "measured_cm": 30.0,
+   "height_m": 0.99
+  },
+  {
+   "site": "Desert",
+   "step": 0,
+   "offset_cm": -30.0,
+   "measured_cm": -30.0,
+   "height_m": 1.0
+  },
+  {
+   "site": "Desert",
+   "step": 1,
+   "offset_cm": -20.0,
+   "measured_cm": -20.0,
+   "height_m": 1.0
+  },
+  {
+   "site": "Desert",
+   "step": 2,
+   "offset_cm": -10.0,
+   "measured_cm": -10.0,
+   "height_m": 1.0
+  },
+  {
+   "site": "Desert",
+   "step": 3,
+   "offset_cm": 0.0,
+   "measured_cm": -0.0,
+   "height_m": 1.0
+  },
+  {
+   "site": "Desert",
+   "step": 4,
+   "offset_cm": 10.0,
+   "measured_cm": 10.0,
+   "height_m": 1.0
+  },
+  {
+   "site": "Desert",
+   "step": 5,
+   "offset_cm": 20.0,
+   "measured_cm": 20.0,
+   "height_m": 1.01
+  },
+  {
+   "site": "Desert",
+   "step": 6,
+   "offset_cm": 30.0,
+   "measured_cm": 30.0,
+   "height_m": 1.01
+  },
+  {
+   "site": "Forest",
+   "step": 0,
+   "offset_cm": -30.0,
+   "measured_cm": -30.0,
+   "height_m": 1.0
+  },
+  {
+   "site": "Forest",
+   "step": 1,
+   "offset_cm": -20.0,
+   "measured_cm": -20.0,
+   "height_m": 1.0
+  },
+  {
+   "site": "Forest",
+   "step": 2,
+   "offset_cm": -10.0,
+   "measured_cm": -10.0,
+   "height_m": 1.0
+  },
+  {
+   "site": "Forest",
+   "step": 3,
+   "offset_cm": 0.0,
+   "measured_cm": -0.0,
+   "height_m": 1.0
+  },
+  {
+   "site": "Forest",
+   "step": 4,
+   "offset_cm": 10.0,
+   "measured_cm": 10.0,
+   "height_m": 1.0
+  },
+  {
+   "site": "Forest",
+   "step": 5,
+   "offset_cm": 20.0,
+   "measured_cm": 20.0,
+   "height_m": 1.0
+  },
+  {
+   "site": "Forest",
+   "step": 6,
+   "offset_cm": 30.0,
+   "measured_cm": 30.0,
+   "height_m": 0.99
+  }
+ ]
+}

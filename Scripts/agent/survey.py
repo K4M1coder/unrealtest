@@ -20,6 +20,11 @@ def check(name, data, aim=''):
     elif name == 'terrain':
         valid = len(data['shots']) == 12 and all(abs(v['height_m'] - v['distance'] / 2) < 0.25
                                                 for v in data['shots'])
+    elif name == 'terrain_motion':
+        motion = data.get('motion', [])
+        valid = [(v['site'], v['offset_cm']) for v in motion] == [
+            (s, o) for s in ('Grassland', 'Desert', 'Forest') for o in (-30, -20, -10, 0, 10, 20, 30)]
+        valid &= all(0.5 <= v['height_m'] <= 1.5 and abs(v['measured_cm'] - v['offset_cm']) < 1.0 for v in motion)
     elif name == 'camera':
         valid = data['complete'] and any(v['enabled'] and v['weight'] > 0 for v in data['volumes'])
     elif name == 'shore':
