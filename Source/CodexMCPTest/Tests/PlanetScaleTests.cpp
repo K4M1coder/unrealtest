@@ -11,9 +11,9 @@ namespace
 
 	struct FConfig { const TCHAR* Name; double Radius, Mountains, Depth; };
 	// The home planet, compared with a small world (Mars at 1 %) and a super-Earth (R107): sizes the game really has.
-	const FConfig Home = { TEXT("100 km"), 10000000.0, 150000.0, 45000.0 };
-	const FConfig Small = { TEXT("34 km"), 3390000.0, 50850.0, 15255.0 };
-	const FConfig Large = { TEXT("300 km"), 30000000.0, 450000.0, 135000.0 };
+	const FConfig SizeHome = { TEXT("100 km"), 10000000.0, 150000.0, 45000.0 };
+	const FConfig SizeSmall = { TEXT("34 km"), 3390000.0, 50850.0, 15255.0 };
+	const FConfig SizeLarge = { TEXT("300 km"), 30000000.0, 450000.0, 135000.0 };
 
 	struct FShares
 	{
@@ -62,9 +62,9 @@ namespace
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetScaleSharesTest, "CodexMCPTest.Planet.Scale.Shares", ScaleFlags)
 bool FPlanetScaleSharesTest::RunTest(const FString&)
 {
-	const FShares Base = Measure(Home, 4000);
+	const FShares Base = Measure(SizeHome, 4000);
 	AddInfo(FString::Printf(TEXT("100 km: sea %.3f snow %.3f cliffs %.3f rivers %.4f slope %.4f"), Base.Sea, Base.Snow, Base.Cliffs, Base.Rivers, Base.Slope));
-	for (const FConfig* Config : { &Small, &Large })
+	for (const FConfig* Config : { &SizeSmall, &SizeLarge })
 	{
 		const FShares S = Measure(*Config, 4000);
 		AddInfo(FString::Printf(TEXT("%s: sea %.3f snow %.3f cliffs %.3f rivers %.4f slope %.4f, from %.0f m to %.0f m"), Config->Name,
@@ -86,16 +86,16 @@ bool FPlanetScaleVolcanoTest::RunTest(const FString&)
 {
 	FPlanetShape Today;
 	Today.bHydrology = false;
-	Today.Init(1337, Small.Radius, Small.Mountains, Small.Depth);
+	Today.Init(1337, SizeSmall.Radius, SizeSmall.Mountains, SizeSmall.Depth);
 	TestTrue(TEXT("many, below the most a height can test"), Today.VolcanoCount >= 4 * 50 && Today.VolcanoCount <= FPlanetShape::MostVolcanoes);
 
 	FPlanetShape Wider;
 	Wider.bHydrology = false;
-	Wider.Init(1337, Home.Radius, Home.Mountains, Home.Depth);
+	Wider.Init(1337, SizeHome.Radius, SizeHome.Mountains, SizeHome.Depth);
 	TestTrue(TEXT("their number follows the surface"), Wider.VolcanoCount >= Today.VolcanoCount);
 	TestEqual(TEXT("the array holds them all"), Wider.Volcanoes.Num(), Wider.VolcanoCount);
 	TestTrue(TEXT("a volcano is as big as a mountain: radius follows the height"),
-		FMath::IsNearlyEqual(Wider.VolcanoSize(), Home.Mountains / Small.Mountains * Today.VolcanoSize(), 0.01 * Today.VolcanoSize()));
+		FMath::IsNearlyEqual(Wider.VolcanoSize(), SizeHome.Mountains / SizeSmall.Mountains * Today.VolcanoSize(), 0.01 * Today.VolcanoSize()));
 	for (int32 i = 0; i < Wider.VolcanoCount; ++i)
 	{
 		if (!TestTrue(TEXT("on land"), Wider.Continent(Wider.Volcanoes[i]) >= 0.08)) return false;

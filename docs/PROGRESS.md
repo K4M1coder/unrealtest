@@ -53,6 +53,10 @@ Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. 
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-24 — T198, paquet refusé sur des noms de variables
+
+La compilation du paquet regroupe les fichiers d'essai : `Home` et `Large` de `PlanetScaleTests` heurtaient d'autres essais (C4459). Renommés `SizeHome`, `SizeLarge`. `build.sh` ne le voit pas : seul `package.sh` compile ainsi. La série de 12 démarrages du 24/12 à 00 h 24 (12/12) a porté sur l'ancien paquet : elle ne dit rien du réglage de défragmentation.
+
 ### 2026-12-24 — T231, eaux douces crédibles
 
 Lacs variés et groupés, marais élargis, teinte d'eau douce, écume réparée, départ en prairie : docs/preuves/T231.md. T017, T023 et T045 closes. T039 rejouée (925 s, sortie 0) mais 2 erreurs de compteurs GPU Intel au démarrage : `perf_soak.sh` écarte désormais ce module, à rejouer. Piège : dans un matériau, ne jamais projeter une position comptée depuis le centre sur une direction qui varie.
