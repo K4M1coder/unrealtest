@@ -19,3 +19,18 @@
 - Après remède : 2 démarrages et 2 bancs complets (20 engins), aucun blocage. Série à poursuivre avec les prochains relevés.
 - 2026-12-20 19:09 : nouveau blocage, sans passe active nommée (image 941, relevé de la pluie), un lancement sur une trentaine ce jour-là, le deuxième
   avec `r.Nanite.AllowVoxels` et le deuxième après la reconstruction des arbres. Le même relevé relancé aussitôt est allé au bout. À surveiller.
+
+## Série de 72 démarrages du paquet, 2026-12-23
+
+`python Scripts/agent/package_series.py` lance le scénario court en alternant deux réglages, 36 fois chacun
+(`Saved/Package/series-20261223-221600.json`).
+
+| Réglage | Réussis |
+|---|---:|
+| tel quel | 35 / 36 |
+| `d3d12.VRAMTexturePoolDefrag=0`, `d3d12.VRAMBufferPoolDefrag=0` | 36 / 36 |
+
+- Le blocage (processus 11420, image 4) avait la passe `TexturePoolCopyOps` active, comme celui du 22/12 (processus 10508).
+- **Limite** : un seul écart sur 36 ne prouve rien statistiquement, et cette passe est annoncée à chaque image même
+  sans copie. L'indice est la répétition de la même passe, pas le compte.
+- Suite : désactiver la défragmentation par défaut, puis surveiller la mémoire vidéo sur une session longue.
