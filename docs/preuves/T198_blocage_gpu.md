@@ -34,3 +34,11 @@
 - **Limite** : un seul écart sur 36 ne prouve rien statistiquement, et cette passe est annoncée à chaque image même
   sans copie. L'indice est la répétition de la même passe, pas le compte.
 - 2026-12-24 : les deux réglages sont à 0 par défaut (`DefaultEngine.ini`). Session longue et nouveau paquet : voir plus bas.
+
+## Nouveau paquet, 2026-12-24
+
+- Réglage lu au démarrage du paquet (`Set CVar [[d3d12.VRAMTexturePoolDefrag:0]]`, de même pour les tampons).
+- Scénarios gait (38028) et transitions (16124) : réussis, zéro erreur. Session de 15 minutes (3324) : zéro erreur.
+- 36 démarrages sur 36 (`series-20261224-003535.json`).
+- Cumul au scénario court : **72 / 72 avec le réglage, 47 / 48 sans**. À ce rythme d'échec, 72 réussites par chance restent
+  plausibles (environ une fois sur cinq) : le remède est probable, pas prouvé. T198 reste en observation.

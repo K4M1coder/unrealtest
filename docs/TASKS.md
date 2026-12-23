@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**144 / 231 tâches vérifiées.**
+**145 / 231 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 17 / 26 |
 | M5 | Rendu photoréaliste | 6 / 18 |
 | M6 | Performance et finition | 11 / 18 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 44 / 58 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 45 / 58 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 | M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 9 |
 
@@ -257,7 +257,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T225 · R97 : actualiser l’inventaire 5.9 et vérifier les lanceurs des essais L4 — F2, F8, F12
 - [x] T226 · Propager les échecs du contrôle des messages de commit à la vérification générale — F3
 - [x] T227 · Contrôler les résultats par PID du paquet et diagnostiquer les erreurs StateTree et compteurs GPU pendant transitions — E15
-- [~] T228 · Fiabiliser les démarrages D3D12 et rendre la collecte expérimentale GPU activable sur demande — E15 **[codex-resume]**
+- [x] T228 · Fiabiliser les démarrages D3D12 et rendre la collecte expérimentale GPU activable sur demande — E15
 
 ## M8 — Assets et parc de véhicules (sélection, qualité, intérieurs)
 

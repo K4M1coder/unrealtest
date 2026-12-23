@@ -3613,15 +3613,16 @@
    "id": "T228",
    "milestone": "M7",
    "title": "Fiabiliser les démarrages D3D12 et rendre la collecte expérimentale GPU activable sur demande",
-   "status": "doing",
+   "status": "done",
    "agent": "codex-resume",
    "criteria": [
     "E15"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "Paquet du 24/12 (code 271f7b5) : gait et transitions sans erreur, 36/36 démarrages, collecte GPU coupée par défaut et activable (docs/PERF.md) ; docs/preuves/T198_blocage_gpu.md",
    "note": "",
-   "updated": "2026-12-22"
+   "updated": "2026-12-24",
+   "rev": "271f7b5a714f07f33a2f59d42365788b5eea2a03"
   },
   {
    "id": "T229",
