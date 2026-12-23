@@ -27,6 +27,8 @@ def check(name, data, aim=''):
         valid &= all(0.5 <= v['height_m'] <= 1.5 and abs(v['measured_cm'] - v['offset_cm']) < 1.0 for v in motion)
     elif name == 'terrain_cost':
         valid = all(len(v['deltas']) == 6 and v['off_ms'] > 0 for v in data['cost'].values()) and 1.4 <= data['height_m'] <= 1.8
+    elif name == 'rock':
+        valid = len(data['shots']) == 4 and all(v['off_cm'] < 1.0 and v['upright'] < 0.9 for v in data['shots'])
     elif name == 'water':
         valid = len(data['shots']) == 7 and all(v.get('off_cm', 0.0) < 1.0 for v in data['shots'])
     elif name == 'camera':
