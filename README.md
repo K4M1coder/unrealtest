@@ -12,7 +12,7 @@ apesanteur. État actuel : **en développement**, seules les bases sont validée
 2. `sh Scripts/agent/build.sh`
 3. Ouvrir `CodexMCPTest.uproject` (carte par défaut : `/Game/ProceduralPlanet/PlanetExplorer`), puis Play.
 
-Le moteur installé est `C:\Program Files\Epic Games\UE_5.9`. Les assets enregistrés en 5.9 ne se rouvrent pas en 5.8. La planète cible a un rayon réglable, de 100 km par défaut ; `Planet_3km` est un ancien prototype.
+Le moteur installé est `C:\Program Files\Epic Games\UE_5.9`. Les assets enregistrés en 5.9 ne se rouvrent pas en 5.8. La planète cible a un rayon réglable, de 100 km par défaut . L'ancien prototype `Planet_3km` est supprimé.
 
 ## Commandes prévues (à vérifier en jeu)
 

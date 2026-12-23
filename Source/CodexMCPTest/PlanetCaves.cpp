@@ -154,6 +154,12 @@ bool PlanetCaves::Fits(const FPlanetShape& Shape, const PlanetSites::FSite& Site
 		const FVector D = Site.At(R, X, Axis(Site, X));
 		if (Site.Level + Floor(X) < Shape.WaterLevel(D) + 100.0) return false;
 	}
+	// The hill leaves the mouth open: on a steeper one the ground climbs over the vault at once, and seals it.
+	for (const double X : { 100.0, 250.0 })
+	{
+		const FVector D = Site.At(R, X, 0.0);
+		if (!Inside(Site, R, D, Shape.Height(D))) return false;
+	}
 	// One walks up to the mouth, and goes straight in.
 	double Last = Ground(0.0, 0.0);
 	for (double X = -100.0; X >= -600.0; X -= 100.0)

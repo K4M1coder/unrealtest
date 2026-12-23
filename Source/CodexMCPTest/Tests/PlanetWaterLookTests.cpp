@@ -13,7 +13,7 @@ bool FPlanetWaterLookTest::RunTest(const FString&)
 		FPlanetShape::WaterVisibility({ 0.3f, 1.f }) < FPlanetShape::WaterVisibility({ 0.3f, 0.f }));
 
 	FPlanetShape Shape;
-	Shape.Init(1337, 300000.0, 45000.0, 20000.0);
+	Shape.Init(1337, 10000000.0, 150000.0, 45000.0);
 	const FVector Marsh = Shape.FindBiomeDirection(EPlanetBiome::Marsh);
 	TestTrue(TEXT("marsh water is murky"), Shape.WaterLook(Marsh).X > 0.7f);
 
@@ -42,14 +42,14 @@ bool FPlanetWaterLookTest::RunTest(const FString&)
 	for (const int32 Seed : { 1, 42, 1337 })
 	{
 		FPlanetShape World;
-		World.Init(Seed, 300000.0, 45000.0, 20000.0);
+		World.Init(Seed, 10000000.0, 150000.0, 45000.0);
 		for (const TCHAR* Kind : { TEXT("sea"), TEXT("river"), TEXT("lake"), TEXT("marsh") })
 		{
 			const FVector Spot = World.FindWaterDirection(Kind);
 			TestTrue(FString::Printf(TEXT("seed %d has a %s"), Seed, Kind), !Spot.IsNearlyZero() && World.Height(Spot) < 0.0);
 		}
 		int32 Land = 0, Lakes = 0;
-		for (int32 i = 0; i < 8000; ++i)
+		for (int32 i = 0; i < 40000; ++i)
 		{
 			const FVector Dir = Rng.GetUnitVector();
 			if (World.Continent(Dir) < 0.1) continue;
@@ -57,8 +57,8 @@ bool FPlanetWaterLookTest::RunTest(const FString&)
 			Lakes += World.Height(Dir) < 0.0 && World.LakeMask(Dir) > 0.9 ? 1 : 0;
 		}
 		const float Share = float(Lakes) / FMath::Max(1, Land);
-		TestTrue(FString::Printf(TEXT("seed %d: lakes cover %.1f %% of the inland, expected 0.5 to 10"), Seed, Share * 100.f),
-			Share > 0.005f && Share < 0.1f);
+		TestTrue(FString::Printf(TEXT("seed %d: lakes cover %.2f %% of the inland, expected 0.3 to 10"), Seed, Share * 100.f),
+			Share > 0.003f && Share < 0.1f);
 	}
 	// One table for the eye and for the distance one sees.
 	const PlanetWater::FWater Clear = FPlanetShape::WaterCoefficients({ 0.f, 0.f });

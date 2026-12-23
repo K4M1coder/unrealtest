@@ -13,7 +13,7 @@ bool FPlanetWavesTest::RunTest(const FString&)
 	double Highest = 0.0, Spread = 0.0;
 	for (int32 i = 0; i < 2000; ++i)
 	{
-		const FVector P = FVector(300000.0, i * 137.0, i * 71.0);
+		const FVector P = FVector(10000000.0, i * 137.0, i * 71.0);
 		const double H = PlanetWaves::Height(P, i * 0.37, 2000.0);
 		Highest = FMath::Max(Highest, FMath::Abs(H));
 		Spread = FMath::Max(Spread, FMath::Abs(H - PlanetWaves::Height(P, i * 0.37 + 1.5, 2000.0)));
@@ -33,7 +33,7 @@ bool FPlanetWavesTest::RunTest(const FString&)
 	double Least = 0.0, Most = 0.0;
 	for (int32 i = 0; i < 100; ++i)
 	{
-		const FVector P = FVector(300000.0, 0.0, 0.0) + Along * (i * 500.0);
+		const FVector P = FVector(10000000.0, 0.0, 0.0) + Along * (i * 500.0);
 		const double Phase = FVector::DotProduct(PlanetWaves::Bent(P), Direction);
 		TestTrue(TEXT("bending stays local"), FVector::Dist(PlanetWaves::Bent(P), P) <= 2100.0);
 		if (i == 0) Least = Most = Phase;
@@ -44,7 +44,7 @@ bool FPlanetWavesTest::RunTest(const FString&)
 	double Fastest = 0.0;
 	for (int32 i = 0; i < 200; ++i)
 	{
-		const FVector P = FVector(FMath::Sin(i * 1.3), FMath::Cos(i * 0.7), FMath::Sin(i * 0.29 + 1.0)).GetSafeNormal() * 300000.0;
+		const FVector P = FVector(FMath::Sin(i * 1.3), FMath::Cos(i * 0.7), FMath::Sin(i * 0.29 + 1.0)).GetSafeNormal() * 10000000.0;
 		const FVector V = PlanetWaves::Current(P);
 		TestTrue(TEXT("currents run along the sea"), FMath::Abs(FVector::DotProduct(V, P.GetSafeNormal())) < 0.01);
 		TestTrue(TEXT("currents stay swimmable"), V.Size() <= PlanetWaves::MaxCurrent + 0.01);
@@ -66,7 +66,7 @@ bool FPlanetSwellExposureTest::RunTest(const FString&)
 		int32 N = 0;
 		for (int32 i = 0; i < 3000; ++i, ++N)
 		{
-			const FVector P = FVector(300000.0, i * 211.0, i * 97.0);
+			const FVector P = FVector(10000000.0, i * 211.0, i * 97.0);
 			const double H = PlanetWaves::Height(P, i * 0.41, 2000.0, E);
 			Sum += H * H;
 			Highest = FMath::Max(Highest, FMath::Abs(H));
@@ -86,7 +86,7 @@ bool FPlanetSwellExposureTest::RunTest(const FString&)
 	{
 		for (int32 i = 0; i < 400; ++i)
 		{
-			const double H = PlanetWaves::Height(FVector(300000.0, i * 311.0, i * 53.0), i * 0.9, Depth, 1.0);
+			const double H = PlanetWaves::Height(FVector(10000000.0, i * 311.0, i * 53.0), i * 0.9, Depth, 1.0);
 			TestTrue(TEXT("under 0.78 of the depth"), FMath::Abs(H) <= 0.78 * Depth);
 		}
 	}
@@ -95,7 +95,7 @@ bool FPlanetSwellExposureTest::RunTest(const FString&)
 	for (int32 i = 0; i < 400; ++i)
 	{
 		const double A = i / 400.0, B = (i + 1) / 400.0;
-		const FVector P = FVector(300000.0, 1000.0 + i * 25.0, 0.0);
+		const FVector P = FVector(10000000.0, 1000.0 + i * 25.0, 0.0);
 		Worst = FMath::Max(Worst, FMath::Abs(PlanetWaves::Height(P, 5.0, 2000.0, A) - PlanetWaves::Height(P, 5.0, 2000.0, B)));
 	}
 	TestTrue(TEXT("a small change of exposure is a small change of height"), Worst < 2.0);
@@ -108,7 +108,7 @@ bool FPlanetExposureShapeTest::RunTest(const FString&)
 {
 	// On each planet the exposure follows the distance to the coast in metres and the depth: the share of open sea is
 	// that of its size, never a function of the radius.
-	for (const double Radius : { 300000.0, 3000000.0, 10000000.0 })
+	for (const double Radius : { 1737000.0, 10000000.0, 100000000.0 })
 	{
 		double Mountains = 0, Depth = 0;
 		PlanetDetail::ReliefFromRadius(Radius, Mountains, Depth);

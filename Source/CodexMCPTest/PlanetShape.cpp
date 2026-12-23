@@ -78,15 +78,15 @@ void FPlanetShape::Init(int32 InSeed, double InRadius, double InMountainHeight, 
 	Radius = InRadius;
 	MountainHeight = InMountainHeight;
 	OceanDepth = InOceanDepth;
-	Scale = InRadius / BaseRadius;
-	Rise = InMountainHeight / BaseMountains;
+	Scale = InRadius / ShapeUnit;
+	Rise = InMountainHeight / ReliefUnit;
 	FRandomStream Rng(InSeed);
 	for (FVector& O : Offset)
 	{
 		O = FVector(Rng.FRandRange(-100.f, 100.f), Rng.FRandRange(-100.f, 100.f), Rng.FRandRange(-100.f, 100.f));
 	}
 
-	// As many per square kilometre as at 3 km, up to what a distance test per height can bear (a grid, later).
+	// A constant number per square kilometre, up to what a distance test per height can bear (a grid, later).
 	const int32 Wanted = IsDry() && Nature != PlanetSystem::EKind::Volcanic ? 0
 		: FMath::Clamp(FMath::RoundToInt(MaxVolcanoes * Scale * Scale), MaxVolcanoes, MostVolcanoes);
 	Volcanoes.Reset();
@@ -141,7 +141,7 @@ void FPlanetShape::BuildHydrology()
 		const FVector Dir = (Spawn + (T * FMath::Cos(Angle) + B * FMath::Sin(Angle)) * (Distance / Radius)).GetSafeNormal();
 		if (RawHeight(Dir) < 2500.0) continue;
 		++Tried;
-		Trial.Build(Relief, Radius, { Dir });
+		Trial.Build(Relief, Radius, { Dir }, 300);   // 1.8 km: only a fall near the landing site counts
 		for (const FPlanetFall& Fall : Trial.Falls)
 		{
 			const double Away = FVector::Dist(Fall.Dir, Spawn) * Radius;
@@ -473,7 +473,7 @@ FPlanetShape FPlanetShape::Of(const PlanetSystem::FBody& Body)
 	W.Nature = Body.Kind;
 	W.MeanC = Body.TemperatureC;
 	W.AirShare = Body.Air;
-	double Mountains = BaseMountains, Depth = 6000.0;
+	double Mountains = ReliefUnit, Depth = 6000.0;
 	PlanetDetail::ReliefFromRadius(Body.Radius, Mountains, Depth);
 	// Rivers are traced on the planets that are like home; a sea of islands has none worth the wait.
 	W.bHydrology = Body.Kind == EKind::Temperate;
@@ -668,8 +668,11 @@ FVector FPlanetShape::FindSpawnDirection() const
 		}
 		return true;
 	};
-	// First well inland (3 km from any coast, so that a walk does not end in the sea) and open, then anywhere dry.
-	for (const double InlandCm : { 300000.0, 299999.0, 0.0 })
+	// First well inland (3 km from any coast, so that a walk does not end in the sea), open and mild, then giving up
+	// the open ground, the mild climate and the distance in turn. The search leaves from the pole: without the
+	// climate it stops at the first ground free of snow, at 0 C.
+	struct FWish { double InlandCm; bool bOpen, bMild; };
+	for (const FWish& Wish : { FWish{ 300000.0, true, true }, FWish{ 300000.0, false, true }, FWish{ 300000.0, false, false }, FWish{ 0.0, false, false } })
 	for (int32 i = 0; i < Count; ++i)
 	{
 		const double Z = 1.0 - 1.6 * i / Count;
@@ -703,7 +706,7 @@ FVector FPlanetShape::FindSpawnDirection() const
 				FVector T, B;
 				At.FindBestAxisVectors(T, B);
 				const double Here = Continent(At);
-				const FVector Down = -(T * (Continent((At + T * Step).GetSafeNormal()) - Here) + B * (Continent((At + B * Step).GetSafeNormal()) - Here)).GetSafeNormal();
+				const FVector Down = -(T * (Continent((At + T * Step).GetSafeNormal()) - Here) + B * (Continent((At + B * Step).GetSafeNormal()) - Here)).GetSafeNormal(FPlanetHydrology::Tiny);
 				// The open sea, not a river on the way.
 				if (Here < 0.0)
 				{
@@ -721,14 +724,19 @@ FVector FPlanetShape::FindSpawnDirection() const
 			continue;
 		}
 		if (H < 350.0 || H > 1800.0) continue;
-		if (Continent(Dir) * Radius / 2.2 < InlandCm) continue;
+		if (Continent(Dir) * Radius / 2.2 < Wish.InlandCm) continue;
+		if (Wish.bMild)
+		{
+			const double Celsius = Climate(Dir, H).TemperatureC;
+			if (Celsius < 10.0 || Celsius > 25.0) continue;
+		}
 		if (Hydrology && Hydrology->BankDistance(Dir) < 500.0) continue;
 		const double Slope = FVector::DotProduct(Normal(Dir, 300.0), Dir);
 		if (Slope < 0.97) continue;
 		const FLinearColor W = Weights(Dir, H, Slope);
 		if (W.A > 0.01f) continue;
 		const EPlanetBiome B = Biome(Dir, H, W, Slope);
-		if ((B == EPlanetBiome::Grassland || B == EPlanetBiome::Forest) && (InlandCm != 300000.0 || IsOpen(Dir, H)))
+		if ((B == EPlanetBiome::Grassland || B == EPlanetBiome::Forest) && (!Wish.bOpen || IsOpen(Dir, H)))
 		{
 			return Dir;
 		}
@@ -833,7 +841,7 @@ FVector FPlanetShape::FindWaterDirection(const FString& Kind) const
 			int32 i = Fall->Node + 1;
 			while (i + 1 < Nodes.Num() && FVector::Dist(Nodes[i].Dir, Fall->Dir) * Radius < 1500.0) ++i;
 			// On the bank, whichever side stands lower above the water.
-			const FVector Side = FVector::CrossProduct(Nodes[i].Dir, Nodes[i].Dir - Nodes[i - 1].Dir).GetSafeNormal();
+			const FVector Side = FVector::CrossProduct(Nodes[i].Dir, Nodes[i].Dir - Nodes[i - 1].Dir).GetSafeNormal(FPlanetHydrology::Tiny);
 			const double Aside = (Nodes[i].HalfWidth + 150.0) / Radius;
 			const FVector Left = (Nodes[i].Dir + Side * Aside).GetSafeNormal(), Right = (Nodes[i].Dir - Side * Aside).GetSafeNormal();
 			return Height(Left) < Height(Right) ? Left : Right;

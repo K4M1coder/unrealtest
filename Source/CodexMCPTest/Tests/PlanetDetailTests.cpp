@@ -17,25 +17,25 @@ namespace
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetHorizonTest, "CodexMCPTest.Detail.Horizon", DetailTestFlags)
 bool FPlanetHorizonTest::RunTest(const FString&)
 {
-	// Eyes 2 m up on a 3 km planet with 200 m mountains: nothing farther than about 22 degrees shows.
+	// Eyes 2 m up on a 100 km planet with 1.5 km mountains: nothing farther than about 11 degrees shows.
 	auto Hidden = [](double Degrees, double Height)
 	{
-		return PlanetDetail::IsBelowHorizon(AtDegrees(Degrees), 0.02, FVector::UpVector, Height, 20000.0, 300000.0);
+		return PlanetDetail::IsBelowHorizon(AtDegrees(Degrees), 0.02, FVector::UpVector, Height, 150000.0, 10000000.0);
 	};
 	TestFalse(TEXT("the ground underfoot"), Hidden(0.0, 200.0));
-	TestFalse(TEXT("a mountain 15 degrees away"), Hidden(15.0, 200.0));
+	TestFalse(TEXT("a mountain 8 degrees away"), Hidden(8.0, 200.0));
 	TestTrue(TEXT("30 degrees away"), Hidden(30.0, 200.0));
 	TestTrue(TEXT("the other side"), Hidden(180.0, 200.0));
-	TestFalse(TEXT("30 degrees seen from 1 km up"), Hidden(30.0, 100000.0));
+	TestFalse(TEXT("30 degrees seen from 20 km up"), Hidden(30.0, 2000000.0));
 	TestFalse(TEXT("a wide patch that reaches into view"),
-		PlanetDetail::IsBelowHorizon(AtDegrees(40.0), 0.6, FVector::UpVector, 200.0, 20000.0, 300000.0));
+		PlanetDetail::IsBelowHorizon(AtDegrees(40.0), 0.6, FVector::UpVector, 200.0, 150000.0, 10000000.0));
 	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetTileDistanceTest, "CodexMCPTest.Detail.TileDistance", DetailTestFlags)
 bool FPlanetTileDistanceTest::RunTest(const FString&)
 {
-	constexpr double Radius = 300000.0, Size = 1000.0;
+	constexpr double Radius = 10000000.0, Size = 1000.0;
 	const FVector Up = FVector::UpVector;
 
 	// Over the sea nothing changes: the square lies at sea level.
@@ -95,8 +95,7 @@ bool FPlanetTextureOffsetTest::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetFinestLevelTest, "CodexMCPTest.Detail.FinestLevel", DetailTestFlags)
 bool FPlanetFinestLevelTest::RunTest(const FString&)
 {
-	TestEqual(TEXT("3 km keeps today's level"), PlanetDetail::FinestLevel(300000.0), 6);
-	TestEqual(TEXT("30 km"), PlanetDetail::FinestLevel(3000000.0), 10);
+	TestEqual(TEXT("the Moon, 17.4 km"), PlanetDetail::FinestLevel(1737000.0), 9);
 	TestEqual(TEXT("100 km"), PlanetDetail::FinestLevel(10000000.0), 11);
 	TestEqual(TEXT("a small world is never coarser than its roots"), PlanetDetail::FinestLevel(20000.0), 3);
 	int32 Previous = 0;
@@ -114,15 +113,14 @@ bool FPlanetFinestLevelTest::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetScatterShiftTest, "CodexMCPTest.Detail.ScatterShift", DetailTestFlags)
 bool FPlanetScatterShiftTest::RunTest(const FString&)
 {
-	TestEqual(TEXT("3 km"), PlanetDetail::ScatterShift(300000.0), 0);
-	TestEqual(TEXT("30 km"), PlanetDetail::ScatterShift(3000000.0), 3);
+	TestEqual(TEXT("the Moon, 17.4 km"), PlanetDetail::ScatterShift(1737000.0), 3);
 	TestEqual(TEXT("100 km"), PlanetDetail::ScatterShift(10000000.0), 5);
-	TestEqual(TEXT("a smaller planet is not coarser"), PlanetDetail::ScatterShift(100000.0), 0);
+	TestEqual(TEXT("an asteroid is not coarser"), PlanetDetail::ScatterShift(100000.0), 0);
 	// A cell keeps about its size in metres (a quarter of the circumference, over two to the level), whatever the radius.
-	for (const double Radius : { 300000.0, 1000000.0, 3000000.0, 10000000.0, 20000000.0 })
+	for (const double Radius : { 1737000.0, 10000000.0, 20000000.0, 100000000.0 })
 	{
 		const double Cell = Radius / double(1 << PlanetDetail::ScatterShift(Radius));
-		TestTrue(TEXT("the cell stays within 1.5 of its size at 3 km"), Cell > 300000.0 / 1.5 && Cell < 300000.0 * 1.5);
+		TestTrue(TEXT("the cell keeps its size in metres within 1.5"), Cell > 300000.0 / 1.5 && Cell < 300000.0 * 1.5);
 	}
 	return true;
 }
@@ -131,22 +129,19 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetReliefTest, "CodexMCPTest.Detail.Relief"
 bool FPlanetReliefTest::RunTest(const FString&)
 {
 	double Mountain = 0, Depth = 0;
-	PlanetDetail::ReliefFromRadius(300000.0, Mountain, Depth);
-	TestEqual(TEXT("3 km keeps its 200 m"), Mountain, 20000.0);
-	TestEqual(TEXT("3 km keeps its 60 m"), Depth, 6000.0);
-	PlanetDetail::ReliefFromRadius(3000000.0, Mountain, Depth);
-	TestTrue(TEXT("30 km: 450 m"), FMath::IsNearlyEqual(Mountain, 45000.0, 1.0));
+	PlanetDetail::ReliefFromRadius(1737000.0, Mountain, Depth);
+	TestTrue(TEXT("the Moon: 261 m"), FMath::IsNearlyEqual(Mountain, 26055.0, 1.0));
 	PlanetDetail::ReliefFromRadius(10000000.0, Mountain, Depth);
 	TestTrue(TEXT("100 km: 1.5 km"), FMath::IsNearlyEqual(Mountain, 150000.0, 1.0));
 	TestTrue(TEXT("100 km: abyss 450 m"), FMath::IsNearlyEqual(Depth, 45000.0, 1.0));
 	double Previous = 0.0;
-	for (const double Radius : { 50000.0, 300000.0, 1000000.0, 1.0e7, 1.0e8, 6.4e8, 6.4e9 })
+	for (const double Radius : { 50000.0, 1737000.0, 1.0e7, 1.0e8, 6.4e8, 6.4e9 })
 	{
 		PlanetDetail::ReliefFromRadius(Radius, Mountain, Depth);
 		TestTrue(TEXT("never decreasing"), Mountain >= Previous);
 		TestTrue(TEXT("plausible summit"), Mountain >= 20000.0 && Mountain <= 885000.0);
 		TestTrue(TEXT("plausible abyss"), Depth >= 6000.0 && Depth <= 1100000.0 && Depth < Mountain);
-		TestTrue(TEXT("a summit stays a small share of the radius"), Radius < 300000.0 || Mountain < 0.07 * Radius);
+		TestTrue(TEXT("a summit stays a small share of the radius"), Radius < 1737000.0 || Mountain < 0.07 * Radius);
 		Previous = Mountain;
 	}
 	return true;

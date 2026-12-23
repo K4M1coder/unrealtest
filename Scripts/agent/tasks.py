@@ -145,6 +145,17 @@ def unlinked(subjects):
     return [s for s in subjects if re.match(r'(feat|fix|test|perf|refactor)\b', s) and not re.search(r'\bT\d{3}\b', s)]
 
 
+# The rule (R108) holds for what comes after this commit; the older ones are signed and stay as they are.
+DOCUMENTED_SINCE = '6f1e388'
+
+
+def undocumented(commits):
+    """Commits, as (subject, files), that change the project without its documentation."""
+    under = lambda file, roots: any(file == r or file.startswith(r + '/') for r in roots)
+    return [subject for subject, files in commits if any(under(f, CODE + ('Content',)) for f in files)
+            and not any(under(f, ('docs', 'CHANGELOG.md')) for f in files)]
+
+
 def same_code(rev, proof):
     """True when no code differs between the reviewed revision and the proven one."""
     done = subprocess.run(['git', '-C', str(ROOT), 'diff', '--quiet', rev, proof, '--', *CODE], capture_output=True)
@@ -228,7 +239,13 @@ def main():
             return 1
         bare = unlinked(subjects.splitlines())
         print('\n'.join('commit sans tâche : ' + s for s in bare) if bare else 'commits liés à leur tâche')
-        return 1 if bare else 0
+        # The documentation follows in the same commit.
+        since = ['^' + DOCUMENTED_SINCE] if resolve(DOCUMENTED_SINCE) else []
+        log = git(ROOT, 'log', '--no-merges', '--no-renames', '--name-only', '--format=%x00%s', args.ident or 'master..HEAD', *since)
+        entries = [e.strip().splitlines() for e in (log or '').split('\0') if e.strip()]
+        late = undocumented([(e[0], [f for f in e[1:] if f]) for e in entries])
+        print('\n'.join('commit sans documentation : ' + s for s in late) if late else 'documentation dans les mêmes commits')
+        return 1 if bare or late else 0
     elif args.command == 'show':
         task = find(db['tasks'], args.ident)
         print(json.dumps(task, ensure_ascii=False, indent=1))

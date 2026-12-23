@@ -1,27 +1,32 @@
 # Spec : forme de la planète
 
-Demandes : R2, R3 · Critères : B1, B2, F2 · Tâches : T008, T009, T042
-(Spec rédigée après le code de la première version.)
+Demandes : R2, R3, R93, R107 · Critères : B1, B2, G20, F2 · Tâches : T008, T009, T042, T045, T178, T229
 
 ## But
-Une planète variée, toujours identique pour une même graine.
+Des planètes et des lunes crédibles par leur taille et leur environnement, toujours identiques pour une même graine.
 
 ## Règles
-- Rayon (niveau de la mer) 3 km ; relief jusqu'à 200 m ; fonds jusqu'à 60 m.
-- Biomes : sous l'eau, plage, désert, prairie, forêt, roche, neige.
-- Le point de départ est sur la terre ferme, assez plat et hors de la neige.
-- La neige se limite aux pôles et aux sommets : 2 à 20 % des terres.
+- Rayon (niveau de la mer) : 100 km par défaut, réglable de 100 à 10 000 km. Les autres corps font 1 % de leur taille
+  réelle (R58) ; la Lune a donc 17,4 km de rayon. Aucune planète d'essai plus petite.
+- Relief déduit du rayon : sommets à 1,5 % du rayon (200 m à 8,85 km), fonds à 0,3 fois les sommets. À 100 km : 1,5 km et
+  450 m.
+- Collines, falaises, rivières et lacs ont une taille en mètres ; leur nombre suit la surface.
+- Quatorze biomes (G9), selon le climat, l'altitude et l'eau. La neige couvre 2 à 20 % des terres.
+- Volcans : autant par kilomètre carré, 400 au plus, à quatre cônes au moins l'un de l'autre.
+- Point de départ : terre ferme, prairie ou forêt, à 3 km au moins de la mer, sol dégagé sur 60 m, **de 10 à 25 °C**. Si
+  rien ne convient, on renonce d'abord au sol dégagé, puis au climat, puis à la distance.
 
 ## Critères d'acceptation
 - Étant donné la même graine, quand on interroge la même direction, alors la hauteur est identique.
 - Étant donné deux graines différentes, alors les reliefs diffèrent.
 - Étant donné une direction quelconque, alors la hauteur reste entre les bornes et les poids entre 0 et 1.
-- Étant donné une graine, quand on cherche le point de départ, alors il est au-dessus de l'eau.
+- Étant donné un rayon de 100, 300 ou 1 000 km et trois graines, alors le départ est au sec, tempéré et entre 5 et 30 °C.
 - Étant donné une hauteur négative, alors le biome est « sous l'eau ».
 - Au moins 1 % des terres est trop raide pour marcher (falaises à escalader).
+- Les petits lacs du relief couvrent 0,3 à 10 % de l'intérieur des terres, sans compter ceux des rivières.
 
 ## Tests
-`Source/CodexMCPTest/Tests/PlanetShapeTests.cpp`. Aspect des biomes : en jeu.
+`PlanetShapeTests`, `PlanetLargeTests`, `PlanetScaleTests` (17,4, 34, 100 et 300 km). Aspect des biomes : en jeu.
 
-## Hors périmètre
-Grottes, rivières.
+## Voir aussi
+Rivières, lacs et chutes : `cascades.md`. Autres mondes : `systeme-solaire.md`.

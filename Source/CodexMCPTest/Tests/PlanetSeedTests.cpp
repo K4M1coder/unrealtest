@@ -22,9 +22,9 @@ bool FPlanetSeedTest::RunTest(const FString&)
 	TestEqual(TEXT("a word is not a radius"), FPlanetShape::ChooseRadius(Default, TEXT(""), TEXT("big")), Default);
 
 	FPlanetShape A, B, C;
-	A.Init(42, 300000.0, 45000.0, 20000.0);
-	B.Init(42, 300000.0, 45000.0, 20000.0);
-	C.Init(43, 300000.0, 45000.0, 20000.0);
+	A.Init(42, 10000000.0, 150000.0, 45000.0);
+	B.Init(42, 10000000.0, 150000.0, 45000.0);
+	C.Init(43, 10000000.0, 150000.0, 45000.0);
 	const FVector Dir = FVector(0.3, -0.5, 0.8).GetSafeNormal();
 	TestEqual(TEXT("same seed, same ground"), A.Height(Dir), B.Height(Dir));
 	TestEqual(TEXT("same seed, same start"), A.FindSpawnDirection(), B.FindSpawnDirection());
@@ -32,7 +32,7 @@ bool FPlanetSeedTest::RunTest(const FString&)
 	for (const int32 Seed : { 1, 42, 999999 })
 	{
 		FPlanetShape Shape;
-		Shape.Init(Seed, 300000.0, 45000.0, 20000.0);
+		Shape.Init(Seed, 10000000.0, 150000.0, 45000.0);
 		TestTrue(TEXT("every seed starts on dry land"), Shape.Height(Shape.FindSpawnDirection()) > 0.0);
 	}
 	return true;

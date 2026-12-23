@@ -27,8 +27,8 @@ namespace PlanetMoves
 	double DriftGrip(double Grip, bool bHandbrake, double Dt);
 
 	/**
-	 * Fast travel (R85): the plane's speeds are those of a 3 km planet; on a bigger one they grow with the square root of the
-	 * radius (1 at 3 km, 3.2 at 30 km, 5.8 at 100 km), up to 8, so that a crossing does not take a quarter of an hour.
+	 * Fast travel (R85): the plane's speeds grow with the square root of the
+	 * radius (2.4 on the Moon, 17.4 km; 5.8 at 100 km), up to 8, so that a crossing does not take a quarter of an hour.
 	 */
 	double CruiseScale(double Radius);
 

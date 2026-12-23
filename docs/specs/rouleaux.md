@@ -36,8 +36,7 @@ Automatiques, d'abord : hauteur et période selon le fetch, type de déferlement
   deux niveaux de plus pour les tuiles d'eau côtières, à mesurer.
 
 ## Dépendances
-- **T178** : à 3 km, les plans d'eau sont trop petits pour des vagues de plus de 30 cm, et la forme des côtes changera.
-  Les fonctions pures peuvent s'écrire avant ; l'habillage et les réglages après les étapes 2 et 4.
+- **T178** : la planète de 100 km est en service ; régler l'habillage à cette taille.
 - **T177** : partage le fetch et l'état de la mer ; le faire avant.
 - T174 : normales et écume.
 

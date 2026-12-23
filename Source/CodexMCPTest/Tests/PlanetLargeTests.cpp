@@ -55,6 +55,9 @@ bool FPlanetLargeSizesTest::RunTest(const FString&)
 			TestTrue(FString::Printf(TEXT("%.0f km seed %d: at least 2 km from the sea (%.1f km)"), Km, Seed, Shape.Continent(Spawn) * Radius / 2.2 / 100000.0),
 				Shape.Continent(Spawn) * Radius / 2.2 >= 200000.0);
 			TestTrue(FString::Printf(TEXT("%.0f km seed %d: temperate biome"), Km, Seed), B == EPlanetBiome::Grassland || B == EPlanetBiome::Forest);
+			// T045: mild, well above the 0 C where the snow starts to settle.
+			const double Mild = Shape.Climate(Spawn, H).TemperatureC;
+			TestTrue(FString::Printf(TEXT("%.0f km seed %d: mild climate (%.1f C)"), Km, Seed, Mild), Mild > 5.0 && Mild < 30.0);
 		}
 	}
 	return true;

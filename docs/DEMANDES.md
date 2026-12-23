@@ -162,3 +162,8 @@ cela demande une relecture (T139).
 | D146 | 109 | question | Pourquoi autant de changements non commités ? Réponse : travail du vol gardé hors commit pendant sa validation ; commit wip 7bebce1, puis commit dès qu’une étape compile | R101 | T201 |
 | D147 | 110 | question | Combien de tâches restent avant la fin du projet, et court résumé : 93 sur 212 (67 à faire, 7 en cours, 19 bloquées) | — | — |
 | D148 | 112 | ajout | Télécharger et installer PresentMon, le référencer dans les outils nécessaires au projet | R106 | T219, T212 |
+| D149 | 113 | question | Où en sont le projet, les crédits et les agents, et qui avait le dernier travail en cours ? Réponse : Codex, coupé le 22/12 à 23 h 46 pendant T032 | — | — |
+| D150 | 114 | question | Accord pour reprendre T032 et libérer les réservations de Codex | — | T032 |
+| D151 | 115 | question | Continuer jusqu’à ce que le projet soit complètement terminé : enchaîner les tâches et les lots | R94 | T032 |
+| D152 | 116 | changement | Supprimer la planète de 3 km ; la vraie cible est des planètes et lunes crédibles en taille et en environnement avec un rendu photoréaliste | R107 | T229 |
+| D153 | 116 | ajout | La documentation se met à jour en même temps que le code ; les specs et les règles à chaque demande | R108, R109 | T230 |

@@ -69,12 +69,15 @@ public:
 	static constexpr double FallSlope = 0.6;       // 3 m over 5 m
 	static constexpr double Influence = 4000.0;    // how far a course shapes the ground, cm
 
+	/** For GetSafeNormal: two points of a course are 1e-4 apart or less as directions, under its usual tolerance. */
+	static constexpr double Tiny = 1e-24;
+
 	TArray<FPlanetCourse> Courses;
 	TArray<FPlanetLake> Lakes;
 	TArray<FPlanetFall> Falls;
 
-	/** Traces one course per source over Height (cm above sea level) on a planet of this radius. */
-	void Build(FRelief Height, double Radius, const TArray<FVector>& Sources);
+	/** Traces one course per source over Height (cm above sea level) on a planet of this radius, for MaxSteps steps at most. */
+	void Build(FRelief Height, double Radius, const TArray<FVector>& Sources, int32 InMaxSteps = 6000);
 
 	/** The ground once the bed, the banks and the valley are cut into it. */
 	double Carve(const FVector& Dir, double Height) const;
@@ -101,6 +104,7 @@ private:
 	struct FSegment { int32 Course; int32 Node; };
 
 	double Radius = 10000000.0;
+	int32 MaxSteps = 0;
 	TMap<FIntVector, TArray<FSegment>> Index;
 
 	bool Trace(FRelief Height, const FVector& Source);

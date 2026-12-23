@@ -32,21 +32,21 @@ namespace PlanetDetail
 
 	/**
 	 * Finest level of the quadtree for a planet: the first whose vertices (a square holds 32 quads) are at most
-	 * MaxSpacing apart. 6 at 3 km (2.3 m), 11 at 100 km (2.4 m). Never below the root level.
+	 * MaxSpacing apart. 9 on the Moon (17.4 km), 11 at 100 km (2.4 m). Never below the root level.
 	 */
 	int32 FinestLevel(double Radius, double MaxSpacing = 240.0, int32 RootLevel = 3);
 
 	/**
 	 * Relief that follows the radius (T178, decision R84): the highest summit is 1.5 % of the radius, never under
-	 * 200 m (the 3 km planet keeps its relief) and never over 8.85 km (Everest); the deepest abyss is 0.3 times that,
-	 * at most 11 km. Centimetres. 3 km: 200 m and 60 m; 30 km: 450 m and 135 m; 100 km: 1.5 km and 450 m.
+	 * 200 m (small moons) and never over 8.85 km (Everest); the deepest abyss is 0.3 times that,
+	 * at most 11 km. Centimetres. 17.4 km (the Moon): 261 m and 78 m; 100 km: 1.5 km and 450 m.
 	 */
 	void ReliefFromRadius(double Radius, double& MountainHeight, double& OceanDepth);
 
 	/**
 	 * Levels the vegetation cells go deeper by on a bigger planet, so that a cell keeps its size in metres and the
-	 * plants their density per hectare (docs/specs/planete-100km.md, step 5): the radius over 3 km, as a power of two.
-	 * 0 at 3 km, 3 at 30 km, 5 at 100 km.
+	 * plants their density per hectare (docs/specs/planete-100km.md, step 5): a power of two.
+	 * 3 on the Moon (17.4 km), 5 at 100 km.
 	 */
 	int32 ScatterShift(double Radius);
 

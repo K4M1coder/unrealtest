@@ -18,11 +18,11 @@ sh Scripts/agent/ue.sh Scripts/agent/save_quit.py
 python Scripts/agent/coord.py release editor
 ```
 
-- **Fichiers modifiés ou non suivis qui ne sont pas les vôtres** (`git status`) : acteurs de `Planet_3km`,
+- **Fichiers modifiés ou non suivis qui ne sont pas les vôtres** (`git status`) :
   `PCG_RadialShell_Runtime_Test`, `T_GlobalBiomeColor_Unflipped`. Ils appartiennent au titulaire : ne pas les
   committer ni les annuler. Toujours `git add` fichier par fichier.
 - Machine : Windows avec Git Bash, moteur dans `C:\Program Files\Epic Games\UE_5.9`, chemins en dur dans
-  `build.sh`, `start_editor.sh` et `ue_python.py`. Le dépôt n’a pas de dépôt distant.
+  `build.sh`, `start_editor.sh` et `ue_python.py`. Le dépôt distant est public : ne pas y pousser.
 - Ce qui manque à un agent sans éditeur (autre machine) : tout ce qui est en jeu ; il peut écrire du C++, des
   tests et de la documentation, qu’un autre compilera.
 
@@ -33,7 +33,9 @@ python Scripts/agent/coord.py release editor
 3. **Domaine** (domain-driven) : utiliser les mots de [DOMAINE.md](DOMAINE.md) et placer le code dans son contexte.
 4. **Test** (test-driven) : écrire le test qui échoue, puis le code qui le fait passer, puis simplifier.
 5. **Vérifier** : `sh Scripts/agent/verify.sh` (suivi, compilation, tests), puis essai en jeu et capture.
-6. **Livrer** : journal, `CHANGELOG.md`, `done --proof`, rebase, fusion.
+6. **Documenter dans le même commit que le code** (R108) : spec, journal ou `CHANGELOG.md` ; contrôlé par
+   `tasks.py commits`. Une demande du titulaire met aussi à jour les specs et les règles (R109).
+7. **Livrer** : journal, `CHANGELOG.md`, `done --proof`, rebase, fusion.
 
 ## 2. Tests
 
@@ -44,6 +46,8 @@ python Scripts/agent/coord.py release editor
 | Visuel et ressenti | rendu, animations, maniabilité | PIE, capture, note dans `CRITERIA.md` |
 
 Sortir la logique en fonctions pures dès qu'elle doit être testée. Un bogue corrigé reçoit d'abord un test.
+Les essais emploient les tailles réelles du jeu (Lune 17,4 km, planètes de 100 km et plus) : à 3 km, des normales nulles et
+des rivières sans issue passaient inaperçues.
 
 ## 3. Conception
 

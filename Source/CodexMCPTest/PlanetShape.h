@@ -74,14 +74,15 @@ struct FPlanetShape
 	/**
 	 * The shape is written in metres (docs/specs/planete-100km.md, step 2). Everything that has a size of its own
 	 * (a hill, a river, a cliff, a volcano) keeps it whatever the radius, so there are more of them on a bigger
-	 * planet; continents, mountain belts and climate zones grow with the planet. Both are exactly 1 at 3 km and 200 m.
-	 * Scale: radius over 3 km. Rise: height of the mountains over 200 m; mountains are as wide as they are high.
+	 * planet; continents, mountain belts and climate zones grow with the planet. Scale: radius over
+	 * ShapeUnit. Rise: height of the mountains over ReliefUnit; mountains are as wide as they are high.
+	 * The two units only set the frequencies of the noise: no body has that size (R93, R107).
 	 */
-	static constexpr double BaseRadius = 300000.0, BaseMountains = 20000.0;
+	static constexpr double ShapeUnit = 300000.0, ReliefUnit = 20000.0;
 	double Scale = 1.0;
 	double Rise = 1.0;
 
-	/** Cones with a crater, placed on land by Init: four at 3 km, then as many per square kilometre. */
+	/** Cones with a crater, placed on land by Init: four per ShapeUnit squared, up to MostVolcanoes. */
 	static constexpr int32 MaxVolcanoes = 4;
 	static constexpr int32 MostVolcanoes = 400;
 	static constexpr double VolcanoRadius = 40000.0;   // cm, at 200 m mountains
@@ -151,7 +152,7 @@ struct FPlanetShape
 	/**
 	 * How exposed the sea is here, 0 to 1 (spec houle, T177): 0 for land, lakes, rivers and marshes; growing with the
 	 * distance to the coast, estimated in metres from the continent field (so it means the same on a
-	 * 3 km and on a 100 km planet), and with the depth, until the abysses. Never decreasing with either.
+	 * moon and on a 1000 km planet), and with the depth, until the abysses. Never decreasing with either.
 	 */
 	double Exposure(const FVector& Dir) const { return Exposure(Dir, Height(Dir)); }
 	/** Same, when the height of the ground there is known. */

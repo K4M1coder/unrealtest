@@ -101,6 +101,11 @@ class CommitLinks(unittest.TestCase):
         subjects = ['feat(x): a (T001)', 'fix: b', 'docs: c', 'test(y): d (T012, T013)', 'refactor: e']
         self.assertEqual(tasks.unlinked(subjects), ['fix: b', 'refactor: e'])
 
+    def test_code_commits_must_carry_their_documentation(self):
+        commits = [('feat: a (T001)', ['Source/a.cpp', 'docs/PROGRESS.md']), ('fix: b (T001)', ['Source/b.cpp']),
+                   ('chore: c', ['Content/x.uasset']), ('docs: d', ['docs/a.md']), ('feat: e (T001)', ['Scripts/e.py', 'CHANGELOG.md'])]
+        self.assertEqual(tasks.undocumented(commits), ['fix: b (T001)', 'chore: c'])
+
 
 class IndependentReview(unittest.TestCase):
     TASK = {'id': 'T001', 'agent': 'claude', 'review_required': True}

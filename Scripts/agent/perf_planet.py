@@ -1,10 +1,10 @@
 """Frame times of the walk, the car, the plane at cruise speed and the forest, in a standalone game (not PIE).
 Radius from the environment (PERF_RADIUS, cm); one JSON per radius in Saved/perf_planet_<radius>.json.
-Run: sh Scripts/agent/perf_planet.sh 300000   (see docs/PERF.md)."""
+Run: sh Scripts/agent/perf_planet.sh   (see docs/PERF.md)."""
 import json, math, os, time
 import unreal
 
-RADIUS = float(os.environ.get('PERF_RADIUS', '300000'))
+RADIUS = float(os.environ.get('PERF_RADIUS', '10000000'))
 WARMUP, MEASURE = 12.0, 20.0
 OUT = 'H:/ue5.8/CodexMCPTest/Saved/perf_planet_%d.json' % RADIUS
 results = {'radius_cm': RADIUS}

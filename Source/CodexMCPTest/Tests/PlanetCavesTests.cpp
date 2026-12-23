@@ -229,26 +229,26 @@ bool FPlanetCavesGroundTest::RunTest(const FString&)
 	const FPlanetShape& Shape = PlanetCavesTests::Atlas().GetShape();
 	const FVector Mouth = Site.At(Shape.Radius, 250.0, 0.0);
 	const int32 Finest = PlanetDetail::FinestLevel(Shape.Radius);
-	// Down the quadtree to the square that holds the mouth.
-	FPlanetKey Key;
+	// The face, then the square of each level that holds the mouth: the one with the nearest centre may be its neighbour.
+	FPlanetKey Key, Face;
 	double Best = -2.0;
-	for (uint8 Face = 0; Face < 6; ++Face)
+	for (uint8 f = 0; f < 6; ++f)
 	{
-		const FPlanetKey Root{ Face, 0, 0, 0 };
+		const FPlanetKey Root{ f, 0, 0, 0 };
 		const double Dot = FVector::DotProduct(PlanetKeyDirection(Root, 0.5, 0.5), Mouth);
-		if (Dot > Best) { Best = Dot; Key = Root; }
+		if (Dot > Best) { Best = Dot; Face = Root; }
 	}
 	for (int32 Level = 1; Level <= Finest; ++Level)
 	{
-		Best = -2.0;
-		const FPlanetKey Parent = Key;
-		for (int32 c = 0; c < 4; ++c)
-		{
-			const FPlanetKey Child = Parent.Child(c);
-			const double Dot = FVector::DotProduct(PlanetKeyDirection(Child, 0.5, 0.5), Mouth);
-			if (Dot > Best) { Best = Dot; Key = Child; }
-		}
 		if (Level < Finest - 3) continue;
+		const FVector Out = PlanetKeyDirection(Face, 0.5, 0.5);
+		auto Place = [&](const FVector& Edge)
+		{
+			const FVector Axis = (Edge - Out * FVector::DotProduct(Edge, Out)).GetSafeNormal();
+			const double Turn = FMath::Atan2(FVector::DotProduct(Mouth, Axis), FVector::DotProduct(Mouth, Out)) / (PI / 4.0);
+			return FMath::FloorToInt32((Turn + 1.0) * 0.5 * double(1 << Level));
+		};
+		Key = FPlanetKey{ Face.Face, uint8(Level), Place(PlanetKeyDirection(Face, 1.0, 0.5)), Place(PlanetKeyDirection(Face, 0.5, 1.0)) };
 		const TSharedPtr<FPlanetChunkData> Before = BuildPlanetChunk(Shape, Key), After = BuildPlanetChunk(Shape, Key, &PlanetCavesTests::Atlas());
 		const int32 Whole = Before->Land.Triangles.Num(), Ground = Before->Land.Vertices.Num();
 		// The relief given up, without the hem sewn along the cut.

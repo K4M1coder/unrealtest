@@ -81,4 +81,4 @@ orbites et repères (T108), autres types (T106).
 ## Reste à trancher
 - Sous terre : grottes à concevoir ; le relief actuel n’est qu’une hauteur par direction.
 - PCG d’Unreal ou génération C++ actuelle : la seconde est déterministe et testée, à conserver pour le relief.
-- Passage de 3 km à 64 km de rayon (T101) : profondeur du découpage, végétation, véhicules, durée des trajets.
+- (Réglé) La planète de départ fait 100 km de rayon (R93), les autres corps 1 % de leur taille réelle ; la Lune 17,4 km.

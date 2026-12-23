@@ -23,6 +23,10 @@ Avant de coder : lire `docs/INGENIERIE.md` (spec, domaine, test, branches, versi
 - `start` avant de travailler ; `done --proof` seulement après une vérification réelle (compilation, PIE, capture).
 - `score <critère> <0-3> --proof` dès qu'un critère change ; `block --why` si bloqué.
 - Nouvelle demande : un numéro dans le cahier des charges, puis critères et tâches.
+- **La documentation change dans le même commit que le code** (R108) : spec concernée, journal ou `CHANGELOG.md`.
+  `tasks.py commits` refuse un commit de code, de réglage ou de contenu sans fichier de `docs/`.
+- **Chaque demande du titulaire met à jour les specs et les règles** (R109), sans attendre qu'il le redise : demande au
+  registre, exigence au cahier, spec, et ce fichier si la demande change une règle.
 - Après chaque étape significative : entrée datée au journal, **Reprendre ici** réécrit, `tasks.py check`.
 - Les sous-agents ne modifient pas ces fichiers : l'agent principal consigne leur résultat.
 - Cadre indépendant du fournisseur (Anthropic, OpenAI, Google, Qwen ou autre) et de l'outil : tout passe par
@@ -37,6 +41,10 @@ Avant de coder : lire `docs/INGENIERIE.md` (spec, domaine, test, branches, versi
 
 Voir `docs/CRITERIA.md`. Ajouts du 2026-12-12 : rendu type Unrecord ; environnements riches type The Forest,
 GTA 6, Star Citizen « Genesis » ; déplacements type Apex plus escalade, nage sous-marine et EVA en orbite.
+
+**La cible : des planètes et des lunes crédibles par leur taille et leur environnement, avec un rendu photoréaliste** (R107).
+Aucune planète d'essai plus petite : le code, les essais et les mesures portent sur les tailles réelles du jeu (100 km de
+rayon et plus pour les planètes, 17,4 km pour la Lune).
 
 Planète procédurale réaliste, état de l'art (Nanite, Lumen, Niagara, PCG, MetaHuman) et performante.
 Exploration à pied et en véhicules terrestre, marin, volant et hybride. Personnage : marcher, courir,
@@ -78,6 +86,8 @@ Sous-agents à petit modèle (ex. Haiku) autorisés pour les petites tâches ré
 Principe clé : **la planète tourne sous le joueur** (`Recenter`) pour que la verticale reste l'axe Z.
 La gravité, les animations, le ragdoll et les véhicules Chaos fonctionnent donc sans modification.
 Ne pas réintroduire de gravité radiale.
+Deux points voisins sont très proches vus du centre : normaliser leur différence avec une tolérance explicite
+(`GetSafeNormal(FPlanetHydrology::Tiny)`), sinon le vecteur est nul dès 100 km.
 
-`Planet_3km` est l'ancienne carte prototype : ne pas la modifier. `PROJECT_STATUS.md` en est l'historique.
+`Planet_3km`, l'ancienne carte prototype, est supprimée (R107) : ne pas la recréer. `PROJECT_STATUS.md` en est l'historique.
 La carte cible est `/Game/ProceduralPlanet/PlanetExplorer`.

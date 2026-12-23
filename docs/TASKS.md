@@ -4,11 +4,11 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**138 / 228 tâches vérifiées.**
+**138 / 230 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
-| M0 | Socle technique et suivi | 30 / 38 |
+| M0 | Socle technique et suivi | 30 / 40 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 10 / 11 |
 | M2 | Déplacements (Apex, escalade, plongée) | 13 / 31 |
 | M3 | Véhicules, orbite et EVA | 7 / 13 |
@@ -59,6 +59,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T185 · Lots et jalons : niveau a atteindre par critere avant de passer a la fonction suivante, docs/LOTS.md, docs/lots.json, Scripts/agent/lots.py (R94) — F1, F6
 - [ ] T186 · Assistant IA d'Unreal 5.9 : consignes (docs/ASSISTANT_UNREAL.md), modele selon la tache, 61 plugins 5.9 actives (outils IA, MetaHuman, PCG, UAF, Nanite, Niagara, Mass, graphes) (R95) — E7, F9
 - [ ] T187 · Protocoles Unreal 5.9 : scripts agent en -AgentMode avec bornes, result.json et ue_log_digest (test.sh, scenario.sh, perf_*.sh, verify.sh), editeur des agents sur le port MCP 8010, procedures en Skills/<nom>/SKILL.md (R97) — F2, F8, F12
+- [~] T229 · R107 : supprimer la planète de 3 km et tout vérifier aux tailles réelles (climat du départ, rivières, chutes, grottes) — G20, B1 **[claude]**
+- [~] T230 · R108, R109 : documentation dans le même commit que le code, contrôlée ; specs et règles à jour à chaque demande — F1 **[claude]**
 
 ## M1 — Premier jouable : la planète se voit et se parcourt
 

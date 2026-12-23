@@ -330,7 +330,7 @@ eye = node(terrain, unreal.MaterialExpressionCameraPositionWS, -1250, 520)
 MEL.connect_material_expressions(world, '', camera, 'A')
 MEL.connect_material_expressions(eye, '', camera, 'B')
 # The radius and the wrapped texture offset come with each square (primitive data 3 and 4 to 6, set by the C++).
-radius = node(terrain, unreal.MaterialExpressionScalarParameter, -1000, 500, parameter_name='PlanetRadius', default_value=300000.0,
+radius = node(terrain, unreal.MaterialExpressionScalarParameter, -1000, 500, parameter_name='PlanetRadius', default_value=10000000.0,
               use_custom_primitive_data=True, primitive_data_index=3)
 local_texture = node(terrain, unreal.MaterialExpressionLocalPosition, -1500, -550)
 texture_offset = node(terrain, unreal.MaterialExpressionVectorParameter, -1500, -400, parameter_name='TextureOffset',

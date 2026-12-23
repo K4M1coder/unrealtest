@@ -1,14 +1,15 @@
 #include "PlanetHydrology.h"
+#include "Algo/Reverse.h"
 
 namespace
 {
 	constexpr double UnderGround = 40.0;          // the water runs this far under the ground it found, cm
-	constexpr double FloodCell = 600.0;
-	constexpr int32 FloodLimit = 4000;     // cells: a lake some 400 m across
+	constexpr double FloodCells[] = { 600.0, 3000.0, 12000.0 };   // a wide hollow is searched again on a coarser grid
+	constexpr int32 FloodLimit = 4000;     // cells: lakes some 400 m, 2 km and 7.5 km across
 	constexpr double LakeMin = 100.0;      // a shallower hollow is just cut through
 	constexpr double HighestFall = 1200.0; // a higher drop falls in several steps
 	constexpr double PoolDepth = 150.0;
-	constexpr int32 MaxSteps = 1500;
+	constexpr int32 Piece = 400;           // points of a course drawn as one mesh: 2.4 km, so that the far ones are culled
 
 	FVector Aside(const FVector& Dir, const FVector& T, const FVector& B, double X, double Y, double Radius)
 	{
@@ -29,7 +30,7 @@ namespace
 	};
 
 	/** Fills the hollow around Pit like water would, until it finds a way down on the other side of the rim. */
-	FFlood Flood(FPlanetHydrology::FRelief Height, const FVector& Pit, double Radius)
+	FFlood Flood(FPlanetHydrology::FRelief Height, const FVector& Pit, double Radius, double FloodCell)
 	{
 		struct FCell
 		{
@@ -97,7 +98,14 @@ namespace
 		}
 		if (Out.bOut)
 		{
-			for (FIntPoint P = Exit; P != FIntPoint(0, 0); P = Parent[P]) Out.Path.Insert(DirOf(P), 0);
+			// A point every Step, whatever the grid.
+			const int32 Cuts = FMath::Max(1, FMath::RoundToInt32(FloodCell / FPlanetHydrology::Step));
+			for (FIntPoint P = Exit; P != FIntPoint(0, 0); P = Parent[P])
+			{
+				const FVector To = DirOf(P), From = DirOf(Parent[P]);
+				for (int32 i = Cuts; i > 0; --i) Out.Path.Add(FMath::Lerp(From, To, double(i) / Cuts).GetSafeNormal());
+			}
+			Algo::Reverse(Out.Path);
 		}
 		return Out;
 	}
@@ -121,9 +129,10 @@ namespace
 	}
 }
 
-void FPlanetHydrology::Build(FRelief Height, double InRadius, const TArray<FVector>& Sources)
+void FPlanetHydrology::Build(FRelief Height, double InRadius, const TArray<FVector>& Sources, int32 InMaxSteps)
 {
 	Radius = InRadius;
+	MaxSteps = InMaxSteps;
 	Courses.Reset();
 	Lakes.Reset();
 	Falls.Reset();
@@ -211,7 +220,12 @@ bool FPlanetHydrology::Trace(FRelief Height, const FVector& Source)
 			continue;
 		}
 
-		FFlood Hollow = Flood(Height, Dir, Radius);
+		FFlood Hollow;
+		for (const double Cell : FloodCells)
+		{
+			Hollow = Flood(Height, Dir, Radius, Cell);
+			if (Hollow.bOut) break;
+		}
 		int32 Filled = INDEX_NONE;
 		if (!Hollow.bOut || (Hollow.Lake.Level - Here >= LakeMin && Hollow.Lake.Cells.Num() >= 4))
 		{
@@ -533,13 +547,17 @@ TArray<FPlanetSheet> FPlanetHydrology::Sheets(FRelief Height, TFunctionRef<FVect
 	{
 		const TArray<FPlanetRiverNode>& Nodes = Course.Nodes;
 		const int32 Count = Nodes.Num();
+		constexpr int32 Across = 5;
 		if (Count < 2) continue;
+		for (int32 Start = 0; Start + 1 < Count; Start += Piece)
+		{
+		const int32 Stop = FMath::Min(Start + Piece, Count - 1);   // shared with the next piece
+		const FPlanetRiverNode& Middle = Nodes[(Start + Stop) / 2];
 		FPlanetSheet Sheet;
 		Sheet.bRibbon = true;
-		Sheet.Center = Nodes[Count / 2].Dir * (Radius + Nodes[Count / 2].Level);
+		Sheet.Center = Middle.Dir * (Radius + Middle.Level);
 		auto At = [&](int32 i) { return Nodes[i].Dir * (Radius + Nodes[i].Level); };
-		constexpr int32 Across = 5;
-		for (int32 i = 0; i < Count; ++i)
+		for (int32 i = Start; i <= Stop; ++i)
 		{
 			const FPlanetRiverNode& Node = Nodes[i];
 			const int32 Before = FMath::Max(0, i - 1), After = FMath::Min(Count - 1, i + 1);
@@ -548,7 +566,7 @@ TArray<FPlanetSheet> FPlanetHydrology::Sheets(FRelief Height, TFunctionRef<FVect
 			FVector Run2 = Nodes[After].Dir - Nodes[Before].Dir;
 			if (Node.bFall && i > 0) Run2 = Node.Dir - Nodes[Before].Dir;
 			else if (i > 0 && Nodes[i - 1].bFall) Run2 = Nodes[After].Dir - Node.Dir;
-			const FVector Side = FVector::CrossProduct(Node.Dir, Run2).GetSafeNormal();
+			const FVector Side = FVector::CrossProduct(Node.Dir, Run2).GetSafeNormal(Tiny);
 			FVector Normal = FVector::CrossProduct(Along, Side).GetSafeNormal();
 			if (FVector::DotProduct(Normal, Node.Dir) < 0.0) Normal = -Normal;
 
@@ -584,20 +602,21 @@ TArray<FPlanetSheet> FPlanetHydrology::Sheets(FRelief Height, TFunctionRef<FVect
 				AddWaterVertex(Sheet, Dir * (Radius + Level), Normal, Color, Run.GetSafeNormal(), Speed);
 			}
 		}
-		for (int32 i = 0; i + 1 < Count; ++i)
+		for (int32 i = Start; i < Stop; ++i)
 		{
 			// The sea takes over near its level, a lake draws its own face, and a fall its own sheet.
 			if (Nodes[i].bFall || FMath::Max(Nodes[i].Level, Nodes[i + 1].Level) < 40.0) continue;
 			if (Nodes[i].Lake != INDEX_NONE && Nodes[i + 1].Lake != INDEX_NONE) continue;
-			const FVector Outward = Sheet.Normals[i * Across + 2];
+			const FVector Outward = Sheet.Normals[(i - Start) * Across + 2];
 			for (int32 k = 0; k + 1 < Across; ++k)
 			{
-				const int32 A = i * Across + k, B = A + Across;
+				const int32 A = (i - Start) * Across + k, B = A + Across;
 				AddFace(Sheet, A, A + 1, B, Outward);
 				AddFace(Sheet, A + 1, B + 1, B, Outward);
 			}
 		}
 		if (Sheet.Triangles.Num() > 0) Out.Add(MoveTemp(Sheet));
+		}
 
 		// The falling water: thrown over the lip, so it curves in front of the rock, and drawn in at the sides.
 		for (int32 i = 0; i + 1 < Count; ++i)
@@ -608,7 +627,7 @@ TArray<FPlanetSheet> FPlanetHydrology::Sheets(FRelief Height, TFunctionRef<FVect
 			FPlanetSheet Nappe;
 			Nappe.Center = Lip.Dir * (Radius + Lip.Level);
 			FVector Ahead = Foot.Dir - Lip.Dir;
-			Ahead = (Ahead - Lip.Dir * FVector::DotProduct(Ahead, Lip.Dir)).GetSafeNormal();
+			Ahead = (Ahead - Lip.Dir * FVector::DotProduct(Ahead, Lip.Dir)).GetSafeNormal(Tiny);
 			const FVector Side = FVector::CrossProduct(Lip.Dir, Ahead).GetSafeNormal();
 			const double Drop = Lip.Level - Foot.Level;
 			const double Reach = FVector::Dist(Lip.Dir, Foot.Dir) * Radius + 80.0;

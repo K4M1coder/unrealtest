@@ -9,6 +9,12 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   virages ; les jambes ne pendent plus à la verticale sous le corps.
 
 ### Changé
+- La planète de 3 km est supprimée. Le code, les essais et les mesures portent sur les tailles réelles : planètes de
+  100 km de rayon et plus, Lune de 17,4 km.
+- On arrive sous un climat doux (10 à 25 °C) au lieu de la limite des neiges. Le point de départ a donc changé.
+- Les rivières vont jusqu’à la mer (jusqu’à 48,7 km, contre 4,5 km) ; les lacs débordent où le relief le permet, jusqu’à
+  7,5 km de large. Le chargement prend environ 2 s de plus.
+- Un commit de code sans documentation est refusé par la vérification.
 - Usine : les agents ne reçoivent plus que les fichiers désignés dans `specfactory.files` (sans liste, rien n’est
   copié) ; les fichiers écartés remontent comme des cas, qu’un agent peut évaluer et que l’utilisateur tranche
   (`files`, `cases`, `allow`, `deny`). L’option `--include` de `finish` est remplacée par la liste. L’évaluateur ne
@@ -17,6 +23,8 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   les jetons GitLab sont reconnus ; `finish` ne lance la vérification qu’une fois.
 
 ### Corrigé
+- Cascades invisibles et rivières pouvant se réduire à une ligne sur les planètes de taille réelle.
+- Certaines grottes n’avaient pas d’ouverture : le sol fermait leur entrée.
 - À la surface, immobile, le personnage ne bascule plus sans cesse entre flotter et nager (la houle suffisait à
   déclencher la brasse) ; les avant-bras godillent devant la poitrine et les jambes battent en alternance.
 - Par temps de pluie ou de neige, les flocons et les gouttes ne sont plus recouverts du matériau gris par défaut.

@@ -59,8 +59,8 @@ bool FPlanetBreathTest::RunTest(const FString&)
 	TestEqual(TEXT("half at 700 m"), PlanetMoves::GravityShare(70000.0), 0.5);
 	TestEqual(TEXT("none at 900 m"), PlanetMoves::GravityShare(90000.0), 0.0);
 
-	TestEqual(TEXT("a 3 km planet keeps its speeds"), PlanetMoves::CruiseScale(300000.0), 1.0);
-	TestEqual(TEXT("a smaller one is not slower"), PlanetMoves::CruiseScale(100000.0), 1.0);
+	TestTrue(TEXT("the Moon: about 2.4"), FMath::IsNearlyEqual(PlanetMoves::CruiseScale(1737000.0), 2.41, 0.01));
+	TestEqual(TEXT("an asteroid is not slower"), PlanetMoves::CruiseScale(100000.0), 1.0);
 	TestTrue(TEXT("100 km: about 5.8"), FMath::IsNearlyEqual(PlanetMoves::CruiseScale(10000000.0), 5.77, 0.01));
 	TestEqual(TEXT("bounded"), PlanetMoves::CruiseScale(1.0e10), 8.0);
 	return true;

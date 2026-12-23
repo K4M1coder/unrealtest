@@ -19,7 +19,7 @@ namespace
 		TEXT("Water on the ground and leaves, 0 parched to 1 waterlogged; -1 follows the weather."));
 	TAutoConsoleVariable<float> CVarSnowCover(TEXT("planet.SnowCover"), -1.f, TEXT("Settled snow, 0 to 1; -1 follows the weather."));
 	TAutoConsoleVariable<float> CVarRelief(TEXT("planet.Relief"), 1.f, TEXT("Relief traced in the ground texture near the camera, 0 none to 1 full."), ECVF_Scalability);
-	// The cloud material of the map was tuned for the 3 km planet and its 180 m layer; these fit the big one.
+	// The cloud material of the map was tuned for a 180 m layer; these fit a planet of 100 km or more.
 	TAutoConsoleVariable<float> CVarCloudScale(TEXT("planet.CloudScale"), 128.f, TEXT("Size of the cloud pattern (Layout_CloudGlobalScale; the engine's Earth: 256)."));
 	TAutoConsoleVariable<float> CVarCloudDensity(TEXT("planet.CloudDensity"), 0.02f, TEXT("Density of the clouds (Cloud_GlobalDensity; the engine's Earth: 0.008)."));
 	TAutoConsoleVariable<FString> CVarCloudType(TEXT("planet.CloudType"), TEXT("0.3,0.7,1,2"),

@@ -114,6 +114,9 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R104 | La synchronisation verticale s’active et se désactive ; désactivée, rien ne limite les images par seconde | E18 |
 | R105 | Tous les véhicules (avion d’abord) touchent la végétation : frottement des cimes qui ralentit et peut déséquilibrer selon l’épaisseur et le nombre d’arbres, petits arbres abattus, écrasement si le tronc est trop gros ou le bois trop dense ; pour décoller et atterrir, une bande dégagée suffisamment longue, sans excès. Pour un jalon ultérieur (après L4) | D15 |
 | R106 | Installer PresentMon et l’intégrer aux outils requis pour diagnostiquer la présentation des images sous Windows | E18 |
+| R107 | La planète de 3 km est supprimée et ne sert plus, même en essai ; la cible : des planètes et des lunes crédibles par leur taille et leur environnement, avec un rendu photoréaliste | G20, G26, A1, A2 |
+| R108 | La documentation est mise à jour en même temps que le code, dans le même commit | F1 |
+| R109 | Les specs et les règles sont mises à jour à chaque demande du titulaire | F1 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 
@@ -136,7 +139,7 @@ puis redescend, sans écran de chargement.
 ## 4. Fonctionnalités
 
 ### 4.1 Planète
-- Sphère cubique à niveaux de détail, rayon 3 km aujourd’hui (64 km visés, R58), générée à partir d'une graine (touche N : nouvelle planète).
+- Sphère cubique à niveaux de détail, rayon de 100 km par défaut (réglable jusqu’à 10 000 km, R93), générée à partir d'une graine (touche N : nouvelle planète).
 - Relief à montagnes, falaises en terrasses, plaines, plages et fonds marins ; océan.
 - Biomes : les quatorze du critère G9 (R42), avec climat et météo (R43).
 - La planète tourne sous le joueur : la verticale reste l'axe Z, la gravité et les animations sont standards.

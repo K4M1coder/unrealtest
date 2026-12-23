@@ -8,7 +8,7 @@ Document de travail des agents. Il transforme les écarts, corrections et ajouts
 
 ### Architecture et conventions
 
-- Carte cible unique : `/Game/ProceduralPlanet/PlanetExplorer`. Ne jamais modifier `Planet_3km`.
+- Carte cible unique : `/Game/ProceduralPlanet/PlanetExplorer`. `Planet_3km` est supprimée (R107).
 - La planète tourne sous le joueur (`Recenter`) afin que l'axe vertical reste Z. Ne jamais ajouter de gravité radiale.
 - Mouvement joueur unique : `CharacterMovementComponent` et `SandboxCharacter_CMC`. `Mover`, `ChaosMover`, `MoverExamples` et toute CVar associée sont retirés sauf dérogation écrite et test d'absence de second contrôleur.
 - Le domaine pur est dans `PlanetShape` (graine, relief, eau, biomes) ; le Monde dans `ProceduralPlanet` (tuiles, collision, végétation, recentrage) ; les Actions dans `PlanetCharacterComponent` ; les véhicules dans `PlanetCraft`/Chaos. Aucun appel UE dans les règles pures.

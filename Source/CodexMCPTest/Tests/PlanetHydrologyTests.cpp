@@ -8,7 +8,7 @@
 namespace
 {
 	constexpr auto HydroTestFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter;
-	constexpr double HydroR = 300000.0;
+	constexpr double HydroR = 10000000.0;
 
 	/** Distance along the ground from the north pole, cm. */
 	double FromPole(const FVector& Dir) { return FMath::Acos(FMath::Clamp(Dir.Z, -1.0, 1.0)) * HydroR; }
@@ -114,7 +114,7 @@ bool FHydroCarveTest::RunTest(const FString&)
 	FPlanetHydrology Water;
 	Water.Build(Dome, HydroR, { At(20000.0, 0.3) });
 	const FPlanetRiverNode& N = Water.Courses[0].Nodes[150];
-	const FVector Side = FVector::CrossProduct(N.Dir, Water.Courses[0].Nodes[151].Dir - N.Dir).GetSafeNormal();
+	const FVector Side = FVector::CrossProduct(N.Dir, Water.Courses[0].Nodes[151].Dir - N.Dir).GetSafeNormal(1e-24);
 	auto Aside = [&](double Distance) { return (N.Dir + Side * (Distance / HydroR)).GetSafeNormal(); };
 
 	const double Bed = Water.Carve(N.Dir, Dome(N.Dir));
@@ -177,11 +177,42 @@ bool FHydroSheetTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHydroWidthTest, "CodexMCPTest.Hydrology.WidthAtEverySize", HydroTestFlags)
+bool FHydroWidthTest::RunTest(const FString&)
+{
+	// Two points of a course are so close, seen from the centre of a real planet, that a careless normal is zero:
+	// the ribbon and the falling sheet then shrink to a line nobody sees.
+	for (const double Km : { 17.37, 100.0, 1000.0, 10000.0 })
+	{
+		const double R = Km * 100000.0;
+		auto Away = [R](const FVector& Dir) { return FVector2D(Dir.X, Dir.Y).Size() * R; };
+		auto Scarp = [&](const FVector& Dir) { return (200000.0 - Away(Dir)) * 0.1 + (Away(Dir) < 60000.0 ? 1000.0 : 0.0); };
+		FPlanetHydrology Water;
+		Water.Build(Scarp, R, { FVector(20000.0 / R, 0.0, 1.0).GetSafeNormal() });
+		const TArray<FPlanetSheet> Sheets = Water.Sheets([&](const FVector& Dir) { return Water.Carve(Dir, Scarp(Dir)); },
+			[](const FVector&) { return FVector2f(0.2f, 0.1f); });
+		if (!TestEqual(FString::Printf(TEXT("%.0f km: a ribbon and a fall"), Km), Sheets.Num(), 2)) return false;
+		const TArray<FPlanetRiverNode>& Nodes = Water.Courses[0].Nodes;
+		double Narrowest = UE_BIG_NUMBER;
+		for (int32 i = 10; i < Nodes.Num(); ++i)
+		{
+			const TArray<FVector>& V = Sheets[0].Vertices;
+			Narrowest = FMath::Min(Narrowest, FVector::Dist(V[i * 5], V[i * 5 + 4]) / (2.0 * Nodes[i].HalfWidth));
+		}
+		TestTrue(FString::Printf(TEXT("%.0f km: the ribbon spans its bed everywhere (%.2f)"), Km, Narrowest), Narrowest > 0.95);
+		const TArray<FVector>& N = Sheets[1].Vertices;
+		const double Across = FVector::Dist(N[0], N[4]), Thrown = FVector::Dist2D(N[2], N[N.Num() - 3]);
+		TestTrue(FString::Printf(TEXT("%.0f km: the fall is a sheet (%.0f cm wide)"), Km, Across), Across > 200.0);
+		TestTrue(FString::Printf(TEXT("%.0f km: thrown over its lip (%.0f cm)"), Km, Thrown), Thrown > 100.0);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHydroPlanetTest, "CodexMCPTest.Hydrology.StartingPlanet", HydroTestFlags)
 bool FHydroPlanetTest::RunTest(const FString&)
 {
 	FPlanetShape Shape;
-	Shape.Init(1337, HydroR, 20000.0, 6000.0);
+	Shape.Init(1337, HydroR, 150000.0, 45000.0);
 	if (!TestTrue(TEXT("the planet has water courses"), Shape.Hydrology.IsValid())) return false;
 	const FPlanetHydrology& Water = *Shape.Hydrology;
 	TestTrue(TEXT("about twenty of them"), Water.Courses.Num() >= 15);
@@ -230,7 +261,7 @@ bool FHydroPlanetTest::RunTest(const FString&)
 	// The same seed gives the same rivers, traced anew.
 	FPlanetShape Raw;
 	Raw.bHydrology = false;
-	Raw.Init(1337, HydroR, 20000.0, 6000.0);
+	Raw.Init(1337, HydroR, 150000.0, 45000.0);
 	FPlanetHydrology Again;
 	TArray<FVector> Sources;
 	for (const FPlanetCourse& Course : Water.Courses) Sources.Add(Course.Nodes[0].Dir);

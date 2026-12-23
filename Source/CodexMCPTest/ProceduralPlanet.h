@@ -161,7 +161,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Detail", meta = (ClampMin = 2, ClampMax = 4))
 	int32 RootLevel = 3;
 
-	/** The finest level follows the radius, so that vertices are never more than 2.4 m apart (6 at 3 km, 11 at 100 km). */
+	/** The finest level follows the radius, so that vertices are never more than 2.4 m apart (11 at 100 km). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Detail")
 	bool bLevelFromRadius = true;
 
@@ -377,7 +377,7 @@ public:
 
 	/**
 	 * Where the thresholds of the air and of space (PlanetMoves) start: the thresholds were set for 200 m summits, so they rise
-	 * with the highest summit of a bigger relief (T178). Zero at 3 km.
+	 * with the highest summit of a bigger relief (T178).
 	 */
 	double SpaceBase() const { return FMath::Max(0.0, Shape.MountainHeight - 20000.0); }
 

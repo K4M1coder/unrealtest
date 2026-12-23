@@ -57,7 +57,7 @@ qui en ressort ; une cascade visible près du départ.
 ## Coût et limite
 À 100 km de rayon, des cases de 150 m font environ 6 millions de cases : quelques secondes de calcul sur plusieurs
 cœurs et une centaine de mégaoctets, à mesurer. Des cases plus fines imposent un calcul par bassin à la demande. À
-décider sur mesure à 3 km puis 30 km.
+décider sur mesure à 100 km.
 
 ## Critères d'acceptation
 - Étant donné une graine et des paramètres, alors le réseau est identique d'un lancement à l'autre.
@@ -75,9 +75,16 @@ décider sur mesure à 3 km puis 30 km.
 Automatiques, d'abord : remplissage des creux, direction et cumul, érosion (bornes, stabilité, déterminisme), tracé,
 chutes, `WaterLevel`. En jeu : source, confluent, lac, cascade vue d'en bas, d'en haut et d'avion, embouchure.
 
+## En service (première version, 23/12)
+22 cours suivent la pente depuis les hauteurs. Un creux se remplit jusqu'à déborder ; son exutoire se cherche sur une
+grille de 6 m, puis de 30 m, puis de 120 m (lacs jusqu'à 7,5 km). Sur la planète de départ, les 22 atteignent la mer, le
+plus long en 48,7 km, avec 360 lacs et 534 chutes. Calcul de 2,4 s au chargement (0,6 s avant, quand 17 cours
+finissaient dans un lac tronqué). Rubans dessinés par tronçons de 2,4 km. Essai `Hydrology.WidthAtEverySize` : rubans et
+chutes gardent leur largeur de 17 à 10 000 km. Limites : pas de confluents sur cette graine, débit et érosion à faire.
+
 ## Ordre
-Les étapes 2 à 4 font partie de la forme paramétrique (T178) : elles se développent ensemble, d'abord à 3 km, où le
-calcul est immédiat, puis aux grandes tailles. L'eau des cours et les cascades viennent ensuite.
+Les étapes 2 à 4 font partie de la forme paramétrique (T178) : elles se développent ensemble, directement
+à 100 km (R107). L'eau des cours et les cascades viennent ensuite.
 
 ## Hors périmètre
 Simulation d'eau en temps réel, crues, marées, rivières souterraines.

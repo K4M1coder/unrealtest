@@ -1,6 +1,6 @@
 # Planète procédurale : état du projet
 
-> Historique du prototype `Planet_3km`. Pour l'état actuel et la reprise du travail, voir `AGENTS.md`.
+> Historique du prototype `Planet_3km`, **supprimé le 23/12/2026** (R107) ; la carte reste dans l’historique Git. Pour l'état actuel et la reprise du travail, voir `AGENTS.md`.
 
 Projet Unreal Engine 5.8. La carte de travail est `/Game/ProceduralPlanet/Planet_3km`.
 

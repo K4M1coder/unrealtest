@@ -2,7 +2,9 @@
 
 Demandes : R83 (remplace les 64 km de R58 pour la planète de départ) · Critères : D11, G20 · Tâches : T178
 
-**État : étude par lecture du code, rien n'est essayé.** Rayon actuel 3 km, rayon demandé 100 km (× 33,3).
+**État : en service.** Le rayon par défaut est de 100 km (réglable de 100 à 10 000 km). La planète de 3 km est supprimée
+(R107) : les colonnes et étapes « 3 km » ci-dessous racontent l'étude du 14/12 et ne sont plus à refaire. Les facteurs
+`Scale` et `Rise` gardent leurs unités de bruit (`ShapeUnit` 3 km, `ReliefUnit` 200 m), qui ne décrivent aucune planète.
 
 ## But
 Le joueur explore une planète de 100 km de rayon aussi détaillée sous ses pieds que celle de 3 km, sans trou, sans
@@ -78,7 +80,7 @@ relatives à leur cellule, climat et parts de biomes (fonctions de la direction)
 10. **Bilan** : G20 (surface par biome), images/s au sol en forêt, sur la côte et en vol, mémoire après 30 minutes
     (budget 12 Go), temps de démarrage.
 
-Les étapes 1 à 3 se font à 3 km sans rien changer à l'aspect. Le rayon ne change qu'à partir de l'étape 4.
+Historique : les étapes 1 à 3 ont été faites à 3 km, le rayon a changé à partir de l'étape 4.
 
 ## Critères d'acceptation
 - Étant donné le rayon 100 km, quand on se place n'importe où à terre, alors le sol a une maille d'au plus 2,4 m et une

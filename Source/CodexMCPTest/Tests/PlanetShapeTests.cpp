@@ -11,7 +11,7 @@ namespace
 	FPlanetShape MakeShape(int32 Seed)
 	{
 		FPlanetShape Shape;
-		Shape.Init(Seed, 300000.0, 20000.0, 6000.0);
+		Shape.Init(Seed, 10000000.0, 150000.0, 45000.0);
 		return Shape;
 	}
 }
@@ -98,7 +98,9 @@ bool FPlanetBiomeTest::RunTest(const FString&)
 	for (const int32 Seed : { 1, 42, 1337 })
 	{
 		const FPlanetShape Shape = MakeShape(Seed);
-		TestEqual(TEXT("volcanoes placed on land"), Shape.VolcanoCount, FPlanetShape::MaxVolcanoes);
+		// Four per ShapeUnit squared up to MostVolcanoes; the last ones may find no room 4 cones away from the others.
+		TestTrue(FString::Printf(TEXT("seed %d: hundreds of volcanoes (%d)"), Seed, Shape.VolcanoCount),
+			Shape.VolcanoCount > FPlanetShape::MostVolcanoes / 2 && Shape.VolcanoCount <= FPlanetShape::MostVolcanoes);
 
 		int32 Found[Count] = { 0 };
 		double Heat[Count] = { 0.0 }, Latitude[Count] = { 0.0 };

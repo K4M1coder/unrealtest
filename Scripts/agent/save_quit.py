@@ -1,5 +1,5 @@
 # Close the editor without a save prompt. Only the project's own map and content are saved:
-# anything else left dirty (Planet_3km, third-party packs) is dropped on purpose.
+# anything else left dirty (third-party packs) is dropped on purpose.
 # Usage (after pie_stop.py): sh Scripts/agent/ue.sh Scripts/agent/save_quit.py
 import unreal
 EL = unreal.EditorLoadingAndSavingUtils
