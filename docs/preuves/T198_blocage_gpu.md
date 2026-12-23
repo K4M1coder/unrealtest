@@ -33,4 +33,4 @@
 - Le blocage (processus 11420, image 4) avait la passe `TexturePoolCopyOps` active, comme celui du 22/12 (processus 10508).
 - **Limite** : un seul écart sur 36 ne prouve rien statistiquement, et cette passe est annoncée à chaque image même
   sans copie. L'indice est la répétition de la même passe, pas le compte.
-- Suite : désactiver la défragmentation par défaut, puis surveiller la mémoire vidéo sur une session longue.
+- 2026-12-24 : les deux réglages sont à 0 par défaut (`DefaultEngine.ini`). Session longue et nouveau paquet : voir plus bas.
