@@ -30,7 +30,7 @@ def check(name, data, aim=''):
     elif name == 'rock':
         valid = len(data['shots']) == 4 and all(v['off_cm'] < 1.0 and v['upright'] < 0.9 for v in data['shots'])
     elif name == 'water':
-        valid = (len(data['shots']) == 12 or 'WATER_ONLY' in os.environ) and all(v.get('off_cm', 0.0) < 1.0 for v in data['shots'])
+        valid = (len(data['shots']) == 12 or 'WATER_ONLY' in os.environ or 'WATER_VIEWS' in os.environ) and all(v.get('off_cm', 0.0) < 1.0 for v in data['shots'])
     elif name == 'camera':
         valid = data['complete'] and any(v['enabled'] and v['weight'] > 0 for v in data['volumes'])
     elif name == 'shore':

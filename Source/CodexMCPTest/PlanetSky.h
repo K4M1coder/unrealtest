@@ -17,6 +17,25 @@ namespace PlanetClouds
 	CODEXMCPTEST_API FTransform Settle(const FTransform& Frame, const FVector& View, double Dt);
 }
 
+/** The fog of the engine lies on a flat world: these fit it to a round one. */
+namespace PlanetFog
+{
+	/** Where the viewer stands, cm: height above the ground below, altitude above the sea, radius of the planet. */
+	struct FStand
+	{
+		double Height = 0.0, Altitude = 0.0, Radius = 1.0e7;
+	};
+	/**
+	 * Distance past which nothing is fogged, 0 for none. Above the layer the flat fog fills the sky from the true horizon
+	 * up to the level of the eye, a grey band with a straight edge: it has to stop where the ground curves away.
+	 */
+	CODEXMCPTEST_API double Reach(const FStand& Stand);
+	/** What is left of the fog, 1 to 0, before the altitude where it is given up. */
+	CODEXMCPTEST_API double Share(const FStand& Stand);
+	/** Altitude above which a flat fog would cut through the round planet, cm. */
+	inline constexpr double Ceiling = 30000.0;
+}
+
 /**
  * Shows the weather in the sky: the clouds close over, the sun dims, the picture greys and a height fog
  * settles on the ground around the viewer.
@@ -31,7 +50,7 @@ public:
 	 * Moves the sky towards Target over a few seconds. FloorZ is the world height of the ground below the
 	 * viewer; bNearGround is false high up, where a flat fog would cut through the round planet.
 	 */
-	void Apply(const PlanetWeather::FState& Target, double FloorZ, bool bNearGround, float Dt);
+	void Apply(const PlanetWeather::FState& Target, double FloorZ, const PlanetFog::FStand& Stand, bool bNearGround, float Dt);
 
 	/**
 	 * Lets the rain, the snow and the drying act on the ground and the leaves around the viewer, and sends

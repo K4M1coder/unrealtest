@@ -36,4 +36,27 @@ bool FPlanetCloudFrameTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetFogTest, "CodexMCPTest.Sky.FogOnARoundWorld",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+bool FPlanetFogTest::RunTest(const FString&)
+{
+	for (const double Radius : { 1.0e7, 1.737e6 })
+	{
+		TestEqual(TEXT("in the layer the sky is fogged too"), PlanetFog::Reach({ 200.0, 200.0, Radius }), 0.0);
+		const double Horizon = FMath::Sqrt(2.0 * Radius * 10000.0), Reach = PlanetFog::Reach({ 10000.0, 10000.0, Radius });
+		TestTrue(TEXT("above it the fog holds to the horizon and stops there"), Reach > Horizon && Reach < 1.5 * Horizon);
+		double Last = PlanetFog::Reach({ 5010.0, 5010.0, Radius });
+		for (double H = 5020.0; H < 30000.0; H += 10.0)
+		{
+			const double Next = PlanetFog::Reach({ H, H, Radius });
+			if (!TestTrue(TEXT("it comes in without a jump, never short of the horizon"),
+				FMath::Abs(Next - Last) < 0.02 * Last && Next > FMath::Sqrt(2.0 * Radius * H))) return false;
+			Last = Next;
+		}
+	}
+	TestEqual(TEXT("whole near the ground"), PlanetFog::Share({ 200.0, 200.0 }), 1.0);
+	TestTrue(TEXT("gone before it is given up"), PlanetFog::Share({ 29900.0, 29900.0 }) < 0.001);
+	return true;
+}
+
 #endif

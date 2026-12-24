@@ -55,7 +55,7 @@ Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. 
 
 ### 2026-12-24 — T232, falaises lointaines et couleur de l'eau
 
-Inclinaison prise à la facette au loin, orientation lissée ; brun des marais sans marche : docs/preuves/T232.md. Les moutons lointains ne se posent plus sur les lacs abrités (T172).
+Inclinaison prise à la facette au loin, orientation lissée ; brun des marais sans marche : docs/preuves/T232.md. Les moutons lointains ne se posent plus sur les lacs abrités et la brume suit l'horizon courbe (T172). `WATER_VIEWS=sea:2000:100 WATER_WEATHER=3` relève l'horizon par temps de brume.
 
 ### 2026-12-24 — T172, écume des hauts-fonds et embouchures
 

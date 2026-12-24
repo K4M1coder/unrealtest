@@ -12,6 +12,8 @@ import perf_common as C
 VIEWS = tuple(v for v in (('fall', 14, 5), ('fall', 60, 40), ('torrent', 12, 5), ('torrent', 150, 120), ('tarn', 60, 25), ('tarn', 500, 350),
          ('tarn', 8000, 20000), ('shore', 90, 70), ('shore', 25, 8), ('widest', 600, 300), ('lake', 200, 80))
               if v[0] in os.environ.get('WATER_ONLY', v[0]).split(','))   # WATER_ONLY=shore: these places only
+if os.environ.get('WATER_VIEWS'):   # WATER_VIEWS=sea:2000:100,lake:200:80 replaces the list; WATER_WEATHER=3: in the fog
+    VIEWS = tuple((n, float(b), float(h)) for n, b, h in (v.split(':') for v in os.environ['WATER_VIEWS'].split(',')))
 
 
 def scenario():
@@ -22,7 +24,7 @@ def scenario():
     pawn = pc.get_controlled_pawn()
     comp = pawn.get_component_by_class(unreal.PlanetCharacterComponent)
     planet = unreal.GameplayStatics.get_all_actors_of_class(w, unreal.ProceduralPlanet)[0]
-    for command in ('planet.Sun 0', 'planet.Weather 0'):
+    for command in ('planet.Sun 0', 'planet.Weather ' + os.environ.get('WATER_WEATHER', '0')):
         run(command)
     yield 8.0
     C.results['shots'] = shots = []

@@ -112,3 +112,7 @@ Automatiques : forme aux deux rayons, découpe et niveaux (fonctions pures). En 
 
 ## Hors périmètre
 Lune et système solaire, secteurs de galaxie, autre bruit (T113).
+
+## Brume sur un monde rond
+La brume du moteur est plate. Dans la couche (moins de 50 m au-dessus du sol) elle couvre aussi le ciel ; au-dessus, elle s'arrête
+à l'horizon réel, racine de (2 × rayon × hauteur), et s'efface entre 150 et 300 m d'altitude.

@@ -47,6 +47,22 @@ FTransform PlanetClouds::Settle(const FTransform& Frame, const FVector& View, do
 	return FTransform(Turned, Frame.TransformPosition(View) - Turned.RotateVector(View));
 }
 
+double PlanetFog::Reach(const FStand& Stand)
+{
+	// The layer halves every 17 m: from 50 m up little of it is left around the eye, at 90 m nothing to speak of.
+	const double Out = FMath::SmoothStep(5000.0, 9000.0, Stand.Height);
+	if (Out <= 0.0) return 0.0;
+	const double Horizon = FMath::Sqrt(2.0 * Stand.Radius * Stand.Height);
+	// From the farthest clouds inwards, so that nothing blinks on the way up.
+	const double Far = FMath::Max(6.0e6, 2.0 * Horizon);
+	return Far * FMath::Pow(1.2 * Horizon / Far, Out);
+}
+
+double PlanetFog::Share(const FStand& Stand)
+{
+	return 1.0 - FMath::SmoothStep(0.5 * Ceiling, Ceiling, Stand.Altitude);
+}
+
 void UPlanetSky::FindSky()
 {
 	bSearched = true;
@@ -109,7 +125,7 @@ void UPlanetSky::SendClouds()
 	Clouds->SetVectorParameterValue(TEXT("PlanetCloudsZ"), FVector4(Back.GetAxisZ(), Home.Z));
 }
 
-void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, bool bNearGround, float Dt)
+void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, const PlanetFog::FStand& Stand, bool bNearGround, float Dt)
 {
 	const float Blend = FMath::Clamp(Dt / 3.f, 0.f, 1.f);
 	Current.Cloud = FMath::Lerp(Current.Cloud, Target.Cloud, Blend);
@@ -158,7 +174,7 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, bool 
 		Daylight = FMath::Clamp(0.2f - 4.f * float(Sun->GetForwardVector().Z), 0.03f, 1.f);
 	}
 
-	const float Density = bNearGround ? Current.Fog * ThickFog : 0.f;
+	const float Density = bNearGround ? Current.Fog * ThickFog * float(PlanetFog::Share(Stand)) : 0.f;
 	if (!Fog)
 	{
 		if (Density < 0.002f) return;
@@ -171,6 +187,7 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, bool 
 	Fog->SetFogDensity(Density);
 	// The engine's default is black, which leaves the fog all but invisible under this atmosphere.
 	Fog->SetFogInscatteringColor(FogColour * (Daylight * (1.f - 0.4f * Closed)));
+	Fog->SetFogCutoffDistance(float(PlanetFog::Reach(Stand)));
 	Fog->SetWorldLocation(FVector(0.0, 0.0, FloorZ));
 }
 

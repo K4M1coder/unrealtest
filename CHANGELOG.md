@@ -31,6 +31,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 - Plus de conifères sur les rochers des déserts.
 - Les falaises lointaines ne se couvrent plus de triangles, et l’eau d’un lac ne change plus de couleur le long d’une ligne.
 - Au large, de petites crêtes blanches remplacent les plaques d’écume ; les lacs abrités n’en portent plus.
+- Vue d’avion, la brume s’arrête à l’horizon courbe au lieu de couvrir le bas du ciel d’une bande grise.
 - L’écume des hauts-fonds ne dessine plus de courbes de niveau ; les rivières s’évasent en arrivant à la mer.
 - Le sable reste au bord de la mer : les rives des lacs et des rivières sont herbeuses.
 - Textures moins étirées sur les facettes raides des parois.
