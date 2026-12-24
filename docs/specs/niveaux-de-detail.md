@@ -93,6 +93,7 @@ absente d'un endroit n'est pas lue.
 - Tout motif plus fin qu'un pixel s'éteint : strates, taches, crêtes. Au-delà de 1,8 km, les textures passent à une copie de 47 fois leur taille.
 - La neige vieille porte des crêtes orientées par le vent, par endroits ; elle ne fait ni flaque ni terre sombre.
 - Sur un sol blanc, l'exposition s'ouvre de 0,4 cran et la mesure est limitée à 0,9 : une image pleine de neige reste blanche.
+- De jour, à moins de 200 m du sol, la mesure peut descendre à -3,5 : aucun sous-bois noir (T046). Ailleurs elle s'arrête à -2, pour la nuit et l'espace.
 
 ## Tests
 Horizon, délestage et choix du palier : fonctions pures (`PlanetDetail`), tests d'abord. Vent, vagues, grain :

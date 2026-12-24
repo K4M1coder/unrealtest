@@ -67,6 +67,11 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
+### 2026-12-24 — Ni noir ni brûlé (T046)
+
+- Mesure dans huit milieux (`light_look.sh`, `light_shares.py`) : le noir en forêt de montagne passe de 17 à 0,2 %. Preuve `docs/preuves/T046.md`.
+- Vu en contrôlant les grottes : la pluie y tombait à l'intérieur (T255).
+
 ### 2026-12-24 — Roche au soleil et neige (T253)
 
 - Roche tachée, lits fondus, plus de trame au loin ; neige sculptée par le vent, blanche à l'image ; mousse olive. Preuve `docs/preuves/T253.md`, 161 sur 161.

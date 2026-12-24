@@ -19,6 +19,7 @@ namespace
 		TEXT("Water on the ground and leaves, 0 parched to 1 waterlogged; -1 follows the weather."));
 	TAutoConsoleVariable<float> CVarSnowExposure(TEXT("planet.SnowExposure"), 0.4f, TEXT("How far the exposure opens over a snowy country, in stops."));
 	TAutoConsoleVariable<float> CVarSnowMeter(TEXT("planet.SnowMeter"), 0.9f, TEXT("Brightest the meter goes by over a snowy country (the map: 2.5)."));
+	TAutoConsoleVariable<float> CVarShadeMeter(TEXT("planet.ShadeMeter"), -3.5f, TEXT("Darkest the meter goes by near the ground by day (the map, for night and space: -2)."));
 	TAutoConsoleVariable<float> CVarSnowCover(TEXT("planet.SnowCover"), -1.f, TEXT("Settled snow, 0 to 1; -1 follows the weather."));
 	TAutoConsoleVariable<float> CVarRelief(TEXT("planet.Relief"), 1.f, TEXT("Relief traced in the ground texture near the camera, 0 none to 1 full."), ECVF_Scalability);
 	// The cloud material of the map was tuned for a 180 m layer; these fit a planet of 100 km or more.
@@ -114,14 +115,15 @@ void UPlanetSky::FindSky()
 	Grade->Settings.bOverride_ColorSaturation = true;
 	Grade->Settings.ColorSaturation = FVector4(0.82, 0.82, 0.85, 1.0);
 	Grade->RegisterComponent();
-	SnowMeter = NewObject<UPostProcessComponent>(GetOwner());
-	SnowMeter->SetupAttachment(GetOwner()->GetRootComponent());
-	SnowMeter->bUnbound = true;
-	SnowMeter->Priority = 6.f; // over the grade: a bias replaces the one below, it does not add to it
-	SnowMeter->BlendWeight = 0.f;
-	SnowMeter->Settings.bOverride_AutoExposureBias = true;
-	SnowMeter->Settings.bOverride_AutoExposureMaxBrightness = true;
-	SnowMeter->RegisterComponent();
+	Meter = NewObject<UPostProcessComponent>(GetOwner());
+	Meter->SetupAttachment(GetOwner()->GetRootComponent());
+	Meter->bUnbound = true;
+	Meter->Priority = 6.f; // over the grade: a bias replaces the one below, it does not add to it
+	Meter->BlendWeight = 0.f;
+	Meter->Settings.bOverride_AutoExposureBias = true;
+	Meter->Settings.bOverride_AutoExposureMaxBrightness = true;
+	Meter->Settings.bOverride_AutoExposureMinBrightness = true;
+	Meter->RegisterComponent();
 }
 
 void UPlanetSky::CarryClouds(const FTransform& Motion)
@@ -155,11 +157,16 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, const
 	const float Night = Sun ? FMath::SmoothStep(0.0f, 0.18f, float(Sun->GetForwardVector().Z)) * Ground : 0.f;
 	Grade->BlendWeight = FMath::Max(Closed, Night);
 	Grade->Settings.AutoExposureBias = FMath::Lerp(0.3f, 0.65f, Night);
-	White = FMath::Lerp(White, FMath::Clamp(FMath::Max(WhiteGround, FMath::SmoothStep(0.4f, 0.8f, Soil.Snow)), 0.f, 1.f) * Ground, Blend);
-	SnowMeter->BlendWeight = White > 0.01f ? 1.f : 0.f;
-	SnowMeter->Settings.AutoExposureBias = Grade->BlendWeight * Grade->Settings.AutoExposureBias + CVarSnowExposure.GetValueOnGameThread() * White * (1.f - Night);
+	White = FMath::Lerp(White, FMath::Clamp(FMath::Max(WhiteGround, FMath::SmoothStep(0.4f, 0.8f, Soil.Snow)), 0.f, 1.f), Blend);
+	// Not Ground, which goes by the altitude above the sea: a mountain wood would be left in the dark.
+	Close = FMath::Lerp(Close, AtGround, Blend);
+	const float Day = Close * (Sun ? 1.f - FMath::SmoothStep(0.0f, 0.18f, float(Sun->GetForwardVector().Z)) : 1.f);
+	Meter->BlendWeight = Day > 0.01f ? 1.f : 0.f;
+	// The undergrowth lies below the limit that keeps the night dark: by day, let the eye open further.
+	Meter->Settings.AutoExposureMinBrightness = FMath::Lerp(-2.f, CVarShadeMeter.GetValueOnGameThread(), Day);
+	Meter->Settings.AutoExposureBias = Grade->BlendWeight * Grade->Settings.AutoExposureBias + CVarSnowExposure.GetValueOnGameThread() * White * Day;
 	// Snow that fills the picture would close the meter down: there is a limit to what it goes by.
-	SnowMeter->Settings.AutoExposureMaxBrightness = FMath::Lerp(2.5f, CVarSnowMeter.GetValueOnGameThread(), White * (1.f - Night));
+	Meter->Settings.AutoExposureMaxBrightness = FMath::Lerp(2.5f, CVarSnowMeter.GetValueOnGameThread(), White * Day);
 	// Preserve the map's exposure in daylight, even under cloud cover.
 	Grade->Settings.bOverride_LocalExposureShadowContrastScale = Night > 0.f;
 	Grade->Settings.LocalExposureShadowContrastScale = FMath::Lerp(0.65f, 0.53f, Night);

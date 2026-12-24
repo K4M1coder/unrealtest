@@ -4035,6 +4035,21 @@
    "note": "",
    "updated": "2026-12-24",
    "rev": "23869355b94db5687e2fee4b73c0390cbb0cac85"
+  },
+  {
+   "id": "T255",
+   "milestone": "M4",
+   "title": "Pas de pluie ni de neige sous un toit : grottes, ruines, camps",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B12",
+    "B8"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
   }
  ],
  "criteria": [

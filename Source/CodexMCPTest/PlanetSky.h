@@ -70,6 +70,8 @@ public:
 	float SunShare = 1.f;
 	/** How much of the ground around is white, 0 to 1 (the snow the weather laid is added to it). */
 	float WhiteGround = 0.f;
+	/** 1 with the ground at hand and the eye in the air, whatever the altitude; 0 high above it or under water. */
+	float AtGround = 0.f;
 
 	const PlanetWetness::FSurface& GroundSurface() const { return Soil; }
 	/** What the last Weather call put the surfaces through. */
@@ -112,10 +114,11 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<class UPostProcessComponent> Grade;
-	/** The meter turns a white country grey: this opens up as a photographer does on snow. */
+	/** Limits of the light meter near the ground, by day: open up on snow, which it turns grey, and under the trees. */
 	UPROPERTY()
-	TObjectPtr<class UPostProcessComponent> SnowMeter;
+	TObjectPtr<class UPostProcessComponent> Meter;
 	float White = 0.f;
+	float Close = 0.f;
 
 	UPROPERTY()
 	TObjectPtr<class UMaterialParameterCollection> Surfaces;
