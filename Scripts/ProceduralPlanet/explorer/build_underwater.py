@@ -8,6 +8,30 @@ MEL = unreal.MaterialEditingLibrary
 # Lengths in centimetres. A ray that climbs leaves the water at the surface: what is past it (sky, shore)
 # is only dimmed over the wet part of the way. What is lit under water got less light the deeper it lies.
 CODE = r'''
+// The waves gather the sun into a net of bright lines (caustics). Two nets of other sizes, crossed: no tile shows.
+struct FSunNet
+{
+    float Web(float2 uv, float t, int turns)
+    {
+        float2 p = frac(uv) * 6.28318530718 - 250.0, i = p;
+        float c = 1.0;
+        for (int n = 0; n < turns; ++n)
+        {
+            float s = t * (1.0 - 3.5 / float(n + 1));
+            i = p + float2(cos(s - i.x) + sin(s + i.y), sin(s - i.y) + cos(s + i.x));
+            c += 1.0 / length(float2(p.x / (sin(i.x + s) / 0.005), p.y / (cos(i.y + s) / 0.005)));
+        }
+        c = 1.17 - pow(c / float(turns), 1.4);
+        return saturate(pow(abs(c), 8.0));
+    }
+    float Net(float2 at, float t)
+    {
+        float a = Web(at / 330.0, t, 5);
+        float b = Web(float2(0.8 * at.x - 0.6 * at.y, 0.6 * at.x + 0.8 * at.y) / 510.0 + 0.37, t * 0.8 + 7.0, 5);
+        return lerp(min(a, b), 0.5 * (a + b), 0.4);
+    }
+};
+FSunNet Net;
 // The direction comes from the view and the length is capped: a pixel of sky has no position to speak of.
 float dist = min(length(World - Eye), 1e7);
 float rise = dot(-Toward, Up);
@@ -15,9 +39,42 @@ float depth = max(CameraDepth, 0.0);
 float wet = rise > 0.001 ? min(dist, depth / rise) : dist;
 float3 extinction = max(Absorption + Scattering, 1e-6);
 float3 through = exp(-extinction * wet);
-float3 lit = exp(-Absorption * max(depth - rise * wet, 0.0));
+float below = max(depth - rise * wet, 0.0);
+float3 lit = exp(-Absorption * below);
 // The water sends back a few percent of the sun it receives, as a dull surface of that colour would.
 float3 body = Scattering / extinction * exp(-Absorption * depth) * (Sunlight * 0.15 / 3.14159);
+[branch] if (Caustics > 0.01)
+{
+    // The sun bends as it enters; its net slides sideways with the depth.
+    float3 sun = float3(Sun.xy / 1.33, 0.0);
+    sun.z = sqrt(max(1.0 - dot(sun.xy, sun.xy), 0.1));
+    float2 lean = sun.xy / sun.z;
+    float2 way = -Toward.xy;
+    float t = Time * 0.75;
+    // On what lies in the water: sharpest from one to a few metres down, gone in the deep, on faces turned to the sun.
+    float focus = smoothstep(10.0, 110.0, below) * exp(-below / 1300.0) * exp(-wet / 3000.0) * step(dist, wet + 1.0);
+    [branch] if (focus > 0.01)
+    {
+        float facing = saturate(dot(normalize(Normal.xyz), sun) * 1.4);
+        float net = Net.Net(EyeAt.xy + way * wet + lean * below, t);
+        lit *= 1.0 + Caustics * focus * facing * (net * 4.0 - 0.6);
+    }
+    // In the water itself: shafts of light, brightest towards the sun.
+    float reach = min(wet, 2400.0);
+    float start = InterleavedGradientNoise(Parameters.SvPosition.xy, View.StateFrameIndexMod8);
+    float shafts = 0.0, weight = 0.0;
+    for (int k = 0; k < 20; ++k)
+    {
+        float s = (k + start) / 20.0 * reach;
+        float under = max(depth - rise * s, 0.0);
+        float w = exp(-under / 1500.0 - extinction.g * s);
+        shafts += w * Net.Web((EyeAt.xy + way * s + lean * under) / 640.0, t * 0.5, 3);
+        weight += w;
+    }
+    shafts /= max(weight, 1e-4);
+    float towards = pow(saturate(dot(-Toward, sun) * 0.5 + 0.5), 3.0);
+    body *= max(1.0 + Caustics * exp(-depth / 2000.0) * (0.25 + 1.75 * towards) * (shafts * 4.0 - 0.8), 0.35);
+}
 return Scene.rgb * lit * through + body * (1.0 - through);
 '''
 
@@ -59,6 +116,12 @@ inputs = {
     'Scattering': (vector('Scattering', (0.00006, 0.00016, 0.0002, 0), 450), ''),
     'CameraDepth': (scalar('CameraDepth', 100.0, 650), ''),
     'Sunlight': (scalar('Sunlight', 8.0, 750), ''),
+    'Sun': (vector('Sun', (0, 0, 1, 0), 850), ''),
+    'EyeAt': (vector('EyeAt', (0, 0, 0, 0), 1050), ''),
+    'Caustics': (scalar('Caustics', 0.0, 1250), ''),
+    'Time': (node(unreal.MaterialExpressionTime, -700, 1350), ''),
+    'Normal': (node(unreal.MaterialExpressionSceneTexture, -700, 1450,
+                    scene_texture_id=unreal.SceneTextureId.PPI_WORLD_NORMAL), 'Color'),
 }
 pins = []
 for name in inputs:

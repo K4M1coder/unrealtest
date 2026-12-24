@@ -3,10 +3,10 @@
 #include "CoreMinimal.h"
 #include "PlanetShape.h"
 
-/** Things drifting in the air around the viewer: pollen, falling leaves, snow flakes, rain drops. */
+/** Things drifting in the air around the viewer: pollen, falling leaves, snow flakes, rain drops; under water, the fine debris of the sea. */
 namespace PlanetMotes
 {
-	enum class EKind : uint8 { None, Pollen, Leaves, Snow, Rain };
+	enum class EKind : uint8 { None, Pollen, Leaves, Snow, Rain, Marine };
 
 	/** Falling weather uses them all, what drifts on a fair day only half. */
 	constexpr int32 Count = 1800;

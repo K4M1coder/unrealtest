@@ -128,7 +128,7 @@ private:
 	void UpdateAmbience(const FVector& Eye, bool bEyeUnder, const APlayerController* PC);
 	UPROPERTY()
 	TObjectPtr<class UPlanetAmbience> Ambience;
-	void UpdateMotes(const FVector& Eye, uint8 Biome, bool bInAir, float HeightAboveGround, float Rain, float Snow);
+	void UpdateMotes(const FVector& Eye, uint8 Biome, bool bInAir, float HeightAboveGround, float Rain, float Snow, float Depth);
 	UPROPERTY()
 	TObjectPtr<class UPlanetSky> Sky;
 	UPROPERTY()

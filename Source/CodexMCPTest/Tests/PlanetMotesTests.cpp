@@ -27,6 +27,14 @@ bool FPlanetMotesTest::RunTest(const FString&)
 	}
 	TestTrue(TEXT("snow falls"), Fell > Count * 0.9);
 	TestTrue(TEXT("motes belong to the world, not to the camera"), Stayed > Count * 0.9);
+	// The debris of the sea hangs: a hand's breadth in a second at the most, never the pace of rain.
+	double Fastest = 0.0;
+	for (int32 i = 0; i < 200; ++i)
+	{
+		const FVector A = Position(EKind::Marine, i, 5.0, Eye, Wind * 0.03), B = Position(EKind::Marine, i, 6.0, Eye, Wind * 0.03);
+		if (FVector::Dist(A, B) < HalfHeight) Fastest = FMath::Max(Fastest, FVector::Dist(A, B));
+	}
+	TestTrue(FString::Printf(TEXT("the debris of the sea drifts slowly (%.0f cm/s)"), Fastest), Fastest > 0.5 && Fastest < 30.0);
 	return true;
 }
 

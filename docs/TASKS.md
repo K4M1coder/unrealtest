@@ -192,7 +192,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T073 · Orbite : planète lisible et atmosphère en EVA — A5
 - [x] T078 · Eau transparente à turbidité variable — G8
 - [ ] T123 · Prises de vue rejouables (Sequencer, Movie Render Queue) pour le contrôle visuel — F12, A7
-- [ ] T154 · Caustiques près de la surface (terme dans le matériau du terrain, mesuré) — A6, A8 (après T034)
+- [~] T154 · Caustiques près de la surface (terme dans le matériau du terrain, mesuré) — A6, A8 (après T034) **[claude]**
 - [ ] T155 · Cheveux qui flottent visibles sous l’eau : les mèches ne sont pas dans la profondeur, la passe les efface (cartes rigides en attendant) — A5
 - [x] T156 · La pellicule mouillée recouvre les particules de pluie et de neige (matériau gris, erreurs en boucle) — A8
 - [~] T198 · Blocage rare de la carte graphique au demarrage du paquet (DXGI_ERROR_DEVICE_HUNG, GPUSkinCache, image 1) : 1 lancement sur 12 le 20/12, pilote Intel 32.0.101.8805 ; a reproduire en serie — E15, E5 **[claude]**

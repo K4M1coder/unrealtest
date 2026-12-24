@@ -48,6 +48,9 @@ La couleur et la transparence de l’eau dépendent du lieu et de l’épaisseur
 | lac | vert sombre | 3 à 8 m |
 | marais | vert ou brun boueux, presque opaque | moins de 1 m |
 
+**Lumière sous l'eau** (T154) : les vagues concentrent le soleil en un réseau mouvant sur ce qui baigne dans l'eau, net d'un à quelques mètres de fond,
+éteint vers 30 m ; des rayons suivent le soleil dans l'eau. Nuages et soleil rasant les effacent. De fins débris dérivent avec la mer, sous la surface.
+
 La même règle sert à la surface vue d’en haut et à la vue sous l’eau. Testé : la visibilité de chaque lieu.
 D'un lieu à l'autre la teinte change en continu : aucune marche, même au bord d'un marais (testé).
 La teinte des marais s'arrête à la côte : au large l'eau garde sa couleur de mer (T241, testé). La lumière du soleil diffusée dans l'eau s'éteint

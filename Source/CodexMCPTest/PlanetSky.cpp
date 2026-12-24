@@ -63,6 +63,11 @@ double PlanetFog::Share(const FStand& Stand)
 	return 1.0 - FMath::SmoothStep(0.5 * Ceiling, Ceiling, Stand.Altitude);
 }
 
+FVector UPlanetSky::ToSun() const
+{
+	return Sun ? -Sun->GetForwardVector() : FVector::UpVector;
+}
+
 void UPlanetSky::FindSky()
 {
 	bSearched = true;

@@ -11,9 +11,10 @@ Revue du titulaire, à traiter avant le reste de L5. Faites : T235 (animaux à r
 T243 (vaisseau hors cadre pendant la montée), T244 (VTOL et six axes, lecture des commandes dans `docs/specs/conduite-vehicules.md`), T245 (jets
 de plasma et traînée), T238 et T239 (vallées et courant des rivières). T240 (vent à 150 m, tout arbre
 finit par tomber, bois mort destructible), T241 (océan sans tache ni ligne droite), T242 (trois étages de nuages, `docs/specs/nuages.md`). T246 (marais et chenaux vus
-d'avion). La revue est close, paquet refait le 24 à 13 h avec tout cela. Depuis, hors du paquet : T247 (ombre des nuages), T248 (écume et
+d'avion). La revue est close. Aussi faites, et dans le paquet du 24 à 16 h 31 (`gait` et `transitions` réussis, 0 erreur) : T247 (ombre des nuages), T248 (écume et
 embruns), T249 (sol sec qui ne luit plus), T250 (véhicules jamais posés sur le point d'arrivée), T251 (écume et sable en
-mouvement), T252 (sol sans motif répété ni plaque). **Suite** : L5, critères à 3, puis paquet à refaire.
+mouvement), T252 (sol sans motif répété ni plaque). Hors du paquet : T154 (caustiques, rayons et débris sous l'eau).
+**Suite** : L5, critères à 3 (roche de près au soleil, creux de la neige), puis paquet à refaire.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin.
 
 ### Relais du 23 décembre
@@ -43,6 +44,7 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 
 ### Pièges
 
+- Photos sous l'eau : ne pas masquer le personnage, la passe sous-marine et les débris y sont attachés et disparaissent avec lui.
 - Photos à soleil figé (`planet.Sun 0`) : une ombre périmée peut rester en rangées de points sur le sol. Vérifier avec le soleil en marche avant d'accuser le matériau.
 - Matériau de l'océan : jamais de `VertexInterpolator` sur la hauteur de l'eau. Les passes de profondeur et de couleur divergent et la mer disparaît par plaques.
 - `delete_all_material_expressions` arrête le moteur sur `M_Drift` (assertion `!IsRooted`) : mettre le matériau à jour sur place.

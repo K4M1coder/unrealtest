@@ -21,7 +21,7 @@ namespace PlanetMotes
 
 	double FallSpeed(EKind Kind)
 	{
-		return Kind == EKind::Rain ? 850.0 : Kind == EKind::Snow ? 70.0 : Kind == EKind::Leaves ? 90.0 : 6.0;
+		return Kind == EKind::Rain ? 850.0 : Kind == EKind::Snow ? 70.0 : Kind == EKind::Leaves ? 90.0 : Kind == EKind::Marine ? 0.8 : 6.0;
 	}
 
 	FVector Position(EKind Kind, int32 Index, double Time, const FVector& Eye, const FVector& Wind)
@@ -34,7 +34,7 @@ namespace PlanetMotes
 
 		// How fast each kind falls and how much it flutters, cm/s and cm.
 		const double Fall = FallSpeed(Kind);
-		const double Flutter = Kind == EKind::Rain ? 0.0 : Kind == EKind::Snow ? 14.0 : Kind == EKind::Leaves ? 35.0 : 22.0;
+		const double Flutter = Kind == EKind::Rain ? 0.0 : Kind == EKind::Snow ? 14.0 : Kind == EKind::Leaves ? 35.0 : Kind == EKind::Marine ? 9.0 : 22.0;
 		const FVector Drift = (Wind * WindDrag - FVector(0.0, 0.0, Fall)) * (Own * Time);
 		const FVector Sway(FMath::Sin(Time * Own * 1.3 + Turn), FMath::Cos(Time * Own * 0.9 + Turn), 0.4 * FMath::Sin(Time * 2.1 * Own + Turn));
 

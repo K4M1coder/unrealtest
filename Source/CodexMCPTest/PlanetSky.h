@@ -60,6 +60,8 @@ public:
 
 	/** Sun light reaching the ground now, in the sun's own unit: what lights anything that has no shading. */
 	float Illuminance() const { return SunIntensity * Daylight; }
+	/** Towards the sun. */
+	FVector ToSun() const;
 
 	/** The world has just been turned or brought back: the clouds go with it, in this very frame. */
 	void CarryClouds(const FTransform& Motion);

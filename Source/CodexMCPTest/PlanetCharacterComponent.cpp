@@ -63,6 +63,7 @@ APlayerController* UPlanetCharacterComponent::GetPlayer() const { return GetWorl
 static TAutoConsoleVariable<int32> CVarInfo(TEXT("planet.Info"), 0, TEXT("1 shows the information panel (key I)."));
 static TAutoConsoleVariable<int32> CVarWeather(TEXT("planet.Weather"), -1, TEXT("-1 weather of the planet, 0 clear, 1 rain, 2 snow, 3 fog."));
 
+static TAutoConsoleVariable<int32> CVarCaustics(TEXT("planet.Caustics"), 1, TEXT("1: the waves gather the sun into a moving net on the sea bed and into shafts of light."));
 static TAutoConsoleVariable<int32> CVarMotes(TEXT("planet.Motes"), 1, TEXT("Airborne specks: pollen, leaves, snow."));
 
 static TAutoConsoleVariable<int32> CVarHairSimulation(TEXT("planet.HairSimulation"), 1,
@@ -1400,6 +1401,12 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 		WaterView->SetVectorParameterValue(TEXT("Up"), FLinearColor(FVector3f(Planet->UpAt(Eye))));
 		WaterView->SetScalarParameterValue(TEXT("CameraDepth"), float(Planet->SeaHeightAt(Eye) - Planet->AltitudeAt(Eye)));
 		WaterView->SetScalarParameterValue(TEXT("Sunlight"), Sky->Illuminance());
+		const FVector ToSun = Sky->ToSun();
+		WaterView->SetVectorParameterValue(TEXT("Sun"), FLinearColor(FVector3f(ToSun)));
+		WaterView->SetVectorParameterValue(TEXT("EyeAt"), FLinearColor(FVector3f(Eye)));
+		// Clouds spread the light: no net without a sun, nor when it only grazes the sea.
+		const float Direct = (1.f - 0.9f * Sky->Shown().Cloud) * float(FMath::SmoothStep(0.05, 0.35, FVector::DotProduct(ToSun, Planet->UpAt(Eye))));
+		WaterView->SetScalarParameterValue(TEXT("Caustics"), CVarCaustics.GetValueOnGameThread() != 0 ? Direct : 0.f);
 	}
 
 	if (!Drift)
@@ -1410,10 +1417,11 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	Drift->Show(*Planet, Eye, Around.Biome, Around.Medium == PlanetHair::EMedium::Air && Shape.HasAir(),
 		PlanetWaves::Wind(GetWorld()->GetTimeSeconds()), Sky->Shown().Rain);
 
-	UpdateMotes(Eye, uint8(Around.Biome), Around.Medium == PlanetHair::EMedium::Air && Shape.HasAir(), Height, Sky->Shown().Rain, Sky->Shown().Snow);
+	UpdateMotes(Eye, uint8(Around.Biome), Around.Medium == PlanetHair::EMedium::Air && Shape.HasAir(), Height, Sky->Shown().Rain, Sky->Shown().Snow,
+		bEyeUnder ? float(Planet->SeaHeightAt(Eye) - Planet->AltitudeAt(Eye)) : 0.f);
 }
 
-void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, bool bInAir, float HeightAboveGround, float Rain, float Snow)
+void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, bool bInAir, float HeightAboveGround, float Rain, float Snow, float Depth)
 {
 	using namespace PlanetMotes;
 	if (!Motes)
@@ -1441,26 +1449,29 @@ void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, boo
 
 	// Falling weather takes over from what usually drifts in this biome.
 	const EKind Here = Rain > 0.15f ? EKind::Rain : Snow > 0.15f ? EKind::Snow : KindFor(EPlanetBiome(Biome));
-	const EKind Kind = CVarMotes.GetValueOnGameThread() != 0 && bInAir && HeightAboveGround < 3000.f ? Here : EKind::None;
+	const EKind Kind = CVarMotes.GetValueOnGameThread() == 0 ? EKind::None : Depth > 0.f ? EKind::Marine : bInAir && HeightAboveGround < 3000.f ? Here : EKind::None;
 	Motes->SetVisibility(Kind != EKind::None);
 	if (Kind == EKind::None) return;
 
 	// Size of the unit plane (1 m) and colour of each kind.
-	const float Size = Kind == EKind::Leaves ? 0.045f : Kind == EKind::Snow ? 0.032f : Kind == EKind::Rain ? 0.008f : 0.014f;
+	const float Size = Kind == EKind::Leaves ? 0.045f : Kind == EKind::Snow ? 0.032f : Kind == EKind::Rain ? 0.008f : Kind == EKind::Marine ? 0.013f : 0.014f;
 	const FLinearColor Colour = Kind == EKind::Leaves ? FLinearColor(0.09f, 0.07f, 0.015f)
 		: Kind == EKind::Snow ? FLinearColor(0.85f, 0.87f, 0.9f)
-		: Kind == EKind::Rain ? FLinearColor(0.45f, 0.5f, 0.56f) : FLinearColor(0.75f, 0.65f, 0.25f);
+		: Kind == EKind::Rain ? FLinearColor(0.45f, 0.5f, 0.56f) : Kind == EKind::Marine ? FLinearColor(0.8f, 0.8f, 0.7f) : FLinearColor(0.75f, 0.65f, 0.25f);
 	MoteMaterial->SetVectorParameterValue(TEXT("Colour"), Colour);
 
 	const double Time = GetWorld()->GetTimeSeconds();
-	const FVector Wind = PlanetWaves::Wind(Time);
+	// The sea carries its specks far slower than the wind does.
+	const FVector Wind = PlanetWaves::Wind(Time) * (Kind == EKind::Marine ? 0.03 : 1.0);
+	const double Clear = Kind == EKind::Marine ? 60.0 : Clearance;
 	TArray<FTransform> Transforms;
 	Transforms.Reserve(Count);
-	const bool bFalling = Kind == EKind::Rain || Kind == EKind::Snow;
+	const bool bFalling = Kind == EKind::Rain || Kind == EKind::Snow || Kind == EKind::Marine;
 	for (int32 i = 0; i < Count; ++i)
 	{
 		const FVector Place = Position(Kind, i, Time, Eye, Wind);
-		if ((!bFalling && i >= Count / 2) || FVector::DistSquared(Place, Eye) < FMath::Square(Clearance))
+		if ((!bFalling && i >= Count / 2) || FVector::DistSquared(Place, Eye) < FMath::Square(Clear)
+			|| (Kind == EKind::Marine && Place.Z - Eye.Z > Depth - 20.0))
 		{
 			Transforms.Emplace(FQuat::Identity, Place, FVector::ZeroVector);
 			continue;
@@ -1468,7 +1479,9 @@ void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, boo
 		const float Spin = float(Time) * (40.f + i % 90) + i * 37.f;
 		// Leaves are narrower than long; rain draws upright streaks, the others tumble.
 		const bool bStreak = Kind == EKind::Rain;
-		const FVector Scale(bStreak ? 0.45f : Size, Kind == EKind::Leaves ? Size * 0.55f : Size, Size);
+		// Under water, many fine grains and a few flakes.
+		const float Own = Kind == EKind::Marine ? Size * (0.35f + 0.9f * FMath::Pow(float(i % 97) / 96.f, 4.f)) : Size;
+		const FVector Scale(bStreak ? 0.45f : Own, Kind == EKind::Leaves ? Size * 0.55f : Own, Own);
 		const FRotator Turn = bStreak ? FRotator(90.f, i * 53.f, 0.f) : FRotator(Spin, i * 53.f, Spin * 0.6f);
 		Transforms.Emplace(Turn, Place, Scale);
 	}
