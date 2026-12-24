@@ -4084,6 +4084,20 @@
    "note": "",
    "updated": "2026-12-24",
    "rev": "9e0efa805d3cf529ab489370fc107c926ece0064"
+  },
+  {
+   "id": "T258",
+   "milestone": "M4",
+   "title": "Grottes de formes variées : salles, largeurs, pente et tracé selon la graine",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "B12"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
   }
  ],
  "criteria": [

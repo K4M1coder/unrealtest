@@ -3,7 +3,7 @@
 # No -AgentMode here: it adds -RenderOffScreen and the frame times triple (walk 21 ms to 75 ms, measured 2026-12-19).
 set -eu
 export MSYS_NO_PATHCONV=1
-export DAYLIGHT=${DAYLIGHT:-} RAIN=${RAIN:-} SOAK=${SOAK:-} STREAM=${STREAM:-} COST=${COST:-}
+export DAYLIGHT=${DAYLIGHT:-} RAIN=${RAIN:-} SOAK=${SOAK:-} STREAM=${STREAM:-} COST=${COST:-} CAVE_LAND=${CAVE_LAND:-}
 export PERF_RADIUS=${1:-10000000}
 
 export PERF_NAME=cave

@@ -2,7 +2,8 @@
 ground the player gets, and takes pictures of the mouth, the tunnel and the chamber. Run: sh Scripts/agent/cave_look.sh;
 pictures in Saved/Screenshots, figures in Saved/cave_<r>.json. DAYLIGHT=1 puts the sun over the site (pictures only).
 RAIN=1 makes it rain, SOAK=0..1 sets the rain sunk into the hill, COST=1 only times the frames outside, by the
-first chamber and at the far end, and takes a close series of the fall. STREAM=1 goes to a cave with a stream
+first chamber and at the far end, and takes a close series of the fall. CAVE_LAND=Marsh takes the cave
+nearest to that country. STREAM=1 goes to a cave with a stream
 and looks at its fall, its run and its sink instead."""
 import os, sys
 import unreal
@@ -20,6 +21,9 @@ def scenario():
     comp = pawn.get_components_by_class(unreal.PlanetCharacterComponent)[0]
     planet = unreal.GameplayStatics.get_all_actors_of_class(w, unreal.ProceduralPlanet)[0]
     yield 20.0
+    if os.environ.get('CAVE_LAND'):   # the cave nearest to another country than the landing site
+        comp.teleport_to_direction(planet.find_biome(os.environ['CAVE_LAND']).normal())
+        yield 12.0
     mouth = planet.site_point(pawn.get_actor_location(), 'river cave' if os.environ.get('STREAM') else 'cave', -500.0, 0.0)
     C.results['found'] = mouth.length() > 1.0
     C.save()
