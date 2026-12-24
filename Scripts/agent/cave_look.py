@@ -1,7 +1,8 @@
 """Caves (B12): goes to the nearest cave, walks in from outside to the far end with the stick, notes how deep under the
 ground the player gets, and takes pictures of the mouth, the tunnel and the chamber. Run: sh Scripts/agent/cave_look.sh;
 pictures in Saved/Screenshots, figures in Saved/cave_<r>.json. DAYLIGHT=1 puts the sun over the site (pictures only).
-RAIN=1 makes it rain, SOAK=0..1 sets the rain sunk into the hill, STREAM=1 goes to a cave with a stream
+RAIN=1 makes it rain, SOAK=0..1 sets the rain sunk into the hill, COST=1 only times the frames outside, by the
+first chamber and at the far end, and takes a close series of the fall. STREAM=1 goes to a cave with a stream
 and looks at its fall, its run and its sink instead."""
 import os, sys
 import unreal
@@ -71,6 +72,33 @@ def scenario():
         q = planet.site_point(me(), 'cave', -1000.0, 350.0)
         return q + (q - centre).normal() * 330.0
 
+    if os.environ.get('COST'):
+        def timed(name, eye, aim, seconds=5.0):
+            pc.set_view_target_with_blend(cam, 0.0)
+            view(eye, aim)
+            yield 3.0
+            first = len(C.frames)
+            yield seconds
+            spent = sorted(dt * 1000.0 for _, dt in C.frames[first:])
+            C.results.setdefault('ms', {})[name] = {'median': round(spent[len(spent) // 2], 2), 'p99': round(spent[int(len(spent) * 0.99)], 2), 'frames': len(spent)}
+            C.save()
+        def fall_eye():
+            return planet.cave_point(me(), 2600.0, 150.0)
+        def fall_aim():
+            return planet.cave_stream_point(me(), 2750.0) + unreal.Vector(0.0, 0.0, 120.0)
+        wet = planet.cave_stream_point(me(), 2750.0).length() > 1.0
+        for turn in range(2):
+            yield from timed('outside_%d' % turn, outside(), planet.cave_point(me(), 500.0, 150.0))
+            yield from timed('chamber_%d' % turn, planet.cave_point(me(), 2300.0, 170.0), fall_aim() if wet else planet.cave_point(me(), 3300.0, 120.0))
+            yield from timed('far_%d' % turn, planet.cave_point(me(), 4700.0, 170.0), planet.cave_point(me(), 5700.0, 60.0))
+        if wet:
+            for _ in range(8):
+                view(fall_eye(), fall_aim())
+                unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
+                yield 0.05
+            yield 2.0
+        unreal.SystemLibrary.execute_console_command(w, 'quit')
+        return
     yield from shoot(outside, lambda: planet.cave_point(me(), 500.0, 150.0))
     track = []
     C.results['track'] = track
