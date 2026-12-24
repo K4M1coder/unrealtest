@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**167 / 246 tâches vérifiées.**
+**169 / 246 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
 | M2 | Déplacements (Apex, escalade, plongée) | 15 / 31 |
 | M3 | Véhicules, orbite et EVA | 9 / 13 |
-| M4 | Richesse des environnements | 29 / 41 |
+| M4 | Richesse des environnements | 31 / 41 |
 | M5 | Rendu photoréaliste | 7 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
@@ -163,8 +163,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T237 · Animaux terrestres inclinés selon la pente : plus de patte en l'air ni enfoncée — G13
 - [x] T238 · Rivières posées dans une vraie vallée : rives en pente douce, plage de galets, végétation de bord, sans tranchée ni dents de scie (R111) — B11
 - [x] T239 · Courant des rivières : l'eau coule vers l'aval, à l'image comme pour le nageur, vérifié sur film (R111) — B11
-- [~] T240 · Tous les arbres bougent au vent et peuvent être abattus : inventaire espèce par espèce, proches et lointains (R112) — B5, D15 **[claude]**
-- [~] T241 · Taches sur l'océan vu en altitude : trouver la cause et la supprimer (R113, suite de T170) — A5 **[claude]**
+- [x] T240 · Tous les arbres bougent au vent et peuvent être abattus : inventaire espèce par espèce, proches et lointains (R112) — B5, D15
+- [x] T241 · Taches sur l'océan vu en altitude : trouver la cause et la supprimer (R113, suite de T170) — A5
 - [ ] T242 · Plusieurs couches de nuages : bas, moyens et hauts (cirrus), qui varient avec la météo et se traversent en vol (R114) — A4
 - [x] T243 · Montée hors de l'atmosphère : le vaisseau reste dans l'image d'un bout à l'autre (R116) — D7
 - [x] T244 · Vaisseau : mode VTOL (décollage, stationnaire, translation, atterrissage, transition) et mode vol à six axes, dans l'air et dans l'espace (R117) — D7
