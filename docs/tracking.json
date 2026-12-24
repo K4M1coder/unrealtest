@@ -4854,8 +4854,8 @@
   {
    "id": "D15",
    "text": "Contact avec les arbres pour tous les véhicules : les cimes freinent et déséquilibrent selon l’épaisseur et le nombre, les petits troncs sont abattus, un tronc trop gros ou un bois trop dense écrase le véhicule ; décollage et atterrissage demandent une bande dégagée assez longue",
-   "score": 1,
-   "proof": "signalé par le titulaire le 2026-12-24 : certains arbres indestructibles ; T240"
+   "score": 2,
+   "proof": "docs/preuves/T240.md : tout arbre finit par tomber, bois mort destructible, dans le paquet du 24 a 23 h 19 ; T218 arbre abattu en voiture"
   },
   {
    "id": "F14",
@@ -4960,7 +4960,7 @@
   },
   {
    "date": "2026-12-24",
-   "got": 108,
+   "got": 109,
    "total": 121
   }
  ]

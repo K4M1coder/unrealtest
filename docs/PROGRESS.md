@@ -17,8 +17,8 @@ mouvement), T252 (sol sans motif répété ni plaque). T154 et T254 (lumière so
 (roche et neige). A1 et A6 à 3. T255 à T257 (grottes sans pluie, sombres, humides selon le lieu et la
 météo, sans vent ; ruisseau et cascade dans certaines), dans le paquet aussi, comme T046. T258 (formes des grottes, brouillard) aussi.
 T259 (cheveux opaques sous la pluie, `docs/preuves/T259.md`) et T260 (brume de pluie sur tout le ciel) : dans le paquet du 24 à 21 h 21 (168 essais, deux scénarios réussis, 0 erreur).
-T261 (couleur de l'herbe, `docs/preuves/T261.md`), pas encore dans le paquet. T262 (sous-bois enneigé, ciel de jour) et T263 (cheveux devant poussière, neige
-soufflée, fumée) : faites, pas encore dans le paquet. **Suite** : les autres critères de L5. A2 à 3.
+T261 (couleur de l'herbe, `docs/preuves/T261.md`), T262 (sous-bois enneigé, ciel de jour) et T263 (cheveux devant poussière, neige
+soufflée, fumée) : dans le paquet du 24 à 23 h 19 (168 essais, deux scénarios réussis, 0 erreur). **Suite** : les autres critères de L5. A2 à 3.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin. Une DEMANDE d'un autre agent passe avant
 notre créneau suivant (R119) : prendre les créneaux avec `Scripts/agent/slot.py`.
 
