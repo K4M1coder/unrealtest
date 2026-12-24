@@ -12,7 +12,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
 | A1 | Matériaux PBR sans répétition visible à 2 m comme à 200 m (triplanaire multi-échelle, normales) | 3 | docs/preuves/T252.md et T253.md : prairie, forêt, désert, roche, neige et glacier à 1,7, 15 et 120 m, sans répétition visible ; volcans et lunes non revus |
-| A2 | Lumen (GI et reflets) et ombres virtuelles actifs, aucune zone noire ou brûlée | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
+| A2 | Lumen (GI et reflets) et ombres virtuelles actifs, aucune zone noire ou brûlée | 3 | docs/preuves/T046.md : huit milieux, deux soleils, deux directions ; noir au plus 3 % (contre-jour), brûlé au plus 0,1 % ; Lumen et ombres virtuelles actifs |
 | A3 | Exposition et étalonnage « caméra réelle » (contraste local, flou de mouvement, vignettage discret) | 2 | 9eea633, camera_look.sh sortie 0 sur rayon 100 km. Sol, ciel, retour et rotation 55 deg/s. Volume actif EV -2 à 2,5, vignette 0,3, flou 0,2 qualité 3, contraste local 0,8/0,65. docs/preuves/T220_camera.jpg et .json |
 | A4 | Ciel physique, nuages volumétriques, perspective atmosphérique cohérents du sol à l'orbite | 3 | docs/preuves/T242.md, T247.md : trois etages de nuages selon la meteo, ombre au sol (0,06 ms), montee sans cassure de 3 m a 40 km, neuf types de mondes verifies |
 | A5 | Eau crédible vue de dessus (vagues, profondeur, écume) | 2 | T241 (docs/preuves/T241.md) : ocean sans tache ni ligne droite ; T246 (docs/preuves/T246.md) : marais et chenaux vus d'avion ; reste : dents au bord des chenaux, autre planete |

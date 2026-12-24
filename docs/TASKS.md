@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**180 / 255 tâches vérifiées.**
+**181 / 255 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -13,7 +13,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M2 | Déplacements (Apex, escalade, plongée) | 15 / 31 |
 | M3 | Véhicules, orbite et EVA | 9 / 13 |
 | M4 | Richesse des environnements | 41 / 50 |
-| M5 | Rendu photoréaliste | 8 / 18 |
+| M5 | Rendu photoréaliste | 9 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
@@ -178,7 +178,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T252 · Sol sans motif répété, à nu, vu à 2, 20 et 200 m sur cinq terrains — A1, A8
 - [x] T253 · Roche de près au soleil et neige façonnée par le vent, sans creux répétés — A1, A8, B13
 - [x] T254 · Sous l'eau : ciel vu dans la fenêtre de Snell, débris visibles — A6
-- [ ] T255 · Pas de pluie ni de neige sous un toit : grottes, ruines, camps — B12, B8
+- [~] T255 · Pas de pluie ni de neige sous un toit : grottes, ruines, camps — B12, B8 **[claude]**
 
 ## M5 — Rendu photoréaliste
 
@@ -187,7 +187,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T033 · Eau : réflexions, réfraction, rivage — A5 (après T031)
 - [x] T034 · Rendu sous-marin — A6 (après T016)
 - [x] T035 · Chasse aux défauts : LOD, apparitions, objets flottants, scintillement — A7 (après T009)
-- [~] T046 · Neige trop brûlée et nuages granuleux — A2, A3, A4 **[claude]**
+- [x] T046 · Neige trop brûlée et nuages granuleux — A2, A3, A4
 - [ ] T050 · Vagues partagées mer/sable et sable mouillé, grain dans le matériau — A5, A8 (après T049)
 - [ ] T051 · Champ de vent unique : herbe, arbres, rafales sur les pentes — B5, B10 (après T049)
 - [ ] T071 · Revoir l’ombrage de l’eau (Single Layer Water, profondeur, écume de rivage) — A5
