@@ -7,7 +7,7 @@ L0 à L4 atteints. **Lot en cours : L5** (finition, 98 critères à 3), puis L6 
 
 ### Relais du 23 décembre
 
-T229 et T230 faites : plus de planète de 3 km, documentation dans le même commit que le code. T017, T023, T039, T045 closes. T198 : défragmentation de la mémoire vidéo coupée par défaut, nouveau paquet et 36 démarrages sur 36 (docs/preuves/T198_blocage_gpu.md) ; cause probable, pas prouvée, la tâche reste ouverte. T231, T193, T195, T172, T232, T032 et T233 closes le 24. T234 aussi ; paquet refait le 24, scénarios réussis. Ensuite : L5. T213 à T215 (véhicules contre arbres, D15) faites le 24 ; T216 aussi, paquet refait (a2b7d73). D15 passe de 0 à 2. Suite : T200, plantage rare.
+T229 et T230 faites : plus de planète de 3 km, documentation dans le même commit que le code. T017, T023, T039, T045 closes. T198 : défragmentation de la mémoire vidéo coupée par défaut, nouveau paquet et 36 démarrages sur 36 (docs/preuves/T198_blocage_gpu.md) ; cause probable, pas prouvée, la tâche reste ouverte. T231, T193, T195, T172, T232, T032 et T233 closes le 24. T234 aussi ; paquet refait le 24, scénarios réussis. Ensuite : L5. T213 à T215 (véhicules contre arbres, D15) faites le 24 ; T216 aussi, paquet refait (a2b7d73). D15 passe de 0 à 2. T200 (plantage rare) en attente : cinq causes écartées, cause non établie, les rapports de plantage gardent maintenant l'état du personnage (docs/preuves/T200.md). Suite : L5.
 
 Claude a repris T032 de Codex, coupé par un redémarrage le 22 à 23 h 46. Relief en mouvement vérifié sur trois sols (docs/preuves/T032.md). Coût du relief : 0,11 ms (planet.Relief). Suite de T032 : pentes et frontières entre couches.
 
@@ -52,6 +52,11 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. Le lanceur désactive `ExternalGPUStatistics` pendant les scénarios : cela évite les erreurs de metrics streamer malgré `r.GPUStatistics=0` dans le paquet. gait PID 24736, 541 images, sortie 0, zéro erreur ; transitions PID 38512, 1301 images, sortie 0, zéro erreur. Voir `Saved/Package/scenarios.txt`. E15 à 3. T198 reste ouverte : deux démarrages propres ne remplacent pas la série de reproduction du DXGI_ERROR_DEVICE_HUNG.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-24 — T200 : plantage rare, enquête et relevé dans les rapports
+
+Cause non établie. Écartés : durée nulle, variable sans valeur du moteur (notre réglage ne la touche pas), impacts au sol invalides (4,5 millions
+de balayages, aucun), carreaux dégénérés. `PlanetPoseTrace` écrit l'état du personnage dans chaque rapport de plantage. 144 essais réussis.
 
 ### 2026-12-24 — T213, T214, T215, véhicules contre arbres
 

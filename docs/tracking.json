@@ -3178,7 +3178,7 @@
    "id": "T200",
    "milestone": "M5",
    "title": "Plantage rare a l'arret : AnimationWarping FootPlacement, PelvisTransformCS.ContainsNaN (4 fois du 17 au 20/12, personnage immobile) ; une heure simulee sans le reproduire (idle_soak.sh)",
-   "status": "doing",
+   "status": "blocked",
    "agent": "claude",
    "criteria": [
     "E15",
@@ -3186,7 +3186,7 @@
    ],
    "depends": [],
    "proof": "",
-   "note": "",
+   "note": "Cause non etablie, plus revu depuis le 20/12. Cinq causes ecartees ; la trace PlanetPose dans le prochain rapport de plantage doit trancher (docs/preuves/T200.md)",
    "updated": "2026-12-24"
   },
   {

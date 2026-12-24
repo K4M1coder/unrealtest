@@ -465,6 +465,9 @@ public:
 	/** Ground free ahead of a craft for it to take off or land: X clear length, Y needed, m; X -1: nothing in the way. */
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	FVector2D GetStrip(const APlanetCraft* Craft) const;
+	/** Casts the foot sweeps of the animation at random within a distance, cm, and counts the invalid hits (T200). For scripts. */
+	UFUNCTION(BlueprintCallable, Category = "Planet")
+	int32 AuditFootSweeps(FVector World, double Within, int32 Count) const;
 	/** World place of the last tree felled (zero if none yet). */
 	UFUNCTION(BlueprintPure, Category = "Planet")
 	FVector GetLastFelledLocation() const { return Felled.Num() ? GetActorTransform().TransformPositionNoScale(Felled.Last().Stood.GetLocation()) : FVector::ZeroVector; }

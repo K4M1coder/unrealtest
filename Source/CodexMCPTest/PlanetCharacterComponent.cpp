@@ -4,6 +4,7 @@
 #include "GroomBindingAsset.h"
 #include "GroomComponent.h"
 #include "PlanetHair.h"
+#include "PlanetPoseTrace.h"
 #include "PlanetOutfitView.h"
 #include "PlanetAmbience.h"
 #include "PlanetMotes.h"
@@ -1128,6 +1129,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	ACharacter* Character = GetCharacter();
 	APlayerController* PC = GetPlayer();
 	if (!Character || !PC || !Planet) return;
+	PlanetPoseTrace::Record(*Character, DeltaTime, Planet->GetRecenterCount());
 
 	if (!bPlaced)
 	{

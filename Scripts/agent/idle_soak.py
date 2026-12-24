@@ -25,6 +25,7 @@ def scenario():
             unreal.log('IDLE %s game %.0f s wall %.0f s at %.0f %.0f %.0f alt %.1f over %.1f hip %.2f speed %.1f lat/long %s' % ('BAD' if bad else 'ok', now(), time.time() - wall, at.x, at.y, at.z,
                        planet.altitude_at(at), planet.altitude_at(at) - planet.ground_at(at), hip.z - at.z, v.length(), [round(c, 5) for c in planet.direction_at(at).to_tuple()]))
         yield 0.2
+    unreal.SystemLibrary.execute_console_command(w, 'planet.PoseTrace')
     unreal.log('IDLE done')
     unreal.SystemLibrary.execute_console_command(w, 'quit')
 
