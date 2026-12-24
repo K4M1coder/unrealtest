@@ -2743,16 +2743,17 @@
    "id": "T172",
    "milestone": "M2",
    "title": "Mer, restes apres T170 : rayures et dents de scie d'ecume sur les hauts-fonds, forme pale a bords droits vers 150 m, bande grise horizontale du ciel par temps bouche",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A5",
     "A7"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T172.md : ecume et moutons sans courbes de niveau (releves 13948, 2732, 6252), brume arretee a l'horizon courbe (19444), forme pale = reflet des nuages (T170), 133/133 ; cout GPU et passage en montee non mesures",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "bc8f953be7fe0d5cfea712412cd1d4022e223e87"
   },
   {
    "id": "T173",
