@@ -118,6 +118,11 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R108 | La documentation est mise à jour en même temps que le code, dans le même commit | F1 |
 | R109 | Les specs et les règles sont mises à jour à chaque demande du titulaire | F1 |
 | R110 | Les animaux avancent tête devant, à toutes les tailles de planète | G12, G13, G14 |
+| R111 | Une rivière coule au fond d'une vallée à sa mesure, rives en pente douce et naturelles, courant visible et ressenti vers l'aval | B11 |
+| R112 | Tout arbre réagit au vent et peut être abattu, quelle que soit son espèce | B5, D15 |
+| R113 | L'océan vu en altitude ne montre ni tache, ni motif répété, ni jonction | A5 |
+| R114 | Le ciel a plusieurs couches de nuages, bas, moyens et hauts, selon la météo | A4 |
+| R115 | Sur un PC partagé, toute charge lourde s'annonce au forum des agents avant de commencer, et sa fin aussi | F11 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

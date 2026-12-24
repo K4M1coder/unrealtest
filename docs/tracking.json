@@ -3771,6 +3771,77 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-24"
+  },
+  {
+   "id": "T238",
+   "milestone": "M4",
+   "title": "Rivières posées dans une vraie vallée : rives en pente douce, plage de galets, végétation de bord, sans tranchée ni dents de scie (R111)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B11"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
+  },
+  {
+   "id": "T239",
+   "milestone": "M4",
+   "title": "Courant des rivières : l'eau coule vers l'aval, à l'image comme pour le nageur, vérifié sur film (R111)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B11"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
+  },
+  {
+   "id": "T240",
+   "milestone": "M4",
+   "title": "Tous les arbres bougent au vent et peuvent être abattus : inventaire espèce par espèce, proches et lointains (R112)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B5",
+    "D15"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
+  },
+  {
+   "id": "T241",
+   "milestone": "M4",
+   "title": "Taches sur l'océan vu en altitude : trouver la cause et la supprimer (R113, suite de T170)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A5"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
+  },
+  {
+   "id": "T242",
+   "milestone": "M4",
+   "title": "Plusieurs couches de nuages : bas, moyens et hauts (cirrus), qui varient avec la météo et se traversent en vol (R114)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A4"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
   }
  ],
  "criteria": [
@@ -3795,14 +3866,14 @@
   {
    "id": "A4",
    "text": "Ciel physique, nuages volumétriques, perspective atmosphérique cohérents du sol à l'orbite",
-   "score": 2,
-   "proof": "captures sol et orbite 0.1.0"
+   "score": 1,
+   "proof": "signalé par le titulaire le 2026-12-24 : une seule couche de nuages ; T242"
   },
   {
    "id": "A5",
    "text": "Eau crédible vue de dessus (vagues, profondeur, écume)",
-   "score": 2,
-   "proof": "L4_A5_rivage.md : ecume en dentelle, fond visible (e113d2f)"
+   "score": 1,
+   "proof": "signalé par le titulaire le 2026-12-24 : taches sur l'océan en altitude ; T241"
   },
   {
    "id": "A6",
@@ -3855,8 +3926,8 @@
   {
    "id": "B5",
    "text": "Végétation animée par le vent, avec un mouvement aussi crédible que celui des cheveux",
-   "score": 2,
-   "proof": "docs/preuves/L4_B5_vent.jpg (vu en jeu 2026-12-20), mesure du vent T025"
+   "score": 1,
+   "proof": "signalé par le titulaire le 2026-12-24 : certains arbres insensibles au vent ; T240"
   },
   {
    "id": "B6",
@@ -3891,8 +3962,8 @@
   {
    "id": "B11",
    "text": "Rivières et cascades",
-   "score": 2,
-   "proof": "docs/preuves/T067.md : cours des sources a la mer, lacs et cascades en jeu ; commande planet.Visit water:fall-view ; sans embruns ni son"
+   "score": 1,
+   "proof": "signalé par le titulaire le 2026-12-24 : rivières trop enfoncées, rives irréalistes, courant à contresens ; T238, T239"
   },
   {
    "id": "B12",
@@ -4443,8 +4514,8 @@
   {
    "id": "D15",
    "text": "Contact avec les arbres pour tous les véhicules : les cimes freinent et déséquilibrent selon l’épaisseur et le nombre, les petits troncs sont abattus, un tronc trop gros ou un bois trop dense écrase le véhicule ; décollage et atterrissage demandent une bande dégagée assez longue",
-   "score": 2,
-   "proof": "docs/preuves/T213.md : tous les engins, 143 essais, paquet réussi ; bateau sur l'eau et partie au clavier non vus"
+   "score": 1,
+   "proof": "signalé par le titulaire le 2026-12-24 : certains arbres indestructibles ; T240"
   },
   {
    "id": "F14",
@@ -4549,7 +4620,7 @@
   },
   {
    "date": "2026-12-24",
-   "got": 109,
+   "got": 104,
    "total": 121
   }
  ]

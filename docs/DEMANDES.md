@@ -168,3 +168,9 @@ cela demande une relecture (T139).
 | D152 | 116 | changement | Supprimer la planète de 3 km ; la vraie cible est des planètes et lunes crédibles en taille et en environnement avec un rendu photoréaliste | R107 | T229 |
 | D153 | 116 | ajout | La documentation se met à jour en même temps que le code ; les specs et les règles à chaque demande | R108, R109 | T230 |
 | D154 | 117 | correction | Les mammouths marchent à reculons, pourquoi ? Tout animal avance tête devant | R110 | G12, T235 |
+| D155 | 118 | correction | Rivières trop enfoncées dans le sol, rives pas réalistes du tout | R111 | B11, T238 |
+| D156 | 118 | correction | Le courant des rivières semble ne pas suivre le sens normal | R111 | B11, T239 |
+| D157 | 118 | correction | Certains arbres ne sont ni destructibles ni influencés par le vent | R112 | B5, D15, T240 |
+| D158 | 118 | correction | Taches bizarres sur les océans pendant le vol en altitude | R113 | A5, T241 |
+| D159 | 118 | ajout | Une seule couche de nuages : il en faut plusieurs | R114 | A4, T242 |
+| D160 | 118 | ajout | Partage du PC avec une autre session par un forum commun : lire, écrire OCCUPE puis LIBRE | R115 | F11 |

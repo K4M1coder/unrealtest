@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**109 / 121 critères acquis.**
+**104 / 121 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -14,8 +14,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | A1 | Matériaux PBR sans répétition visible à 2 m comme à 200 m (triplanaire multi-échelle, normales) | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | A2 | Lumen (GI et reflets) et ombres virtuelles actifs, aucune zone noire ou brûlée | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | A3 | Exposition et étalonnage « caméra réelle » (contraste local, flou de mouvement, vignettage discret) | 2 | 9eea633, camera_look.sh sortie 0 sur rayon 100 km. Sol, ciel, retour et rotation 55 deg/s. Volume actif EV -2 à 2,5, vignette 0,3, flou 0,2 qualité 3, contraste local 0,8/0,65. docs/preuves/T220_camera.jpg et .json |
-| A4 | Ciel physique, nuages volumétriques, perspective atmosphérique cohérents du sol à l'orbite | 2 | captures sol et orbite 0.1.0 |
-| A5 | Eau crédible vue de dessus (vagues, profondeur, écume) | 2 | L4_A5_rivage.md : ecume en dentelle, fond visible (e113d2f) |
+| A4 | Ciel physique, nuages volumétriques, perspective atmosphérique cohérents du sol à l'orbite | 1 | signalé par le titulaire le 2026-12-24 : une seule couche de nuages ; T242 |
+| A5 | Eau crédible vue de dessus (vagues, profondeur, écume) | 1 | signalé par le titulaire le 2026-12-24 : taches sur l'océan en altitude ; T241 |
 | A6 | Rendu sous-marin (teinte, atténuation, lumière, particules) | 2 | Capture PIE : absorption par couleur selon distance et profondeur, surface vue d'en dessous ; ni particules ni caustiques (T154) |
 | A7 | Aucun défaut flagrant : fissures de LOD, apparition brutale, flottement d'objets, scintillement | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | A8 | Grain de sable et sable mouillé par les vagues crédibles à 1 m (matériau) | 2 | 4c5f7e7 et 7c2d276, matériau régénéré, shore_look.sh sortie 0, quatre vues à 115 cm sur la planète de 100 km, grain et film de ressac visibles. docs/preuves/T222_rivage.jpg |
@@ -29,13 +29,13 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | B2 | Au moins 5 biomes reconnaissables (plage, désert, prairie, forêt, roche, neige) | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | B3 | Forêt dense à trois strates (herbe, sous-bois, arbres), au moins 30 espèces | 2 | Trois strates vues au sol et d'avion dans trois forets ; 126 entrees d'especes sur la planete, une cinquantaine de plantes distinctes plus les debris ; docs/preuves/L4_B3_forets.jpg |
 | B4 | Détails au sol : rochers, troncs, souches, branches, fleurs | 2 | 27 especes de sol ajoutees (feuilles, brindilles, branches, souches, troncs, champignons, fleurs), vues en foret temperee, tropicale et de montagne ; coupe des souches qui se balancait au vent corrigee ; docs/preuves/L4_B4_sol_des_forets.jpg |
-| B5 | Végétation animée par le vent, avec un mouvement aussi crédible que celui des cheveux | 2 | docs/preuves/L4_B5_vent.jpg (vu en jeu 2026-12-20), mesure du vent T025 |
+| B5 | Végétation animée par le vent, avec un mouvement aussi crédible que celui des cheveux | 1 | signalé par le titulaire le 2026-12-24 : certains arbres insensibles au vent ; T240 |
 | B6 | Fonds marins peuplés (rochers, végétation aquatique) | 2 | docs/preuves/L4_faune_et_fonds.md : herbier, recif, kelp, gorgones, eponges selon profondeur et temperature, six sites de 4 a 28 m |
 | B7 | Points d'intérêt générés (PCG) : camp, quai, piste, ruines | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | B8 | Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière) | 2 | L4_B8_nuees.md : desert, glacier, volcan et rivage vus en jeu (e113d2f) |
 | B9 | Végétation et terrain lointains visibles (pas de « calvitie » au-delà de 700 m) | 2 | docs/preuves/L4_B9_lointain.jpg : arbres lointains en voxels Nanite, vus en jeu 2026-12-20 |
 | B10 | Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers | 2 | docs/preuves/T224_final.json et .jpg, T224_wind.jpg, B5 et R99. PID 5156 sortie 0, 22 044 m puis 0,90 m a pied, 677 echantillons, niveaux 11 a 4 puis 11 sans palier saute, 58 114 instances. Observation par sondage sur un trajet. |
-| B11 | Rivières et cascades | 2 | docs/preuves/T067.md : cours des sources a la mer, lacs et cascades en jeu ; commande planet.Visit water:fall-view ; sans embruns ni son |
+| B11 | Rivières et cascades | 1 | signalé par le titulaire le 2026-12-24 : rivières trop enfoncées, rives irréalistes, courant à contresens ; T238, T239 |
 | B12 | Grottes explorables | 2 | Grotte parcourue a pied en jeu (58 m, sans blocage), noire hors de la lueur des champignons ; camera collee a la paroi : le personnage quitte sa propre vue ; docs/preuves/L4_B12_grottes.jpg et .json |
 | B13 | Déserts et falaises marqués, identifiables comme des lieux distincts | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | B14 | Tapis d’herbe dense autour du joueur, dans le budget d’image | 2 | Prairie dense jusqu'à 150 m puis couleur du sol (captures PIE) ; 19,5 ms pour 16,7 visés ; non mesuré en déplacement |
@@ -80,7 +80,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | D12 | Niveaux de détail en puissances de dix : chaque échelle calculée vite, identique d’un lancement à l’autre (mesuré) | 2 | L3_D12_echelles.md, vu en jeu au lot L3 ; essais Scales verts ce jour (e113d2f) |
 | D13 | Origine flottante : aucun tremblement ni dérive mesurable loin de l’origine, physique stable après un saut | 2 | 8cce3ef : position a 1 m de l'origine au depart, quart de tour et antipode, ecart-type 0 cm ; marche p99 31-42 ms, max 62 ms ; a-coup de teleport 420 ms non isole |
 | D14 | Chaque véhicule a sa conduite propre, ses modes de fonctionnement et ses pièces mobiles ; maniabilité, déplacement et comportement mesurés engin par engin | 2 | L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0) |
-| D15 | Contact avec les arbres pour tous les véhicules : les cimes freinent et déséquilibrent selon l’épaisseur et le nombre, les petits troncs sont abattus, un tronc trop gros ou un bois trop dense écrase le véhicule ; décollage et atterrissage demandent une bande dégagée assez longue | 2 | docs/preuves/T213.md : tous les engins, 143 essais, paquet réussi ; bateau sur l'eau et partie au clavier non vus |
+| D15 | Contact avec les arbres pour tous les véhicules : les cimes freinent et déséquilibrent selon l’épaisseur et le nombre, les petits troncs sont abattus, un tronc trop gros ou un bois trop dense écrase le véhicule ; décollage et atterrissage demandent une bande dégagée assez longue | 1 | signalé par le titulaire le 2026-12-24 : certains arbres indestructibles ; T240 |
 
 ## E. Interface, performance, qualité
 
@@ -176,4 +176,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-20 | 105 | 121 |
 | 2026-12-21 | 108 | 121 |
 | 2026-12-22 | 108 | 121 |
-| 2026-12-24 | 109 | 121 |
+| 2026-12-24 | 104 | 121 |

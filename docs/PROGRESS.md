@@ -53,6 +53,12 @@ Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. 
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-24 — Revue du titulaire : eau, arbres, nuages
+
+- Rivières en tranchée, courant à contresens, arbres sans vent ni destruction, taches sur l'océan en altitude, une seule couche de nuages. Rien de cela
+  n'était planifié, sauf les taches (T170, bloquée, en attente de son avis). T238 à T242 créées ; **elles passent avant le reste de L5**.
+  B11, B5, A5, D15 et A4 redescendent à 1. Leçon : B11 avait été jugée sur des vues de près, sans regarder la vallée entière.
+
 ### 2026-12-24 — T237 : animaux dans la pente
 
 - Corps incliné selon le sol entre les pattes avant et arrière, vu sur un mammouth ; 151 essais réussis. Preuve : `docs/preuves/T237.md`.
