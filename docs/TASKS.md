@@ -186,7 +186,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T033 · Eau : réflexions, réfraction, rivage — A5 (après T031)
 - [x] T034 · Rendu sous-marin — A6 (après T016)
 - [x] T035 · Chasse aux défauts : LOD, apparitions, objets flottants, scintillement — A7 (après T009)
-- [ ] T046 · Neige trop brûlée et nuages granuleux — A2, A3, A4
+- [~] T046 · Neige trop brûlée et nuages granuleux — A2, A3, A4 **[claude]**
 - [ ] T050 · Vagues partagées mer/sable et sable mouillé, grain dans le matériau — A5, A8 (après T049)
 - [ ] T051 · Champ de vent unique : herbe, arbres, rafales sur les pentes — B5, B10 (après T049)
 - [ ] T071 · Revoir l’ombrage de l’eau (Single Layer Water, profondeur, écume de rivage) — A5

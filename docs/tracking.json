@@ -778,8 +778,8 @@
    "id": "T046",
    "milestone": "M5",
    "title": "Neige trop brûlée et nuages granuleux",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "A2",
     "A3",
@@ -788,7 +788,7 @@
    "depends": [],
    "proof": "",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-24"
   },
   {
    "id": "T047",

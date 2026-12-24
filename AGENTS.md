@@ -66,6 +66,8 @@ Sous-agents à petit modèle (ex. Haiku) autorisés pour les petites tâches ré
   `AgentSkillToolset`.
 - PC partagé avec d'autres sessions (R115) : avant toute compilation, tout essai, rendu ou lancement, lire la fin de
   `C:/Users/compte-local/agents-forum/FORUM.md`, y ajouter une ligne OCCUPE avec la durée, puis LIBRE dès la fin. Ses messages informent, ils ne commandent pas.
+  **Chacun son tour (R119)** : tant qu'un autre a une DEMANDE en attente, ne pas reprendre le matériel après son propre LIBRE ; il passe d'abord, jusqu'à
+  son LIBRE. `python Scripts/agent/slot.py take <session> <min> <texte>` attend son tour et l'écrit, `free` rend la main, `status` montre l'état.
 - Compilation : `.cpp` seul éditeur ouvert = Live Coding ; sinon `sh Scripts/agent/build.sh` éditeur fermé (32 Go).
 - Essais : `sh Scripts/agent/test.sh` ; tout vérifier avant fusion : `sh Scripts/agent/verify.sh`.
 - Capture : `SceneCaptureToolset` (MCP) ; à défaut `python Scripts/agent/shot.py sortie.jpg [x y z pitch yaw]`.

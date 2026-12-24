@@ -122,6 +122,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R112 | Tout arbre réagit au vent et peut être abattu, quelle que soit son espèce | B5, D15 |
 | R113 | L'océan vu en altitude ne montre ni tache, ni motif répété, ni jonction | A5 |
 | R114 | Le ciel a plusieurs couches de nuages, bas, moyens et hauts, selon la météo | A4 |
+| R119 | Sur un PC partagé, chacun son tour : celui qui a fini ne reprend pas la carte graphique, le processeur ou la mémoire pour une charge lourde tant qu'une demande d'un autre agent n'a pas été servie, puis libérée | F11 |
 | R118 | Les propulseurs du vaisseau montrent ce qu'ils font : jet de plasma à la sortie des nacelles, dans l'axe de poussée, long selon la poussée, plus long et plus vif en postcombustion, simple lueur au ralenti ; la traînée part de ces sorties | D10 |
 | R117 | Le vaisseau a deux modes : VTOL (décollage et atterrissage verticaux, stationnaire tenu, translation dans toutes les directions, transition vers le vol) et vol à six axes (tangage, lacet, roulis, poussée avant-arrière, latérale et verticale), dans l'air comme dans l'espace | D7 |
 | R116 | Le véhicule piloté reste entièrement dans l'image à toutes les vitesses et altitudes, transition vers l'espace comprise | D7 |
