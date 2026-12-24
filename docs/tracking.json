@@ -3840,15 +3840,16 @@
    "id": "T242",
    "milestone": "M4",
    "title": "Plusieurs couches de nuages : bas, moyens et hauts (cirrus), qui varient avec la météo et se traversent en vol (R114)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A4"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T242.md, 157 essais, commit 11b2b24",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "11b2b242fa33c4332e891115e232a0ac79d2c67b"
   },
   {
    "id": "T243",
@@ -3899,8 +3900,8 @@
    "id": "T246",
    "milestone": "M4",
    "title": "Mares et chenaux vus d'avion : contours anguleux dans les prairies et les marais (R113)",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "A5"
    ],
