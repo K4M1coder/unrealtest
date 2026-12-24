@@ -201,7 +201,7 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, const
 		Daylight = FMath::Clamp(0.2f - 4.f * float(Sun->GetForwardVector().Z), 0.03f, 1.f);
 	}
 
-	const float Density = bNearGround ? Current.Fog * ThickFog * float(PlanetFog::Share(Stand)) : 0.f;
+	const float Density = bNearGround ? Current.Fog * ThickFog * float(PlanetFog::Share(Stand)) * FogShare : 0.f;
 	if (!Fog)
 	{
 		if (Density < 0.002f) return;
@@ -216,6 +216,7 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, const
 	Fog->SetFogInscatteringColor(FogColour * (Daylight * (1.f - 0.4f * Closed)));
 	Fog->SetFogCutoffDistance(float(PlanetFog::Reach(Stand)));
 	Fog->SetWorldLocation(FVector(0.0, 0.0, FloorZ));
+	Fog->SetStartDistance(FogStart);
 }
 
 float UPlanetSky::ForcedWater() { return CVarWater.GetValueOnGameThread(); }

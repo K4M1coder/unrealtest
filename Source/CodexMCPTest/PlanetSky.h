@@ -72,6 +72,10 @@ public:
 	float WhiteGround = 0.f;
 	/** 1 with the ground at hand and the eye in the air, whatever the altitude; 0 high above it or under water. */
 	float AtGround = 0.f;
+	/** Where the mist begins, cm from the viewer: none of it in a cave (PlanetUnderground). */
+	float FogStart = 0.f;
+	/** Share of the mist left where the viewer is: wet rock reflects it with no regard for the walls, so it goes out in the depths. */
+	float FogShare = 1.f;
 
 	const PlanetWetness::FSurface& GroundSurface() const { return Soil; }
 	/** What the last Weather call put the surfaces through. */

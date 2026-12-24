@@ -221,13 +221,24 @@ namespace
 	/** Boulders along both sides of a cave's mouth; the tunnel itself is PlanetCaves::Build. */
 	void BuildMouth(FLayer& L, FRandomStream& Rng)
 	{
-		for (int32 i = 0; i < 9; ++i)
+		// Fallen from the brow: heaps at its feet, a few strays farther out, never a row. One side holds more than the other.
+		const double Fuller = Rng.FRand() < 0.5f ? -1.0 : 1.0;
+		for (const double Side : { -1.0, 1.0 })
 		{
-			for (const double Side : { -1.0, 1.0 })
+			const int32 Heaps = Side == Fuller ? 3 : 2;
+			for (int32 h = 0; h < Heaps; ++h)
 			{
-				const double X = 20.0 + 100.0 * i + Rng.FRandRange(-30.0f, 30.0f), Y = Side * (PlanetCaves::HalfWidth(0.0) + 55.0 + Rng.FRandRange(0.0f, 45.0f));
-				const double Big = Rng.FRandRange(0.8f, 1.5f);
-				L.Add(EPart::Stone, X, Y, L.Ground(X, Y) + 12.0 * Big, FRotator(Rng.FRandRange(-15.0f, 15.0f), Rng.FRand() * 360.0, 0.0), FVector(120.0, 95.0, 90.0) * Big);
+				const double Hx = Rng.FRandRange(-60.0f, 820.0f), Out = 70.0 + 190.0 * FMath::Square(Rng.FRand());
+				const int32 Stones = Rng.RandRange(3, 6);
+				for (int32 i = 0; i < Stones; ++i)
+				{
+					// The first is the big one, the others lie against it.
+					const double Big = i == 0 ? Rng.FRandRange(0.9f, 2.1f) : FMath::Lerp(0.18, 0.8, FMath::Square(Rng.FRand()));
+					const double X = Hx + (i == 0 ? 0.0 : Rng.FRandRange(-130.0f, 130.0f));
+					const double Y = Side * (PlanetCaves::HalfWidth(L.Site, 0.0) + 45.0 * Big + Out + (i == 0 ? 0.0 : Rng.FRandRange(-60.0f, 110.0f)));
+					const FVector Size = FVector(120.0 * Rng.FRandRange(0.8f, 1.3f), 95.0 * Rng.FRandRange(0.8f, 1.3f), 90.0 * Rng.FRandRange(0.6f, 1.1f)) * Big;
+					L.Add(EPart::Stone, X, Y, L.Ground(X, Y) + 0.12 * Size.Z, FRotator(Rng.FRandRange(-22.0f, 22.0f), Rng.FRand() * 360.0, Rng.FRandRange(-14.0f, 14.0f)), Size);
+				}
 			}
 		}
 	}
@@ -302,11 +313,11 @@ bool PlanetSites::InCell(const FPlanetShape& Shape, const FIntVector& Cell, FSit
 		if (Flat > 0.965 || Flat < 0.75) continue;
 		Out.Forward = (Out.Dir * Flat - N).GetSafeNormal();   // uphill
 		Out.Level = Shape.Height(Out.Dir);
-		if (!PlanetCaves::Fits(Shape, Out)) continue;
-		Out.bStream = PlanetCaves::HasStream(Shape, Out);
-		return true;
+		Out.bStream = PlanetCaves::HasStream(Shape, Out);   // first: it decides the build the hill has to hold
+		if (PlanetCaves::Fits(Shape, Out)) return true;
 	}
 	Out.Level = 0.0;
+	Out.bStream = false;
 
 	const float Wish = Rng.FRand();
 	const EKind First = Wish < 0.3f ? EKind::Strip : Wish < 0.65f ? EKind::Camp : EKind::Ruins;
@@ -370,7 +381,7 @@ bool PlanetSites::Clears(const FSite& Site, double Radius, const FVector& Dir, b
 	case EKind::Strip: return FMath::Abs(P.X) <= StripLength * 0.5 + Margin && FMath::Abs(P.Y) <= StripWidth * 0.5 + Margin;
 	case EKind::Dock: return P.X >= -Site.Back - Margin && P.X <= DockLength + Margin && FMath::Abs(P.Y) <= DockWidth * 0.5 + Margin * 0.5;
 	case EKind::Camp: return P.SizeSquared() <= FMath::Square(bGrass ? 330.0 : 1000.0);
-	case EKind::Cave: return P.X >= -100.0 - Margin && P.X <= PlanetCaves::MouthEnd && FMath::Abs(P.Y) <= PlanetCaves::HalfWidth(0.0) + 40.0 + Margin * 0.5;
+	case EKind::Cave: return P.X >= -100.0 - Margin && P.X <= PlanetCaves::MouthEnd && FMath::Abs(P.Y) <= PlanetCaves::HalfWidth(Site, 0.0) + 40.0 + Margin * 0.5;
 	case EKind::Ruins: return !bGrass && P.SizeSquared() <= FMath::Square(1000.0);
 	default: return false;
 	}

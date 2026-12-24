@@ -1,7 +1,8 @@
 """Caves (B12): goes to the nearest cave, walks in from outside to the far end with the stick, notes how deep under the
 ground the player gets, and takes pictures of the mouth, the tunnel and the chamber. Run: sh Scripts/agent/cave_look.sh;
 pictures in Saved/Screenshots, figures in Saved/cave_<r>.json. DAYLIGHT=1 puts the sun over the site (pictures only).
-RAIN=1 makes it rain, SOAK=0..1 sets the rain sunk into the hill, COST=1 only times the frames outside, by the
+RAIN=1 makes it rain, SOAK=0..1 sets the rain sunk into the hill, PROBE=1 only puts
+out the lights one by one, to find where a stray one comes from. COST=1 only times the frames outside, by the
 first chamber and at the far end, and takes a close series of the fall. CAVE_LAND=Marsh takes the cave
 nearest to that country. STREAM=1 goes to a cave with a stream
 and looks at its fall, its run and its sink instead."""
@@ -102,6 +103,26 @@ def scenario():
                 yield 0.05
             yield 2.0
         unreal.SystemLibrary.execute_console_command(w, 'quit')
+        return
+    if os.environ.get('PROBE'):
+        # The same view of the first chamber, one suspect put out at a time and lit again.
+        run = lambda text: unreal.SystemLibrary.execute_console_command(w, text)
+        lights = list(unreal.GameplayStatics.get_all_actors_of_class(w, unreal.DirectionalLight))
+        C.results['lights'] = [{'name': l.get_name(), 'shadows': l.light_component.get_editor_property('cast_shadows'),
+                                'intensity': l.light_component.get_editor_property('intensity')} for l in lights]
+        C.save()
+        look = lambda: shoot(lambda: planet.cave_point(me(), 2000.0, 190.0), lambda: planet.cave_point(me(), 3000.0, 110.0))
+        yield from look()
+        for l in lights:
+            l.light_component.set_visibility(False)
+            yield from look()
+            l.light_component.set_visibility(True)
+        for off, on in (('planet.CaveDay 0', 'planet.CaveDay 2.5'), ('ShowFlag.LumenReflections 0', 'ShowFlag.LumenReflections 1'),
+                        ('ShowFlag.SkyLighting 0', 'ShowFlag.SkyLighting 1'), ('ShowFlag.LumenGlobalIllumination 0', 'ShowFlag.LumenGlobalIllumination 1')):
+            run(off)
+            yield from look()
+            run(on)
+        run('quit')
         return
     yield from shoot(outside, lambda: planet.cave_point(me(), 500.0, 150.0))
     track = []

@@ -233,16 +233,16 @@ void UPlanetSitesComponent::ShowCave(FShown& Place, const PlanetCaves::FMesh& Ca
 	// The sky light is put out under the rock (DimSky): what the mouth lets in is a window as wide as it, facing inwards.
 	{
 		const double R = Shape.Radius;
-		auto On = [&](double X, double Up) { return Place.Site.At(R, X, PlanetCaves::Axis(Place.Site, X)) * (R + Place.Site.Level + PlanetCaves::Floor(X) + Up); };
+		auto On = [&](double X, double Up) { return Place.Site.At(R, X, PlanetCaves::Axis(Place.Site, X)) * (R + Place.Site.Level + PlanetCaves::Floor(Place.Site, X) + Up); };
 		URectLightComponent* Day = NewObject<URectLightComponent>(GetOwner(), NAME_None, RF_Transient);
 		Day->SetMobility(EComponentMobility::Movable);
 		Day->SetupAttachment(this);
-		Day->SetRelativeLocation(On(150.0, 0.5 * PlanetCaves::Headroom(150.0)));
+		Day->SetRelativeLocation(On(150.0, 0.5 * PlanetCaves::Headroom(Place.Site, 150.0)));
 		Day->SetRelativeRotation((On(700.0, 100.0) - On(150.0, 150.0)).Rotation());
 		Day->SetIntensityUnits(ELightUnits::Candelas);
 		Day->SetIntensity(0.f);
-		Day->SetSourceWidth(float(1.6 * PlanetCaves::HalfWidth(150.0)));
-		Day->SetSourceHeight(float(0.8 * PlanetCaves::Headroom(150.0)));
+		Day->SetSourceWidth(float(1.6 * PlanetCaves::HalfWidth(Place.Site, 150.0)));
+		Day->SetSourceHeight(float(0.8 * PlanetCaves::Headroom(Place.Site, 150.0)));
 		Day->SetBarnDoorLength(0.f);
 		Day->SetLightColor(FLinearColor(0.78f, 0.88f, 1.f));
 		Day->SetAttenuationRadius(3200.f);
@@ -302,6 +302,7 @@ void UPlanetSitesComponent::Seep(const FVector& LocalView)
 			S.SoakShown = Soak;
 			Rock->SetCustomPrimitiveDataFloat(CaveSoakSlot, float(Soak));
 		}
+		Around.FogStart = FMath::Max(Around.FogStart, PlanetCaves::FogStart(S.Site, Shape.Radius, Dir, Height));
 		const double Left = PlanetCaves::Daylight(S.Site, Shape.Radius, Dir, Height);
 		if (Left < Around.Outside)
 		{

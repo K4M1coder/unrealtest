@@ -1401,6 +1401,8 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	// Under the ground the eye stays with the dark: the meter does not open as it does under trees.
 	const float DayIn = Planet->Sites ? float(Planet->Sites->GetDaylight()) : 1.f;
 	Sky->AtGround = bEyeUnder ? 0.f : DayIn * (1.f - FMath::SmoothStep(20000.f, 200000.f, Height));
+	Sky->FogStart = Planet->Sites ? float(Planet->Sites->GetAround().FogStart) : 0.f;
+	Sky->FogShare = Planet->Sites ? float(Planet->Sites->GetAround().Outside) : 1.f;
 	Sky->Apply(Weather, Eye.Z - Height, { Height, Around.Altitude, Shape.Radius }, Around.Altitude < PlanetFog::Ceiling && !bEyeUnder, GetWorld()->GetDeltaSeconds());
 	Planet->FollowClouds(Weather, Eye, GetWorld()->GetDeltaSeconds());
 	Sky->Weather(Shape.Climate(Below, Around.GroundHeight).TemperatureC, Around.WindSpeed, GetWorld()->GetDeltaSeconds());

@@ -5,6 +5,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Ajouté
+- Les grottes ne se ressemblent plus : une grande salle, un chapelet de petites ou deux salles, avec leurs propres virages et leur pente.
 - Certaines grottes abritent une cascade et un ruisseau où l'on marche ; on les entend avant de les voir.
 - Les grottes ont leur propre milieu : roche plus ou moins luisante selon le terrain au-dessus et la pluie des dernières minutes, gouttes isolées
   aux stalactites, ni pluie, ni vent, ni oiseaux au fond.

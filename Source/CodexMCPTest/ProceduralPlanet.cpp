@@ -675,7 +675,7 @@ FVector AProceduralPlanet::CavePoint(FVector World, float X, float Height) const
 	PlanetSites::FSite Site;
 	if (!Atlas || !Atlas->Nearest(DirectionAt(World), PlanetSites::EKind::Cave, 4.0e6, Site)) return FVector::ZeroVector;
 	const FVector Dir = Site.At(Shape.Radius, X, PlanetCaves::Axis(Site, X));
-	return GetActorTransform().TransformPositionNoScale(Dir * (Shape.Radius + Site.Level + PlanetCaves::Floor(X) + Height));
+	return GetActorTransform().TransformPositionNoScale(Dir * (Shape.Radius + Site.Level + PlanetCaves::Floor(Site, X) + Height));
 }
 
 FVector AProceduralPlanet::CaveStreamPoint(FVector World, float X) const
@@ -696,7 +696,7 @@ double AProceduralPlanet::FloorAt(const FVector& World) const
 	{
 		// A margin as wide as a body: one rubs along the walls.
 		if (Site.Kind != PlanetSites::EKind::Cave || !PlanetCaves::Inside(Site, Shape.Radius, Dir, Height, 120.0)) continue;
-		return FMath::Min(Ground, Site.Level + PlanetCaves::Floor(Site.Where(Shape.Radius, Dir).X));
+		return FMath::Min(Ground, Site.Level + PlanetCaves::Floor(Site, Site.Where(Shape.Radius, Dir).X));
 	}
 	return Ground;
 }

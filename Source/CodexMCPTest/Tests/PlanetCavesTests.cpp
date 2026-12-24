@@ -40,13 +40,13 @@ bool FPlanetCavesHillTest::RunTest(const FString&)
 	for (double X = 0.0; X <= Length - 600.0; X += 100.0)
 	{
 		const FVector D = Site.At(R, X, Axis(Site, X));
-		const double Ground = Shape.Height(D), Bottom = Site.Level + Floor(X);
-		if (!TestTrue(FString::Printf(TEXT("%.0f: a person stands (%.0f cm) and passes (%.0f cm)"), X, Headroom(X), 2.0 * HalfWidth(X)), Headroom(X) >= 250.0 && HalfWidth(X) >= 150.0)) return false;
+		const double Ground = Shape.Height(D), Bottom = Site.Level + Floor(Site, X);
+		if (!TestTrue(FString::Printf(TEXT("%.0f: a person stands (%.0f cm) and passes (%.0f cm)"), X, Headroom(Site, X), 2.0 * HalfWidth(Site, X)), Headroom(Site, X) >= 250.0 && HalfWidth(Site, X) >= 150.0)) return false;
 		TestTrue(FString::Printf(TEXT("%.0f: above the water"), X), Bottom > Shape.WaterLevel(D) + 50.0);
-		TestTrue(TEXT("the floor can be walked"), FMath::Abs(Floor(X + 100.0) - Floor(X)) < 50.0);
+		TestTrue(TEXT("the floor can be walked"), FMath::Abs(Floor(Site, X + 100.0) - Floor(Site, X)) < 50.0);
 		TestTrue(TEXT("the middle of the tunnel is hollow"), Inside(Site, R, D, Bottom + 100.0));
-		TestFalse(TEXT("above the vault is not"), Inside(Site, R, D, Bottom + Headroom(X) + 60.0));
-		if (X >= MouthEnd) TestTrue(FString::Printf(TEXT("%.0f: roof of %.0f cm"), X, Ground - Bottom - Headroom(X)), Ground - Bottom - Headroom(X) >= Cover);
+		TestFalse(TEXT("above the vault is not"), Inside(Site, R, D, Bottom + Headroom(Site, X) + 60.0));
+		if (X >= MouthEnd) TestTrue(FString::Printf(TEXT("%.0f: roof of %.0f cm"), X, Ground - Bottom - Headroom(Site, X)), Ground - Bottom - Headroom(Site, X) >= Cover);
 	}
 	const FVector In = Site.At(R, 250.0, 0.0);
 	TestTrue(TEXT("the ground is open at the mouth"), Inside(Site, R, In, Shape.Height(In)));
@@ -75,7 +75,7 @@ bool FPlanetCavesMeshTest::RunTest(const FString&)
 		const FVector M = (A + B + C) / 3.0 + Mesh.Origin;
 		const FVector Dir = M.GetSafeNormal();
 		const double X = Site.Where(R, Dir).X;
-		const FVector Heart = Site.At(R, X, Axis(Site, X)) * (R + Site.Level + Floor(X) + Headroom(X) * 0.4);
+		const FVector Heart = Site.At(R, X, Axis(Site, X)) * (R + Site.Level + Floor(Site, X) + Headroom(Site, X) * 0.4);
 		// Unreal's front face normal is (V1-V2)x(V0-V2).
 		const FVector Face = FVector::CrossProduct(B - C, A - C);
 		if (Face.Size() > 1.0 && X < Length - 700.0 && FVector::DotProduct(Face, Heart - M) < 0.0) ++Away;
@@ -101,8 +101,8 @@ bool FPlanetCavesMeshTest::RunTest(const FString&)
 	for (double A = 0.5; A < 2.6; A += 0.1)
 	{
 		double Far = 0.0;
-		while (Far < 500.0 && Hollow(Site, R, Site.At(R, 700.0, Axis(Site, 700.0) + Far * FMath::Cos(A)), Site.Level + Floor(700.0) + Far * FMath::Sin(A))) Far += 2.0;
-		const double Smooth = 1.0 / FMath::Sqrt(FMath::Square(FMath::Cos(A) / HalfWidth(700.0)) + FMath::Square(FMath::Sin(A) / Headroom(700.0)));
+		while (Far < 500.0 && Hollow(Site, R, Site.At(R, 700.0, Axis(Site, 700.0) + Far * FMath::Cos(A)), Site.Level + Floor(Site, 700.0) + Far * FMath::Sin(A))) Far += 2.0;
+		const double Smooth = 1.0 / FMath::Sqrt(FMath::Square(FMath::Cos(A) / HalfWidth(Site, 700.0)) + FMath::Square(FMath::Sin(A) / Headroom(Site, 700.0)));
 		Least = FMath::Min(Least, Smooth - Far);
 		Most = FMath::Max(Most, Smooth - Far);
 	}
@@ -136,7 +136,7 @@ bool FPlanetCavesLightTest::RunTest(const FString&)
 	if (!TestTrue(TEXT("found"), PlanetCavesTests::Find(Site))) return false;
 	const FPlanetShape& Shape = PlanetCavesTests::Atlas().GetShape();
 	const double R = Shape.Radius;
-	auto Day = [&](double X) { return Daylight(Site, R, Site.At(R, X, Axis(Site, X)), Site.Level + Floor(X) + 160.0); };
+	auto Day = [&](double X) { return Daylight(Site, R, Site.At(R, X, Axis(Site, X)), Site.Level + Floor(Site, X) + 160.0); };
 	TestEqual(TEXT("full daylight in front of the cave"), Day(-400.0), 1.0);
 	const FVector Over = Site.At(R, 3000.0, 0.0);
 	TestEqual(TEXT("and on the hill above it"), Daylight(Site, R, Over, Shape.Height(Over) + 160.0), 1.0);
@@ -147,6 +147,12 @@ bool FPlanetCavesLightTest::RunTest(const FString&)
 		Last = Day(X);
 		if (X >= 2200.0) TestTrue(FString::Printf(TEXT("none left at %.0f (%.3f)"), X, Last), Last <= 0.0);
 	}
+	for (double X = 700.0; X < Length - 600.0; X += 300.0)
+	{
+		const double Start = FogStart(Site, R, Site.At(R, X, Axis(Site, X)), Site.Level + Floor(Site, X) + 160.0);
+		TestTrue(TEXT("no mist from the mouth to the far end"), Start >= X && Start >= Length - X);
+	}
+	TestEqual(TEXT("but in front of the cave"), FogStart(Site, R, Site.At(R, -400.0, 0.0), Site.Level + 160.0), 0.0);
 	TestTrue(TEXT("half light under the porch"), Day(900.0) > 0.2 && Day(900.0) < 0.9);
 
 	FMesh Mesh;
@@ -175,7 +181,7 @@ bool FPlanetCavesLightTest::RunTest(const FString&)
 	for (int32 k = 0; k < 3 * 76; ++k, ++All)
 	{
 		const double X = 2000.0 + 50.0 * (k / 3);
-		const FVector P = Other.At(R, X, Axis(Other, X) + (k % 3 - 1) * 0.85 * HalfWidth(X)) * (R + Other.Level + Floor(X) + 160.0) - Mesh.Origin;
+		const FVector P = Other.At(R, X, Axis(Other, X) + (k % 3 - 1) * 0.85 * HalfWidth(Site, X)) * (R + Other.Level + Floor(Site, X) + 160.0) - Mesh.Origin;
 		double Light = 0.0;
 		for (const FGlow& G : Mesh.Glows) Light += FMath::Pow(FMath::Max(0.0, 1.0 - FVector::DistSquared(G.At, P) / FMath::Square(G.Reach)), GlowFalloff);
 		if (Light < 0.25) ++Dark;
@@ -208,14 +214,14 @@ bool FPlanetCavesLookTest::RunTest(const FString&)
 			const FVector P = S.Vertices[i] + Mesh.Origin;
 			const FVector Dir = P.GetSafeNormal();
 			const FVector2D Q = Site.Where(R, Dir);
-			const double Y = Q.Y - Axis(Site, Q.X), Z = P.Size() - R - Site.Level - Floor(Q.X);
+			const double Y = Q.Y - Axis(Site, Q.X), Z = P.Size() - R - Site.Level - Floor(Site, Q.X);
 			if (Q.X < Length - 700.0 && FMath::Abs(Y) < 45.0 && Z > 45.0 && Z < 195.0) ++InTheWay;
 			if (!bWalls) continue;
 			if (S.Colors[i].R > 0.1f) { ++Moss; if (Q.X > 2400.0) ++MossInTheDark; }
 			if (S.Colors[i].G > 0.3f) ++Lichen;
 			if (Q.X < 2500.0 || Q.X > 3500.0 || Z < 150.0) continue;
 			// How far the wall stands inside the smooth vault, cm.
-			const double In = (1.0 - FMath::Sqrt(FMath::Square(Y / HalfWidth(Q.X)) + FMath::Square(Z / Headroom(Q.X)))) * HalfWidth(Q.X);
+			const double In = (1.0 - FMath::Sqrt(FMath::Square(Y / HalfWidth(Site, Q.X)) + FMath::Square(Z / Headroom(Site, Q.X)))) * HalfWidth(Site, Q.X);
 			Sum += In; Sum2 += In * In; ++N;
 		}
 	};
@@ -340,7 +346,7 @@ bool FPlanetCavesStreamTest::RunTest(const FString&)
 	int32 Uphill = 0, Dry = 0, WetWay = 0, Walled = 0;
 	for (double X = FallX; X <= SinkX; X += 25.0)
 	{
-		const double Level = Floor(X) + StreamLevel(X);
+		const double Level = Floor(Site, X) + StreamLevel(Site, X);
 		if (Level > Last + 0.01) ++Uphill;
 		Last = Level;
 		const FVector Dir = StreamPoint(Site, R, X).GetSafeNormal();
@@ -350,7 +356,7 @@ bool FPlanetCavesStreamTest::RunTest(const FString&)
 		Walled += Deep == 0.0;
 		if (StreamDepth(Site, R, Dir, Site.Level + Level - 15.0) < 14.0) ++Dry;
 		Deepest = FMath::Max(Deepest, Deep - 60.0);
-		if (StreamDepth(Site, R, Site.At(R, X, Axis(Site, X)), Site.Level + Floor(X) - 30.0) > 0.0) ++WetWay;
+		if (StreamDepth(Site, R, Site.At(R, X, Axis(Site, X)), Site.Level + Floor(Site, X) - 30.0) > 0.0) ++WetWay;
 	}
 	TestEqual(TEXT("it never runs uphill"), Uphill, 0);
 	TestEqual(TEXT("water all along"), Dry, 0);
@@ -378,6 +384,45 @@ bool FPlanetCavesStreamTest::RunTest(const FString&)
 	}
 	TestTrue(TEXT("it has a border"), Borders > 100);
 	TestEqual(TEXT("border points of the water that hang over the floor"), Hanging, 0);
+	return true;
+}
+
+// The caves of a country do not repeat one plan, and in every one of them one stands and passes.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetCavesFormsTest, "CodexMCPTest.Caves.Forms", PlanetCavesTests::Flags)
+bool FPlanetCavesFormsTest::RunTest(const FString&)
+{
+	using namespace PlanetCaves;
+	TArray<PlanetSites::FSite> Near;
+	PlanetCavesTests::Atlas().Near(PlanetCavesTests::Atlas().GetShape().FindSpawnDirection(), 4.0e6, Near);
+	TArray<TArray<double>> Plans;
+	double Least = 1.0e9, Steepest = 0.0;
+	int32 Halls[4] = {};
+	for (const PlanetSites::FSite& Site : Near)
+	{
+		if (Site.Kind != PlanetSites::EKind::Cave) continue;
+		TArray<double>& Plan = Plans.AddDefaulted_GetRef();
+		int32 Tops = 0;
+		for (double X = 200.0; X <= Length - 700.0; X += 50.0)
+		{
+			Least = FMath::Min(Least, FMath::Min(Headroom(Site, X) - 100.0, HalfWidth(Site, X)));
+			Steepest = FMath::Max(Steepest, FMath::Abs(Floor(Site, X + 100.0) - Floor(Site, X)) / 100.0);
+			if (int32(X) % 200 == 0) Plan.Add(HalfWidth(Site, X));
+			Tops += HalfWidth(Site, X) > 350.0 && HalfWidth(Site, X) > HalfWidth(Site, X - 50.0) && HalfWidth(Site, X) >= HalfWidth(Site, X + 50.0);
+		}
+		++Halls[FMath::Clamp(Tops, 0, 3)];
+	}
+	if (!TestTrue(TEXT("several caves"), Plans.Num() >= 6)) return false;
+	TestTrue(FString::Printf(TEXT("one hall in %d caves, two in %d, three in %d"), Halls[1], Halls[2], Halls[3]), Halls[1] > 0 && Halls[2] > 0 && Halls[3] > 0);
+	TestTrue(TEXT("one stands and passes"), Least >= 150.0);
+	TestTrue(TEXT("one walks"), Steepest < 0.2);
+	double Closest = 1.0e9;
+	for (int32 a = 0; a < Plans.Num(); ++a) for (int32 b = a + 1; b < Plans.Num(); ++b)
+	{
+		double Most = 0.0;
+		for (int32 i = 0; i < Plans[a].Num(); ++i) Most = FMath::Max(Most, FMath::Abs(Plans[a][i] - Plans[b][i]));
+		Closest = FMath::Min(Closest, Most);
+	}
+	AddInfo(FString::Printf(TEXT("%d caves; the two most alike differ by %.1f cm in half width"), Plans.Num(), Closest));
 	return true;
 }
 

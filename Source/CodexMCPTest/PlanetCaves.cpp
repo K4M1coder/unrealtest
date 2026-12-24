@@ -5,6 +5,36 @@ namespace
 {
 	double CaveBump(double X, double Middle, double Wide) { return FMath::Exp(-FMath::Square((X - Middle) / Wide)); }
 
+	/** The build of a cave: its halls, drawn from its seed. */
+	struct FCaveForm
+	{
+		struct FHall { double At, Long, Wide, High; } Halls[3];
+		int32 Count = 0;
+
+		explicit FCaveForm(const PlanetSites::FSite& Site)
+		{
+			// 0 to 1, on their own bits: the low ones choose the side of the bends and of the stream.
+			auto Pick = [&Site](int32 k) { return FMath::Frac(((Site.Seed >> 2) & 0xffff) * (0.618034 + 0.137 * k)); };
+			const double Big = FMath::Lerp(0.75, 1.25, Pick(1));
+			switch (Site.bStream ? 0 : int32(Pick(0) * 3.0))
+			{
+			case 1:    // one great hall, late
+				Halls[Count++] = { FMath::Lerp(3700.0, 4500.0, Pick(2)), 1150.0, 620.0 * Big, 400.0 * Big };
+				break;
+			case 2:    // a string of small rooms
+				Halls[Count++] = { FMath::Lerp(2100.0, 2500.0, Pick(2)), 380.0, 250.0 * Big, 130.0 * Big };
+				Halls[Count++] = { FMath::Lerp(3500.0, 3900.0, Pick(3)), 430.0, 330.0 * Big, 230.0 * Big };
+				Halls[Count++] = { FMath::Lerp(5000.0, 5350.0, Pick(4)), 480.0, 380.0 * Big, 260.0 * Big };
+				break;
+			default:   // a hall, then a smaller one: where a stream falls and sinks
+				Halls[Count++] = { 3000.0, 900.0, 520.0 * Big, 300.0 * FMath::Max(1.0, Big) };
+				Halls[Count++] = { 5400.0, 600.0, 330.0 * Big, 200.0 * Big };
+			}
+		}
+		double Wide(double X) const { double Sum = 0.0; for (int32 i = 0; i < Count; ++i) Sum += Halls[i].Wide * CaveBump(X, Halls[i].At, Halls[i].Long); return Sum; }
+		double High(double X) const { double Sum = 0.0; for (int32 i = 0; i < Count; ++i) Sum += Halls[i].High * CaveBump(X, Halls[i].At, Halls[i].Long); return Sum; }
+	};
+
 	/** 1 along the tunnel, closing round over its last 6 m. */
 	double CaveEnd(double X)
 	{
@@ -42,10 +72,11 @@ namespace
 	{
 		float Offset;
 
+		const PlanetSites::FSite Site;
 		// The stream: side of the cave it runs on (0: none), where its fall leaves the wall and where that lands.
 		double Bank = 0.0, Lip = 0.0, Foot = 0.0;
 
-		explicit FCaveRock(const PlanetSites::FSite& Site) : Offset(float(Site.Seed & 4095) * 0.37f)
+		explicit FCaveRock(const PlanetSites::FSite& Of) : Offset(float(Of.Seed & 4095) * 0.37f), Site(Of)
 		{
 			if (!Site.bStream) return;
 			const double On = Site.Seed & 2 ? 1.0 : -1.0;
@@ -62,7 +93,7 @@ namespace
 		/** Middle of the stream, across the axis. */
 		double Course(double X) const
 		{
-			const double Along = FMath::Max(150.0, 0.42 * PlanetCaves::HalfWidth(FMath::Min(X, PlanetCaves::SinkX)));
+			const double Along = FMath::Max(150.0, 0.42 * PlanetCaves::HalfWidth(Site, FMath::Min(X, PlanetCaves::SinkX)));
 			return Bank * FMath::Lerp(Foot, Along, FMath::SmoothStep(PlanetCaves::FallX + 100.0, PlanetCaves::FallX + 700.0, X));
 		}
 		/** Distance to the edge of the water, negative in it, cm. */
@@ -82,7 +113,7 @@ namespace
 		/** Point of the vault at an angle from the right hand side: across the axis, and above the floor. */
 		FVector2D Vault(double X, double Angle) const
 		{
-			const double Half = PlanetCaves::HalfWidth(X), High = PlanetCaves::Headroom(X);
+			const double Half = PlanetCaves::HalfWidth(Site, X), High = PlanetCaves::Headroom(Site, X);
 			const double C = FMath::Cos(Angle), S = FMath::Sin(Angle);
 			const FVector P(X, C * Half, S * High);
 			const FVector Seed(Offset, Offset * 0.7f, -Offset);
@@ -98,7 +129,7 @@ namespace
 		/** How far the wall stands on one side, at the floor. */
 		double Side(double X, double Which) const { return FMath::Abs(Vault(X, Which > 0.0 ? 0.0 : PI).X); }
 		/** Height of the uneven floor over the smooth one; rubble banks up against the walls. */
-		double Ground(double X, double Y) const { return Dug(X, Y, PlanetCaves::HalfWidth(X)); }
+		double Ground(double X, double Y) const { return Dug(X, Y, PlanetCaves::HalfWidth(Site, X)); }
 
 	private:
 		/** The floor, with the bed the stream has dug. */
@@ -107,7 +138,7 @@ namespace
 			const double Dry = Bumps(X, Y, Half);
 			const double Edge = Shore(X, Y);
 			if (Edge > 80.0) return Dry;
-			const double Level = PlanetCaves::StreamLevel(X);
+			const double Level = PlanetCaves::StreamLevel(Site, X);
 			if (Edge < 0.0) return Level - 26.0 * FMath::SmoothStep(0.0, 45.0, -Edge) - 30.0 * FMath::SmoothStep(40.0, 110.0, -Edge);
 			return FMath::Lerp(Level + 0.5 * Edge, FMath::Max(Dry, Level + 6.0), FMath::SmoothStep(0.0, 80.0, Edge));
 		}
@@ -145,22 +176,22 @@ double PlanetCaves::Axis(const PlanetSites::FSite& Site, double X)
 {
 	// Straight in, then winding one way and back.
 	const double Past = FMath::Max(0.0, X - 1200.0);
-	return (Site.Seed & 1 ? 350.0 : -350.0) * (1.0 - FMath::Cos(Past / 1150.0));
+	return (Site.Seed & 1 ? 1.0 : -1.0) * FMath::Lerp(180.0, 400.0, FMath::Frac((Site.Seed >> 3 & 0xffff) * 0.754878)) * (1.0 - FMath::Cos(Past / 1150.0));
 }
 
-double PlanetCaves::Floor(double X)
+double PlanetCaves::Floor(const PlanetSites::FSite& Site, double X)
 {
-	return -0.1 * FMath::Clamp(X, 0.0, Length);
+	return -FMath::Lerp(0.05, 0.13, FMath::Frac((Site.Seed >> 4 & 0xffff) * 0.569840)) * FMath::Clamp(X, 0.0, Length);
 }
 
-double PlanetCaves::HalfWidth(double X)
+double PlanetCaves::HalfWidth(const PlanetSites::FSite& Site, double X)
 {
-	return (270.0 + 520.0 * CaveBump(X, 3000.0, 900.0) + 330.0 * CaveBump(X, 5400.0, 600.0)) * CaveEnd(X);
+	return (270.0 + FCaveForm(Site).Wide(X)) * CaveEnd(X);
 }
 
-double PlanetCaves::Headroom(double X)
+double PlanetCaves::Headroom(const PlanetSites::FSite& Site, double X)
 {
-	return (350.0 + 300.0 * CaveBump(X, 3000.0, 900.0) + 200.0 * CaveBump(X, 5400.0, 600.0)) * CaveEnd(X);
+	return (350.0 + FCaveForm(Site).High(X)) * CaveEnd(X);
 }
 
 bool PlanetCaves::HasStream(const FPlanetShape& Shape, const PlanetSites::FSite& Site)
@@ -173,19 +204,19 @@ bool PlanetCaves::HasStream(const FPlanetShape& Shape, const PlanetSites::FSite&
 	return FMath::Frac((Site.Seed & 0xffff) * 0.618034) < 0.1 + 0.8 * Water;
 }
 
-double PlanetCaves::StreamLevel(double X)
+double PlanetCaves::StreamLevel(const PlanetSites::FSite& Site, double X)
 {
 	// A thread of water a hand below the floor; both pools lie flat, held by their lower edge.
 	constexpr double Under = 14.0, PlungeEnd = FallX + 130.0, SinkEnd = SinkX + 170.0;
-	if (X < PlungeEnd) return Floor(PlungeEnd) - Under - Floor(X);
-	const double Pool = Floor(SinkEnd) - Under - Floor(X);
+	if (X < PlungeEnd) return Floor(Site, PlungeEnd) - Under - Floor(Site, X);
+	const double Pool = Floor(Site, SinkEnd) - Under - Floor(Site, X);
 	return FMath::Lerp(-Under, Pool, FMath::Clamp((X - (SinkX - 220.0)) / 100.0, 0.0, 1.0));
 }
 
 FVector PlanetCaves::StreamPoint(const PlanetSites::FSite& Site, double Radius, double X)
 {
 	X = FMath::Clamp(X, FallX, SinkX);
-	return Site.At(Radius, X, Axis(Site, X) + FCaveRock(Site).Course(X)) * (Radius + Site.Level + Floor(X) + StreamLevel(X));
+	return Site.At(Radius, X, Axis(Site, X) + FCaveRock(Site).Course(X)) * (Radius + Site.Level + Floor(Site, X) + StreamLevel(Site, X));
 }
 
 double PlanetCaves::StreamDepth(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height)
@@ -193,7 +224,7 @@ double PlanetCaves::StreamDepth(const PlanetSites::FSite& Site, double Radius, c
 	if (!Site.bStream || !Inside(Site, Radius, Dir, Height, 120.0)) return 0.0;
 	const FVector2D P = Site.Where(Radius, Dir);
 	if (FCaveRock(Site).Shore(P.X, P.Y - Axis(Site, P.X)) > 0.0) return 0.0;
-	return FMath::Max(0.0, Site.Level + Floor(P.X) + StreamLevel(P.X) - Height);
+	return FMath::Max(0.0, Site.Level + Floor(Site, P.X) + StreamLevel(Site, P.X) - Height);
 }
 
 bool PlanetCaves::Inside(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height, double Margin)
@@ -201,10 +232,10 @@ bool PlanetCaves::Inside(const PlanetSites::FSite& Site, double Radius, const FV
 	const FVector2D P = Site.Where(Radius, Dir);
 	// A tenth of a millimetre of play: that is how well a place is known this far from the centre.
 	if (P.X < -Margin - 0.01 || P.X > Length + Margin) return false;
-	const double W = HalfWidth(P.X) + Margin, Y = P.Y - Axis(Site, P.X);
+	const double W = HalfWidth(Site, P.X) + Margin, Y = P.Y - Axis(Site, P.X);
 	if (W <= 0.0 || FMath::Abs(Y) >= W) return false;
-	const double Z = Height - Site.Level - Floor(P.X);
-	return Z > -Margin && Z < (Headroom(P.X) + Margin) * FMath::Sqrt(1.0 - FMath::Square(Y / W));
+	const double Z = Height - Site.Level - Floor(Site, P.X);
+	return Z > -Margin && Z < (Headroom(Site, P.X) + Margin) * FMath::Sqrt(1.0 - FMath::Square(Y / W));
 }
 
 bool PlanetCaves::Hollow(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height)
@@ -213,7 +244,7 @@ bool PlanetCaves::Hollow(const PlanetSites::FSite& Site, double Radius, const FV
 	{
 		// The bed of the stream is dug under the smooth floor.
 		const FVector2D P = Site.Where(Radius, Dir);
-		const double Under = Height - Site.Level - Floor(P.X);
+		const double Under = Height - Site.Level - Floor(Site, P.X);
 		if (Under <= 0.0 && P.X > FallX - 250.0 && P.X < SinkX + 300.0)
 		{
 			const FCaveRock Rock(Site);
@@ -223,11 +254,11 @@ bool PlanetCaves::Hollow(const PlanetSites::FSite& Site, double Radius, const FV
 	}
 	if (!Inside(Site, Radius, Dir, Height)) return false;
 	const double X = Site.Where(Radius, Dir).X;
-	const double Y = Site.Where(Radius, Dir).Y - Axis(Site, X), Z = Height - Site.Level - Floor(X);
+	const double Y = Site.Where(Radius, Dir).Y - Axis(Site, X), Z = Height - Site.Level - Floor(Site, X);
 	const FCaveRock Rock(Site);
 	if (Z <= Rock.Ground(X, Y)) return false;
 	// Compared with the rock in the same direction from the middle of the floor.
-	const double Half = HalfWidth(X), High = Headroom(X);
+	const double Half = HalfWidth(Site, X), High = Headroom(Site, X);
 	const FVector2D Wall = Rock.Vault(X, FMath::Atan2(Z / High, Y / Half));
 	return FMath::Square(Y / Half) + FMath::Square(Z / High) < FMath::Square(Wall.X / Half) + FMath::Square(Wall.Y / High);
 }
@@ -237,11 +268,11 @@ bool PlanetCaves::Fits(const FPlanetShape& Shape, const PlanetSites::FSite& Site
 	const double R = Shape.Radius;
 	auto Ground = [&](double X, double Y) { return Shape.Height(Site.At(R, X, Y)) - Site.Level; };
 	// Dry to the bottom.
-	if (Site.Level + Floor(Length) < 100.0) return false;
+	if (Site.Level + Floor(Site, Length) < 100.0) return false;
 	for (const double X : { 0.0, Length * 0.5, Length })
 	{
 		const FVector D = Site.At(R, X, Axis(Site, X));
-		if (Site.Level + Floor(X) < Shape.WaterLevel(D) + 100.0) return false;
+		if (Site.Level + Floor(Site, X) < Shape.WaterLevel(D) + 100.0) return false;
 	}
 	// The hill leaves the mouth open: on a steeper one the ground climbs over the vault at once, and seals it.
 	for (const double X : { 100.0, 250.0 })
@@ -258,12 +289,12 @@ bool PlanetCaves::Fits(const FPlanetShape& Shape, const PlanetSites::FSite& Site
 		Last = H;
 	}
 	for (const double Y : { -270.0, 270.0 }) if (FMath::Abs(Ground(0.0, Y)) > 120.0) return false;
-	for (double X = 100.0; X < MouthEnd; X += 100.0) if (Ground(X, Axis(Site, X)) < Floor(X) + 10.0) return false;
+	for (double X = 100.0; X < MouthEnd; X += 100.0) if (Ground(X, Axis(Site, X)) < Floor(Site, X) + 10.0) return false;
 	// Then the hill covers everything.
 	for (double X = MouthEnd; X <= Length + 300.0; X += 100.0)
 	{
-		const double Roof = Floor(X) + Headroom(FMath::Min(X, Length)) + Cover;
-		const double W = HalfWidth(FMath::Min(X, Length)) + 100.0;
+		const double Roof = Floor(Site, X) + Headroom(Site, FMath::Min(X, Length)) + Cover;
+		const double W = HalfWidth(Site, FMath::Min(X, Length)) + 100.0;
 		for (const double Side : { 0.0, -1.0, 1.0, -0.5, 0.5 }) if (Ground(X, Axis(Site, X) + Side * W) < Roof) return false;
 	}
 	return true;
@@ -278,14 +309,14 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 
 	// Walls: rings across the floor and over the vault, fine enough for the relief of the rock.
 	// The bed of a stream is a metre wide: its floor is cut finer.
-	const int32 FloorSteps = Site.bStream ? 64 : 20;
+	const int32 FloorSteps = Site.bStream ? 64 : 28;
 	constexpr int32 VaultSteps = 44;
 	const int32 Ring = FloorSteps + VaultSteps;
 	constexpr double Step = 40.0, RingStep = 26.0;
 	const int32 Rings = FMath::CeilToInt32(Length / RingStep) + 1;
 	const FCaveRock Rock(Site);
 	FRandomStream Rng(Site.Seed ^ 0x5ca1e);
-	auto Place = [&](double X, double Y, double Z) { return Site.At(R, X, Axis(Site, X) + Y) * (R + Site.Level + Floor(X) + Z) - Out.Origin; };
+	auto Place = [&](double X, double Y, double Z) { return Site.At(R, X, Axis(Site, X) + Y) * (R + Site.Level + Floor(Site, X) + Z) - Out.Origin; };
 
 	// Glowing mushrooms: patches at the foot of the walls, with gaps left to the dark.
 	struct FPatch { FVector At; FLinearColor Color; };
@@ -353,13 +384,14 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 		return float(PlanetUnderground::Infiltration(FMath::Lerp(Hill[i], Hill[i + 1], T - i) - ((P + Out.Origin).Size() - R)));
 	};
 
-	// What grows on a point of the rock, and how wet it is.
+	// What grows on a point of the rock, and how wet it is. No moss at a mouth that never thaws.
+	const double Mild = FMath::SmoothStep(0.0, 5.0, Shape.Climate(Site.Dir, Site.Level).TemperatureC);
 	auto Grow = [&](double X, const FVector& P, double Upward, bool bFloor, FLinearColor& C, FLinearColor& Tint)
 	{
 		const FVector Q = P / 90.0 + FVector(Rock.Offset);
 		const double Patchy = FMath::Clamp(0.5 + 1.1 * FMath::PerlinNoise3D(Q) + 0.4 * FMath::PerlinNoise3D(Q * 2.7), 0.0, 1.0);
 		// Moss needs daylight, and holds on what faces up.
-		const double Day = FMath::Square(1.0 - FMath::SmoothStep(700.0, 2200.0, X));
+		const double Day = Mild * FMath::Square(1.0 - FMath::SmoothStep(700.0, 2200.0, X));
 		C.R = float(FMath::Clamp(Day * (0.55 + 0.6 * Upward) * FMath::SmoothStep(0.35, 0.7, Patchy), 0.0, 1.0));
 		double Lichen = 0.0;
 		Tint = FLinearColor(Hues[0].R, Hues[0].G, Hues[0].B, 0.f);
@@ -460,7 +492,7 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 	for (FVector& N : W.Normals) if (!N.Normalize()) N = Up;
 
 	// Ground around the mouth, fine enough to follow its edge.
-	const double FromX = -PatchMargin, ToX = MouthEnd + PatchMargin, HalfY = HalfWidth(0.0) + PatchMargin;
+	const double FromX = -PatchMargin, ToX = MouthEnd + PatchMargin, HalfY = HalfWidth(Site, 0.0) + PatchMargin;
 	const int32 Nx = FMath::CeilToInt32((ToX - FromX) / Step) + 1, Ny = FMath::CeilToInt32(2.0 * HalfY / Step) + 1;
 	FPlanetSection& G = Out.Patch;
 	TArray<bool> Hole;
@@ -644,7 +676,7 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 		{
 			const double Y = Middle + k * Cell;
 			const double Splash = FMath::Exp(-FVector2D(X - FallX, Y - Rock.Course(FallX)).Size() / 75.0);
-			Wet(Face1, Place(X, Y, StreamLevel(X)), Up, FMath::Clamp(0.9 * Splash + 0.45 * Rapid + (bRun ? 0.08 : 0.0), 0.0, 1.0), Flow, bRun ? 1.2 + Rapid : 0.25);
+			Wet(Face1, Place(X, Y, StreamLevel(Site, X)), Up, FMath::Clamp(0.9 * Splash + 0.45 * Rapid + (bRun ? 0.08 : 0.0), 0.0, 1.0), Flow, bRun ? 1.2 + Rapid : 0.25);
 			Edge.Add(Rock.Shore(X, Y));
 		}
 	}
@@ -664,7 +696,7 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 	FPlanetSheet Nappe;
 	Nappe.Center = Out.Origin;
 	const FVector Ahead = Site.Right() * -Rock.Bank;
-	const double Bottom = StreamLevel(FallX) - 6.0;
+	const double Bottom = StreamLevel(Site, FallX) - 6.0;
 	constexpr int32 Rows = 14, Across = 7;
 	for (int32 Layer = 0; Layer < 3; ++Layer)
 	{
@@ -696,6 +728,13 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 		}
 	}
 	Out.Water.Add(MoveTemp(Nappe));
+}
+
+double PlanetCaves::FogStart(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height)
+{
+	if (!Inside(Site, Radius, Dir, Height, 60.0)) return 0.0;
+	const double X = Site.Where(Radius, Dir).X;
+	return FMath::SmoothStep(-60.0, 600.0, X) * (FMath::Max(X, Length - X) + 300.0);
 }
 
 double PlanetCaves::Daylight(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height)

@@ -18,11 +18,12 @@ namespace PlanetCaves
 	constexpr double PatchMargin = 750.0;        // fine ground laid around the mouth: wider than a quad given up, cm
 	constexpr double LargestQuad = 500.0;        // bigger quads keep the mouth closed: nobody is near enough to see, cm
 
-	/** Middle of the tunnel, floor, half width and headroom at X. */
+	/** Middle of the tunnel, floor, half width and headroom at X. Each cave has its own bends, slope and halls: one great
+	 *  hall, a string of rooms, or two halls (the only build that may hold a stream). */
 	CODEXMCPTEST_API double Axis(const PlanetSites::FSite& Site, double X);
-	CODEXMCPTEST_API double Floor(double X);
-	CODEXMCPTEST_API double HalfWidth(double X);
-	CODEXMCPTEST_API double Headroom(double X);
+	CODEXMCPTEST_API double Floor(const PlanetSites::FSite& Site, double X);
+	CODEXMCPTEST_API double HalfWidth(const PlanetSites::FSite& Site, double X);
+	CODEXMCPTEST_API double Headroom(const PlanetSites::FSite& Site, double X);
 
 	/** Whether the point at Height (cm above sea level) over Dir is in the hollow, widened by Margin. */
 	CODEXMCPTEST_API bool Inside(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height, double Margin = 0.0);
@@ -44,11 +45,15 @@ namespace PlanetCaves
 	/** Whether water runs in the cave: the wetter the land above, the more often; never under frozen ground. */
 	CODEXMCPTEST_API bool HasStream(const FPlanetShape& Shape, const PlanetSites::FSite& Site);
 	/** Face of the water over the smooth floor at X, cm. */
-	CODEXMCPTEST_API double StreamLevel(double X);
+	CODEXMCPTEST_API double StreamLevel(const PlanetSites::FSite& Site, double X);
 	/** Middle of the stream at X, on its face, in planet space; the ends are the foot of the fall and the sink. */
 	CODEXMCPTEST_API FVector StreamPoint(const PlanetSites::FSite& Site, double Radius, double X);
 	/** How far under the face of the stream a point is, cm; 0 out of the water. */
 	CODEXMCPTEST_API double StreamDepth(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height);
+
+	/** Distance from a point in the cave that covers all of it, the mouth and the far end, cm; 0 outside. The mist of the
+	 *  land above only begins there. */
+	CODEXMCPTEST_API double FogStart(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height);
 
 	/** What lies on the floor of a cave. */
 	enum class EDecor : uint8 { Mushroom, TallMushroom, Stone, Pebbles, Fern, Count };

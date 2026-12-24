@@ -18,6 +18,8 @@ namespace PlanetUnderground
 		double Damp = 0.0;
 		/** Loudness of the stream of the cave, 0 none to 1 at the foot of its fall. */
 		double Stream = 0.0;
+		/** Where the mist of the outside begins, cm from the viewer: past the whole cave once one is in it. */
+		double FogStart = 0.0;
 	};
 
 	/** Share of the weather that gets through that much rock, 1 at the surface. */

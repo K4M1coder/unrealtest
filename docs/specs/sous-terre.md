@@ -19,6 +19,7 @@ volumes d'air ni d'eau qui circule dans la roche. Quelques valeurs suffisent, et
 | Système | Dehors | Sous terre |
 |---|---|---|
 | pluie, neige, feuilles | tombent jusqu'au premier obstacle | aucune ; gouttes isolées aux stalactites selon l'humidité |
+| brouillard | selon la météo | commence au-delà de l'entrée, s'efface en profondeur (il se reflétait sur la roche) |
 | lumière | ciel et soleil | jour par l'entrée, puis lueurs vivantes proches |
 | exposition | s'ouvre en sous-bois de jour | reste à la limite sombre |
 | roche | mouillée par la pluie | luisante selon l'humidité, sèche en pays sec |
@@ -35,6 +36,10 @@ volumes d'air ni d'eau qui circule dans la roche. Quelques valeurs suffisent, et
 - On y marche (moins de 80 cm d'eau, sans nage) ; le milieu du passage reste sec. Elle mouille les jambes, rend la roche humide autour et s'entend de
   plus en plus fort en approchant.
 - Elle n'a pas de lumière propre : la matière des rivières ajoute la lumière du ciel, coupée ici par `OpenSky` à 0.
+
+## Formes (T258)
+Trois plans tirés de la graine : une grande salle, trois petites, ou deux salles ; seul le dernier peut avoir une rivière. Taille, pente et virages propres à
+chaque grotte. Le plan se choisit avant de vérifier que la colline peut le contenir.
 
 ## Dans le code
 `PlanetUnderground` (fonctions pures), `UPlanetSitesComponent::GetAround` (valeurs au point de vue, une fois par image), `build_cave.py` (la même somme
