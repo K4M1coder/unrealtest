@@ -3900,15 +3900,16 @@
    "id": "T246",
    "milestone": "M4",
    "title": "Mares et chenaux vus d'avion : contours anguleux dans les prairies et les marais (R113)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A5"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T246.md, 157 essais, paquet et deux scenarios, commit 5fb5e77",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "5fb5e77c85fda559e3311a61ba2bd76dbb2577ea"
   }
  ],
  "criteria": [
@@ -3939,8 +3940,8 @@
   {
    "id": "A5",
    "text": "Eau crédible vue de dessus (vagues, profondeur, écume)",
-   "score": 1,
-   "proof": "signalé par le titulaire le 2026-12-24 : taches sur l'océan en altitude ; T241"
+   "score": 2,
+   "proof": "T241 (docs/preuves/T241.md) : ocean sans tache ni ligne droite ; T246 (docs/preuves/T246.md) : marais et chenaux vus d'avion ; reste : dents au bord des chenaux, autre planete"
   },
   {
    "id": "A6",
@@ -3993,8 +3994,8 @@
   {
    "id": "B5",
    "text": "Végétation animée par le vent, avec un mouvement aussi crédible que celui des cheveux",
-   "score": 1,
-   "proof": "signalé par le titulaire le 2026-12-24 : certains arbres insensibles au vent ; T240"
+   "score": 2,
+   "proof": "T240 (docs/preuves/T240.md) : tous les arbres au vent jusqu'a 150 m ; reste : au-dela, arbres immobiles"
   },
   {
    "id": "B6",
@@ -4029,8 +4030,8 @@
   {
    "id": "B11",
    "text": "Rivières et cascades",
-   "score": 1,
-   "proof": "signalé par le titulaire le 2026-12-24 : rivières trop enfoncées, rives irréalistes, courant à contresens ; T238, T239"
+   "score": 2,
+   "proof": "T238, T239 (docs/preuves/T238.md) : vallees, rives, lacs, courant vers l'aval mesure ; reste : 9 cours sur 22 finissent en lac, autre planete"
   },
   {
    "id": "B12",
@@ -4687,7 +4688,7 @@
   },
   {
    "date": "2026-12-24",
-   "got": 105,
+   "got": 108,
    "total": 121
   }
  ]

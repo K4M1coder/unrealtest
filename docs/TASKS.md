@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**170 / 246 tâches vérifiées.**
+**171 / 246 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
 | M2 | Déplacements (Apex, escalade, plongée) | 15 / 31 |
 | M3 | Véhicules, orbite et EVA | 9 / 13 |
-| M4 | Richesse des environnements | 32 / 41 |
+| M4 | Richesse des environnements | 33 / 41 |
 | M5 | Rendu photoréaliste | 7 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
@@ -169,7 +169,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T243 · Montée hors de l'atmosphère : le vaisseau reste dans l'image d'un bout à l'autre (R116) — D7
 - [x] T244 · Vaisseau : mode VTOL (décollage, stationnaire, translation, atterrissage, transition) et mode vol à six axes, dans l'air et dans l'espace (R117) — D7
 - [x] T245 · Vaisseau : traînée à la sortie des propulseurs, jet de plasma selon la poussée, postcombustion, lueur au ralenti (R118) — D10
-- [~] T246 · Mares et chenaux vus d'avion : contours anguleux dans les prairies et les marais (R113) — A5 **[claude]**
+- [x] T246 · Mares et chenaux vus d'avion : contours anguleux dans les prairies et les marais (R113) — A5
 
 ## M5 — Rendu photoréaliste
 
