@@ -3385,15 +3385,15 @@
    "id": "T213",
    "milestone": "M7",
    "title": "Contact vehicule-vegetation commun a tous les vehicules (R105) : lire troncs et cimes des cellules de vegetation autour de la coque, section et densite par arbre, efforts appliques au corps physique (frein, couple de desequilibre) ; specs et tests",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "D15"
    ],
    "depends": [],
    "proof": "",
    "note": "",
-   "updated": "2026-12-20"
+   "updated": "2026-12-24"
   },
   {
    "id": "T214",

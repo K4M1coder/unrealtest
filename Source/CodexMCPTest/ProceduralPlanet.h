@@ -9,6 +9,7 @@
 #include "PlanetTrails.h"
 #include "PlanetDetail.h"
 #include "PlanetCover.h"
+#include "PlanetWood.h"
 #include "ProceduralPlanet.generated.h"
 
 class UProceduralMeshComponent;
@@ -17,6 +18,8 @@ class UMaterialInterface;
 class UStaticMesh;
 class UAnimSequenceBase;
 class UInputMappingContext;
+
+class APlanetCraft;
 
 USTRUCT(BlueprintType)
 struct FPlanetSpecies
@@ -447,6 +450,24 @@ public:
 	int32 GetCrushedCount() const { return CrushedCount; }
 	UFUNCTION(BlueprintPure, Category = "Planet")
 	int32 GetFelledCount() const { return FelledCount; }
+	/** Vehicles broken up against trees since the start. */
+	UFUNCTION(BlueprintPure, Category = "Planet")
+	int32 GetWreckCount() const { return WreckCount; }
+	/** What the contact with the trees cost in the last frame, ms. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Test")
+	float GetWoodMs() const { return WoodMs; }
+	/** Of the vehicle: loss of speed it is taking, over what it stands (1: it breaks up). */
+	UFUNCTION(BlueprintPure, Category = "Planet")
+	float GetStrain(const APawn* Vehicle) const;
+	/** Standing trees around a place: their foot (world); as scale, height, crown radius and height the crown starts at, m. */
+	UFUNCTION(BlueprintCallable, Category = "Planet")
+	TArray<FTransform> GetTreesNear(FVector World, float Within) const;
+	/** Ground free ahead of a craft for it to take off or land: X clear length, Y needed, m; X -1: nothing in the way. */
+	UFUNCTION(BlueprintCallable, Category = "Planet")
+	FVector2D GetStrip(const APlanetCraft* Craft) const;
+	/** World place of the last tree felled (zero if none yet). */
+	UFUNCTION(BlueprintPure, Category = "Planet")
+	FVector GetLastFelledLocation() const { return Felled.Num() ? GetActorTransform().TransformPositionNoScale(Felled.Last().Stood.GetLocation()) : FVector::ZeroVector; }
 	UFUNCTION(BlueprintPure, Category = "Planet")
 	int32 GetBrokenCount() const { return BrokenCount; }
 	/** World position of the last rock broken (zero if none yet). */
@@ -520,20 +541,55 @@ private:
 		bool bPartly = false;   // some of its components are done, not all
 		/** Far trees: counted apart from the plant budget. */
 		bool bFar = false;
-		/** Per component: 0 plants a vehicle crushes, 1 trees it fells, 2 left alone (far), 3 rocks it may break. */
+		/** Per component: 0 plants a vehicle crushes, 1 trees (PlanetWood), 2 left alone (far rocks, dead wood), 3 rocks it may break. */
 		TArray<uint8> Kinds;
 	};
 
-	/** A tree toppling after a vehicle hit it, in its component's space (the planet turns under the player). */
-	struct FFalling
+	/** A tree a vehicle brought down (PlanetWood), planet space. Remembered for the whole game: it stays down when its
+	 *  cell is made again; the trunk and the stump are shown near the viewer only. */
+	struct FFelled
 	{
-		TWeakObjectPtr<UHierarchicalInstancedStaticMeshComponent> Component;
-		int32 Index = 0;
-		FTransform Start;
+		int32 World = 0;
+		TWeakObjectPtr<UStaticMesh> Mesh;
+		TWeakObjectPtr<UMaterialInterface> Material;
+		FTransform Stood;
 		FVector Axis = FVector::ForwardVector;
-		double Seconds = 0.0;
+		double Height = 0.0;   // m
+		double End = 1.5;      // rad
+		PlanetWood::FTopple Fall;
+		TWeakObjectPtr<UStaticMeshComponent> Lying, Stump;
 	};
-	TArray<FFalling> Falling;
+	TArray<FFelled> Felled;
+	/** What a vehicle is going through. */
+	struct FContact
+	{
+		PlanetWood::FStrain Strain;
+		/** Its speed once the last tick was over, m/s. */
+		double Last = 0.0;
+		/** And its place, planet space: put elsewhere at once, it hit nothing. */
+		FVector Place = FVector::ZeroVector;
+		/** Trees bent out of the way, and for how long they no longer count. */
+		TArray<TPair<FVector, double>> Bent;
+	};
+	TMap<TWeakObjectPtr<APawn>, FContact> Contacts;
+	int32 WreckCount = 0;
+	float WoodMs = 0.f;
+	/** Trunks and crowns against the vehicles (PlanetFelling.cpp). */
+	void UpdateWood(float DeltaSeconds);
+	struct FStandingTree
+	{
+		UHierarchicalInstancedStaticMeshComponent* Component = nullptr;
+		int32 Index = 0;
+		FTransform Local;     // in its component
+		FVector Foot = FVector::ZeroVector;   // world
+		PlanetWood::FTree Shape;
+	};
+	/** Standing trees (or the rocks, Kind 3) whose crown comes within Reach (cm, along the ground) of a place. */
+	void ForTrees(const FVector& World, double Reach, TFunctionRef<void(const FStandingTree&)> Visit, int32 Kind = 1) const;
+	void TouchWood(APawn& Vehicle, float DeltaSeconds);
+	void Fell(UHierarchicalInstancedStaticMeshComponent& C, int32 Index, const FTransform& Local, double Height, const FVector& Velocity);
+	void ShowFelled(FFelled& Tree, bool bShow);
+	void HideFelled(const FVector& Centre, TArray<FTransform>& Instances) const;
 	int32 CrushedCount = 0;
 	int32 FelledCount = 0;
 	int32 BrokenCount = 0;

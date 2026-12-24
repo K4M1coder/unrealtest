@@ -54,6 +54,9 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "Planet")
 	EPlanetAction Action = EPlanetAction::None;
 
+	FString StripText;
+	double StripTime = 0.0;
+
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	void Respawn();
 
@@ -71,6 +74,13 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	void ToggleRagdoll();
+
+	/** The vehicle broke up: out of it, limp, with this speed. */
+	void ThrowOut(const FVector& Velocity);
+
+	/** What the screen says of the ground ahead to take off or land; empty when it does not matter. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Test")
+	FString GetStripText() const { return StripText; }
 
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	bool StartSlide();

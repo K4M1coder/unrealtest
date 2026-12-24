@@ -110,7 +110,7 @@ namespace
 	constexpr double Gravity = 980.0;
 
 	/** Specks per second at full strength, for one source. */
-	enum EEmitter { Dust, Mud, Powder, Splash, Wake, Bow, Mist, Exhaust, Jet };
+	enum EEmitter { Dust, Mud, Powder, Splash, Wake, Bow, Mist, Exhaust, Jet, Smoke };
 }
 
 UPlanetVehicleFx::UPlanetVehicleFx()
@@ -136,8 +136,28 @@ int32 UPlanetVehicleFx::GetAlive() const
 
 FString UPlanetVehicleFx::Describe() const
 {
-	return FString::Printf(TEXT("dust=%.2f mud=%.2f powder=%.2f splash=%.2f wake=%.2f spray=%.2f mist=%.2f exhaust=%.2f jet=%.2f"),
-		Last.Dust, Last.Mud, Last.Powder, Last.Splash, Last.Wake, Last.Spray, Last.Mist, Last.Exhaust, Last.Jet);
+	return FString::Printf(TEXT("dust=%.2f mud=%.2f powder=%.2f splash=%.2f wake=%.2f spray=%.2f mist=%.2f exhaust=%.2f jet=%.2f smoke=%.2f"),
+		Last.Dust, Last.Mud, Last.Powder, Last.Splash, Last.Wake, Last.Spray, Last.Mist, Last.Exhaust, Last.Jet, Last.Smoke);
+}
+
+void UPlanetVehicleFx::Shed(const FVector& Place, const FVector& Velocity, double Spread, int32 Count)
+{
+	if (!Planet) return;
+	const FTransform& World = Planet->GetActorTransform();
+	for (int32 i = 0; i < Count; ++i)
+	{
+		FSpeck Speck;
+		const bool bLeaf = Random.FRand() < 0.8f;
+		Speck.Place = World.InverseTransformPositionNoScale(Place + Random.VRand() * (Spread * Random.FRand()));
+		Speck.Speed = World.InverseTransformVectorNoScale(Velocity * (0.1 + 0.4 * Random.FRand()) + Random.VRand() * 220.0);
+		Speck.Colour = bLeaf ? FLinearColor(0.05f, 0.09f, 0.02f) : FLinearColor(0.16f, 0.10f, 0.05f);
+		Speck.Alpha = 0.95f;
+		Speck.Life = 1.5f + 2.f * Random.FRand();
+		Speck.Start = Speck.End = 5.f + 8.f * Random.FRand();
+		Speck.Weight = bLeaf ? 0.12f : 0.8f;
+		Speck.Drag = bLeaf ? 1.6f : 0.4f;
+		*Add() = Speck;
+	}
 }
 
 void UPlanetVehicleFx::Gather(TArray<FSource>& Sources)
@@ -353,6 +373,14 @@ void UPlanetVehicleFx::Throw(const FSource& Source, const FVector& Velocity, flo
 	};
 
 	Emit(Dust, E.Dust, 45.f, [&](FSpeck& S, FVector& P, FVector& K) { Cloud(S, P, K, FLinearColor(0.56f, 0.43f, 0.27f), 0.45f, 1.8f, 40.f, 260.f); });
+	Emit(Smoke, E.Smoke, 22.f, [&](FSpeck& S, FVector& P, FVector& K)
+	{
+		const float Grey = 0.03f + 0.05f * Random.FRand();
+		Cloud(S, P, K, FLinearColor(Grey, Grey, Grey), 0.5f, 5.f, 60.f, 420.f);
+		K = Velocity * 0.2 + Up * (180.0 + 160.0 * Random.FRand()) + Jitter(60.0);
+		S.Drag = 0.25f;
+		S.Weight = -0.02f;
+	});
 	Emit(Powder, E.Powder, 55.f, [&](FSpeck& S, FVector& P, FVector& K)
 	{
 		Cloud(S, P, K, FLinearColor(0.72f, 0.77f, 0.86f), 0.65f, 1.3f, 30.f, 190.f);
@@ -527,7 +555,8 @@ void UPlanetVehicleFx::TickComponent(float Dt, ELevelTick TickType, FActorCompon
 	// A parked vehicle costs nothing once its last specks are gone.
 	const bool bDriven = Pawn && Cast<APlayerController>(Pawn->GetController());
 	if (!bDriven) Last = PlanetVehicleFx::FEmission();
-	if (!bDriven && Specks.IsEmpty()) return;
+	if (bDriven) Burning = 0.f;
+	if (!bDriven && Specks.IsEmpty() && Burning <= 0.f) return;
 	const float Step = FMath::Min(Dt, 0.05f);
 	if (bDriven && CVarVehicleFx.GetValueOnGameThread() != 0)
 	{
@@ -536,6 +565,14 @@ void UPlanetVehicleFx::TickComponent(float Dt, ELevelTick TickType, FActorCompon
 		// Rates are per source: what a sub-speck is owed carries over from one source and tick to the next.
 		const FVector Velocity = Pawn->GetVelocity();
 		for (const FSource& Source : Sources) Throw(Source, Velocity, Step);
+	}
+	else if (Burning > 0.f && Pawn && CVarVehicleFx.GetValueOnGameThread() != 0)
+	{
+		Burning -= Dt;
+		FSource Fire;
+		Fire.Place = Pawn->GetActorLocation() + Planet->UpAt(Pawn->GetActorLocation()) * 60.0;
+		Fire.Emission.Smoke = Last.Smoke = FMath::Clamp(Burning / 60.f, 0.f, 1.f);
+		Throw(Fire, Pawn->GetVelocity(), Step);
 	}
 	Draw(Step);
 }

@@ -318,11 +318,6 @@ bool FPlanetDamageTest::RunTest(const FString&)
 	TestTrue(TEXT("crushed plant"), PlanetDetail::IsCrushed(Flat));
 	TestTrue(TEXT("lower"), Flat.Z < Scale.Z * 0.5);
 	TestTrue(TEXT("spread a little"), Flat.X >= Scale.X);
-
-	TestEqual(TEXT("stands at first"), PlanetDetail::FallAngleDeg(0.0), 0.0);
-	TestEqual(TEXT("lies at the end"), PlanetDetail::FallAngleDeg(10.0), 88.0);
-	const double A1 = PlanetDetail::FallAngleDeg(0.5), A2 = PlanetDetail::FallAngleDeg(1.0), A3 = PlanetDetail::FallAngleDeg(1.5);
-	TestTrue(TEXT("the fall speeds up"), A2 - A1 > A1 && A3 - A2 > A2 - A1);
 	return true;
 }
 #endif

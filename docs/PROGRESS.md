@@ -7,7 +7,7 @@ L0 à L4 atteints. **Lot en cours : L5** (finition, 98 critères à 3), puis L6 
 
 ### Relais du 23 décembre
 
-T229 et T230 faites : plus de planète de 3 km, documentation dans le même commit que le code. T017, T023, T039, T045 closes. T198 : défragmentation de la mémoire vidéo coupée par défaut, nouveau paquet et 36 démarrages sur 36 (docs/preuves/T198_blocage_gpu.md) ; cause probable, pas prouvée, la tâche reste ouverte. T231, T193, T195, T172, T232, T032 et T233 closes le 24. T234 aussi ; paquet refait le 24, scénarios réussis. Ensuite : L5.
+T229 et T230 faites : plus de planète de 3 km, documentation dans le même commit que le code. T017, T023, T039, T045 closes. T198 : défragmentation de la mémoire vidéo coupée par défaut, nouveau paquet et 36 démarrages sur 36 (docs/preuves/T198_blocage_gpu.md) ; cause probable, pas prouvée, la tâche reste ouverte. T231, T193, T195, T172, T232, T032 et T233 closes le 24. T234 aussi ; paquet refait le 24, scénarios réussis. Ensuite : L5. T213 à T215 (véhicules contre arbres, D15) faites le 24 ; reste T216 : bateau dans les arbres et paquet à refaire.
 
 Claude a repris T032 de Codex, coupé par un redémarrage le 22 à 23 h 46. Relief en mouvement vérifié sur trois sols (docs/preuves/T032.md). Coût du relief : 0,11 ms (planet.Relief). Suite de T032 : pentes et frontières entre couches.
 
@@ -26,7 +26,7 @@ PresentMon 2.6.1 installé et testé (T219). Aucun autre téléchargement sans a
 5. E15 est passé à 3 le 22/12 après reconstruction et réussite des deux scénarios avec zéro erreur. T198 reste ouverte pour la série de démarrages D3D12.
 6. `docs/PERF.md` : réglages, ramasse-miettes, voxels Nanite et chiffres du 20/12 (16,9 ms debout, en marche et en course ; 16,6 en vol).
 
-Plus tard : contact des véhicules avec la végétation (R105, D15, T213 à T216, jalon M7, après L4). Puis jalon **M9**, lot L6 (R102, T202 à T210) : biomes déclinés pour les lunes, les autres planètes, systèmes et galaxies. Ne pas le commencer avant L5 : le titulaire veut des composants mûrs d'abord (T202 le vérifie).
+Plus tard : jalon **M9**, lot L6 (R102, T202 à T210) : biomes déclinés pour les lunes, les autres planètes, systèmes et galaxies. Ne pas le commencer avant L5 : le titulaire veut des composants mûrs d'abord (T202 le vérifie).
 
 Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtement, côtes crénelées vues d'orbite, nuages en points sur les globes lointains, sol de lune sombre, 1 à 2 s de reconstruction après une téléportation, une image de 1,9 s vue une fois en fin de montée.
 
@@ -52,6 +52,11 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. Le lanceur désactive `ExternalGPUStatistics` pendant les scénarios : cela évite les erreurs de metrics streamer malgré `r.GPUStatistics=0` dans le paquet. gait PID 24736, 541 images, sortie 0, zéro erreur ; transitions PID 38512, 1301 images, sortie 0, zéro erreur. Voir `Saved/Package/scenarios.txt`. E15 à 3. T198 reste ouverte : deux démarrages propres ne remplacent pas la série de reproduction du DXGI_ERROR_DEVICE_HUNG.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-24 — T213, T214, T215, véhicules contre arbres
+
+Un seul système pour tous les engins (`PlanetWood`, `PlanetFelling.cpp`) : cimes qui freinent et déséquilibrent, troncs abattus ou qui tiennent,
+épave fumante, pilote en ragdoll, souches et troncs couchés souvenus, aide à la piste au HUD. Preuves : `docs/preuves/T213.md`.
 
 ### 2026-12-24 — T234, relief de la roche
 

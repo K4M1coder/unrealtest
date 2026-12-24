@@ -4,6 +4,7 @@
 #include "PlanetMoves.h"
 #include "PlanetNav.h"
 #include "PlanetSystemView.h"
+#include "PlanetWood.h"
 #include "ProceduralPlanet.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SpotLightComponent.h"
@@ -236,13 +237,22 @@ void APlanetCraft::Park()
 	SetActorLocationAndRotation(Location, Stance, false, nullptr, ETeleportType::TeleportPhysics);
 	bFlying = false;
 	Speed = Bank = Climb = Yawing = Steering = Tank = Slide = Nose = FootDown = 0.0;
+	UpsetYaw = UpsetRoll = 0.0;
 	Motion = PlanetHandling::FMotion();
 }
 
 void APlanetCraft::SetDriven(bool bNewDriven)
 {
 	if (!bNewDriven) LeaveCosmic();
+	if (bNewDriven && bWrecked)
+	{
+		// Put right by whoever climbs back in.
+		bWrecked = bAtRest = false;
+		Body->SetSimulatePhysics(false);
+		Park();
+	}
 	Course = INDEX_NONE;
+	Ordered = Blow = 0.0;
 	bDriven = bNewDriven;
 	if (!bDriven) SetInside(false);
 	if (!bDriven) SetLights(false);
@@ -253,7 +263,7 @@ void APlanetCraft::SetDriven(bool bNewDriven)
 		Body->SetEnableGravity(false);
 		Boom->SetWorldRotation(FRotator(-12.0, GetActorRotation().Yaw, 0.0));
 	}
-	else
+	else if (!bWrecked)
 	{
 		Body->SetSimulatePhysics(false);
 		// Left high up, the craft stays there (space walk); lower, it settles on the surface.
@@ -275,6 +285,67 @@ FVector APlanetCraft::GetVelocity() const
 	return Body->IsSimulatingPhysics() ? Body->GetPhysicsLinearVelocity() : FVector::ZeroVector;
 }
 
+void APlanetCraft::Hinder(double Kept, double Yaw, double Roll)
+{
+	Speed *= Kept;
+	Motion.Ahead *= Kept;
+	Motion.Aside *= Kept;
+	Motion.Up *= Kept;
+	Slide *= Kept;
+	Ordered *= Kept;
+	if (Body->IsSimulatingPhysics()) Body->SetPhysicsLinearVelocity(Body->GetPhysicsLinearVelocity() * Kept);
+	UpsetYaw = FMath::Clamp(UpsetYaw + Yaw, -2.5, 2.5);
+	UpsetRoll = FMath::Clamp(UpsetRoll + Roll, -2.5, 2.5);
+}
+
+void APlanetCraft::Launch(FVector Place, FRotator Stance, float Along, bool bInAir)
+{
+	SetActorLocationAndRotation(Place, Stance, false, nullptr, ETeleportType::TeleportPhysics);
+	Speed = Motion.Ahead = Along;
+	Ordered = Blow = 0.0;
+	bFlying = bInAir;
+	Engine = 1.0;
+	if (Body->IsSimulatingPhysics()) Body->SetPhysicsLinearVelocity(Stance.Vector() * Along);
+}
+
+void APlanetCraft::Wreck()
+{
+	bWrecked = true;
+	bAtRest = false;
+	WreckAge = 0.0;
+	Speed = Yawing = Slide = 0.0;
+	Motion = PlanetHandling::FMotion();
+	Body->SetSimulatePhysics(true);
+	Body->SetEnableGravity(true);
+	Body->SetLinearDamping(0.1f);
+	Body->SetAngularDamping(0.6f);
+}
+
+void APlanetCraft::TickWreck(float Dt)
+{
+	WreckAge += Dt;
+	if (bAtRest || !Planet) return;
+	const FVector Up = Planet->UpAt(GetActorLocation());
+	const double Altitude = Planet->AltitudeAt(GetActorLocation()), Ground = Planet->GroundAt(GetActorLocation());
+	FVector Velocity = Body->GetPhysicsLinearVelocity();
+	const double Down = -FVector::DotProduct(Velocity, Up);
+	// It sinks slowly.
+	if (Altitude < Planet->WaterLevelAt(GetActorLocation())) Velocity = Velocity * FMath::Exp(-2.0 * Dt) + Up * FMath::Max(0.0, Down - 150.0) * 0.2;
+	// Its collision mesh and that of the ground may not be there: never through it.
+	if (Altitude < Ground - 20.0)
+	{
+		SetActorLocation(GetActorLocation() + Up * (Ground - Altitude), false, nullptr, ETeleportType::TeleportPhysics);
+		Velocity = FVector::VectorPlaneProject(Velocity, Up) * 0.6;
+	}
+	Body->SetPhysicsLinearVelocity(Velocity);
+	const bool bStill = Velocity.Size() < 30.0 && Body->GetPhysicsAngularVelocityInRadians().Size() < 0.2;
+	if (WreckAge < 1.5 || (!bStill && WreckAge < 20.0)) return;
+	bAtRest = true;
+	Body->SetEnableGravity(false);
+	Body->SetSimulatePhysics(false);
+	SetActorLocation(GetActorLocation(), false, nullptr, ETeleportType::TeleportPhysics);
+}
+
 FVector APlanetCraft::Trail(const FVector& Offset, const FVector& Velocity, double Dt)
 {
 	constexpr double Rate = 12.0;
@@ -286,8 +357,18 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	const float Dt = FMath::Min(DeltaSeconds, 0.05f);
 	ON_SCOPE_EXIT { TurnParts(Dt); };
+	if (bWrecked)
+	{
+		TickWreck(Dt);
+		return;
+	}
+	const double Fade = FMath::Exp(-2.5 * Dt);
+	UpsetYaw *= Fade;
+	UpsetRoll *= Fade;
 	APlayerController* PC = Cast<APlayerController>(GetController());
 	if (!bDriven || !PC || !Planet || !Body->IsSimulatingPhysics()) return;
+	Blow += PlanetWood::Jolt(Ordered / 100.0, Body->GetPhysicsLinearVelocity().Size() / 100.0, Dt);
+	ON_SCOPE_EXIT { Ordered = bCosmic ? 0.0 : Body->GetPhysicsLinearVelocity().Size(); };
 
 	if (!bInside) Boom->TargetOffset = Trail(Boom->TargetOffset, Body->GetPhysicsLinearVelocity(), Dt);
 
@@ -490,7 +571,7 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	FVector Axis;
 	double Angle;
 	Delta.ToAxisAndAngle(Axis, Angle);
-	Body->SetPhysicsAngularVelocityInRadians(Axis * Angle * 6.0 + Up * Motion.Yaw);
+	Body->SetPhysicsAngularVelocityInRadians(Axis * Angle * 6.0 + Up * Motion.Yaw + Upset(Up));
 
 	TickCamera(PC, NewHeading, Dt, false);
 }
@@ -567,7 +648,7 @@ void APlanetCraft::TickRoad(const FPlanetIntent& In, APlayerController* PC, floa
 	FVector Axis;
 	double Angle;
 	Delta.ToAxisAndAngle(Axis, Angle);
-	Body->SetPhysicsAngularVelocityInRadians(Axis * Angle * 12.0 + Up * Yawing);
+	Body->SetPhysicsAngularVelocityInRadians(Axis * Angle * 12.0 + Up * Yawing + Upset(Up));
 	TickCamera(PC, NewHeading, Dt, false);
 }
 
@@ -758,7 +839,7 @@ void APlanetCraft::TickPlane(const FPlanetIntent& In, APlayerController* PC, flo
 		FVector Axis;
 		double Angle;
 		Delta.ToAxisAndAngle(Axis, Angle);
-		Body->SetPhysicsAngularVelocityInRadians(Axis * Angle * 6.0 + Up * Turn);
+		Body->SetPhysicsAngularVelocityInRadians(Axis * Angle * 6.0 + Up * Turn + Upset(Up));
 		Camera->SetFieldOfView(90.f);
 		TickCamera(PC, NewHeading, Dt, false);
 		return;
@@ -805,7 +886,7 @@ void APlanetCraft::TickPlane(const FPlanetIntent& In, APlayerController* PC, flo
 	Controls.Pitch = FMath::FInterpTo(Controls.Pitch, FMath::Clamp(PitchRate / 95.0, -1.0, 1.0), Dt, 10.f);
 	Controls.Yaw = FMath::FInterpTo(Controls.Yaw, FMath::Clamp(Steer * 0.5 + YawRate / 90.0, -1.0, 1.0), Dt, 8.f);
 
-	const FVector Spin = Right * -FMath::DegreesToRadians(PitchRate) + Forward * -FMath::DegreesToRadians(RollRate) + Up * FMath::DegreesToRadians(YawRate);
+	const FVector Spin = Right * -FMath::DegreesToRadians(PitchRate) + Forward * -FMath::DegreesToRadians(RollRate) + Up * FMath::DegreesToRadians(YawRate) + Upset(Up);
 	Body->SetPhysicsAngularVelocityInRadians(Spin);
 
 	// Climbing costs speed, diving gives it; the plane flies where its nose points.

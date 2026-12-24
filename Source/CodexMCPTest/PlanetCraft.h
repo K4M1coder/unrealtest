@@ -52,6 +52,22 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet")
 	bool IsAirborne() const { return bFlying; }
 
+	/** Branches and trunks (AProceduralPlanet::TouchWood): it keeps this share of its speed and is thrown off its line, rad/s. */
+	void Hinder(double Kept, double Yaw, double Roll);
+	/** Speed something solid took from it since last asked, m/s: what it asked for against what physics left it. Its own brakes do not count. */
+	double TakeBlow() { const double Was = Blow; Blow = 0.0; return Was; }
+	/** Broken up: falls under its weight, smokes, comes to rest. Climbing back in once it lies still puts it right. */
+	void Wreck();
+	UFUNCTION(BlueprintPure, Category = "Planet")
+	bool IsWrecked() const { return bWrecked; }
+	/** Still tumbling: nobody gets in. */
+	bool IsTumbling() const { return bWrecked && !bAtRest; }
+	/** Under way at once, this fast along its nose, cm/s (tests in the running game). */
+	UFUNCTION(BlueprintCallable, Category = "Planet|Test")
+	void Launch(FVector Place, FRotator Stance, float Along, bool bInAir);
+	/** Seconds since it broke up. */
+	double GetWreckAge() const { return WreckAge; }
+
 	/** Where the pelvis of the driver rests, from the pivot; false: nobody is seen in it. */
 	bool FindSeat(FVector& Seat) const;
 	/** From outside, or from the eyes of the driver. */
@@ -155,6 +171,15 @@ private:
 	float Arm = 600.f;
 	/** What the camera looks at, over the pivot. */
 	double Middle = 0.0;
+
+	bool bWrecked = false, bAtRest = false;
+	double WreckAge = 0.0;
+	/** Speed it left the last tick with, cm/s. */
+	double Ordered = 0.0, Blow = 0.0;
+	/** Thrown off its line by branches: yaw to the right and roll to the right, rad/s, fading. */
+	double UpsetYaw = 0.0, UpsetRoll = 0.0;
+	FVector Upset(const FVector& Up) const { return Up * UpsetYaw - GetActorForwardVector() * UpsetRoll; }
+	void TickWreck(float Dt);
 
 	bool bDriven = false;
 	bool bFlying = false;

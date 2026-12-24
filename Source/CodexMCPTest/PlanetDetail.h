@@ -110,8 +110,6 @@ namespace PlanetDetail
 	/** Scale of a plant once run over: low and a little spread. */
 	CODEXMCPTEST_API FVector Crushed(const FVector& Scale);
 	CODEXMCPTEST_API bool IsCrushed(const FVector& Scale);
-	/** Tilt of a felled tree, degrees, Seconds after the hit: slow to start, then toppling down to the ground. */
-	CODEXMCPTEST_API double FallAngleDeg(double Seconds);
 	/** A rock of this size (cm across) hit at this speed (cm/s) breaks into pieces. */
 	CODEXMCPTEST_API bool Breaks(double SpeedCms, double RockSizeCm);
 	/** Pieces a broken rock leaves. */

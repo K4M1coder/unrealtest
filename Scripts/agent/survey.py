@@ -33,6 +33,15 @@ def check(name, data, aim=''):
         valid = len(data['shots']) == 4 and all(v['off_cm'] < 1.0 and v['upright'] < 0.9 for v in data['shots'])
     elif name == 'water':
         valid = (len(data['shots']) == 12 or 'WATER_ONLY' in os.environ or 'WATER_VIEWS' in os.environ) and all(v.get('off_cm', 0.0) < 1.0 for v in data['shots'])
+    elif name == 'wood':
+        runs = {r['name']: r for r in data['runs']}
+        # What must hold whatever the wood: tops are survived, dense wood and big trunks are not, small trees fall, what fell stays down.
+        valid = data.get('complete') and all(r.get('entered') for r in runs.values())
+        for key, wrecked in (('plane_skim', 0), ('plane_wood', 1), ('car_small', 0), ('car_big', 1), ('motorbike', 1), ('plane_dive', 1)):
+            valid &= key not in runs or runs[key]['wrecked'] == wrecked
+        valid &= all(r.get('body_above_ground_m', 0.0) > -0.6 for r in runs.values())
+        valid &= 'car_small' not in runs or runs['car_small']['felled'] >= 1
+        valid &= 'again' not in data or data['again']['nearest_m'] > 0.3
     elif name == 'camera':
         valid = data['complete'] and any(v['enabled'] and v['weight'] > 0 for v in data['volumes'])
     elif name == 'shore':

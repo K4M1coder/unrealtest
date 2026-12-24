@@ -77,13 +77,6 @@ int32 PlanetDetail::FragmentCount(double RockSizeCm)
 	return FMath::Clamp(FMath::RoundToInt32(RockSizeCm / 60.0), 3, 8);
 }
 
-double PlanetDetail::FallAngleDeg(double Seconds)
-{
-	// Toppling: the tilt grows with the square of time and stops just short of the ground.
-	const double T = FMath::Max(0.0, Seconds) / 2.0;
-	return 88.0 * FMath::Min(1.0, T * T);
-}
-
 double PlanetDetail::FGovernor::WeighedFrameMs(double FrameMs, double GameThreadMs)
 {
 	// On time to the screen (within 4 %): the render thread and the card measured their wait for it, which says nothing of

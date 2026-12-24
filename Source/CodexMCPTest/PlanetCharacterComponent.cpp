@@ -315,11 +315,32 @@ void UPlanetCharacterComponent::ToggleRagdoll()
 	ActionTime = 0.0;
 }
 
+void UPlanetCharacterComponent::ThrowOut(const FVector& Velocity)
+{
+	if (Action != EPlanetAction::Driving) return;
+	ExitVehicle();
+	Glide = decltype(Glide)();
+	ToggleRagdoll();
+	if (Action != EPlanetAction::Ragdoll) return;
+	// Never downwards, nor so fast that a frame carries it past the skin of the ground.
+	const FVector Up = Planet->UpAt(GetCharacter()->GetActorLocation());
+	const FVector Along = FVector::VectorPlaneProject(Velocity, Up);
+	GetCharacter()->GetMesh()->SetAllPhysicsLinearVelocity((Along + Up * FMath::Max(0.0, FVector::DotProduct(Velocity, Up))).GetClampedToMaxSize(2000.0));
+}
+
 void UPlanetCharacterComponent::UpdateRagdoll()
 {
 	ACharacter* Character = GetCharacter();
 	if (Character->GetMesh()->GetAttachParent()) return;
 	const FVector Hips = Character->GetMesh()->GetBoneLocation(TEXT("pelvis"));
+	if (const double Under = Hips.ContainsNaN() ? 0.0 : Planet->FloorAt(Hips) - Planet->AltitudeAt(Hips); Under > 60.0)
+	{
+		// The ground has no thickness: a body gone through it is laid back on it.
+		const FVector Up = Planet->UpAt(Hips);
+		Character->GetMesh()->SetAllPhysicsPosition(Hips + Up * (Under + 40.0));
+		Character->GetMesh()->SetAllPhysicsLinearVelocity(FVector::ZeroVector);
+		return;
+	}
 	if (!Hips.ContainsNaN()) Character->SetActorLocation(Hips, false, nullptr, ETeleportType::TeleportPhysics);
 	// The view leans down to the body, then is the player's again.
 	APlayerController* PC = Cast<APlayerController>(Character->GetController());
@@ -784,6 +805,7 @@ APawn* UPlanetCharacterComponent::NearestVehicle() const
 	{
 		APawn* Pawn = Candidate.Get();
 		if (!Pawn) continue;
+		if (const APlanetCraft* Craft = Cast<APlanetCraft>(Pawn); Craft && Craft->IsTumbling()) continue;
 		FVector Origin, Extent;
 		Pawn->GetActorBounds(true, Origin, Extent);
 		const double Distance = FVector::Dist(Location, Origin) - Extent.Size2D();
@@ -1601,6 +1623,23 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 	FString Status = FString::Printf(TEXT("%.0f km/h   %.0f m"), Speed, Altitude);
 	const APlanetCraft* Ship = Cast<APlanetCraft>(Vehicle);
 	if (Ship && Ship->IsCosmic()) Status = FString::Printf(TEXT("%s"), *SpaceReadout(Speed / 3600.0, Altitude / 1000.0, *Planet->Systems->GetBodyName(Planet->Systems->GetReference())));
+	if (Ship && (Ship->Kind == EPlanetCraftKind::Plane || Ship->Kind == EPlanetCraftKind::Helicopter || Ship->Kind == EPlanetCraftKind::Hybrid) && !Ship->IsCosmic())
+	{
+		// Only where it matters: low, and slow enough to be about to land or to take off. Five times a second.
+		const double Above = Altitude - FMath::Max(Planet->GroundAt(Ship->GetActorLocation()), Planet->WaterLevelAt(Ship->GetActorLocation())) / 100.0;
+		const bool bPlane = Ship->Kind == EPlanetCraftKind::Plane;
+		if (Above > (bPlane ? 80.0 : 40.0) || Speed > (bPlane ? 160.0 : 60.0)) StripText.Reset();
+		else if (const double Now = GetWorld()->GetTimeSeconds(); Now > StripTime)
+		{
+			StripTime = Now + 0.2;
+			const FVector2D Strip = Planet->GetStrip(Ship);
+			const bool bClear = Strip.X < 0.0 || Strip.X >= Strip.Y;
+			StripText = bClear ? FString(bPlane ? TEXT("   piste dégagée") : TEXT("")) : bPlane
+				? FString::Printf(TEXT("   piste %.0f m sur %.0f"), Strip.X, Strip.Y) : FString(TEXT("   place trop étroite"));
+		}
+		Status += StripText;
+	}
+	else StripText.Reset();
 	if (Breath < 1.0) Status += FString::Printf(TEXT("   air %.0f %%"), Breath * 100.0);
 
 	FString Hint;

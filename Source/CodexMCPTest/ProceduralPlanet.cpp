@@ -2136,11 +2136,18 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		const bool bSunk = !Data.bFar && !Data.Instances[k].ContainsByPredicate([&](const FTransform& T) { return (Data.Center + T.GetLocation()).SizeSquared() > FMath::Square(Shape.Radius - 60.0); });
 		C->SetDefaultCustomPrimitiveDataFloat(8, bSunk ? 2.f : Data.Water); // read by build_wetness.py
 		C->RegisterComponent();
-		C->AddInstances(Data.Instances[k], false, false);
+		if (Sp.Tier == TreeTier && Felled.Num())
+		{
+			TArray<FTransform> Standing = Data.Instances[k];
+			HideFelled(Data.Center, Standing);
+			C->AddInstances(Standing, false, false);
+		}
+		else C->AddInstances(Data.Instances[k], false, false);
 		Cell.Components.Add(C);
 		const bool bRock = Sp.Mesh && (Sp.Mesh->GetName().Contains(TEXT("Rock")) ||
 			Sp.Mesh->GetName() == TEXT("S_Cliff_Slab_01_Desert"));
-		Cell.Kinds.Add(Data.bFar ? 2 : bRock ? 3 : Sp.Tier == TreeTier ? 1 : 0);
+		const bool bTree = Sp.Tier == TreeTier && !bRock && !Sp.bMineral && !PlanetWood::IsDeadWood(Sp.Mesh->GetName());
+		Cell.Kinds.Add(bTree ? 1 : Data.bFar || Sp.Tier == TreeTier && !bRock ? 2 : bRock ? 3 : 0);
 	}
 }
 
@@ -2278,7 +2285,7 @@ void AProceduralPlanet::UpdateDamage(float DeltaSeconds)
 		if (AltitudeAt(World) - FMath::Max(GroundAt(World), WaterLevelAt(World)) > Reach + 200.0) continue;
 		const FVector Local = GetActorTransform().InverseTransformPositionNoScale(World);
 		const FVector Heading = Velocity.GetSafeNormal();
-		// Trees are looked for a fifth of a second ahead: the trunk stops the car the frame it is touched.
+		// Rocks are looked for a fifth of a second ahead: a boulder stops the car the frame it is touched.
 		const FVector Ahead = World + Heading * (Reach + Speed * 0.2);
 		const FVector Up = (World - GetActorLocation()).GetSafeNormal();
 		for (TPair<FPlanetKey, FCell>& Pair : Cells)
@@ -2289,7 +2296,7 @@ void AProceduralPlanet::UpdateDamage(float DeltaSeconds)
 			for (int32 i = 0; i < Cell.Components.Num() && i < Cell.Kinds.Num(); ++i)
 			{
 				UHierarchicalInstancedStaticMeshComponent* C = Cell.Components[i].Get();
-				if (!C || Cell.Kinds[i] == 2) continue;
+				if (!C || Cell.Kinds[i] == 1 || Cell.Kinds[i] == 2) continue;
 				if (FVector::Dist(C->Bounds.Origin, World) > C->Bounds.SphereRadius + Reach * 2.0) continue;
 				if (Cell.Kinds[i] == 0)
 				{
@@ -2317,32 +2324,8 @@ void AProceduralPlanet::UpdateDamage(float DeltaSeconds)
 						BreakRock(*C, Index, T, Velocity);
 					}
 				}
-				else if (Fells(Speed))
-				{
-					const FVector Axis = C->GetComponentTransform().InverseTransformVectorNoScale(FVector::CrossProduct(Up, Heading)).GetSafeNormal();
-					for (int32 Index : InstancesNear(*C, Ahead, Reach))
-					{
-						if (Falling.ContainsByPredicate([C, Index](const FFalling& F) { return F.Component.Get() == C && F.Index == Index; })) continue;
-						FFalling& F = Falling.AddDefaulted_GetRef();
-						F.Component = C;
-						F.Index = Index;
-						C->GetInstanceTransform(Index, F.Start, false);
-						F.Axis = Axis;
-						++FelledCount;
-					}
-				}
 			}
 		}
 	}
-
-	// The felled trees topple over a couple of seconds, about their foot.
-	Falling.RemoveAll([](const FFalling& F) { return !F.Component.IsValid(); });
-	for (FFalling& F : Falling)
-	{
-		if (F.Seconds > 2.5) continue;
-		F.Seconds += DeltaSeconds;
-		FTransform T = F.Start;
-		T.SetRotation(FQuat(F.Axis, FMath::DegreesToRadians(FallAngleDeg(F.Seconds))) * F.Start.GetRotation());
-		F.Component->UpdateInstanceTransform(F.Index, T, false, false, true);
-	}
+	UpdateWood(DeltaSeconds);
 }

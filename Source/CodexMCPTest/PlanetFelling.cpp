@@ -1,0 +1,378 @@
+// Vehicles against trees (docs/specs/contact-vegetation.md): the part of AProceduralPlanet that applies PlanetWood to the world.
+#include "ProceduralPlanet.h"
+#include "PlanetCharacterComponent.h"
+#include "PlanetCraft.h"
+#include "PlanetDetail.h"
+#include "PlanetHydrology.h"
+#include "PlanetVehicleFx.h"
+
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/OverlapResult.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+
+namespace
+{
+	/** The tallest tree of the planet, cm. */
+	constexpr double Tallest = 4500.0;
+	/** How far lying trunks are shown, cm. */
+	constexpr double ShownWithin = 60000.0;
+	/** Two trees never stand this close, cm. */
+	constexpr double SameTree = 20.0;
+
+	/** Shrunk to nothing under its own place: the indices of the others stay put, its body goes with it. */
+	FTransform Buried(FTransform T, const FVector& Up)
+	{
+		T.SetScale3D(FVector(0.001));
+		T.AddToTranslation(-Up * 500.0);
+		return T;
+	}
+
+	UStaticMesh* StumpOf(const FString& Tree)
+	{
+		const bool bConifer = Tree.Contains(TEXT("Pine")) || Tree.Contains(TEXT("Spruce"));
+		return LoadObject<UStaticMesh>(nullptr, bConifer ? TEXT("/Game/NordicForest/Meshes/SM_Stump_A.SM_Stump_A") : TEXT("/Game/MWBroadleafForest/Meshes/Debris/SM_BF_DebrisStump_A.SM_BF_DebrisStump_A"));
+	}
+}
+
+float AProceduralPlanet::GetStrain(const APawn* Vehicle) const
+{
+	const FContact* Contact = Contacts.Find(TWeakObjectPtr<APawn>(const_cast<APawn*>(Vehicle)));
+	const APlanetCraft* Craft = Cast<APlanetCraft>(Vehicle);
+	return Contact ? float(Contact->Strain.Taken / PlanetWood::Hull(Craft ? Craft->Kind : EPlanetCraftKind::Car).Hold) : 0.f;
+}
+
+void AProceduralPlanet::HideFelled(const FVector& Centre, TArray<FTransform>& Instances) const
+{
+	for (const FFelled& F : Felled)
+	{
+		if (F.World != WorldNumber) continue;
+		const FVector Foot = F.Stood.GetLocation() - Centre;
+		for (FTransform& T : Instances)
+		{
+			if (FVector::DistSquared(T.GetLocation(), Foot) < SameTree * SameTree) T = Buried(T, F.Stood.GetLocation().GetSafeNormal());
+		}
+	}
+}
+
+void AProceduralPlanet::ShowFelled(FFelled& Tree, bool bShow)
+{
+	if (bShow == Tree.Lying.IsValid()) return;
+	if (!bShow)
+	{
+		if (Tree.Lying.IsValid()) Tree.Lying->DestroyComponent();
+		if (Tree.Stump.IsValid()) Tree.Stump->DestroyComponent();
+		return;
+	}
+	UStaticMesh* Mesh = Tree.Mesh.Get();
+	if (!Mesh) return;
+	auto Add = [this](UStaticMesh* What)
+	{
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this, NAME_None, RF_Transient);
+		C->SetMobility(EComponentMobility::Movable);
+		C->SetStaticMesh(What);
+		C->SetupAttachment(GetRootComponent());
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->SetCanEverAffectNavigation(false);
+		return C;
+	};
+	UStaticMeshComponent* Lying = Add(Mesh);
+	if (Tree.Material.IsValid()) Lying->SetMaterial(0, Tree.Material.Get());
+	Lying->SetRelativeTransform(Tree.Stood);
+	Lying->RegisterComponent();
+	Tree.Lying = Lying;
+	if (UStaticMesh* Cut = StumpOf(Mesh->GetName()))
+	{
+		// As wide as the trunk was, its roots a little more.
+		const FBoxSphereBounds Bounds = Cut->GetBounds();
+		const double Wide = Tree.Height / 50.0 * 100.0 * 1.8;
+		const double Scale = Wide / FMath::Max(1.0, 2.0 * FMath::Min(Bounds.BoxExtent.X, Bounds.BoxExtent.Y));
+		UStaticMeshComponent* Stump = Add(Cut);
+		FTransform Place = Tree.Stood;
+		Place.SetScale3D(FVector(Scale));
+		Stump->SetRelativeTransform(Place);
+		Stump->RegisterComponent();
+		Tree.Stump = Stump;
+	}
+}
+
+void AProceduralPlanet::Fell(UHierarchicalInstancedStaticMeshComponent& C, int32 Index, const FTransform& Local, double Height, const FVector& Velocity)
+{
+	FFelled& Tree = Felled.AddDefaulted_GetRef();
+	Tree.World = WorldNumber;
+	Tree.Mesh = C.GetStaticMesh();
+	Tree.Material = C.OverrideMaterials.Num() ? C.OverrideMaterials[0] : nullptr;
+	Tree.Stood = Local;
+	Tree.Stood.AddToTranslation(C.GetRelativeLocation());
+	Tree.Height = Height;
+	const FVector Foot = Tree.Stood.GetLocation(), Up = Foot.GetSafeNormal();
+	FVector Way = FVector::VectorPlaneProject(GetActorTransform().InverseTransformVectorNoScale(Velocity), Up).GetSafeNormal();
+	if (Way.IsNearlyZero()) Way = FVector::VectorPlaneProject(FVector::ForwardVector, Up).GetSafeNormal();
+	Tree.Axis = FVector::CrossProduct(Up, Way);
+	// It comes to rest on the ground under its crown, held off it by the branches.
+	const double Tip = Height * 100.0 * 0.8;
+	const FTransform World = GetActorTransform();
+	const double Rise = GroundAt(World.TransformPositionNoScale(Foot + Way * Tip)) - GroundAt(World.TransformPositionNoScale(Foot));
+	Tree.End = FMath::Clamp(UE_DOUBLE_HALF_PI - 0.06 - FMath::Atan(Rise / Tip), 0.3, 2.4);
+	Tree.Fall.Rate = FMath::Clamp(Velocity.Size() / 100.0 / FMath::Max(Height, 1.0) * 0.3, 0.2, 1.5);
+	C.UpdateInstanceTransform(Index, Buried(Local, Up), false, true, true);
+	ShowFelled(Tree, true);
+	++FelledCount;
+}
+
+void AProceduralPlanet::ForTrees(const FVector& World, double Reach, TFunctionRef<void(const FStandingTree&)> Visit, int32 Kind) const
+{
+	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(World), Up = UpAt(World);
+	for (const TPair<FPlanetKey, FCell>& Pair : Cells)
+	{
+		const FCell& Cell = Pair.Value;
+		if (!Cell.bBuilt || FVector::Dist(Cell.Center, Local) > Shape.Radius * UE_DOUBLE_HALF_PI / double(1 << Pair.Key.Level) + Tallest + Reach) continue;
+		for (int32 i = 0; i < Cell.Components.Num() && i < Cell.Kinds.Num(); ++i)
+		{
+			UHierarchicalInstancedStaticMeshComponent* C = Cell.Components[i].Get();
+			if (!C || Cell.Kinds[i] != Kind || !C->GetStaticMesh()) continue;
+			const FBoxSphereBounds Bounds = C->GetStaticMesh()->GetBounds();
+			const double Top = Bounds.Origin.Z + Bounds.BoxExtent.Z, Crown = FMath::Max(Bounds.BoxExtent.X, Bounds.BoxExtent.Y) * 0.8;
+			const double Bare = PlanetWood::CrownShare(C->GetStaticMesh()->GetName());
+			const FTransform Space = C->GetComponentTransform();
+			const FVector Here = Space.InverseTransformPositionNoScale(World), Above = Space.InverseTransformVectorNoScale(Up);
+			const double Far = Reach + Crown * 1.6;
+			for (int32 Index = 0; Index < C->PerInstanceSMData.Num(); ++Index)
+			{
+				const FVector Off = FVector(C->PerInstanceSMData[Index].Transform.GetOrigin()) - Here;
+				if ((Off - Above * FVector::DotProduct(Off, Above)).SizeSquared() > Far * Far) continue;
+				FStandingTree Tree;
+				C->GetInstanceTransform(Index, Tree.Local, false);
+				const double Scale = Tree.Local.GetScale3D().Z;
+				if (Scale < 0.01) continue;
+				Tree.Component = C;
+				Tree.Index = Index;
+				Tree.Foot = Space.TransformPositionNoScale(Tree.Local.GetLocation());
+				Tree.Shape.Height = Top * Scale / 100.0;
+				Tree.Shape.Crown = Crown * Scale / 100.0;
+				Tree.Shape.CrownBase = Tree.Shape.Height * Bare;
+				Visit(Tree);
+			}
+		}
+	}
+}
+
+TArray<FTransform> AProceduralPlanet::GetTreesNear(FVector World, float Within) const
+{
+	TArray<FTransform> Out;
+	ForTrees(World, Within, [&](const FStandingTree& Tree)
+	{
+		if (FVector::Dist(Tree.Foot, World) < Within) Out.Emplace(FQuat::Identity, Tree.Foot, FVector(Tree.Shape.Height, Tree.Shape.Crown, Tree.Shape.CrownBase));
+	});
+	return Out;
+}
+
+FVector2D AProceduralPlanet::GetStrip(const APlanetCraft* Craft) const
+{
+	using namespace PlanetWood;
+	if (!Craft) return FVector2D(-1.0, 0.0);
+	const FHull& Shell = Hull(Craft->Kind);
+	const FVector World = Craft->GetActorLocation(), Up = UpAt(World);
+	const FVector Way = FVector::VectorPlaneProject(Craft->GetActorForwardVector(), Up).GetSafeNormal(), Right = FVector::CrossProduct(Up, Way);
+	FStrip Strip;
+	auto Add = [&](const FStandingTree& Tree)
+	{
+		if (Tree.Shape.Height < 0.6) return;   // stones it rolls over
+		Count(Strip, Shell, Tree.Shape, FVector::DotProduct(Tree.Foot - World, Right) / 100.0, FVector::DotProduct(Tree.Foot - World, Way) / 100.0);
+	};
+	const double Far = Shell.Climb > 0.0 ? 16000.0 : (Shell.Reach() + 2.0) * 100.0;
+	ForTrees(World, Far, Add);
+	ForTrees(World, Far, Add, 2);   // lying trunks
+	ForTrees(World, Far, Add, 3);
+	// Water, or ground too steep to roll on.
+	const double Here = GroundAt(World);
+	double Last = Here;
+	for (double At = 500.0; At <= Shell.Run * 100.0; At += 500.0)
+	{
+		const double Next = GroundAt(World + Way * At);
+		if (FMath::Abs(Next - Last) > 500.0 * 0.3 || Next < WaterLevelAt(World + Way * At))
+		{
+			FTree Edge;
+			Count(Strip, Shell, Edge, 0.0, At / 100.0);
+			break;
+		}
+		Last = Next;
+	}
+	return Strip.Length > 1.0e6 ? FVector2D(-1.0, 0.0) : FVector2D(Strip.Length, Strip.Needed);
+}
+
+void AProceduralPlanet::TouchWood(APawn& Vehicle, float Dt)
+{
+	using namespace PlanetWood;
+	APlanetCraft* Craft = Cast<APlanetCraft>(&Vehicle);
+	if (Craft && (Craft->IsCosmic() || (Craft->IsWrecked() && !Craft->IsTumbling()))) return;
+	const FVector Velocity = Vehicle.GetVelocity();
+	const double Speed = Velocity.Size() / 100.0;
+	FContact& Contact = Contacts.FindOrAdd(&Vehicle);
+	for (TPair<FVector, double>& Bent : Contact.Bent) Bent.Value -= Dt;
+	Contact.Bent.RemoveAll([](const TPair<FVector, double>& Bent) { return Bent.Value <= 0.0; });
+	const FHull& Shell = Hull(Craft ? Craft->Kind : EPlanetCraftKind::Car);
+	const FVector Place = GetActorTransform().InverseTransformPositionNoScale(Vehicle.GetActorLocation());
+	const bool bMoved = FVector::Dist(Place, Contact.Place) > Contact.Last * 100.0 * Dt * 1.5 + 200.0;
+	const double Before = bMoved ? 0.0 : Contact.Last;
+	Contact.Place = Place;
+	Contact.Last = Speed;
+	const double Solid = &Vehicle != DrivenVehicle.Get() ? 0.0 : Craft ? Craft->TakeBlow() : Jolt(Before, Speed, Dt);
+	if (Speed < 0.5 && Solid <= 0.0)
+	{
+		Contact.Strain.Take(0.0, Shell.Hold, Dt);
+		return;
+	}
+	const FVector World = Vehicle.GetActorLocation(), Up = UpAt(World);
+	if (Solid > 0.0)
+	{
+		// What it was, for the journal.
+		TArray<FOverlapResult> Around;
+		FCollisionQueryParams Query(NAME_None, false, &Vehicle);
+		GetWorld()->OverlapMultiByObjectType(Around, World + Up * 80.0, Vehicle.GetActorQuat(), FCollisionObjectQueryParams(FCollisionObjectQueryParams::AllObjects),
+			FCollisionShape::MakeBox(FVector(Shell.Front * 100.0 + 60.0, Shell.Half * 100.0 + 30.0, 60.0)), Query);
+		FString Names;
+		for (const FOverlapResult& Hit : Around)
+		{
+			const UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(Hit.GetComponent());
+			Names += TEXT(" ") + (Mesh && Mesh->GetStaticMesh() ? Mesh->GetStaticMesh()->GetName() : GetNameSafe(Hit.GetComponent()));
+		}
+		UE_LOG(LogTemp, Log, TEXT("Blow: %s lost %.1f m/s against%s"), *Vehicle.GetName(), Solid, *Names);
+	}
+	const FVector Lowest = World - Up * (Craft ? Craft->GetKeel() : 0.0);
+	if (AltitudeAt(Lowest) - GroundAt(Lowest) > Tallest && Solid <= 0.0)
+	{
+		Contact.Last = 0.0;
+		Contact.Strain.Take(0.0, Shell.Hold, Dt);
+		return;
+	}
+	FVector Heading = FVector::VectorPlaneProject(Velocity, Up);
+	Heading = Heading.Size() > 50.0 ? Heading.GetSafeNormal() : FVector::VectorPlaneProject(Vehicle.GetActorForwardVector(), Up).GetSafeNormal();
+	const FVector Right = FVector::CrossProduct(Up, Heading);
+	// Two frames ahead: the solid trunk must be gone before the hull is on it.
+	const double Look = 0.3 + Speed * 2.0 * FMath::Max(double(Dt), 1.0 / 60.0);
+
+	struct FMet
+	{
+		FStandingTree Tree;
+		double At, Along, Side;
+	};
+	TArray<FMet> Met;
+	FBrush Crowns;
+	const FTransform Planet = GetActorTransform();
+	ForTrees(World, (Shell.Reach() + Shell.Front + Look) * 100.0, [&](const FStandingTree& Tree)
+	{
+		const FVector To = Tree.Foot - World;
+		FMet One;
+		One.Tree = Tree;
+		One.Side = FVector::DotProduct(To, Right) / 100.0;
+		One.Along = FVector::DotProduct(To, Heading) / 100.0;
+		const double Foot = FVector::DotProduct(Lowest - Tree.Foot, Up) / 100.0;
+		Crowns = Sum(Crowns, Brush(Shell, Tree.Shape, One.Side, One.Along, Foot));
+		One.At = Meets(Shell, Tree.Shape, One.Side, Foot);
+		if (One.At < 0.0 || One.Along < -0.3) return;
+		// The hull touches with its nose, the wings beside the pivot.
+		const bool bNose = FMath::Abs(One.Side) < Shell.Half + 0.2;
+		if (One.Along < (bNose ? Shell.Front : 0.6) + Look) Met.Add(One);
+	});
+
+	UPlanetVehicleFx* Fx = Vehicle.FindComponentByClass<UPlanetVehicleFx>();
+	double Left = Speed, Yaw = 0.0, Roll = 0.0;
+	if (Crowns.Share > 0.0)
+	{
+		const FDrag Pull = Drag(Shell, Crowns, Speed);
+		Left = FMath::Max(0.0, Left - Pull.Slow * Dt);
+		Yaw = Pull.Yaw * Dt;
+		Roll = Pull.Roll * Dt;
+		if (Fx && Speed > 5.0) Fx->Shed(World + Up * Shell.Top * 50.0 + Right * Crowns.Arm * 100.0, Velocity, 150.0, FMath::CeilToInt32(Crowns.Share * 4.0));
+	}
+	Met.Sort([](const FMet& A, const FMet& B) { return A.Along < B.Along; });
+	const FMet* Holds = nullptr;
+	for (const FMet& One : Met)
+	{
+		const FVector Foot = Planet.InverseTransformPositionNoScale(One.Tree.Foot);
+		if (Contact.Bent.ContainsByPredicate([&](const TPair<FVector, double>& B) { return FVector::DistSquared(B.Key, Foot) < SameTree * SameTree; })) continue;
+		const FStrike Blow = Strike(Shell, One.Tree.Shape, One.At, Left);
+		// Caught by a wing it swings round it.
+		Yaw += (Left - Blow.Speed) * One.Side / FMath::Max(1.0, FMath::Square(Shell.Reach()));
+		Left = Blow.Speed;
+		if (Fx) Fx->Shed(One.Tree.Foot + Up * One.At * 100.0, Velocity, 80.0, 14);
+		if (Blow.bFalls) Fell(*One.Tree.Component, One.Tree.Index, One.Tree.Local, One.Tree.Shape.Height, Velocity);
+		else if (Blow.bBreaks) Contact.Bent.Emplace(Foot, 1.5);
+		else
+		{
+			Holds = &One;
+			break;
+		}
+	}
+	const bool bBreaksUp = Contact.Strain.Take(Solid + Speed - Left, Shell.Hold, Dt);
+	if (Left < Speed)
+	{
+		Contact.Last = Left;
+		const double Kept = Left / Speed;
+		if (Craft && !Craft->IsWrecked()) Craft->Hinder(Kept, Yaw, Roll);
+		else if (UPrimitiveComponent* Body = Cast<UPrimitiveComponent>(Vehicle.GetRootComponent()); Body && Body->IsSimulatingPhysics())
+		{
+			Body->SetPhysicsLinearVelocity(Velocity * Kept);
+			Body->AddTorqueInRadians((Up * Yaw - Heading * Roll) / Dt, NAME_None, true);
+		}
+	}
+	if (!bBreaksUp || (Craft && Craft->IsWrecked()) || &Vehicle != DrivenVehicle.Get()) return;
+
+	++WreckCount;
+	UE_LOG(LogTemp, Log, TEXT("Wreck: %s at %.1f m/s, %.0f %% in the crowns, %s"), *Vehicle.GetName(), FMath::Max(Before, Speed), Crowns.Share * 100.0,
+		Holds ? *FString::Printf(TEXT("stopped by a %.1f m tree"), Holds->Tree.Shape.Height) : Solid > 0.0 ? TEXT("against something solid") : TEXT("no trunk held"));
+	Contact.Strain.Taken = 0.0;
+	if (Craft) Craft->Wreck();
+	if (Fx) Fx->Smoulder();
+	TArray<AActor*> Aboard;
+	Vehicle.GetAttachedActors(Aboard);
+	for (AActor* Rider : Aboard)
+	{
+		if (UPlanetCharacterComponent* Driver = Rider ? Rider->FindComponentByClass<UPlanetCharacterComponent>() : nullptr)
+		{
+			Driver->ThrowOut(Shell.bOpen ? Velocity * 0.7 + Up * 250.0 : Velocity * (Left / FMath::Max(Speed, 0.1)) * 0.5 + Up * 100.0);
+			break;
+		}
+	}
+}
+
+void AProceduralPlanet::UpdateWood(float Dt)
+{
+	if (Dt <= 0.f) return;
+	TRACE_CPUPROFILER_EVENT_SCOPE(Planet.Wood);
+	const double Began = FPlatformTime::Seconds();
+	ON_SCOPE_EXIT { WoodMs = float((FPlatformTime::Seconds() - Began) * 1000.0); };
+	const TArray<TWeakObjectPtr<APawn>> Now = Vehicles;   // a wreck changes what is driven
+	for (const TWeakObjectPtr<APawn>& Vehicle : Now)
+	{
+		if (Vehicle.IsValid()) TouchWood(*Vehicle, Dt);
+	}
+	for (auto It = Contacts.CreateIterator(); It; ++It)
+	{
+		if (!It->Key.IsValid()) It.RemoveCurrent();
+	}
+
+	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	const FVector Eye = PC && PC->PlayerCameraManager ? GetActorTransform().InverseTransformPositionNoScale(PC->PlayerCameraManager->GetCameraLocation()) : FVector::ZeroVector;
+	const double Gravity = 9.8 * GetGravityShare();
+	for (FFelled& Tree : Felled)
+	{
+		const double Away = FVector::Dist(Tree.Stood.GetLocation(), Eye);
+		if (Tree.World != WorldNumber || Away > ShownWithin * 1.2) ShowFelled(Tree, false);
+		else if (Away < ShownWithin && !Tree.Lying.IsValid())
+		{
+			ShowFelled(Tree, true);
+			Tree.Fall.Angle = Tree.End;
+			Tree.Fall.bDown = false;   // laid down below, once
+			Tree.Fall.Rate = 0.0;
+		}
+		if (!Tree.Lying.IsValid() || Tree.Fall.bDown) continue;
+		Tree.Fall.Step(Tree.Height, FMath::Max(Gravity, 0.5), Tree.End, Dt);
+		FTransform T = Tree.Stood;
+		T.SetRotation(FQuat(Tree.Axis, Tree.Fall.Angle) * T.GetRotation());
+		Tree.Lying->SetRelativeTransform(T);
+	}
+}

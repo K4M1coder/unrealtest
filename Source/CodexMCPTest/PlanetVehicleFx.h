@@ -41,6 +41,7 @@ namespace PlanetVehicleFx
 		float Spray = 0.f;    // bow spray
 		float Mist = 0.f;     // blown off the water
 		float Exhaust = 0.f;
+		float Smoke = 0.f;    // of a wreck
 		float Jet = 0.f;      // glow of the thrusters, leaves nothing behind
 	};
 
@@ -66,6 +67,12 @@ public:
 	static void Watch(AActor* Vehicle, class AProceduralPlanet* Planet);
 
 	virtual void TickComponent(float Dt, ELevelTick TickType, FActorComponentTickFunction* Tick) override;
+
+	/** Broken up: smokes for a minute and a half, or until someone drives it again. */
+	void Smoulder() { Burning = 90.f; }
+
+	/** Leaves and splinters torn off a tree, at a place (world). */
+	void Shed(const FVector& Place, const FVector& Velocity, double Spread, int32 Count);
 
 	/** Specks alive right now (for tests in the running game). */
 	UFUNCTION(BlueprintPure, Category = "Planet|Test")
@@ -114,6 +121,7 @@ private:
 	TObjectPtr<class UInstancedStaticMeshComponent> Quads;
 
 	TArray<FSpeck> Specks;
+	float Burning = 0.f;   // seconds left
 	int32 Next = 0;
 	/** Fraction of a speck owed by each emitter from the last ticks. */
 	float Owed[16] = {};
