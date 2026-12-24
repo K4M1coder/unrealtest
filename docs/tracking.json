@@ -3991,16 +3991,17 @@
    "id": "T252",
    "milestone": "M4",
    "title": "Sol sans motif répété, à nu, vu à 2, 20 et 200 m sur cinq terrains",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A1",
     "A8"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T252.md, 161/161 essais, cinq terrains à trois hauteurs, coût mesuré",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "7529f71f6db342074a2e53378380b0dc96a5cf81"
   }
  ],
  "criteria": [
