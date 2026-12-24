@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**149 / 232 tâches vérifiées.**
+**149 / 233 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
 | M2 | Déplacements (Apex, escalade, plongée) | 14 / 31 |
 | M3 | Véhicules, orbite et EVA | 9 / 13 |
-| M4 | Richesse des environnements | 19 / 27 |
+| M4 | Richesse des environnements | 19 / 28 |
 | M5 | Rendu photoréaliste | 6 / 18 |
 | M6 | Performance et finition | 11 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 45 / 58 |
@@ -156,6 +156,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T197 · Grottes credibles : aucune lumiere du ciel au fond, sources visibles (champignons et lichens bioluminescents), parois accidentees, mousse, concretions, eboulis — B12
 - [x] T217 · E8 en Equilibre : au plancher du regulateur l'image prend encore 17,9 ms en 1080p (carte) ; delester aussi la resolution (r.ScreenPercentage par paliers) ou les ombres quand le relief est au plancher — E8 (après T192)
 - [x] T232 · Falaises lointaines en dents de scie : aretes en zigzag des tuiles grossieres sur les parois raides (vu sur la rive du lac, releve water 20832) — A7, B1
+- [ ] T233 · Rivage : berges anguleuses du chenal des rivieres au bord de mer et rochers semes trop regulierement sur la plage (releve water 6252, vue shore) — A5, B4, B11
 
 ## M5 — Rendu photoréaliste
 

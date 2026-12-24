@@ -3688,6 +3688,22 @@
    "note": "",
    "updated": "2026-12-24",
    "rev": "86e2bf43d2d31a126975d646620484686f93588d"
+  },
+  {
+   "id": "T233",
+   "milestone": "M4",
+   "title": "Rivage : berges anguleuses du chenal des rivieres au bord de mer et rochers semes trop regulierement sur la plage (releve water 6252, vue shore)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A5",
+    "B4",
+    "B11"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
   }
  ],
  "criteria": [

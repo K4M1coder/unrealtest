@@ -209,6 +209,7 @@ float3 bedSlope = float3(UV0.x, UV0.y, UV1.x);
 float bedTan = clamp(length(bedSlope), 0.4 * SurfSlope, 2.5 * SurfSlope);
 float3 bedDown = -normalize(bedSlope + 0.000001) * bedTan;
 float surfFoam = 0;
+float swell = height;   // the open sea alone: the rollers have a foam of their own
 if (bedTan > 0.002 && SurfHs > 0.0)
 {
     float depthCm = depth * 1500.0, unused;
@@ -278,7 +279,6 @@ foam = max(foam, LACE(surfFoam * saturate(0.75 + breakup * 0.6)) * saturate(surf
 // What the broken rollers leave behind: a thin lace drifting over the shallows, crest or not.
 float wash = saturate(1.0 - surfDepth / max(SurfHs * 1.6, 1.0)) * smoothstep(0.0, 12.0, surfDepth) * smoothstep(0.35, 0.75, stretch);
 foam = max(foam, LACE(wash * 0.5) * wash);
-#undef LACE
 // Whitecaps on the highest crests when the wind picks up. The crests of four waves meet on a regular lattice,
 // which shows from a plane (T170): from further away, where no crest can be told apart, they fall in gusts.
 float3 gq = P / 3700.0 + t * float3(0.03, -0.02, 0.015);
@@ -297,8 +297,11 @@ float crestlet = lerp(lerp(lerp(H3(bc), H3(bc + float3(1,0,0)), bf.x), lerp(H3(b
                       lerp(lerp(H3(bc + float3(0,0,1)), H3(bc + float3(1,0,1)), bf.x), lerp(H3(bc + float3(0,1,1)), H3(bc + float3(1,1,1)), bf.x), bf.y), bf.z);
 #undef H3
 float farCaps = saturate((gust - 0.45) * 3.0) * saturate((crestlet - 0.72) * 8.0) * smoothstep(0.45, 0.8, openness);
-float caps = lerp(saturate((height - 42.0) / 22.0), farCaps, saturate((dist - 4000.0) / 6000.0));
-foam = max(foam, caps * saturate(breakup * 1.6) * saturate(1.0 - dist / 40000.0));
+float caps = lerp(saturate((swell - 42.0) / 22.0), farCaps, saturate((dist - 4000.0) / 6000.0));
+// Seen from the water a crest is froth, a web with holes, not a white roll; from afar the web is finer than a pixel.
+float froth = lerp(LACE(caps * saturate(0.7 + breakup * 0.8)) * saturate(caps * 2.0), caps * saturate(breakup * 1.6), saturate((dist - 2500.0) / 5000.0));
+#undef LACE
+foam = max(foam, froth * saturate(1.0 - dist / 40000.0));
 foam = max(foam, RingFoam * saturate(0.55 + breakup));
 // Streaks of foam where the current runs fast.
 foam = max(foam, saturate((speed - 0.55) * 2.0) * saturate(breakup * 1.3 - 0.25) * saturate(1.0 - dist / 30000.0));
