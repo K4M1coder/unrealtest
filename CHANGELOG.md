@@ -17,6 +17,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 
 ### Changé
 - L'aide des touches s'efface d'elle-même, revient dans chaque situation nouvelle et attend la fermeture du menu ; H la garde ou la retire.
+- Les animaux terrestres s'inclinent avec la pente.
 - Les animaux avancent tête devant : ils gardaient une orientation fixe et marchaient en crabe ou à reculons.
 - Être envoyé ailleurs sur la planète fige le jeu moins d'une seconde environ, contre près de trois.
 - Le souffle se recharge aussi en véhicule et en scaphandre : il y restait figé après une plongée.

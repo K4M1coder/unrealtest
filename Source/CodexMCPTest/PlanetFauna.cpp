@@ -132,12 +132,12 @@ namespace PlanetFauna
 		return FVector(FMath::Cos(Angle) * Radius, FMath::Sin(Angle) * Radius, Bob);
 	}
 
-	FQuat FacingAlong(const FVector& Dir, const FVector& Ahead, const FVector& Fallback)
+	FQuat FacingAlong(const FVector& Dir, const FVector& Ahead, const FVector& Fallback, double Rise)
 	{
 		FVector Forward = (Ahead - Dir) - Dir * FVector::DotProduct(Ahead - Dir, Dir);
 		// A step seen from the centre of a large planet is far under the engine's tolerance: it would read as standing still.
 		if (!Forward.Normalize(FPlanetHydrology::Tiny)) Forward = Fallback;
-		return FRotationMatrix::MakeFromXZ(Forward, Dir).ToQuat();
+		return FRotationMatrix::MakeFromXZ(Forward + Dir * Rise, Dir).ToQuat();
 	}
 
 	EBodyPlan BodyPlanOf(const FSpecies& Species)

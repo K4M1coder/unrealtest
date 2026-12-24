@@ -55,6 +55,7 @@ private:
 		FVector Along = FVector::ForwardVector, Across = FVector::RightVector;
 		double Water = 0.0;
 		TArray<double> Ground;                 // per member, refreshed a few at a time
+		TArray<float> Rise;                    // per member, how the ground climbs along its way
 		TArray<float> Spread;                  // per member, its place in the water or air column
 	};
 

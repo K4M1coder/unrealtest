@@ -141,8 +141,16 @@ void UPlanetFaunaComponent::Refresh(const FPlanetShape& Shape, const FVector& Lo
 			G.Water = Shape.WaterLevel(G.Home);
 			const int32 Count = ShownCount(GetSpecies(Species), MaxPerGroup);
 			G.Ground.Init(Shape.Height(G.Home), Count);
+			G.Rise.Init(0.f, Count);
 			G.Spread.SetNum(Count);
 			for (float& U : G.Spread) U = Rng.FRand();
+			// A group already there keeps its footing: from the height of its centre every animal would hop at each refresh.
+			const FGroup* Was = Groups.FindByPredicate([&G](const FGroup& O) { return O.Seed == G.Seed && O.Species == G.Species; });
+			if (Was && Was->Ground.Num() == Count)
+			{
+				G.Ground = Was->Ground;
+				G.Rise = Was->Rise;
+			}
 		}
 	}
 	Groups = MoveTemp(Next);
@@ -194,8 +202,17 @@ void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& Loc
 			const FVector Ahead = Place(TimeSeconds + 0.2);
 			if (Budget > 0 && (m + GroundCursor) % 7 == 0)
 			{
-				G.Ground[m] = Shape.Height(Dir);
 				--Budget;
+				if (!bWalks) G.Ground[m] = Shape.Height(Dir);
+				else
+				{
+					// From the front feet to the hind ones. Steeper than one in one the body would stand on its tail.
+					const FVector Nose = FacingAlong(Dir, Ahead, G.Along).GetForwardVector() * (S.SizeCm * 0.3 / Shape.Radius);
+					const double Front = Shape.Height((Dir + Nose).GetSafeNormal()), Hind = Shape.Height((Dir - Nose).GetSafeNormal());
+					G.Ground[m] = (Front + Hind) * 0.5;
+					G.Rise[m] = FMath::Lerp(G.Rise[m], float(FMath::Clamp((Front - Hind) / (S.SizeCm * 0.6), -1.0, 1.0)), 0.35f);
+					--Budget;
+				}
 			}
 			const double Bob = bWalks ? 0.0 : MemberOffset(S, G.Seed, m, TimeSeconds).Z;
 			double Height = CarryHeight(S, G.Ground[m], G.Water, G.Spread[m]) + Bob;
@@ -205,7 +222,7 @@ void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& Loc
 			if (bWalks && G.Ground[m] < G.Water) continue;
 			if (S.Medium == EHabitat::Sea && G.Ground[m] > G.Water - LeastDepth(S)) continue;
 			const FVector Position = Dir * (Shape.Radius + Height) - Origin;
-			const FQuat Facing = FacingAlong(Dir, Ahead, G.Along);
+			const FQuat Facing = FacingAlong(Dir, Ahead, G.Along, G.Rise[m]);
 			Body.Pending.Add(FTransform(Facing, Position, FVector(S.SizeCm / 100.0)));
 			Body.Beats.Add(G.Spread[m]);
 			++AnimalCount;

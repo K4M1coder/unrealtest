@@ -288,6 +288,9 @@ bool FPlanetFaunaFacingTest::RunTest(const FString&)
 	// At the real sizes two places a step apart are almost the same direction: an animal that then keeps a fixed
 	// heading walks sideways or backwards. From the Moon to the largest planet of the menu.
 	const FVector Home = FVector(0.3, -0.5, 0.81).GetSafeNormal();
+	const FQuat Climbing = FacingAlong(FVector::UpVector, FVector(1.0e-6, 0.0, 1.0).GetSafeNormal(), FVector::RightVector, 0.5);
+	TestTrue(TEXT("nose up where the ground climbs"), FMath::IsNearlyEqual(Climbing.GetForwardVector().Z / Climbing.GetForwardVector().X, 0.5, 1.0e-3)
+		&& Climbing.GetUpVector().Z > 0.85);
 	FVector East, North;
 	Home.FindBestAxisVectors(East, North);
 	for (const double Radius : { 1.737e6, 1.0e7, 1.0e9 })

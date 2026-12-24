@@ -53,6 +53,10 @@ Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. 
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-24 — T237 : animaux dans la pente
+
+- Corps incliné selon le sol entre les pattes avant et arrière, vu sur un mammouth ; 151 essais réussis. Preuve : `docs/preuves/T237.md`.
+
 ### 2026-12-24 — T236 : gel à la téléportation ; bancs de mesure
 
 - Huit lieux (`teleport_cost.sh`) : arrêt de 2,4 à 3,2 s avant, 0,5 à 1,1 s après. Causes : rivières de la même planète reposées à chaque saut (1,4 s) et

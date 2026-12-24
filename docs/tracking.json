@@ -3757,6 +3757,20 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-24"
+  },
+  {
+   "id": "T237",
+   "milestone": "M4",
+   "title": "Animaux terrestres inclinés selon la pente : plus de patte en l'air ni enfoncée",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "G13"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
   }
  ],
  "criteria": [
