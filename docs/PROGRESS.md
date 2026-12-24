@@ -66,10 +66,15 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
+### 2026-12-24 — Lumière du soleil sous l'eau (T154)
+
+- Caustiques, rayons et débris dans la passe sous-marine (`M_PlanetUnderwater`) ; preuve `docs/preuves/T154.md`, outil `under_look.sh`.
+- 161 essais sur 161, environ 0,2 ms. A6 reste à 2 : débris discrets, pas de fenêtre de Snell, mouvement non filmé.
+
 ### 2026-12-24 — Sol de près et de loin (T252)
 
 - Preuve : `docs/preuves/T252.md`, outils `ground_look.sh` et `terrain_cost_look.sh`. Forêt 43 % moins chère, roche 13 % plus chère.
-- 161 essais sur 161. A1 reste à 2 : roche au soleil à revoir de près. Le paquet Windows n'a pas été refait.
+- 161 essais sur 161. A1 reste à 2 : roche au soleil à revoir de près. Le paquet Windows a été refait ensuite, à 16 h 31.
 
 ### 2026-12-24 — Écume et sable mouillé en mouvement (T251)
 
