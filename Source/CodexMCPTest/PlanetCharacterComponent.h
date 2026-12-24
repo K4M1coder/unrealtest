@@ -6,6 +6,7 @@
 #include "PlanetReadout.h"
 #include "PlanetInput.h"
 #include "PlanetMenu.h"
+#include "PlanetMotes.h"
 #include "PlanetRider.h"
 #include "PlanetRipples.h"
 #include "PlanetParting.h"
@@ -137,6 +138,7 @@ private:
 	TObjectPtr<class UPlanetDrift> Drift;
 	UPROPERTY()
 	TObjectPtr<class UMaterialInstanceDynamic> MoteMaterial;
+	PlanetMotes::FSkyline Skyline;
 	TWeakObjectPtr<class UGroomComponent> Hair;
 	UPROPERTY()
 	TObjectPtr<class UPlanetOutfitComponent> Outfit;

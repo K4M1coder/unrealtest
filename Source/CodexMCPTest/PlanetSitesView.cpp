@@ -4,6 +4,9 @@
 #include "PlanetDetail.h"
 #include "ProceduralMeshComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/RectLightComponent.h"
+#include "PlanetSky.h"
+#include "ProceduralPlanet.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Async/Async.h"
@@ -14,7 +17,8 @@
 #include "Materials/MaterialInterface.h"
 #include "UObject/ConstructorHelpers.h"
 
-static TAutoConsoleVariable<float> CVarCaveGlow(TEXT("planet.CaveGlow"), 0.6f,
+static TAutoConsoleVariable<float> CVarCaveDay(TEXT("planet.CaveDay"), 1.f, TEXT("Daylight that comes in by the mouth of a cave, candelas for a sun of 1."));
+static TAutoConsoleVariable<float> CVarCaveGlow(TEXT("planet.CaveGlow"), 0.15f,
 	TEXT("Brightness of one patch of glowing mushrooms (read when a cave is laid out)."));
 
 UPlanetSitesComponent::UPlanetSitesComponent()
@@ -156,6 +160,28 @@ void UPlanetSitesComponent::ShowCave(FShown& Place, const PlanetCaves::FMesh& Ca
 		Place.Decor.Add(Many);
 	}
 
+	// The sky light is put out under the rock (DimSky): what the mouth lets in is a window as wide as it, facing inwards.
+	{
+		const double R = Shape.Radius;
+		auto On = [&](double X, double Up) { return Place.Site.At(R, X, PlanetCaves::Axis(Place.Site, X)) * (R + Place.Site.Level + PlanetCaves::Floor(X) + Up); };
+		URectLightComponent* Day = NewObject<URectLightComponent>(GetOwner(), NAME_None, RF_Transient);
+		Day->SetMobility(EComponentMobility::Movable);
+		Day->SetupAttachment(this);
+		Day->SetRelativeLocation(On(150.0, 0.5 * PlanetCaves::Headroom(150.0)));
+		Day->SetRelativeRotation((On(700.0, 100.0) - On(150.0, 150.0)).Rotation());
+		Day->SetIntensityUnits(ELightUnits::Candelas);
+		Day->SetIntensity(0.f);
+		Day->SetSourceWidth(float(1.6 * PlanetCaves::HalfWidth(150.0)));
+		Day->SetSourceHeight(float(0.8 * PlanetCaves::Headroom(150.0)));
+		Day->SetBarnDoorLength(0.f);
+		Day->SetLightColor(FLinearColor(0.78f, 0.88f, 1.f));
+		Day->SetAttenuationRadius(3200.f);
+		Day->MaxDrawDistance = 9000.f;
+		Day->RegisterComponent();
+		Place.Mouth = Day;
+		Place.Decor.Add(Day);
+	}
+
 	// The light the mushrooms give: weak, close to them, of their colour.
 	for (const PlanetCaves::FGlow& Glow : Cave.Glows)
 	{
@@ -167,7 +193,7 @@ void UPlanetSitesComponent::ShowCave(FShown& Place, const PlanetCaves::FMesh& Ca
 		Light->bUseInverseSquaredFalloff = false;
 		Light->SetLightFalloffExponent(float(PlanetCaves::GlowFalloff));
 		Light->SetIntensity(CVarCaveGlow.GetValueOnGameThread());
-		Light->SetLightColor(FMath::Lerp(Glow.Color, FLinearColor::White, 0.35f));
+		Light->SetLightColor(FMath::Lerp(Glow.Color, FLinearColor::White, 0.5f));
 		Light->SetAttenuationRadius(float(Glow.Reach));
 		Light->SetSourceRadius(45.f);
 		Light->SetCastShadows(false);
@@ -185,6 +211,13 @@ void UPlanetSitesComponent::DimSky(const FVector& LocalView)
 		{
 			Left = FMath::Min(Left, PlanetCaves::Daylight(S.Site, Atlas->GetShape().Radius, LocalView.GetSafeNormal(), LocalView.Size() - Atlas->GetShape().Radius));
 		}
+	}
+	const AProceduralPlanet* World = Cast<AProceduralPlanet>(GetOwner());
+	const float Outside = World && World->SkyView.IsValid() ? World->SkyView->Illuminance() * (1.f - 0.6f * World->SkyView->Shown().Cloud) : 0.f;
+	for (const FShown& S : Shown)
+	{
+		// The window takes over as the sky light goes out.
+		if (URectLightComponent* Day = S.Mouth.Get()) Day->SetIntensity(CVarCaveDay.GetValueOnGameThread() * Outside * float(1.0 - Left));
 	}
 	if (Left == Daylight) return;
 	if (!Sky.IsValid())

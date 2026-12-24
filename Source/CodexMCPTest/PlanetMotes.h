@@ -18,6 +18,29 @@ namespace PlanetMotes
 	// Share of the box the debris of the sea fills.
 	constexpr double MarineReach = 0.45;
 
+	/**
+	 * How high the sky begins around the eye: the ground, a rock or a roof, column by column. What falls shows only above
+	 * it. The planet asks for the real heights (Measure) a few columns at a time; a column not measured yet lets nothing by.
+	 */
+	struct FSkyline
+	{
+		static constexpr double Column = 150.0;
+		static constexpr int32 Side = 12;      // more than the box, so that no two columns in sight share a place
+		static constexpr int32 PerFrame = 16;
+
+		/** World height of the lowest open sky over this place. */
+		CODEXMCPTEST_API double Over(const FVector& Place) const;
+		/** Measures the columns around the eye that are new, then the oldest, PerFrame at most (all of them the first time). */
+		CODEXMCPTEST_API void Refresh(const FVector& Eye, TFunctionRef<double(const FVector&)> Measure);
+
+	private:
+		struct FColumn { FIntPoint At = FIntPoint(MAX_int32, MAX_int32); double Top = 0.0; };
+		static FIntPoint Which(const FVector& Place) { return FIntPoint(FMath::FloorToInt32(Place.X / Column), FMath::FloorToInt32(Place.Y / Column)); }
+		static int32 Slot(const FIntPoint& C) { return ((C.X % Side + Side) % Side) * Side + (C.Y % Side + Side) % Side; }
+		FColumn Columns[Side * Side];
+		int32 Next = 0;
+	};
+
 	/** Share of the wind that carries a mote along. */
 	constexpr double WindDrag = 0.8;
 

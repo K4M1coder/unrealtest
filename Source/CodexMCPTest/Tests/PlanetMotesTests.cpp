@@ -39,4 +39,34 @@ bool FPlanetMotesTest::RunTest(const FString&)
 	return true;
 }
 
+// Rain stops at the hill, the rock or the roof above: never in a cave (T255).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetMotesRoofTest, "CodexMCPTest.Planet.RainStopsAtTheRoof", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FPlanetMotesRoofTest::RunTest(const FString&)
+{
+	using namespace PlanetMotes;
+	// Open ground at 0 on one side, a hill 30 m high on the other, the eye in a cave under it, 5 m from the edge.
+	auto Hill = [](const FVector& At) { return At.X < 0.0 ? 0.0 : 3000.0; };
+	FVector Eye(500.0, 0.0, 200.0);
+	FSkyline Sky;
+	TestTrue(TEXT("nothing falls before the first look"), Sky.Over(Eye) > 1.0e9);
+	for (int32 Frame = 0; Frame < 40; ++Frame)
+	{
+		Eye.X -= 20.0;   // walking out
+		int32 Looks = 0;
+		Sky.Refresh(Eye, [&](const FVector& At) { ++Looks; return Hill(At); });
+		if (Frame > 0) TestTrue(TEXT("few looks a frame"), Looks <= FSkyline::PerFrame);
+		int32 Through = 0, Outside = 0;
+		for (int32 i = 0; i < Count; ++i)
+		{
+			const FVector Drop = Position(EKind::Rain, i, Frame / 60.0, Eye, FVector(300.0, 0.0, 0.0));
+			if (Drop.Z < Sky.Over(Drop)) continue;
+			Drop.X < 0.0 ? ++Outside : ++Through;
+		}
+		TestEqual(TEXT("no drop under the hill"), Through, 0);
+		if (Eye.X < -100.0) TestTrue(TEXT("it rains outside"), Outside > Count / 4);
+	}
+	return true;
+}
+
 #endif

@@ -14,7 +14,7 @@ finit par tomber, bois mort destructible), T241 (océan sans tache ni ligne droi
 d'avion). La revue est close. Aussi faites, et dans le paquet du 24 à 18 h 04 (161 essais, `gait` et `transitions` réussis, 0 erreur) : T247 (ombre des nuages), T248 (écume et
 embruns), T249 (sol sec qui ne luit plus), T250 (véhicules jamais posés sur le point d'arrivée), T251 (écume et sable en
 mouvement), T252 (sol sans motif répété ni plaque). T154 et T254 (lumière sous l'eau, ciel vu d'en dessous), T253
-(roche et neige). A1 et A6 à 3. **Suite** : T046 et A2 (zones noires ou brûlées, `light_look.sh`), puis les autres critères de L5.
+(roche et neige). A1 et A6 à 3. **Suite** : T256 (milieu souterrain), T257 (rivière souterraine), puis les autres critères de L5. A2 à 3.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin. Une DEMANDE d'un autre agent passe avant
 notre créneau suivant (R119) : prendre les créneaux avec `Scripts/agent/slot.py`.
 
@@ -66,6 +66,11 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - (Réglé le 19/12 : voiture de sport validée par le titulaire, T180 close ; TerrainDesigner déclaré 5.9.)
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
+
+### 2026-12-24 — Grottes sans pluie et sombres (T255)
+
+- Remarque du titulaire. Rien ne tombe plus à travers un sol ou un toit ; lueurs faibles et locales, jour par l'entrée. Preuve `docs/preuves/T255.md`, 162 sur 162.
+- Décision : un milieu souterrain unique, lu par tous les systèmes (`docs/specs/sous-terre.md`), pour l'humidité, le vent et les sons (T256).
 
 ### 2026-12-24 — Ni noir ni brûlé (T046)
 

@@ -178,3 +178,6 @@ cela demande une relecture (T139).
 | D162 | 120 | ajout | Le vaisseau doit avoir un mode VTOL complet, pas un simple stationnaire, et un mode vol à six axes | R117 | D7, T244 |
 | D163 | 121 | correction | La traînée du vaisseau est mal placée ; les propulseurs doivent avoir un jet de plasma de combustion et de postcombustion, ou une lueur indicative | R118 | D10, T245 |
 | D164 | 122 | ajout | Forum des agents : une demande en attente passe avant l'agent qui vient de finir ; il ne reprend pas le matériel tant que le demandeur n'a pas eu son tour | R119 | F11 |
+| D165 | 123 | correction | Il pleut dans les grottes : la pluie ne doit pas traverser le sol ; et les grottes sont de nouveau trop éclairées, sans naturel | R120 | B12, B8, T255 |
+| D166 | 124 | précision | Dans les grottes, un peu d'humidité est bienvenue selon la distance à la surface, ce qu'il y a dessus et la météo ; jamais de pluie directe, sauf rivière ou cascade souterraine | R121 | B12, B8, T256, T257 |
+| D167 | 125 | question | Faut-il un système d'environnement souterrain, ou une autre technique ? | R122 | B12, B8, T256 |

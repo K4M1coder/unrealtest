@@ -89,15 +89,15 @@ struct FCrust
             if (g.x > share) continue;
             float size = lerp(0.08, 0.42, g.y * g.y);
             float d = length(p - c - h) / size;
-            most = max(most, smoothstep(1.0, 0.8, d) * (0.45 + 0.55 * smoothstep(0.3, 0.9, d)));   // brighter at the rim
+            most = max(most, smoothstep(1.0, 0.35, d) * lerp(0.3, 1.0, g.z));   // no sharp disc: it thins out to its edge
         }
         return most;
     }
 };
 FCrust Crust;
-float lichen = Cover.g > 0.02 ? Crust.At(PT / 17.0 + (grain - 0.4) * 0.35, saturate(Cover.g * 0.9)) : 0.0;
-ground = lerp(ground, Hue * 0.16 + 0.03, lichen * 0.8);
-Glow = Hue * lichen * (0.3 + 0.7 * Cover.g) * GlowNits;
+float lichen = Cover.g > 0.02 ? Crust.At(PT / 17.0 + (float3(grain, wide.g, fine.r) - 0.4) * 1.1, saturate(Cover.g * 0.9)) : 0.0;
+ground = lerp(ground, Hue * 0.05 + 0.09, lichen * 0.6);   // a pale crust by day
+Glow = Hue * lichen * grain * 1.6 * (0.3 + 0.7 * Cover.g) * GlowNits;
 
 float3 rN, rF, gN;
 TRIN(RockN, 900.0, rN);
@@ -136,7 +136,7 @@ MEL.connect_material_expressions(uv2, '', blue, '')
 hue = node(cave, unreal.MaterialExpressionAppendVector, -1200, 450)
 MEL.connect_material_expressions(uv1, '', hue, 'A')
 MEL.connect_material_expressions(blue, '', hue, 'B')
-nits = node(cave, unreal.MaterialExpressionScalarParameter, -1250, 600, parameter_name='GlowNits', default_value=0.25)
+nits = node(cave, unreal.MaterialExpressionScalarParameter, -1250, 600, parameter_name='GlowNits', default_value=0.05)
 shader = custom(cave, CAVE, ['PT', 'N', 'Cover', 'Hue', 'GlowNits'] + list(TEXTURES),
                 [('NormalOut', FLOAT3), ('Roughness', FLOAT1), ('Glow', FLOAT3)], -600, 0)
 for source, pin in ((place, 'PT'), (normal, 'N'), (cover, 'Cover'), (hue, 'Hue'), (nits, 'GlowNits')):
@@ -173,7 +173,7 @@ glow_hue = node(shroom, unreal.MaterialExpressionPerInstanceCustomData3Vector, -
                 const_default_value=unreal.LinearColor(0.08, 0.9, 0.62, 1.0))
 clock = node(shroom, unreal.MaterialExpressionTime, -900, 300)
 chance = node(shroom, unreal.MaterialExpressionPerInstanceRandom, -900, 400)
-bright = node(shroom, unreal.MaterialExpressionScalarParameter, -900, 500, parameter_name='GlowNits', default_value=0.6)
+bright = node(shroom, unreal.MaterialExpressionScalarParameter, -900, 500, parameter_name='GlowNits', default_value=0.3)
 body = custom(shroom, MUSHROOM, ['N', 'Up', 'Hue', 'Time', 'Random', 'GlowNits'], [('Glow', FLOAT3)], -500, 100)
 for source, pin in ((wn, 'N'), (up, 'Up'), (glow_hue, 'Hue'), (clock, 'Time'), (chance, 'Random'), (bright, 'GlowNits')):
     assert MEL.connect_material_expressions(source, '', body, pin), pin

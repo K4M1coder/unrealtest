@@ -8,6 +8,7 @@
 #include "PlanetOutfitView.h"
 #include "PlanetAmbience.h"
 #include "PlanetMotes.h"
+#include "PlanetSitesView.h"
 #include "PlanetDrift.h"
 #include "PlanetSky.h"
 #include "PlanetExposure.h"
@@ -1386,7 +1387,9 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	const float Height = Around.Altitude - FMath::Max(0.f, Around.GroundHeight);
 	Sky->SunShare = Planet->Systems ? Planet->Systems->GetSunShare() : 1.f;
 	Sky->WhiteGround = Around.Biome == EPlanetBiome::Snow || Around.Biome == EPlanetBiome::Glacier ? 1.f : 0.f;
-	Sky->AtGround = bEyeUnder ? 0.f : 1.f - FMath::SmoothStep(20000.f, 200000.f, Height);
+	// Under the ground the eye stays with the dark: the meter does not open as it does under trees.
+	const float DayIn = Planet->Sites ? float(Planet->Sites->GetDaylight()) : 1.f;
+	Sky->AtGround = bEyeUnder ? 0.f : DayIn * (1.f - FMath::SmoothStep(20000.f, 200000.f, Height));
 	Sky->Apply(Weather, Eye.Z - Height, { Height, Around.Altitude, Shape.Radius }, Around.Altitude < PlanetFog::Ceiling && !bEyeUnder, GetWorld()->GetDeltaSeconds());
 	Planet->FollowClouds(Weather, Eye, GetWorld()->GetDeltaSeconds());
 	Sky->Weather(Shape.Climate(Below, Around.GroundHeight).TemperatureC, Around.WindSpeed, GetWorld()->GetDeltaSeconds());
@@ -1416,7 +1419,7 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 		Drift = NewObject<UPlanetDrift>(GetOwner());
 		Drift->RegisterComponent();
 	}
-	Drift->Show(*Planet, Eye, Around.Biome, Around.Medium == PlanetHair::EMedium::Air && Shape.HasAir(),
+	Drift->Show(*Planet, Eye, Around.Biome, Around.Medium == PlanetHair::EMedium::Air && Shape.HasAir() && DayIn > 0.95f,
 		PlanetWaves::Wind(GetWorld()->GetTimeSeconds()), Sky->Shown().Rain);
 
 	UpdateMotes(Eye, uint8(Around.Biome), Around.Medium == PlanetHair::EMedium::Air && Shape.HasAir(), Height, Sky->Shown().Rain, Sky->Shown().Snow,
@@ -1468,12 +1471,26 @@ void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, boo
 	const double Clear = Kind == EKind::Marine ? 60.0 : Clearance;
 	TArray<FTransform> Transforms;
 	Transforms.Reserve(Count);
+	// Nothing falls through a hill, a rock or a roof: each column of air has its lowest open sky.
+	if (Kind != EKind::Marine)
+	{
+		const bool bBuilt = Kind == EKind::Rain || Kind == EKind::Snow;   // leaves may drift under a tree
+		FCollisionQueryParams Query(SCENE_QUERY_STAT(MoteRoof), false, GetOwner());
+		Skyline.Refresh(Eye, [&](const FVector& At)
+		{
+			double Top = At.Z + Planet->GroundAt(At) - Planet->AltitudeAt(At);
+			FHitResult Hit;
+			const FVector From(At.X, At.Y, FMath::Max(Top, At.Z) + 3000.0);
+			if (bBuilt && GetWorld()->LineTraceSingleByChannel(Hit, From, FVector(At.X, At.Y, At.Z - HalfHeight), ECC_Visibility, Query)) Top = FMath::Max(Top, Hit.ImpactPoint.Z);
+			return Top;
+		});
+	}
 	const bool bFalling = Kind == EKind::Rain || Kind == EKind::Snow || Kind == EKind::Marine;
 	for (int32 i = 0; i < Count; ++i)
 	{
 		const FVector Place = Position(Kind, i, Time, Eye, Wind);
 		if ((!bFalling && i >= Count / 2) || FVector::DistSquared(Place, Eye) < FMath::Square(Clear)
-			|| (Kind == EKind::Marine && Place.Z - Eye.Z > Depth - 20.0))
+			|| (Kind == EKind::Marine ? Place.Z - Eye.Z > Depth - 20.0 : Place.Z < Skyline.Over(Place)))
 		{
 			Transforms.Emplace(FQuat::Identity, Place, FVector::ZeroVector);
 			continue;

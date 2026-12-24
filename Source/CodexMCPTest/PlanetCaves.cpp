@@ -199,7 +199,8 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 	// Glowing mushrooms: patches at the foot of the walls, with gaps left to the dark.
 	struct FPatch { FVector At; FLinearColor Color; };
 	TArray<FPatch> Patches;
-	const FLinearColor Hues[] = { FLinearColor(0.1f, 0.8f, 0.72f), FLinearColor(0.16f, 0.42f, 1.f), FLinearColor(1.f, 0.58f, 0.2f) };
+	// Living light is blue-green, a little to one side or the other: no orange, no violet.
+	const FLinearColor Hues[] = { FLinearColor(0.12f, 0.75f, 0.55f), FLinearColor(0.14f, 0.58f, 0.75f), FLinearColor(0.24f, 0.7f, 0.34f) };
 	int32 Family = Rng.RandRange(0, 2);
 	double Wall = Rng.FRand() < 0.5f ? -1.0 : 1.0;
 	for (double X = 1500.0; X < Length - 500.0; X += Rng.FRandRange(330.0f, 760.0f))

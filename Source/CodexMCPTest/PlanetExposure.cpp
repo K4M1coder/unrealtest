@@ -44,7 +44,8 @@ void UPlanetExposure::TickComponent(float Dt, ELevelTick TickType, FActorCompone
 		GetOwner()->GetAttachedActors(Parts, true, true);
 		Query.AddIgnoredActors(Parts);
 		const FVector Top = Middle + Up * Half;
-		Roofed = GetWorld()->LineTraceTestByChannel(Top + Up * 5.0, Top + Up * 600.0, ECC_Visibility, Query) ? 1.f : 0.f;
+		Roofed = GetWorld()->LineTraceTestByChannel(Top + Up * 5.0, Top + Up * 600.0, ECC_Visibility, Query)
+			|| Planet->GroundAt(Middle) - Planet->AltitudeAt(Middle) > 150.0 ? 1.f : 0.f;   // in a cave, however high its vault
 	}
 	PlanetWetness::FExposure Sky = Planet->Air;
 	Sky.Shelter = Roofed;

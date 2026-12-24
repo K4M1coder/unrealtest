@@ -45,7 +45,7 @@ namespace PlanetCaves
 		FLinearColor Glow = FLinearColor::Black; // of a mushroom
 	};
 	/** Light left at a distance from a patch: (1 - (distance / Reach)^2) ^ GlowFalloff. */
-	constexpr double GlowFalloff = 2.5;
+	constexpr double GlowFalloff = 4.0;
 
 	/** The light of one patch of glowing mushrooms: never one without them. */
 	struct FGlow

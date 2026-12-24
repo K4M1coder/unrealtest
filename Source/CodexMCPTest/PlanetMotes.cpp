@@ -24,6 +24,31 @@ namespace PlanetMotes
 		return Kind == EKind::Rain ? 850.0 : Kind == EKind::Snow ? 70.0 : Kind == EKind::Leaves ? 90.0 : Kind == EKind::Marine ? 0.8 : 6.0;
 	}
 
+	double FSkyline::Over(const FVector& Place) const
+	{
+		const FIntPoint C = Which(Place);
+		const FColumn& Found = Columns[Slot(C)];
+		return Found.At == C ? Found.Top : UE_BIG_NUMBER;
+	}
+
+	void FSkyline::Refresh(const FVector& Eye, TFunctionRef<double(const FVector&)> Measure)
+	{
+		const FIntPoint Middle = Which(Eye);
+		int32 Left = Columns[Slot(Middle)].At == FIntPoint(MAX_int32, MAX_int32) ? Side * Side : PerFrame;
+		auto Take = [&](int32 Index, bool bOnlyNew)
+		{
+			const FIntPoint C = Middle + FIntPoint(Index / Side - Side / 2, Index % Side - Side / 2);
+			FColumn& Here = Columns[Slot(C)];
+			if (bOnlyNew && Here.At == C) return;
+			Here.Top = Measure(FVector((C.X + 0.5) * Column, (C.Y + 0.5) * Column, Eye.Z));
+			Here.At = C;
+			--Left;
+		};
+		for (int32 i = 0; i < Side * Side && Left > 0; ++i) Take(i, true);
+		// The world turns under the player: no measure is kept for long.
+		for (; Left > 0 && Left <= PerFrame; Next = (Next + 1) % (Side * Side)) Take(Next, false);
+	}
+
 	FVector Position(EKind Kind, int32 Index, double Time, const FVector& Eye, const FVector& Wind)
 	{
 		FRandomStream Rng(Index * 7919 + 13);

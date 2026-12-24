@@ -1,6 +1,7 @@
 """Caves (B12): goes to the nearest cave, walks in from outside to the far end with the stick, notes how deep under the
 ground the player gets, and takes pictures of the mouth, the tunnel and the chamber. Run: sh Scripts/agent/cave_look.sh;
-pictures in Saved/Screenshots, figures in Saved/cave_<r>.json. DAYLIGHT=1 puts the sun over the site (pictures only)."""
+pictures in Saved/Screenshots, figures in Saved/cave_<r>.json. DAYLIGHT=1 puts the sun over the site (pictures only).
+RAIN=1 makes it rain."""
 import os, sys
 import unreal
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/agent')
@@ -26,6 +27,8 @@ def scenario():
     C.results['from_landing_m'] = round((mouth - pawn.get_actor_location()).length() / 100.0)
     comp.teleport_to_direction(planet.direction_at(mouth))
     yield 15.0
+    if os.environ.get('RAIN'):   # none of it may fall inside
+        unreal.SystemLibrary.execute_console_command(C.world(), 'planet.Weather 1')
     if os.environ.get('DAYLIGHT'):
         for sun in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.DirectionalLight):
             sun.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=-50.0, yaw=40.0), False)

@@ -42,6 +42,9 @@ public:
 	/** One can touch them within this distance of their edge, cm. */
 	double SolidRange = 8000.0;
 
+	/** Share of the daylight where the viewer is: 1 outside, 0 deep in a cave. */
+	double GetDaylight() const { return Daylight; }
+
 private:
 	struct FShown
 	{
@@ -49,6 +52,8 @@ private:
 		TArray<TWeakObjectPtr<USceneComponent>> Parts;
 		TArray<TWeakObjectPtr<USceneComponent>> Decor;   // one never touches it
 		TWeakObjectPtr<class APlanetSiteDressing> Dressing;
+		/** The day that comes in by the mouth of a cave. */
+		TWeakObjectPtr<class URectLightComponent> Mouth;
 		int32 Pieces = 0;
 		bool bSolid = false;
 		/** The inside of a cave, worked out away from the game thread. */
