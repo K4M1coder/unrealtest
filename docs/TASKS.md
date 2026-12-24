@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**188 / 263 tâches vérifiées.**
+**190 / 263 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
 | M2 | Déplacements (Apex, escalade, plongée) | 15 / 31 |
 | M3 | Véhicules, orbite et EVA | 9 / 13 |
-| M4 | Richesse des environnements | 48 / 58 |
+| M4 | Richesse des environnements | 50 / 58 |
 | M5 | Rendu photoréaliste | 9 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
@@ -185,8 +185,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T259 · Cheveux mouillés : la tête ne se voit plus à travers sous la pluie — C14, G18
 - [x] T260 · Brume de pluie : les arbres lointains se fondent dans le ciel au lieu de s'y découper en blanc — A3, A7, B9
 - [x] T261 · Couleur de l'herbe au sol : verts naturels et variés, sans vert-jaune saturé ; bords de neige crédibles — A5, B2, B13
-- [~] T262 · Forêt de montagne enneigée à midi : ni neige brûlée ni ciel blanc ; nuages du désert sans trous noirs — A3, B2, B13 **[claude]**
-- [~] T263 · Cheveux opaques devant toute surface transparente (poussière, neige soufflée, fumée), pas seulement sous la pluie — C14, G18 **[claude]**
+- [x] T262 · Forêt de montagne enneigée à midi : ni neige brûlée ni ciel blanc ; nuages du désert sans trous noirs — A3, B2, B13
+- [x] T263 · Cheveux opaques devant toute surface transparente (poussière, neige soufflée, fumée), pas seulement sous la pluie — C14, G18
 
 ## M5 — Rendu photoréaliste
 

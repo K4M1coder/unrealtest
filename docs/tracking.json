@@ -4154,7 +4154,7 @@
    "id": "T262",
    "milestone": "M4",
    "title": "Forêt de montagne enneigée à midi : ni neige brûlée ni ciel blanc ; nuages du désert sans trous noirs",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A3",
@@ -4162,24 +4162,26 @@
     "B13"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T262.md",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "86eff999abe04042239d1b542ff6dd72ffd9bc85"
   },
   {
    "id": "T263",
    "milestone": "M4",
    "title": "Cheveux opaques devant toute surface transparente (poussière, neige soufflée, fumée), pas seulement sous la pluie",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "C14",
     "G18"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T263.md",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "86eff999abe04042239d1b542ff6dd72ffd9bc85"
   }
  ],
  "criteria": [
