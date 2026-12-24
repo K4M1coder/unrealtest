@@ -94,7 +94,7 @@ struct FPlanetShape
 	double VolcanoSize() const { return VolcanoRadius * Rise; }
 	double VolcanoRise() const { return VolcanoHeight * Rise; }
 
-	/** Lowland channels cut below sea level, so the sea, its currents and swimming fill them. */
+	/** Channels cut below sea level along the coasts, so the sea and swimming fill them. */
 	bool bRivers = true;
 
 	/** Courses running down from the heights, their lakes and falls, cut into the relief (R88). Shared, read only. */
@@ -117,9 +117,13 @@ struct FPlanetShape
 
 	/** The same before any water course was cut into it. */
 	double RawHeight(const FVector& Dir) const;
+	/** Whether one may land at Dir, H above the sea: grass, hardly any slope, far enough from the coast, room and mild air if asked. */
+	bool CanLand(const FVector& Dir, double H, double InlandCm, bool bOpen, bool bMild) const;
 
-	/** 1 in a river bed, 0 away from it, whatever the altitude. */
+	/** 1 in a tidal channel, 0 away from it: they wind through the low ground along the coasts only (T238). */
 	double River(const FVector& Dir) const;
+	/** Current of the tidal channels, planet space, cm/s: along the channel, towards the sea (T239). */
+	FVector Stream(const FVector& Dir) const;
 	/** 1 at the bottom of a lake basin, 0 elsewhere; only inland lowlands hold one. */
 	double LakeMask(const FVector& Dir) const;
 	/** Water standing or running at Dir: X how clouded (0 clear sea, 1 bog), Y how brown rather than green. */

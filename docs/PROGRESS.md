@@ -9,7 +9,7 @@ L0 à L4 atteints. **Lot en cours : L5** (finition, 98 critères à 3), puis L6 
 
 Revue du titulaire, à traiter avant le reste de L5. Faites : T235 (animaux à reculons), T236 (gel de téléportation), T237 (animaux dans la pente),
 T243 (vaisseau hors cadre pendant la montée), T244 (VTOL et six axes, lecture des commandes dans `docs/specs/conduite-vehicules.md`), T245 (jets
-de plasma et traînée). **À faire, dans l'ordre** : T238 et T239 (rivières en tranchée à bords dentelés, sens du courant), T240 (arbres sans vent
+de plasma et traînée), T238 et T239 (vallées et courant des rivières). **À faire, dans l'ordre** : T240 (arbres sans vent
 ni destruction), T241 (taches sur l'océan vues de haut), T242 (plusieurs couches de nuages). Paquet refait après T245 : voir l'entrée du jour.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin.
 
@@ -70,6 +70,14 @@ Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. 
 ### 2026-12-24 — T237 : animaux dans la pente
 
 - Corps incliné selon le sol entre les pattes avant et arrière, vu sur un mammouth ; 151 essais réussis. Preuve : `docs/preuves/T237.md`.
+
+### 2026-12-24 — T238, T239 : vallées et courant des rivières
+
+- Les tranchées venaient de chenaux au niveau de la mer creusés dans toutes les plaines : limités à la frange côtière, avec leur propre courant.
+- Les cuvettes larges deviennent des lacs au lieu d'être tranchées ; la vallée s'élargit avec l'entaille. Versants plus doux que le terrain naturel.
+- Départ déplacé : à 150 m d'une chute de 13,6 m. Coraux et algues marines retirés de l'eau douce. Preuve `docs/preuves/T238.md`.
+- L'essai `BiomeExtent` passe de 1 200 à 4 800 points (15 points pour les biomes rares, médiane au hasard) ; plages : largeur médiane de 50 m admise.
+- Piège : « Failed to compile » sur `M_PlanetOcean` pendant `build_materials.py` est passager, le nœud de sortie n'est pas encore relié.
 
 ### 2026-12-24 — T236 : gel à la téléportation ; bancs de mesure
 

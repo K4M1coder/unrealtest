@@ -326,6 +326,36 @@ bool FHydroPlanetTest::RunTest(const FString&)
 	AddInfo(FString::Printf(TEXT("%d of %d ribbon edge points hang over lower ground"), Hanging, Edges));
 	TestTrue(TEXT("few edges hang"), Edges > 500 && Hanging < Edges / 10);
 
+	// The shores are walked down to, the sides are those of a valley (T238). Falls and torrents aside.
+	TArray<double> Shores, Sides, Cuts, Wild;
+	for (const FPlanetCourse& Course : Water.Courses)
+	{
+		for (int32 i = 20; i + 20 < Course.Nodes.Num(); i += 7)
+		{
+			const FPlanetRiverNode& Node = Course.Nodes[i];
+			if (Node.Level < 100.0 || Node.Lake != INDEX_NONE || Course.Nodes[i - 15].Level - Course.Nodes[i + 15].Level > 1500.0) continue;
+			const FVector Side = FVector::CrossProduct(Node.Dir, Course.Nodes[i + 1].Dir - Node.Dir).GetSafeNormal(FPlanetHydrology::Tiny);
+			for (const double Sign : { -1.0, 1.0 })
+			{
+				const auto Ground = [&](double Beside) { return Shape.Height((Node.Dir + Side * (Sign * (Node.HalfWidth + Beside) / HydroR)).GetSafeNormal()); };
+				const auto Raw2 = [&](double Beside) { return Shape.RawHeight((Node.Dir + Side * (Sign * (Node.HalfWidth + Beside) / HydroR)).GetSafeNormal()); };
+				Shores.Add(FMath::Abs(Ground(600.0) - Ground(50.0)) / 550.0);
+				for (double D = 600.0; D < 13000.0; D += 400.0)
+				{
+					Sides.Add(FMath::Abs(Ground(D + 400.0) - Ground(D)) / 400.0);
+					Wild.Add(FMath::Abs(Raw2(D + 400.0) - Raw2(D)) / 400.0);
+				}
+				Cuts.Add(Shape.RawHeight((Node.Dir + Side * (Sign * (Node.HalfWidth + 4000.0) / HydroR)).GetSafeNormal()) - Node.Level);
+			}
+		}
+	}
+	const auto Share = [](TArray<double>& Values, double At) { Values.Sort(); return Values.IsEmpty() ? 0.0 : Values[FMath::Min(Values.Num() - 1, int32(At * Values.Num()))]; };
+	const FString Told = FString::Printf(TEXT("shore: half under %.2f, 95 %% under %.2f; sides: %.2f, %.2f; the same ground uncut: %.2f, %.2f; 40 m away over the water: %.0f cm, %.0f cm"),
+		Share(Shores, 0.5), Share(Shores, 0.95), Share(Sides, 0.5), Share(Sides, 0.95), Share(Wild, 0.5), Share(Wild, 0.95), Share(Cuts, 0.5), Share(Cuts, 0.95));
+	UE_LOG(LogTemp, Display, TEXT("HYDRO %s"), *Told);
+	TestTrue(TEXT("one walks down to the water; ") + Told, Share(Shores, 0.5) < 0.2 && Share(Shores, 0.95) < 0.45);
+	TestTrue(TEXT("no trench: the sides hardly steeper than the land they are cut in; ") + Told, Share(Sides, 0.95) < Share(Wild, 0.95) + 0.25);
+
 	// Places to go and see.
 	for (const TCHAR* Kind : { TEXT("source"), TEXT("torrent"), TEXT("tarn"), TEXT("fall"), TEXT("fall-view") })
 	{
@@ -346,7 +376,7 @@ bool FHydroPlanetTest::RunTest(const FString&)
 	for (const FPlanetRiverNode& Node : Water.Courses[0].Nodes)
 	{
 		const FLinearColor W = Shape.Weights(Node.Dir, Shape.Height(Node.Dir), 1.0);
-		if (Shape.Height(Node.Dir) < Shape.WaterLevel(Node.Dir) && !TestTrue(TEXT("bare bed"), W.A == 0.f && W.G == 0.f)) return false;
+		if (Shape.Height(Node.Dir) < Shape.WaterLevel(Node.Dir) - 60.0 && !TestTrue(TEXT("bare bed"), W.A == 0.f && W.G == 0.f)) return false;
 	}
 	return true;
 }

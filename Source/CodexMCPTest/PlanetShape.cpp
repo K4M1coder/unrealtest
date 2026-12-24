@@ -132,36 +132,8 @@ void FPlanetShape::BuildHydrology()
 	constexpr int32 Wanted = 22;
 	TArray<FVector> Sources;
 
-	// One course starts near the landing site: among the heights around it, the one whose fall is closest.
-	const FVector Spawn = FindSpawnDirection();
 	FRandomStream Rng(Seed + 31);
-	double Closest = UE_BIG_NUMBER;
-	FVector Near = FVector::ZeroVector;
-	int32 Tried = 0;
-	const double LandingEnd = FPlatformTime::Seconds();
-	for (int32 i = 0; i < 4000 && Tried < 40 && Closest > 30000.0; ++i)
-	{
-		FVector T, B;
-		Spawn.FindBestAxisVectors(T, B);
-		const double Angle = Rng.FRandRange(0.f, 2.f * PI), Distance = Rng.FRandRange(15000.f, 90000.f);
-		const FVector Dir = (Spawn + (T * FMath::Cos(Angle) + B * FMath::Sin(Angle)) * (Distance / Radius)).GetSafeNormal();
-		if (RawHeight(Dir) < 2500.0) continue;
-		++Tried;
-		FPlanetHydrology Trial;
-		Trial.Build(Relief, Radius, { Dir }, 300);   // 1.8 km: only a fall near the landing site counts
-		for (const FPlanetFall& Fall : Trial.Falls)
-		{
-			const double Away = FVector::Dist(Fall.Dir, Spawn) * Radius;
-			if (Away < Closest)
-			{
-				Closest = Away;
-				Near = Dir;
-			}
-		}
-	}
-	if (!Near.IsZero()) Sources.Add(Near);
-
-	// The others spread over the heights.
+	// Spread over the heights.
 	for (int32 i = 0; i < 40000 && Sources.Num() < Wanted; ++i)
 	{
 		const FVector Dir = Rng.GetUnitVector();
@@ -170,13 +142,32 @@ void FPlanetShape::BuildHydrology()
 		Sources.Add(Dir);
 	}
 
-	const double TrialsEnd = FPlatformTime::Seconds();
 	TSharedPtr<FPlanetHydrology> Traced = MakeShared<FPlanetHydrology>();
 	Traced->Build(Relief, Radius, Sources);
 	Hydrology = Traced;
+	const double TracingEnd = FPlatformTime::Seconds();
+	// One lands within sight of a fall: the land is searched around the falls, not a fall around a fixed place (T238).
+	if (Nature != PlanetSystem::EKind::Ocean)
+	{
+		for (const bool bMild : { true, false })
+		{
+			for (int32 i = 0; i < Traced->Falls.Num() * 36 && Traced->Landing.IsZero(); ++i)
+			{
+				const FPlanetFall& Fall = Traced->Falls[i % Traced->Falls.Num()];
+				const int32 Turn = i / Traced->Falls.Num();
+				if (Fall.Top - Fall.Bottom < 500.0) continue;
+				FVector T, B;
+				Fall.Dir.FindBestAxisVectors(T, B);
+				const double Angle = Turn * PI / 6.0, Distance = 15000.0 + 12000.0 * (Turn / 12);
+				const FVector Dir = (Fall.Dir + (T * FMath::Cos(Angle) + B * FMath::Sin(Angle)) * (Distance / Radius)).GetSafeNormal();
+				const double H = Height(Dir);
+				if (H > 350.0 && H < 40000.0 && Hydrology->BankDistance(Dir) >= FPlanetHydrology::Influence && WaterLevel(Dir) <= 0.0 && CanLand(Dir, H, 300000.0, true, bMild)) Traced->Landing = Dir;
+			}
+		}
+	}
 	Built.Add(Key, Hydrology);
-	UE_LOG(LogTemp, Log, TEXT("Hydrology of seed %d: %d courses, %d lakes, %d falls in %.2f s (landing %.2f, nearby fall %.2f)"),
-		Seed, Traced->Courses.Num(), Traced->Lakes.Num(), Traced->Falls.Num(), FPlatformTime::Seconds() - Began, LandingEnd - Began, TrialsEnd - LandingEnd);
+	UE_LOG(LogTemp, Log, TEXT("Hydrology of seed %d: %d courses, %d lakes, %d falls in %.2f s (tracing %.2f, landing %.2f)"),
+		Seed, Traced->Courses.Num(), Traced->Lakes.Num(), Traced->Falls.Num(), FPlatformTime::Seconds() - Began, TracingEnd - Began, FPlatformTime::Seconds() - TracingEnd);
 }
 
 double FPlanetShape::WaterLevel(const FVector& Dir) const
@@ -254,6 +245,26 @@ double FPlanetShape::LavaDistance(const FVector& Dir) const
 	return Which != INDEX_NONE && VolcanoShare[Which] < 0.f ? Away * 3.0 : Away;
 }
 
+namespace
+{
+	// Continent field between which the tidal channels end: 0.9 km and 2.3 km inland on the starting planet.
+	constexpr double TidalFrom = 0.02, TidalTo = 0.05;
+
+	/** The channels follow the zero line of a noise field, bent by a second one so they meander. */
+	double Channel(const FPlanetShape& Shape, const FVector& Dir)
+	{
+		const double Fine = 14.0 * Shape.Scale;
+		const FVector Bend(Noise(Dir * Fine + Shape.Offset[2]), Noise(Dir * Fine + Shape.Offset[3]), Noise(Dir * Fine + Shape.Offset[4]));
+		return Noise(Dir * (7.0 * Shape.Scale) + Bend * 0.25 + Shape.Offset[6]);
+	}
+
+	/** The highest the ground stands this far from the line: the bed, a shore, then a side of some 1 in 12. */
+	double ChannelGround(double Away)
+	{
+		return FMath::Lerp(-RiverDepth, 30.0, Smooth(0.022, 0.06, Away)) + 3400.0 * FMath::Max(0.0, Away - 0.06);
+	}
+}
+
 double FPlanetShape::Height(const FVector& Dir) const
 {
 	const double Raw = RawHeight(Dir);
@@ -276,9 +287,9 @@ double FPlanetShape::RawHeight(const FVector& Dir) const
 		const double Furrow = (1.0 - Smooth(0.03, 0.10, FMath::Abs(Noise(P * 3.1 + Offset[9])))) * Smooth(0.05, 0.16, -Continent);
 		H = FMath::Lerp(H, -(OceanDepth - DetailReserve), Furrow);
 
-		// The bed of a river runs on under the sea and fills up little by little: cut at the coast it was a wall.
+		// A channel runs on under the sea and fills up little by little: cut at the coast it was a wall.
 		const double Estuary = bRivers ? Smooth(-0.03, 0.0, Continent) : 0.0;
-		if (Estuary > 0.0) H = FMath::Lerp(H, FMath::Min(H, -RiverDepth), River(Dir) * Estuary);
+		if (Estuary > 0.0) H = FMath::Lerp(H, FMath::Min(H, ChannelGround(FMath::Abs(Channel(*this, Dir)))), Estuary);
 	}
 	else
 	{
@@ -317,12 +328,9 @@ double FPlanetShape::RawHeight(const FVector& Dir) const
 			if (Basin > 0.0) H = FMath::Lerp(H, -350.0, Basin);
 		}
 
-		if (bRivers)
-		{
-			// Highlands stay dry: a channel there would be a deep gorge holding sea water.
-			const double Lowland = 1.0 - Smooth(1400.0, 3200.0, H);
-			if (Lowland > 0.0) H = FMath::Lerp(H, -RiverDepth, River(Dir) * Lowland);
-		}
+		// Tidal channels, along the coasts only: inland they were trenches of sea water without a way to flow (T238).
+		const double Tidal = bRivers ? 1.0 - Smooth(TidalFrom, TidalTo, Continent) : 0.0;
+		if (Tidal > 0.0) H = FMath::Lerp(H, FMath::Min(H, ChannelGround(FMath::Abs(Channel(*this, Dir)))), Tidal);
 	}
 
 	int32 Volcano;
@@ -356,12 +364,27 @@ double FPlanetShape::LakeMask(const FVector& Dir) const
 
 double FPlanetShape::River(const FVector& Dir) const
 {
-	if (IsDry()) return 0.0;
-	// The channels follow the zero line of a noise field, bent by a second one so they meander.
-	const double Fine = 14.0 * Scale;
-	const FVector Bend(Noise(Dir * Fine + Offset[2]), Noise(Dir * Fine + Offset[3]), Noise(Dir * Fine + Offset[4]));
-	const double Distance = FMath::Abs(Noise(Dir * (7.0 * Scale) + Bend * 0.25 + Offset[6]));
-	return 1.0 - Smooth(0.022, 0.085, Distance);
+	if (IsDry() || !bRivers) return 0.0;
+	const double Tidal = 1.0 - Smooth(TidalFrom, TidalTo, Continent(Dir));
+	return Tidal > 0.0 ? Tidal * (1.0 - Smooth(0.022, 0.06, FMath::Abs(Channel(*this, Dir)))) : 0.0;
+}
+
+FVector FPlanetShape::Stream(const FVector& Dir) const
+{
+	const double Running = River(Dir);
+	if (Running <= 0.0) return FVector::ZeroVector;
+	FVector T, B;
+	Dir.FindBestAxisVectors(T, B);
+	const auto Slope = [&](double StepCm, auto&& Field)
+	{
+		const double E = StepCm / Radius;
+		return T * (Field((Dir + T * E).GetSafeNormal()) - Field((Dir - T * E).GetSafeNormal()))
+			+ B * (Field((Dir + B * E).GetSafeNormal()) - Field((Dir - B * E).GetSafeNormal()));
+	};
+	// Along the line the channel follows, by as much as that leads out to sea: still where it runs level with the coast.
+	const FVector Along = FVector::CrossProduct(Dir, Slope(500.0, [&](const FVector& D) { return Channel(*this, D); })).GetSafeNormal(FPlanetHydrology::Tiny);
+	const FVector Out = -Slope(20000.0, [&](const FVector& D) { return Continent(D); }).GetSafeNormal(FPlanetHydrology::Tiny);
+	return Along * (FVector::DotProduct(Along, Out) * 80.0 * Running);
 }
 
 double FPlanetShape::GrassGrowth(const FVector& Dir) const
@@ -444,6 +467,19 @@ FLinearColor FPlanetShape::Weights(const FVector& Dir, double HeightCm, double S
 		Snow *= Out;
 		Lush *= Out;
 		Beach = FMath::Max(Beach, 1.0 - Out);
+	}
+	double Level, Edge;
+	if (Hydrology && Hydrology->Shore(Dir, Level, Edge) && Edge > 0.0 && Edge < 7000.0 && Level > 20.0)
+	{
+		// Shingle on the shore, broken up, then the green that lives off the water, whatever the climate around.
+		const double Over = HeightCm - Level;
+		const double Shingle = (1.0 - Smooth(5.0, 45.0, Over + Jitter * 60.0)) * (1.0 - Smooth(150.0, 500.0, Edge + Jitter * 400.0));
+		const double Damp = (1.0 - Smooth(1500.0, 7000.0, Edge + Jitter * 2500.0)) * (1.0 - Smooth(250.0, 900.0, Over));
+		Lush = FMath::Max(Lush, 0.85 * Damp * (1.0 - Snow)) * (1.0 - Shingle);
+		Beach = FMath::Max(Beach, Shingle);
+		Snow *= 1.0 - Shingle;
+		// Earth and roots hold a bank that would be bare rock on a mountain.
+		Bare *= 1.0 - 0.8 * Damp * Smooth(0.60, 0.80, SlopeCos);
 	}
 
 	return FLinearColor(
@@ -706,23 +742,39 @@ FVector FPlanetShape::FindBiomeDirection(EPlanetBiome Wanted) const
 	return Best;
 }
 
+bool FPlanetShape::CanLand(const FVector& Dir, double H, double InlandCm, bool bOpen, bool bMild) const
+{
+	if (Continent(Dir) * Radius / 2.2 < InlandCm) return false;
+	if (bMild)
+	{
+		const double Celsius = Climate(Dir, H).TemperatureC;
+		if (Celsius < 10.0 || Celsius > 25.0) return false;
+	}
+	if (Hydrology && Hydrology->BankDistance(Dir) < 500.0) return false;
+	const double Slope = FVector::DotProduct(Normal(Dir, 300.0), Dir);
+	if (Slope < 0.97) return false;
+	const FLinearColor W = Weights(Dir, H, Slope);
+	if (W.A > 0.01f) return false;
+	const EPlanetBiome Here = Biome(Dir, H, W, Slope);
+	if (Here != EPlanetBiome::Grassland && (Here != EPlanetBiome::Forest || bOpen)) return false;
+	if (!bOpen) return true;
+	// Room to set off, for the plane too: no cliff nor gully within 60 m (and no forest, above).
+	FVector T, B;
+	Dir.FindBestAxisVectors(T, B);
+	for (int32 k = 0; k < 48; ++k)
+	{
+		const double Turn = 2.0 * PI * k / 12.0, Far = 1500.0 * (1 + k / 12);
+		const FVector Near = (Dir + (T * FMath::Cos(Turn) + B * FMath::Sin(Turn)) * (Far / Radius)).GetSafeNormal();
+		if (FMath::Abs(Height(Near) - H) > 0.14 * Far + 60.0) return false;
+	}
+	return true;
+}
+
 FVector FPlanetShape::FindSpawnDirection() const
 {
+	if (Hydrology && !Hydrology->Landing.IsZero()) return Hydrology->Landing;
 	const double Golden = PI * (3.0 - FMath::Sqrt(5.0));
 	const int32 Count = 6000;
-	// Room to set off, for the plane too: no cliff nor gully within 60 m (and no forest, below).
-	auto IsOpen = [this](const FVector& Dir, double H)
-	{
-		FVector T, B;
-		Dir.FindBestAxisVectors(T, B);
-		for (int32 k = 0; k < 48; ++k)
-		{
-			const double Turn = 2.0 * PI * k / 12.0, Far = 1500.0 * (1 + k / 12);
-			const FVector Near = (Dir + (T * FMath::Cos(Turn) + B * FMath::Sin(Turn)) * (Far / Radius)).GetSafeNormal();
-			if (FMath::Abs(Height(Near) - H) > 0.14 * Far + 60.0) return false;
-		}
-		return true;
-	};
 	// First well inland (3 km from any coast, so that a walk does not end in the sea), open and mild, then giving up
 	// the open ground, the mild climate and the distance in turn. The search leaves from the pole: without the
 	// climate it stops at the first ground free of snow, at 0 C.
@@ -779,22 +831,7 @@ FVector FPlanetShape::FindSpawnDirection() const
 			continue;
 		}
 		if (H < 350.0 || H > 1800.0) continue;
-		if (Continent(Dir) * Radius / 2.2 < Wish.InlandCm) continue;
-		if (Wish.bMild)
-		{
-			const double Celsius = Climate(Dir, H).TemperatureC;
-			if (Celsius < 10.0 || Celsius > 25.0) continue;
-		}
-		if (Hydrology && Hydrology->BankDistance(Dir) < 500.0) continue;
-		const double Slope = FVector::DotProduct(Normal(Dir, 300.0), Dir);
-		if (Slope < 0.97) continue;
-		const FLinearColor W = Weights(Dir, H, Slope);
-		if (W.A > 0.01f) continue;
-		const EPlanetBiome B = Biome(Dir, H, W, Slope);
-		if ((B == EPlanetBiome::Grassland || (B == EPlanetBiome::Forest && !Wish.bOpen)) && (!Wish.bOpen || IsOpen(Dir, H)))
-		{
-			return Dir;
-		}
+		if (CanLand(Dir, H, Wish.InlandCm, Wish.bOpen, Wish.bMild)) return Dir;
 	}
 	return FVector::UpVector;
 }
@@ -888,16 +925,33 @@ FVector FPlanetShape::FindWaterDirection(const FString& Kind) const
 {
 	if (Hydrology && Hydrology->Courses.Num() > 0)
 	{
-		// The first course is the one that starts near the landing site.
-		const TArray<FPlanetRiverNode>& First = Hydrology->Courses[0].Nodes;
+		// The course of the fall one lands by.
+		const FPlanetFall* Landing = LandingFall();
+		const TArray<FPlanetRiverNode>& First = Hydrology->Courses[Landing ? Landing->Course : 0].Nodes;
 		if (Kind == TEXT("source")) return First[0].Dir;
 		if (Kind == TEXT("torrent"))
 		{
-			for (int32 i = First.Num() / 2; i < First.Num(); ++i)
+			for (int32 i = Landing ? Landing->Node + 30 : First.Num() / 2; i < First.Num(); ++i)
 			{
 				if (First[i].Level > 100.0 && First[i].Lake == INDEX_NONE && !First[i].bFall && !First[i - 1].bFall) return First[i].Dir;
 			}
 			return FVector::ZeroVector;
+		}
+		if (Kind == TEXT("river"))
+		{
+			// The widest calm reach: no fall, no lake and hardly any slope for ninety metres either way.
+			const FPlanetRiverNode* Best = nullptr;
+			for (const FPlanetCourse& Course : Hydrology->Courses)
+			{
+				for (int32 i = 15; i + 15 < Course.Nodes.Num(); ++i)
+				{
+					const FPlanetRiverNode& Node = Course.Nodes[i];
+					if (Node.Level < 150.0 || Course.Nodes[i - 15].Level - Course.Nodes[i + 15].Level > 300.0) continue;
+					if ((Best && Node.HalfWidth <= Best->HalfWidth) || Course.Nodes[i - 15].Lake != INDEX_NONE || Node.Lake != INDEX_NONE || Course.Nodes[i + 15].Lake != INDEX_NONE) continue;
+					Best = &Node;
+				}
+			}
+			if (Best) return Best->Dir;
 		}
 		if (Kind == TEXT("widest"))
 		{
@@ -961,7 +1015,7 @@ FVector FPlanetShape::FindWaterDirection(const FString& Kind) const
 		const double Inland = Continent(Dir), Running = River(Dir), Bog = MarshMask(Dir);
 		const bool bMatch = Kind == TEXT("marsh") ? Bog > 0.3
 			: Bog > 0.0 ? false
-			: Kind == TEXT("river") ? Inland > 0.1 && Running > 0.9
+			: Kind == TEXT("river") ? Inland > 0.002 && Running > 0.9
 			: Kind == TEXT("lake") ? Inland > 0.1 && Running < 0.1
 			: Kind == TEXT("sea") || Kind == TEXT("warmsea") || Kind == TEXT("coldsea") ? Inland < -0.015 && H > -900.0 : false;
 		if (bMatch && Kind == TEXT("warmsea"))

@@ -77,12 +77,26 @@ décider sur mesure à 100 km.
 Automatiques, d'abord : remplissage des creux, direction et cumul, érosion (bornes, stabilité, déterminisme), tracé,
 chutes, `WaterLevel`. En jeu : source, confluent, lac, cascade vue d'en bas, d'en haut et d'avion, embouchure.
 
-## En service (première version, 23/12)
-22 cours suivent la pente depuis les hauteurs. Un creux se remplit jusqu'à déborder ; son exutoire se cherche sur une
-grille de 6 m. Au-delà de 8 000 cases, il se cherche à 30 m puis 120 m et le cours entaille le rebord, sans lac. Sur la
-planète de départ, les 22 atteignent la mer, le plus long en 49 km, avec 314 lacs et 523 chutes. Calcul de 3,4 s au chargement (0,6 s avant, quand 17 cours
-finissaient dans un lac tronqué). Rubans dessinés par tronçons de 2,4 km. Essai `Hydrology.WidthAtEverySize` : rubans et
-chutes gardent leur largeur de 17 à 10 000 km. Limites : pas de confluents sur cette graine, débit et érosion à faire.
+## En service (2026-12-24, T238 et T239)
+**Une seule sorte de rivière.** Les anciens chenaux au niveau de la mer, creusés le long d'un bruit dans toutes les plaines, formaient un
+labyrinthe de tranchées sans amont ni aval. Il n'en reste que des chenaux de marée sur la frange côtière (de 0,9 à 2,3 km de la côte), à rives
+douces (1 pour 12) ; leur courant suit le chenal vers le large (`FPlanetShape::Stream`). Les courants marins s'éteignent dans l'eau teintée.
+
+**Cuvettes.** Une cuvette se remplit jusqu'à son seuil, quelle que soit sa largeur (grilles de 6, 30 puis 120 m) : traversée au fond puis
+tranchée au rebord, elle donnait des gorges de 75 m une fois sur deux. L'eau repart juste derrière le seuil ; la cuvette suivante fait son
+propre lac. Une rivière qui revient plusieurs fois au même endroit finit dans son lac, comme dans un bassin fermé.
+
+**Vallée.** Sa demi-largeur vaut quatre fois la profondeur d'entaille, de 140 m à 1,5 km. Rive à 13 %, puis versants qui se redressent peu à
+peu, inégaux d'un endroit à l'autre. Le terrain autour d'un lac n'est jamais abaissé sous son niveau. Galets sur 1,5 à 5 m, puis végétation
+de bord jusqu'à 70 m. Le bord du ruban d'eau plonge de 45 cm sous la berge.
+
+**Départ.** On se pose à 150 ou 270 m d'une chute d'au moins 5 m, sur terrain dégagé, plutôt que de chercher une chute près d'un point fixe.
+
+**Bornes testées** (`Hydrology.StartingPlanet`) : pente de rive médiane sous 0,20 et sous 0,45 pour 95 % ; versants pas plus raides que le
+terrain non creusé (0,25 de marge à 95 %) ; plus de la moitié des cours atteint la mer ; aucune eau de mer dans l'intérieur
+(`Planet.RiversCutTheLowlands`).
+
+**Limites** : 9 cours sur 22 finissent dans un lac ; pas de confluents sur cette graine ; débit et érosion à faire.
 
 ## Ordre
 Les étapes 2 à 4 font partie de la forme paramétrique (T178) : elles se développent ensemble, directement

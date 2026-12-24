@@ -14,7 +14,7 @@ def scenario():
     comp = pawn.get_components_by_class(unreal.PlanetCharacterComponent)[0]
     planet = unreal.GameplayStatics.get_all_actors_of_class(w, unreal.ProceduralPlanet)[0]
     C.results['places'] = {}
-    for name in ('Forest', 'Desert', 'Snow', 'Rock', 'Swamp', 'Savanna', 'Beach', 'Grassland', 'Forest again'):
+    for name in ('Forest', 'Desert', 'Snow', 'Rock', 'Marsh', 'Savanna', 'Beach', 'Grassland', 'Forest again'):
         place = planet.find_biome(name.split()[0]).normal()
         since = time.perf_counter()
         comp.teleport_to_direction(place)

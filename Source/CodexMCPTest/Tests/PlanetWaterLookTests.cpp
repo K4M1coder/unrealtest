@@ -1,4 +1,5 @@
 #include "Misc/AutomationTest.h"
+#include "PlanetHydrology.h"
 #include "PlanetShape.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -44,7 +45,7 @@ bool FPlanetWaterLookTest::RunTest(const FString&)
 
 	int32 Sea = 0, ClearSea = 0, River = 0, MuddyRiver = 0;
 	FRandomStream Rng(3);
-	for (int32 i = 0; i < 40000 && (Sea < 100 || River < 20); ++i)
+	for (int32 i = 0; i < 40000 && Sea < 100; ++i)
 	{
 		const FVector Dir = Rng.GetUnitVector();
 		const double Height = Shape.Height(Dir);
@@ -54,10 +55,14 @@ bool FPlanetWaterLookTest::RunTest(const FString&)
 			++Sea;
 			ClearSea += FPlanetShape::WaterVisibility(Shape.WaterLook(Dir)) > 8.0 ? 1 : 0;
 		}
-		else if (Shape.River(Dir) > 0.9 && Shape.Continent(Dir) > 0.1)
+	}
+	for (const FPlanetCourse& Course : Shape.Hydrology->Courses)
+	{
+		for (int32 i = 0; i < Course.Nodes.Num(); i += 50)
 		{
+			if (Course.Nodes[i].Level < 150.0) continue;
 			++River;
-			const double Seen = FPlanetShape::WaterVisibility(Shape.WaterLook(Dir));
+			const double Seen = FPlanetShape::WaterVisibility(Shape.WaterLook(Course.Nodes[i].Dir));
 			MuddyRiver += Seen > 1.5 && Seen < 5.0 ? 1 : 0;
 		}
 	}
@@ -71,7 +76,7 @@ bool FPlanetWaterLookTest::RunTest(const FString&)
 		for (const TCHAR* Kind : { TEXT("sea"), TEXT("river"), TEXT("lake"), TEXT("marsh") })
 		{
 			const FVector Spot = World.FindWaterDirection(Kind);
-			TestTrue(FString::Printf(TEXT("seed %d has a %s"), Seed, Kind), !Spot.IsNearlyZero() && World.Height(Spot) < 0.0);
+			TestTrue(FString::Printf(TEXT("seed %d has a %s"), Seed, Kind), !Spot.IsNearlyZero() && World.Height(Spot) < World.WaterLevel(Spot));
 		}
 		int32 Land = 0, Lakes = 0;
 		for (int32 i = 0; i < 40000; ++i)

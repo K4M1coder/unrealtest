@@ -140,7 +140,7 @@ bool FPlanetRiverTest::RunTest(const FString&)
 		FPlanetShape Dry = Shape;
 		Dry.bRivers = false;
 		FRandomStream Rng(5);
-		int32 Land = 0, Flooded = 0, Raised = 0;
+		int32 Land = 0, Flooded = 0, Raised = 0, Inland = 0;
 		for (int32 i = 0; i < 8000; ++i)
 		{
 			const FVector Dir = Rng.GetUnitVector();
@@ -150,10 +150,12 @@ bool FPlanetRiverTest::RunTest(const FString&)
 			const double After = Shape.Height(Dir);
 			Flooded += After < 0.0 ? 1 : 0;
 			Raised += After > Before + 100.0 ? 1 : 0;
+			Inland += After < 0.0 && Shape.Continent(Dir) > 0.06 ? 1 : 0;
 		}
 		const float Share = float(Flooded) / FMath::Max(1, Land);
-		TestTrue(FString::Printf(TEXT("seed %d: rivers flood %.1f %% of the land, expected 2 to 15"), Seed, Share * 100.f),
-			Share > 0.02f && Share < 0.15f);
+		TestTrue(FString::Printf(TEXT("seed %d: tidal channels flood %.2f %% of the land, expected 0.1 to 5"), Seed, Share * 100.f),
+			Share > 0.001f && Share < 0.05f);
+		TestEqual(FString::Printf(TEXT("seed %d: no channel of sea water inland"), Seed), Inland, 0);
 		TestEqual(FString::Printf(TEXT("seed %d: a river never raises the ground"), Seed), Raised, 0);
 	}
 	return true;

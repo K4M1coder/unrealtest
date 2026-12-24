@@ -3779,8 +3779,8 @@
    "id": "T238",
    "milestone": "M4",
    "title": "Rivières posées dans une vraie vallée : rives en pente douce, plage de galets, végétation de bord, sans tranchée ni dents de scie (R111)",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "B11"
    ],
@@ -3793,8 +3793,8 @@
    "id": "T239",
    "milestone": "M4",
    "title": "Courant des rivières : l'eau coule vers l'aval, à l'image comme pour le nageur, vérifié sur film (R111)",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "B11"
    ],

@@ -489,6 +489,8 @@ namespace
 					if (Sp.SeaPlant != INDEX_NONE)
 					{
 						const double Surface = FMath::Max(Water, 0.0);
+						// Weeds alone grow in fresh water: corals, kelp and sponges keep to the sea.
+						if (Surface > 50.0 && Sp.SeaPlant > 0) break;
 						const double Home = PlanetSeaFlora::Share(PlanetSeaFlora::Get(Sp.SeaPlant), Surface - H, Shape.Climate(Dir, Surface).TemperatureC);
 						if (Thin >= Home * PlanetSeaFlora::Patch(Sp.SeaPlant, Dir * Shape.Radius)) break;
 					}
@@ -1444,7 +1446,10 @@ FVector AProceduralPlanet::CurrentAt(const FVector& World) const
 	{
 		return Here.TransformVectorNoScale(Water.Flow);
 	}
-	return Here.TransformVectorNoScale(PlanetWaves::Current(Local));
+	// The gyres belong to the sea: they die out in tinted water, as in the ocean material, and a channel has its own way.
+	const FVector Dir = Local.GetSafeNormal();
+	const double Open = 1.0 - FMath::Min(1.0, 6.0 * Shape.WaterLook(Dir).X);
+	return Here.TransformVectorNoScale(PlanetWaves::Current(Local) * (Open * (1.0 - Shape.River(Dir))) + Shape.Stream(Dir));
 }
 
 bool AProceduralPlanet::FindSeat(const APawn* Vehicle, FVector& Seat) const

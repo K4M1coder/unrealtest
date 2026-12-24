@@ -228,6 +228,7 @@ NormalOut = normalize(NormalOut - (tilt - up * dot(tilt, up)));
 float3 gyreA = float3(0.62,-0.35,0.70), gyreB = float3(-0.48,0.80,0.36);
 float3 current = cross(up, gyreA) * 90.0 * cos(dot(P, gyreA) * 6.28318530718 / 90000.0)
                + cross(up, gyreB) * 60.0 * cos(dot(P, gyreB) * 6.28318530718 / 37000.0 + 1.3);
+current *= 1.0 - saturate(Turbid * 6.0);   // the gyres belong to the sea (AProceduralPlanet::CurrentAt)
 float speed = saturate(length(current) / 150.0);
 
 // The stripes of the surf follow the depth of each triangle: from afar they would draw the mesh.
@@ -519,7 +520,8 @@ float footprint = max(sqrt(wideA * wideB), max(wideA, wideB) / 4.0);
 float footprint = 0.0;
 #endif
 // The water carries its ripples: two copies half a cycle apart, cross-faded, so that they never stretch.
-float cycle = frac(Time / 1.6);
+// Long enough for the eye to follow a ripple downstream: over 1.6 s they boiled on the spot (T239).
+float cycle = frac(Time / 5.0);
 float blend = abs(cycle * 2.0 - 1.0);
 float3 slope = 0;
 float lost = 0;
@@ -527,7 +529,7 @@ float froth = 0;
 const float3x3 Turn = float3x3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
 for (int c = 0; c < 2; ++c)
 {
-    float3 carried = P - flow * speed * (frac(cycle + 0.5 * c) - 0.5) * 1.6 + c * 317.0;
+    float3 carried = P - flow * speed * (frac(cycle + 0.5 * c) - 0.5) * 5.0 + c * 317.0;
     float weight = c == 0 ? 1.0 - blend : blend;
     float3x3 R = Turn;
     for (int i = 0; i < 4; ++i)
@@ -554,6 +556,8 @@ NormalOut = normalize(face - slope);
 // Still water wears no foam; white water is almost covered.
 float foam = saturate(White * 1.15 - 0.35 + froth * 1.3 * White) * saturate(White * 3.0);
 foam = max(foam, RingFoam * saturate(0.6 + froth));
+// A few flecks of froth ride the calm reaches and tell which way they run.
+foam = max(foam, 0.22 * saturate((froth - 0.46) * 2.5) * saturate(speed / 60.0));
 Roughness = lerp(pow(pow(0.07, 4.0) + lost, 0.25), 0.65, foam);
 Absorption = lerp(float3(0.0045, 0.0009, 0.0006), lerp(float3(0.009, 0.0045, 0.012), float3(0.006, 0.009, 0.016), Mud), Turbid);
 Scattering = lerp(float3(0.00006, 0.00016, 0.00020), lerp(float3(0.002, 0.006, 0.002), float3(0.006, 0.0045, 0.002), Mud), Turbid);
