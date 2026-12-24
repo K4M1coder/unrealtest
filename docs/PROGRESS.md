@@ -11,11 +11,11 @@ Revue du titulaire, à traiter avant le reste de L5. Faites : T235 (animaux à r
 T243 (vaisseau hors cadre pendant la montée), T244 (VTOL et six axes, lecture des commandes dans `docs/specs/conduite-vehicules.md`), T245 (jets
 de plasma et traînée), T238 et T239 (vallées et courant des rivières). T240 (vent à 150 m, tout arbre
 finit par tomber, bois mort destructible), T241 (océan sans tache ni ligne droite), T242 (trois étages de nuages, `docs/specs/nuages.md`). T246 (marais et chenaux vus
-d'avion). La revue est close. Aussi faites, et dans le paquet du 24 à 19 h 39 (166 essais, `gait` et `transitions` réussis, 0 erreur) : T247 (ombre des nuages), T248 (écume et
+d'avion). La revue est close. Aussi faites, et dans le paquet du 24 à 20 h 34 (167 essais, `gait` et `transitions` réussis, 0 erreur) : T247 (ombre des nuages), T248 (écume et
 embruns), T249 (sol sec qui ne luit plus), T250 (véhicules jamais posés sur le point d'arrivée), T251 (écume et sable en
 mouvement), T252 (sol sans motif répété ni plaque). T154 et T254 (lumière sous l'eau, ciel vu d'en dessous), T253
 (roche et neige). A1 et A6 à 3. T255 à T257 (grottes sans pluie, sombres, humides selon le lieu et la
-météo, sans vent ; ruisseau et cascade dans certaines), dans le paquet aussi, comme T046. T258 (formes des grottes, brouillard) faite après ce paquet. **Suite** : les autres critères de L5. A2 à 3.
+météo, sans vent ; ruisseau et cascade dans certaines), dans le paquet aussi, comme T046. T258 (formes des grottes, brouillard) aussi. **Suite** : les autres critères de L5. A2 à 3.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin. Une DEMANDE d'un autre agent passe avant
 notre créneau suivant (R119) : prendre les créneaux avec `Scripts/agent/slot.py`.
 
