@@ -43,7 +43,13 @@ bool FHydroSeaTest::RunTest(const FString&)
 	TestTrue(TEXT("runs for 1.8 km"), C.Nodes.Num() > 250);
 	TestEqual(TEXT("at sea level"), C.Nodes.Last().Level, 0.0, 0.01);
 	TestTrue(TEXT("wider downstream"), C.Nodes.Last().HalfWidth > 2.0 * C.Nodes[0].HalfWidth);
-	TestTrue(TEXT("deeper downstream"), C.Nodes.Last().Depth > C.Nodes[0].Depth + 50.0);
+	const FPlanetRiverNode& Inland = C.Nodes[C.Nodes.Num() - 40];
+	TestTrue(TEXT("deeper downstream"), Inland.Depth > C.Nodes[0].Depth + 50.0);
+	TestTrue(TEXT("the mouth shoals and opens"), C.Nodes.Last().Depth < 20.0 && C.Nodes.Last().HalfWidth > 1.4 * Inland.HalfWidth);
+	for (int32 i = C.Nodes.Num() - 39; i < C.Nodes.Num(); ++i)
+	{
+		if (!TestTrue(TEXT("without a step"), FMath::Abs(C.Nodes[i].Depth - C.Nodes[i - 1].Depth) < 30.0)) return false;
+	}
 	TestEqual(TEXT("no fall on a gentle slope"), Water.Falls.Num(), 0);
 	return Descends(*this, C);
 }
@@ -109,6 +115,16 @@ bool FHydroFallTest::RunTest(const FString&)
 	if (!TestEqual(TEXT("one fall"), Water.Falls.Num(), 1)) return false;
 	const FPlanetFall& Fall = Water.Falls[0];
 	TestTrue(TEXT("at least 3 m"), Fall.Top - Fall.Bottom >= FPlanetHydrology::FallDrop);
+	// The same fall right by the sea: its pool keeps its width.
+	auto Shore = [](const FVector& Dir) { return Dome(Dir) + (FromPole(Dir) < 196000.0 ? 1000.0 : 0.0); };
+	FPlanetHydrology Close;
+	Close.Build(Shore, HydroR, { At(20000.0, 1.0) });
+	if (!TestEqual(TEXT("one fall by the sea"), Close.Falls.Num(), 1)) return false;
+	const TArray<FPlanetRiverNode>& Reach = Close.Courses[0].Nodes;
+	for (int32 i = Close.Falls[0].Node; i < Reach.Num(); ++i)
+	{
+		if (!TestTrue(TEXT("the pool keeps its width"), Reach[i].HalfWidth < 1.1 * Reach[Close.Falls[0].Node].HalfWidth)) return false;
+	}
 	TestEqual(TEXT("at the scarp"), FromPole(Fall.Dir), 60000.0, 1500.0);
 	const FPlanetRiverNode& Lip = Water.Courses[0].Nodes[Fall.Node];
 	const FPlanetRiverNode& Foot = Water.Courses[0].Nodes[Fall.Node + 1];

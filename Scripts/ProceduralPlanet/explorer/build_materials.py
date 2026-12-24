@@ -257,7 +257,27 @@ for (int o = 0; o < 4; ++o)
 }
 // The last hand of water before the sand, then the broken rollers.
 float foam = LACE(saturate((0.03 - depth) * 45.0) * saturate(surf * 0.45 + 0.35));
+// The crests follow the depth over the slope: on a gentle, uneven bed they crowd along every isobath and draw a map
+// (T172). Where they stand closer than a wave of this period can, no foam rides them.
+float surfDepth = depth * 1500.0;
+float surfPhase = 12.56637 / max(SurfPeriod, 0.5) * sqrt(surfDepth / 981.0) / max(bedTan, 0.001);
+float3 px = ddx(Camera), py = ddy(Camera), pn = cross(px, py);
+float3 crowd = (cross(py, pn) * ddx(surfPhase) + cross(pn, px) * ddy(surfPhase)) / max(dot(pn, pn), 0.000001);
+float natural = 6.28318530718 / max(SurfPeriod, 0.5) / sqrt(981.0 * max(surfDepth, 5.0));
+float single = 1.0 - smoothstep(1.4, 2.4, length(crowd) / natural);
+// A roller breaks by stretches of some fifteen metres, not all along the coast at once.
+float3 sq = P / 1500.0 + t * float3(0.05, 0.04, -0.03);
+float3 sc = floor(sq), sf = frac(sq);
+sf = sf * sf * (3.0 - 2.0 * sf);
+#define H3(v) (float(Ripple.Hash(asuint(int3(v))).x >> 8u) / 16777215.0)
+float stretch = lerp(lerp(lerp(H3(sc), H3(sc + float3(1,0,0)), sf.x), lerp(H3(sc + float3(0,1,0)), H3(sc + float3(1,1,0)), sf.x), sf.y),
+                     lerp(lerp(H3(sc + float3(0,0,1)), H3(sc + float3(1,0,1)), sf.x), lerp(H3(sc + float3(0,1,1)), H3(sc + float3(1,1,1)), sf.x), sf.y), sf.z);
+#undef H3
+surfFoam *= single * smoothstep(0.30, 0.62, stretch);
 foam = max(foam, LACE(surfFoam * saturate(0.75 + breakup * 0.6)) * saturate(surfFoam * 3.0));
+// What the broken rollers leave behind: a thin lace drifting over the shallows, crest or not.
+float wash = saturate(1.0 - surfDepth / max(SurfHs * 1.6, 1.0)) * smoothstep(0.0, 12.0, surfDepth) * smoothstep(0.35, 0.75, stretch);
+foam = max(foam, LACE(wash * 0.5) * wash);
 #undef LACE
 // Whitecaps on the highest crests when the wind picks up. The crests of four waves meet on a regular lattice,
 // which shows from a plane (T170): from further away, where no crest can be told apart, they fall in gusts.

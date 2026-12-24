@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**147 / 231 tâches vérifiées.**
+**148 / 232 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
 | M2 | Déplacements (Apex, escalade, plongée) | 14 / 31 |
 | M3 | Véhicules, orbite et EVA | 9 / 13 |
-| M4 | Richesse des environnements | 17 / 26 |
+| M4 | Richesse des environnements | 18 / 27 |
 | M5 | Rendu photoréaliste | 6 / 18 |
 | M6 | Performance et finition | 11 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 45 / 58 |
@@ -103,7 +103,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [!] T164 · Escalade et assise : vérifier que l'IK des pieds de l'ABP ne tire pas les pieds au sol (AS_Climb, AS_Sit) — C7, D9 — Corrige (55335fe) : AS_Climb/AS_Sit sans os ik_foot animes (free_feet=True), ecart du pied 35,6 -> 0,4 cm et 76,3 -> 0 cm ; a juger sur une vraie escalade et assis (non filme) ; preuves docs/preuves/T164.md
 - [x] T169 · Mer vue de dessous : les jonctions entre tuiles de la surface se voient, les supprimer — A5, A7
 - [!] T170 · Océan vu d'avion : jonctions visibles, bandes noires, ombres et reflets parasites à supprimer — A5, A7 (après T169) — Corrige (7dcb776, docs/preuves/T170.md), a juger en jeu par le titulaire ; vue d'avion non refaite apres T171 ; restes en T172
-- [ ] T172 · Mer, restes apres T170 : rayures et dents de scie d'ecume sur les hauts-fonds, forme pale a bords droits vers 150 m, bande grise horizontale du ciel par temps bouche — A5, A7
+- [~] T172 · Mer, restes apres T170 : rayures et dents de scie d'ecume sur les hauts-fonds, forme pale a bords droits vers 150 m, bande grise horizontale du ciel par temps bouche — A5, A7 **[claude]**
 - [!] T174 · Eau : rendre du relief aux surfaces (mer, rivieres, lacs) et adoucir les ombres sur l'eau, sans ramener le moire ni les escaliers (R78) — A5, A7 — Corrige (1d0c95e, docs/preuves/T174.md), a juger en jeu par le titulaire : force du relief, douceur des ombres, scintillement en mouvement ; +1,2 a +1,7 ms GPU
 - [!] T175 · Nage : animations de la bibliotheque du titulaire (Game Kit Controller) converties et jugees en mouvement avant branchement, dont le crawl (R79) — C8, C16 — Clips rendus, importes et recibles (H:/ue5.8/AnimSources/GKC/videos_ue/00_tous_les_clips.mp4) : a juger par le titulaire ; aucun crawl dans le paquet ; rien n'est branche
 - [!] T176 · Rouleaux de bord de mer : taille et forme selon le relief et la taille du plan d'eau (R80) — A5, G7 — Fait (e1606f4), a juger en jeu : rouleaux (fetch, Iribarren) ; reste : SeaHeightAt C++ sans rouleaux (ecart ~0,39 x profondeur sur 10 m), cout GPU, deferlement plongeant non compare ; question : pousser le nageur ou seulement soulever ? preuves docs/preuves/T176.md
@@ -152,9 +152,10 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T122 · Son de la pluie et écoute de contrôle des ambiances de chaque biome — B8
 - [x] T145 · Veille des exemples Unreal : techniques retenues, puis plan et tâches du jeu mis à jour (docs/veille/samples-ue.md) — F8
 - [x] T192 · Regulateur bloque au plancher (0,4) : la remontee exige 5 s sous 13,4 ms alors que la mediane au sol est de 17 ms ; seuils a revoir, compteurs a l'ecran (suite de T048) — E8, E2
-- [ ] T193 · Forets lisibles de haut : teinte du sol forestier ou imposteurs au-dela des arbres lointains (suite de T026) — B9
+- [x] T193 · Forets lisibles de haut : teinte du sol forestier ou imposteurs au-dela des arbres lointains (suite de T026) — B9
 - [x] T197 · Grottes credibles : aucune lumiere du ciel au fond, sources visibles (champignons et lichens bioluminescents), parois accidentees, mousse, concretions, eboulis — B12
 - [x] T217 · E8 en Equilibre : au plancher du regulateur l'image prend encore 17,9 ms en 1080p (carte) ; delester aussi la resolution (r.ScreenPercentage par paliers) ou les ombres quand le relief est au plancher — E8 (après T192)
+- [ ] T232 · Falaises lointaines en dents de scie : aretes en zigzag des tuiles grossieres sur les parois raides (vu sur la rive du lac, releve water 20832) — A7, B1
 
 ## M5 — Rendu photoréaliste
 

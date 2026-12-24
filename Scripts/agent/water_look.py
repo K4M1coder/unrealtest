@@ -9,8 +9,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import perf_common as C
 
 # place, how far back and how high the eye stands from what it looks at, m
-VIEWS = (('fall', 14, 5), ('fall', 60, 40), ('torrent', 12, 5), ('torrent', 150, 120), ('tarn', 60, 25), ('tarn', 500, 350),
-         ('tarn', 8000, 20000), ('widest', 60, 25), ('widest', 600, 300), ('lake', 200, 80))
+VIEWS = tuple(v for v in (('fall', 14, 5), ('fall', 60, 40), ('torrent', 12, 5), ('torrent', 150, 120), ('tarn', 60, 25), ('tarn', 500, 350),
+         ('tarn', 8000, 20000), ('shore', 90, 70), ('shore', 25, 8), ('widest', 600, 300), ('lake', 200, 80))
+              if v[0] in os.environ.get('WATER_ONLY', v[0]).split(','))   # WATER_ONLY=shore: these places only
 
 
 def scenario():

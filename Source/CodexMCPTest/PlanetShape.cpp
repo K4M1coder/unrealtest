@@ -138,7 +138,7 @@ void FPlanetShape::BuildHydrology()
 	double Closest = UE_BIG_NUMBER;
 	FVector Near = FVector::ZeroVector;
 	int32 Tried = 0;
-	const double Placed = FPlatformTime::Seconds();
+	const double LandingEnd = FPlatformTime::Seconds();
 	for (int32 i = 0; i < 4000 && Tried < 40 && Closest > 30000.0; ++i)
 	{
 		FVector T, B;
@@ -170,13 +170,13 @@ void FPlanetShape::BuildHydrology()
 		Sources.Add(Dir);
 	}
 
-	const double Chosen = FPlatformTime::Seconds();
+	const double TrialsEnd = FPlatformTime::Seconds();
 	TSharedPtr<FPlanetHydrology> Traced = MakeShared<FPlanetHydrology>();
 	Traced->Build(Relief, Radius, Sources);
 	Hydrology = Traced;
 	Built.Add(Key, Hydrology);
 	UE_LOG(LogTemp, Log, TEXT("Hydrology of seed %d: %d courses, %d lakes, %d falls in %.2f s (landing %.2f, nearby fall %.2f)"),
-		Seed, Traced->Courses.Num(), Traced->Lakes.Num(), Traced->Falls.Num(), FPlatformTime::Seconds() - Began, Placed - Began, Chosen - Placed);
+		Seed, Traced->Courses.Num(), Traced->Lakes.Num(), Traced->Falls.Num(), FPlatformTime::Seconds() - Began, LandingEnd - Began, TrialsEnd - LandingEnd);
 }
 
 double FPlanetShape::WaterLevel(const FVector& Dir) const

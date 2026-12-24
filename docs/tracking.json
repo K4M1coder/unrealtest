@@ -2743,8 +2743,8 @@
    "id": "T172",
    "milestone": "M2",
    "title": "Mer, restes apres T170 : rayures et dents de scie d'ecume sur les hauts-fonds, forme pale a bords droits vers 150 m, bande grise horizontale du ciel par temps bouche",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "A5",
     "A7"
@@ -2752,7 +2752,7 @@
    "depends": [],
    "proof": "",
    "note": "",
-   "updated": "2026-12-14"
+   "updated": "2026-12-24"
   },
   {
    "id": "T173",
@@ -3068,15 +3068,16 @@
    "id": "T193",
    "milestone": "M4",
    "title": "Forets lisibles de haut : teinte du sol forestier ou imposteurs au-dela des arbres lointains (suite de T026)",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "B9"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T193.md : bois lisibles de 300 m à 1,7 km en pays froid et tempéré, relevé water 8696 accepté",
    "note": "",
-   "updated": "2026-12-19"
+   "updated": "2026-12-24",
+   "rev": "288b7eeb5e0bbd3bce46ce278611c125ebd1a05e"
   },
   {
    "id": "T194",
@@ -3671,6 +3672,21 @@
    "note": "",
    "updated": "2026-12-24",
    "rev": "5c8085149080583ade237301038a18ee413f9fe3"
+  },
+  {
+   "id": "T232",
+   "milestone": "M4",
+   "title": "Falaises lointaines en dents de scie : aretes en zigzag des tuiles grossieres sur les parois raides (vu sur la rive du lac, releve water 20832)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A7",
+    "B1"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
   }
  ],
  "criteria": [

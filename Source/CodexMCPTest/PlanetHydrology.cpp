@@ -12,6 +12,7 @@ namespace
 	constexpr double LakeMin = 100.0;      // a shallower hollow is just cut through
 	constexpr double HighestFall = 1200.0; // a higher drop falls in several steps
 	constexpr double PoolDepth = 150.0;
+	constexpr int32 MouthPoints = 30;      // points of a course over which it opens on the sea: 180 m
 	constexpr int32 Piece = 400;           // points of a course drawn as one mesh: 2.4 km, so that the far ones are culled
 
 	FVector Aside(const FVector& Dir, const FVector& T, const FVector& B, double X, double Y, double Radius)
@@ -392,6 +393,21 @@ bool FPlanetHydrology::Trace(FRelief Height, const FWalk& Walk)
 			const double Share = FMath::Min(0.5, 100.0 / FMath::Max(1.0, Metres(Path[i], Path[i + 1])));
 			Add(FMath::Lerp(Path[i], Path[i + 1], Share).GetSafeNormal(), *Below, INDEX_NONE);
 			Course.Nodes.Last().Depth += PoolDepth;
+		}
+	}
+	if (Course.End == EPlanetCourseEnd::Sea)
+	{
+		// The mouth: the river drops its sand, so its bed rises to the sea floor while its banks draw apart. Cut at full
+		// depth to its last point, it ended in a trench with square corners.
+		const int32 Count = Course.Nodes.Num(), LastFall = Course.Nodes.FindLastByPredicate([](const FPlanetRiverNode& Node) { return Node.bFall; });
+		// Not in the pool of a fall by the shore: widened there, the water folded over its banks.
+		const int32 Mouth = FMath::Clamp(Count - LastFall - 12, 0, FMath::Min(MouthPoints, Count / 3));
+		for (int32 k = 0; k < Mouth; ++k)
+		{
+			FPlanetRiverNode& Node = Course.Nodes[Count - 1 - k];
+			const double Up = FMath::SmoothStep(0.0, 1.0, double(k) / Mouth);
+			Node.Depth = FMath::Lerp(FMath::Min(Node.Depth, 15.0), Node.Depth, Up);
+			Node.HalfWidth = FMath::Min(WidestHalf, Node.HalfWidth * FMath::Lerp(1.7, 1.0, Up));
 		}
 	}
 	const int32 Traced = Courses.Add(MoveTemp(Course));

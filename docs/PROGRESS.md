@@ -53,6 +53,10 @@ Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. 
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-24 — T172, écume des hauts-fonds et embouchures
+
+Plus de rayures d'écume ; embouchures évasées : docs/preuves/T172.md. Reste de T172 : bande grise du ciel par temps bouché. `WATER_ONLY=shore` limite le relevé `water` à un lieu. Après `build_materials.py`, ne garder que le matériau voulu (`git checkout --` pour les autres).
+
 ### 2026-12-24 — T193, forêts lisibles de haut ; T195 et T231 closes
 
 Couleur des cimes dans le matériau du terrain dès 450 à 900 m : docs/preuves/T193.md. T195 close : 1,9 km en 20 s, aucune image au-delà de 52 ms sans capture. Piège : le poids « végétation » (canal vert) est aussi élevé sur la neige humide et en savane ; toujours le croiser avec la neige et la teinte du biome.
