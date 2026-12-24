@@ -3,15 +3,15 @@
 namespace
 {
 	/** What a car flattens gets up slower than what a walker brushes aside. */
-	double Slowness(double Radius) { return FMath::GetMappedRangeValueClamped(FVector2D(100.0, 320.0), FVector2D(1.0, 2.5), Radius); }
-	constexpr double Life = 3.5;
+	double PartingSlowness(double Radius) { return FMath::GetMappedRangeValueClamped(FVector2D(100.0, 320.0), FVector2D(1.0, 2.5), Radius); }
+	constexpr double PartingLife = 3.5;
 }
 
 double FPlanetParting::Press(double Age, double Radius)
 {
 	if (Age <= 0.0) return 1.0;
-	const double T = Age / Slowness(Radius);
-	if (T >= Life) return 0.0;
+	const double T = Age / PartingSlowness(Radius);
+	if (T >= PartingLife) return 0.0;
 	// A damped spring let go at rest: starts gently, swings a tenth past upright after 1.2 s.
 	return FMath::Exp(-1.8 * T) * (FMath::Cos(2.6 * T) + 1.8 / 2.6 * FMath::Sin(2.6 * T));
 }
@@ -43,7 +43,7 @@ void FPlanetParting::Touch(uint32 Owner, const FVector& Local, double Radius, do
 	for (FPatch& Patch : Patches)
 	{
 		if (Patch.bHeld) continue;
-		const double Shown = Patch.Radius > 0.0 ? FMath::Max(1.0 - (Time - Patch.Left) / (Life * Slowness(Patch.Radius)), 0.0) : -1.0;
+		const double Shown = Patch.Radius > 0.0 ? FMath::Max(1.0 - (Time - Patch.Left) / (PartingLife * PartingSlowness(Patch.Radius)), 0.0) : -1.0;
 		if (Shown < Least) { Least = Shown; Best = &Patch; }
 	}
 	if (!Best) return;
@@ -63,7 +63,7 @@ void FPlanetParting::Step(double Time)
 			Patch.Left = Time;
 		}
 		Patch.bSeen = false;
-		if (!Patch.bHeld && Patch.Radius > 0.0 && Time - Patch.Left > Life * Slowness(Patch.Radius)) Patch.Radius = 0.0;
+		if (!Patch.bHeld && Patch.Radius > 0.0 && Time - Patch.Left > PartingLife * PartingSlowness(Patch.Radius)) Patch.Radius = 0.0;
 	}
 }
 

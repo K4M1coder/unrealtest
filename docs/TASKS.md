@@ -183,7 +183,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 ## M6 — Performance et finition
 
 - [ ] T008 · Aperçu éditeur : aucune tuile générée fenêtre en arrière-plan — B1 (après T007) — en jeu : 546 tuiles ; non bloquant
-- [ ] T036 · HUD minimaliste vérifié (action, oxygène, propulsion) et aide des touches — E1, E6 (après T010)
+- [~] T036 · HUD minimaliste vérifié (action, oxygène, propulsion) et aide des touches — E1, E6 (après T010) **[claude]**
 - [x] T037 · Mesures images/s et à-coups : forêt, vol, orbite ; réglages — E2, E3, E4 (après T009)
 - [x] T038 · Retirer les autres systèmes de déplacement après contrôle des références — C1 (après T010)
 - [x] T039 · Essai d’endurance de 15 minutes sans erreur — E5 (après T037)

@@ -11,8 +11,8 @@ namespace PlanetPoseTrace
 {
 	namespace
 	{
-		FSample Ring[Kept];
-		int32 Written = 0;
+		FSample PoseRing[Kept];
+		int32 PoseWritten = 0;
 
 		FString Told(const FVector& V)
 		{
@@ -25,15 +25,15 @@ namespace PlanetPoseTrace
 				T.GetLocation().X, T.GetLocation().Y, T.GetLocation().Z, Q.X, Q.Y, Q.Z, Q.W, T.GetScale3D().X);
 		}
 
-		FAutoConsoleCommand Show(TEXT("planet.PoseTrace"), TEXT("Logs what a crash report would hold about the character."),
+		FAutoConsoleCommand PoseTraceCommand(TEXT("planet.PoseTrace"), TEXT("Logs what a crash report would hold about the character."),
 			FConsoleCommandDelegate::CreateLambda([] { UE_LOG(LogTemp, Display, TEXT("Pose trace:\n%s"), *Text()); }));
 
 #if WITH_ADDITIONAL_CRASH_CONTEXTS
-		FDelayedAutoRegisterHelper Register(EDelayedRegisterRunPhase::EndOfEngineInit, []
+		FDelayedAutoRegisterHelper PoseTraceRegister(EDelayedRegisterRunPhase::EndOfEngineInit, []
 		{
 			FGenericCrashContext::OnAdditionalCrashContextDelegateEx().AddLambda([](FCrashContextExtendedWriter& Writer, const FAdditionalCrashContextParams&)
 			{
-				if (Written) Writer.AddString(TEXT("PlanetPose"), *Text());
+				if (PoseWritten) Writer.AddString(TEXT("PlanetPose"), *Text());
 			});
 		});
 #endif
@@ -45,9 +45,9 @@ namespace PlanetPoseTrace
 		return Names;
 	}
 
-	void Keep(FSample&& Sample) { Ring[Written++ % Kept] = MoveTemp(Sample); }
+	void Keep(FSample&& Sample) { PoseRing[PoseWritten++ % Kept] = MoveTemp(Sample); }
 
-	void Clear() { Written = 0; }
+	void Clear() { PoseWritten = 0; }
 
 	void Record(const ACharacter& Character, float DeltaTime, int32 Turns)
 	{
@@ -71,9 +71,9 @@ namespace PlanetPoseTrace
 	FString Text()
 	{
 		FString Out;
-		for (int32 i = FMath::Max(0, Written - Kept); i < Written; ++i)
+		for (int32 i = FMath::Max(0, PoseWritten - Kept); i < PoseWritten; ++i)
 		{
-			const FSample& S = Ring[i % Kept];
+			const FSample& S = PoseRing[i % Kept];
 			Out += FString::Printf(TEXT("frame %llu, %.5f s, mode %d, planet turned %d times\n  mesh %s\n  velocity %s\n  floor %d at %s, normal %s\n"),
 				S.Frame, S.DeltaTime, S.Mode, S.Turns, *Told(S.Mesh), *Told(S.Velocity), S.bFloor, *Told(S.FloorPoint), *Told(S.FloorNormal));
 			for (int32 b = 0; b < S.Bones.Num(); ++b) Out += FString::Printf(TEXT("  %s %s\n"), *BoneNames()[b].ToString(), *Told(S.Bones[b]));
