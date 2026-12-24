@@ -415,6 +415,16 @@ FVector FPlanetShape::Normal(const FVector& Dir, double StepCm) const
 	return FVector::DotProduct(N, Dir) < 0.0 ? -N : N;
 }
 
+double FPlanetShape::Seaside(const FVector& Dir) const
+{
+	return 1.0 - Smooth(15000.0, 50000.0, Continent(Dir) * Radius / 2.2);
+}
+
+double FPlanetShape::Arid(const FPlanetClimate& Air)
+{
+	return Smooth(16.0, 20.0, Air.TemperatureC) * (1.0 - Smooth(0.30, 0.45, Air.Moisture));
+}
+
 FPlanetClimate FPlanetShape::Climate(const FVector& Dir, double HeightCm) const
 {
 	double Temperature, Moisture, Jitter;
@@ -444,7 +454,7 @@ FLinearColor FPlanetShape::Weights(const FVector& Dir, double HeightCm, double S
 	if (Beach > 0.0 && HeightCm > 0.0)
 	{
 		// The swell makes the beaches: a few hundred metres inland the water only bares a thin edge, grass holds the rest.
-		const double Coast = 1.0 - Smooth(15000.0, 50000.0, Continent(Dir) * Radius / 2.2);
+		const double Coast = Seaside(Dir);
 		Beach *= FMath::Lerp(1.0 - Smooth(5.0, 60.0, HeightCm + Jitter * 80.0), 1.0, Coast);
 	}
 	const double Desert = Smooth(0.60, 0.75, Temperature) * (1.0 - Smooth(0.30, 0.45, Moisture));
@@ -509,9 +519,58 @@ FLinearColor FPlanetShape::GroundLook(const FVector& Dir, double HeightCm, const
 	const double Bog = MarshShare(Dir, HeightCm, W);
 	const FPlanetClimate Air = Climate(Dir, HeightCm);
 	// Under the marsh and around its pools lies the meadow or the wood of the place, not the bed of a sea.
-	const EPlanetBiome Here = Biome(Dir, Bog > 0.0 ? FMath::Max(HeightCm, 40.0) : HeightCm, W, SlopeCos, false);
-	FLinearColor Look = Tint(Here, Dir);
-	Look.A = GroundWater(Air, Here, HeightCm);
+	const double H = Bog > 0.0 ? FMath::Max(HeightCm, 40.0) : HeightCm;
+	// The same order as Biome(), but each limit is a band and not a line: a colour chosen biome by biome, vertex by vertex,
+	// drew the triangles of the ground around every patch (T252).
+	FLinearColor Look(0.f, 0.f, 0.f, 0.f);
+	double Left = 1.0;
+	auto Take = [&](EPlanetBiome Of, double Share)
+	{
+		Share *= Left;
+		if (Share <= 0.0) return;
+		FLinearColor Own = Tint(Of, Dir);
+		Own.A = GroundWater(Air, Of, HeightCm);
+		Look += Own * float(Share);
+		Left -= Share;
+	};
+	const double Icy = Smooth(0.35, 0.65, W.A), Stony = Smooth(0.35, 0.65, W.R);
+	if (IsDry())
+	{
+		Take(EPlanetBiome::Snow, Icy);
+		Take(EPlanetBiome::Rock, Stony);
+		Take(Nature == PlanetSystem::EKind::Volcanic ? EPlanetBiome::Volcanic : EPlanetBiome::Desert, 1.0);
+	}
+	else
+	{
+		Take(EPlanetBiome::Trench, 1.0 - Smooth(-0.80 * OceanDepth, -0.70 * OceanDepth, H));
+		Take(EPlanetBiome::Underwater, 1.0 - Smooth(10.0, 50.0, H));
+		if (Left > 0.0)
+		{
+			const double Level = WaterLevel(Dir);
+			if (Level > 0.0) Take(EPlanetBiome::Underwater, 1.0 - Smooth(Level - 30.0, Level + 10.0, H));
+			Take(EPlanetBiome::Volcanic, 1.0 - Smooth(0.80, 0.90, LavaDistance(Dir)));
+			const double Polar = Smooth(0.80, 0.98, SlopeCos) * FMath::Max(Smooth(0.25, 0.35, H / FMath::Max(1.0, MountainHeight)), Smooth(0.90, 0.94, FMath::Abs(Dir.Z)));
+			Take(EPlanetBiome::Glacier, Icy * Polar);
+			Take(EPlanetBiome::Snow, Icy >= 1.0 ? 1.0 : Icy * (1.0 - Polar) / (1.0 - Icy * Polar));
+			Take(EPlanetBiome::Rock, Stony);
+			const double Sandy = Smooth(0.35, 0.65, W.B);
+			if (Sandy > 0.0)
+			{
+				const double Shore = (1.0 - Smooth(200.0, 500.0, H)) * (1.0 - Arid(Air) * (1.0 - Seaside(Dir)));
+				Take(EPlanetBiome::Beach, Sandy * Shore);
+				Take(EPlanetBiome::Desert, Sandy >= 1.0 ? 1.0 : Sandy * (1.0 - Shore) / (1.0 - Sandy * Shore));
+			}
+			const double Damp = Smooth(0.4, 0.6, W.G);
+			Take(EPlanetBiome::MountainForest, Damp * Smooth(3000.0 * Rise, 4000.0 * Rise, H));
+			Take(EPlanetBiome::HighPlains, (1.0 - Damp) * Smooth(2300.0 * Rise, 2900.0 * Rise, H) * (1.0 - Smooth(5500.0 * Rise, 6500.0 * Rise, H)) * Smooth(0.80, 0.98, SlopeCos));
+			const double Hot = Smooth(20.0, 22.0, Air.TemperatureC), Rainy = Smooth(0.54, 0.62, Air.Moisture), Parched = 1.0 - Smooth(0.26, 0.34, Air.Moisture);
+			FLinearColor Warm = Tint(EPlanetBiome::TropicalForest, Dir) * float(Rainy) + Tint(EPlanetBiome::Desert, Dir) * float(Parched) + Tint(EPlanetBiome::Savanna, Dir) * float(1.0 - Rainy - Parched);
+			// The water of all of these goes by the climate alone.
+			FLinearColor Rest = FMath::Lerp(Tint(EPlanetBiome::Grassland, Dir), Warm, float(Hot));
+			Rest.A = GroundWater(Air, EPlanetBiome::Grassland, HeightCm);
+			Look += Rest * float(Left);
+		}
+	}
 	if (Bog <= 0.0) return Look;
 	FLinearColor Wet = Tint(EPlanetBiome::Marsh, Dir);
 	Wet.A = GroundWater(Air, EPlanetBiome::Marsh, HeightCm);
@@ -537,7 +596,8 @@ EPlanetBiome FPlanetShape::Biome(const FVector& Dir, double HeightCm, const FLin
 	}
 	if (W.R > 0.5f) return EPlanetBiome::Rock;
 	if (bMarshes && HeightCm < 600.0 && MarshMask(Dir) > 0.5) return EPlanetBiome::Marsh;
-	if (W.B > 0.5f) return HeightCm < 300.0 ? EPlanetBiome::Beach : EPlanetBiome::Desert;
+	// The low sand of a desert far from the sea is desert, not a beach.
+	if (W.B > 0.5f) return HeightCm < 300.0 && Arid(Climate(Dir, HeightCm)) * (1.0 - Seaside(Dir)) < 0.8 ? EPlanetBiome::Beach : EPlanetBiome::Desert;
 
 	const FPlanetClimate Here = Climate(Dir, HeightCm);
 	const bool bWet = W.G > 0.5f;

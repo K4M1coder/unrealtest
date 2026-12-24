@@ -3986,6 +3986,21 @@
    "note": "",
    "updated": "2026-12-24",
    "rev": "6eb864f33203ac5512f92cb69d77a07b67b0b530"
+  },
+  {
+   "id": "T252",
+   "milestone": "M4",
+   "title": "Sol sans motif répété, à nu, vu à 2, 20 et 200 m sur cinq terrains",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "A1",
+    "A8"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
   }
  ],
  "criteria": [

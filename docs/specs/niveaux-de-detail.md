@@ -78,6 +78,10 @@ lentes réduisent la définition de l'image (70 % au moins) ; trop de carrés ou
 **Rien de tout ou rien peint au sommet** (T246) : une grandeur qui change de milieu en milieu (teinte, eau du sol) suit une part continue
 (`FPlanetShape::GroundLook`), sinon le maillage la découpe en plaques.
 
+**Aucun motif répété** (T252) : une texture du sol n'est jamais posée côte à côte telle quelle ; l'endroit choisit la partie de l'image. Couleur,
+hauteur et normale suivent le même décalage. Une limite entre deux sols reste découpée tant qu'un pixel est plus petit que la découpe. Une couche
+absente d'un endroit n'est pas lue.
+
 ## Critères d'acceptation
 - Étant donné un joueur au sol, quand on compte les tuiles au-delà de l'horizon, alors aucune n'est affichée.
 - Étant donné des images de 25 ms pendant 1 s, alors le facteur de détail baisse d'un cran.

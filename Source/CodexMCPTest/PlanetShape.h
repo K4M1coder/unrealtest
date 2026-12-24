@@ -192,6 +192,10 @@ struct FPlanetShape
 	/** Water the ground holds in fair weather: banks are soaked, except on worlds without a sea (T249). */
 	float GroundWater(const FPlanetClimate& Climate, EPlanetBiome Biome, double HeightCm) const;
 	FLinearColor GroundLook(const FVector& Dir, double HeightCm, const FLinearColor& W, double SlopeCos) const;
+	/** 1 within 150 m of the sea, 0 from 500 m inland. */
+	double Seaside(const FVector& Dir) const;
+	/** 1 where the climate is a hot desert's. */
+	static double Arid(const FPlanetClimate& Air);
 
 	static const TCHAR* BiomeName(EPlanetBiome Biome);
 
