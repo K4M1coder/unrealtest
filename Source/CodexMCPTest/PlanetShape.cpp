@@ -817,8 +817,10 @@ FVector2f FPlanetShape::WaterLook(const FVector& Dir) const
 	const double Inland = Smooth(0.02, 0.1, Continent(Dir));
 	const double Running = River(Dir);
 	const double Bog = MarshMask(Dir);
-	const double Turbidity = FMath::Max(Smooth(0.0, 0.3, Bog), Inland * FMath::Lerp(0.2, 0.3, Running));
-	const double Brown = Bog > 0.0 ? 0.3 : 0.8 * Inland;   // peat, as in the lakes of the heights
+	const double Rotting = Smooth(0.0, 0.3, Bog);
+	const double Turbidity = FMath::Max(Rotting, Inland * FMath::Lerp(0.2, 0.3, Running));
+	// Peat, as in the lakes of the heights; it gives way to the green of the marsh little by little.
+	const double Brown = FMath::Lerp(0.8 * Inland, 0.3, Rotting);
 	return FVector2f(float(Turbidity), float(Brown));
 }
 

@@ -49,6 +49,7 @@ La couleur et la transparence de l’eau dépendent du lieu et de l’épaisseur
 | marais | vert ou brun boueux, presque opaque | moins de 1 m |
 
 La même règle sert à la surface vue d’en haut et à la vue sous l’eau. Testé : la visibilité de chaque lieu.
+D'un lieu à l'autre la teinte change en continu : aucune marche, même au bord d'un marais (testé).
 
 ## Critères d’acceptation
 - Étant donné une averse, quand elle dure trois minutes, alors le sol passe de sec à trempé ou plus.

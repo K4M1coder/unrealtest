@@ -17,6 +17,31 @@ bool FPlanetWaterLookTest::RunTest(const FString&)
 	const FVector Marsh = Shape.FindBiomeDirection(EPlanetBiome::Marsh);
 	TestTrue(TEXT("marsh water is murky"), Shape.WaterLook(Marsh).X > 0.7f);
 
+	// The colour fades from a marsh into the lake next to it: a step would draw a line across the water. A quick change
+	// over 5 m is halved down to a centimetre: a slope vanishes, a step stays.
+	double Jump = 0.0;
+	const FVector Eastward = FVector::CrossProduct(FVector::UpVector, Marsh).GetSafeNormal(), Northward = FVector::CrossProduct(Marsh, Eastward);
+	for (int32 Heading = 0; Heading < 8; ++Heading)
+	{
+		const FVector Way = Eastward * FMath::Cos(Heading * UE_PI / 4.0) + Northward * FMath::Sin(Heading * UE_PI / 4.0);
+		auto At = [&](double Along) { return (Marsh + Way * (Along / Shape.Radius)).GetSafeNormal(FPlanetHydrology::Tiny); };
+		// A course above the sea has its own surface, and its own colour.
+		auto Low = [&](double Along) { FPlanetHydrology::FWaterAt Course; return !(Shape.Hydrology && Shape.Hydrology->Water(At(Along), Course)); };
+		auto Change = [&](double From, double To) { return double((Shape.WaterLook(At(To)) - Shape.WaterLook(At(From))).GetAbsMax()); };
+		for (double Along = 0.0; Along < 1000000.0; Along += 500.0)
+		{
+			double From = Along, To = Along + 500.0;
+			if (!Low(From) || !Low(To) || Change(From, To) < 0.1) continue;
+			while (To - From > 1.0)
+			{
+				const double Half = (From + To) * 0.5;
+				if (Change(From, Half) > Change(Half, To)) To = Half; else From = Half;
+			}
+			if (Low(From) && Low(To)) Jump = FMath::Max(Jump, Change(From, To));
+		}
+	}
+	TestTrue(FString::Printf(TEXT("the water changes by %.3f at most within a centimetre"), Jump), Jump < 0.02);
+
 	int32 Sea = 0, ClearSea = 0, River = 0, MuddyRiver = 0;
 	FRandomStream Rng(3);
 	for (int32 i = 0; i < 40000 && (Sea < 100 || River < 20); ++i)

@@ -155,7 +155,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T193 · Forets lisibles de haut : teinte du sol forestier ou imposteurs au-dela des arbres lointains (suite de T026) — B9
 - [x] T197 · Grottes credibles : aucune lumiere du ciel au fond, sources visibles (champignons et lichens bioluminescents), parois accidentees, mousse, concretions, eboulis — B12
 - [x] T217 · E8 en Equilibre : au plancher du regulateur l'image prend encore 17,9 ms en 1080p (carte) ; delester aussi la resolution (r.ScreenPercentage par paliers) ou les ombres quand le relief est au plancher — E8 (après T192)
-- [ ] T232 · Falaises lointaines en dents de scie : aretes en zigzag des tuiles grossieres sur les parois raides (vu sur la rive du lac, releve water 20832) — A7, B1
+- [~] T232 · Falaises lointaines en dents de scie : aretes en zigzag des tuiles grossieres sur les parois raides (vu sur la rive du lac, releve water 20832) — A7, B1 **[claude]**
 
 ## M5 — Rendu photoréaliste
 

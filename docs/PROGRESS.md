@@ -53,6 +53,10 @@ Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. 
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-24 — T232, falaises lointaines et couleur de l'eau
+
+Inclinaison prise à la facette au loin, orientation lissée ; brun des marais sans marche : docs/preuves/T232.md. À revoir : moutons lointains posés jusque sur les lacs abrités (T172).
+
 ### 2026-12-24 — T172, écume des hauts-fonds et embouchures
 
 Plus de rayures d'écume ; embouchures évasées : docs/preuves/T172.md. Reste de T172 : bande grise du ciel par temps bouché. `WATER_ONLY=shore` limite le relevé `water` à un lieu. Après `build_materials.py`, ne garder que le matériau voulu (`git checkout --` pour les autres).

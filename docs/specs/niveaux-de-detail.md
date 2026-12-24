@@ -26,6 +26,10 @@ identifié (le plus proche trouvé : WorldScape) ; cette spec suit les technique
 
 Un grain de sable n'est jamais un objet : au-delà de P5, le détail est dans le matériau.
 
+### Parois vues de loin
+Au-delà de 150 à 400 m, une falaise peut tenir dans une ou deux mailles. L'inclinaison du sol (lumière, roche, humidité du
+rivage) vient alors de la facette, son orientation reste lissée entre sommets : ni triangles ni bandes.
+
 ### Une seule source pour chaque phénomène
 - **Vagues** : la même fonction (temps, position) anime la mer et mouille le sable ; le sable sèche en quelques
   secondes après le retrait.

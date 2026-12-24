@@ -61,8 +61,9 @@ def scenario():
         up = (world(place) - planet.get_actor_location()).normal()
         target = world(place) + up * level
         away = world(stand) - world(place)
-        away = away - up * away.dot(up)
-        away = away.normal() if away.length() > 100.0 else unreal.Vector(1, 0, 0)
+        if away.length() < 100.0:   # an axis of the planet, not of the world: the same view at each start
+            away = frame.transform_location(unreal.Vector(1, 0, 0)) - planet.get_actor_location()
+        away = (away - up * away.dot(up)).normal()
         eye = target + away * (back * 100.0) + up * (high * 100.0)
         # Never in the hill.
         lift = planet.ground_at(eye) + 200.0 - planet.altitude_at(eye)

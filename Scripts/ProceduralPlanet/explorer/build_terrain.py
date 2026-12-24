@@ -111,6 +111,14 @@ float3 n = normalize(N);
 // On a steep facet the smoothed normal looks elsewhere, and its projection draws the texture out: follow the facet.
 float3 facet = cross(ddx(PT), ddy(PT));
 facet *= (dot(facet, n) < 0.0 ? -1.0 : 1.0) / max(length(facet), 1e-6);
+// From afar a cliff is one or two quads high: its corners average it with the flat ground above and below, and light and
+// rock drawn between them make saw teeth. There the facet tells how steep the ground is. Which way it faces stays smooth:
+// where a cliff runs across the grid, one facet in two looks aside and would draw stripes.
+float3 zenith = normalize(P);
+float3 facing = n - zenith * dot(n, zenith);
+float upright = dot(facet, zenith);
+float3 leaning = zenith * upright + facing / max(length(facing), 1e-4) * sqrt(saturate(1.0 - upright * upright));
+n = normalize(lerp(n, leaning, smoothstep(15000.0, 40000.0, length(Camera)) * smoothstep(0.985, 0.88, dot(facet, n)) * smoothstep(0.02, 0.1, length(facing))));
 float3 side = normalize(lerp(n, facet, smoothstep(0.92, 0.65, dot(facet, n))));
 float3 w = pow(abs(side), 4.0);
 w /= (w.x + w.y + w.z);
@@ -224,7 +232,9 @@ ground = lerp(ground, lerp(0.35, dot(rock, float3(0.3, 0.59, 0.11)), 0.8) * floa
 ground *= float3(TintRG, TintB.x);
 
 // Water and snow (docs/specs/humidite.md): what the place holds (TintB.y), plus what the weather added.
-float water = Forced >= 0.0 ? saturate(Forced) : saturate(TintB.y + Soak);
+// The damp of the bank, given at the foot of a cliff one quad high, does not climb to its top and make it shine.
+float damp = lerp(TintB.y, min(TintB.y, 0.4), saturate(steep) * smoothstep(15000.0, 40000.0, dist));
+float water = Forced >= 0.0 ? saturate(Forced) : saturate(damp + Soak);
 water = lerp(water, 0.1, sunk);
 float parched = (1.0 - smoothstep(0.02, 0.1, water)) * (1.0 - snowAmount) * (1.0 - wood);
 ground = lerp(ground, dot(ground, float3(0.3, 0.59, 0.11)) * float3(1.35, 1.2, 0.98), parched * 0.7);
