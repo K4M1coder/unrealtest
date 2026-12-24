@@ -1,6 +1,6 @@
 # Spec : nuages à plusieurs étages
 
-Demandes : R114 · Critère : A4 · Tâche : T242
+Demandes : R114 · Critère : A4 · Tâches : T242, T247
 
 ## But
 Un ciel crédible n'a pas une seule couche : des cumulus bas, une nappe moyenne moutonnée, des cirrus en altitude. Chacun change avec la
@@ -28,7 +28,11 @@ météo, et l'on traverse les trois en montant vers l'espace.
 - Les nuages bas passent devant les nappes vues du sol (brume de nuages du moteur sur les translucides).
 - Aucun nuage sur les mondes sans air, désertiques ou volcaniques (`PlanetAir::HueOf`).
 
-Réglages d'essai : `planet.CloudsMiddle`, `planet.CloudsHigh` (0 à 1, -1 suit la météo).
+- **Ombre au sol** : les nuages bas ont celle du moteur. Les nappes filtrent la lumière du soleil (`M_PlanetCloudShadow`) en lisant une carte de 40 km
+  autour du joueur (`M_PlanetCloudMap` dans `RT_PlanetCloudMap`), dessinée avec le même bruit que le ciel (`sheet_noise.hlsl`) et portée par le
+  vent. L'ombre pâlit quand le ciel se ferme, car le soleil est alors déjà affaibli, quand le soleil est rasant, et disparaît de 15 à 30 km de haut.
+
+Réglages d'essai : `planet.CloudsMiddle`, `planet.CloudsHigh` (0 à 1, -1 suit la météo), `planet.CloudsShadow` (0 ou 1).
 
 ## Critères d'acceptation
 - Étant donné un ciel clair, quand on lève les yeux, alors on distingue des cumulus et des cirrus à des hauteurs différentes.
@@ -36,8 +40,10 @@ Réglages d'essai : `planet.CloudsMiddle`, `planet.CloudsHigh` (0 à 1, -1 suit 
 - Étant donné la pluie, alors l'étage moyen est presque fermé.
 - Les nappes ajoutent moins de 1 ms par image au sol en 1080p (mesuré le 2026-12-24 : 0,7 ms, `docs/preuves/T242.md`).
 
+- Étant donné des nuages moyens épars, quand on regarde le sol, alors leur ombre s'y voit et avance avec eux, pour moins de 0,3 ms.
+
 ## Essais
-`CodexMCPTest.Sky.CloudStoreys` ; images et coût : `sh Scripts/agent/clouds_look.sh`.
+`CodexMCPTest.Sky.CloudStoreys` ; images et coût : `sh Scripts/agent/clouds_look.sh` ; montée et ombre : `sh Scripts/agent/sky_climb.sh`.
 
 ## Hors périmètre
-Ombre des nappes sur le sol, orages, précipitations sous l'étage moyen.
+Orages, précipitations sous l'étage moyen.

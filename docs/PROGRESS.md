@@ -62,6 +62,12 @@ Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. 
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-24 — T247 : ombre des nuages et montée continue
+
+- Ombre des nappes par une fonction de lumière sur le soleil. Recalculée à chaque pixel : 1,1 ms ; lue dans une carte dessinée de temps en temps : 0,06 ms.
+- Montée filmée de 3 m à 40 km : pas de cassure. Preuve : `docs/preuves/T247.md`.
+- Bancs : suivre la vue dans l'espace de la planète, et vérifier que la caméra regarde toujours l'objet voulu.
+
 ### 2026-12-24 — T246 : marais et chenaux vus d'avion
 
 - Les « mares » anguleuses étaient le sol des marais, peint en tout ou rien à chaque sommet : prouvé en masquant l'eau. Preuve : `docs/preuves/T246.md`.

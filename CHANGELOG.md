@@ -6,6 +6,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 
 ### Ajouté
 - Le ciel a trois étages de nuages, bas, moyens et hauts, selon la météo ; ils rosissent au crépuscule et se traversent en montant.
+- Les nuages moyens et hauts font glisser leur ombre sur le sol, la mer et les arbres.
 - Vus d'avion, les marais se fondent dans le paysage, les chenaux ne se coupent plus et la forêt mouillée ne brille plus comme une mer.
 - Affichage redessiné : grand chiffre de vitesse, hauteur ou profondeur, vitesse de montée en vol ; jauges d'air et de propulsion
   présentes seulement quand elles servent ; touche encadrée devant chaque action proposée.

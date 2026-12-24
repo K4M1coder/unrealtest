@@ -37,6 +37,9 @@ bool FPlanetCloudStoreysTest::RunTest(const FString&)
 	TestEqual(TEXT("the weather of the place, seen from the ground"), LocalShare(0.0, Home), 1.0);
 	TestEqual(TEXT("and from the top of the clouds"), LocalShare(Home.High, Home), 1.0);
 	TestEqual(TEXT("not from space"), LocalShare(20.0, Home), 0.0);
+	TestEqual(TEXT("scattered clouds lay their whole shadow"), ShadowShare(0.2f, 0.0), 1.f);
+	TestTrue(TEXT("a closed sky has dimmed the sun already"), ShadowShare(1.f, 0.0) < 0.4f && ShadowShare(1.f, 0.0) > 0.f);
+	TestEqual(TEXT("no shadow to draw from orbit"), ShadowShare(0.2f, 30.0), 0.f);
 	return true;
 }
 

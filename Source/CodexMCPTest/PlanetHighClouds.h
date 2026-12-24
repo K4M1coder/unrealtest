@@ -23,6 +23,8 @@ namespace PlanetClouds
 	};
 	/** A clear sky keeps some cirrus; the middle sheet thickens ahead of the rain. */
 	CODEXMCPTEST_API FSheets SheetsFor(const PlanetWeather::FState& Weather);
+	/** How much of their shadow the sheets lay on the ground: the sky already dims the sun when it closes, from orbit none is left. */
+	CODEXMCPTEST_API float ShadowShare(float Cloud, double EyeKm);
 	/** How much of the local weather shows, from the height of the eye: from space the planet wears its everyday clouds. */
 	CODEXMCPTEST_API double LocalShare(double EyeKm, const FStoreys& Storeys);
 }
@@ -44,14 +46,26 @@ public:
 
 private:
 	void Lay();
+	/** Lays the shadow of the sheets on the sun, or takes it away. */
+	void Shade(float Share);
+	/** Draws the sheets as seen from the ground around Zenith, when what was drawn no longer serves. */
+	void Chart(const FVector& Zenith, const PlanetClouds::FSheets& Cover);
 
 	PlanetClouds::FStoreys Storeys;
 	PlanetClouds::FSheets Now;
 	double SeaRadius = 1.0e7;
 	int32 Above = -1;   // whether the eye is over the middle sheet, -1: not known yet
 	bool bSettled = false;
+	bool bCast = false;
 
 	/** 0 the middle sheet, 1 the high one. */
 	UPROPERTY(Transient) TArray<TObjectPtr<class UProceduralMeshComponent>> Sheets;
 	UPROPERTY(Transient) TArray<TObjectPtr<class UMaterialInstanceDynamic>> Looks;
+	UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> Shadow;
+	UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> Map;
+	UPROPERTY(Transient) TObjectPtr<class UTextureRenderTarget2D> Drawn;
+	FVector Anchor = FVector::ZeroVector;
+	PlanetClouds::FSheets Charted;
+	double ChartedAt = -1.0e9;
+	TWeakObjectPtr<class UDirectionalLightComponent> Sun;
 };

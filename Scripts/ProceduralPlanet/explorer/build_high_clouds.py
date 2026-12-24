@@ -7,34 +7,8 @@ import unreal
 graph = runpy.run_path(str(Path(__file__).with_name('build_terrain.py')), run_name='helpers')
 new_material, node, custom, FOLDER, MEL = (graph[k] for k in ('new_material', 'node', 'custom', 'FOLDER', 'MEL'))
 
-SHEET = r'''
-struct FSheetNoise
-{
-    uint3 Hash(uint3 v)
-    {
-        v = v * 1664525u + 1013904223u;
-        v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-        v ^= v >> 16u;
-        v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
-        return v;
-    }
-    // Perlin noise, about -0.7 to 0.7, standard deviation 0.25.
-    float At(float3 q)
-    {
-        int3 c = int3(floor(q));
-        float3 f = frac(q);
-        float3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-        float sum = 0;
-        for (int k = 0; k < 8; ++k)
-        {
-            int3 o = int3(k & 1, (k >> 1) & 1, (k >> 2) & 1);
-            float3 g = float3(Hash(asuint(c + o))) / 2147483647.5 - 1.0;
-            float3 w = lerp(1.0 - u, u, float3(o));
-            sum += dot(g, f - float3(o)) * (w.x * w.y * w.z);
-        }
-        return sum;
-    }
-};
+NOISE = Path(__file__).with_name('sheet_noise.hlsl').read_text(encoding='utf-8')
+SHEET = NOISE + r'''
 FSheetNoise Noise;
 Alpha = 0;
 if (max(CoverHere, CoverUsual) <= 0.001) return 0;
@@ -48,9 +22,8 @@ float footprint = max(length(ddx(at)), length(ddy(at)));
 
 float cover = lerp(CoverHere, CoverUsual, smoothstep(2.5e6, 6.0e6, length(up - Viewer) * SheetRadius));
 // Systems some forty kilometres wide, seen from space, broken into fields of a few kilometres, seen from the ground.
-float3 q = at + (High > 0.5 ? float3(2300.0, -1500.0, 900.0) : float3(-700.0, 1100.0, 500.0)) * Time;
-float field = 0.8 * Noise.At(q / 4.0e6 + High * 17.0) + 0.6 * Noise.At(q / 9.0e5 + High * 31.0) + 0.35 * Noise.At(q / 3.5e5 + High * 43.0);
-float presence = smoothstep(0.0, 0.5, field + (cover - 0.5) * 1.5 + 0.2);
+float3 q = Noise.Carried(at, High, Time);
+float presence = Noise.Presence(q, High, cover);
 if (presence <= 0.001) return 0;
 
 float body = 0, shade = 0;
@@ -74,7 +47,7 @@ if (High > 0.5)
 else
 {
     // Altocumulus: rolls and cells, thicker and joined where the cover is high.
-    float3 c = q + float3(Noise.At(q / 3.0e5 + 5.3), Noise.At(q / 3.0e5 + 13.1), Noise.At(q / 3.0e5 + 29.7)) * 9.0e4;
+    float3 c = Noise.Bent(q);
     float n = 0, lit = 0, amp = 1.0, cell = 4.2e4;
     for (int i = 0; i < 5; ++i)
     {

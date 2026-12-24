@@ -3910,6 +3910,62 @@
    "note": "",
    "updated": "2026-12-24",
    "rev": "5fb5e77c85fda559e3311a61ba2bd76dbb2577ea"
+  },
+  {
+   "id": "T247",
+   "milestone": "M4",
+   "title": "Ciel : montée continue du sol à l'espace filmée et corrigée, ombre des nuages moyens et hauts au sol (R114)",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "A4"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
+  },
+  {
+   "id": "T248",
+   "milestone": "M4",
+   "title": "Planète océan : boules blanches alignées à l'horizon (embruns des rouleaux) et coin d'écume carré",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "A5"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
+  },
+  {
+   "id": "T249",
+   "milestone": "M4",
+   "title": "Planète désertique : poussière en blocs carrés et plaques bleues luisantes sur le sable sec",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B8"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
+  },
+  {
+   "id": "T250",
+   "milestone": "M4",
+   "title": "Arrivée sur un monde : ne jamais apparaître dans un véhicule posé là (bateau sur l'herbe)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
   }
  ],
  "criteria": [
@@ -3934,8 +3990,8 @@
   {
    "id": "A4",
    "text": "Ciel physique, nuages volumétriques, perspective atmosphérique cohérents du sol à l'orbite",
-   "score": 2,
-   "proof": "docs/preuves/T242.md : trois etages de nuages, du sol a l'espace, 0,7 ms ; reste l'ombre des nappes et une montee continue"
+   "score": 3,
+   "proof": "docs/preuves/T242.md, T247.md : trois etages de nuages selon la meteo, ombre au sol (0,06 ms), montee sans cassure de 3 m a 40 km, neuf types de mondes verifies"
   },
   {
    "id": "A5",
