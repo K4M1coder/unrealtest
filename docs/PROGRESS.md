@@ -72,7 +72,7 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 
 ### 2026-12-24 — Le ciel vu d'en dessous (T254)
 
-- Fenêtre de Snell et débris plus serrés ; preuve `docs/preuves/T254.md`. 161 essais sur 161. Non filmé, nuages absents du disque.
+- Fenêtre de Snell et débris plus serrés ; preuve `docs/preuves/T254.md`. 161 essais sur 161. Filmé sans saut, A6 à 3 ; nuages absents du disque.
 
 ### 2026-12-24 — Lumière du soleil sous l'eau (T154)
 

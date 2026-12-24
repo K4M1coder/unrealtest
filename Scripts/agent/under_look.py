@@ -43,6 +43,13 @@ def scenario():
             run('Shot'); yield 1.0
             C.results['shots'].append([site, name, round(planet.ground_at(found))])
         C.save()
+    if os.environ.get('FILM'):   # the same bed and the window, 12 pictures 0.3 s apart, the diver swimming on
+        for pitch in (-28.0, 60.0):
+            for step in range(12):
+                eye.set_actor_location_and_rotation(unreal.Vector(found.x + step * 25.0, found.y + step * 9.0, bed + 200.0),
+                                                    unreal.Rotator(roll=0.0, pitch=pitch, yaw=20.0), False, True)
+                if step == 0: yield 4.0
+                run('Shot'); yield 0.3
     if os.environ.get('COST'):
         eye.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=-28.0, yaw=20.0), False)
         for turn in range(4):

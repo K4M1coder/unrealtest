@@ -4071,8 +4071,8 @@
   {
    "id": "A6",
    "text": "Rendu sous-marin (teinte, atténuation, lumière, particules)",
-   "score": 2,
-   "proof": "docs/preuves/T154.md et T254.md : absorption, caustiques, rayons, fenêtre de Snell, débris ; mouvement à filmer avant 3"
+   "score": 3,
+   "proof": "docs/preuves/T154.md et T254.md : absorption, caustiques, rayons, fenêtre de Snell, débris, filmés sans saut ; nuages absents du disque de ciel"
   },
   {
    "id": "A7",
