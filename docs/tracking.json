@@ -4137,7 +4137,7 @@
    "id": "T261",
    "milestone": "M4",
    "title": "Couleur de l'herbe au sol : verts naturels et variés, sans vert-jaune saturé ; bords de neige crédibles",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A5",
@@ -4145,9 +4145,10 @@
     "B13"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T261.md : neuf lieux revus, 168 essais sur 168",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "942ed2c9e77f003143c3b67379dab098fb324c5a"
   }
  ],
  "criteria": [
