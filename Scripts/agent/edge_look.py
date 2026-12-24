@@ -32,7 +32,7 @@ def scenario():
     C.results['shots'] = shots = []
     for site in ('sand', 'rock', 'snow', 'forest'):
         pc.set_view_target_with_blend(pawn, 0.0)
-        pawn.set_actor_hidden_in_game(True)
+        C.hide_body(pawn, True)
         place = planet.find_biome('edge:' + site)
         if place.length() < 0.5:
             raise ValueError('no edge of ' + site)

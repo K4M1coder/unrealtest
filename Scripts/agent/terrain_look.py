@@ -42,7 +42,7 @@ def scenario():
                            ('socket_offset', unreal.Vector()), ('target_offset', unreal.Vector())):
             arm.set_editor_property(key, value)
         cam.set_actor_hidden_in_game(True)
-        pawn.set_actor_hidden_in_game(True)
+        C.hide_body(pawn, True)
         for distance in (2, 200):
             rot = unreal.Rotator(pitch=-30, yaw=15, roll=0)
             eye = ground + up * (distance * 50)
@@ -58,7 +58,7 @@ def scenario():
                 run('Shot')
                 yield 1.0
         pc.set_view_target_with_blend(pawn, 0.0)
-        pawn.set_actor_hidden_in_game(False)
+        C.hide_body(pawn, False)
         C.save()
     run('quit')
 

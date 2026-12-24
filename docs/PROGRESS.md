@@ -13,8 +13,8 @@ de plasma et traînée), T238 et T239 (vallées et courant des rivières). T240 
 finit par tomber, bois mort destructible), T241 (océan sans tache ni ligne droite), T242 (trois étages de nuages, `docs/specs/nuages.md`). T246 (marais et chenaux vus
 d'avion). La revue est close. Aussi faites, et dans le paquet du 24 à 16 h 31 (`gait` et `transitions` réussis, 0 erreur) : T247 (ombre des nuages), T248 (écume et
 embruns), T249 (sol sec qui ne luit plus), T250 (véhicules jamais posés sur le point d'arrivée), T251 (écume et sable en
-mouvement), T252 (sol sans motif répété ni plaque). Hors du paquet : T154 (caustiques, rayons et débris sous l'eau).
-**Suite** : L5, critères à 3 (roche de près au soleil, creux de la neige), puis paquet à refaire.
+mouvement), T252 (sol sans motif répété ni plaque). Hors du paquet : T154 et T254 (lumière sous l'eau, ciel vu d'en dessous), T253
+(roche et neige). **Suite** : L5, critères à 3, puis paquet à refaire.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin.
 
 ### Relais du 23 décembre
@@ -44,7 +44,7 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 
 ### Pièges
 
-- Photos sous l'eau : ne pas masquer le personnage, la passe sous-marine et les débris y sont attachés et disparaissent avec lui.
+- Photos : ne jamais masquer le personnage (`set_actor_hidden_in_game`), l'exposition, la passe sous-marine et les débris y sont attachés. Utiliser `perf_common.hide_body`.
 - Photos à soleil figé (`planet.Sun 0`) : une ombre périmée peut rester en rangées de points sur le sol. Vérifier avec le soleil en marche avant d'accuser le matériau.
 - Matériau de l'océan : jamais de `VertexInterpolator` sur la hauteur de l'eau. Les passes de profondeur et de couleur divergent et la mer disparaît par plaques.
 - `delete_all_material_expressions` arrête le moteur sur `M_Drift` (assertion `!IsRooted`) : mettre le matériau à jour sur place.
@@ -65,6 +65,10 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - (Réglé le 19/12 : voiture de sport validée par le titulaire, T180 close ; TerrainDesigner déclaré 5.9.)
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
+
+### 2026-12-24 — Roche au soleil et neige (T253)
+
+- Roche tachée, lits fondus, plus de trame au loin ; neige sculptée par le vent, blanche à l'image ; mousse olive. Preuve `docs/preuves/T253.md`, 161 sur 161.
 
 ### 2026-12-24 — Le ciel vu d'en dessous (T254)
 

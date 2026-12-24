@@ -41,7 +41,7 @@ def scenario():
         arm.set_editor_property(key, value)
     camera.set_actor_enable_collision(False)
     camera.set_actor_hidden_in_game(True)
-    pawn.set_actor_hidden_in_game(True)
+    C.hide_body(pawn, True)
     rot = unreal.Rotator(pitch=-15 if 'COST_CVAR' in os.environ else -50, yaw=15, roll=0)
     camera.set_actor_location_and_rotation(ground + up * 160.0, rot, False, True)
     arm.set_world_rotation(rot, False, True)

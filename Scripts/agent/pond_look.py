@@ -26,7 +26,7 @@ def scenario():
         p = pawn.get_actor_location()
         eye = unreal.PlanetInput.spawn_test_wall(w, p, unreal.Rotator(), unreal.Vector(0.01, 0.01, 0.01))
         eye.set_actor_hidden_in_game(True); eye.set_actor_enable_collision(False)
-        pawn.set_actor_hidden_in_game(True)
+        C.hide_body(pawn, True)
         for yaw in listed('YAWS', '0,90,180,270'):
             eye.set_actor_location_and_rotation(p + unreal.Vector(0, 0, float(os.environ.get('UP', '1000')) * 100.0), unreal.Rotator(roll=0.0, pitch=-33.0, yaw=float(yaw)), False, True)
             pc.set_view_target_with_blend(eye, 0.0)
@@ -49,7 +49,7 @@ def scenario():
                 run('r.Water.SingleLayer 0'); yield 1.0
                 run('HighResShot 1'); yield 1.5
                 run('r.Water.SingleLayer 1'); yield 0.5
-        pc.set_view_target_with_blend(pawn, 0.0); pawn.set_actor_hidden_in_game(False)
+        pc.set_view_target_with_blend(pawn, 0.0); C.hide_body(pawn, False)
     C.results['done'] = True
     C.save()
     run('quit')

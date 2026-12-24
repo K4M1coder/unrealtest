@@ -32,7 +32,7 @@ def scenario():
     C.results['shots'] = shots = []
     for site in ('Rock', 'water:fall-view'):
         pc.set_view_target_with_blend(pawn, 0.0)
-        pawn.set_actor_hidden_in_game(True)
+        C.hide_body(pawn, True)
         comp.teleport_to_direction(planet.find_biome(site).normal())
         yield 12.0
         here = pawn.get_actor_location()

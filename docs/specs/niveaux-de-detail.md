@@ -89,6 +89,11 @@ absente d'un endroit n'est pas lue.
 - Étant donné la mémoire au-delà du budget, alors le cache est vidé.
 - Étant donné le joueur au bord de l'eau, alors le sable atteint par une vague est mouillé puis sèche.
 
+## Roche, neige et exposition (T253)
+- Tout motif plus fin qu'un pixel s'éteint : strates, taches, crêtes. Au-delà de 1,8 km, les textures passent à une copie de 47 fois leur taille.
+- La neige vieille porte des crêtes orientées par le vent, par endroits ; elle ne fait ni flaque ni terre sombre.
+- Sur un sol blanc, l'exposition s'ouvre de 0,4 cran et la mesure est limitée à 0,9 : une image pleine de neige reste blanche.
+
 ## Tests
 Horizon, délestage et choix du palier : fonctions pures (`PlanetDetail`), tests d'abord. Vent, vagues, grain :
 en jeu, avec captures.

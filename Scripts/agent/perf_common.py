@@ -10,6 +10,12 @@ hooks = []          # called every frame with dt (autopilot, sampling)
 frames = []         # (wall time, dt) of every frame
 
 
+def hide_body(pawn, hidden=True):
+    """Hides the player's body only. Hiding the actor also takes away what hangs on it: the exposure of the sky, the
+    water pass, the specks in the air. Pictures then show a light the game never has (T253)."""
+    pawn.mesh.set_hidden_in_game(hidden, True)
+
+
 def world():
     for w in unreal.ObjectIterator(unreal.World):
         if unreal.GameplayStatics.get_player_controller(w, 0):

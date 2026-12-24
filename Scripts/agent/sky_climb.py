@@ -20,7 +20,7 @@ def scenario():
     p = pawn.get_actor_location()
     eye = unreal.PlanetInput.spawn_test_wall(w, p, unreal.Rotator(), unreal.Vector(0.01, 0.01, 0.01))
     eye.set_actor_hidden_in_game(True); eye.set_actor_enable_collision(False)
-    pawn.set_actor_hidden_in_game(True)
+    C.hide_body(pawn, True)
     pc.set_view_target_with_blend(eye, 0.0)
 
     M = unreal.MathLibrary

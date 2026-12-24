@@ -41,7 +41,7 @@ def scenario():
             arm.set_editor_property(key, value)
         camera.set_actor_enable_collision(False)   # else the ground pushes the parked plane away
         camera.set_actor_hidden_in_game(True)
-        pawn.set_actor_hidden_in_game(True)
+        C.hide_body(pawn, True)
         rot = unreal.Rotator(pitch=-30, yaw=15, roll=0)
         world_axis = unreal.Vector(1, 0, 0)
         tangent = (world_axis - up * world_axis.dot(up)).normal()
@@ -63,7 +63,7 @@ def scenario():
             yield 0.5
         # The jump replaces the parked craft: give the view back first.
         pc.set_view_target_with_blend(pawn, 0.0)
-        pawn.set_actor_hidden_in_game(False)
+        C.hide_body(pawn, False)
         yield 0.5
     C.save()
     unreal.SystemLibrary.execute_console_command(w, 'quit')

@@ -68,6 +68,8 @@ public:
 
 	/** Light of the star here over that of home (PlanetSystemView), and whether there is any air to fog. */
 	float SunShare = 1.f;
+	/** How much of the ground around is white, 0 to 1 (the snow the weather laid is added to it). */
+	float WhiteGround = 0.f;
 
 	const PlanetWetness::FSurface& GroundSurface() const { return Soil; }
 	/** What the last Weather call put the surfaces through. */
@@ -110,6 +112,10 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<class UPostProcessComponent> Grade;
+	/** The meter turns a white country grey: this opens up as a photographer does on snow. */
+	UPROPERTY()
+	TObjectPtr<class UPostProcessComponent> SnowMeter;
+	float White = 0.f;
 
 	UPROPERTY()
 	TObjectPtr<class UMaterialParameterCollection> Surfaces;

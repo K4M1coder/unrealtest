@@ -37,7 +37,7 @@ def scenario():
     edge = here + way(deg) * (metres * 100.0)
     eye = unreal.PlanetInput.spawn_test_wall(w, here, unreal.Rotator(), unreal.Vector(0.01, 0.01, 0.01))
     eye.set_actor_hidden_in_game(True); eye.set_actor_enable_collision(False)
-    pawn.set_actor_hidden_in_game(True)
+    C.hide_body(pawn, True)
     run('DisableAllScreenMessages')
     views = ((300.0, 600.0, -10.0), (3000.0, 4000.0, -28.0), (15000.0, 12000.0, -45.0))
     for up, back, pitch in [views[int(i)] for i in os.environ.get('VIEWS', '0,1,2').split(',')]:

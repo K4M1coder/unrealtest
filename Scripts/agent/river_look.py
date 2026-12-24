@@ -24,7 +24,7 @@ def scenario():
         comp.teleport_to_direction(planet.find_biome(place).normal()); yield 12.0
         eye = unreal.PlanetInput.spawn_test_wall(w, pawn.get_actor_location(), unreal.Rotator(), unreal.Vector(0.01, 0.01, 0.01))
         eye.set_actor_hidden_in_game(True); eye.set_actor_enable_collision(False)
-        pawn.set_actor_hidden_in_game(True)
+        C.hide_body(pawn, True)
         p = pawn.get_actor_location()
         # The middle of the bed: the deepest point near the place.
         best = min((p + unreal.Vector(x * 100.0, y * 100.0, 0.0) for x in range(-30, 31, 2) for y in range(-30, 31, 2)),
@@ -56,7 +56,7 @@ def scenario():
         for _ in range(FRAMES):
             run('HighResShot 1'); yield 0.15
         yield 1.5
-        pc.set_view_target_with_blend(pawn, 0.0); pawn.set_actor_hidden_in_game(False)
+        pc.set_view_target_with_blend(pawn, 0.0); C.hide_body(pawn, False)
     unreal.PlanetInput.clear_simulation()
     run('quit')
 

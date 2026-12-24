@@ -18,12 +18,12 @@ def scenario():
         p = pawn.get_actor_location()
         eye = unreal.PlanetInput.spawn_test_wall(w, p, unreal.Rotator(), unreal.Vector(0.01, 0.01, 0.01))
         eye.set_actor_hidden_in_game(True); eye.set_actor_enable_collision(False)
-        pawn.set_actor_hidden_in_game(True)
+        C.hide_body(pawn, True)
         for yaw in (0.0, 180.0):
             eye.set_actor_location_and_rotation(p + unreal.Vector(0, 0, 150000.0), unreal.Rotator(roll=0.0, pitch=-22.0, yaw=yaw), False, True)
             pc.set_view_target_with_blend(eye, 0.0); yield 12.0
             unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1'); yield 1.5
-        pc.set_view_target_with_blend(pawn, 0.0); pawn.set_actor_hidden_in_game(False)
+        pc.set_view_target_with_blend(pawn, 0.0); C.hide_body(pawn, False)
     unreal.SystemLibrary.execute_console_command(w, 'quit')
 
 
