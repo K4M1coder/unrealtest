@@ -51,7 +51,7 @@ def scenario():
                     best = (a, n)
         at, n = best
         level = unreal.Vector(n.x, n.y, 0.0).normal()
-        eye = at + n * 120.0 + level.cross(unreal.Vector(0, 0, 1)) * 90.0
+        eye = at + n * 80.0 + level.cross(unreal.Vector(0, 0, 1)) * 190.0
         turn = unreal.MathLibrary.make_rot_from_x((at - eye).normal())
         for relief in (0, 1):
             run('planet.Relief %d' % relief)

@@ -29,6 +29,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ### Corrigé
 - L’écume près des chutes ne forme plus un panneau blanc uni, et la rivière n’est plus plus large que la nappe qui tombe.
 - Plus de conifères sur les rochers des déserts.
+- La roche a un vrai relief de près : blocs et fissures se creusent selon l’angle de vue.
 - Les rivières débouchent en mer par un chenal continu, sans mur sur la côte ; les pierres se rassemblent en champs.
 - Sable, roche, neige et feuilles se mêlent à l’herbe par touffes et par plaques, au lieu de se fondre en transparence.
 - Les falaises lointaines ne se couvrent plus de triangles, et l’eau d’un lac ne change plus de couleur le long d’une ligne.

@@ -26,6 +26,9 @@ identifié (le plus proche trouvé : WorldScape) ; cette spec suit les technique
 
 Un grain de sable n'est jamais un objet : au-delà de P5, le détail est dans le matériau.
 
+### Relief de près
+Herbe, feuilles, sable et roche ont un relief tracé dans le matériau jusqu'à 9 m (`planet.Relief`) ; la neige, qui comble les creux, n'en a pas.
+
 ### Frontières entre matières
 Deux couches du sol ne se fondent jamais en transparence : la plus haute dépasse, l'autre remplit les creux (touffes, cailloux,
 plaques de neige). L'effet s'éteint entre 60 et 200 m, où son grain n'est plus visible.

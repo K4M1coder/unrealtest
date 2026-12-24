@@ -1,7 +1,7 @@
 """T032: what the traced ground relief costs. The same close view of bare ground, relief off and on in turn.
 
 One CSV capture covers the series; the passes of the graphics card are read frame by frame. Alternating pairs cancel
-the slow drift of the run. AgentMode: read the difference, not the frame rate."""
+the slow drift of the run. AgentMode: read the difference, not the frame rate. COST_SITE=Volcanic: elsewhere than the forest."""
 import csv
 import glob
 import os
@@ -25,7 +25,7 @@ def scenario():
     for command in ('planet.Sun 0', 'planet.Water 0', 'planet.Weather 0', 'planet.SnowCover 0',
                     'ShowFlag.InstancedStaticMeshes 0'):
         run(command)
-    pawn.get_component_by_class(unreal.PlanetCharacterComponent).teleport_to_direction(planet.find_biome('Forest').normal())
+    pawn.get_component_by_class(unreal.PlanetCharacterComponent).teleport_to_direction(planet.find_biome(os.environ.get('COST_SITE', 'Forest')).normal())
     yield 12.0
     p = pawn.get_actor_location()
     up = (p - planet.get_actor_location()).normal()

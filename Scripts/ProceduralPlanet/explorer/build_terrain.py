@@ -99,6 +99,7 @@ def to_world_normal(material, source, output, x, y):
 TEXTURES = {
     'GrassC': MEADOW + 'T_ground_meadow_grass_01_BC_H', 'GrassN': MEADOW + 'T_ground_meadow_grass_01_N',
     'ForestC': MEADOW + 'T_forest_ground_leaves_01_BC_H', 'ForestN': MEADOW + 'T_forest_ground_leaves_01_N',
+    'RockH': FOLDER + '/T_PlanetCliffHeight',   # import_cliff_height.py
     'RockC': BRUSH + 'Cliffs/T_CliffSurface_D', 'RockN': BRUSH + 'Cliffs/T_CliffSurface_N',
     'SandC': MEADOW + 'T_Ground_Sand_01_BC_H', 'SandN': MEADOW + 'T_Ground_Sand_01_N',
     'SnowC': BRUSH + 'Snow/T_Snow_D', 'SnowN': BRUSH + 'Snow/T_Snow_N',
@@ -132,17 +133,22 @@ float3 ray = Camera / max(dist, 0.01);
 float incidence = saturate(-dot(ray, n));
 float dominant = max(w.x, max(w.y, w.z));
 float strength = (1.0 - smoothstep(350.0, 900.0, dist)) * smoothstep(0.55, 0.95, dominant)
-               * smoothstep(0.10, 0.32, incidence) * (1.0 - smoothstep(0.05, 0.55, Weights.r))
+               * smoothstep(0.10, 0.32, incidence)
                * (1.0 - smoothstep(0.05, 0.4, Snow + SnowCover)) * Relief;
 float3 dx = ddx(PT), dy = ddy(PT);
 [branch] if (strength > 0.001)
 {
-    bool sandLayer = Weights.b > 0.38;
-    bool forestLayer = Weights.g > 0.75;
-    float period = (sandLayer || forestLayer) ? 220.0 : 150.0;
-    float thickness = sandLayer ? 2.0 : 1.4;
-    strength *= smoothstep(0.0, 0.20, abs(Weights.b - 0.38));
-    if (!sandLayer) strength *= smoothstep(0.0, 0.16, abs(Weights.g - 0.75));
+    float stony = saturate(max(Weights.r * 1.2, (1.0 - dot(n, normalize(P))) * 5.0 - 0.45));
+    bool rockLayer = stony > 0.5;
+    bool sandLayer = !rockLayer && Weights.b > 0.38;
+    bool forestLayer = !rockLayer && Weights.g > 0.75;
+    float period = rockLayer ? 900.0 : (sandLayer || forestLayer) ? 220.0 : 150.0;
+    float thickness = rockLayer ? 14.0 : sandLayer ? 2.0 : 1.4;
+    int layers = rockLayer ? 20 : 8;
+    float stride = 1.0 / layers;
+    strength *= smoothstep(0.0, 0.35, abs(stony - 0.5));
+    if (!rockLayer) strength *= smoothstep(0.0, 0.20, abs(Weights.b - 0.38));
+    if (!rockLayer && !sandLayer) strength *= smoothstep(0.0, 0.16, abs(Weights.g - 0.75));
     float3 travel = (ray + n * incidence) * (strength * thickness / max(incidence, 0.25));
     #define PLANET_UV(X) ((dominant == w.z ? (X).xy : (dominant == w.x ? (X).yz : (X).xz)) / period)
     float2 gx = PLANET_UV(dx), gy = PLANET_UV(dy);
@@ -151,18 +157,19 @@ float3 dx = ddx(PT), dy = ddy(PT);
     #undef PLANET_UV
     float depth = 1.0;
     float previous = 1.0;
-    [loop] for (int layer = 0; layer <= 8; ++layer)
+    [loop] for (int layer = 0; layer <= layers; ++layer)
     {
-        float t = layer * 0.125;
+        float t = layer * stride;
         float2 uv = beginUV + spanUV * t;
         float h;
-        [branch] if (sandLayer) h = Texture2DSampleGrad(SandC, SandCSampler, uv, gx, gy).a;
+        [branch] if (rockLayer) h = Texture2DSampleGrad(RockH, RockHSampler, uv, gx, gy).r;
+        else if (sandLayer) h = Texture2DSampleGrad(SandC, SandCSampler, uv, gx, gy).a;
         else if (forestLayer) h = Texture2DSampleGrad(ForestC, ForestCSampler, uv, gx, gy).a;
         else h = Texture2DSampleGrad(GrassC, GrassCSampler, uv, gx, gy).a;
         float gap = 1.0 - h - t;
         if (gap <= 0.0)
         {
-            depth = max(0.0, t + 0.125 * gap / max(previous - gap, 0.00001));
+            depth = max(0.0, t + stride * gap / max(previous - gap, 0.00001));
             break;
         }
         previous = gap;
@@ -179,7 +186,7 @@ float3 dx = ddx(PT), dy = ddy(PT);
 // Up close only the true-size copy: a much larger one underfoot reads as stretched blades.
 #define BLEND(T, S) lerp(TRIP(T, S, reliefPT), TRI(T, (S) * 7.3), saturate((dist - 700.0) / 3500.0) * 0.8)
 
-// Alpha: the height of the grass, of the leaves and of the sand. The rock has none: its light parts stand out.
+// Alpha: the height of the grass, of the leaves and of the sand. The rock has its own map.
 float4 grass4 = BLEND(GrassC, 150.0), forest4 = BLEND(ForestC, 220.0), sand4 = BLEND(SandC, 220.0);
 float3 grass = grass4.rgb, forest = forest4.rgb, sand = sand4.rgb;
 float3 rock = BLEND(RockC, 900.0).rgb;
@@ -226,7 +233,7 @@ float washed = 1.0 - saturate((altitude - 10.0) / 70.0);
 float strata = 0.82 + 0.3 * frac(sin(floor(altitude / 260.0) * 12.9898) * 43758.5453);
 float steep = saturate((1.0 - dot(n, normalize(P))) * 5.0 - 0.45);
 float rockAmount = saturate(max(Weights.r * 1.2, steep));
-float crag = saturate(0.5 + (dot(rock, float3(0.3, 0.59, 0.11)) - 0.3) * 1.5);
+float crag = BLEND(RockH, 900.0).r;
 rockAmount = SETTLE(rockAmount, crag, standsAt);
 standsAt = lerp(standsAt, crag, rockAmount);
 ground = lerp(ground, rock * strata * float3(1.02, 0.94, 0.85), rockAmount);

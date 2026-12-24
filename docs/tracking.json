@@ -3712,8 +3712,8 @@
    "id": "T234",
    "milestone": "M4",
    "title": "Roche et neige : relief reel de pres (geometrie Nanite deplacee ou vraie carte de hauteur) et derniere zone etiree au bord de la paroi de la chute (releve rock 15668)",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "A1",
     "B1"
