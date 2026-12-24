@@ -109,13 +109,18 @@ def scenario():
     if 'orbit' in PARTS:
         ship = craft('HYBRID')
         comp.enter_vehicle(ship); yield 2.0
-        sim(V(0, 0), False, False, False, False, True); yield 0.2
-        sim(V(0.3, 0), True, False, False, False, False)
+        sim(V(0, 0), True, False, False, False, False)
+        nosed = False
         height = lambda: (planet.altitude_at(ship.get_actor_location()) - planet.ground_at(ship.get_actor_location())) / 1.0e5
         t = begin()
         while height() < 20.0 and time.perf_counter() - t < 200.0:
             if ship.is_cosmic():
-                # Above the start of space the lift key no longer carries it: straight ahead, nose up.
+                # Six axes from here: nose up once, then straight ahead.
+                if not nosed:
+                    nosed = True
+                    sim(V(0, 0), False, False, False, False, False)
+                    unreal.PlanetInput.simulate_turn(0.0, 1.0, 0.0); yield 1.4
+                    unreal.PlanetInput.simulate_turn(0.0, 0.0, 0.0)
                 sim(V(0.65, 0), False, False, False, False, False)
             yield 0.2
         note('climb', t, km=round(height(), 1))

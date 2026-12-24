@@ -14,7 +14,7 @@ namespace
 			{ EKeys::C, EKeys::Gamepad_FaceButton_Right },
 			{ EKeys::LeftShift, EKeys::Gamepad_LeftThumbstick },
 			{ EKeys::E, EKeys::Gamepad_FaceButton_Top },
-			{ EKeys::F, EKeys::Gamepad_RightShoulder },
+			{ EKeys::F, EKeys::Gamepad_FaceButton_Left },
 			{ EKeys::G, EKeys::Gamepad_DPad_Right },
 			{ EKeys::V, EKeys::Gamepad_DPad_Left },
 			{ EKeys::R, EKeys::Gamepad_RightThumbstick },
@@ -26,7 +26,9 @@ namespace
 			{ EKeys::H, EKeys::Gamepad_DPad_Up },
 			{ EKeys::F10, EKeys::Gamepad_Special_Right },
 			{ EKeys::F7, EKeys::Invalid },
-			{ EKeys::F6, EKeys::Invalid } };
+			{ EKeys::F6, EKeys::Invalid },
+			{ EKeys::Z, EKeys::Gamepad_LeftShoulder },
+			{ EKeys::X, EKeys::Gamepad_RightShoulder } };
 		static_assert(UE_ARRAY_COUNT(Table) == int32(PlanetActions::EAct::Count), "one line per action");
 		return Table[int32(Act)];
 	}
@@ -112,14 +114,22 @@ FString PlanetActions::HelpText(EPlace Place)
 		{ { EAct::Run, TEXT("nager vite") }, { EAct::Jump, TEXT("remonter") }, { EAct::Crouch, TEXT("plonger") }, { EAct::Use, TEXT("monter à bord") } },
 		{ { EAct::Jump, TEXT("frein à main") }, { EAct::Run, TEXT("accélérer plus") }, { EAct::Mode, TEXT("phares") }, { EAct::View, TEXT("vue du conducteur") }, { EAct::Use, TEXT("descendre") } },
 		{ { EAct::Jump, TEXT("monter, cabrer") }, { EAct::Crouch, TEXT("descendre, piquer") }, { EAct::Run, TEXT("pleine puissance") },
-			{ EAct::Mode, TEXT("hybride : décoller, se poser ; autres : phares") }, { EAct::Course, TEXT("cap sur l’astre visé") }, { EAct::View, TEXT("vue du pilote") },
+			{ EAct::Mode, TEXT("phares") }, { EAct::View, TEXT("vue du pilote") },
 			{ EAct::Use, TEXT("descendre") } },
-		{ { EAct::Jump, TEXT("monter") }, { EAct::Crouch, TEXT("descendre") }, { EAct::Run, TEXT("pousser") } } };
+		{ { EAct::Jump, TEXT("monter") }, { EAct::Crouch, TEXT("descendre") }, { EAct::Run, TEXT("pousser") } },
+		{ { EAct::Jump, TEXT("monter") }, { EAct::Crouch, TEXT("descendre, se poser") }, { EAct::Run, TEXT("pleine puissance") }, { EAct::Mode, TEXT("passer en vol six axes") },
+			{ EAct::Course, TEXT("cap sur l’astre visé") }, { EAct::View, TEXT("vue du pilote") }, { EAct::Use, TEXT("descendre") } },
+		{ { EAct::Jump, TEXT("pousser vers le haut") }, { EAct::Crouch, TEXT("pousser vers le bas") }, { EAct::RollLeft, TEXT("roulis à gauche") }, { EAct::RollRight, TEXT("roulis à droite") },
+			{ EAct::Run, TEXT("postcombustion") }, { EAct::Mode, TEXT("passer en VTOL") }, { EAct::Course, TEXT("cap sur l’astre visé") }, { EAct::View, TEXT("vue du pilote") },
+			{ EAct::Use, TEXT("descendre") } } };
 	TArray<FString> Lines;
 	// Moving about: the four letters as they are printed on this board, or the stick.
 	const auto Letter = [](const FKey& K) { return PlanetKeys::Localize(K).GetDisplayName(false).ToString(); };
 	Lines.Add((bPadInHand ? FString(TEXT("Stick gauche")) : Letter(EKeys::W) + TEXT(" ") + Letter(EKeys::A) + TEXT(" ") + Letter(EKeys::S) + TEXT(" ") + Letter(EKeys::D))
-		+ (Place == EPlace::Road || Place == EPlace::Air ? TEXT("  conduire") : TEXT("  se déplacer")));
+		+ (Place == EPlace::Road || Place == EPlace::Air ? TEXT("  conduire") : Place == EPlace::Vtol || Place == EPlace::Ship ? TEXT("  avancer, reculer, glisser de côté") : TEXT("  se déplacer")));
+	if (Place == EPlace::Vtol) Lines.Add(FString(bPadInHand ? TEXT("Stick droit") : TEXT("Souris")) + TEXT("  tourner sur place, regarder"));
+	if (Place == EPlace::Ship) Lines.Add(FString(bPadInHand ? TEXT("Stick droit") : TEXT("Souris")) + TEXT("  lacet et tangage"));
+	if (!bPadInHand && (Place == EPlace::Vtol || Place == EPlace::Ship)) Lines.Add(TEXT("Clic droit tenu  regarder autour"));
 	for (const FLine& Line : Places[int32(Place)])
 	{
 		if (!Label(Line.Act).IsEmpty()) Lines.Add(Prompt(Line.Act, Line.What));

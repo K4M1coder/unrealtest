@@ -56,7 +56,7 @@ bool FPlanetVehicleEmissionTest::RunTest(const FString&)
 			FDrive Parked = Driving(Vehicle, Ground, 0.0);
 			Parked.bDriven = false;
 			const FEmission Off = Emission(Parked);
-			TestEqual(TEXT("parked, nothing at all"), Lifted(Off) + Off.Exhaust + Off.Jet, 0.f);
+			TestEqual(TEXT("parked, nothing at all"), Lifted(Off) + Off.Exhaust + Off.Trail, 0.f);
 		}
 		if (Vehicle != EVehicle::Boat)
 		{
@@ -89,7 +89,7 @@ bool FPlanetVehicleEmissionTest::RunTest(const FString&)
 
 	TestTrue(TEXT("propeller on sand, slow: dust behind"), Emission(Driving(EVehicle::Plane, EGround::Sand, 200.0)).Dust > 0.2f);
 	TestEqual(TEXT("propeller on grass"), Lifted(Emission(Driving(EVehicle::Plane, EGround::Hard, 2000.0))), 0.f);
-	TestEqual(TEXT("an aeroplane has no thruster"), Emission(Driving(EVehicle::Plane, EGround::Hard, 2000.0)).Jet, 0.f);
+	TestEqual(TEXT("an aeroplane has no thruster"), Emission(Driving(EVehicle::Plane, EGround::Hard, 2000.0)).Trail, 0.f);
 
 	FDrive Hover = Driving(EVehicle::Hybrid, EGround::Deep, 500.0, false);
 	Hover.ClearanceCm = 90.0;
@@ -97,7 +97,12 @@ bool FPlanetVehicleEmissionTest::RunTest(const FString&)
 	TestTrue(TEXT("hovering over water: mist, not a wake"), Over.Mist > 0.3f && Over.Wake == 0.f);
 	Hover.Ground = EGround::Snow;
 	TestTrue(TEXT("hovering over snow: powder"), Emission(Hover).Powder > 0.3f);
-	TestTrue(TEXT("thrusters glow when driven"), Emission(Driving(EVehicle::Hybrid, EGround::Hard, 0.0, false)).Jet > 0.f);
+	FDrive Fast = Driving(EVehicle::Hybrid, EGround::Hard, 5000.0, false);
+	TestEqual(TEXT("engines idle: no trail"), Emission(Fast).Trail, 0.f);
+	Fast.Thrust = 1.0;
+	TestTrue(TEXT("fast and pushing: a trail"), Emission(Fast).Trail > 0.9f);
+	Fast.Speed = 0.0;
+	TestEqual(TEXT("hovering: none"), Emission(Fast).Trail, 0.f);
 	return true;
 }
 

@@ -27,8 +27,16 @@ void UPlanetInput::Simulate(FVector2D Move, bool bJump, bool bCrouch, bool bBoos
 	Next.bCrouchPressed = bCrouch && !Before.bCrouch;
 	Next.bInteractPressed = bInteract;
 	Next.bModePressed = bMode;
+	Next.Turn = Before.Turn;
 	Simulated = Next;
 	PressFrame = GFrameCounter + 1;
+}
+
+void UPlanetInput::SimulateTurn(float Yaw, float NoseUp, float Roll)
+{
+	FPlanetIntent Next = Simulated.Get(FPlanetIntent());
+	Next.Turn = FVector(Yaw, NoseUp, Roll);
+	Simulated = Next;
 }
 
 AActor* UPlanetInput::SpawnTestWall(const UObject* Context, FVector Location, FRotator Rotation, FVector Size)
@@ -89,5 +97,10 @@ FPlanetIntent UPlanetInput::Read(const APlayerController* PC)
 	Out.bModePressed = Pressed(Mode) || Pressed(PlanetActions::Key(EAct::Mode, true));
 	Out.Lift = FMath::Clamp((Out.bJump ? 1.0 : 0.0) - (Out.bCrouch ? 1.0 : 0.0)
 		+ PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis) - PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis), -1.0, 1.0);
+	const auto Stick = [PC](const FKey& Axis) { const double V = PC->GetInputAnalogKeyState(Axis); return FMath::Abs(V) < 0.12 ? 0.0 : V; };
+	const auto Held = [&Down](EAct Act) { return Down(PlanetActions::Key(Act, false)) || Down(PlanetActions::Key(Act, true)) ? 1.0 : 0.0; };
+	const double PadLook = PlanetKeys::LookScale(true);
+	Out.Turn = FVector(FMath::Clamp(Stick(EKeys::Gamepad_RightX) * PadLook, -1.0, 1.0), FMath::Clamp(Stick(EKeys::Gamepad_RightY) * PadLook, -1.0, 1.0),
+		Held(EAct::RollRight) - Held(EAct::RollLeft));
 	return Out;
 }

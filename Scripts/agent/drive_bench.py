@@ -22,7 +22,9 @@ EXPECTED = {
     'SUBMARINE': {'top': (27, 36), 'to_top_s': (2, 15), 'stop_m': (5, 80), 'radius_m': (8, 60), 'back': (8, 20), 'dive_m': (6, 60), 'held_m': (0, 1.5), 'nose_down': (5, 35), 'planes': (15, 35), 'rudder': (15, 35)},
     'HELICOPTER': {'top': (130, 200), 'to_top_s': (8, 45), 'climb': (30, 55), 'spin': (45, 90), 'nose_down': (8, 20), 'bank': (15, 40), 'hover_drift': (0, 8), 'disc': (3, 12)},
     'PLANE': {'takeoff': (2.5, 15), 'top': (150, 2500), 'loop': (1, 1), 'low_m': (100, 5000), 'roll': (1, 1), 'bank': (45, 80), 'aileron': (10, 30), 'elevator': (10, 30), 'flaps_slow': (0.9, 1), 'flaps_fast': (0, 0.3)},
-    'HYBRID': {'cushion': (55, 75), 'slide': (3, 60), 'tilt_hover': (0.9, 1), 'tilt_fast': (0, 0.1), 'gear_fast': (0, 0.1), 'gear_parked': (0.9, 1), 'top': (110, 140), 'radius_m': (10, 150)},
+    'HYBRID': {'hold_m': (0, 0.3), 'hover_drift': (0, 0.5), 'vtol': (72, 84), 'side': (48, 60), 'side_ahead': (0, 3), 'back': (40, 52), 'spin': (60, 80), 'six': (1, 1), 'after': (0.8, 1),
+               'tilt_hover': (0.9, 1), 'tilt_fast': (0, 0.1), 'gear_fast': (0, 0.1), 'gear_parked': (0.9, 1), 'top': (110, 800), 'nose': (20, 60), 'nose_kept': (0, 2),
+               'rolled': (90, 180), 'righted': (0, 3), 'landed_m': (-0.5, 2.5)},
 }
 
 
@@ -330,39 +332,81 @@ def scenario():
                 yield 16.0
                 row['hover_drift'] = round(math.hypot(log[-1][1][0], log[-1][1][1]) * kmh, 1)
             else:
-                mark, _ = drive(0, x=1.0)
-                yield 5.0
-                row['cushion'] = round(top(since(mark), 0) * kmh)
-                mark, _ = drive(0, x=1.0, y=1.0)
-                yield 2.5
-                row['slide'] = round(max(math.degrees(math.atan2(-r[1][1], max(r[1][0], 1.0))) for r in since(mark)))
-                press()
-                yield 4.0
-                press(mode=True)
-                yield 0.2
+                # VTOL: up, hold, slide, back, turn on the spot. Six axes: each alone. Then upright again and down.
+                turn = unreal.PlanetInput.simulate_turn
+                height = lambda: planet.altitude_at(craft.get_actor_location()) / 100.0
                 press(jump=True)
                 yield 4.0
                 press()
-                yield 1.5
+                yield 3.0
+                held = height()
+                yield 6.0
+                row['hold_m'] = round(abs(height() - held), 2)
+                row['hover_drift'] = round(math.hypot(log[-1][1][0], log[-1][1][1]) * kmh, 2)
                 row['tilt_hover'] = round(log[-1][2][8], 2)
                 shot()
-                yield 0.5
+                mark, _ = drive(0, x=1.0)
+                yield 5.0
+                row['vtol'] = round(top(since(mark), 0) * kmh)
+                mark, _ = drive(0, y=1.0)
+                yield 5.0
+                row['side'] = round(log[-1][1][1] * kmh)
+                row['side_ahead'] = round(abs(log[-1][1][0]) * kmh, 1)
+                mark, _ = drive(0, x=-1.0)
+                yield 5.0
+                row['back'] = round(top(since(mark), 0, -1.0) * kmh)
+                press()
+                yield 5.0
+                mark, _ = drive(0)
+                turn(1.0, 0.0, 0.0)
+                yield 2.0
+                held = sorted(r[1][3] for r in since(mark)[-30:])
+                row['spin'] = round(held[len(held) // 2])
+                turn(0.0, 0.0, 0.0)
+                press(jump=True)
+                yield 5.0
+                press(mode=True)
+                yield 0.2
+                press()
+                yield 1.0
+                row['six'] = int(craft.is_six_axis())
                 mark, _ = drive(0, x=1.0)
                 yield 6.0
                 row['top'] = round(top(since(mark), 0) * kmh)
                 row['tilt_fast'] = round(log[-1][2][8], 2)
                 row['gear_fast'] = round(log[-1][2][7], 2)
                 shot()
-                mark, _ = drive(0, x=1.0, y=1.0)
-                yield 3.0
-                r = log[-1][1]
-                row['radius_m'] = round(math.hypot(r[0], r[1]) / max(abs(math.radians(r[3])), 0.01) / 100.0)
+                press(x=1.0, boost=True)
+                yield 2.0
+                row['after'] = round(craft.get_burn()[-1], 2)
+                shot()
                 press()
+                yield 4.0
+                # Nose up 30 degrees or so, let go: it stays there. Rolled over: the same.
+                turn(0.0, 1.0, 0.0)
+                yield 0.7
+                turn(0.0, 0.0, 0.0)
+                yield 1.0
+                nose = log[-1][1][4]
                 yield 3.0
+                row['nose'] = round(nose)
+                row['nose_kept'] = round(abs(log[-1][1][4] - nose), 1)
+                turn(0.0, 0.0, 1.0)
+                yield 1.5
+                turn(0.0, 0.0, 0.0)
+                yield 1.0
+                row['rolled'] = round(abs(log[-1][1][5]))
+                shot()
                 press(mode=True)
-                yield 0.3
+                yield 0.2
+                press()
+                yield 5.0
+                row['righted'] = round(max(abs(log[-1][1][4]), abs(log[-1][1][5])), 1)
                 press(crouch=True)
-                yield 8.0
+                yield 25.0
+                press()
+                yield 1.0
+                row['landed_m'] = round(height() - planet.ground_at(craft.get_actor_location()) / 100.0, 1)
         else:
             if kind == 'SUBMARINE':
                 pass

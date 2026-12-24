@@ -94,6 +94,78 @@ PlanetHandling::FMotion PlanetHandling::Dive(const FMotion& Now, double& Tank, d
 	return Out;
 }
 
+PlanetHandling::FMotion PlanetHandling::Vtol(const FMotion& Now, double Throttle, double Side, double Turn, double Lift, bool bBoost, double Clearance, double Climb, double Dt)
+{
+	FMotion Out = Now;
+	const bool bAsked = FMath::Abs(Throttle) + FMath::Abs(Side) > 0.05;
+	const bool bGoing = bAsked || FMath::Abs(Now.Ahead) + FMath::Abs(Now.Aside) > 200.0;
+	const bool bStanding = Clearance < 6.0 && Lift <= 0.0 && !bAsked;
+
+	// It leans into the push it needs, and only as long as it needs it.
+	const double Top = bBoost ? 4000.0 : 2200.0;
+	const auto Push = [](double From, double To) { return FMath::Clamp((To - From) * 1.6, -900.0, 900.0); };
+	const double Ahead = Push(Now.Ahead, Throttle * Top * (Throttle < 0.0 ? 0.6 : 1.0)), Aside = Push(Now.Aside, Side * Top * 0.7);
+	if (bStanding)
+	{
+		Out.Ahead = Toward(Now.Ahead, 0.0, 6.0, Dt);
+		Out.Aside = Toward(Now.Aside, 0.0, 6.0, Dt);
+	}
+	else
+	{
+		// Turning the nose does not turn the way it goes.
+		Out.Ahead += (Ahead + Now.Yaw * Now.Aside) * Dt;
+		Out.Aside += (Aside - Now.Yaw * Now.Ahead) * Dt;
+	}
+	Out.Pitch = Toward(Now.Pitch, bStanding ? 0.0 : -Ahead / 900.0 * FMath::DegreesToRadians(9.0), 3.0, Dt);
+	Out.Roll = Toward(Now.Roll, bStanding ? 0.0 : Aside / 900.0 * FMath::DegreesToRadians(11.0), 3.0, Dt);
+	Out.Yaw = Toward(Now.Yaw, bStanding ? 0.0 : Turn * FMath::DegreesToRadians(75.0), 4.0, Dt);
+
+	// Down: slower and slower as the ground comes up.
+	const double Sink = FMath::Min(Climb, FMath::Max(70.0, Clearance * 0.8));
+	Out.Up = Toward(Now.Up, Lift * (Lift < 0.0 ? Sink : Climb), 3.0, Dt);
+	if (bGoing && Clearance < WalkHeight) Out.Up = FMath::Max(Out.Up, (WalkHeight - Clearance) * 4.0);
+	else if (Clearance < 6.0 && Lift <= 0.0) Out.Up = FMath::Max(0.0, -Clearance * 4.0);
+	return Out;
+}
+
+FVector PlanetHandling::Thrust(const FVector& Now, const FVector& Asked, bool bBoost, double Scale, double Dt)
+{
+	const double Boost = bBoost ? 2.0 : 1.0;
+	const FVector Top = FVector(Asked.X < 0.0 ? 1400.0 : 3500.0, 1600.0, 1600.0) * (Boost * Scale);
+	const FVector Force = FVector(1800.0, 1500.0, 1500.0) * (Boost * Scale);
+	const FVector Wanted = FVector(FMath::Clamp(Asked.X, -1.0, 1.0), FMath::Clamp(Asked.Y, -1.0, 1.0), FMath::Clamp(Asked.Z, -1.0, 1.0)) * Top;
+	FVector Out;
+	for (int32 i = 0; i < 3; ++i) Out[i] = Now[i] + FMath::Clamp((Wanted[i] - Now[i]) * (1.0 - FMath::Exp(-3.0 * Dt)), -Force[i] * Dt, Force[i] * Dt);
+	return Out;
+}
+
+FVector PlanetHandling::Spin(const FVector& Now, const FVector& Asked, double Dt)
+{
+	static const FVector Top(FMath::DegreesToRadians(50.0), FMath::DegreesToRadians(65.0), FMath::DegreesToRadians(120.0));
+	FVector Out;
+	for (int32 i = 0; i < 3; ++i) Out[i] = Toward(Now[i], FMath::Clamp(Asked[i], -1.0, 1.0) * Top[i], 5.0, Dt);
+	return Out;
+}
+
+FVector2D PlanetHandling::MouseStick(const FVector2D& Now, const FVector2D& Moved, double Dt)
+{
+	const FVector2D Out = Now * FMath::Exp(-3.5 * Dt) + Moved * 0.06;
+	return Out.SizeSquared() > 1.0 ? Out.GetSafeNormal() : Out;
+}
+
+PlanetHandling::FBurn PlanetHandling::Burn(bool bDriven, double Tilt, double Throttle, double Lift, bool bBoost)
+{
+	FBurn Out;
+	if (!bDriven) return Out;
+	const double Ahead = FMath::Clamp(Throttle, 0.0, 1.0), Up = FMath::Clamp(Lift, -1.0, 1.0), Down = FMath::Clamp(Tilt, 0.0, 1.0);
+	// Standing on its engines it always burns some; flying, only what is asked.
+	Out.Nacelle = FMath::Clamp(FMath::Lerp(0.15 + 0.6 * Ahead, 0.45 + 0.4 * Up, Down), 0.12, 1.0);
+	Out.Main = FMath::Max(0.1, 0.75 * Ahead * (1.0 - 0.7 * Down));
+	Out.Belly = Down * FMath::Clamp(0.35 + 0.45 * Up, 0.1, 1.0);
+	Out.After = bBoost ? FMath::Max(Ahead * (1.0 - 0.5 * Down), FMath::Max(0.0, Up) * Down) : 0.0;
+	return Out;
+}
+
 double PlanetHandling::Skid(double Aside, double YawRate, double Ahead, double Hold, double Dt)
 {
 	// Exact for a steady turn, whatever the length of the frame.
@@ -102,12 +174,12 @@ double PlanetHandling::Skid(double Aside, double YawRate, double Ahead, double H
 
 double PlanetHandling::WantedTilt(bool bFlying, double Ahead)
 {
-	return bFlying ? 1.0 - FMath::SmoothStep(700.0, 2600.0, FMath::Abs(Ahead)) : 0.0;
+	return 1.0 - (bFlying ? FMath::SmoothStep(700.0, 2600.0, FMath::Abs(Ahead)) : 0.3 * FMath::Clamp(Ahead / 4000.0, 0.0, 1.0));
 }
 
 bool PlanetHandling::WantsGear(bool bFlying, double Ahead, double Clearance)
 {
-	return bFlying ? Clearance < 600.0 && FMath::Abs(Ahead) < 1500.0 : FMath::Abs(Ahead) < 150.0;
+	return Clearance < 600.0 && FMath::Abs(Ahead) < (bFlying ? 1500.0 : 900.0);
 }
 
 double PlanetHandling::WantedFlaps(double Speed, double Stall)

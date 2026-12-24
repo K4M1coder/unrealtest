@@ -13,6 +13,8 @@ struct FPlanetIntent
 	FVector2D Move = FVector2D::ZeroVector;
 	/** Up (jump) minus down (crouch). */
 	double Lift = 0.0;
+	/** Attitude asked of a ship, -1..1: X yaw to the right, Y nose up, Z roll to the right (pad and keys; the mouse is read by the ship). */
+	FVector Turn = FVector::ZeroVector;
 	bool bJump = false;
 	bool bJumpPressed = false;
 	bool bCrouch = false;
@@ -34,6 +36,10 @@ public:
 	/** Replaces the devices until ClearSimulation. Edges (pressed) fire on the next frame only. */
 	UFUNCTION(BlueprintCallable, Category = "Planet|Test")
 	static void Simulate(FVector2D Move, bool bJump, bool bCrouch, bool bBoost, bool bInteract, bool bMode);
+
+	/** Attitude of a ship under simulation, -1..1; kept through Simulate, until ClearSimulation. */
+	UFUNCTION(BlueprintCallable, Category = "Planet|Test")
+	static void SimulateTurn(float Yaw, float NoseUp, float Roll);
 
 	UFUNCTION(BlueprintCallable, Category = "Planet|Test")
 	static void ClearSimulation();

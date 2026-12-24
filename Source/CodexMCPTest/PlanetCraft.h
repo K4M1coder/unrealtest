@@ -7,6 +7,8 @@
 
 class AProceduralPlanet;
 class UCameraComponent;
+class UMaterialInstanceDynamic;
+class UPointLightComponent;
 class USpotLightComponent;
 class USpringArmComponent;
 class UStaticMesh;
@@ -50,7 +52,17 @@ public:
 	void SetDriven(bool bDriven);
 
 	UFUNCTION(BlueprintPure, Category = "Planet")
-	bool IsAirborne() const { return bFlying; }
+	bool IsAirborne() const { return bFlying || bAloft; }
+	/** The ship on six axes; false: on its downward engines (VTOL). */
+	UFUNCTION(BlueprintPure, Category = "Planet")
+	bool IsSixAxis() const { return Kind == EPlanetCraftKind::Hybrid && (bFlying || bCosmic); }
+
+	/** An outlet of the ship: where the jet leaves it and which way (world), how strong, 0..1, and how much of it is afterburner. */
+	struct FJet { FVector Place, Way; double Power = 0.0, After = 0.0; };
+	void GetJets(TArray<FJet>& Out) const;
+	/** Power of each jet: two engines, tail nozzle, four under the belly; then the afterburner. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Test")
+	TArray<float> GetBurn() const;
 
 	/** Branches and trunks (AProceduralPlanet::TouchWood): it keeps this share of its speed and is thrown off its line, rad/s. */
 	void Hinder(double Kept, double Yaw, double Roll);
@@ -76,8 +88,8 @@ public:
 
 	/** How far the camera trails the craft (world, cm): from its speed, so that frames of uneven length do not shake the picture. */
 	static FVector Trail(const FVector& Offset, const FVector& Velocity, double Dt);
-	/** That lag as the picture can bear it, in the frame of the view (X into the picture) and against the length of the arm: free to fall behind,
-	 *  hardly closer, and hardly to the side, so that a climb at 160 m/s keeps the craft in the picture (R116). */
+	/** That lag as the picture can bear it, in the frame of the view (X into the picture) and against the length of the arm: up to twice
+	 *  as far behind, hardly closer, and hardly to the side, so that a climb at 160 m/s keeps the craft in the picture (R116). */
 	static FVector Framed(const FVector& Lag, const FQuat& View, double Arm);
 	/** Angle of one of the turning parts, rad (the cranks of the bicycle). */
 	double GetPartAngle(int32 Part) const { return PartAngles.IsValidIndex(Part) ? PartAngles[Part] : 0.0; }
@@ -136,12 +148,19 @@ private:
 	void TickPlane(const struct FPlanetIntent& In, class APlayerController* PC, float Dt);
 	/** Bicycle, motorbike, car: rolls on the ground, leans in the turns, falls when there is none. */
 	void TickRoad(const struct FPlanetIntent& In, class APlayerController* PC, float Dt);
+	/** The ship on six axes, in the air: every way and every turn by itself, no levelling. */
+	void TickSix(const struct FPlanetIntent& In, class APlayerController* PC, float Dt);
+	/** Attitude asked of the ship: pad and keys, plus the mouse. */
+	FVector ShipTurn(const struct FPlanetIntent& In, class APlayerController* PC, float Dt);
+	void BuildJets();
+	void TickJets(float Dt);
 	/** Wheels and propellers. */
 	void TurnParts(float Dt);
 	/** The ship between worlds: turns freely, as fast as the room around allows (PlanetNav). */
 	void TickCosmic(const struct FPlanetIntent& In, class APlayerController* PC, float Dt);
-	/** Camera: orbits with the mouse; otherwise follows the craft, behind it (Chase: all its rotations, for loops). */
-	void TickCamera(APlayerController* PC, const FVector& Heading, float Dt, bool bChase);
+	/** Camera: orbits with the mouse; otherwise follows the craft, behind it (Chase: all its rotations, for loops).
+	 *  Held: mouse and right stick fly the ship, the camera stays behind it, unless the right mouse button is down. */
+	void TickCamera(APlayerController* PC, const FVector& Heading, float Dt, bool bChase, bool bHeld = false);
 
 	UPROPERTY(VisibleAnywhere, Category = "Planet")
 	TObjectPtr<UStaticMeshComponent> Body;
@@ -167,6 +186,17 @@ private:
 	PlanetHandling::FControls Controls;
 	/** Way of the boat, the helicopter, the submarine and the hybrid, in their own frame. */
 	PlanetHandling::FMotion Motion;
+	/** Turn rates of the ship about its own axes, rad/s (PlanetHandling::Spin), and the stick its mouse pushes. */
+	FVector Rates = FVector::ZeroVector;
+	FVector2D MouseStick = FVector2D::ZeroVector;
+	PlanetHandling::FBurn Burning;
+	bool bBoosting = false, bAloft = false;
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMeshComponent>> Jets;
+	UPROPERTY()
+	TArray<TObjectPtr<UMaterialInstanceDynamic>> JetSkins;
+	UPROPERTY()
+	TArray<TObjectPtr<UPointLightComponent>> JetLights;
 	double Tank = 0.0, DoorTime = 0.0, FootDown = 0.0, Slide = 0.0, Nose = 0.0;
 	bool bPedals = false;
 	double Yawing = 0.0, Steering = 0.0, Engine = 0.0;

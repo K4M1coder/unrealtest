@@ -1689,6 +1689,8 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 	// Under water the depth is what matters; at the surface, the height of the water.
 	const double Under = !bCosmic && Planet->GroundAt(Here) < Planet->WaterLevelAt(Here) ? Planet->SeaHeightAt(Here) - Altitude * 100.0 : 0.0;
 	FString Status = PlanetHudModel::Height(Altitude * 100.0 + FMath::Clamp(Under, 0.0, 100.0), Under > 100.0 ? Under : 0.0);
+	// Two ways to fly the ship, two sets of controls: say which.
+	if (Ship && Ship->Kind == EPlanetCraftKind::Hybrid) Status = (Ship->IsSixAxis() ? TEXT("six axes   ") : TEXT("VTOL   ")) + Status;
 	if (bCosmic) Status += TEXT(" de ") + Planet->Systems->GetBodyName(Planet->Systems->GetReference());
 	else if (Action == EPlanetAction::Space || (Ship && !Ship->IsRoadCraft() && Ship->Kind != EPlanetCraftKind::Boat))
 	{
@@ -1755,7 +1757,7 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 	const ACharacter* Body = Cast<ACharacter>(GetOwner());
 	const bool bSwimNow = Body && Body->GetCharacterMovement()->IsSwimming();
 	const bool bRoad = Action == EPlanetAction::Driving && (!Ship || Ship->IsRoadCraft());
-	Hud.ShowHelp(Action == EPlanetAction::Driving ? (bRoad ? EPlace::Road : EPlace::Air)
+	Hud.ShowHelp(Action == EPlanetAction::Driving ? (bRoad ? EPlace::Road : Ship->Kind != EPlanetCraftKind::Hybrid ? EPlace::Air : Ship->IsSixAxis() ? EPlace::Ship : EPlace::Vtol)
 		: Action == EPlanetAction::Space ? EPlace::Space
 		: bUnderwater || Breath < 1.0 || bSwimNow ? EPlace::Water : EPlace::Foot, Menu.IsOpen() ? 0.f : Dt);
 

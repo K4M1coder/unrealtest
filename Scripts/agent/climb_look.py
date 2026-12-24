@@ -56,7 +56,8 @@ def scenario():
     note('up')
     sim(V(0.65, 0), False, False, False, False, False); yield 12.0
     note('space')
-    sim(V(0, 0), False, True, False, False, False)
+    sim(V(0, 0), False, False, False, False, False)
+    unreal.PlanetInput.simulate_turn(0.0, -1.0, 0.0)
     yield 8.0
     note('nose_down')
     unreal.PlanetInput.clear_simulation()

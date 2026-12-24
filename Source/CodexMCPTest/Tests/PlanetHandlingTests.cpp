@@ -40,8 +40,8 @@ bool FPlanetCameraFramedTest::RunTest(const FString&)
 		if (Craft.X < 0.7 * Arm) Worst = 9.0;
 	}
 	TestTrue(FString::Printf(TEXT("never past %.2f of the way to the edge"), Worst), Worst < 0.85);
-	const FVector Behind(-4300.0, 0.0, 0.0);
-	TestTrue(TEXT("falls behind as before"), APlanetCraft::Framed(Behind, FQuat::Identity, Arm).Equals(Behind, 0.1));
+	const double Behind = -APlanetCraft::Framed(FVector(-4300.0, 0.0, 0.0), FQuat::Identity, Arm).X;
+	TestTrue(FString::Printf(TEXT("falls behind with speed, never out of sight (%.0f cm)"), Behind), Behind > 0.9 * Arm && Behind <= Arm);
 	const FVector Little(0.0, 20.0, -20.0);
 	TestTrue(TEXT("a small lag is left alone"), APlanetCraft::Framed(Little, FQuat::Identity, Arm).Equals(Little, 0.5));
 	return true;
@@ -132,11 +132,101 @@ bool FPlanetHandlingDiveTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetHandlingVtolTest, "CodexMCPTest.Handling.Vtol", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetHandlingVtolTest::RunTest(const FString&)
+{
+	using namespace PlanetHandling;
+	constexpr double Dt = 1.0 / 60.0;
+	FMotion M;
+	double Clear = 5.0, Way = 0.0, Hardest = 0.0;
+	auto Run = [&](double Throttle, double Side, double Turn, double Lift, double Seconds)
+	{
+		for (double T = 0.0; T < Seconds; T += Dt)
+		{
+			M = Vtol(M, Throttle, Side, Turn, Lift, false, Clear, 1600.0, Dt);
+			if (Clear < 10.0) Hardest = FMath::Min(Hardest, M.Up);
+			Clear = FMath::Max(0.0, Clear + M.Up * Dt);
+			Way += FMath::Abs(M.Ahead) * Dt;
+		}
+	};
+	Run(0.0, 0.0, 0.0, 0.0, 2.0);
+	TestTrue(TEXT("stands on its legs until told otherwise"), Clear < 7.0 && FMath::Abs(M.Up) < 25.0);
+	Run(0.0, 0.0, 0.0, 1.0, 3.0);
+	TestTrue(FString::Printf(TEXT("goes straight up (%.0f cm)"), Clear), Clear > 3000.0 && FMath::Abs(M.Ahead) < 1.0 && FMath::Abs(M.Aside) < 1.0);
+	Run(0.0, 0.0, 0.0, 0.0, 3.0);
+	const double Held = Clear;
+	Run(0.0, 0.0, 0.0, 0.0, 20.0);
+	TestTrue(FString::Printf(TEXT("holds its height (%.2f cm lost)"), Held - Clear), FMath::Abs(Held - Clear) < 5.0);
+	Run(1.0, 0.0, 0.0, 0.0, 6.0);
+	TestTrue(FString::Printf(TEXT("goes ahead at 80 km/h (%.0f)"), M.Ahead), M.Ahead > 2050.0 && M.Ahead < 2250.0);
+	Run(0.0, 1.0, 0.0, 0.0, 6.0);
+	TestTrue(FString::Printf(TEXT("slides to its right without turning (%.0f, %.0f)"), M.Aside, M.Ahead), M.Aside > 1400.0 && FMath::Abs(M.Ahead) < 40.0 && FMath::Abs(M.Yaw) < 0.001);
+	Run(-1.0, 0.0, 0.0, 0.0, 6.0);
+	TestTrue(TEXT("backs"), M.Ahead < -1200.0);
+	Run(0.0, 0.0, 0.0, 0.0, 6.0);
+	Way = 0.0;
+	Run(0.0, 0.0, 1.0, 0.0, 6.0);
+	TestTrue(FString::Printf(TEXT("turns on the spot (%.1f cm)"), Way), Way < 10.0 && M.Yaw > 1.2);
+	Run(0.0, 0.0, 0.0, 0.0, 2.0);
+	Hardest = 0.0;
+	Run(0.0, 0.0, 0.0, -1.0, 25.0);
+	TestTrue(FString::Printf(TEXT("sets down softly (%.0f cm/s, %.1f cm)"), Hardest, Clear), Clear < 7.0 && Hardest > -110.0);
+	Run(1.0, 0.0, 0.0, 0.0, 3.0);
+	TestTrue(FString::Printf(TEXT("told to go, it lifts to walk height first (%.0f cm)"), Clear), Clear > 60.0 && Clear < 160.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetHandlingSixTest, "CodexMCPTest.Handling.SixAxes", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetHandlingSixTest::RunTest(const FString&)
+{
+	using namespace PlanetHandling;
+	constexpr double Dt = 1.0 / 60.0;
+	for (int32 Axis = 0; Axis < 3; ++Axis)
+	{
+		for (const double Side : { -1.0, 1.0 })
+		{
+			FVector Asked = FVector::ZeroVector, Way = FVector::ZeroVector, Rates = FVector::ZeroVector;
+			Asked[Axis] = Side;
+			for (double T = 0.0; T < 8.0; T += Dt) { Way = Thrust(Way, Asked, false, 1.0, Dt); Rates = Spin(Rates, Asked, Dt); }
+			const int32 Other = (Axis + 1) % 3, Third = (Axis + 2) % 3;
+			TestTrue(FString::Printf(TEXT("axis %d answers alone (%s; %s)"), Axis, *Way.ToString(), *Rates.ToString()),
+				Way[Axis] * Side > 1300.0 && Rates[Axis] * Side > 0.8 && Way[Other] == 0.0 && Way[Third] == 0.0 && Rates[Other] == 0.0 && Rates[Third] == 0.0);
+			for (double T = 0.0; T < 8.0; T += Dt) { Way = Thrust(Way, FVector::ZeroVector, false, 1.0, Dt); Rates = Spin(Rates, FVector::ZeroVector, Dt); }
+			TestTrue(TEXT("and stops, hands off"), Way.Size() < 5.0 && Rates.Size() < 0.001);
+		}
+	}
+	FVector Fast = FVector::ZeroVector;
+	for (double T = 0.0; T < 8.0; T += Dt) Fast = Thrust(Fast, FVector(1.0, 0.0, 0.0), true, 1.0, Dt);
+	TestTrue(TEXT("twice as fast with the burner"), Fast.X > 6800.0 && Fast.X < 7100.0);
+
+	FVector2D Stick = FVector2D::ZeroVector;
+	for (int32 i = 0; i < 30; ++i) Stick = MouseStick(Stick, FVector2D(5.0, 0.0), Dt);
+	TestTrue(TEXT("the mouse pushes the stick to its stop, not past it"), Stick.X > 0.9 && Stick.X <= 1.0);
+	for (int32 i = 0; i < 120; ++i) Stick = MouseStick(Stick, FVector2D::ZeroVector, Dt);
+	TestTrue(TEXT("left alone it comes back"), Stick.Size() < 0.01);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetHandlingBurnTest, "CodexMCPTest.Handling.Burn", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetHandlingBurnTest::RunTest(const FString&)
+{
+	using namespace PlanetHandling;
+	const FBurn Off = Burn(false, 1.0, 1.0, 1.0, true);
+	TestTrue(TEXT("parked: dark"), Off.Nacelle + Off.Main + Off.Belly + Off.After == 0.0);
+	const FBurn Idle = Burn(true, 0.0, 0.0, 0.0, false), Cruise = Burn(true, 0.0, 1.0, 0.0, false), Full = Burn(true, 0.0, 1.0, 0.0, true);
+	TestTrue(TEXT("idle: a glow"), Idle.Main > 0.0 && Idle.Main < 0.2 && Idle.Nacelle < 0.2 && Idle.Belly == 0.0);
+	TestTrue(TEXT("pushing: jets at the tail, none under the belly"), Cruise.Main > 0.6 && Cruise.Nacelle > 0.6 && Cruise.Belly == 0.0 && Cruise.After == 0.0);
+	TestTrue(TEXT("boosting: the afterburner"), Full.After > 0.9);
+	const FBurn Hover = Burn(true, 1.0, 0.0, 0.0, false), Rise = Burn(true, 1.0, 0.0, 1.0, false);
+	TestTrue(TEXT("VTOL: held up from below, more to climb"), Hover.Belly > 0.2 && Rise.Belly > Hover.Belly && Rise.Nacelle > Hover.Nacelle && Hover.Main < 0.2);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetHandlingModesTest, "CodexMCPTest.Handling.Modes", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FPlanetHandlingModesTest::RunTest(const FString&)
 {
 	using namespace PlanetHandling;
-	TestTrue(TEXT("engines down to hover, back to cruise or ride the cushion"), WantedTilt(true, 0.0) == 1.0 && WantedTilt(true, 4000.0) == 0.0 && WantedTilt(false, 0.0) == 0.0);
+	TestTrue(TEXT("engines down to hover, back to cruise, leaning into the way in VTOL"), WantedTilt(true, 0.0) == 1.0 && WantedTilt(true, 4000.0) == 0.0 && WantedTilt(false, 0.0) == 1.0 && WantedTilt(false, 4000.0) > 0.6);
 	TestTrue(TEXT("legs out to land, in to fly"), WantsGear(true, 0.0, 200.0) && !WantsGear(true, 0.0, 2000.0) && !WantsGear(true, 3000.0, 200.0) && WantsGear(false, 0.0, 0.0));
 	TestTrue(TEXT("flaps out when slow"), WantedFlaps(1200.0, 1200.0) == 1.0 && WantedFlaps(4000.0, 1200.0) == 0.0);
 

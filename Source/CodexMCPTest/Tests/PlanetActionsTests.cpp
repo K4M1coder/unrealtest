@@ -16,7 +16,7 @@ bool FPlanetActionsTest::RunTest(const FString&)
 	PlanetKeys::Force(1);
 
 	UsePad(false);
-	for (const EPlace Place : { EPlace::Foot, EPlace::Water, EPlace::Road, EPlace::Air, EPlace::Space })
+	for (const EPlace Place : { EPlace::Foot, EPlace::Water, EPlace::Road, EPlace::Air, EPlace::Space, EPlace::Vtol, EPlace::Ship })
 	{
 		PlanetKeys::Force(2);
 		TestTrue(TEXT("QWERTY movement"), HelpText(Place).StartsWith(TEXT("W A S D")));
@@ -38,11 +38,12 @@ bool FPlanetActionsTest::RunTest(const FString&)
 	PlanetKeys::Rebind(EKeys::E, EKeys::J);
 	TestTrue(TEXT("a key the player moved shows at its new place"), HelpText(EPlace::Foot).Contains(TEXT("J  monter")));
 
+	TestTrue(TEXT("the ship's help says how to roll"), HelpText(EPlace::Ship).Contains(Label(EAct::RollLeft) + TEXT("  roulis à gauche")) && !HelpText(EPlace::Vtol).Contains(TEXT("roulis")));
 	UsePad(true);
 	TestEqual(TEXT("with the pad in hand, its button"), Label(EAct::Use), FString(TEXT("Y")));
 	TestNotEqual(TEXT("moving the stick and pressing it are told apart"), Label(EAct::Run), FString(TEXT("Stick gauche")));
 	TestFalse(TEXT("nothing is said of what the pad cannot do"), HelpText(EPlace::Foot).Contains(TEXT("nouvelle planète")));
-	PlanetKeys::Rebind(EKeys::Gamepad_FaceButton_Top, EKeys::Gamepad_FaceButton_Left);
+	PlanetKeys::Rebind(EKeys::Gamepad_FaceButton_Top, EKeys::Gamepad_FaceButton_Left);   // the mode button's, on purpose
 	TestEqual(TEXT("pad buttons move too"), Label(EAct::Use), FString(TEXT("X")));
 	TestTrue(TEXT("and are kept"), PlanetKeys::SaveBindings().Contains(TEXT("Gamepad_FaceButton_Top=Gamepad_FaceButton_Left")));
 

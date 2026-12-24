@@ -117,8 +117,10 @@ def scenario():
         while not craft.is_cosmic() and time.perf_counter() - t0 < 60.0:
             sim(V(0, 0), True, False, False, False, False)
             yield 0.2
-        sim(V(0, 0), True, False, False, False, False)   # nose up
+        sim(V(0, 0), False, False, False, False, False)
+        unreal.PlanetInput.simulate_turn(0.0, 1.0, 0.0)   # nose up
         yield 1.6
+        unreal.PlanetInput.simulate_turn(0.0, 0.0, 0.0)
         sim(V(1, 0), False, False, True, False, False)
         yield 12.0
         sim(V(0, 0), False, False, False, False, False)

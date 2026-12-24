@@ -7,12 +7,15 @@
 #include "PlanetWood.h"
 #include "ProceduralPlanet.h"
 #include "Camera/CameraComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "InputCoreTypes.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "PlanetKeys.h"
 
 APlanetCraft::APlanetCraft()
 {
@@ -89,7 +92,107 @@ void APlanetCraft::Setup(AProceduralPlanet* InPlanet, EPlanetCraftKind InKind, U
 			Lamp->RegisterComponent();
 		}
 	}
+	if (Kind == EPlanetCraftKind::Hybrid) BuildJets();
 	Planet->AddRider(this);
+}
+
+namespace
+{
+	/** Outlets of SM_Hybrid as build_craft.py draws them: part that carries it (-1: the body), place, way out, radius, length at full power, cm. */
+	struct FOutlet { int32 On; FVector Place, Way; double Radius, Length; };
+	const FOutlet ShipOutlets[] = {
+		{ 0, FVector(-58.0, 0.0, 0.0), FVector(-1.0, 0.0, 0.0), 25.0, 230.0 }, { 1, FVector(-58.0, 0.0, 0.0), FVector(-1.0, 0.0, 0.0), 25.0, 230.0 },
+		{ -1, FVector(-290.0, 0.0, 84.0), FVector(-1.0, 0.0, 0.0), 24.0, 420.0 },
+		{ -1, FVector(-106.0, -34.0, 33.0), FVector(0.0, 0.0, -1.0), 13.0, 95.0 }, { -1, FVector(-106.0, 34.0, 33.0), FVector(0.0, 0.0, -1.0), 13.0, 95.0 },
+		{ -1, FVector(174.0, -34.0, 33.0), FVector(0.0, 0.0, -1.0), 13.0, 95.0 }, { -1, FVector(174.0, 34.0, 33.0), FVector(0.0, 0.0, -1.0), 13.0, 95.0 } };
+	double PowerOf(int32 Outlet, const PlanetHandling::FBurn& Burn) { return Outlet < 2 ? Burn.Nacelle : Outlet == 2 ? Burn.Main : Burn.Belly; }
+	double AfterOf(int32 Outlet, const PlanetHandling::FBurn& Burn) { return Outlet < 3 ? Burn.After : 0.0; }
+}
+
+void APlanetCraft::BuildJets()
+{
+	UStaticMesh* Volume = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	UMaterialInterface* Skin = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_PlasmaJet.M_PlasmaJet"));
+	if (!Volume || !Skin) return;
+	for (const FOutlet& Outlet : ShipOutlets)
+	{
+		USceneComponent* On = Parts.IsValidIndex(Outlet.On) ? static_cast<USceneComponent*>(Parts[Outlet.On].Get()) : Body.Get();
+		UStaticMeshComponent* Jet = NewObject<UStaticMeshComponent>(this);
+		Jet->SetStaticMesh(Volume);
+		Jet->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Jet->SetCastShadow(false);
+		Jet->SetupAttachment(On);
+		Jet->SetVisibility(false);
+		Jet->RegisterComponent();
+		UMaterialInstanceDynamic* Own = UMaterialInstanceDynamic::Create(Skin, this);
+		Jet->SetMaterial(0, Own);
+		Jets.Add(Jet);
+		JetSkins.Add(Own);
+		// The two engines and the tail throw light around them; the small ones do not.
+		UPointLightComponent* Light = nullptr;
+		if (JetLights.Num() < 3)
+		{
+			Light = NewObject<UPointLightComponent>(this);
+			Light->SetupAttachment(On);
+			Light->SetRelativeLocation(Outlet.Place + Outlet.Way * 60.0);
+			Light->SetIntensityUnits(ELightUnits::Candelas);
+			Light->SetLightColor(FLinearColor(0.35f, 0.55f, 1.f));
+			Light->SetAttenuationRadius(1600.f);
+			Light->SetCastShadows(false);
+			Light->SetVisibility(false);
+			Light->RegisterComponent();
+			JetLights.Add(Light);
+		}
+	}
+}
+
+void APlanetCraft::TickJets(float Dt)
+{
+	if (Jets.IsEmpty()) return;
+	const PlanetHandling::FBurn Want = PlanetHandling::Burn(bDriven, Controls.Tilt, Controls.Throttle, Controls.Lift, bBoosting);
+	// They light up at once and die down a little slower.
+	for (const auto& [Now, To] : { TPair<double*, double>(&Burning.Nacelle, Want.Nacelle), TPair<double*, double>(&Burning.Main, Want.Main),
+		TPair<double*, double>(&Burning.Belly, Want.Belly), TPair<double*, double>(&Burning.After, Want.After) })
+	{
+		*Now = FMath::FInterpTo(*Now, To, Dt, To > *Now ? 9.f : 5.f);
+	}
+	for (int32 i = 0; i < Jets.Num(); ++i)
+	{
+		const FOutlet& Outlet = ShipOutlets[i];
+		const double Power = PowerOf(i, Burning), After = AfterOf(i, Burning);
+		const bool bLit = Power > 0.02;
+		Jets[i]->SetVisibility(bLit);
+		if (JetLights.IsValidIndex(i))
+		{
+			JetLights[i]->SetVisibility(bLit);
+			JetLights[i]->SetIntensity(float(5.0 * Power * (1.0 + 2.0 * After)));
+		}
+		if (!bLit) continue;
+		// The cylinder of the engine is 1 m high and 1 m wide, along Z; the jet starts just inside the outlet.
+		const double Long = Outlet.Length * (0.12 + 0.88 * Power) * (1.0 + 0.9 * After), Wide = Outlet.Radius * (1.25 + 0.25 * After);
+		Jets[i]->SetRelativeTransform(FTransform(FRotationMatrix::MakeFromZ(Outlet.Way).ToQuat(), Outlet.Place + Outlet.Way * (Long * 0.5), FVector(Wide / 50.0, Wide / 50.0, Long / 100.0)));
+		JetSkins[i]->SetScalarParameterValue(TEXT("Power"), float(Power));
+		JetSkins[i]->SetScalarParameterValue(TEXT("After"), float(After));
+		JetSkins[i]->SetScalarParameterValue(TEXT("Slim"), float(Long / Wide));
+	}
+}
+
+void APlanetCraft::GetJets(TArray<FJet>& Out) const
+{
+	for (int32 i = 0; i < Jets.Num(); ++i)
+	{
+		const FOutlet& Outlet = ShipOutlets[i];
+		const FTransform On = Jets[i]->GetAttachParent()->GetComponentTransform();
+		Out.Add({ On.TransformPosition(Outlet.Place), On.TransformVectorNoScale(Outlet.Way), PowerOf(i, Burning), AfterOf(i, Burning) });
+	}
+}
+
+TArray<float> APlanetCraft::GetBurn() const
+{
+	TArray<float> Out;
+	for (int32 i = 0; i < Jets.Num(); ++i) Out.Add(float(PowerOf(i, Burning)));
+	Out.Add(float(Burning.After));
+	return Out;
 }
 
 bool APlanetCraft::FindSeat(FVector& Seat) const
@@ -200,6 +303,7 @@ void APlanetCraft::TurnParts(float Dt)
 		}
 		Parts[i]->SetRelativeLocationAndRotation(Place, PlanetFleet::Turn(Part, Controls, PartAngles[i]));
 	}
+	TickJets(Dt);
 }
 
 void APlanetCraft::Park()
@@ -239,6 +343,8 @@ void APlanetCraft::Park()
 	Speed = Bank = Climb = Yawing = Steering = Tank = Slide = Nose = FootDown = 0.0;
 	UpsetYaw = UpsetRoll = 0.0;
 	Motion = PlanetHandling::FMotion();
+	Rates = FVector::ZeroVector;
+	bAloft = false;
 }
 
 void APlanetCraft::SetDriven(bool bNewDriven)
@@ -351,7 +457,7 @@ FVector APlanetCraft::Framed(const FVector& Lag, const FQuat& View, double Arm)
 	// Straight through at first, then less and less: no edge to be felt.
 	const auto Soft = [](double Value, double Limit) { return Limit * FMath::Tanh(Value / Limit); };
 	const FVector In = View.UnrotateVector(Lag);
-	return View.RotateVector(FVector(In.X > 0.0 ? Soft(In.X, 0.25 * Arm) : In.X, Soft(In.Y, 0.18 * Arm), Soft(In.Z, 0.15 * Arm)));
+	return View.RotateVector(FVector(Soft(In.X, (In.X > 0.0 ? 0.25 : 1.0) * Arm), Soft(In.Y, 0.18 * Arm), Soft(In.Z, 0.15 * Arm)));
 }
 
 FVector APlanetCraft::Trail(const FVector& Offset, const FVector& Velocity, double Dt)
@@ -388,14 +494,17 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	if (In.bModePressed && Kind != EPlanetCraftKind::Hybrid) SetLights(!bLights);
 	// What the hands do; each way of moving says below what the rest does.
 	auto Ease = [Dt](double& Value, double To, float Rate) { Value = FMath::FInterpTo(Value, To, Dt, Rate); };
-	Ease(Controls.Throttle, In.Move.X, 6.f);
-	Ease(Controls.Lift, In.Lift, 5.f);
-	if (Kind != EPlanetCraftKind::Plane)
+	// On course the ship works its own controls: up at full power out of the air, then as TickCosmic says.
+	const bool bByItself = Course != INDEX_NONE && !bCosmic;
+	if (!bCosmic) Ease(Controls.Throttle, In.Move.X, 6.f);
+	Ease(Controls.Lift, bByItself ? 1.0 : In.Lift, 5.f);
+	if (Kind != EPlanetCraftKind::Plane && Kind != EPlanetCraftKind::Hybrid)
 	{
 		Ease(Controls.Roll, In.Move.Y, 6.f);
 		Ease(Controls.Yaw, In.Move.Y, 5.f);
 		Ease(Controls.Pitch, Kind == EPlanetCraftKind::Submarine ? In.Lift : -In.Move.X, 5.f);
 	}
+	bBoosting = In.bBoost || bByItself;
 	if (bCosmic)
 	{
 		Controls.Tilt = FMath::FInterpConstantTo(Controls.Tilt, 0.0, Dt, 0.8f);
@@ -409,7 +518,7 @@ void APlanetCraft::Tick(float DeltaSeconds)
 		if (!In.Move.IsNearlyZero() || In.Lift != 0.0 || Kind != EPlanetCraftKind::Hybrid) Course = INDEX_NONE;
 		else
 		{
-			bFlying = true;
+			bFlying = false;
 			In.Lift = 1.0;
 			In.bBoost = true;
 		}
@@ -436,18 +545,49 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	const double Clearance = Altitude - Keel - Surface;
 	const bool bOverWater = Ground < WaterTop - 30.0;
 
-	FVector Heading = FVector::VectorPlaneProject(GetActorForwardVector(), Up).GetSafeNormal();
+	// Standing on its tail, a ship heads where its belly looks.
+	const double Upright = FVector::DotProduct(GetActorForwardVector(), Up);
+	FVector Heading = FVector::VectorPlaneProject(FMath::Abs(Upright) > 0.98 ? GetActorUpVector() * -FMath::Sign(Upright) : GetActorForwardVector(), Up).GetSafeNormal();
 	if (Heading.IsNearlyZero()) Heading = FVector::ForwardVector;
 	const FVector Velocity = Body->GetPhysicsLinearVelocity();
 	double Vertical = FVector::DotProduct(Velocity, Up);
 
-	double TargetSpeed = 0.0, Accel = 600.0, TurnRate = 45.0, Pitch = 0.0, Roll = 0.0;
+	double TargetSpeed = 0.0, Accel = 600.0, Pitch = 0.0, Roll = 0.0;
 	FVector Stream = FVector::ZeroVector;
 	bool bOwnWay = false;   // its own model says how fast it goes and turns
 
 	if (Kind == EPlanetCraftKind::Hybrid && In.bModePressed)
 	{
+		// Whatever its way and its stance, the other mode takes over from there.
 		bFlying = !bFlying;
+		Rates = FVector::ZeroVector;
+		const FVector Side = FVector::CrossProduct(Up, Heading);
+		Speed = FVector::DotProduct(Velocity, Heading);
+		Motion = PlanetHandling::FMotion();
+		Motion.Aside = FVector::DotProduct(Velocity, Side);
+		const FRotator Stance = (FRotationMatrix::MakeFromZX(Up, Heading).ToQuat().Inverse() * GetActorQuat()).Rotator();
+		Motion.Pitch = FMath::DegreesToRadians(Stance.Pitch);
+		Motion.Roll = FMath::DegreesToRadians(Stance.Roll);
+	}
+	if (Kind == EPlanetCraftKind::Hybrid)
+	{
+		bAloft = Clearance > 30.0;
+		// Out of the air and of the pull of the ground: from here it travels between worlds.
+		if (Planet->Systems && Altitude - Planet->SpaceBase() > PlanetMoves::ZeroGAltitude)
+		{
+			bCosmic = bFlying = true;
+			Planet->bAdrift = true;
+			Drift = Velocity;
+			Speed = FVector::DotProduct(Velocity, GetActorForwardVector());
+			Motion.Aside = FVector::DotProduct(Velocity, GetActorRightVector());
+			Motion.Up = FVector::DotProduct(Velocity, GetActorUpVector());
+			return;
+		}
+		if (bFlying)
+		{
+			TickSix(In, PC, Dt);
+			return;
+		}
 	}
 
 	switch (Kind)
@@ -480,28 +620,21 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	}
 	case EPlanetCraftKind::Hybrid:
 	{
-		// Above the start of space it speeds up with height: orbit and back in a minute or two (D7).
-		const double Scale = bFlying ? PlanetMoves::ClimbScale(Altitude - Planet->SpaceBase() - PlanetMoves::SpaceAltitude) : 1.0;
-		TargetSpeed = Throttle * (bFlying ? (bBoost ? 7000.0 : 3500.0) * Scale : (bBoost ? 3200.0 : 1800.0));
-		Accel = bFlying ? 1800.0 * Scale : 1100.0;
-		TurnRate = 70.0;
-		if (bFlying)
-		{
-			Vertical = FMath::FInterpTo(Vertical, Lift * FMath::Max(1600.0 * Scale, PlanetMoves::LiftSpeed(Clearance)), Dt, 3.f);
-			Pitch = -Throttle * 6.0;
-		}
-		else
-		{
-			// Ride height spring over ground or water.
-			Vertical = FMath::FInterpTo(Vertical, (90.0 - Clearance) * 3.5 + Lift * 500.0, Dt, 8.f);
-			Pitch = Throttle * 2.0;
-		}
-		Roll = Steer * FMath::Clamp(Speed / 1800.0, -1.0, 1.0) * (bFlying ? 24.0 : 12.0);
-		Controls.Tilt = FMath::FInterpConstantTo(Controls.Tilt, PlanetHandling::WantedTilt(bFlying, Speed), Dt, 0.9f);
-		Controls.Gear = FMath::FInterpConstantTo(Controls.Gear, PlanetHandling::WantsGear(bFlying, Speed, Clearance) ? 1.0 : 0.0, Dt, 0.8f);
-		// On its cushion nothing holds it sideways; in the air its wings do, more and more. Far up it goes too fast to skid.
-		Motion.Aside = Scale > 1.5 ? 0.0 : PlanetHandling::Skid(Motion.Aside, Motion.Yaw, Speed, bFlying ? 2.0 + 2.5 * (1.0 - Controls.Tilt) : 1.1, Dt);
-		Motion.Yaw = FMath::FInterpTo(Motion.Yaw, FMath::DegreesToRadians(Steer * TurnRate * (Speed < -10.0 ? -1.0 : 1.0)), Dt, bFlying ? 3.5f : 2.5f);
+		// VTOL. Above the start of space it climbs faster with height: orbit and back in a minute or two (D7).
+		const double Scale = PlanetMoves::ClimbScale(Altitude - Planet->SpaceBase() - PlanetMoves::SpaceAltitude);
+		bOwnWay = true;
+		Motion.Ahead = Speed;
+		Motion.Up = Vertical;
+		const FVector Turning = Course == INDEX_NONE ? ShipTurn(In, PC, Dt) : FVector::ZeroVector;
+		Motion = PlanetHandling::Vtol(Motion, Throttle, Steer, Turning.X, Lift, bBoost, Clearance, FMath::Max(1600.0 * Scale, PlanetMoves::LiftSpeed(Clearance)), Dt);
+		Vertical = Motion.Up;
+		Pitch = FMath::RadiansToDegrees(Motion.Pitch);
+		Roll = FMath::RadiansToDegrees(Motion.Roll);
+		Ease(Controls.Yaw, Turning.X, 5.f);
+		Ease(Controls.Roll, Steer, 5.f);
+		Ease(Controls.Pitch, -Throttle, 5.f);
+		Controls.Tilt = FMath::FInterpConstantTo(Controls.Tilt, PlanetHandling::WantedTilt(false, Speed), Dt, 0.9f);
+		Controls.Gear = FMath::FInterpConstantTo(Controls.Gear, PlanetHandling::WantsGear(false, Speed, Clearance) ? 1.0 : 0.0, Dt, 0.8f);
 		break;
 	}
 	case EPlanetCraftKind::Helicopter:
@@ -546,18 +679,7 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	}
 
 	Speed = bOwnWay ? Motion.Ahead : FMath::FInterpConstantTo(Speed, TargetSpeed, Dt, Accel);
-	if (!bOwnWay && Kind != EPlanetCraftKind::Hybrid) Motion = PlanetHandling::FMotion();
-
-	// Out of the air and of the pull of the ground: from here it travels between worlds.
-	if (Kind == EPlanetCraftKind::Hybrid && bFlying && Planet->Systems && Altitude - Planet->SpaceBase() > PlanetMoves::ZeroGAltitude)
-	{
-		bCosmic = true;
-		Planet->bAdrift = true;
-		Drift = Velocity;
-		Speed = FMath::Max(0.0, FVector::DotProduct(Velocity, GetActorForwardVector()));
-		FreeLook = 10.0;
-		return;
-	}
+	if (!bOwnWay) Motion = PlanetHandling::FMotion();
 
 	// Never sink into terrain whose collision is not there yet.
 	if (Clearance < -40.0 && !((Kind == EPlanetCraftKind::Boat || Kind == EPlanetCraftKind::Submarine) && bOverWater))
@@ -583,9 +705,54 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	FVector Axis;
 	double Angle;
 	Delta.ToAxisAndAngle(Axis, Angle);
-	Body->SetPhysicsAngularVelocityInRadians(Axis * Angle * 6.0 + Up * Motion.Yaw + Upset(Up));
+	// Coming out of a loop into VTOL it rights itself, it does not snap.
+	Body->SetPhysicsAngularVelocityInRadians(Axis * FMath::Min(Angle * 6.0, 2.2) + Up * Motion.Yaw + Upset(Up));
 
-	TickCamera(PC, NewHeading, Dt, false);
+	TickCamera(PC, NewHeading, Dt, false, Kind == EPlanetCraftKind::Hybrid);
+}
+
+FVector APlanetCraft::ShipTurn(const FPlanetIntent& In, APlayerController* PC, float Dt)
+{
+	float MouseX = 0.f, MouseY = 0.f;
+	// The right button gives the mouse back to the eyes.
+	if (!PC->IsInputKeyDown(EKeys::RightMouseButton)) PC->GetInputMouseDelta(MouseX, MouseY);
+	MouseStick = PlanetHandling::MouseStick(MouseStick, FVector2D(MouseX, MouseY) * PlanetKeys::LookScale(false), Dt);
+	return FVector(FMath::Clamp(In.Turn.X + MouseStick.X, -1.0, 1.0), FMath::Clamp(In.Turn.Y + MouseStick.Y, -1.0, 1.0), In.Turn.Z);
+}
+
+void APlanetCraft::TickSix(const FPlanetIntent& In, APlayerController* PC, float Dt)
+{
+	const FVector Up = Planet->UpAt(GetActorLocation());
+	const double Altitude = Planet->AltitudeAt(GetActorLocation());
+	const double Clearance = Altitude - Keel - FMath::Max(Planet->WaterLevelAt(GetActorLocation()), Planet->GroundAt(GetActorLocation()));
+	const FQuat Stance = GetActorQuat();
+	const double Scale = PlanetMoves::ClimbScale(Altitude - Planet->SpaceBase() - PlanetMoves::SpaceAltitude);
+
+	// Its own way, as physics left it: what stopped it has stopped it.
+	const FVector Way = PlanetHandling::Thrust(Stance.UnrotateVector(Body->GetPhysicsLinearVelocity()), FVector(In.Move.X, In.Move.Y, In.Lift), In.bBoost,
+		// Faster with room under it, as between worlds.
+		FMath::Max(Scale, FMath::Min(PlanetMoves::LiftSpeed(Clearance) / 1600.0, 6.0)), Dt);
+	Speed = Way.X;
+	Motion.Ahead = Way.X;
+	Motion.Aside = Way.Y;
+	Motion.Up = Way.Z;
+	FVector Velocity = Stance.RotateVector(Way);
+	// The ground is not to be flown into, even where its collision is not there yet.
+	const double Down = FVector::DotProduct(Velocity, Up), Least = Clearance < 100.0 ? FMath::Min((40.0 - Clearance) * 3.0, 600.0) : -TNumericLimits<double>::Max();
+	if (Down < Least) Velocity += Up * (Least - Down);
+	if (Clearance < -40.0) SetActorLocation(GetActorLocation() - Up * (Clearance - 10.0), false, nullptr, ETeleportType::TeleportPhysics);
+	Body->SetPhysicsLinearVelocity(Velocity);
+
+	const FVector Turning = ShipTurn(In, PC, Dt);
+	Rates = PlanetHandling::Spin(Rates, Turning, Dt);
+	Body->SetPhysicsAngularVelocityInRadians(GetActorUpVector() * Rates.X - GetActorRightVector() * Rates.Y - GetActorForwardVector() * Rates.Z + Upset(GetActorUpVector()));
+
+	Controls.Yaw = FMath::FInterpTo(Controls.Yaw, Turning.X, Dt, 5.f);
+	Controls.Pitch = FMath::FInterpTo(Controls.Pitch, Turning.Y, Dt, 5.f);
+	Controls.Roll = FMath::FInterpTo(Controls.Roll, Turning.Z, Dt, 5.f);
+	Controls.Tilt = FMath::FInterpConstantTo(Controls.Tilt, PlanetHandling::WantedTilt(true, Speed), Dt, 0.9f);
+	Controls.Gear = FMath::FInterpConstantTo(Controls.Gear, PlanetHandling::WantsGear(true, Speed, Clearance) ? 1.0 : 0.0, Dt, 0.8f);
+	TickCamera(PC, GetActorForwardVector(), Dt, true, true);
 }
 
 void APlanetCraft::TickRoad(const FPlanetIntent& In, APlayerController* PC, float Dt)
@@ -688,6 +855,7 @@ void APlanetCraft::LeaveCosmic()
 	Drift = Turn.RotateVector(Drift).GetClampedToMaxSize(PlanetNav::SlowSpeed);
 	const FVector Up = Planet->UpAt(GetActorLocation());
 	Speed = FVector::DotProduct(Drift, FVector::VectorPlaneProject(GetActorForwardVector(), Up).GetSafeNormal());
+	Motion = PlanetHandling::FMotion();
 	if (Body->IsSimulatingPhysics()) Body->SetPhysicsLinearVelocity(Drift);
 }
 
@@ -710,16 +878,24 @@ void APlanetCraft::TickCosmic(const FPlanetIntent& In, APlayerController* PC, fl
 	const double Above = Planet->AltitudeAt(Location) - Planet->SpaceBase() - PlanetMoves::SpaceAltitude;
 	if (Above < 5000.0)
 	{
-		if (Course == Space.GetReference()) Course = INDEX_NONE;
+		// Brought here by itself, it stops upright on its downward engines; flown here, it is flown on.
+		if (Course == Space.GetReference())
+		{
+			Course = INDEX_NONE;
+			bFlying = false;
+		}
 		LeaveCosmic();
 		return;
 	}
-	if (!In.Move.IsNearlyZero() || In.Lift != 0.0) Course = INDEX_NONE;
+	const FVector Turning = ShipTurn(In, PC, Dt);
+	if (!In.Move.IsNearlyZero() || In.Lift != 0.0 || Turning.GetAbsMax() > 0.3) Course = INDEX_NONE;
 
 	const double Room = FMath::Min(Above - 5000.0, Space.RoomAround(Location));
 	const FVector Forward = GetActorForwardVector(), Right = GetActorRightVector(), Top = GetActorUpVector();
 	double Throttle = In.Move.X;
-	FVector Spin = Top * FMath::DegreesToRadians(In.Move.Y * 45.0) - Right * FMath::DegreesToRadians(In.Lift * 45.0);
+	double Side = In.Move.Y * 0.4, Rise = In.Lift * 0.4;
+	Rates = PlanetHandling::Spin(Rates, Course == INDEX_NONE ? Turning : FVector::ZeroVector, Dt);
+	FVector Spin = Top * Rates.X - Right * Rates.Y - Forward * Rates.Z;
 	if (Course != INDEX_NONE)
 	{
 		const FVector Centre = Planet->GetActorLocation();
@@ -740,31 +916,49 @@ void APlanetCraft::TickCosmic(const FPlanetIntent& In, APlayerController* PC, fl
 		Spin = Axis * FMath::Clamp(Angle * 2.5, 0.0, FMath::DegreesToRadians(70.0));
 		Throttle = FMath::Clamp((FVector::DotProduct(Forward, Way) - 0.9) * 12.0, 0.0, 1.0);
 	}
-	else if (FMath::IsNearlyZero(In.Move.Y))
-	{
-		// Near a world the wings come level with its horizon by themselves.
-		const FVector Up = Planet->UpAt(Location);
-		const FVector Level = FVector::VectorPlaneProject(Up, Forward);
-		if (Above < Planet->Radius * 2.0 && Level.Size() > 0.3) Spin += Forward * (FVector::DotProduct(FVector::CrossProduct(Top, Level.GetSafeNormal()), Forward) * 0.6);
-	}
 	Body->SetPhysicsAngularVelocityInRadians(Spin);
 
-	const double Wanted = Throttle * PlanetNav::TopSpeed(Room, In.bBoost || Course != INDEX_NONE);
+	const double Most = PlanetNav::TopSpeed(Room, In.bBoost || Course != INDEX_NONE);
 	// Quick to slow down: it must hold what the room allows at every moment.
-	Speed = FMath::Lerp(Speed, Wanted, 1.0 - FMath::Exp(-(FMath::Abs(Wanted) < FMath::Abs(Speed) ? 4.0 : 1.2) * Dt));
-	Drift = FMath::Lerp(Drift, Forward * Speed, 1.0 - FMath::Exp(-4.0 * Dt));
+	for (const auto& [Now, Asked] : { TPair<double*, double>(&Speed, Throttle), TPair<double*, double>(&Motion.Aside, Side), TPair<double*, double>(&Motion.Up, Rise) })
+	{
+		*Now = FMath::Lerp(*Now, Asked * Most, 1.0 - FMath::Exp(-(FMath::Abs(Asked * Most) < FMath::Abs(*Now) ? 4.0 : 1.2) * Dt));
+	}
+	bBoosting = In.bBoost || (Course != INDEX_NONE && Throttle > 0.9);
+	Controls.Throttle = FMath::FInterpTo(Controls.Throttle, Throttle, Dt, 6.f);
+	Controls.Yaw = FMath::FInterpTo(Controls.Yaw, Turning.X, Dt, 5.f);
+	Controls.Pitch = FMath::FInterpTo(Controls.Pitch, Turning.Y, Dt, 5.f);
+	Controls.Roll = FMath::FInterpTo(Controls.Roll, Turning.Z, Dt, 5.f);
+	Drift = FMath::Lerp(Drift, Forward * Speed + Right * Motion.Aside + Top * Motion.Up, 1.0 - FMath::Exp(-4.0 * Dt));
 	Drift = Drift.GetClampedToMaxSize(PlanetNav::TopSpeed(Room, true));
 	Body->SetPhysicsLinearVelocity(FVector::ZeroVector);
 	Planet->Slide(-Drift * Dt, this);
 	Camera->SetFieldOfView(FMath::FInterpTo(Camera->FieldOfView, float(90.0 + 14.0 * FMath::Clamp(FMath::Loge(FMath::Max(1.0, Drift.Size() / 1.0e6)) / 8.0, 0.0, 1.0)), Dt, 3.f));
-	TickCamera(PC, Forward, Dt, true);
+	TickCamera(PC, Forward, Dt, true, true);
 }
 
-void APlanetCraft::TickCamera(APlayerController* PC, const FVector& Heading, float Dt, bool bChase)
+void APlanetCraft::TickCamera(APlayerController* PC, const FVector& Heading, float Dt, bool bChase, bool bHeld)
 {
 	float MouseX = 0.f, MouseY = 0.f;
 	PC->GetInputMouseDelta(MouseX, MouseY);
-	const float PadX = PC->GetInputAnalogKeyState(EKeys::Gamepad_RightX), PadY = PC->GetInputAnalogKeyState(EKeys::Gamepad_RightY);
+	float PadX = PC->GetInputAnalogKeyState(EKeys::Gamepad_RightX), PadY = PC->GetInputAnalogKeyState(EKeys::Gamepad_RightY);
+	if (bHeld && PC->IsInputKeyDown(EKeys::RightMouseButton)) bChase = false, FreeLook = 0.0;
+	else if (bHeld)
+	{
+		// Yaw is the ship's; on six axes the nose is too.
+		MouseX = PadX = 0.f;
+		if (bChase)
+		{
+			MouseY = PadY = 0.f;
+			FreeLook = 10.0;
+		}
+		else
+		{
+			const FRotator Now = Boom->GetComponentRotation();
+			const double Off = FMath::FindDeltaAngleDegrees(Now.Yaw, Heading.Rotation().Yaw);
+			Boom->SetWorldRotation(FRotator(Now.Pitch, Now.Yaw + Off * (1.0 - FMath::Exp(-6.0 * Dt)), Now.Roll));
+		}
+	}
 	const bool bLooking = !FMath::IsNearlyZero(MouseX) || !FMath::IsNearlyZero(MouseY) || FMath::Abs(PadX) > 0.15f || FMath::Abs(PadY) > 0.15f;
 	FreeLook = bLooking ? 0.0 : FreeLook + Dt;
 
@@ -779,7 +973,7 @@ void APlanetCraft::TickCamera(APlayerController* PC, const FVector& Heading, flo
 	FRotator View = Boom->GetComponentRotation();
 	View.Yaw += MouseX * 2.5 + PadX * 120.0 * Dt;
 	View.Pitch = FMath::Clamp(View.Pitch + MouseY * 2.5 + PadY * 80.0 * Dt, -70.0, 40.0);
-	if (!bLooking && FMath::Abs(Speed) > 200.0)
+	if (!bLooking && !bHeld && FMath::Abs(Speed) > 200.0)
 	{
 		View.Yaw = FMath::FixedTurn(float(View.Yaw), float(Heading.Rotation().Yaw), float(60.0 * Dt));
 	}

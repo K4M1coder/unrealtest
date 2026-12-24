@@ -36,10 +36,35 @@ namespace PlanetHandling
 	/** The submarine: Tank -1 (full) .. 1 (blown) follows Lift slowly, the hull follows the tank. Depth of the pivot, Room under the keel. */
 	CODEXMCPTEST_API FMotion Dive(const FMotion& Now, double& Tank, double Throttle, double Steer, double Lift, bool bBoost, double Depth, double Room, double Dt);
 
+	/** The ship on its downward engines (R117): goes ahead, back and to both sides without turning, turns on the spot, climbs; hands off it
+	 *  stops and holds its place and its height. Asked to go while it stands, it lifts to walk height first; asked nothing near the ground it stays
+	 *  up, and sets down softly when told to go down. Climb is its best rate up here, cm/s. */
+	CODEXMCPTEST_API FMotion Vtol(const FMotion& Now, double Throttle, double Side, double Turn, double Lift, bool bBoost, double Clearance, double Climb, double Dt);
+	/** Height it keeps by itself when it moves close to the ground, cm. */
+	constexpr double WalkHeight = 100.0;
+
+	/** The ship on six axes: its way in its own frame (X ahead, Y right, Z up, cm/s) follows what is asked of each (-1..1) and stops when nothing is.
+	 *  Scale widens speeds and pushes alike, far up. */
+	CODEXMCPTEST_API FVector Thrust(const FVector& Now, const FVector& Asked, bool bBoost, double Scale, double Dt);
+	/** Its rates about its own axes, rad/s: X yaw to the right, Y nose up, Z roll to the right. Hands off it keeps its attitude, whatever that is. */
+	CODEXMCPTEST_API FVector Spin(const FVector& Now, const FVector& Asked, double Dt);
+	/** A mouse has no position: its moves push a stick that comes back to the middle by itself. */
+	CODEXMCPTEST_API FVector2D MouseStick(const FVector2D& Now, const FVector2D& Moved, double Dt);
+
+	/** What burns at each outlet of the ship, 0..1 (R118). Idle engines only glow. */
+	struct FBurn
+	{
+		double Nacelle = 0.0;   // the two engines that swing
+		double Main = 0.0;      // the nozzle at the tail
+		double Belly = 0.0;     // the four lift jets
+		double After = 0.0;     // afterburner of the main nozzle and of the engines
+	};
+	CODEXMCPTEST_API FBurn Burn(bool bDriven, double Tilt, double Throttle, double Lift, bool bBoost);
+
 	/** Sideways way of a machine nothing holds to the ground: what a turn leaves behind, and what rubs it off (1/s). */
 	CODEXMCPTEST_API double Skid(double Aside, double YawRate, double Ahead, double Hold, double Dt);
 
-	/** Where the engines of the hybrid point: 1 down to hover, 0 back to fly on its wings or ride its cushion. */
+	/** Where the engines of the hybrid point: 1 down (VTOL, or slow in flight), 0 back to fly fast. In VTOL they lean a little into the way. */
 	CODEXMCPTEST_API double WantedTilt(bool bFlying, double Ahead);
 	/** Its legs: out when slow and near the ground. */
 	CODEXMCPTEST_API bool WantsGear(bool bFlying, double Ahead, double Clearance);

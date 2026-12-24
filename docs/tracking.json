@@ -3861,10 +3861,24 @@
    "id": "T244",
    "milestone": "M4",
    "title": "Vaisseau : mode VTOL (décollage, stationnaire, translation, atterrissage, transition) et mode vol à six axes, dans l'air et dans l'espace (R117)",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "D7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
+  },
+  {
+   "id": "T245",
+   "milestone": "M4",
+   "title": "Vaisseau : traînée à la sortie des propulseurs, jet de plasma selon la poussée, postcombustion, lueur au ralenti (R118)",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "D10"
    ],
    "depends": [],
    "proof": "",

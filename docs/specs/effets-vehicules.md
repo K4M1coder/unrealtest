@@ -20,7 +20,7 @@ de sport attend son conducteur là où on l’a posée. Une rentrée se voit sur
 | Voitures (tout-terrain, sport) | poussière légère seulement si les roues patinent | panache aux roues arrière, avec la vitesse et le patinage | boue sombre projetée bas, aucune poussière | poudre blanche | gerbes aux roues | hors usage | rien | échappement discret, plus visible au froid |
 | Bateau | rien (échoué) | rien | rien | rien | sillage et embruns | sillage d’écume sur l’eau dès 1 m/s, embruns d’étrave dès 8 m/s | rien | hors-bord : l’écume du sillage |
 | Avion à hélice | souffle : rien | souffle de l’hélice : nuage derrière, même lent | souffle : gouttes et boue | souffle : poudre | souffle : embruns | idem | rien | hélice sans trace ; échappement discret au sol |
-| Hybride (sustentation) | rien | souffle sous la machine, près du sol | souffle : boue légère | souffle : poudre | souffle : bruine en couronne | idem | rien au-dessus de 6 m | lueur des tuyères quand il est piloté, aucune traînée |
+| Hybride (sustentation) | rien | souffle sous la machine, près du sol | souffle : boue légère | souffle : poudre | souffle : bruine en couronne | idem | rien au-dessus de 6 m | jets de plasma (T245), traînée au-delà de 43 km/h en poussée |
 
 Règles communes : rien n’est émis sans contact ni proximité (roue en l’air, véhicule à plus de 6 m) ; un véhicule
 garé n’émet rien ; poussière, boue, neige et eau ne se mélangent pas (un seul sol à la fois) ; une terre humide ne
@@ -65,3 +65,13 @@ véhicule sur plusieurs milieux, télémétrie du démarrage, rentrée d’un pe
 
 ## Hors périmètre
 Hélice qui tourne, cockpit, sons, traces d’écume persistantes au-delà de quelques secondes, vapeur en altitude.
+
+## Jets du vaisseau (R118, T245)
+
+- Sept sorties, celles du modèle : deux nacelles (le jet pivote avec elles), la tuyère arrière, quatre buses sous le ventre
+  (`ShipOutlets` dans `PlanetCraft.cpp`, à tenir d'accord avec `build_craft.py`).
+- Force : `PlanetHandling::Burn`, pure et testée (`Handling.Burn`). Éteint à l'arrêt, simple lueur au ralenti, nacelles et ventre en VTOL, tuyère et
+  nacelles en vol. Pleine puissance = postcombustion : jet deux fois plus long, nœuds de choc, bout orangé.
+- Matériau `M_PlasmaJet` (`build_jet.py`) : petit volume parcouru en 18 pas, lisible aussi de derrière. Trois lumières sans ombre.
+- Traînée de vapeur : part de l'extrémité des trois jets principaux, seulement en poussée, au-delà de 43 km/h et dans l'air. Avant, les éclats
+  naissaient à la queue, à 40 % de la largeur du fuselage, loin des nacelles.

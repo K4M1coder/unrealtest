@@ -10,10 +10,10 @@ namespace PlanetActions
 {
 	enum class EAct : uint8
 	{
-		Jump, Crouch, Run, Use, Mode, Course, View, Ragdoll, Outfit, Orbit, NewPlanet, Home, Info, Help, Menu, Rate, Sync, Count
+		Jump, Crouch, Run, Use, Mode, Course, View, Ragdoll, Outfit, Orbit, NewPlanet, Home, Info, Help, Menu, Rate, Sync, RollLeft, RollRight, Count
 	};
 
-	enum class EPlace : uint8 { Foot, Water, Road, Air, Space };
+	enum class EPlace : uint8 { Foot, Water, Road, Air, Space, Vtol, Ship };
 
 	/** Where the action sits by default: QWERTY place on the keyboard, button on the pad (invalid: none). */
 	CODEXMCPTEST_API FKey Default(EAct Act, bool bPad);

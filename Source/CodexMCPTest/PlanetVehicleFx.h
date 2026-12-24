@@ -28,6 +28,7 @@ namespace PlanetVehicleFx
 		bool bSlipping = false;
 		bool bDriven = false;
 		double TemperatureC = 15.0;
+		double Thrust = 0.0;         // of its jets, 0..1
 	};
 
 	/** Strength of each effect, 0 none to 1 full. */
@@ -42,7 +43,7 @@ namespace PlanetVehicleFx
 		float Mist = 0.f;     // blown off the water
 		float Exhaust = 0.f;
 		float Smoke = 0.f;    // of a wreck
-		float Jet = 0.f;      // glow of the thrusters, leaves nothing behind
+		float Trail = 0.f;    // vapour left behind by the jets of the ship (the jets themselves: APlanetCraft)
 	};
 
 	CODEXMCPTEST_API FEmission Emission(const FDrive& Drive);
@@ -107,6 +108,7 @@ private:
 		FVector Place;                          // world
 		PlanetVehicleFx::FEmission Emission;
 		bool bBow = false;
+		FVector Way = FVector::ZeroVector;      // of a jet, world
 	};
 
 	void Gather(TArray<FSource>& Sources);

@@ -176,3 +176,4 @@ cela demande une relecture (T139).
 | D160 | 118 | ajout | Partage du PC avec une autre session par un forum commun : lire, écrire OCCUPE puis LIBRE | R115 | F11 |
 | D161 | 119 | correction | En montant hors de l'atmosphère, le vaisseau sort de la caméra pendant une partie de l'ascension | R116 | D7, T243 |
 | D162 | 120 | ajout | Le vaisseau doit avoir un mode VTOL complet, pas un simple stationnaire, et un mode vol à six axes | R117 | D7, T244 |
+| D163 | 121 | correction | La traînée du vaisseau est mal placée ; les propulseurs doivent avoir un jet de plasma de combustion et de postcombustion, ou une lueur indicative | R118 | D10, T245 |

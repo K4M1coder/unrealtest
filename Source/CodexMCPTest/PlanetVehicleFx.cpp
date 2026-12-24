@@ -1,4 +1,5 @@
 #include "PlanetVehicleFx.h"
+#include "PlanetMoves.h"
 #include "PlanetCraft.h"
 #include "PlanetWaves.h"
 #include "ProceduralPlanet.h"
@@ -74,7 +75,8 @@ namespace PlanetVehicleFx
 		}
 		case EVehicle::Hybrid:
 		{
-			E.Jet = 0.35f + 0.65f * Ramp(Drive.Speed, 0.0, 3000.0);
+			// Hovering it only heats the air; fast and pushing it draws a line.
+			E.Trail = float(Drive.Thrust) * Ramp(Drive.Speed, 1200.0, 5000.0);
 			// It never touches: what matters is how close its downwash is.
 			if (Drive.ClearanceCm >= 600.0) break;
 			const float Near = 1.f - 0.6f * Ramp(Drive.ClearanceCm, 100.0, 600.0);
@@ -110,7 +112,7 @@ namespace
 	constexpr double Gravity = 980.0;
 
 	/** Specks per second at full strength, for one source. */
-	enum EEmitter { Dust, Mud, Powder, Splash, Wake, Bow, Mist, Exhaust, Jet, Smoke };
+	enum EEmitter { Dust, Mud, Powder, Splash, Wake, Bow, Mist, Exhaust, Trail, Smoke };
 }
 
 UPlanetVehicleFx::UPlanetVehicleFx()
@@ -136,8 +138,8 @@ int32 UPlanetVehicleFx::GetAlive() const
 
 FString UPlanetVehicleFx::Describe() const
 {
-	return FString::Printf(TEXT("dust=%.2f mud=%.2f powder=%.2f splash=%.2f wake=%.2f spray=%.2f mist=%.2f exhaust=%.2f jet=%.2f smoke=%.2f"),
-		Last.Dust, Last.Mud, Last.Powder, Last.Splash, Last.Wake, Last.Spray, Last.Mist, Last.Exhaust, Last.Jet, Last.Smoke);
+	return FString::Printf(TEXT("dust=%.2f mud=%.2f powder=%.2f splash=%.2f wake=%.2f spray=%.2f mist=%.2f exhaust=%.2f trail=%.2f smoke=%.2f"),
+		Last.Dust, Last.Mud, Last.Powder, Last.Splash, Last.Wake, Last.Spray, Last.Mist, Last.Exhaust, Last.Trail, Last.Smoke);
 }
 
 void UPlanetVehicleFx::Shed(const FVector& Place, const FVector& Velocity, double Spread, int32 Count)
@@ -203,8 +205,11 @@ void UPlanetVehicleFx::Gather(TArray<FSource>& Sources)
 		if (Craft->Kind == EPlanetCraftKind::Submarine) Drive.ClearanceCm = Surface - Planet->AltitudeAt(Pawn->GetActorLocation());   // its depth
 		Drive.bTouching = Drive.ClearanceCm < (Drive.Vehicle == EVehicle::Car ? 15.0 : Drive.Vehicle == EVehicle::Boat ? 90.0 : Drive.Vehicle == EVehicle::Plane ? 150.0 : 600.0);
 		Drive.Ground = Under(Pawn->GetActorLocation());
+		TArray<APlanetCraft::FJet> Jets;
+		// No air, nothing to condense.
+		if (Drive.bDriven && !Craft->IsCosmic() && Planet->AltitudeAt(Pawn->GetActorLocation()) - Planet->SpaceBase() < PlanetMoves::SpaceAltitude && Shape.AirShare > 0.05) Craft->GetJets(Jets);
+		for (const APlanetCraft::FJet& Jet : Jets) Drive.Thrust = FMath::Max(Drive.Thrust, Jet.Power);
 		FEmission E = Emission(Drive);
-		if (Craft->Kind == EPlanetCraftKind::Helicopter) E.Jet = 0.f;
 		if (Craft->Kind == EPlanetCraftKind::Bicycle || Craft->Kind == EPlanetCraftKind::Submarine) E.Exhaust = 0.f;
 
 		// Where each thing comes out, on the surface or at the tail.
@@ -220,19 +225,18 @@ void UPlanetVehicleFx::Gather(TArray<FSource>& Sources)
 		Tail.Emission.Exhaust = E.Exhaust;
 		Tail.Place = Here.TransformPosition(FVector(Drive.Vehicle == EVehicle::Plane ? High.X * 0.6 : Low.X, Low.Y * 0.1, Middle));
 		Sources.Add(Tail);
-		if (E.Jet > 0.f)
+		// From the outlets themselves, wherever the engines point: the two engines and the tail.
+		for (int32 i = 0; E.Trail > 0.f && i < Jets.Num() && i < 3; ++i)
 		{
-			for (double Side : { -0.4, 0.4 })
-			{
-				FSource Nozzle;
-				Nozzle.Emission.Jet = E.Jet;
-				Nozzle.Place = Here.TransformPosition(FVector(Low.X, Side * Bounds.BoxExtent.Y, Middle));
-				Sources.Add(Nozzle);
-			}
+			FSource Nozzle;
+			Nozzle.Emission.Trail = E.Trail * float(Jets[i].Power);
+			Nozzle.Way = Jets[i].Way;
+			Nozzle.Place = Jets[i].Place + Jets[i].Way * (150.0 + 300.0 * Jets[i].Power);
+			Sources.Add(Nozzle);
 		}
 		FSource Below;
 		Below.Emission = E;
-		Below.Emission.Exhaust = Below.Emission.Jet = Below.Emission.Spray = 0.f;
+		Below.Emission.Exhaust = Below.Emission.Trail = Below.Emission.Spray = 0.f;
 		if (Drive.Vehicle == EVehicle::Boat)
 		{
 			Below.Place = Down(FVector(Low.X, 0.0, 0.0));
@@ -439,17 +443,19 @@ void UPlanetVehicleFx::Throw(const FSource& Source, const FVector& Velocity, flo
 		K = Velocity * 0.6 - Forward * 120.0 + Up * 30.0 + Jitter(30.0);
 		S.Weight = -0.05f;
 	});
-	Emit(Jet, E.Jet, 160.f, [&](FSpeck& S, FVector& P, FVector& K)
+	// One puff every 2 m, or it would read as beads.
+	Emit(Trail, FMath::Min(1.f, E.Trail * 2.f), float(FMath::Clamp(Speed / 200.0, 30.0, 130.0)), [&](FSpeck& S, FVector& P, FVector& K)
 	{
-		// The flame at the nozzle: it moves with the machine and is gone at once.
-		P += Jitter(4.0);
-		K = Velocity - Forward * (250.0 + 350.0 * E.Jet) * (0.5 + Random.FRand());
-		S.Colour = FMath::Lerp(FLinearColor(0.15f, 0.35f, 1.f), FLinearColor(1.f, 0.45f, 0.08f), Random.FRand() * E.Jet);
-		S.Alpha = 0.8f;
-		S.Glow = 0.18f;
-		S.Life = 0.07f + 0.05f * Random.FRand();
-		S.Start = 22.f;
-		S.End = 6.f;
+		// Past the end of the flame it stays where it was left, thins out and spreads.
+		P += Jitter(8.0);
+		K = Source.Way * 300.0 + Jitter(30.0);
+		S.Colour = FLinearColor(0.78f, 0.83f, 0.9f);
+		S.Alpha = 0.15f + 0.35f * E.Trail;
+		S.Life = 1.6f + 0.8f * Random.FRand();
+		S.Start = 45.f;
+		S.End = 260.f;
+		S.Drag = 2.5f;
+		S.Weight = 0.f;
 	});
 }
 

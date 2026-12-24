@@ -61,9 +61,7 @@ def scenario():
     C.hooks.append(sample)
     C.results['start_agl_m'] = round(agl())
 
-    # Take off: F switches the hybrid to flight.
-    sim(V(0, 0), False, False, False, False, True)
-    yield 0.2
+    # Straight up on its downward engines.
     began = time.perf_counter()
     sim(V(0, 0), True, False, False, False, False)
     space = False
@@ -73,7 +71,12 @@ def scenario():
         if craft.is_cosmic() and not space:
             space = True
             C.results['space_entry_m'] = round(agl())
-            yield 1.8
+            # Six axes: nose up first, then push.
+            sim(V(0, 0), False, False, False, False, False)
+            unreal.PlanetInput.simulate_turn(0.0, 1.0, 0.0)
+            yield 1.4
+            unreal.PlanetInput.simulate_turn(0.0, 0.0, 0.0)
+            yield 0.4
             sim(V(0.65, 0), False, False, False, False, False)
             C.save()
         peak = max(peak, agl())

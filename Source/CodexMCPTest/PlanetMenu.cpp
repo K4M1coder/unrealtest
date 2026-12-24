@@ -189,7 +189,8 @@ void FPlanetMenu::Open(APlayerController* PC, int32 Seed, int32 RadiusKm, TFunct
 	const FAction Actions[] = {
 		{ TEXT("Avancer"), EKeys::W }, { TEXT("Reculer"), EKeys::S }, { TEXT("Gauche"), EKeys::A }, { TEXT("Droite"), EKeys::D },
 		{ TEXT("Sauter / grimper"), EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom }, { TEXT("S’accroupir / glisser"), EKeys::C, EKeys::Gamepad_FaceButton_Right }, { TEXT("Courir"), EKeys::LeftShift, EKeys::Gamepad_LeftThumbstick },
-		{ TEXT("Monter / descendre"), EKeys::E, EKeys::Gamepad_FaceButton_Top }, { TEXT("Décoller"), EKeys::F, EKeys::Gamepad_RightShoulder },
+		{ TEXT("Monter / descendre"), EKeys::E, EKeys::Gamepad_FaceButton_Top }, { TEXT("Mode du vaisseau / phares"), EKeys::F, EKeys::Gamepad_FaceButton_Left },
+		{ TEXT("Roulis à gauche"), EKeys::Z, EKeys::Gamepad_LeftShoulder }, { TEXT("Roulis à droite"), EKeys::X, EKeys::Gamepad_RightShoulder },
 		{ TEXT("Cap sur un astre"), EKeys::G, EKeys::Gamepad_DPad_Right }, { TEXT("Vue du conducteur"), EKeys::V, EKeys::Gamepad_DPad_Left },
 		{ TEXT("Tenue"), EKeys::T, EKeys::Gamepad_DPad_Down }, { TEXT("FPS : afficher / masquer"), EKeys::F7 },
 		{ TEXT("Synchro verticale"), EKeys::F6 } };
