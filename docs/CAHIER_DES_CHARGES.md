@@ -122,7 +122,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R112 | Tout arbre réagit au vent et peut être abattu, quelle que soit son espèce | B5, D15 |
 | R113 | L'océan vu en altitude ne montre ni tache, ni motif répété, ni jonction | A5 |
 | R114 | Le ciel a plusieurs couches de nuages, bas, moyens et hauts, selon la météo | A4 |
-| R123 | Mouillés, les cheveux restent aussi opaques qu'au sec : le film d'eau ou de neige posé sur la peau et les vêtements ne se voit jamais à travers eux | C14, G18 |
+| R123 | Mouillés, les cheveux restent aussi opaques qu'au sec : le film d'eau ou de neige posé sur la peau et les vêtements ne se voit jamais à travers eux, et rien de transparent derrière la tête (poussière, neige soufflée, fumée) ne les efface | C14, G18 |
 | R122 | Une seule description du milieu souterrain (jour, épaisseur de roche, humidité, température, vent), lue par tous les systèmes ; pas de simulation de volumes. Spec : `docs/specs/sous-terre.md` | B12, B8 |
 | R121 | L'humidité d'une grotte vient de l'épaisseur de roche au-dessus, de ce que porte la surface (terrain sec ou humide, rivière, lac, neige) et de la météo récente, avec retard : roche luisante, suintements, gouttes isolées. L'eau qui coule ne s'y trouve que par une rivière ou une cascade souterraine | B12, B8 |
 | R120 | Ce qui tombe du ciel (pluie, neige) s'arrête au premier obstacle : sol, roche, toit. Une grotte reste sombre : jour seulement près de l'entrée, puis de faibles lueurs vivantes, bleu-vert, qui n'éclairent que leur voisinage | B12, B8 |

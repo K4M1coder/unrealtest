@@ -176,6 +176,13 @@ bool FPlanetWetnessFilmUnderHairTest::RunTest(const FString&)
 	const UMaterial* Film = LoadObject<UMaterial>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_PlanetWet.M_PlanetWet"));
 	if (!TestNotNull(TEXT("the film material"), Film)) return false;
 	TestEqual(TEXT("the film is drawn before the hair is composed"), int32(Film->TranslucencyPass), int32(MTP_BeforeDOF));
+	// Any other see-through surface behind the head: the hair must keep its depth in the picture, and be tested against it.
+	for (const TPair<const TCHAR*, int32>& Want : { TPair<const TCHAR*, int32>(TEXT("r.Water.SingleLayer.DepthPrepass"), 0),
+		TPair<const TCHAR*, int32>(TEXT("r.Water.SingleLayer.VelocityOutputPass"), 2), TPair<const TCHAR*, int32>(TEXT("r.HairStrands.ComposeAfterTranslucency"), 3) })
+	{
+		const IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(Want.Key);
+		TestTrue(FString::Printf(TEXT("%s is %d"), Want.Key, Want.Value), Var && Var->GetInt() == Want.Value);
+	}
 	return true;
 }
 

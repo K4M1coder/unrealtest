@@ -42,6 +42,19 @@ def scenario():
             yield 0.7
 
     yield 4.0
+    if os.environ.get('VEIL'):
+        # A see-through sheet two metres behind the head, as blown snow, dust or smoke: it must not cover the hair (T259).
+        head = pawn.mesh.get_socket_location('head')
+        veil = unreal.PlanetInput.spawn_test_wall(w, head + pawn.get_actor_forward_vector() * 200.0, pawn.get_actor_rotation(), unreal.Vector(0.02, 6.0, 6.0))
+        part = veil.get_component_by_class(unreal.StaticMeshComponent)
+        part.set_material(0, unreal.load_asset(os.environ['VEIL']))
+        part.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+        for order in (1, 3):
+            run('r.HairStrands.ComposeAfterTranslucency %d' % order)
+            yield 1.0
+            yield from views()
+        run('quit')
+        return
     yield from views()
     run('planet.Weather 1')
     yield 60.0
