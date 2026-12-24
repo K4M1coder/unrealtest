@@ -23,9 +23,10 @@ namespace PlanetRollers
 	CODEXMCPTEST_API double Fetch(const FPlanetShape& Shape, const FVector& Dir);
 	CODEXMCPTEST_API FSea NodeAt(const FPlanetShape& Shape, const FVector& Dir);
 
-	/** Share of the foam the crests keep. Their phase follows Rise = sqrt(depth) / slope (sqrt(cm)); Gradient is its slope along
-	 *  the ground (per cm). On a gentle, uneven bed the crests crowd along every isobath and draw a map (T172). */
-	CODEXMCPTEST_API double Apart(double DepthCm, double Gradient);
+	/** Share of the foam the crests keep, from 0 to 1. Their phase follows sqrt(depth) / slope: on an even bed they stand one wave
+	 *  apart. Where the bed really falls (Steepest) faster than the slope they follow, or this slope turns quickly (Turn, per cm),
+	 *  they crowd: a map along the isobaths on a gentle bed (T172), a comb down the bank of a channel (T251). */
+	CODEXMCPTEST_API double Apart(double DepthCm, double Slope, double Steepest, double Turn);
 
 	/** The sea over one square of the planet. */
 	class CODEXMCPTEST_API FField

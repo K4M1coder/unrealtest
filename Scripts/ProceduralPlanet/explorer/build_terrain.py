@@ -305,6 +305,8 @@ float filled = smoothstep(0.75, 1.0, water);
 float puddle = saturate(filled * 4.0) * saturate((level - 0.97) * 60.0) * smoothstep(0.02, -0.04, hollow - 0.3 - filled * 0.18);
 // The sea covers what lies below it: no puddle there, and nothing to shine like one.
 puddle *= 1.0 - sunk;
+// Sand drinks: it darkens evenly, without pools. They drew a camouflage on every wet beach (T251).
+puddle *= 1.0 - 0.9 * sandAmount;
 // From the air the grass and the crowns hide the water at their feet: a wet country is dark, not a mirror; a few glints stay.
 float hidden = smoothstep(15000.0, 60000.0, dist) * (1.0 - sandAmount) * (1.0 - rockAmount);
 puddle *= 1.0 - 0.85 * hidden;

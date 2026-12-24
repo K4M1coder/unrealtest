@@ -402,13 +402,16 @@ namespace
 					const PlanetRollers::FSea Sea = Rollers->At(double(i) / WaterQuads, double(j) / WaterQuads, Dir);
 					Data->Water.Surf.Emplace(Sea.Hs, Sea.Slope);
 					Data->SurfHs = FMath::Max(Data->SurfHs, Sea.Hs);
-					auto Rise = [&](int32 I)
-					{
-						return FMath::Sqrt(FMath::Max(0.0, -Heights[I])) / FMath::Max(FMath::Clamp(BedSlopes[I], 0.4 * Sea.Slope, 2.5 * Sea.Slope), 0.001);
-					};
+					auto Slope = [&](int32 I) { return FMath::Max(FMath::Clamp(BedSlopes[I], 0.4 * Sea.Slope, 2.5 * Sea.Slope), 0.001); };
 					const int32 I = (j + 1) * N + i + 1;
-					const FVector2D Climb(Rise(I + 1) - Rise(I - 1), Rise(I + N) - Rise(I - N));
-					Data->Water.Crest.Emplace(PlanetRollers::Apart(-Ground, Climb.Size() / (2.0 * Cell)), 0.0);
+					// The steepest side of the point, not the mean of both: a bank may be a single quad wide.
+					auto Most = [&](TFunctionRef<double(int32)> Of)
+					{
+						return FVector2D(FMath::Max(FMath::Abs(Of(I + 1) - Of(I)), FMath::Abs(Of(I) - Of(I - 1))),
+							FMath::Max(FMath::Abs(Of(I + N) - Of(I)), FMath::Abs(Of(I) - Of(I - N)))).Size() / Cell;
+					};
+					const double Steepest = Most([&](int32 K) { return Heights[K]; }), Turn = Most(Slope);
+					Data->Water.Crest.Emplace(PlanetRollers::Apart(-Ground, Slope(I), Steepest, Turn), FMath::Clamp(Ground, -2000.0, 2000.0));
 				});
 			Data->WaterSkirt = PlanetSea::TakeSkirt(Data->Water, WaterQuads);
 		}
@@ -1421,7 +1424,7 @@ double AProceduralPlanet::ShoreLift(const FVector& Dir, double Time) const
 			const FProcMeshVertex& P = Section->ProcVertexBuffer[Index];
 			const double Slope = FVector(P.UV0.X, P.UV0.Y, P.UV1.X).Size();
 			return PlanetSurf::Height(P.Color.R * (1500.0 / 255.0),
-				FMath::Clamp(Slope, 0.4 * P.UV2.Y, 2.5 * P.UV2.Y), P.UV2.X, Chunk->RollerPeriod, Time);
+				FMath::Clamp(Slope, 0.4 * P.UV2.Y, 2.5 * P.UV2.Y), P.UV2.X, Chunk->RollerPeriod, Time) * P.UV3.X;
 		};
 		if (Fx + Fy <= 1.0)
 			return (1.0 - Fx - Fy) * Lift(A) + Fx * Lift(A + 1) + Fy * Lift(A + N);

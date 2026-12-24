@@ -12,7 +12,8 @@ T243 (vaisseau hors cadre pendant la montée), T244 (VTOL et six axes, lecture d
 de plasma et traînée), T238 et T239 (vallées et courant des rivières). T240 (vent à 150 m, tout arbre
 finit par tomber, bois mort destructible), T241 (océan sans tache ni ligne droite), T242 (trois étages de nuages, `docs/specs/nuages.md`). T246 (marais et chenaux vus
 d'avion). La revue est close, paquet refait le 24 à 13 h avec tout cela. Depuis, hors du paquet : T247 (ombre des nuages), T248 (écume et
-embruns), T249 (sol sec qui ne luit plus), T250 (véhicules jamais posés sur le point d'arrivée). **Suite** : L5, critères à 3, puis paquet à refaire.
+embruns), T249 (sol sec qui ne luit plus), T250 (véhicules jamais posés sur le point d'arrivée), T251 (écume et sable en
+mouvement). **Suite** : L5, critères à 3, puis paquet à refaire.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin.
 
 ### Relais du 23 décembre
@@ -42,6 +43,7 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 
 ### Pièges
 
+- Matériau de l'océan : jamais de `VertexInterpolator` sur la hauteur de l'eau. Les passes de profondeur et de couleur divergent et la mer disparaît par plaques.
 - `delete_all_material_expressions` arrête le moteur sur `M_Drift` (assertion `!IsRooted`) : mettre le matériau à jour sur place.
 - Lancer `start_editor.sh` et `ue.sh` sans `MSYS_NO_PATHCONV`, sinon l'éditeur démarre mais ne répond jamais et reste ouvert.
 - Avant d'écrire LIBRE sur le forum, vérifier qu'aucun `UnrealEditor` ne tourne.
@@ -60,6 +62,11 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - (Réglé le 19/12 : voiture de sport validée par le titulaire, T180 close ; TerrainDesigner déclaré 5.9.)
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
+
+### 2026-12-24 — Écume et sable mouillé en mouvement (T251)
+
+- Preuve : `docs/preuves/T251.md`, nouvel outil `Scripts/agent/surf_film.sh`. Plus de peigne d'écume, de bord coupé net ni de camouflage.
+- 160 essais sur 160. Le paquet Windows n'a pas été refait.
 
 ### 2026-12-24 — Rivages, sol sec et arrivée sur un monde (T248 à T250)
 

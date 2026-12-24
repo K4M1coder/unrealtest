@@ -48,8 +48,9 @@ bool FPlanetRollersEdgeTest::RunTest(const FString&)
 	TestTrue(TEXT("no step at the edge"), Worst < 1.0e-3);
 	// The slope of the bed is read along a grid that bends a little at the edge.
 	TestTrue(FString::Printf(TEXT("the foam goes on across it (%.4f)"), Foam), Foam < 0.05);
-	TestTrue(TEXT("an even bed keeps its foam"), PlanetRollers::Apart(100.0, 0.05) > 0.99);
-	TestTrue(TEXT("crowded crests lose it"), PlanetRollers::Apart(100.0, 0.2) < 0.01);
+	TestTrue(TEXT("an even bed keeps its foam"), PlanetRollers::Apart(100.0, 0.05, 0.05, 0.0) > 0.99);
+	TestTrue(TEXT("a bank steeper than the crests follow carries none"), PlanetRollers::Apart(50.0, 0.05, 0.15, 0.0) < 0.01);
+	TestTrue(TEXT("nor does a bed whose slope turns quickly"), PlanetRollers::Apart(200.0, 0.03, 0.03, 1.0e-5) < 0.01);
 	TestTrue(TEXT("an open coast has rollers of half a metre"), Tallest > 50.0);
 	return true;
 }

@@ -60,6 +60,7 @@ reste sombre mais ne reflète plus le ciel, sauf le sable et la roche ; quelques
 ## Sol sec (T249)
 - La berge détrempée n'existe que sur un monde qui a une mer (`FPlanetShape::GroundWater`, testé).
 - Terre, sable et poussière secs ne luisent pas, même sous un soleil rasant : reflet spéculaire 0,03, contre 0,5 mouillé.
+- Le sable boit l'eau : il fonce d'un seul tenant, presque sans flaque (T251).
 
 ## Critères d’acceptation
 - Étant donné une averse, quand elle dure trois minutes, alors le sol passe de sec à trempé ou plus.

@@ -3970,6 +3970,21 @@
    "note": "",
    "updated": "2026-12-24",
    "rev": "e9101312ed851cc886b9898bd81a8cda9448d236"
+  },
+  {
+   "id": "T251",
+   "milestone": "M4",
+   "title": "Rivage filmé : vagues, écume et profondeur crédibles en mouvement, vues de 3, 30 et 150 m",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "A5",
+    "G1"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
   }
  ],
  "criteria": [

@@ -213,8 +213,9 @@ float swell = height;   // the open sea alone: the rollers have a foam of their 
 if (bedTan > 0.002 && SurfHs > 0.0)
 {
     float depthCm = depth * 1500.0, unused;
-    float h0 = Surf.Height(depthCm, bedTan, SurfHs, SurfPeriod, t, surfFoam);
-    float h1 = Surf.Height(depthCm + 4.0, bedTan, SurfHs, SurfPeriod, t, unused);
+    // Crowded crests lift nothing either: row by row, they drew a comb of water on the bank (T251).
+    float h0 = Surf.Height(depthCm, bedTan, SurfHs, SurfPeriod, t, surfFoam) * saturate(Apart);
+    float h1 = Surf.Height(depthCm + 4.0, bedTan, SurfHs, SurfPeriod, t, unused) * saturate(Apart);
     height += h0;
     // The surface falls away from the shore as the water deepens: its gradient is (dh/dd) times the downhill slope.
     tilt += bedDown * ((h1 - h0) / 4.0) * saturate(1.0 - dist / 9000.0);
@@ -231,9 +232,6 @@ float3 current = cross(up, gyreA) * 90.0 * cos(dot(P, gyreA) * 6.28318530718 / 9
 current *= 1.0 - saturate(Turbid * 6.0);   // the gyres belong to the sea (AProceduralPlanet::CurrentAt)
 float speed = saturate(length(current) / 150.0);
 
-// The stripes of the surf follow the depth of each triangle: from afar they would draw the mesh.
-float surf = sin(depth * 160.0 - t * 1.8 + sin(dot(P, float3(0.011, 0.013, 0.009))) * 2.0)
-             * saturate(1.0 - (dist - 3000.0) / 9000.0);
 // Two octaves of drifting value noise: irregular foam, never a grid.
 float breakup = 0;
 // Froth closes in a web, not in sheets: the ridges of the same noise.
@@ -257,8 +255,6 @@ for (int o = 0; o < 4; ++o)
     float ridge = 1.0 - abs(n * 2.0 - 1.0);
     web += ridge * ridge * (fine ? 0.6 : 0.4) * (o < 2 ? 1.0 - blend : blend);
 }
-// The last hand of water before the sand, then the broken rollers.
-float foam = LACE(saturate((0.03 - depth) * 45.0) * saturate(surf * 0.45 + 0.35));
 // Where an uneven bed crowds the crests no foam rides them: given by the vertices (PlanetRollers::Apart). Worked out here from
 // derivatives, it changed at every triangle and cut the foam along them (T248).
 float surfDepth = depth * 1500.0;
@@ -271,6 +267,11 @@ sf = sf * sf * (3.0 - 2.0 * sf);
 float stretch = lerp(lerp(lerp(H3(sc), H3(sc + float3(1,0,0)), sf.x), lerp(H3(sc + float3(0,1,0)), H3(sc + float3(1,1,0)), sf.x), sf.y),
                      lerp(lerp(H3(sc + float3(0,0,1)), H3(sc + float3(1,0,1)), sf.x), lerp(H3(sc + float3(0,1,1)), H3(sc + float3(1,1,1)), sf.x), sf.y), sf.z);
 #undef H3
+// The last hand of water before the sand comes and goes, never at once along the coast. A plane wave set it off: it drew the teeth
+// of a comb, 3 m apart (T251). It follows the depth of each triangle: from afar it would draw the mesh.
+float surf = sin(depth * 160.0 - t * 1.8 + stretch * 14.0 + breakup * 1.5) * saturate(1.0 - (dist - 3000.0) / 9000.0);
+float foam = LACE(saturate((0.03 - depth) * 45.0) * saturate(surf * 0.45 + 0.35));
+// Then the broken rollers.
 surfFoam *= single * smoothstep(0.30, 0.62, stretch);
 foam = max(foam, LACE(surfFoam * saturate(0.75 + breakup * 0.6)) * saturate(surfFoam * 3.0));
 // What the broken rollers leave behind: a thin lace drifting over the shallows, crest or not.
@@ -303,6 +304,9 @@ foam = max(foam, RingFoam * saturate(0.55 + breakup));
 // Streaks of foam where the current runs fast.
 foam = max(foam, saturate((speed - 0.55) * 2.0) * saturate(breakup * 1.3 - 0.25) * saturate(1.0 - dist / 30000.0));
 // GGX: alpha is roughness squared, and alpha squared grows by the variance of the unseen slopes.
+// The water thins out over the sand along the straight sides of the mesh: the foam dies before that line, raggedly (T251).
+float thin = length(P) - PlanetRadius - Bed;
+foam *= smoothstep(0.0, 1.0, thin / (2.0 + 16.0 * saturate(web)));
 Roughness = lerp(pow(pow(0.07, 4.0) + lost, 0.25), 0.6, foam);
 
 // Murk: sand lifted by the surf, the current over shallows, and whatever moves through the water.
@@ -380,7 +384,7 @@ FSurf Surf;
 height *= (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(saturate(Depth) * 1500.0 / 400.0);
 float3 bedSlope = float3(UV0.x, UV0.y, UV1.x);
 float surfFoam;
-height += Surf.Height(saturate(Depth) * 1500.0, clamp(length(bedSlope), 0.4 * SurfSlope, 2.5 * SurfSlope), SurfHs, SurfPeriod, t, surfFoam);
+height += Surf.Height(saturate(Depth) * 1500.0, clamp(length(bedSlope), 0.4 * SurfSlope, 2.5 * SurfSlope), SurfHs, SurfPeriod, t, surfFoam) * saturate(Apart);
 return up * height;
 '''
 # Slope each ripple octave adds (standard deviation).
@@ -411,7 +415,7 @@ side = node(ocean, unreal.MaterialExpressionTwoSidedSign, -1000, 900)
 world_up = node(ocean, unreal.MaterialExpressionVertexNormalWS, -1000, 960)
 spread = node(ocean, unreal.MaterialExpressionScalarParameter, -1000, 1020, parameter_name='ShadowSpread',
               default_value=SHADOW_SPREAD)
-shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart',
+shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart', 'Bed', 'PlanetRadius',
                                'SunLight', 'SunDir', 'SkyLight', 'Side', 'WorldUp', 'Spread', 'Rings', 'RingFoam'],
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
@@ -447,7 +451,11 @@ for mask in (surf_hs, surf_slope):
 surf_period = node(ocean, unreal.MaterialExpressionScalarParameter, -1250, 1000, parameter_name='SurfPeriod', default_value=5.0,
                    use_custom_primitive_data=True, primitive_data_index=8)
 apart = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 1200, r=True, g=False, b=False, a=False)
-assert MEL.connect_material_expressions(node(ocean, unreal.MaterialExpressionTextureCoordinate, -1450, 1200, coordinate_index=3), '', apart, '')
+bed = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 1300, r=False, g=True, b=False, a=False)
+uv3 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1450, 1200, coordinate_index=3)
+for mask in (apart, bed):
+    assert MEL.connect_material_expressions(uv3, '', mask, '')
+assert MEL.connect_material_expressions(bed, '', shader, 'Bed')
 assert MEL.connect_material_expressions(apart, '', shader, 'Apart')
 for target in (shader,):
     MEL.connect_material_expressions(uv0, '', target, 'UV0')
@@ -460,7 +468,8 @@ MEL.connect_material_expressions(time, '', shader, 'Time')
 MEL.connect_material_property(shader, '', unreal.MaterialProperty.MP_BASE_COLOR)
 MEL.connect_material_property(shader, 'Roughness', unreal.MaterialProperty.MP_ROUGHNESS)
 to_world_normal(ocean, shader, 'NormalOut', -200, 250)
-swell = custom(ocean, SWELL, ['P', 'Depth', 'Time', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope'], [], -600, 500)
+swell = custom(ocean, SWELL, ['P', 'Depth', 'Time', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart'], [], -600, 500)
+assert MEL.connect_material_expressions(apart, '', swell, 'Apart')
 MEL.connect_material_expressions(position, '', swell, 'P')
 MEL.connect_material_expressions(vertex, 'R', swell, 'Depth')
 MEL.connect_material_expressions(vertex, 'A', swell, 'Exposure')
@@ -474,6 +483,11 @@ offset = node(ocean, unreal.MaterialExpressionTransform, -200, 500,
               transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL,
               transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
 MEL.connect_material_expressions(swell, '', offset, '')
+# The position holds the lift the vertices got: the edge of the water is where the mesh meets the sand. Never read the lift through
+# a vertex interpolator: the depth pass and the colour pass then place the vertices differently and the sea vanishes in patches (T251).
+sea_radius = node(ocean, unreal.MaterialExpressionScalarParameter, -1250, 1400, parameter_name='PlanetRadius', default_value=10000000.0,
+                  use_custom_primitive_data=True, primitive_data_index=3)
+assert MEL.connect_material_expressions(sea_radius, '', shader, 'PlanetRadius')
 MEL.connect_material_property(offset, '', unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET)
 MEL.recompile_material(ocean)
 

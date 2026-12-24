@@ -70,10 +70,10 @@ PlanetRollers::FSea PlanetRollers::NodeAt(const FPlanetShape& Shape, const FVect
 	return Sea;
 }
 
-double PlanetRollers::Apart(double DepthCm, double Gradient)
+double PlanetRollers::Apart(double DepthCm, double Slope, double Steepest, double Turn)
 {
-	// On an even slope the crests stand one wavelength apart and this is 1.
-	const double Crowd = 2.0 * FMath::Sqrt(FMath::Max(DepthCm, 5.0)) * Gradient;
+	// The gradient of the phase over that of an even bed: 1 there.
+	const double Crowd = Steepest / Slope + 2.0 * FMath::Max(DepthCm, 0.0) * Turn / FMath::Square(Slope);
 	return 1.0 - FMath::SmoothStep(1.4, 2.4, Crowd);
 }
 

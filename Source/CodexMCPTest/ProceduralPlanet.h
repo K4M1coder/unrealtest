@@ -82,7 +82,8 @@ struct FPlanetSection
 	TArray<FVector2D> TintB;
 	/** The sea on a shore: height of the rollers (cm) and mean slope of the bed (PlanetRollers). Empty: no roller. */
 	TArray<FVector2D> Surf;
-	/** X: 1 where the crests stand apart enough to carry foam, 0 where an uneven bed crowds them (PlanetRollers::Apart). */
+	/** X: 1 where the crests stand apart enough to carry foam, 0 where an uneven bed crowds them (PlanetRollers::Apart).
+	 *  Y: height of the ground, cm: the foam dies where the water thins out on it. */
 	TArray<FVector2D> Crest;
 };
 
