@@ -174,16 +174,23 @@ float3 dx = ddx(PT), dy = ddy(PT);
 // PT is the position wrapped by the period of the textures (a whole number of 150, 220, 600 and 900 cm): far from
 // the planet centre P has coarse 32-bit digits, PT keeps the fine ones and lines up from one square to the next.
 // The larger copies and the macro colour are too coarse to care and use P.
-#define TRIP(T, S, Q) (Texture2DSample(T, T##Sampler, Q.yz / (S)).rgb * w.x + Texture2DSample(T, T##Sampler, Q.xz / (S)).rgb * w.y + Texture2DSample(T, T##Sampler, Q.xy / (S)).rgb * w.z)
+#define TRIP(T, S, Q) (Texture2DSample(T, T##Sampler, Q.yz / (S)) * w.x + Texture2DSample(T, T##Sampler, Q.xz / (S)) * w.y + Texture2DSample(T, T##Sampler, Q.xy / (S)) * w.z)
 #define TRI(T, S) TRIP(T, S, P)
 // Up close only the true-size copy: a much larger one underfoot reads as stretched blades.
 #define BLEND(T, S) lerp(TRIP(T, S, reliefPT), TRI(T, (S) * 7.3), saturate((dist - 700.0) / 3500.0) * 0.8)
 
-float3 grass = BLEND(GrassC, 150.0);
-float3 forest = BLEND(ForestC, 220.0);
-float3 rock = BLEND(RockC, 900.0);
-float3 sand = BLEND(SandC, 220.0);
-float3 snow = BLEND(SnowC, 600.0);
+// Alpha: the height of the grass, of the leaves and of the sand. The rock has none: its light parts stand out.
+float4 grass4 = BLEND(GrassC, 150.0), forest4 = BLEND(ForestC, 220.0), sand4 = BLEND(SandC, 220.0);
+float3 grass = grass4.rgb, forest = forest4.rgb, sand = sand4.rgb;
+float3 rock = BLEND(RockC, 900.0).rgb;
+float3 snow = BLEND(SnowC, 600.0).rgb;
+
+// Two layers never fade into each other like glass: where they meet, whatever stands higher shows and the other fills
+// the hollows. A little noise keeps the edge from following the mesh. Further away than its grain can be told, a plain mix.
+float standing = 1.0 - smoothstep(6000.0, 20000.0, dist);
+float ragged = 0.0;
+[branch] if (standing > 0.0) ragged = (lerp(SnowLaw.Value(PT / 60.0) * 0.6 + SnowLaw.Value(PT / 17.0) * 0.4, SnowLaw.Value(PT / 250.0) * 0.6 + SnowLaw.Value(PT / 90.0) * 0.4, smoothstep(1500.0, 5000.0, dist)) - 0.5) * 0.9;
+#define SETTLE(A, TOP, UNDER) lerp(A, smoothstep(0.36, 0.64, (A) + ((TOP) - (UNDER) + ragged) * min(1.0, 4.0 * (A) * (1.0 - (A)))), standing)
 
 // Very large colour drift: patches of dry and fresh ground.
 float macro = TRI(RockC, 23000.0).g;
@@ -191,7 +198,10 @@ float macro2 = TRI(GrassC, 7300.0).g;
 float lush = saturate(Weights.g + (macro2 - 0.25) * 0.8);
 
 float3 meadow = grass * lerp(float3(1.55, 1.30, 0.70), float3(0.72, 1.12, 0.55), lush);
-float3 ground = lerp(meadow, forest * float3(0.62, 0.80, 0.45), smoothstep(0.55, 0.95, lush));
+float leaves = smoothstep(0.55, 0.95, lush);
+leaves = SETTLE(leaves, forest4.a, grass4.a);
+float standsAt = lerp(grass4.a, forest4.a, leaves);   // height of what lies there
+float3 ground = lerp(meadow, forest * float3(0.62, 0.80, 0.45), leaves);
 ground *= 0.75 + macro * 1.1;
 // Past the dense trees (700 m) one in sixteen is left: between them a wood is its crowns, not the dead leaves under
 // them. Savanna (light tint) and marsh (dark tint) keep their open ground.
@@ -203,6 +213,8 @@ wood *= smoothstep(45000.0, 90000.0, dist) * (1.0 - smoothstep(0.42, 0.55, Snow)
 ground = lerp(ground, canopy, wood);
 
 float sandAmount = saturate(Weights.b * 1.3);
+sandAmount = SETTLE(sandAmount, sand4.a, standsAt);
+standsAt = lerp(standsAt, sand4.a, sandAmount);
 ground = lerp(ground, sand * float3(1.20, 1.05, 0.82), sandAmount);
 
 // Rock strata follow the altitude.
@@ -214,12 +226,16 @@ float washed = 1.0 - saturate((altitude - 10.0) / 70.0);
 float strata = 0.82 + 0.3 * frac(sin(floor(altitude / 260.0) * 12.9898) * 43758.5453);
 float steep = saturate((1.0 - dot(n, normalize(P))) * 5.0 - 0.45);
 float rockAmount = saturate(max(Weights.r * 1.2, steep));
+float crag = saturate(0.5 + (dot(rock, float3(0.3, 0.59, 0.11)) - 0.3) * 1.5);
+rockAmount = SETTLE(rockAmount, crag, standsAt);
+standsAt = lerp(standsAt, crag, rockAmount);
 ground = lerp(ground, rock * strata * float3(1.02, 0.94, 0.85), rockAmount);
 
 // A trace of snow weight must not bleach the meadow: it starts to show where the grass thins out.
 float snowAmount = saturate(smoothstep(0.18, 0.6, Snow) - steep * 0.8) * (1.0 - washed);
 // Crowns shed most of theirs: from the air a cold wood stays dark in a white country.
 snowAmount *= 1.0 - 0.8 * wood;
+snowAmount = SETTLE(snowAmount, 0.5, standsAt);
 // Fresh snow is nearly uniform: keep only a hint of the texture's dark pebbles.
 snow = lerp(float3(0.74, 0.76, 0.80), snow, 0.25);
 ground = lerp(ground, snow * 1.15, snowAmount);
@@ -313,7 +329,7 @@ TRIN(ForestN, 220.0, fN);
 TRIN(RockN, 900.0, rN);
 TRIN(SandN, 220.0, sN);
 TRIN(SnowN, 600.0, nN);
-float3 detail = lerp(gN, fN, smoothstep(0.55, 0.95, lush));
+float3 detail = lerp(gN, fN, leaves);
 detail = lerp(detail, sN, sandAmount);
 detail = lerp(detail, rN * 1.4, rockAmount);
 detail = lerp(detail, nN * 0.4, snowAmount);

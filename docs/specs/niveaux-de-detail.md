@@ -26,6 +26,10 @@ identifié (le plus proche trouvé : WorldScape) ; cette spec suit les technique
 
 Un grain de sable n'est jamais un objet : au-delà de P5, le détail est dans le matériau.
 
+### Frontières entre matières
+Deux couches du sol ne se fondent jamais en transparence : la plus haute dépasse, l'autre remplit les creux (touffes, cailloux,
+plaques de neige). L'effet s'éteint entre 60 et 200 m, où son grain n'est plus visible.
+
 ### Parois vues de loin
 Au-delà de 150 à 400 m, une falaise peut tenir dans une ou deux mailles. L'inclinaison du sol (lumière, roche, humidité du
 rivage) vient alors de la facette, son orientation reste lissée entre sommets : ni triangles ni bandes.

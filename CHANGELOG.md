@@ -29,6 +29,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ### Corrigé
 - L’écume près des chutes ne forme plus un panneau blanc uni, et la rivière n’est plus plus large que la nappe qui tombe.
 - Plus de conifères sur les rochers des déserts.
+- Sable, roche, neige et feuilles se mêlent à l’herbe par touffes et par plaques, au lieu de se fondre en transparence.
 - Les falaises lointaines ne se couvrent plus de triangles, et l’eau d’un lac ne change plus de couleur le long d’une ligne.
 - Au large, de petites crêtes blanches remplacent les plaques d’écume ; les lacs abrités n’en portent plus.
 - Vue d’avion, la brume s’arrête à l’horizon courbe au lieu de couvrir le bas du ciel d’une bande grise.

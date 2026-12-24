@@ -788,6 +788,27 @@ FVector FPlanetShape::FindSpawnDirection() const
 	return FVector::UpVector;
 }
 
+FVector FPlanetShape::FindEdgeDirection(const FString& Layer) const
+{
+	const int32 Channel = Layer == TEXT("rock") ? 0 : Layer == TEXT("forest") ? 1 : Layer == TEXT("sand") ? 2 : Layer == TEXT("snow") ? 3 : INDEX_NONE;
+	if (Channel == INDEX_NONE) return FVector::ZeroVector;
+	FRandomStream Rng(Seed + 23);
+	for (int32 i = 0; i < 100000; ++i)
+	{
+		const FVector Dir = Rng.GetUnitVector();
+		const double H = Height(Dir);
+		if (H < 150.0 || H < WaterLevel(Dir) + 150.0) continue;
+		const double Slope = FVector::DotProduct(Normal(Dir, 200.0), Dir);
+		const FLinearColor W = Weights(Dir, H, Slope);
+		// Half of the wanted layer (the forest floor starts where the grass is lush), next to nothing of the others.
+		const float Low = Channel == 1 ? 0.65f : 0.33f;
+		bool bAlone = W.Component(Channel) > Low && W.Component(Channel) < Low + 0.1f;
+		for (int32 c = 0; c < 4 && bAlone; ++c) bAlone = c == Channel || c == 1 || W.Component(c) < 0.05f;
+		if (bAlone) return Dir;
+	}
+	return FVector::ZeroVector;
+}
+
 int32 FPlanetShape::ChooseSeed(int32 MapSeed, const TCHAR* CommandLine, const TCHAR* LevelOption)
 {
 	if (LevelOption && FCString::IsNumeric(LevelOption)) return FCString::Atoi(LevelOption);

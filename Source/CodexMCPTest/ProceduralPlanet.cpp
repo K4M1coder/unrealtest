@@ -687,6 +687,8 @@ FVector AProceduralPlanet::FindBiome(const FString& Name) const
 	// "water:river" and the like aim at a swimmable spot, for visits and tests.
 	FString Water;
 	if (Name.Split(TEXT("water:"), nullptr, &Water)) return Shape.FindWaterDirection(Water);
+	// "edge:sand" and the like: where two layers of the ground meet.
+	if (Name.Split(TEXT("edge:"), nullptr, &Water)) return Shape.FindEdgeDirection(Water);
 	for (int32 b = 0; b < int32(EPlanetBiome::Count); ++b)
 	{
 		if (Name == FPlanetShape::BiomeName(EPlanetBiome(b))) return Shape.FindBiomeDirection(EPlanetBiome(b));

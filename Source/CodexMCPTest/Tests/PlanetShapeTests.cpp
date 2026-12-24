@@ -200,4 +200,16 @@ bool FPlanetCliffTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetEdgesTest, "CodexMCPTest.Planet.LayerEdges", PlanetTestFlags)
+bool FPlanetEdgesTest::RunTest(const FString&)
+{
+	const FPlanetShape Shape = MakeShape(1337);
+	for (const TCHAR* Layer : { TEXT("sand"), TEXT("rock"), TEXT("snow"), TEXT("forest") })
+	{
+		TestTrue(FString::Printf(TEXT("somewhere %s gives way to grass"), Layer), Shape.FindEdgeDirection(Layer).IsNormalized());
+	}
+	TestTrue(TEXT("an unknown layer has no edge"), Shape.FindEdgeDirection(TEXT("cheese")).IsZero());
+	return true;
+}
+
 #endif

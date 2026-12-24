@@ -187,6 +187,8 @@ struct FPlanetShape
 
 	/** Middle of a wide patch of the biome, zero if the planet has none. */
 	FVector FindBiomeDirection(EPlanetBiome Wanted) const;
+	/** Where one layer of the ground gives way to grass: "sand", "rock", "snow" or "forest". Zero when there is none. */
+	FVector FindEdgeDirection(const FString& Layer) const;
 
 	/** A dry, fairly flat spot near a coast, searched from the north pole downwards. */
 	FVector FindSpawnDirection() const;
