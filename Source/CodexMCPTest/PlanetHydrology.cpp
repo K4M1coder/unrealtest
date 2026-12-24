@@ -600,7 +600,8 @@ TArray<FPlanetSheet> FPlanetHydrology::Sheets(FRelief Height, TFunctionRef<FVect
 			// Past the channel on each side, so that the bank hides the edge.
 			// The first metres of a spring are a thread of water.
 			const double Grown = FMath::Min(1.0, 0.15 + 0.2 * i);
-			const double Edge = (Node.HalfWidth + 60.0) * Grown, Inner = Node.HalfWidth * 0.6 * Grown;
+			// At the lip the water draws in to the width of the falling sheet: wider, its corners hung in the air.
+			const double Edge = (Node.bFall ? Node.HalfWidth * 0.65 : Node.HalfWidth + 60.0) * Grown, Inner = (Node.bFall ? 0.325 : 0.6) * Node.HalfWidth * Grown;
 			const double Offsets[Across] = { -Edge, -Inner, 0.0, Inner, Edge };
 			const bool bByFall = Node.bFall || (i > 0 && Nodes[i - 1].bFall);
 			for (const double Offset : Offsets)

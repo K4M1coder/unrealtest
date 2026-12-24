@@ -197,6 +197,12 @@ bool FHydroWidthTest::RunTest(const FString&)
 		for (int32 i = 10; i < Nodes.Num(); ++i)
 		{
 			const TArray<FVector>& V = Sheets[0].Vertices;
+			if (Nodes[i].bFall)
+			{
+				// The lip is as wide as the sheet that leaves it.
+				TestEqual(TEXT("no corner over the drop"), FVector::Dist(V[i * 5], V[i * 5 + 4]), FVector::Dist(Sheets[1].Vertices[0], Sheets[1].Vertices[4]), 2.0);
+				continue;
+			}
 			Narrowest = FMath::Min(Narrowest, FVector::Dist(V[i * 5], V[i * 5 + 4]) / (2.0 * Nodes[i].HalfWidth));
 		}
 		TestTrue(FString::Printf(TEXT("%.0f km: the ribbon spans its bed everywhere (%.2f)"), Km, Narrowest), Narrowest > 0.95);

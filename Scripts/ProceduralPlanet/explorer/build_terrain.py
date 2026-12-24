@@ -108,7 +108,11 @@ SNOW = Path(__file__).with_name('snow.hlsl').read_text(encoding='utf-8')
 
 TERRAIN = SNOW + r'''
 float3 n = normalize(N);
-float3 w = pow(abs(n), 4.0);
+// On a steep facet the smoothed normal looks elsewhere, and its projection draws the texture out: follow the facet.
+float3 facet = cross(ddx(PT), ddy(PT));
+facet *= (dot(facet, n) < 0.0 ? -1.0 : 1.0) / max(length(facet), 1e-6);
+float3 side = normalize(lerp(n, facet, smoothstep(0.92, 0.65, dot(facet, n))));
+float3 w = pow(abs(side), 4.0);
 w /= (w.x + w.y + w.z);
 float dist = length(Camera);
 

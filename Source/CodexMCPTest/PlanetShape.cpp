@@ -382,6 +382,12 @@ FLinearColor FPlanetShape::Weights(const FVector& Dir, double HeightCm, double S
 	const double Sunk = 1.0 - Smooth(-400.0, -100.0, HeightCm);
 	const double Rock = FMath::Max(1.0 - Smooth(0.74 - 0.20 * Sunk, 0.86 - 0.20 * Sunk, SlopeCos + Jitter * 0.06), Smooth(0.55, 0.75, Alt + Jitter * 0.2));
 	double Beach = 1.0 - Smooth(90.0, 260.0, HeightCm + Jitter * 160.0);
+	if (Beach > 0.0 && HeightCm > 0.0)
+	{
+		// The swell makes the beaches: a few hundred metres inland the water only bares a thin edge, grass holds the rest.
+		const double Coast = 1.0 - Smooth(15000.0, 50000.0, Continent(Dir) * Radius / 2.2);
+		Beach *= FMath::Lerp(1.0 - Smooth(5.0, 60.0, HeightCm + Jitter * 80.0), 1.0, Coast);
+	}
 	const double Desert = Smooth(0.60, 0.75, Temperature) * (1.0 - Smooth(0.30, 0.45, Moisture));
 	double Lush = Smooth(0.42, 0.66, Moisture);
 	double Bare = Rock;
@@ -399,9 +405,10 @@ FLinearColor FPlanetShape::Weights(const FVector& Dir, double HeightCm, double S
 	FPlanetHydrology::FWaterAt Water;
 	if (Hydrology && Hydrology->Water(Dir, Water) && HeightCm < Water.Level + 15.0)
 	{
-		Snow = 0.0;
-		Lush = 0.0;
-		Beach = 1.0;
+		const double Out = Smooth(-30.0, 15.0, HeightCm - Water.Level + Jitter * 25.0);
+		Snow *= Out;
+		Lush *= Out;
+		Beach = FMath::Max(Beach, 1.0 - Out);
 	}
 
 	return FLinearColor(

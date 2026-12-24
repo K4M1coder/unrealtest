@@ -7,7 +7,7 @@ L0 à L4 atteints. **Lot en cours : L5** (finition, 98 critères à 3), puis L6 
 
 ### Relais du 23 décembre
 
-T229 et T230 faites : plus de planète de 3 km, documentation dans le même commit que le code. T017, T023, T039, T045 closes. T198 : défragmentation de la mémoire vidéo coupée par défaut, nouveau paquet et série de démarrages à lire (docs/preuves/T198_blocage_gpu.md). T231 ouverte (docs/preuves/T231.md, reste à faire). Ensuite T032 (pentes, frontières entre couches), puis L5.
+T229 et T230 faites : plus de planète de 3 km, documentation dans le même commit que le code. T017, T023, T039, T045 closes. T198 : défragmentation de la mémoire vidéo coupée par défaut, nouveau paquet et 36 démarrages sur 36 (docs/preuves/T198_blocage_gpu.md) ; cause probable, pas prouvée, la tâche reste ouverte. T231 en cours : rives et chutes corrigées, reste dans docs/preuves/T231.md. Ensuite T032 (frontières entre couches, dernières facettes étirées), puis L5.
 
 Claude a repris T032 de Codex, coupé par un redémarrage le 22 à 23 h 46. Relief en mouvement vérifié sur trois sols (docs/preuves/T032.md). Coût du relief : 0,11 ms (planet.Relief). Suite de T032 : pentes et frontières entre couches.
 
@@ -52,6 +52,10 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. Le lanceur désactive `ExternalGPUStatistics` pendant les scénarios : cela évite les erreurs de metrics streamer malgré `r.GPUStatistics=0` dans le paquet. gait PID 24736, 541 images, sortie 0, zéro erreur ; transitions PID 38512, 1301 images, sortie 0, zéro erreur. Voir `Saved/Package/scenarios.txt`. E15 à 3. T198 reste ouverte : deux démarrages propres ne remplacent pas la série de reproduction du DXGI_ERROR_DEVICE_HUNG.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-24 — T231 et T032, rives, lèvre des chutes, facettes raides
+
+Sable réservé au littoral, ruban d'eau resserré à la largeur de la nappe, textures projetées selon la facette réelle. 130/130 essais Unreal ; relevés `water` 4164 et `rock` 26600 acceptés. `survey.py` désactive le module de mesure du GPU Intel, qui faisait refuser des relevés sans rapport avec le jeu. Reste : une bande étirée en bas de la paroi de la chute, frontières entre couches (T032) ; voir docs/preuves/T231.md pour T231.
 
 ### 2026-12-24 — T198, paquet refusé sur des noms de variables
 

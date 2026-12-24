@@ -24,7 +24,9 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   les jetons GitLab sont reconnus ; `finish` ne lance la vérification qu’une fois.
 
 ### Corrigé
-- L’écume près des chutes ne forme plus un panneau blanc uni.
+- L’écume près des chutes ne forme plus un panneau blanc uni, et la rivière n’est plus plus large que la nappe qui tombe.
+- Le sable reste au bord de la mer : les rives des lacs et des rivières sont herbeuses.
+- Textures moins étirées sur les facettes raides des parois.
 - Cascades invisibles et rivières pouvant se réduire à une ligne sur les planètes de taille réelle.
 - Certaines grottes n’avaient pas d’ouverture : le sol fermait leur entrée.
 - À la surface, immobile, le personnage ne bascule plus sans cesse entre flotter et nager (la houle suffisait à

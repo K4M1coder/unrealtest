@@ -60,6 +60,20 @@ bool FPlanetWaterLookTest::RunTest(const FString&)
 		TestTrue(FString::Printf(TEXT("seed %d: lakes cover %.2f %% of the inland, expected 0.3 to 10"), Seed, Share * 100.f),
 			Share > 0.003f && Share < 0.1f);
 	}
+	// Far from the sea the ground just above the water is not a beach.
+	{
+		int32 Low = 0, Sandy = 0;
+		for (int32 i = 0; i < 60000 && Low < 300; ++i)
+		{
+			const FVector Dir = Rng.GetUnitVector();
+			if (Shape.Continent(Dir) * Shape.Radius / 2.2 < 60000.0) continue;
+			const double H = Shape.Height(Dir);
+			if (H < 80.0 || H > 200.0 || Shape.WaterLevel(Dir) > 0.0 || Shape.Climate(Dir, H).TemperatureC > 14.0) continue;
+			++Low;
+			Sandy += Shape.Weights(Dir, H, 1.0).B > 0.5f;
+		}
+		TestTrue(FString::Printf(TEXT("%d of %d inland banks are sand"), Sandy, Low), Low > 50 && Sandy * 10 < Low);
+	}
 	// From above, ponds all alike look like confetti: the largest tenth is several times wider than the usual one, and
 	// they gather in some regions.
 	{
