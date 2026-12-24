@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**178 / 254 tâches vérifiées.**
+**180 / 254 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
 | M2 | Déplacements (Apex, escalade, plongée) | 15 / 31 |
 | M3 | Véhicules, orbite et EVA | 9 / 13 |
-| M4 | Richesse des environnements | 39 / 49 |
+| M4 | Richesse des environnements | 41 / 49 |
 | M5 | Rendu photoréaliste | 8 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
@@ -176,8 +176,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T250 · Arrivée sur un monde : ne jamais apparaître dans un véhicule posé là (bateau sur l'herbe) — A7
 - [x] T251 · Rivage filmé : vagues, écume et profondeur crédibles en mouvement, vues de 3, 30 et 150 m — A5, G1
 - [x] T252 · Sol sans motif répété, à nu, vu à 2, 20 et 200 m sur cinq terrains — A1, A8
-- [~] T253 · Roche de près au soleil et neige façonnée par le vent, sans creux répétés — A1, A8, B13 **[claude]**
-- [~] T254 · Sous l'eau : ciel vu dans la fenêtre de Snell, débris visibles — A6 **[claude]**
+- [x] T253 · Roche de près au soleil et neige façonnée par le vent, sans creux répétés — A1, A8, B13
+- [x] T254 · Sous l'eau : ciel vu dans la fenêtre de Snell, débris visibles — A6
 
 ## M5 — Rendu photoréaliste
 

@@ -4008,7 +4008,7 @@
    "id": "T253",
    "milestone": "M4",
    "title": "Roche de près au soleil et neige façonnée par le vent, sans creux répétés",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A1",
@@ -4016,31 +4016,33 @@
     "B13"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T253.md : roche, montagne et glacier, 161 essais sur 161",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "23869355b94db5687e2fee4b73c0390cbb0cac85"
   },
   {
    "id": "T254",
    "milestone": "M4",
    "title": "Sous l'eau : ciel vu dans la fenêtre de Snell, débris visibles",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A6"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T254.md : quatre vues, 161 essais sur 161",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "23869355b94db5687e2fee4b73c0390cbb0cac85"
   }
  ],
  "criteria": [
   {
    "id": "A1",
    "text": "Matériaux PBR sans répétition visible à 2 m comme à 200 m (triplanaire multi-échelle, normales)",
-   "score": 2,
-   "proof": "L4_monde.md (vu en jeu le 2026-12-20)"
+   "score": 3,
+   "proof": "docs/preuves/T252.md et T253.md : prairie, forêt, désert, roche, neige et glacier à 1,7, 15 et 120 m, sans répétition visible ; volcans et lunes non revus"
   },
   {
    "id": "A2",
@@ -4070,7 +4072,7 @@
    "id": "A6",
    "text": "Rendu sous-marin (teinte, atténuation, lumière, particules)",
    "score": 2,
-   "proof": "docs/preuves/T154.md : caustiques, rayons et débris ajoutés à l'absorption ; manquent la fenêtre de Snell et des débris plus visibles"
+   "proof": "docs/preuves/T154.md et T254.md : absorption, caustiques, rayons, fenêtre de Snell, débris ; mouvement à filmer avant 3"
   },
   {
    "id": "A7",
