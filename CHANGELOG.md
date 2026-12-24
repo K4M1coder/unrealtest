@@ -5,6 +5,8 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Ajouté
+- Les grottes ont leur propre milieu : roche plus ou moins luisante selon le terrain au-dessus et la pluie des dernières minutes, gouttes isolées
+  aux stalactites, ni pluie, ni vent, ni oiseaux au fond.
 - Le ciel a trois étages de nuages, bas, moyens et hauts, selon la météo ; ils rosissent au crépuscule et se traversent en montant.
 - Les nuages moyens et hauts font glisser leur ombre sur le sol, la mer et les arbres.
 - Vus d'avion, les marais se fondent dans le paysage, les chenaux ne se coupent plus et la forêt mouillée ne brille plus comme une mer.

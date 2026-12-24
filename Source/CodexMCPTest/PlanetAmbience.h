@@ -17,6 +17,8 @@ namespace PlanetAmbience
 		float Altitude = 0.f;       // above the sea, cm
 		float GroundHeight = 0.f;   // of the ground below, above the sea, cm (negative over water)
 		EPlanetBiome Biome = EPlanetBiome::Rock;
+		float Outside = 1.f;        // 0 in the depths of a cave: nothing of the outside is heard
+		float Damp = 0.f;           // of the cave (PlanetUnderground)
 	};
 
 	/** Loudness of each layer, 0..1; Brightness opens the wind's filter. */
@@ -28,6 +30,7 @@ namespace PlanetAmbience
 		float Brightness = 0.f;
 		float Birds = 0.f;
 		float Insects = 0.f;
+		float Drips = 0.f;
 	};
 
 	CODEXMCPTEST_API FLevels Levels(const FSurroundings& Around);
@@ -52,7 +55,11 @@ namespace PlanetAmbience
 
 		float Random();
 		float Layer(int32 Index, float Cutoff);
+		// The drops of a cave: time since the last one, until the next, its pitch and loudness.
+		float DropAt = 10.f, DropRest = 1.f, DropPitch = 1200.f, DropLoud = 0.f;
+
 		float Bird();
+		float Drip(float Often);
 		float Cricket();
 	};
 }

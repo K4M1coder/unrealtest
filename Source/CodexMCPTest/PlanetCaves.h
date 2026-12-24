@@ -55,15 +55,24 @@ namespace PlanetCaves
 		double Reach = 500.0;                    // cm
 	};
 
+	/** The tip of a stalactite over free air: water drips from it. */
+	struct FDrip
+	{
+		FVector Tip = FVector::ZeroVector;       // from Origin
+		double Height = 0.0;                     // to the floor, cm
+	};
+
 	struct FMesh
 	{
 		FVector Origin = FVector::ZeroVector;    // planet space; the vertices count from it
-		// Colours of the walls and concretions: R moss, G glowing lichen, B sand, A water; the tint is the lichen's colour.
+		// Colours of the walls and concretions: R moss, G glowing lichen, B sand, A where water would run first (0..1).
+		// The tint is the lichen's colour, its A how much of the weather gets through the rock (PlanetUnderground::Infiltration).
 		FPlanetSection Walls;                    // seen from inside
 		FPlanetSection Columns;                  // stalactites, stalagmites and pillars
 		FPlanetSection Patch;                    // the ground around the mouth, finer than the squares, with the hole
 		TArray<FDecor> Decor;
 		TArray<FGlow> Glows;
+		TArray<FDrip> Drips;
 		int32 Concretions = 0;
 	};
 	CODEXMCPTEST_API void Build(const FPlanetShape& Shape, const PlanetSites::FSite& Site, FMesh& Out);

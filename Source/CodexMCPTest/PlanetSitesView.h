@@ -4,6 +4,7 @@
 #include "Components/SceneComponent.h"
 #include "Async/Future.h"
 #include "PlanetSites.h"
+#include "PlanetUnderground.h"
 #include "PlanetSitesView.generated.h"
 
 class UInstancedStaticMeshComponent;
@@ -44,6 +45,8 @@ public:
 
 	/** Share of the daylight where the viewer is: 1 outside, 0 deep in a cave. */
 	double GetDaylight() const { return Daylight; }
+	/** The medium where the viewer is: every system reads this one. */
+	const PlanetUnderground::FAround& GetAround() const { return Around; }
 
 private:
 	struct FShown
@@ -54,6 +57,11 @@ private:
 		TWeakObjectPtr<class APlanetSiteDressing> Dressing;
 		/** The day that comes in by the mouth of a cave. */
 		TWeakObjectPtr<class URectLightComponent> Mouth;
+		/** The rock of a cave, the water the land above holds and the rain that sank into it; its dripping stalactites. */
+		TWeakObjectPtr<UPrimitiveComponent> Rock;
+		TWeakObjectPtr<UInstancedStaticMeshComponent> Drops;
+		TArray<FVector4> Tips;     // from the origin of the drops; W: height over the floor, cm
+		double Surface = 0.0, Soak = 0.0, SoakShown = -1.0;
 		int32 Pieces = 0;
 		bool bSolid = false;
 		/** The inside of a cave, worked out away from the game thread. */
@@ -64,6 +72,8 @@ private:
 	void ShowCave(FShown& Place, const PlanetCaves::FMesh& Cave);
 	/** The sky does not shine through the rock: its light follows the viewer into a cave. */
 	void DimSky(const FVector& LocalView);
+	/** The damp of the caves, their drops, and the medium around the viewer. */
+	void Seep(const FVector& LocalView);
 	void Show(const PlanetSites::FSite& Site);
 
 	/** One per EPart. Found by the class itself, so that they are packaged with it. */
@@ -82,4 +92,5 @@ private:
 	TWeakObjectPtr<class ULightComponent> NightFill;
 	float NightIntensity = 0.f;
 	double Daylight = 1.0;
+	PlanetUnderground::FAround Around;
 };

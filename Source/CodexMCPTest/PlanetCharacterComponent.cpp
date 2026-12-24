@@ -1183,7 +1183,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		const bool bLoose = !Outfit->bSuited && !Outfit->bEyes;
 		if (Hair.IsValid() && Hair->IsVisible() != bLoose) Hair->SetVisibility(bLoose);
 		Outfit->Air.Density = Around == PlanetHair::EMedium::Vacuum ? 0.0 : Around == PlanetHair::EMedium::Water ? 30.0 : 1.0;
-		Outfit->Air.Flow = Around == PlanetHair::EMedium::Air ? PlanetWaves::Wind(GetWorld()->GetTimeSeconds()) : FVector::ZeroVector;
+		Outfit->Air.Flow = Around == PlanetHair::EMedium::Air ? WindHere() : FVector::ZeroVector;
 	}
 	PlanetActions::Watch(PC);
 	const FPlanetIntent In = UPlanetInput::Read(PC);
@@ -1330,12 +1330,17 @@ void UPlanetCharacterComponent::UpdateHair()
 	const bool bSimulate = CVarHairSimulation.GetValueOnGameThread() != 0 && !PlanetQuality::HairCards();
 	if (Hair->SimulationSettings.SolverSettings.bEnableSimulation != bSimulate) Hair->SetEnableSimulation(bSimulate);
 	using namespace PlanetHair;
-	const FForces Flow = Forces(Medium(), PlanetWaves::Wind(GetWorld()->GetTimeSeconds()), Character->GetVelocity());
+	const FForces Flow = Forces(Medium(), WindHere(), Character->GetVelocity());
 	FHairSimulationSettings& Settings = Hair->SimulationSettings;
 	Settings.ExternalForces.GravityVector = Medium() == EMedium::Vacuum && Action != EPlanetAction::Space
 		? FVector(0.0, 0.0, -980.0 * Planet->GetGravityShare()) : Flow.Gravity * Planet->GetGravityShare();
 	Settings.ExternalForces.AirDrag = Flow.AirDrag;
 	Settings.ExternalForces.AirVelocity = Flow.AirVelocity;
+}
+
+FVector UPlanetCharacterComponent::WindHere() const
+{
+	return PlanetWaves::Wind(GetWorld()->GetTimeSeconds()) * (Planet && Planet->Sites ? Planet->Sites->GetAround().Outside : 1.0);
 }
 
 PlanetHair::EMedium UPlanetCharacterComponent::Medium() const
@@ -1366,6 +1371,11 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	const FVector Below = Planet->DirectionAt(Eye);
 	const FPlanetShape& Shape = Planet->GetShape();
 	Around.Biome = Shape.Biome(Below, Around.GroundHeight, Shape.Weights(Below, Around.GroundHeight, 1.0));
+	if (Planet->Sites)
+	{
+		Around.Outside = float(Planet->Sites->GetAround().Outside);
+		Around.Damp = float(Planet->Sites->GetAround().Damp);
+	}
 	Ambience->SetLevels(PlanetAmbience::Levels(Around));
 
 	PlanetWeather::FState Weather = PlanetWeather::At(Shape.Seed, GetWorld()->GetTimeSeconds(), Below,
@@ -1823,7 +1833,17 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 		Data.Up = Planet->UpAt(Where);
 		Data.North = Planet->GetActorUpVector();
 		Data.Velocity = Pawn->GetVelocity();
-		Data.Wind = PlanetWaves::Wind(GetWorld()->GetTimeSeconds());
+		Data.Wind = WindHere();
+		// Under the rock: its own damp, and nothing of what falls outside.
+		if (const PlanetUnderground::FAround In = Planet->Sites ? Planet->Sites->GetAround() : PlanetUnderground::FAround(); In.Outside < 1.0)
+		{
+			const float Out = float(In.Outside);
+			Data.GroundWater = FMath::Lerp(float(In.Damp), Data.GroundWater, Out);
+			Data.Ground = States[int32(PlanetWetness::Level(Data.GroundWater, false))];
+			Data.AirHumidity = FMath::Lerp(FMath::Clamp(55.f + 60.f * float(In.Damp), 0.f, 100.f), Data.AirHumidity, Out);
+			Data.Rain = Data.Snow = 0.f;
+			Data.SnowCover *= Out;
+		}
 		Data.bAtWater = Ground < Level;
 		const FTransform Turn = Planet->GetActorTransform();
 		Data.Current = Planet->CurrentAt(Where);

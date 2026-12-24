@@ -126,6 +126,8 @@ private:
 	void UpdateHair();
 	/** Air, water, vacuum or cabin around the character. */
 	PlanetHair::EMedium Medium() const;
+	/** The wind that reaches the player: none in the depths of a cave. */
+	FVector WindHere() const;
 	void UpdateAmbience(const FVector& Eye, bool bEyeUnder, const APlayerController* PC);
 	UPROPERTY()
 	TObjectPtr<class UPlanetAmbience> Ambience;

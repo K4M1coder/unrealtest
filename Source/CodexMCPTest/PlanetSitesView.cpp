@@ -15,11 +15,21 @@
 #include "Engine/SkyLight.h"
 #include "EngineUtils.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "UObject/ConstructorHelpers.h"
 
-static TAutoConsoleVariable<float> CVarCaveDay(TEXT("planet.CaveDay"), 1.f, TEXT("Daylight that comes in by the mouth of a cave, candelas for a sun of 1."));
+static TAutoConsoleVariable<float> CVarCaveDay(TEXT("planet.CaveDay"), 2.5f, TEXT("Daylight that comes in by the mouth of a cave, candelas for a sun of 1."));
 static TAutoConsoleVariable<float> CVarCaveGlow(TEXT("planet.CaveGlow"), 0.15f,
 	TEXT("Brightness of one patch of glowing mushrooms (read when a cave is laid out)."));
+
+static TAutoConsoleVariable<float> CVarCaveSoak(TEXT("planet.CaveSoak"), -1.f,
+	TEXT("Rain that sank into the ground above the caves, 0..1; negative: what the weather gave."));
+
+namespace
+{
+	// Custom floats of a cave's mesh. The ground around its mouth reads those up to 8 (build_terrain.py).
+	constexpr int32 CaveSurfaceSlot = 10, CaveSoakSlot = 11;
+}
 
 UPlanetSitesComponent::UPlanetSitesComponent()
 {
@@ -124,6 +134,41 @@ void UPlanetSitesComponent::ShowCave(FShown& Place, const PlanetCaves::FMesh& Ca
 		++Index;
 	}
 	Place.Parts.Add(C);
+	{
+		// What the land above holds, over the middle of the cave; and it has been raining for a while already if it rains now.
+		const FVector Over = Place.Site.At(Shape.Radius, 0.5 * PlanetCaves::Length, PlanetCaves::Axis(Place.Site, 0.5 * PlanetCaves::Length));
+		const double H = Shape.Height(Over);
+		Place.Surface = Shape.GroundWater(Shape.Climate(Over, H), Shape.Biome(Over, H, Shape.Weights(Over, H, 1.0)), H);
+		const AProceduralPlanet* World = Cast<AProceduralPlanet>(GetOwner());
+		if (World && World->SkyView.IsValid()) Place.Soak = PlanetUnderground::StepSoak(0.0, World->SkyView->Shown().Rain, World->SkyView->Air().TemperatureC, 200.0);
+		C->SetCustomPrimitiveDataFloat(CaveSurfaceSlot, float(Place.Surface));
+		Place.Rock = C;
+	}
+	UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+	UMaterialInterface* Water = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_Mote.M_Mote"));
+	if (Plane && Water && Cave.Drips.Num() > 0)
+	{
+		UInstancedStaticMeshComponent* Drops = NewObject<UInstancedStaticMeshComponent>(GetOwner(), NAME_None, RF_Transient);
+		Drops->SetMobility(EComponentMobility::Movable);
+		Drops->SetStaticMesh(Plane);
+		Drops->SetupAttachment(this);
+		Drops->SetRelativeLocation(Cave.Origin);
+		Drops->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Drops->SetCastShadow(false);
+		Drops->SetVisibleInRayTracing(false);
+		Drops->bAffectDynamicIndirectLighting = false;
+		Drops->bAffectDistanceFieldLighting = false;
+		UMaterialInstanceDynamic* Look = UMaterialInstanceDynamic::Create(Water, Drops);
+		Look->SetVectorParameterValue(TEXT("Colour"), FLinearColor(0.12f, 0.13f, 0.14f));   // M_Mote shines a little: no spark in the dark
+		Drops->SetMaterial(0, Look);
+		Drops->RegisterComponent();
+		TArray<FTransform> Hidden;
+		Hidden.Init(FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector), Cave.Drips.Num());
+		Drops->AddInstances(Hidden, false, false);
+		for (const PlanetCaves::FDrip& D : Cave.Drips) Place.Tips.Add(FVector4(D.Tip, D.Height));
+		Place.Drops = Drops;
+		Place.Decor.Add(Drops);
+	}
 
 	for (int32 Kind = 0; Kind < CaveMeshes.Num(); ++Kind)
 	{
@@ -202,6 +247,59 @@ void UPlanetSitesComponent::ShowCave(FShown& Place, const PlanetCaves::FMesh& Ca
 	}
 }
 
+void UPlanetSitesComponent::Seep(const FVector& LocalView)
+{
+	Around = PlanetUnderground::FAround();
+	const AProceduralPlanet* World = Cast<AProceduralPlanet>(GetOwner());
+	if (!World || !GetWorld()) return;
+	const double Forced = CVarCaveSoak.GetValueOnGameThread(), Time = GetWorld()->GetTimeSeconds();
+	const FPlanetShape& Shape = Atlas->GetShape();
+	const FVector Dir = LocalView.GetSafeNormal();
+	const double Height = LocalView.Size() - Shape.Radius;
+	for (FShown& S : Shown)
+	{
+		UPrimitiveComponent* Rock = S.Rock.Get();
+		if (!Rock) continue;
+		if (World->SkyView.IsValid()) S.Soak = PlanetUnderground::StepSoak(S.Soak, World->SkyView->Shown().Rain, World->SkyView->Air().TemperatureC, GetWorld()->GetDeltaSeconds());
+		const double Soak = Forced >= 0.0 ? FMath::Min(Forced, 1.0) : S.Soak;
+		if (FMath::Abs(Soak - S.SoakShown) > 0.01)
+		{
+			S.SoakShown = Soak;
+			Rock->SetCustomPrimitiveDataFloat(CaveSoakSlot, float(Soak));
+		}
+		const double Left = PlanetCaves::Daylight(S.Site, Shape.Radius, Dir, Height);
+		if (Left < Around.Outside)
+		{
+			Around.Outside = Left;
+			Around.Roof = FMath::Max(0.0, Shape.Height(Dir) - Height);
+			Around.Damp = PlanetUnderground::Damp(S.Surface, Around.Roof, Soak);
+		}
+		UInstancedStaticMeshComponent* Drops = S.Drops.Get();
+		if (!Drops) continue;
+		const bool bNear = PlanetCaves::Inside(S.Site, Shape.Radius, Dir, Height, 300.0);
+		if (Drops->IsVisible() != bNear) Drops->SetVisibility(bNear);
+		if (!bNear) continue;
+		const FVector Eye = LocalView - Drops->GetRelativeLocation();
+		TArray<FTransform> Places;
+		Places.Reserve(S.Tips.Num());
+		for (int32 i = 0; i < S.Tips.Num(); ++i)
+		{
+			const FVector Tip(S.Tips[i]);
+			const double Fallen = PlanetUnderground::Drop(i, Time, PlanetUnderground::Damp(S.Surface, Around.Roof, Soak), S.Tips[i].W, 980.0 * World->GetGravityShare());
+			const FVector At = Tip - Dir * Fallen, ToEye = Eye - At;
+			if (Fallen < 0.0 || ToEye.SizeSquared() < 900.0)
+			{
+				Places.Emplace(FQuat::Identity, Tip, FVector::ZeroVector);
+				continue;
+			}
+			// A speck stretched by its speed, seen from the side: the plane faces the eye, its long side is upright.
+			const double Tall = 0.007 + 0.00006 * Fallen;
+			Places.Emplace(FRotationMatrix::MakeFromXZ(Dir, ToEye).ToQuat(), At, FVector(Tall, 0.005, 1.0));
+		}
+		Drops->BatchUpdateInstancesTransforms(0, Places, false, false, true);
+	}
+}
+
 void UPlanetSitesComponent::DimSky(const FVector& LocalView)
 {
 	double Left = 1.0;
@@ -266,6 +364,7 @@ void UPlanetSitesComponent::Update(const TSharedPtr<PlanetSites::FAtlas>& Planet
 		if (S.Cave.IsValid() && S.Cave.IsReady()) ShowCave(S, *S.Cave.Consume());
 	}
 	DimSky(LocalView);
+	Seep(LocalView);
 	if (FVector::DistSquared(LocalView, LastLook) < FMath::Square(1000.0)) return;
 	LastLook = LocalView;
 	const double Radius = Atlas->GetShape().Radius;

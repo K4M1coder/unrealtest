@@ -226,6 +226,32 @@ bool FPlanetCavesLookTest::RunTest(const FString&)
 	TestEqual(TEXT("nothing in the way"), InTheWay, 0);
 	TestTrue(FString::Printf(TEXT("%d concretions"), Mesh.Concretions), Mesh.Concretions >= 25);
 	TestTrue(TEXT("moss near the mouth"), Moss > 50);
+	// Ten rings of nine points each (Spike): the first one, the root, is in the rock.
+	int32 Loose = 0;
+	for (int32 First = 0; First + 90 <= Mesh.Columns.Vertices.Num(); First += 90)
+	{
+		bool bBare = false;
+		for (int32 j = 0; j < 9; ++j)
+		{
+			const FVector P = Mesh.Columns.Vertices[First + j] + Mesh.Origin;
+			bBare |= Hollow(Site, R, P.GetSafeNormal(), P.Size() - R);
+		}
+		Loose += bBare;
+	}
+	TestEqual(TEXT("concretions that hang in the air"), Loose, 0);
+	bool bFree = Mesh.Drips.Num() >= 15;
+	for (const FDrip& D : Mesh.Drips) bFree &= D.Height > 50.0 && D.Height < 700.0;
+	TestTrue(FString::Printf(TEXT("%d stalactites drip over free air"), Mesh.Drips.Num()), bFree);
+	// The weather gets through the thin rock of the entrance, hardly to the far end.
+	double Near = 0.0, Deep = 0.0;
+	int32 Nears = 0, Deeps = 0;
+	for (int32 i = 0; i < Mesh.Walls.Vertices.Num(); ++i)
+	{
+		const double X = Site.Where(R, (Mesh.Walls.Vertices[i] + Mesh.Origin).GetSafeNormal()).X;
+		if (X < 800.0) { Near += Mesh.Walls.TintB[i].Y; ++Nears; }
+		else if (X > 5000.0 && X < 6000.0) { Deep += Mesh.Walls.TintB[i].Y; ++Deeps; }
+	}
+	TestTrue(FString::Printf(TEXT("weather let through: %.2f at the entrance, %.2f at the end"), Near / Nears, Deep / Deeps), Near / Nears > 0.5 && Deep / Deeps < Near / Nears * 0.7);
 	TestEqual(TEXT("no moss without light"), MossInTheDark, 0);
 	TestTrue(TEXT("lichen around the mushrooms"), Lichen > 50);
 	int32 Count[int32(EDecor::Count)] = { 0 };

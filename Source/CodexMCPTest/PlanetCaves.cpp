@@ -1,4 +1,5 @@
 #include "PlanetCaves.h"
+#include "PlanetUnderground.h"
 
 namespace
 {
@@ -233,6 +234,16 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 		Patches.Add({ Middle, Color });
 	}
 
+	// Height of the hill over the axis, every metre: what the weather has to get through.
+	TArray<double> Hill;
+	for (double X = 0.0; X < Length + 100.0; X += 100.0) Hill.Add(Shape.Height(Site.At(R, X, Axis(Site, X))));
+	auto Through = [&](double X, const FVector& P)
+	{
+		const double T = FMath::Clamp(X / 100.0, 0.0, Hill.Num() - 1.001);
+		const int32 i = int32(T);
+		return float(PlanetUnderground::Infiltration(FMath::Lerp(Hill[i], Hill[i + 1], T - i) - ((P + Out.Origin).Size() - R)));
+	};
+
 	// What grows on a point of the rock, and how wet it is.
 	auto Grow = [&](double X, const FVector& P, double Upward, bool bFloor, FLinearColor& C, FLinearColor& Tint)
 	{
@@ -252,8 +263,9 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 		}
 		C.G = float(FMath::Clamp(Lichen * (0.35 + Patchy), 0.0, 1.0));
 		C.B = bFloor ? float(FMath::Clamp(0.25 + Patchy, 0.0, 1.0)) : 0.f;
-		// Seeping water runs down in streaks.
-		C.A = float(FMath::SmoothStep(0.05, 0.4, double(FMath::PerlinNoise3D(FVector(X / 70.0, Upward * 0.6, Rock.Offset)))));
+		// Seeping water runs down in streaks: the damper the cave, the more of them fill.
+		C.A = float(FMath::Clamp(0.5 + 0.8 * FMath::PerlinNoise3D(FVector(X / 70.0, Upward * 0.6, Rock.Offset)) + 0.25 * FMath::PerlinNoise3D(Q * 1.6), 0.0, 1.0));
+		Tint.A = Through(X, P);
 	};
 
 	TArray<bool> Above;       // vertices that stand over the ground
@@ -389,20 +401,34 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 		constexpr int32 Sides = 9, Steps = 9;
 		const int32 First = K.Vertices.Num();
 		const float Own = Rng.FRand() * 100.f;
+		auto Knot = [Own](double A, double T) { return 1.0 + 0.35 * FMath::PerlinNoise3D(FVector(FMath::Cos(A), FMath::Sin(A), T * 5.0 + Own)) + 0.12 * FMath::Sin(T * 23.0 + Own); };
+		// The root goes on into the rock until none of it shows: the vault slopes, and is uneven.
+		const double Into = From > To ? 10.0 : -10.0;
+		auto Bare = [&]()
+		{
+			for (int32 j = 0; j < Sides; ++j)
+			{
+				const double A = 2.0 * PI * j / Sides;
+				const double Radius = Wide * Knot(A, 0.0);
+				const FVector At = Place(X + Radius * FMath::Cos(A), Y + Radius * FMath::Sin(A), From) + Out.Origin;
+				if (Hollow(Site, R, At.GetSafeNormal(), At.Size() - R)) return true;
+			}
+			return false;
+		};
+		for (int32 i = 0; i < 25 && Bare(); ++i) From += Into;
 		for (int32 i = 0; i <= Steps; ++i)
 		{
 			const double T = double(i) / Steps;
 			for (int32 j = 0; j < Sides; ++j)
 			{
 				const double A = 2.0 * PI * j / Sides;
-				const double Knot = 1.0 + 0.35 * FMath::PerlinNoise3D(FVector(FMath::Cos(A), FMath::Sin(A), T * 5.0 + Own)) + 0.12 * FMath::Sin(T * 23.0 + Own);
 				// Drops build a blunt stalagmite under a slender stalactite.
 				const double Shape01 = bBlunt ? 1.0 - FMath::Sqrt(FMath::Max(0.0, 1.0 - T)) * (1.0 - 0.45 * T) : FMath::Pow(T, 0.6);
-				const double Radius = FMath::Lerp(Wide, Tip, Shape01) * Knot;
+				const double Radius = FMath::Lerp(Wide, Tip, Shape01) * Knot(A, T);
 				const FVector P = Place(X + Radius * FMath::Cos(A), Y + Radius * FMath::Sin(A), FMath::Lerp(From, To, T));
 				FLinearColor C, Tint;
 				Grow(X, P, 0.3, false, C, Tint);
-				C.A = 1.f;   // they drip
+				C.A = FMath::Min(1.f, C.A + 0.3f);   // water made them
 				CaveVertex(K, P, (Site.Forward * FMath::Cos(A) + Site.Right() * FMath::Sin(A)), C, Tint);
 			}
 		}
@@ -434,7 +460,11 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 		// Over the path they stop above the head.
 		const double Room = bAside ? Gap * 0.75 : Gap - 235.0;
 		const double Long = FMath::Min(Rng.FRandRange(35.0f, 190.0f), Room);
-		if (Long > 25.0) Spike(X, Root.X, Root.Y + 12.0, Root.Y - Long, 7.0 + Long * 0.11, 1.2);
+		if (Long > 25.0)
+		{
+			Spike(X, Root.X, Root.Y + 12.0, Root.Y - Long, 7.0 + Long * 0.11, 1.2);
+			Out.Drips.Add({ Place(X, Root.X, Root.Y - Long), Gap - Long });
+		}
 		if (bAside && Rng.FRand() < 0.6f) Spike(X, Root.X, Ground - 10.0, Ground + FMath::Min(Long * 0.6, Gap * 0.4), 14.0 + Long * 0.13, 0.5, true);
 	}
 

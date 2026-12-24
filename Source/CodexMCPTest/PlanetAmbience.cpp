@@ -38,6 +38,12 @@ namespace PlanetAmbience
 		case EPlanetBiome::HighPlains: Out.Birds = 0.1f * Ground * Calm; Out.Insects = 0.1f * Ground; break;
 		default: break;
 		}
+		// Under the rock the outside fades with the way in; only the drops are left.
+		Out.Wind *= Around.Outside;
+		Out.Surf *= Around.Outside;
+		Out.Birds *= Around.Outside;
+		Out.Insects *= Around.Outside;
+		Out.Drips = Air * (1.f - Around.Outside) * FMath::Clamp((Around.Damp - 0.12f) * 1.3f, 0.f, 1.f);
 		if (Around.Medium == EMedium::Cabin)
 		{
 			Out.Birds *= 0.2f;
@@ -85,6 +91,23 @@ namespace PlanetAmbience
 		return FMath::Sin(Phase) * FMath::Square(FMath::Sin(PI * T));
 	}
 
+	float FDsp::Drip(float Often)
+	{
+		if (Often < 0.005f) return 0.f;
+		const float Step = 1.f / SampleRate;
+		DropAt += Step;
+		if (DropAt > DropRest)
+		{
+			DropAt = 0.f;
+			DropRest = FMath::Lerp(5.f, 0.9f, Often) * (0.4f + 1.2f * Random());
+			DropPitch = 700.f + 1300.f * Random();
+			DropLoud = 0.25f + 0.75f * FMath::Square(Random());
+		}
+		// A bubble that closes: the pitch rises as it dies out. The walls send it back twice, duller.
+		auto Plink = [this](float T, float Pitch) { return T < 0.f || T > 0.25f ? 0.f : FMath::Min(1.f, T * 2000.f) * FMath::Exp(-T / 0.035f) * FMath::Sin(2.f * PI * Pitch * T * (1.f + 2.f * T)); };
+		return DropLoud * (Plink(DropAt, DropPitch) + 0.35f * Plink(DropAt - 0.11f, DropPitch * 0.98f) + 0.15f * Plink(DropAt - 0.24f, DropPitch * 0.96f));
+	}
+
 	float FDsp::Cricket()
 	{
 		// Bursts of 0.4 s every 0.7 s, pulsing 30 times a second.
@@ -115,6 +138,7 @@ namespace PlanetAmbience
 			Current.Brightness += (Target.Brightness - Current.Brightness) * Glide;
 			Current.Birds += (Target.Birds - Current.Birds) * Glide;
 			Current.Insects += (Target.Insects - Current.Insects) * Glide;
+			Current.Drips += (Target.Drips - Current.Drips) * Glide;
 
 			// Breakers come in two overlapping rhythms of 7 and 11 seconds.
 			const float Swell = 0.5f + 0.25f * float(FMath::Sin(Time * 2.0 * PI / 7.0) + FMath::Sin(Time * 2.0 * PI / 11.0));
@@ -124,7 +148,8 @@ namespace PlanetAmbience
 				+ Current.Surf * (0.2f + 1.3f * Swell * Swell) * Layer(1, 500.f + 1200.f * Swell)
 				+ Current.Deep * Layer(2, 110.f)
 				+ Current.Birds * 0.6f * Bird()
-				+ Current.Insects * 0.15f * Cricket();
+				+ Current.Insects * 0.15f * Cricket()
+				+ FMath::Min(1.f, 0.25f + Current.Drips) * 0.5f * Drip(Current.Drips);
 			Out[i] = FMath::Tanh(0.5f * Mix);
 		}
 	}

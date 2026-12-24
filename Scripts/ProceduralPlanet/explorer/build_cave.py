@@ -46,7 +46,9 @@ def custom(material, code, inputs, outputs, x, y):
 FLOAT1, FLOAT3 = unreal.CustomMaterialOutputType.CMOT_FLOAT1, unreal.CustomMaterialOutputType.CMOT_FLOAT3
 
 # ---------------------------------------------------------------- roche
-# Vertex colours (PlanetCaves::FMesh): R moss, G glowing lichen, B sand, A water. UV1 and UV2.x: colour of the lichen.
+# Vertex colours (PlanetCaves::FMesh): R moss, G glowing lichen, B sand, A where water runs first. UV1 and UV2.x: colour
+# of the lichen; UV2.y: share of the weather that gets through the rock. Custom floats 10 and 11: water of the land above,
+# and rain sunk into it (PlanetSitesView.cpp).
 CAVE = r'''
 float3 n = normalize(N);
 float3 w = pow(abs(n), 4.0);
@@ -66,9 +68,10 @@ float moss = smoothstep(0.15, 0.55, Cover.r + (0.35 - grain) * 0.5 * step(0.02, 
 float3 green = TRIP(GrassC, 75.0) * float3(0.42, 0.58, 0.24);
 ground = lerp(ground, green, moss);
 
-// Water darkens the stone and makes it shine.
-float wet = saturate(Cover.a) * (1.0 - moss * 0.6);
-ground *= 1.0 - 0.45 * wet;
+// Water darkens the stone and makes it shine: the same sum as PlanetUnderground::Damp, then more streaks as it grows.
+float damp = saturate(0.08 + (0.6 + 0.15 * Through) * Surface + 0.65 * Through * Soak);
+float wet = smoothstep(0.9 - damp, 1.2 - damp, Cover.a + (0.35 - grain) * 0.3) * (1.0 - moss * 0.6);
+ground *= 1.0 - 0.45 * max(wet, 0.45 * damp);
 
 // Lichen: small crusts, brighter at the rim, only near the mushrooms.
 // Round crusts of every size, one at most in each 17 cm cell, sparser away from the patch.
@@ -105,7 +108,7 @@ TRIN(RockN, 225.0, rF);
 TRIN(GrassN, 75.0, gN);
 float3 detail = lerp(rN * 1.3 + rF * 1.1, gN * 1.2, moss);
 NormalOut = normalize(n + detail * (1.0 - 0.3 * wet));
-Roughness = lerp(lerp(0.85, 0.95, moss), 0.28, wet);
+Roughness = lerp(lerp(0.88 - 0.25 * damp, 0.95, moss), 0.24, wet);
 return ground;
 '''
 TEXTURES = {'RockC': BRUSH + 'Cliffs/T_CliffSurface_D', 'RockN': BRUSH + 'Cliffs/T_CliffSurface_N',
@@ -133,13 +136,18 @@ uv1 = node(cave, unreal.MaterialExpressionTextureCoordinate, -1500, 400, coordin
 uv2 = node(cave, unreal.MaterialExpressionTextureCoordinate, -1500, 500, coordinate_index=2)
 blue = node(cave, unreal.MaterialExpressionComponentMask, -1350, 500, r=True, g=False, b=False, a=False)
 MEL.connect_material_expressions(uv2, '', blue, '')
+through = node(cave, unreal.MaterialExpressionComponentMask, -1350, 560, r=False, g=True, b=False, a=False)
+MEL.connect_material_expressions(uv2, '', through, '')
+above = {pin: node(cave, unreal.MaterialExpressionScalarParameter, -1250, 400 + slot * 20, parameter_name=pin, default_value=0.0,
+                   use_custom_primitive_data=True, primitive_data_index=slot) for slot, pin in ((10, 'Surface'), (11, 'Soak'))}
 hue = node(cave, unreal.MaterialExpressionAppendVector, -1200, 450)
 MEL.connect_material_expressions(uv1, '', hue, 'A')
 MEL.connect_material_expressions(blue, '', hue, 'B')
 nits = node(cave, unreal.MaterialExpressionScalarParameter, -1250, 600, parameter_name='GlowNits', default_value=0.05)
-shader = custom(cave, CAVE, ['PT', 'N', 'Cover', 'Hue', 'GlowNits'] + list(TEXTURES),
+shader = custom(cave, CAVE, ['PT', 'N', 'Cover', 'Hue', 'GlowNits', 'Through', 'Surface', 'Soak'] + list(TEXTURES),
                 [('NormalOut', FLOAT3), ('Roughness', FLOAT1), ('Glow', FLOAT3)], -600, 0)
-for source, pin in ((place, 'PT'), (normal, 'N'), (cover, 'Cover'), (hue, 'Hue'), (nits, 'GlowNits')):
+for source, pin in ((place, 'PT'), (normal, 'N'), (cover, 'Cover'), (hue, 'Hue'), (nits, 'GlowNits'), (through, 'Through'),
+                    (above['Surface'], 'Surface'), (above['Soak'], 'Soak')):
     assert MEL.connect_material_expressions(source, '', shader, pin), pin
 for i, (pin, path) in enumerate(TEXTURES.items()):
     texture = unreal.load_asset(path)
