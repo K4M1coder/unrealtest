@@ -499,6 +499,11 @@ double FPlanetShape::MarshShare(const FVector& Dir, double HeightCm, const FLine
 		* (1.0 - Smooth(0.3, 0.7, W.R)) * (1.0 - Smooth(0.3, 0.7, W.A));
 }
 
+float FPlanetShape::GroundWater(const FPlanetClimate& Air, EPlanetBiome Here, double HeightCm) const
+{
+	return IsDry() ? PlanetWetness::GroundBaseline(Air, Here) : PlanetWetness::ShoreBaseline(Air, Here, HeightCm);
+}
+
 FLinearColor FPlanetShape::GroundLook(const FVector& Dir, double HeightCm, const FLinearColor& W, double SlopeCos) const
 {
 	const double Bog = MarshShare(Dir, HeightCm, W);
@@ -506,10 +511,10 @@ FLinearColor FPlanetShape::GroundLook(const FVector& Dir, double HeightCm, const
 	// Under the marsh and around its pools lies the meadow or the wood of the place, not the bed of a sea.
 	const EPlanetBiome Here = Biome(Dir, Bog > 0.0 ? FMath::Max(HeightCm, 40.0) : HeightCm, W, SlopeCos, false);
 	FLinearColor Look = Tint(Here, Dir);
-	Look.A = PlanetWetness::ShoreBaseline(Air, Here, HeightCm);
+	Look.A = GroundWater(Air, Here, HeightCm);
 	if (Bog <= 0.0) return Look;
 	FLinearColor Wet = Tint(EPlanetBiome::Marsh, Dir);
-	Wet.A = PlanetWetness::ShoreBaseline(Air, EPlanetBiome::Marsh, HeightCm);
+	Wet.A = GroundWater(Air, EPlanetBiome::Marsh, HeightCm);
 	return FMath::Lerp(Look, Wet, float(Bog));
 }
 
@@ -792,6 +797,39 @@ bool FPlanetShape::CanLand(const FVector& Dir, double H, double InlandCm, bool b
 		if (FMath::Abs(Height(Near) - H) > 0.14 * Far + 60.0) return false;
 	}
 	return true;
+}
+
+FVector FPlanetShape::FindSiteNear(const FVector& Dir, double MinDistance, bool bWater, const TArray<FVector>& Taken, double Depth) const
+{
+	if (bWater && IsDry()) return FVector::ZeroVector;
+	FVector T, B;
+	Dir.FindBestAxisVectors(T, B);
+	auto Deep = [this](const FVector& D) { return FMath::Max(0.0, WaterLevel(D)) - Height(D); };
+	const double Farthest = MinDistance + (bWater ? 5000000.0 : 600000.0);
+	for (double Distance = MinDistance; Distance < Farthest; Distance += Distance < 6000.0 ? 300.0 : FMath::Max(2000.0, Distance * 0.02))
+	{
+		const int32 Steps = FMath::Clamp(int32(Distance / 200.0), 8, 72);
+		for (int32 i = 0; i < Steps; ++i)
+		{
+			const double A = 2.0 * PI * i / Steps;
+			const FVector D = (Dir + (T * FMath::Cos(A) + B * FMath::Sin(A)) * (Distance / Radius)).GetSafeNormal();
+			// 12 m apart, so that no vehicle drives off into its neighbour.
+			if (Taken.ContainsByPredicate([&](const FVector& Other) { return FVector::Dist(D, Other) * Radius < 1200.0; })) continue;
+			if (bWater)
+			{
+				bool bFloats = Deep(D) > Depth;
+				for (int32 k = 0; k < 4 && bFloats; ++k)
+				{
+					bFloats = Deep((D + (k & 1 ? T : B) * ((k & 2 ? 1500.0 : -1500.0) / Radius)).GetSafeNormal()) > Depth;
+				}
+				if (bFloats) return D;
+				continue;
+			}
+			const double H = Height(D);
+			if (H > 100.0 && H > WaterLevel(D) && FVector::DotProduct(Normal(D, 400.0), D) > 0.975) return D;
+		}
+	}
+	return FVector::ZeroVector;
 }
 
 FVector FPlanetShape::FindSpawnDirection() const

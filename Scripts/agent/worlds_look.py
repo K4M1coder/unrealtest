@@ -1,5 +1,5 @@
 """Each kind of world of the first system (G22): goes to the landing site of every body with a ground (planet.Land), takes a picture
-at eye level and walks 5 s. Figures in Saved/worlds_<r>.json. ONLY=oc visits those
+at eye level and walks 5 s. Figures in Saved/worlds_<r>.json. ONLY=anique,sertique visits those
 kinds alone. Run: sh Scripts/agent/worlds_look.sh"""
 import os, sys, time
 import unreal
@@ -22,7 +22,7 @@ def scenario():
     only = os.environ.get('ONLY') or None
     for i in range(space.get_body_count()):
         kind = space.get_body_kind(i)
-        if kind in seen or (only and only not in kind):
+        if kind in seen or (only and not any(o in kind for o in only.split(','))):
             continue
         seen[kind] = True
         t0 = time.perf_counter()

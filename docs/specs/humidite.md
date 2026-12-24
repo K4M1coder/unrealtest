@@ -57,6 +57,10 @@ avec la hauteur du soleil au-dessus de l'horizon du lieu, sans compter sur l'omb
 Le marais se fond dans le milieu voisin (`MarshShare`, testé). De 150 à 600 m, l'herbe et les cimes cachent l'eau à leur pied : le sol mouillé
 reste sombre mais ne reflète plus le ciel, sauf le sable et la roche ; quelques éclats demeurent.
 
+## Sol sec (T249)
+- La berge détrempée n'existe que sur un monde qui a une mer (`FPlanetShape::GroundWater`, testé).
+- Terre, sable et poussière secs ne luisent pas, même sous un soleil rasant : reflet spéculaire 0,03, contre 0,5 mouillé.
+
 ## Critères d’acceptation
 - Étant donné une averse, quand elle dure trois minutes, alors le sol passe de sec à trempé ou plus.
 - Étant donné un vêtement trempé, quand le soleil chauffe, alors il repasse par chaque état jusqu’à sec.

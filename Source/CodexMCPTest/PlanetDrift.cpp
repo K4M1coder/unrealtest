@@ -47,9 +47,10 @@ PlanetDrift::FLook PlanetDrift::Ground(EPlanetBiome Biome, double Wind, double W
 PlanetDrift::FLook PlanetDrift::Surf(double Wind)
 {
 	FLook L;
-	L.Rate = float(320.0 * FMath::SmoothStep(50.0, 250.0, Wind));
-	L.Color = FLinearColor(0.95f, 0.98f, 1.0f, 0.50f);
-	L.Rise = FVector(0.0, 0.0, 280.0);
+	L.Rate = float(260.0 * FMath::SmoothStep(50.0, 250.0, Wind));
+	// A veil torn off the crests, not balls of cotton (T248).
+	L.Color = FLinearColor(0.95f, 0.98f, 1.0f, 0.22f);
+	L.Rise = FVector(0.0, 0.0, 170.0);
 	L.Fall = FVector(0.0, 0.0, -240.0);
 	L.Box = FVector(1400.0, 9000.0, 30.0);
 	L.Small = 35.f;

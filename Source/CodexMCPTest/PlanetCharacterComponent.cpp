@@ -1780,7 +1780,7 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 		Data.AirHumidity = PlanetReadout::AirHumidity(Climate.Moisture, Weather.Rain, Weather.Fog);
 		// What the place holds plus what the weather added, as the terrain material shows it.
 		const double Level = Planet->WaterLevelAt(Where);
-		Data.GroundWater = FMath::Clamp(PlanetWetness::ShoreBaseline(Climate, Biome, Ground)
+		Data.GroundWater = FMath::Clamp(Shape.GroundWater(Climate, Biome, Ground)
 			+ FMath::Max(0.f, Sky->GroundSurface().Water - 0.1f), 0.f, 1.f);
 		static const TCHAR* States[] = { TEXT("desséché"), TEXT("sec"), TEXT("légèrement humide"), TEXT("très humide"),
 			TEXT("mouillé"), TEXT("trempé"), TEXT("détrempé"), TEXT("noyé") };

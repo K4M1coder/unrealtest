@@ -353,6 +353,10 @@ Roughness = lerp(Roughness, 0.13, film * (1.0 - cover));
 Roughness = lerp(Roughness, 0.04, puddle * (1.0 - cover));
 Roughness = lerp(Roughness, 0.9, sunk);
 NormalOut = normalize(lerp(NormalOut, n, puddle * (1.0 - cover)));
+// Dry earth, sand and dust hold the light between their grains: with the reflection of a smooth solid, a low sun made dry
+// ground shine like a wet one (T249). Water gives the sheen back.
+Shine = lerp(0.03, 0.5, saturate(max(max(smoothstep(0.15, 0.5, water), film), max(puddle, sunk))));
+Shine = lerp(Shine, 0.35, snowAmount);
 // Lava in the cracks of the volcano: thin ridges of noise, only in some stretches, dull red at the rims, orange inside.
 Glow = 0;
 if (volcano > 0.01)
@@ -394,6 +398,7 @@ names = ['P', 'PT', 'N', 'Weights', 'Snow', 'Camera', 'PlanetRadius', 'TintRG', 
 shader = custom(terrain, TERRAIN, names,
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
+                 ('Shine', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
                  ('Glow', unreal.CustomMaterialOutputType.CMOT_FLOAT3)], -600, 0)
 assert MEL.connect_material_expressions(position, '', shader, 'P')
 assert MEL.connect_material_expressions(texture_position, '', shader, 'PT')
@@ -427,6 +432,7 @@ for i, (pin, path) in enumerate(TEXTURES.items()):
 assert MEL.connect_material_property(shader, 'Glow', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
 assert MEL.connect_material_property(shader, '', unreal.MaterialProperty.MP_BASE_COLOR)
 assert MEL.connect_material_property(shader, 'Roughness', unreal.MaterialProperty.MP_ROUGHNESS)
+assert MEL.connect_material_property(shader, 'Shine', unreal.MaterialProperty.MP_SPECULAR)
 to_world_normal(terrain, shader, 'NormalOut', -200, 250)
 MEL.recompile_material(terrain)
 

@@ -38,6 +38,7 @@
 #include "PlanetFaunaView.h"
 #include "PlanetHighClouds.h"
 #include "PlanetCaves.h"
+#include "PlanetRollers.h"
 #include "PlanetSites.h"
 #include "PlanetSitesView.h"
 #include "PlanetSky.h"
@@ -160,6 +161,8 @@ namespace
 				S.Colors.Add(C);
 				S.TintRG.Add(FVector2D(S.TintRG[Src]));
 				S.TintB.Add(FVector2D(S.TintB[Src]));
+				if (S.Surf.IsValidIndex(Src)) S.Surf.Add(FVector2D(S.Surf[Src]));
+				if (S.Crest.IsValidIndex(Src)) S.Crest.Add(FVector2D(S.Crest[Src]));
 			}
 			for (int32 k = 0; k < Quads; ++k)
 			{
@@ -354,6 +357,30 @@ namespace
 
 		if (MinHeight < 60.0)
 		{
+			// The waves of the shores, the same on both sides of an edge between two squares.
+			TOptional<PlanetRollers::FField> Rollers;
+			if (Heights.ContainsByPredicate([](double H) { return H > -SurfDepth && H < 0.0; }))
+			{
+				Rollers.Emplace(Shape, Key);
+				Data->SurfPeriod = float(PlanetRollers::Period(Shape));
+			}
+			// Slope of the bed at the points of the square and one beyond, so that both sides of an edge see the same crests.
+			const double Cell = Size / WaterQuads;
+			TArray<double> BedSlopes;
+			if (Rollers)
+			{
+				auto HeightOf = [&](int32 i, int32 j)
+				{
+					return i >= -1 && j >= -1 && i <= WaterQuads + 1 && j <= WaterQuads + 1 ? Heights[(j + 1) * N + i + 1]
+						: Shape.Height(KeyDir(Key, double(i) / WaterQuads, double(j) / WaterQuads));
+				};
+				BedSlopes.Reserve(N * N);
+				for (int32 j = -1; j <= WaterQuads + 1; ++j)
+				{
+					for (int32 i = -1; i <= WaterQuads + 1; ++i)
+						BedSlopes.Add(FVector2D(HeightOf(i + 1, j) - HeightOf(i - 1, j), HeightOf(i, j + 1) - HeightOf(i, j - 1)).Size() / (2.0 * Cell));
+				}
+			}
 			// The sea is see-through: its skirts only cover the gap between two levels of detail (the sag of
 			// one quad) plus the swell, or they show as walls from below.
 			BuildGrid(Data->Water, WaterQuads, FMath::Square(Size / WaterQuads) / (8.0 * Shape.Radius) + PlanetWaves::MaxHeight, Size / WaterQuads, Data->Center,
@@ -371,35 +398,19 @@ namespace
 					const FVector2f Look = Shape.WaterLook(Dir);
 					// The alpha carries how open the sea is here: the swell grows with it (spec houle).
 					C = FLinearColor(float(Depth), Look.X, Look.Y, float(Shape.Exposure(Dir, Ground)));
+					if (!Rollers) return;
+					const PlanetRollers::FSea Sea = Rollers->At(double(i) / WaterQuads, double(j) / WaterQuads, Dir);
+					Data->Water.Surf.Emplace(Sea.Hs, Sea.Slope);
+					Data->SurfHs = FMath::Max(Data->SurfHs, Sea.Hs);
+					auto Rise = [&](int32 I)
+					{
+						return FMath::Sqrt(FMath::Max(0.0, -Heights[I])) / FMath::Max(FMath::Clamp(BedSlopes[I], 0.4 * Sea.Slope, 2.5 * Sea.Slope), 0.001);
+					};
+					const int32 I = (j + 1) * N + i + 1;
+					const FVector2D Climb(Rise(I + 1) - Rise(I - 1), Rise(I + N) - Rise(I - N));
+					Data->Water.Crest.Emplace(PlanetRollers::Apart(-Ground, Climb.Size() / (2.0 * Cell)), 0.0);
 				});
 			Data->WaterSkirt = PlanetSea::TakeSkirt(Data->Water, WaterQuads);
-
-			// The waves of the shores of this square: the sea they cross is the stretch of water out from the coast.
-			FVector Shoreward = FVector::ZeroVector;
-			double Slopes = 0.0;
-			int32 Shore = 0;
-			for (int32 j = 1; j <= WaterQuads + 1; ++j)
-			{
-				for (int32 i = 1; i <= WaterQuads + 1; ++i)
-				{
-					const int32 I = j * N + i;
-					if (Heights[I] > -SurfDepth && Heights[I] < 0.0) { const FVector G = Gradient(I); Shoreward += G; Slopes += G.Size(); ++Shore; }
-				}
-			}
-			if (Shore > 8 && !Shoreward.IsNearlyZero(1.e-9))
-			{
-				const FVector Centre = KeyDir(Key, 0.5, 0.5);
-				const FVector Seaward = FVector::VectorPlaneProject(-Shoreward, Centre).GetSafeNormal();
-				double Fetch = FMath::Min(PI * Shape.Radius, 2.0e7);
-				for (double S = 5000.0; S < Fetch; S *= 1.6)
-				{
-					const double A = S / Shape.Radius;
-					if (Shape.Height((Centre * FMath::Cos(A) + Seaward * FMath::Sin(A)).GetSafeNormal()) >= 0.0) { Fetch = S; break; }
-				}
-				Data->SurfSlope = float(FMath::Clamp(Slopes / Shore, 0.005, 1.0));
-				Data->SurfHs = float(PlanetSurf::FetchHeight(Fetch / 100.0, PlanetSurf::Wind) * 100.0);
-				Data->SurfPeriod = float(PlanetSurf::FetchPeriod(Fetch / 100.0, PlanetSurf::Wind));
-			}
 		}
 		return Data;
 	}
@@ -554,6 +565,8 @@ FPlanetSection PlanetSea::TakeSkirt(FPlanetSection& Sea, int32 Quads)
 			if (Sea.Colors.IsValidIndex(From)) Skirt.Colors.Add(Sea.Colors[From]);
 			if (Sea.TintRG.IsValidIndex(From)) Skirt.TintRG.Add(Sea.TintRG[From]);
 			if (Sea.TintB.IsValidIndex(From)) Skirt.TintB.Add(Sea.TintB[From]);
+			if (Sea.Surf.IsValidIndex(From)) Skirt.Surf.Add(Sea.Surf[From]);
+			if (Sea.Crest.IsValidIndex(From)) Skirt.Crest.Add(Sea.Crest[From]);
 		}
 		Skirt.Triangles.Add(*To);
 	}
@@ -564,6 +577,8 @@ FPlanetSection PlanetSea::TakeSkirt(FPlanetSection& Sea, int32 Quads)
 	Sea.Colors.SetNum(FMath::Min(Sea.Colors.Num(), GridVertices));
 	Sea.TintRG.SetNum(FMath::Min(Sea.TintRG.Num(), GridVertices));
 	Sea.TintB.SetNum(FMath::Min(Sea.TintB.Num(), GridVertices));
+	Sea.Surf.SetNum(FMath::Min(Sea.Surf.Num(), GridVertices));
+	Sea.Crest.SetNum(FMath::Min(Sea.Crest.Num(), GridVertices));
 	return Skirt;
 }
 
@@ -1373,30 +1388,6 @@ TArray<APawn*> AProceduralPlanet::GetVehiclePawns() const
 	return Out;
 }
 
-/** Rings around Dir until a flat dry spot (or open water) away from the Taken ones is found. */
-FVector AProceduralPlanet::FindSiteNear(const FVector& Dir, double MinDistance, bool bWater, const TArray<FVector>& Taken, double Depth) const
-{
-	FVector T, B;
-	Dir.FindBestAxisVectors(T, B);
-	for (double Distance = MinDistance; Distance < MinDistance + (Depth > 1000.0 ? 5000000.0 : 600000.0); Distance += Distance < 6000.0 ? 300.0 : FMath::Max(2000.0, Distance * 0.02))
-	{
-		const int32 Steps = FMath::Clamp(int32(Distance / 200.0), 8, 72);
-		for (int32 i = 0; i < Steps; ++i)
-		{
-			const double A = 2.0 * PI * i / Steps;
-			const FVector D = (Dir + (T * FMath::Cos(A) + B * FMath::Sin(A)) * (Distance / Shape.Radius)).GetSafeNormal();
-			// 12 m apart, so that no vehicle drives off into its neighbour.
-			if (Taken.ContainsByPredicate([&](const FVector& Other) { return FVector::Dist(D, Other) * Shape.Radius < 1200.0; })) continue;
-			const double H = Shape.Height(D);
-			if (bWater ? H < -Depth : (H > 100.0 && FVector::DotProduct(Shape.Normal(D, 400.0), D) > 0.975))
-			{
-				return D;
-			}
-		}
-	}
-	return Dir;
-}
-
 double AProceduralPlanet::ShoreLift(const FVector& Dir, double Time) const
 {
 	// Invert FaceDir. Use the same triangle, quantized depths and bed slopes as the rendered ocean.
@@ -1430,8 +1421,7 @@ double AProceduralPlanet::ShoreLift(const FVector& Dir, double Time) const
 			const FProcMeshVertex& P = Section->ProcVertexBuffer[Index];
 			const double Slope = FVector(P.UV0.X, P.UV0.Y, P.UV1.X).Size();
 			return PlanetSurf::Height(P.Color.R * (1500.0 / 255.0),
-				FMath::Clamp(Slope, 0.4 * Chunk->BedSlope, 2.5 * Chunk->BedSlope),
-				Chunk->RollerHs, Chunk->RollerPeriod, Time);
+				FMath::Clamp(Slope, 0.4 * P.UV2.Y, 2.5 * P.UV2.Y), P.UV2.X, Chunk->RollerPeriod, Time);
 		};
 		if (Fx + Fy <= 1.0)
 			return (1.0 - Fx - Fy) * Lift(A) + Fx * Lift(A + 1) + Fy * Lift(A + N);
@@ -1550,7 +1540,9 @@ void AProceduralPlanet::SpawnVehicles()
 	for (TSubclassOf<APawn> Class : { CarClass, SecondCarClass })
 	{
 		if (!Class) continue;
-		const FVector Site = Taken.Add_GetRef(FindSiteNear(Home, Offset, false, Taken));
+		const FVector Site = Shape.FindSiteNear(Home, Offset, false, Taken);
+		if (Site.IsZero()) continue;
+		Taken.Add(Site);
 		const FTransform World = Place(Site, 90.0);
 		FParkedCar& Car = Cars.AddDefaulted_GetRef();
 		Car.Class = Class;
@@ -1574,8 +1566,12 @@ void AProceduralPlanet::SpawnVehicles()
 	for (const FCraftSpec& Spec : Specs)
 	{
 		if (!Spec.Mesh) continue;
-		const FVector Site = Taken.Add_GetRef(FindSiteNear(Home, Spec.Distance, Spec.bWater, Taken, Spec.Depth));
-		APlanetCraft* Craft = GetWorld()->SpawnActor<APlanetCraft>(APlanetCraft::StaticClass(), Place(Site, 200.0), Params);
+		const FVector Site = Shape.FindSiteNear(Home, Spec.Distance, Spec.bWater, Taken, Spec.Depth);
+		if (Site.IsZero()) continue;   // no water to float it: a boat on the grass stood on the landing site (T250)
+		Taken.Add(Site);
+		// A lake lies above the level of the sea.
+		const double Afloat = Spec.bWater ? FMath::Max(0.0, Shape.WaterLevel(Site) - FMath::Max(0.0, Shape.Height(Site))) : 0.0;
+		APlanetCraft* Craft = GetWorld()->SpawnActor<APlanetCraft>(APlanetCraft::StaticClass(), Place(Site, 200.0 + Afloat), Params);
 		if (!Craft) continue;
 		Craft->Setup(this, Spec.Kind, Spec.Mesh, 1.f);
 		Craft->Park();
@@ -1898,19 +1894,17 @@ void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const TShar
 	Mesh->SetMaterial(0, TerrainMaterial);
 	if (Data.Water.Vertices.Num() > 0)
 	{
-		// The slope of the bed rides in two texture coordinates; the size and period of the rollers with the square.
+		// The slope of the bed rides in two texture coordinates, the size of the rollers in a third; their period with the square.
 		Mesh->CreateMeshSection_LinearColor(1, Data.Water.Vertices, Data.Water.Triangles, Data.Water.Normals,
-			Data.Water.TintRG, Data.Water.TintB, TArray<FVector2D>(), TArray<FVector2D>(), Data.Water.Colors, TArray<FProcMeshTangent>(), false, false);
+			Data.Water.TintRG, Data.Water.TintB, Data.Water.Surf, Data.Water.Crest, Data.Water.Colors, TArray<FProcMeshTangent>(), false, false);
 		Mesh->SetCustomPrimitiveDataFloat(7, Data.SurfHs);
 		Chunk.RollerHs = Data.SurfHs;
 		Chunk.RollerPeriod = Data.SurfPeriod;
-		Chunk.BedSlope = Data.SurfSlope;
 		Mesh->SetCustomPrimitiveDataFloat(8, Data.SurfPeriod);
-		Mesh->SetCustomPrimitiveDataFloat(9, Data.SurfSlope);
 		Mesh->SetMaterial(1, OceanMaterial);
 		const FPlanetSection& Skirt = Data.WaterSkirt;
 		Mesh->CreateMeshSection_LinearColor(2, Skirt.Vertices, Skirt.Triangles, Skirt.Normals,
-			Skirt.TintRG, Skirt.TintB, TArray<FVector2D>(), TArray<FVector2D>(), Skirt.Colors, TArray<FProcMeshTangent>(), false, false);
+			Skirt.TintRG, Skirt.TintB, Skirt.Surf, Skirt.Crest, Skirt.Colors, TArray<FProcMeshTangent>(), false, false);
 		Mesh->SetMaterial(2, OceanMaterial);
 		Mesh->SetMeshSectionVisible(2, !bEyeUnderSea);
 	}

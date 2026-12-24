@@ -18,7 +18,7 @@ namespace
 		C = Shape.Weights(Dir, H, Slope);
 		const EPlanetBiome Biome = Shape.Biome(Dir, H, C, Slope);
 		Tint = Shape.Tint(Biome, Dir);
-		Tint.A = PlanetWetness::ShoreBaseline(Shape.Climate(Dir, H), Biome, H);
+		Tint.A = Shape.GroundWater(Shape.Climate(Dir, H), Biome, H);
 	}
 
 	void CaveVertex(FPlanetSection& S, const FVector& P, const FVector& N, const FLinearColor& C, const FLinearColor& Tint)

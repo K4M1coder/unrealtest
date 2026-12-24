@@ -3915,15 +3915,16 @@
    "id": "T247",
    "milestone": "M4",
    "title": "Ciel : montée continue du sol à l'espace filmée et corrigée, ombre des nuages moyens et hauts au sol (R114)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A4"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T247.md, 157 essais, commit 35cc701",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "35cc70184374a38e9fd11066a4bbd42440db6a81"
   },
   {
    "id": "T248",

@@ -179,7 +179,7 @@ for (int j = 0; j < 5; ++j)
 }
 
 // Rollers on the shores (same function as PlanetSurf in PlanetWaves.cpp): crests parallel to the isobaths, running to the shore,
-// sized by the fetch (primitive data), shaped by the slope of the bed and broken where the depth no longer holds them.
+// sized by the fetch (third texture coordinate), shaped by the slope of the bed and broken where the depth no longer holds them.
 struct FSurf
 {
     float Height(float depthCm, float tanB, float hsCm, float period, float time, out float foam)
@@ -259,14 +259,10 @@ for (int o = 0; o < 4; ++o)
 }
 // The last hand of water before the sand, then the broken rollers.
 float foam = LACE(saturate((0.03 - depth) * 45.0) * saturate(surf * 0.45 + 0.35));
-// The crests follow the depth over the slope: on a gentle, uneven bed they crowd along every isobath and draw a map
-// (T172). Where they stand closer than a wave of this period can, no foam rides them.
+// Where an uneven bed crowds the crests no foam rides them: given by the vertices (PlanetRollers::Apart). Worked out here from
+// derivatives, it changed at every triangle and cut the foam along them (T248).
 float surfDepth = depth * 1500.0;
-float surfPhase = 12.56637 / max(SurfPeriod, 0.5) * sqrt(surfDepth / 981.0) / max(bedTan, 0.001);
-float3 px = ddx(Camera), py = ddy(Camera), pn = cross(px, py);
-float3 crowd = (cross(py, pn) * ddx(surfPhase) + cross(pn, px) * ddy(surfPhase)) / max(dot(pn, pn), 0.000001);
-float natural = 6.28318530718 / max(SurfPeriod, 0.5) / sqrt(981.0 * max(surfDepth, 5.0));
-float single = 1.0 - smoothstep(1.4, 2.4, length(crowd) / natural);
+float single = saturate(Apart);
 // A roller breaks by stretches of some fifteen metres, not all along the coast at once.
 float3 sq = P / 1500.0 + t * float3(0.05, 0.04, -0.03);
 float3 sc = floor(sq), sf = frac(sq);
@@ -355,7 +351,7 @@ float longShare = saturate(2.0 * openness - 1.0);
 }
 
 // Rollers on the shores (same function as PlanetSurf in PlanetWaves.cpp): crests parallel to the isobaths, running to the shore,
-// sized by the fetch (primitive data), shaped by the slope of the bed and broken where the depth no longer holds them.
+// sized by the fetch (third texture coordinate), shaped by the slope of the bed and broken where the depth no longer holds them.
 struct FSurf
 {
     float Height(float depthCm, float tanB, float hsCm, float period, float time, out float foam)
@@ -415,7 +411,7 @@ side = node(ocean, unreal.MaterialExpressionTwoSidedSign, -1000, 900)
 world_up = node(ocean, unreal.MaterialExpressionVertexNormalWS, -1000, 960)
 spread = node(ocean, unreal.MaterialExpressionScalarParameter, -1000, 1020, parameter_name='ShadowSpread',
               default_value=SHADOW_SPREAD)
-shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope',
+shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart',
                                'SunLight', 'SunDir', 'SkyLight', 'Side', 'WorldUp', 'Spread', 'Rings', 'RingFoam'],
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
@@ -442,12 +438,17 @@ MEL.connect_material_expressions(vertex, 'B', shader, 'Mud')
 MEL.connect_material_expressions(vertex, 'A', shader, 'Exposure')
 uv0 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1250, 700, coordinate_index=0)
 uv1 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1250, 800, coordinate_index=1)
-surf_hs = node(ocean, unreal.MaterialExpressionScalarParameter, -1250, 900, parameter_name='SurfHs', default_value=0.0,
-               use_custom_primitive_data=True, primitive_data_index=7)
+# Height of the rollers and mean slope of the bed ride with the vertices, or the foam breaks at the edge of a square (T248).
+uv2 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1450, 900, coordinate_index=2)
+surf_hs = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 900, r=True, g=False, b=False, a=False)
+surf_slope = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 1100, r=False, g=True, b=False, a=False)
+for mask in (surf_hs, surf_slope):
+    assert MEL.connect_material_expressions(uv2, '', mask, '')
 surf_period = node(ocean, unreal.MaterialExpressionScalarParameter, -1250, 1000, parameter_name='SurfPeriod', default_value=5.0,
                    use_custom_primitive_data=True, primitive_data_index=8)
-surf_slope = node(ocean, unreal.MaterialExpressionScalarParameter, -1250, 1100, parameter_name='SurfSlope', default_value=0.05,
-                  use_custom_primitive_data=True, primitive_data_index=9)
+apart = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 1200, r=True, g=False, b=False, a=False)
+assert MEL.connect_material_expressions(node(ocean, unreal.MaterialExpressionTextureCoordinate, -1450, 1200, coordinate_index=3), '', apart, '')
+assert MEL.connect_material_expressions(apart, '', shader, 'Apart')
 for target in (shader,):
     MEL.connect_material_expressions(uv0, '', target, 'UV0')
     MEL.connect_material_expressions(uv1, '', target, 'UV1')

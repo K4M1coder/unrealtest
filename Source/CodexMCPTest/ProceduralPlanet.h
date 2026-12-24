@@ -80,6 +80,10 @@ struct FPlanetSection
 	/** Biome tint of the ground, split over two texture coordinates. */
 	TArray<FVector2D> TintRG;
 	TArray<FVector2D> TintB;
+	/** The sea on a shore: height of the rollers (cm) and mean slope of the bed (PlanetRollers). Empty: no roller. */
+	TArray<FVector2D> Surf;
+	/** X: 1 where the crests stand apart enough to carry foam, 0 where an uneven bed crowds them (PlanetRollers::Apart). */
+	TArray<FVector2D> Crest;
 };
 
 struct FPlanetChunkData
@@ -89,11 +93,9 @@ struct FPlanetChunkData
 	FPlanetSection Water;
 	/** The flaps that close the sea between two levels of detail, apart so they can be hidden. */
 	FPlanetSection WaterSkirt;
-	/** Offshore height (cm) and period (s) of the rollers on the shores of this square: from the fetch (spec rouleaux). 0: none. */
+	/** Tallest rollers (cm) on the shores of this square, 0: none, and their period (s). */
 	float SurfHs = 0.f;
 	float SurfPeriod = 5.f;
-	/** Mean slope of the bed on the shores of this square, the rollers' phase keeps near it. */
-	float SurfSlope = 0.05f;
 	/** Where the land vertices stood in the parent square (PlanetDetail::ParentShape): the start of the morph. */
 	TArray<FVector> LandFrom;
 };
@@ -528,7 +530,6 @@ private:
 		bool bVisible = false;
 		float RollerHs = 0.f;
 		float RollerPeriod = 0.f;
-		float BedSlope = 0.f;
 		uint64 LastUsed = 0;
 		/** Kept for squares without collision: they morph from their parent's shape each time they appear. */
 		TSharedPtr<FPlanetChunkData> Data;
@@ -740,7 +741,6 @@ private:
 	double RebaseLimit() const;
 	void UpdateVehicles(const FVector& PlayerLocation);
 	APawn* SpawnCar(FParkedCar& Car);
-	FVector FindSiteNear(const FVector& Dir, double MinDistance, bool bWater, const TArray<FVector>& Taken, double Depth = 250.0) const;
 
 	FPlanetTrails Trails;
 	/** One decal per trail slot, created on demand. */

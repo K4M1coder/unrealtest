@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**171 / 250 tâches vérifiées.**
+**172 / 250 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
 | M2 | Déplacements (Apex, escalade, plongée) | 15 / 31 |
 | M3 | Véhicules, orbite et EVA | 9 / 13 |
-| M4 | Richesse des environnements | 33 / 45 |
+| M4 | Richesse des environnements | 34 / 45 |
 | M5 | Rendu photoréaliste | 7 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
@@ -170,7 +170,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T244 · Vaisseau : mode VTOL (décollage, stationnaire, translation, atterrissage, transition) et mode vol à six axes, dans l'air et dans l'espace (R117) — D7
 - [x] T245 · Vaisseau : traînée à la sortie des propulseurs, jet de plasma selon la poussée, postcombustion, lueur au ralenti (R118) — D10
 - [x] T246 · Mares et chenaux vus d'avion : contours anguleux dans les prairies et les marais (R113) — A5
-- [~] T247 · Ciel : montée continue du sol à l'espace filmée et corrigée, ombre des nuages moyens et hauts au sol (R114) — A4 **[claude]**
+- [x] T247 · Ciel : montée continue du sol à l'espace filmée et corrigée, ombre des nuages moyens et hauts au sol (R114) — A4
 - [~] T248 · Planète océan : boules blanches alignées à l'horizon (embruns des rouleaux) et coin d'écume carré — A5 **[claude]**
 - [ ] T249 · Planète désertique : poussière en blocs carrés et plaques bleues luisantes sur le sable sec — B8
 - [ ] T250 · Arrivée sur un monde : ne jamais apparaître dans un véhicule posé là (bateau sur l'herbe) — A7

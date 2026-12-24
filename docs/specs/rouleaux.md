@@ -16,6 +16,12 @@ du fond et la grandeur du plan d'eau.
 - **Déferlement** quand `H ≥ 0,78 × profondeur` ; ensuite la hauteur suit la profondeur jusqu'à zéro.
 - Les crêtes arrivent parallèles au rivage, à la période `T`, en trains irréguliers.
 - Sous 10 cm de hauteur, pas de rouleau : un simple clapot et son liseré.
+- **Continuité** (T248) : la hauteur des rouleaux et la pente moyenne se lisent sur une grille commune à la planète (`PlanetRollers`),
+  la période est la même pour tout un monde. Deux carrés de mer voisins sont donc d'accord à leur bord (testé). Une mare derrière la
+  plage n'a pas de rouleau.
+- **Écume** : retirée là où un fond irrégulier serre les crêtes. Ce choix est porté par les sommets, jamais par une dérivée de pixel,
+  qui change à chaque triangle.
+- **Embruns** : un voile arraché aux crêtes, transparent et inégal, jamais des boules.
 - La même fonction donne la surface au shader, à la nage, aux bateaux et au sable mouillé (spec `niveaux-de-detail`).
 
 ## Critères d'acceptation

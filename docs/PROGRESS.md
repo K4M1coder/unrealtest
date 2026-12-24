@@ -11,7 +11,8 @@ Revue du titulaire, à traiter avant le reste de L5. Faites : T235 (animaux à r
 T243 (vaisseau hors cadre pendant la montée), T244 (VTOL et six axes, lecture des commandes dans `docs/specs/conduite-vehicules.md`), T245 (jets
 de plasma et traînée), T238 et T239 (vallées et courant des rivières). T240 (vent à 150 m, tout arbre
 finit par tomber, bois mort destructible), T241 (océan sans tache ni ligne droite), T242 (trois étages de nuages, `docs/specs/nuages.md`). T246 (marais et chenaux vus
-d'avion). La revue est close, paquet refait le 24 à 13 h avec tout cela. **Suite** : L5, critères à 3.
+d'avion). La revue est close, paquet refait le 24 à 13 h avec tout cela. Depuis, hors du paquet : T247 (ombre des nuages), T248 (écume et
+embruns), T249 (sol sec qui ne luit plus), T250 (véhicules jamais posés sur le point d'arrivée). **Suite** : L5, critères à 3, puis paquet à refaire.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin.
 
 ### Relais du 23 décembre
@@ -41,6 +42,10 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 
 ### Pièges
 
+- `delete_all_material_expressions` arrête le moteur sur `M_Drift` (assertion `!IsRooted`) : mettre le matériau à jour sur place.
+- Lancer `start_editor.sh` et `ue.sh` sans `MSYS_NO_PATHCONV`, sinon l'éditeur démarre mais ne répond jamais et reste ouvert.
+- Avant d'écrire LIBRE sur le forum, vérifier qu'aucun `UnrealEditor` ne tourne.
+
 - Un seul éditeur ou jeu à la fois (32 Go) ; ne pas compiler s'il y en a un d'ouvert (`tasklist | grep -i unrealeditor`).
 - Python sans fenêtre : `UnrealEditor-Cmd.exe <projet> -run=pythonscript -script=... -unattended -nullrhi` ; remplacer `-nullrhi` par `-AllowCommandletRendering` si un matériau est recompilé. Dans ce mode, le registre ignore les dossiers du moteur : charger l'asset puis le copier en tant qu'objet.
 - Après `build_map.py` ou `update_species.py`, rétablir `MI_Basalt_0*` (`git checkout --`).
@@ -55,6 +60,13 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - (Réglé le 19/12 : voiture de sport validée par le titulaire, T180 close ; TerrainDesigner déclaré 5.9.)
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
+
+### 2026-12-24 — Rivages, sol sec et arrivée sur un monde (T248 à T250)
+
+- Preuve : `docs/preuves/T248.md`. Écume et houle continues, embruns en voile, sols secs mats, bateau sur l'eau ou absent.
+- Deux premières hypothèses fausses, corrigées par la photo : l'écume coupée venait des triangles, pas des carrés ; les plaques bleues du
+  désert étaient un reflet, pas de l'eau.
+- 160 essais sur 160. Le paquet Windows n'a pas été refait.
 
 ### 2026-12-22 — E15 à 3, paquet Win64 et deux scénarios verts
 

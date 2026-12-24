@@ -177,7 +177,7 @@ void UPlanetVehicleFx::Gather(TArray<FSource>& Sources)
 		const FVector Dir = Planet->DirectionAt(World);
 		const double Height = Shape.Height(Dir);
 		const float Water = Planet->ForcedWater >= 0.f ? Planet->ForcedWater
-			: FMath::Max(PlanetWetness::ShoreBaseline(Shape.Climate(Dir, Height), Shape.Biome(Dir, Height, Shape.Weights(Dir, Height, 1.0)), Height), Rained);
+			: FMath::Max(Shape.GroundWater(Shape.Climate(Dir, Height), Shape.Biome(Dir, Height, Shape.Weights(Dir, Height, 1.0)), Height), Rained);
 		const double Depth = FMath::Max(0.0, Shape.WaterLevel(Dir) - Height);
 		return GroundKind(Shape.Weights(Dir, Height, 1.0), Water, Settled, Depth);
 	};

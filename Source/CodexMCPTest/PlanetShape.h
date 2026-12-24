@@ -189,6 +189,8 @@ struct FPlanetShape
 	 *  along its triangles (T246): what is painted follows this, which fades over hundreds of metres. */
 	double MarshShare(const FVector& Dir, double HeightCm, const FLinearColor& W) const;
 	/** What the ground material needs at a point: the tint of the biome and, in alpha, the water the place holds. */
+	/** Water the ground holds in fair weather: banks are soaked, except on worlds without a sea (T249). */
+	float GroundWater(const FPlanetClimate& Climate, EPlanetBiome Biome, double HeightCm) const;
 	FLinearColor GroundLook(const FVector& Dir, double HeightCm, const FLinearColor& W, double SlopeCos) const;
 
 	static const TCHAR* BiomeName(EPlanetBiome Biome);
@@ -203,6 +205,9 @@ struct FPlanetShape
 
 	/** A dry, fairly flat spot near a coast, searched from the north pole downwards. */
 	FVector FindSpawnDirection() const;
+	/** Where to leave a machine around a place, from MinDistance on: dry flat ground, or water deeper than Depth on every side.
+	 *  12 m clear of the places taken. Zero when there is none: nothing is then left there, never on the place itself. */
+	FVector FindSiteNear(const FVector& Dir, double MinDistance, bool bWater, const TArray<FVector>& Taken, double Depth = 250.0) const;
 
 private:
 	/** Height of a world without sea: never below DryFloor. */
