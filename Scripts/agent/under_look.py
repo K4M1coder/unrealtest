@@ -1,4 +1,5 @@
-"""Under the sea (T154, A6): in three waters, the bed from a diver's eye, straight along, and up towards the sun.
+"""Under the sea (T154, A6): in three waters, the bed from a diver's eye, straight along, up towards the sun, and almost
+overhead (Snell's window).
 SITES=water:warmsea picks the waters. Run: sh Scripts/agent/under_look.sh -> Saved/Screenshots, list in Saved/under_<r>.json."""
 import os, sys
 import unreal
@@ -35,7 +36,7 @@ def scenario():
         if not found:
             C.results['shots'].append([site, 'no bed at 4 to 7 m']); continue
         bed = found.z + planet.ground_at(found) - planet.altitude_at(found)
-        for name, up, pitch in (('bed', 220.0, -28.0), ('along', 150.0, 0.0), ('sun', 150.0, 42.0)):
+        for name, up, pitch in (('bed', 220.0, -28.0), ('along', 150.0, 0.0), ('sun', 150.0, 42.0), ('window', 150.0, 78.0)):
             eye.set_actor_location_and_rotation(unreal.Vector(found.x, found.y, bed + up), unreal.Rotator(roll=0.0, pitch=pitch, yaw=20.0), False, True)
             pc.set_view_target_with_blend(eye, 0.0); yield 7.0
             if os.environ.get('BARE'): run('planet.Caustics 0'); run('planet.Motes 0'); yield 0.5

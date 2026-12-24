@@ -32,7 +32,8 @@ bool FPlanetMotesTest::RunTest(const FString&)
 	for (int32 i = 0; i < 200; ++i)
 	{
 		const FVector A = Position(EKind::Marine, i, 5.0, Eye, Wind * 0.03), B = Position(EKind::Marine, i, 6.0, Eye, Wind * 0.03);
-		if (FVector::Dist(A, B) < HalfHeight) Fastest = FMath::Max(Fastest, FVector::Dist(A, B));
+		TestTrue(TEXT("the debris of the sea stays close to the eye"), FVector::Dist(A, Eye) < 1.75 * HalfWidth * MarineReach);
+		if (FVector::Dist(A, B) < HalfHeight * MarineReach) Fastest = FMath::Max(Fastest, FVector::Dist(A, B));
 	}
 	TestTrue(FString::Printf(TEXT("the debris of the sea drifts slowly (%.0f cm/s)"), Fastest), Fastest > 0.5 && Fastest < 30.0);
 	return true;

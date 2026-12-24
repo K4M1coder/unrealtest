@@ -75,7 +75,26 @@ float3 body = Scattering / extinction * exp(-Absorption * depth) * (Sunlight * 0
     float towards = pow(saturate(dot(-Toward, sun) * 0.5 + 0.5), 3.0);
     body *= max(1.0 + Caustics * exp(-depth / 2000.0) * (0.25 + 1.75 * towards) * (shafts * 4.0 - 0.8), 0.35);
 }
-return Scene.rgb * lit * through + body * (1.0 - through);
+float3 seen = Scene.rgb;
+// Snell's window: a ray that climbs within 48.6 degrees of the vertical leaves the water and bends towards the horizon, so
+// the whole sky fits in a disc overhead. Past it the surface is a mirror of the sea below. The surface is told by its
+// shading model (single layer water), so a hull or a rock near it keeps its look.
+[branch] if (rise > 0.0 && abs(Model.r - 10.0) < 0.5)
+{
+    float3 n = normalize(Normal.xyz);
+    n *= dot(n, Up) < 0.0 ? -1.0 : 1.0;
+    float3 bent = 1.333 * (-Toward + n * dot(Toward, n));
+    float out2 = dot(bent, bent);
+    float window = 1.0 - smoothstep(0.82, 1.0, out2);
+    float3 mirror = seen * 0.35 + Scattering / extinction * exp(-Absorption * depth) * (Sunlight * 0.15 / 3.14159);
+    float3 leaving = bent + n * sqrt(max(1.0 - out2, 0.0));
+    float high = saturate(dot(leaving, Up));
+    float3 sky = Sunlight * lerp(float3(0.075, 0.088, 0.1), float3(0.018, 0.036, 0.07), sqrt(high));
+    float glare = saturate(dot(leaving, normalize(Sun.xyz)));
+    sky += Sunlight * Caustics * (1.5 * pow(glare, 900.0) + 0.12 * pow(glare, 24.0));
+    seen = lerp(mirror, sky, window);
+}
+return seen * lit * through + body * (1.0 - through);
 '''
 
 path = FOLDER + '/' + NAME
@@ -122,6 +141,8 @@ inputs = {
     'Time': (node(unreal.MaterialExpressionTime, -700, 1350), ''),
     'Normal': (node(unreal.MaterialExpressionSceneTexture, -700, 1450,
                     scene_texture_id=unreal.SceneTextureId.PPI_WORLD_NORMAL), 'Color'),
+    'Model': (node(unreal.MaterialExpressionSceneTexture, -700, 1600,
+                   scene_texture_id=unreal.SceneTextureId.PPI_SHADING_MODEL_ID), 'Color'),
 }
 pins = []
 for name in inputs:

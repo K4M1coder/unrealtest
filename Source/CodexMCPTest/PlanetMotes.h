@@ -15,6 +15,8 @@ namespace PlanetMotes
 	/** Half extent of the box around the eye that holds them, cm. */
 	constexpr double HalfWidth = 700.0;
 	constexpr double HalfHeight = 350.0;
+	// Share of the box the debris of the sea fills.
+	constexpr double MarineReach = 0.45;
 
 	/** Share of the wind that carries a mote along. */
 	constexpr double WindDrag = 0.8;

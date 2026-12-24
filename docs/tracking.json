@@ -4003,6 +4003,36 @@
    "note": "",
    "updated": "2026-12-24",
    "rev": "7529f71f6db342074a2e53378380b0dc96a5cf81"
+  },
+  {
+   "id": "T253",
+   "milestone": "M4",
+   "title": "Roche de près au soleil et neige façonnée par le vent, sans creux répétés",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "A1",
+    "A8",
+    "B13"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
+  },
+  {
+   "id": "T254",
+   "milestone": "M4",
+   "title": "Sous l'eau : ciel vu dans la fenêtre de Snell, débris visibles",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "A6"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
   }
  ],
  "criteria": [

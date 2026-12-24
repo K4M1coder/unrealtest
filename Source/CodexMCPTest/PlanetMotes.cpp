@@ -27,7 +27,8 @@ namespace PlanetMotes
 	FVector Position(EKind Kind, int32 Index, double Time, const FVector& Eye, const FVector& Wind)
 	{
 		FRandomStream Rng(Index * 7919 + 13);
-		const FVector Box(HalfWidth * 2.0, HalfWidth * 2.0, HalfHeight * 2.0);
+		// Water hides what is small beyond a few metres: the debris of the sea keeps close to the eye.
+		const FVector Box = FVector(HalfWidth * 2.0, HalfWidth * 2.0, HalfHeight * 2.0) * (Kind == EKind::Marine ? MarineReach : 1.0);
 		const FVector Start(Rng.FRand() * Box.X, Rng.FRand() * Box.Y, Rng.FRand() * Box.Z);
 		const double Own = 0.7 + 0.6 * Rng.FRand();
 		const double Turn = Rng.FRand() * 2.0 * PI;

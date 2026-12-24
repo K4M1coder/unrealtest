@@ -66,6 +66,10 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
 
+### 2026-12-24 — Le ciel vu d'en dessous (T254)
+
+- Fenêtre de Snell et débris plus serrés ; preuve `docs/preuves/T254.md`. 161 essais sur 161. Non filmé, nuages absents du disque.
+
 ### 2026-12-24 — Lumière du soleil sous l'eau (T154)
 
 - Caustiques, rayons et débris dans la passe sous-marine (`M_PlanetUnderwater`) ; preuve `docs/preuves/T154.md`, outil `under_look.sh`.
