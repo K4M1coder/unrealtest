@@ -1,0 +1,57 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/SceneComponent.h"
+#include "PlanetWeather.h"
+#include "PlanetHighClouds.generated.h"
+
+/** The three storeys of clouds (docs/specs/nuages.md): heights and amounts. Pure. */
+namespace PlanetClouds
+{
+	/** Heights above the sea, km. The low clouds have a thickness, the two sheets above have none to speak of. */
+	struct FStoreys
+	{
+		double LowBase = 0.6, LowTop = 1.3, Middle = 1.5, High = 1.8;
+	};
+	/** All of them lie under the place where space begins, so that one flies through each on the way up. */
+	CODEXMCPTEST_API FStoreys StoreysUnder(double SpaceStartKm, double BaseKm, double TopKm);
+
+	/** Share of the sky each sheet covers, 0 to 1. */
+	struct FSheets
+	{
+		float Middle = 0.45f, High = 0.5f;
+	};
+	/** A clear sky keeps some cirrus; the middle sheet thickens ahead of the rain. */
+	CODEXMCPTEST_API FSheets SheetsFor(const PlanetWeather::FState& Weather);
+	/** How much of the local weather shows, from the height of the eye: from space the planet wears its everyday clouds. */
+	CODEXMCPTEST_API double LocalShare(double EyeKm, const FStoreys& Storeys);
+}
+
+/**
+ * The middle and high clouds: two spheres around the planet drawn by M_PlanetHighClouds. They turn with the planet, so nothing
+ * has to be done when the world is brought back around the player.
+ */
+UCLASS()
+class CODEXMCPTEST_API UPlanetHighClouds : public USceneComponent
+{
+	GENERATED_BODY()
+
+public:
+	/** New world, or new heights. bShown: this world has clouds. */
+	void Fit(double Radius, const PlanetClouds::FStoreys& InStoreys, bool bShown);
+	/** Eye: planet space, cm. */
+	void Follow(const PlanetWeather::FState& Weather, const FVector& Eye, float Dt);
+
+private:
+	void Lay();
+
+	PlanetClouds::FStoreys Storeys;
+	PlanetClouds::FSheets Now;
+	double SeaRadius = 1.0e7;
+	int32 Above = -1;   // whether the eye is over the middle sheet, -1: not known yet
+	bool bSettled = false;
+
+	/** 0 the middle sheet, 1 the high one. */
+	UPROPERTY(Transient) TArray<TObjectPtr<class UProceduralMeshComponent>> Sheets;
+	UPROPERTY(Transient) TArray<TObjectPtr<class UMaterialInstanceDynamic>> Looks;
+};

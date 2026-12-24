@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**104 / 121 critères acquis.**
+**105 / 121 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -14,7 +14,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | A1 | Matériaux PBR sans répétition visible à 2 m comme à 200 m (triplanaire multi-échelle, normales) | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | A2 | Lumen (GI et reflets) et ombres virtuelles actifs, aucune zone noire ou brûlée | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | A3 | Exposition et étalonnage « caméra réelle » (contraste local, flou de mouvement, vignettage discret) | 2 | 9eea633, camera_look.sh sortie 0 sur rayon 100 km. Sol, ciel, retour et rotation 55 deg/s. Volume actif EV -2 à 2,5, vignette 0,3, flou 0,2 qualité 3, contraste local 0,8/0,65. docs/preuves/T220_camera.jpg et .json |
-| A4 | Ciel physique, nuages volumétriques, perspective atmosphérique cohérents du sol à l'orbite | 1 | signalé par le titulaire le 2026-12-24 : une seule couche de nuages ; T242 |
+| A4 | Ciel physique, nuages volumétriques, perspective atmosphérique cohérents du sol à l'orbite | 2 | docs/preuves/T242.md : trois etages de nuages, du sol a l'espace, 0,7 ms ; reste l'ombre des nappes et une montee continue |
 | A5 | Eau crédible vue de dessus (vagues, profondeur, écume) | 1 | signalé par le titulaire le 2026-12-24 : taches sur l'océan en altitude ; T241 |
 | A6 | Rendu sous-marin (teinte, atténuation, lumière, particules) | 2 | Capture PIE : absorption par couleur selon distance et profondeur, surface vue d'en dessous ; ni particules ni caustiques (T154) |
 | A7 | Aucun défaut flagrant : fissures de LOD, apparition brutale, flottement d'objets, scintillement | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
@@ -176,4 +176,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-20 | 105 | 121 |
 | 2026-12-21 | 108 | 121 |
 | 2026-12-22 | 108 | 121 |
-| 2026-12-24 | 104 | 121 |
+| 2026-12-24 | 105 | 121 |

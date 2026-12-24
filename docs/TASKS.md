@@ -165,7 +165,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T239 · Courant des rivières : l'eau coule vers l'aval, à l'image comme pour le nageur, vérifié sur film (R111) — B11
 - [x] T240 · Tous les arbres bougent au vent et peuvent être abattus : inventaire espèce par espèce, proches et lointains (R112) — B5, D15
 - [x] T241 · Taches sur l'océan vu en altitude : trouver la cause et la supprimer (R113, suite de T170) — A5
-- [ ] T242 · Plusieurs couches de nuages : bas, moyens et hauts (cirrus), qui varient avec la météo et se traversent en vol (R114) — A4
+- [~] T242 · Plusieurs couches de nuages : bas, moyens et hauts (cirrus), qui varient avec la météo et se traversent en vol (R114) — A4 **[claude]**
 - [x] T243 · Montée hors de l'atmosphère : le vaisseau reste dans l'image d'un bout à l'autre (R116) — D7
 - [x] T244 · Vaisseau : mode VTOL (décollage, stationnaire, translation, atterrissage, transition) et mode vol à six axes, dans l'air et dans l'espace (R117) — D7
 - [x] T245 · Vaisseau : traînée à la sortie des propulseurs, jet de plasma selon la poussée, postcombustion, lueur au ralenti (R118) — D10

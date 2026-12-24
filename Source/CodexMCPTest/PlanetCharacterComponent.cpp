@@ -1385,6 +1385,7 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	const float Height = Around.Altitude - FMath::Max(0.f, Around.GroundHeight);
 	Sky->SunShare = Planet->Systems ? Planet->Systems->GetSunShare() : 1.f;
 	Sky->Apply(Weather, Eye.Z - Height, { Height, Around.Altitude, Shape.Radius }, Around.Altitude < PlanetFog::Ceiling && !bEyeUnder, GetWorld()->GetDeltaSeconds());
+	Planet->FollowClouds(Weather, Eye, GetWorld()->GetDeltaSeconds());
 	Sky->Weather(Shape.Climate(Below, Around.GroundHeight).TemperatureC, Around.WindSpeed, GetWorld()->GetDeltaSeconds());
 	Planet->Air = Sky->Air();
 	Planet->ForcedWater = UPlanetSky::ForcedWater();

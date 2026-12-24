@@ -4,6 +4,7 @@
 #include "GameFramework/Actor.h"
 #include "Async/Future.h"
 #include "PlanetShape.h"
+#include "PlanetWeather.h"
 #include "PlanetAir.h"
 #include "PlanetWetness.h"
 #include "PlanetTrails.h"
@@ -272,6 +273,8 @@ public:
 
 	/** Where the clouds are drawn from: told of every move of the world. */
 	TWeakObjectPtr<class UPlanetSky> SkyView;
+	/** The middle and high clouds under this weather, seen from Eye (world). */
+	void FollowClouds(const PlanetWeather::FState& Weather, const FVector& Eye, float Dt);
 
 	/** Land vehicle (a Chaos wheeled vehicle). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|Vehicles")
@@ -682,6 +685,8 @@ private:
 	TArray<FPlanetSheet> WaterToLay;
 	/** Kept loaded: on a dry moon no sheet uses it, and reading it again on the way home held a frame. */
 	UPROPERTY(Transient) TObjectPtr<UMaterialInterface> RiverMaterial;
+	/** The middle and high clouds; none in the editor nor on a world without air. */
+	UPROPERTY(Transient) TObjectPtr<class UPlanetHighClouds> HighClouds;
 	/** All at once before the first view, spread over the frames when one arrives from another body. */
 	void LayWater(bool bNow);
 	void LaySheet(const FPlanetSheet& Sheet);

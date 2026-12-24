@@ -10,7 +10,7 @@ L0 à L4 atteints. **Lot en cours : L5** (finition, 98 critères à 3), puis L6 
 Revue du titulaire, à traiter avant le reste de L5. Faites : T235 (animaux à reculons), T236 (gel de téléportation), T237 (animaux dans la pente),
 T243 (vaisseau hors cadre pendant la montée), T244 (VTOL et six axes, lecture des commandes dans `docs/specs/conduite-vehicules.md`), T245 (jets
 de plasma et traînée), T238 et T239 (vallées et courant des rivières). T240 (vent à 150 m, tout arbre
-finit par tomber, bois mort destructible), T241 (océan sans tache ni ligne droite). **À faire** : T242 (plusieurs couches de nuages), T246 (mares
+finit par tomber, bois mort destructible), T241 (océan sans tache ni ligne droite), T242 (trois étages de nuages, `docs/specs/nuages.md`). **À faire** : T246 (mares
 anguleuses vues d'avion), puis paquet à refaire (le dernier date de T245).
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin.
 
@@ -61,6 +61,12 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. Le lanceur désactive `ExternalGPUStatistics` pendant les scénarios : cela évite les erreurs de metrics streamer malgré `r.GPUStatistics=0` dans le paquet. gait PID 24736, 541 images, sortie 0, zéro erreur ; transitions PID 38512, 1301 images, sortie 0, zéro erreur. Voir `Saved/Package/scenarios.txt`. E15 à 3. T198 reste ouverte : deux démarrages propres ne remplacent pas la série de reproduction du DXGI_ERROR_DEVICE_HUNG.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-24 — T242 : trois étages de nuages
+
+- Cumulus, nuages moyens et cirrus, à des hauteurs tirées de l'altitude où commence l'espace ; couverture selon la météo. Preuve : `docs/preuves/T242.md`.
+- 0,7 ms de carte graphique, mesurées au profileur : le temps d'image seul ne montrait rien de sûr.
+- `csvprofile` écrit dans `Saved/Profiling/CSV` du projet en jeu lancé par l'éditeur.
 
 ### 2026-12-24 — T240, T241 : arbres et océan
 

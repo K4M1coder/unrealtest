@@ -5,6 +5,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Ajouté
+- Le ciel a trois étages de nuages, bas, moyens et hauts, selon la météo ; ils rosissent au crépuscule et se traversent en montant.
 - Affichage redessiné : grand chiffre de vitesse, hauteur ou profondeur, vitesse de montée en vol ; jauges d'air et de propulsion
   présentes seulement quand elles servent ; touche encadrée devant chaque action proposée.
 - Tous les véhicules touchent les arbres : les cimes freinent et déséquilibrent, les petits arbres tombent et restent couchés, un gros

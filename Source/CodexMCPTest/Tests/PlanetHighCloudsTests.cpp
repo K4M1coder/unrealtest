@@ -1,0 +1,43 @@
+#include "Misc/AutomationTest.h"
+#include "PlanetHighClouds.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetCloudStoreysTest, "CodexMCPTest.Sky.CloudStoreys",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+bool FPlanetCloudStoreysTest::RunTest(const FString&)
+{
+	using namespace PlanetClouds;
+	// From the smallest world with air to one like the Earth.
+	for (const double Space : { 0.6, 1.0, 1.9, 5.0, 9.5 })
+	{
+		const FStoreys S = StoreysUnder(Space, 0.6, 1.75);
+		TestTrue(FString::Printf(TEXT("space at %.1f km: three storeys one over the other, all under it"), Space),
+			S.LowBase > 0.0 && S.LowBase < S.LowTop && S.LowTop < S.Middle && S.Middle < S.High && S.High < Space);
+	}
+	const FStoreys Home = StoreysUnder(1.9, 0.6, 1.75);
+	TestTrue(TEXT("a gap to fly in between two storeys"), Home.Middle - Home.LowTop > 0.1 && Home.High - Home.Middle > 0.2);
+
+	PlanetWeather::FState Clear, Grey, Wet;
+	Grey.Cloud = 0.7f;
+	Wet.Cloud = 1.f;
+	Wet.Rain = 1.f;
+	const FSheets A = SheetsFor(Clear), B = SheetsFor(Grey), C = SheetsFor(Wet);
+	TestTrue(TEXT("a clear sky keeps some cirrus and little else"), A.High > 0.2f && A.High < 0.55f && A.Middle < 0.4f);
+	TestTrue(TEXT("the sheets close as the weather worsens"), A.Middle < B.Middle && B.Middle < C.Middle && A.High < B.High && C.Middle > 0.85f);
+	float Last = 0.f;
+	for (int32 i = 0; i <= 100; ++i)
+	{
+		PlanetWeather::FState W;
+		W.Cloud = i / 100.f;
+		const float Next = SheetsFor(W).Middle;
+		if (i && !TestTrue(TEXT("without a jump"), Next >= Last && Next - Last < 0.03f)) return false;
+		Last = Next;
+	}
+	TestEqual(TEXT("the weather of the place, seen from the ground"), LocalShare(0.0, Home), 1.0);
+	TestEqual(TEXT("and from the top of the clouds"), LocalShare(Home.High, Home), 1.0);
+	TestEqual(TEXT("not from space"), LocalShare(20.0, Home), 0.0);
+	return true;
+}
+
+#endif

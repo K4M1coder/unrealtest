@@ -10,7 +10,7 @@ namespace
 	/** Share of it left in wood that has lain on the ground for years. */
 	constexpr double Rotten = 0.1;
 	/** Under this speed, m/s, a vehicle only leans on a trunk. */
-	constexpr double Nudge = 3.0;
+	constexpr double LeanSpeed = 3.0;
 	/** What branches push back with at rest, Pa. */
 	constexpr double Stiff = 250.0;
 	constexpr double HalfAir = 0.6;
@@ -104,7 +104,7 @@ PlanetWood::FStrike PlanetWood::Strike(const FHull& Hull, const FTree& Tree, dou
 
 double PlanetWood::Wound(const FHull& Hull, double Speed)
 {
-	return Speed > Nudge ? 0.5 * Hull.Mass * Speed * Speed : 0.0;
+	return Speed > LeanSpeed ? 0.5 * Hull.Mass * Speed * Speed : 0.0;
 }
 
 double PlanetWood::DeadThickness(const FVector& Size)

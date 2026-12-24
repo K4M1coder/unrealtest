@@ -3840,8 +3840,8 @@
    "id": "T242",
    "milestone": "M4",
    "title": "Plusieurs couches de nuages : bas, moyens et hauts (cirrus), qui varient avec la météo et se traversent en vol (R114)",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "A4"
    ],
@@ -3932,8 +3932,8 @@
   {
    "id": "A4",
    "text": "Ciel physique, nuages volumétriques, perspective atmosphérique cohérents du sol à l'orbite",
-   "score": 1,
-   "proof": "signalé par le titulaire le 2026-12-24 : une seule couche de nuages ; T242"
+   "score": 2,
+   "proof": "docs/preuves/T242.md : trois etages de nuages, du sol a l'espace, 0,7 ms ; reste l'ombre des nappes et une montee continue"
   },
   {
    "id": "A5",
@@ -4686,7 +4686,7 @@
   },
   {
    "date": "2026-12-24",
-   "got": 104,
+   "got": 105,
    "total": 121
   }
  ]

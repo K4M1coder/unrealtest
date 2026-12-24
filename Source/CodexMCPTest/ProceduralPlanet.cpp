@@ -36,6 +36,7 @@
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Character.h"
 #include "PlanetFaunaView.h"
+#include "PlanetHighClouds.h"
 #include "PlanetCaves.h"
 #include "PlanetSites.h"
 #include "PlanetSitesView.h"
@@ -932,6 +933,11 @@ void AProceduralPlanet::BeginPlay()
 	}
 }
 
+void AProceduralPlanet::FollowClouds(const PlanetWeather::FState& Weather, const FVector& Eye, float Dt)
+{
+	if (HighClouds) HighClouds->Follow(Weather, GetActorTransform().InverseTransformPositionNoScale(Eye), Dt);
+}
+
 void AProceduralPlanet::SinkAtmosphereGround()
 {
 	// The sky is made for one planet on the map: its ground follows the radius, its top the chosen thickness, and the
@@ -969,16 +975,25 @@ void AProceduralPlanet::SinkAtmosphereGround()
 
 		// The clouds stand on the atmosphere's ground, sunk under the sea bed: their altitudes are counted from it.
 		const double SunkKm = Fit.BottomKm - Deep.BottomKm;
+		const PlanetClouds::FStoreys Storeys = PlanetClouds::StoreysUnder(SpaceStart / 100000.0, CloudBaseKm, CloudTopKm);
+		if (GetWorld()->IsGameWorld())
+		{
+			if (!HighClouds)
+			{
+				HighClouds = NewObject<UPlanetHighClouds>(this, TEXT("HighClouds"), RF_Transient);
+				HighClouds->SetupAttachment(GetRootComponent());
+				HighClouds->RegisterComponent();
+			}
+			HighClouds->Fit(Radius, Storeys, Hue.bClouds);
+		}
 		for (TActorIterator<AVolumetricCloud> Cloud(GetWorld()); Cloud; ++Cloud)
 		{
 			if (UVolumetricCloudComponent* Layer = Cloud->FindComponentByClass<UVolumetricCloudComponent>())
 			{
 				Layer->SetVisibility(Hue.bClouds);
 				// Under the ceiling of the planes, so they can fly through the clouds and over them.
-				const double Top = FMath::Min(double(CloudTopKm), SpaceStart / 100000.0 - 0.1);
-				const double Bottom = FMath::Min(double(CloudBaseKm), Top - 0.3);
-				Layer->SetLayerBottomAltitude(float(SunkKm + Bottom));
-				Layer->SetLayerHeight(float(Top - Bottom));
+				Layer->SetLayerBottomAltitude(float(SunkKm + Storeys.LowBase));
+				Layer->SetLayerHeight(float(Storeys.LowTop - Storeys.LowBase));
 				// Seen from a plane the far clouds must still be there.
 				Layer->SetTracingMaxDistance(60.f);
 				Layer->SetTracingStartMaxDistance(400.f);
