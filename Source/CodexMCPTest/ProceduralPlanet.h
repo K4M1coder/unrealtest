@@ -652,6 +652,8 @@ private:
 	int32 CountedInstances = 0;
 	double CountedMemoryMB = 0.0;
 	int32 InFlight = 0;
+	/** Spent putting squares up since the last BuildNow began. */
+	double UploadSeconds = 0.0;
 	int32 HorizonCulled = 0;
 	bool bInitialised = false;
 	/** The sea skirts are hidden while the eye is under water. */
@@ -670,6 +672,9 @@ private:
 	void LaySheet(const FPlanetSheet& Sheet);
 
 	void Initialise();
+	/** Drops the squares and the plants, keeps the planet: its shape, sites and rivers. */
+	void Unload();
+	/** Drops everything: another planet comes. */
 	void Clear();
 	bool GetViewLocation(FVector& Out) const;
 	void UpdateTerrain(const FVector& LocalView);
@@ -689,6 +694,8 @@ private:
 	bool bHasLastView = false;
 	/** Builds allowed at once: more while the viewer moves fast. */
 	int32 BuildSlots = 24;
+	/** Squares put up per frame. */
+	int32 UploadSlots = 12;
 	void Request(const FPlanetKey& Key);
 	void Upload(const FPlanetKey& Key, FChunk& Chunk, const TSharedPtr<FPlanetChunkData>& Data);
 	void UpdateScatter(const FVector& LocalView);

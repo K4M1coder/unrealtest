@@ -14,6 +14,18 @@ Le niveau par défaut « Équilibré » donne 44 à 46 i/s en forêt. Limite : l
 | Course, 30 s | 16,5 ms | 21,9 ms | 44 ms | 0 |
 | Avion à 518 m/s, 60 s | 16,6 ms | 31,1 ms | 49 ms | 0 |
 
+**Correction du 24 décembre** : dans ce relevé, « Marche » et « Course » étaient en fait mesurées à l'arrêt (la commande simulée ne fait pas avancer
+quelqu'un à pied). Refait avec les vraies actions du jeu, distance à l'appui, même réglage :
+
+| 2026-12-24 | Parcouru | Médiane | 99e centile | Pire | Plus de 50 ms |
+|---|---|---|---|---|---|
+| Marche en forêt, 30 s | 144 m | 16,6 ms | 24,5 ms | 42 ms | 0 |
+| Sprint en forêt, 30 s | 167 m | 16,6 ms | 24,2 ms | 47 ms | 0 |
+| Voiture tout-terrain, 45 s | 649 m | 14,5 ms | 23,3 ms | 68 ms | 2 |
+| Avion à 518 m/s, 60 s | 31,1 km | 12,3 ms | 21,7 ms | 101 ms | 3 |
+
+Les deux images de 100 ms du vol restent à expliquer.
+
 **Cause trouvée et corrigée** : une image de 53 à 62 ms revenait toutes les 61,1 s, celle du ramasse-miettes d'Unreal. Sa recherche est
 étalée sur les images (`gc.AllowIncrementalReachability`, 2 ms par image). Réserve de textures portée à 3 Go (avertissement à l'écran).
 Reste : une téléportation (reconstruction immédiate du sol) prend 1 à 2 s, hors déplacement.

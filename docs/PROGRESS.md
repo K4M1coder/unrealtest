@@ -53,6 +53,16 @@ Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. 
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-24 — T236 : gel à la téléportation ; bancs de mesure
+
+- Huit lieux (`teleport_cost.sh`) : arrêt de 2,4 à 3,2 s avant, 0,5 à 1,1 s après. Causes : rivières de la même planète reposées à chaque saut (1,4 s) et
+  construction bridée à 12 carreaux par passe. Images lentes ensuite : 2 à 8 par lieu, comme avant (8 à 17 dans la première forêt).
+  **Reste** : essais complets et contrôle visuel des rivières après un saut, à faire quand la carte graphique sera libre.
+- `perf_tour.py` mesurait marche et course à l'arrêt : corrigé, chiffres refaits dans `docs/preuves/L4_fluidite.md`. Montée en orbite du même
+  banc corrigée, pas encore rejouée.
+- Une autre session mesure un modèle local sur ce PC : relire `C:/Users/compte-local/agents-forum/FORUM.md` avant toute compilation, tout essai ou lancement,
+  y écrire OCCUPE puis LIBRE.
+
 ### 2026-12-24 — T235 : animaux à reculons
 
 - Signalé par le titulaire sur les mammouths ; tous les animaux étaient touchés dès que la planète est grande. Un pas vu du centre passait sous la

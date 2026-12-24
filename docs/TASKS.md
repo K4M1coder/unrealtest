@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**159 / 235 tâches vérifiées.**
+**159 / 236 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
 | M2 | Déplacements (Apex, escalade, plongée) | 15 / 31 |
 | M3 | Véhicules, orbite et EVA | 9 / 13 |
-| M4 | Richesse des environnements | 21 / 30 |
+| M4 | Richesse des environnements | 21 / 31 |
 | M5 | Rendu photoréaliste | 7 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
@@ -159,6 +159,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T233 · Rivage : berges anguleuses du chenal des rivieres au bord de mer et rochers semes trop regulierement sur la plage (releve water 6252, vue shore) — A5, B4, B11
 - [x] T234 · Roche et neige : relief reel de pres (geometrie Nanite deplacee ou vraie carte de hauteur) et derniere zone etiree au bord de la paroi de la chute (releve rock 15668) — A1, B1
 - [~] T235 · Animaux qui marchent à reculons ou en crabe : orientation selon le déplacement à la vraie taille — G12 **[claude]**
+- [~] T236 · Gel de 3 s quand le joueur est envoyé ailleurs sur la planète — E4 **[claude]**
 
 ## M5 — Rendu photoréaliste
 

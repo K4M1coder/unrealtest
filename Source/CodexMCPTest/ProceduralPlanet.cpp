@@ -22,6 +22,7 @@
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/SphereComponent.h"
 #include "Async/Async.h"
+#include "ProfilingDebugging/ScopedTimers.h"
 #include "Engine/World.h"
 #include "Engine/DirectionalLight.h"
 #include "Components/SkyAtmosphereComponent.h"
@@ -57,7 +58,6 @@ namespace
 	constexpr int32 WaterQuads = 32;   // waves down to 10 m need vertices every 2-3 m
 	constexpr double SurfDepth = PlanetSurf::FadeDepth;   // the bed under the rollers is read down to here
 	constexpr int32 MaxInFlight = 24;
-	constexpr int32 MaxUploadsPerFrame = 12;
 	// Ground cover, bushes, trees, then grass in rings: a dense carpet around the viewer (small cells)
 	// and broad sparse clumps to the horizon (same cells as the ground cover).
 	// Far trees: a share of the tree tier on big cells, seen from afar or from a plane.
@@ -697,7 +697,7 @@ FVector AProceduralPlanet::FindBiome(const FString& Name) const
 	return FVector::ZeroVector;
 }
 
-void AProceduralPlanet::Clear()
+void AProceduralPlanet::Unload()
 {
 	for (auto& Pair : Chunks)
 	{
@@ -710,6 +710,13 @@ void AProceduralPlanet::Clear()
 	}
 	Chunks.Empty();
 	Cells.Empty();
+	InFlight = 0;
+	bCovered = false;
+}
+
+void AProceduralPlanet::Clear()
+{
+	Unload();
 	TileGround.Empty();
 	for (const TWeakObjectPtr<UProceduralMeshComponent>& Sheet : WaterSheets)
 	{
@@ -719,9 +726,7 @@ void AProceduralPlanet::Clear()
 	bWaterLaid = false;
 	WaterPending.Reset();
 	WaterToLay.Empty();
-	InFlight = 0;
 	bInitialised = false;
-	bCovered = false;
 }
 
 void AProceduralPlanet::SetGravity(double Share)
@@ -1053,13 +1058,12 @@ void AProceduralPlanet::Recenter(const FVector& Pivot)
 	} Timer{ this, RecenterStart };
 	OriginShift += Shift;
 
-	// A long jump: unload terrain and vegetation, the destination streams in afterwards. Not when the world only turns
+	// A long jump: unload terrain and vegetation, the destination streams in afterwards. The planet is the same: its rivers stay laid. Not when the world only turns
 	// about someone who is already there (a ship coming down from space).
 	const bool bThere = bHasLastView && FVector::DotProduct(LastView.GetSafeNormal(), DirectionAt(Pivot)) > FMath::Cos(FMath::DegreesToRadians(5.0));
 	if (Turn.GetAngle() > FMath::DegreesToRadians(5.0) && !bThere)
 	{
-		Clear();
-		Initialise();
+		Unload();
 	}
 
 	// Rigid motion of the whole world (turned about the pivot, then brought home): nothing moves relative to anything else.
@@ -1731,7 +1735,7 @@ void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
 	for (auto& Pair : Chunks)
 	{
 		FChunk& Chunk = Pair.Value;
-		if (Uploads < MaxUploadsPerFrame && Chunk.Pending.IsValid() && Chunk.Pending.IsReady())
+		if (Uploads < UploadSlots && Chunk.Pending.IsValid() && Chunk.Pending.IsReady())
 		{
 			Upload(Pair.Key, Chunk, Chunk.Pending.Get());
 			Chunk.Pending.Reset();
@@ -1843,6 +1847,7 @@ void AProceduralPlanet::MorphSquares()
 void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const TSharedPtr<FPlanetChunkData>& Shared)
 {
 	TRACE_CPUPROFILER_EVENT_SCOPE(Planet.UploadSquare);
+	FScopedDurationTimer Timer(UploadSeconds);
 	const FPlanetChunkData& Data = *Shared;
 	const bool bCollide = Key.Level >= FinestLevel - 1;
 	// Squares with collision never morph: moving their vertices would cook their collision again every frame.
@@ -1897,11 +1902,19 @@ void AProceduralPlanet::BuildNow(const FVector& Dir)
 	if (!bInitialised) Initialise();
 
 	LayWater(true);
+	const double Laid = FPlatformTime::Seconds();
+	double Waited = 0.0;
+	int32 Passes = 0;
+	UploadSeconds = 0.0;
+	// The game stands still meanwhile: every core at work, nothing spread over frames.
+	TGuardValue<int32> Slots(BuildSlots, 512), Room(UploadSlots, 512);
 	const FVector View = Dir * (Shape.Radius + Shape.Height(Dir) + 200.0);
 	for (int32 Pass = 0; Pass < 256; ++Pass)
 	{
 		++Frame;
+		++Passes;
 		UpdateTerrain(View);
+		const double Asked = FPlatformTime::Seconds();
 		bool bWaiting = false;
 		for (auto& Pair : Chunks)
 		{
@@ -1911,9 +1924,12 @@ void AProceduralPlanet::BuildNow(const FVector& Dir)
 				bWaiting = true;
 			}
 		}
+		Waited += FPlatformTime::Seconds() - Asked;
 		if (!bWaiting) break;
 	}
-	UE_LOG(LogTemp, Log, TEXT("BuildNow: %d squares alive, %d shown, %.2f s"), Chunks.Num(), GetVisibleTileCount(), FPlatformTime::Seconds() - Began);
+	const double Ended = FPlatformTime::Seconds();
+	UE_LOG(LogTemp, Log, TEXT("BuildNow: %d squares alive, %d shown, %.2f s (water %.2f, %d passes: waiting %.2f, uploading %.2f, choosing %.2f)"), Chunks.Num(), GetVisibleTileCount(),
+		Ended - Began, Laid - Began, Passes, Waited, UploadSeconds, Ended - Laid - Waited - UploadSeconds);
 }
 
 void AProceduralPlanet::DestroyCell(FCell& Cell)

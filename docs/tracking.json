@@ -3743,6 +3743,20 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-24"
+  },
+  {
+   "id": "T236",
+   "milestone": "M4",
+   "title": "Gel de 3 s quand le joueur est envoyé ailleurs sur la planète",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "E4"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
   }
  ],
  "criteria": [
