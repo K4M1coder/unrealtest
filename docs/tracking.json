@@ -3712,16 +3712,17 @@
    "id": "T234",
    "milestone": "M4",
    "title": "Roche et neige : relief reel de pres (geometrie Nanite deplacee ou vraie carte de hauteur) et derniere zone etiree au bord de la paroi de la chute (releve rock 15668)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A1",
     "B1"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T234.md : hauteur tiree des normales, relief 14 cm, 0,12 ms (releves 34536 et 636), bande expliquee (roche trop proche de l'objectif) ; neige sans relief par choix",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "1707cef75e04f15876d639f78494aeadfb77b9a3"
   }
  ],
  "criteria": [
