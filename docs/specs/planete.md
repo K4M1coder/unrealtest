@@ -16,6 +16,8 @@ Des planètes et des lunes crédibles par leur taille et leur environnement, tou
   marais larges d'environ 2 km.
 - Sable des plages réservé au littoral. Loin de la mer, les rives des lacs et des rivières sont herbeuses, avec un liseré
   de sable de quelques décimètres au plus au-dessus de l'eau.
+- **Couleur de l'herbe** (T261) : fraîche, elle renvoie un quart de rouge de moins que de vert ; sèche, un peu plus. Les deux alternent en taches
+  de quarante à deux cents mètres. Jamais de kaki saturé.
 - Volcans : 120 au plus, à quatre cônes au moins l'un de l'autre, beaucoup de petits et peu de grands. La plupart dorment :
   la végétation y remonte et seul le sommet reste de lave nue.
 - Conifères sur la roche : seulement sous 21 °C et hors des climats arides.

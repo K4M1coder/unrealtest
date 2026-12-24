@@ -329,9 +329,11 @@ float macro = TRI(RockC, 23000.0).g;
 float macro2 = TRI(GrassC, 7300.0).g;
 float lush = saturate(Weights.g + (macro2 - 0.25) * 0.8);
 
-// Live blades between dead leaves are olive, not the pure green of the picture.
-grass = lerp(grass, dot(grass, float3(0.3, 0.59, 0.11)) * float3(1.0, 1.02, 0.72), 0.5);
-float3 meadow = grass * lerp(float3(1.55, 1.30, 0.70), float3(0.62, 0.76, 0.34), lush);
+// Living grass sends back a quarter less red than green, dry grass a little more. The picture has as much of each and
+// hardly any blue: khaki (T261). Its grain and light are kept, not its hue. Fresh and dry patches, forty to two hundred metres.
+float fresh = saturate(lush + (Read.Value(P / 19000.0) * 0.6 + Read.Value(P / 4100.0) * 0.4 - 0.5) * 1.5);
+grass = lerp(dot(grass, float3(0.3, 0.59, 0.11)), grass, 0.2);
+float3 meadow = grass * lerp(float3(1.26, 1.08, 0.70), float3(0.50, 0.72, 0.34), fresh);
 float leaves = smoothstep(0.55, 0.95, lush);
 leaves = SETTLE(leaves, forest4.a, grass4.a);
 float standsAt = lerp(grass4.a, forest4.a, leaves);   // height of what lies there

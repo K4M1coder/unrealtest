@@ -48,6 +48,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ### Corrigé
 - Sous la pluie, la tête ne se voit plus à travers les cheveux, et le visage n’a plus de liseré blanc.
 - Sous la pluie, le ciel est clair et couvert et les arbres s’estompent au loin ; ils ne s’y découpent plus en blanc.
+- L’herbe a des verts et des blonds naturels, en taches, au lieu d’un vert-jaune uniforme ; les hauts plateaux ressemblent à une toundra.
 - L’écume près des chutes ne forme plus un panneau blanc uni, et la rivière n’est plus plus large que la nappe qui tombe.
 - Plus de conifères sur les rochers des déserts.
 - La roche a un vrai relief de près : blocs et fissures se creusent selon l’angle de vue.

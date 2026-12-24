@@ -4132,6 +4132,22 @@
    "note": "",
    "updated": "2026-12-24",
    "rev": "1f57884a83ceee040c39a7420f1a72d603f4e768"
+  },
+  {
+   "id": "T261",
+   "milestone": "M4",
+   "title": "Couleur de l'herbe au sol : verts naturels et variés, sans vert-jaune saturé ; bords de neige crédibles",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "A5",
+    "B2",
+    "B13"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
   }
  ],
  "criteria": [

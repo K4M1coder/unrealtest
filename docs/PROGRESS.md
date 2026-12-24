@@ -16,7 +16,8 @@ embruns), T249 (sol sec qui ne luit plus), T250 (véhicules jamais posés sur le
 mouvement), T252 (sol sans motif répété ni plaque). T154 et T254 (lumière sous l'eau, ciel vu d'en dessous), T253
 (roche et neige). A1 et A6 à 3. T255 à T257 (grottes sans pluie, sombres, humides selon le lieu et la
 météo, sans vent ; ruisseau et cascade dans certaines), dans le paquet aussi, comme T046. T258 (formes des grottes, brouillard) aussi.
-T259 (cheveux opaques sous la pluie, `docs/preuves/T259.md`) et T260 (brume de pluie sur tout le ciel) : dans le paquet du 24 à 21 h 21 (168 essais, deux scénarios réussis, 0 erreur). **Suite** : les autres critères de L5. A2 à 3.
+T259 (cheveux opaques sous la pluie, `docs/preuves/T259.md`) et T260 (brume de pluie sur tout le ciel) : dans le paquet du 24 à 21 h 21 (168 essais, deux scénarios réussis, 0 erreur).
+T261 (couleur de l'herbe, `docs/preuves/T261.md`), pas encore dans le paquet. À revoir : forêt de montagne enneigée trop claire à midi. **Suite** : les autres critères de L5. A2 à 3.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin. Une DEMANDE d'un autre agent passe avant
 notre créneau suivant (R119) : prendre les créneaux avec `Scripts/agent/slot.py`.
 
@@ -68,6 +69,10 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - (Réglé le 19/12 : voiture de sport validée par le titulaire, T180 close ; TerrainDesigner déclaré 5.9.)
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
+
+### 2026-12-24 — Couleur de l'herbe (T261)
+
+- Le sol herbeux était kaki partout : la texture ne donne plus que son grain, deux teintes de référence font la couleur. 168 sur 168.
 
 ### 2026-12-24 — Ciel de pluie (T260)
 

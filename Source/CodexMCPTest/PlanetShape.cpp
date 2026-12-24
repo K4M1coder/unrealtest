@@ -635,7 +635,7 @@ FLinearColor FPlanetShape::GroundTint(EPlanetBiome Biome)
 	case EPlanetBiome::Desert: return FLinearColor(1.15f, 0.92f, 0.68f);
 	case EPlanetBiome::Savanna: return FLinearColor(1.35f, 1.08f, 0.62f);
 	case EPlanetBiome::Marsh: return FLinearColor(0.55f, 0.60f, 0.42f);
-	case EPlanetBiome::HighPlains: return FLinearColor(1.12f, 1.02f, 0.80f);
+	case EPlanetBiome::HighPlains: return FLinearColor(1.04f, 1.00f, 0.94f);
 	case EPlanetBiome::TropicalForest: return FLinearColor(0.70f, 1.00f, 0.60f);
 	case EPlanetBiome::MountainForest: return FLinearColor(0.82f, 0.90f, 0.85f);
 	case EPlanetBiome::Glacier: return FLinearColor(0.80f, 0.95f, 1.12f);
