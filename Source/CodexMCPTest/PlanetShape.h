@@ -141,6 +141,8 @@ struct FPlanetShape
 
 	/** 0 where the grass is short, 1 where it grows to its full height, patches tens of metres wide. */
 	double GrassGrowth(const FVector& Dir) const;
+	/** Share of the stones that lie here, 0.05 to 1: they gather in fields, with almost bare ground between them. */
+	double StoneField(const FVector& Dir) const;
 
 	/** Surface position relative to the planet centre. */
 	FVector Surface(const FVector& Dir) const { return Dir * (Radius + Height(Dir)); }

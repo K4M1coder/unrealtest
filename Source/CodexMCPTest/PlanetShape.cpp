@@ -275,6 +275,10 @@ double FPlanetShape::RawHeight(const FVector& Dir) const
 		// Long narrow furrows in the open sea.
 		const double Furrow = (1.0 - Smooth(0.03, 0.10, FMath::Abs(Noise(P * 3.1 + Offset[9])))) * Smooth(0.05, 0.16, -Continent);
 		H = FMath::Lerp(H, -(OceanDepth - DetailReserve), Furrow);
+
+		// The bed of a river runs on under the sea and fills up little by little: cut at the coast it was a wall.
+		const double Estuary = bRivers ? Smooth(-0.03, 0.0, Continent) : 0.0;
+		if (Estuary > 0.0) H = FMath::Lerp(H, FMath::Min(H, -RiverDepth), River(Dir) * Estuary);
 	}
 	else
 	{
@@ -302,7 +306,7 @@ double FPlanetShape::RawHeight(const FVector& Dir) const
 		// Marshes lie flat just above the sea, pitted with pools.
 		if (H < 2000.0)
 		{
-			const double Marsh = MarshMask(Dir) * (1.0 - Smooth(900.0, 2000.0, H));
+			const double Marsh = MarshMask(Dir) * (1.0 - Smooth(900.0, 2000.0, H)) * Smooth(0.0, 0.006, Continent);
 			if (Marsh > 0.0) H = FMath::Lerp(H, 55.0 + Noise(Dir * (900.0 * Scale) + Offset[8]) * 130.0, Marsh);
 		}
 
@@ -365,6 +369,13 @@ double FPlanetShape::GrassGrowth(const FVector& Dir) const
 	// Broad patches with ragged edges.
 	const double Patch = Noise(Dir * (80.0 * Scale) + Offset[5]) + 0.35 * Noise(Dir * (260.0 * Scale) + Offset[7]);
 	return Smooth(-0.12, 0.22, Patch);
+}
+
+double FPlanetShape::StoneField(const FVector& Dir) const
+{
+	// Fields some fifty metres across, broken into heaps of ten.
+	const double Patch = Noise(Dir * (55.0 * Scale) + Offset[3]) + 0.6 * Noise(Dir * (240.0 * Scale) + Offset[4]);
+	return FMath::Lerp(0.05, 1.0, Smooth(0.0, 0.45, Patch));
 }
 
 FVector FPlanetShape::Normal(const FVector& Dir, double StepCm) const

@@ -481,6 +481,7 @@ namespace
 					const float Thin = float(FMath::Frac(S01 * 9301.37 + T01 * 49297.91));
 					if (!bFar && Sp.Tier == TreeTier && PlanetDetail::LeftToFarTrees(Thin, FarShare)) break;
 					if (Sites.ContainsByPredicate([&](const PlanetSites::FSite& Site) { return PlanetSites::Clears(Site, Shape.Radius, Dir, IsGrassTier(Sp.Tier)); })) break;
+					if (Sp.bMineral && Thin >= Shape.StoneField(Dir)) break;
 					// The ground turns white well before the snow biome: no grass there, with a ragged edge.
 					if (Sp.SeaPlant == INDEX_NONE && IsGrassTier(Sp.Tier) && Ground.A > 0.1f + 0.22f * Yaw / 360.f) break;
 					if (Sp.Tier == TreeTier && !Sp.bMineral && Biome == int32(EPlanetBiome::Rock) && !FPlanetShape::TreesHoldOnRock(Shape.Climate(Dir, H))) break;

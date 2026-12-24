@@ -212,4 +212,47 @@ bool FPlanetEdgesTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetStonesTest, "CodexMCPTest.Planet.StoneFields", PlanetTestFlags)
+bool FPlanetStonesTest::RunTest(const FString&)
+{
+	const FPlanetShape Shape = MakeShape(1337);
+	FRandomStream Rng(5);
+	int32 Bare = 0, Full = 0;
+	for (int32 i = 0; i < 4000; ++i)
+	{
+		const double Share = Shape.StoneField(Rng.GetUnitVector());
+		if (!TestTrue(TEXT("a share"), Share >= 0.05 && Share <= 1.0)) return false;
+		Bare += Share < 0.1;
+		Full += Share > 0.8;
+	}
+	TestTrue(FString::Printf(TEXT("open ground (%d) and fields of stones (%d)"), Bare, Full), Bare > 1200 && Full > 200);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetCoastStepTest, "CodexMCPTest.Planet.NoStepAtTheCoast", PlanetTestFlags)
+bool FPlanetCoastStepTest::RunTest(const FString&)
+{
+	// Rivers, lakes and marshes belong to the land: where the sea begins they fade, they are not cut along the coastline.
+	const FPlanetShape Shape = MakeShape(1337);
+	FRandomStream Rng(9);
+	double Worst = 0.0;
+	int32 Crossed = 0;
+	for (int32 i = 0; i < 60000 && Crossed < 1500; ++i)
+	{
+		FVector Sea = Rng.GetUnitVector(), Land = (Sea + Rng.GetUnitVector() * 0.02).GetSafeNormal();
+		if (Shape.Continent(Sea) > Shape.Continent(Land)) Swap(Sea, Land);
+		if (Shape.Continent(Sea) >= 0.0 || Shape.Continent(Land) < 0.0) continue;
+		while (FVector::Dist(Sea, Land) * Shape.Radius > 0.5)
+		{
+			const FVector Half = (Sea + Land).GetSafeNormal();
+			(Shape.Continent(Half) < 0.0 ? Sea : Land) = Half;
+		}
+		++Crossed;
+		Worst = FMath::Max(Worst, FMath::Abs(Shape.RawHeight(Land) - Shape.RawHeight(Sea)));
+	}
+	TestTrue(TEXT("coasts found"), Crossed > 300);
+	TestTrue(FString::Printf(TEXT("the ground steps by %.0f cm at most over half a centimetre of coast"), Worst), Worst < 5.0);
+	return true;
+}
+
 #endif

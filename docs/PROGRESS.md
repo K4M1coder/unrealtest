@@ -7,7 +7,7 @@ L0 à L4 atteints. **Lot en cours : L5** (finition, 98 critères à 3), puis L6 
 
 ### Relais du 23 décembre
 
-T229 et T230 faites : plus de planète de 3 km, documentation dans le même commit que le code. T017, T023, T039, T045 closes. T198 : défragmentation de la mémoire vidéo coupée par défaut, nouveau paquet et 36 démarrages sur 36 (docs/preuves/T198_blocage_gpu.md) ; cause probable, pas prouvée, la tâche reste ouverte. T231, T193 et T195 closes. Ensuite T032 (frontières entre couches, dernières facettes étirées), puis L5.
+T229 et T230 faites : plus de planète de 3 km, documentation dans le même commit que le code. T017, T023, T039, T045 closes. T198 : défragmentation de la mémoire vidéo coupée par défaut, nouveau paquet et 36 démarrages sur 36 (docs/preuves/T198_blocage_gpu.md) ; cause probable, pas prouvée, la tâche reste ouverte. T231, T193, T195, T172, T232, T032 et T233 closes le 24. Ensuite : paquet à revérifier, T234 (relief de la roche), puis L5.
 
 Claude a repris T032 de Codex, coupé par un redémarrage le 22 à 23 h 46. Relief en mouvement vérifié sur trois sols (docs/preuves/T032.md). Coût du relief : 0,11 ms (planet.Relief). Suite de T032 : pentes et frontières entre couches.
 
@@ -52,6 +52,10 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. Le lanceur désactive `ExternalGPUStatistics` pendant les scénarios : cela évite les erreurs de metrics streamer malgré `r.GPUStatistics=0` dans le paquet. gait PID 24736, 541 images, sortie 0, zéro erreur ; transitions PID 38512, 1301 images, sortie 0, zéro erreur. Voir `Saved/Package/scenarios.txt`. E15 à 3. T198 reste ouverte : deux démarrages propres ne remplacent pas la série de reproduction du DXGI_ERROR_DEVICE_HUNG.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-24 — T233, rivage
+
+Plus de mur le long de la côte (284 cm), pierres en champs : docs/preuves/T233.md.
 
 ### 2026-12-24 — T032, frontières entre couches
 

@@ -20,7 +20,7 @@ C'est elle qu'on développe. Le reste de cette spec est la cible possible, par �
 3. Dans un creux : un **petit lac**, puis reprise au point le plus bas de son bord.
 4. **Lit et vallée** creusés le long du tracé, plus larges et profonds vers l'aval : 5 m à 100 m de la source,
    une vingtaine à 10 km, une trentaine à 50 km, 40 m au plus. À la mer, le lit remonte et s'évase sur
-   180 m, sauf au pied d'une chute.
+   180 m, sauf au pied d'une chute. Les lits du relief se prolongent sous la mer : aucune marche à la côte (testé).
 5. **Cascade** là où le lit perd au moins 3 m sur 5 m.
 6. Ruban d'eau, nage et niveau d'eau local (`WaterLevel`).
 
