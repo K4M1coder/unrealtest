@@ -545,7 +545,7 @@
    "id": "T032",
    "milestone": "M5",
    "title": "Matériaux haute qualité : relief (displacement Nanite ou POM), mouillé, transitions",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A1"
@@ -553,9 +553,10 @@
    "depends": [
     "T031"
    ],
-   "proof": "",
+   "proof": "docs/preuves/T032.md : relief trace herbe, feuilles et sable (0,11 ms), mouille, frontieres par la hauteur (releves 4276 et 30612, 0,12 ms), facettes raides (releve rock 15668), 134/134 ; relief de la roche reporte a une tache distincte, A1 reste a 2",
    "note": "",
-   "updated": "2026-12-23"
+   "updated": "2026-12-24",
+   "rev": "3f4fd239bb60450210ce1b3b41eb72af644cd998"
   },
   {
    "id": "T033",
@@ -3694,12 +3695,27 @@
    "id": "T233",
    "milestone": "M4",
    "title": "Rivage : berges anguleuses du chenal des rivieres au bord de mer et rochers semes trop regulierement sur la plage (releve water 6252, vue shore)",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "A5",
     "B4",
     "B11"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
+  },
+  {
+   "id": "T234",
+   "milestone": "M4",
+   "title": "Roche et neige : relief reel de pres (geometrie Nanite deplacee ou vraie carte de hauteur) et derniere zone etiree au bord de la paroi de la chute (releve rock 15668)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A1",
+    "B1"
    ],
    "depends": [],
    "proof": "",
