@@ -17,6 +17,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 
 ### Changé
 - L'aide des touches s'efface d'elle-même, revient dans chaque situation nouvelle et attend la fermeture du menu ; H la garde ou la retire.
+- Les animaux avancent tête devant : ils gardaient une orientation fixe et marchaient en crabe ou à reculons.
 - Le souffle se recharge aussi en véhicule et en scaphandre : il y restait figé après une plongée.
 - La planète de 3 km est supprimée. Le code, les essais et les mesures portent sur les tailles réelles : planètes de
   100 km de rayon et plus, Lune de 17,4 km.

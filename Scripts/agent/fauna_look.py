@@ -1,12 +1,16 @@
 """L2 wildlife survey (G12 sea, G13 land, G14 air): in each biome, the species drawn near the player, then a picture
 from a few metres of the nearest animal of each medium. Run: sh Scripts/agent/fauna_look.sh; pictures in
-Saved/Screenshots, list in Saved/fauna_<r>.json. DAYLIGHT=1 puts the sun over the site (pictures only)."""
+Saved/Screenshots, list in Saved/fauna_<r>.json. FILM=4 takes that many pictures from a still camera beside the animal, one a
+second: it must go nose first. DAYLIGHT=1 puts the sun over the site (pictures only)."""
 import os, sys
 import unreal
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/agent')
 import perf_common as C
 
 BIOMES = os.environ.get('BIOMES', 'Grassland,Savanna,Forest,Beach,Desert,Marsh,water:warmsea').split(',')
+
+
+FILM = int(os.environ.get('FILM', '0'))
 
 
 def scenario():
@@ -81,7 +85,21 @@ def scenario():
                 rot = unreal.MathLibrary.make_rot_from_x((middle - eye).normal())
                 cam.set_actor_location_and_rotation(eye, rot, False, True)
                 arm.set_world_rotation(rot, False, True)
-                if step == 10:
+                if step == 10 and FILM:
+                    # Side on, still, the animal crossing the picture.
+                    eye = middle + heading.cross(up).normal() * max(size * 4.0, 60.0) + up * (size * 0.3)
+                    rot = unreal.MathLibrary.make_rot_from_x((middle - eye).normal())
+                    cam.set_actor_location_and_rotation(eye, rot, False, True)
+                    arm.set_world_rotation(rot, False, True)
+                    right = cam.get_actor_right_vector()
+                    across = []
+                    for _ in range(FILM):
+                        yield 0.6
+                        unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
+                        across.append(round((fauna.nearest_animal(a, species) - middle).dot(right) / 100.0, 2))
+                        yield 0.4
+                    site['film_' + species] = across   # metres to the right of the picture
+                elif step == 10:
                     unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
                 yield 0.25 if step < 9 else 0.0
             yield 1.5

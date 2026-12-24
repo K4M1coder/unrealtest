@@ -67,6 +67,10 @@ namespace PlanetFauna
 	 */
 	CODEXMCPTEST_API FVector MemberOffset(const FSpecies& Species, int32 GroupSeed, int32 Member, double TimeSeconds);
 
+	/** Turns a body (nose along X, back along Z) from the direction Dir it is at towards Ahead, where it will be a moment
+	 *  later, both seen from the centre of the planet. Fallback: the way it looks when it does not move at all. */
+	CODEXMCPTEST_API FQuat FacingAlong(const FVector& Dir, const FVector& Ahead, const FVector& Fallback);
+
 	/** How an animal is drawn from simple shapes. */
 	enum class EBodyPlan : uint8 { Quadruped, Crawler, Flier, Swimmer };
 	CODEXMCPTEST_API EBodyPlan BodyPlanOf(const FSpecies& Species);

@@ -53,6 +53,12 @@ Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. 
 
 ## Entrées (la plus récente en haut)
 
+### 2026-12-24 — T235 : animaux à reculons
+
+- Signalé par le titulaire sur les mammouths ; tous les animaux étaient touchés dès que la planète est grande. Un pas vu du centre passait sous la
+  tolérance de `Normalize()` : l'orientation restait fixe. Corrigé, essai `Fauna.WalksNoseFirst` de 17 km à 10 000 km, film dans `docs/preuves/T235.md`.
+- Vu au passage : l'animal reste d'aplomb sur une pente, une patte arrière semble en l'air ; robe du cheval trop lisse (A9).
+
 ### 2026-12-24 — T064 : végétation écartée avec sillage
 
 Douze trouées en espace planète, ressort amorti, tous les véhicules proches, buissons compris (docs/specs/vegetation-ecartee.md). 0,3 ms de

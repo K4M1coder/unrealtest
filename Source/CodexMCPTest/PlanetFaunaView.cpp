@@ -205,9 +205,7 @@ void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& Loc
 			if (bWalks && G.Ground[m] < G.Water) continue;
 			if (S.Medium == EHabitat::Sea && G.Ground[m] > G.Water - LeastDepth(S)) continue;
 			const FVector Position = Dir * (Shape.Radius + Height) - Origin;
-			FVector Forward = (Ahead - Dir) - Dir * FVector::DotProduct(Ahead - Dir, Dir);
-			if (!Forward.Normalize()) Forward = G.Along;
-			const FQuat Facing = FRotationMatrix::MakeFromXZ(Forward, Dir).ToQuat();
+			const FQuat Facing = FacingAlong(Dir, Ahead, G.Along);
 			Body.Pending.Add(FTransform(Facing, Position, FVector(S.SizeCm / 100.0)));
 			Body.Beats.Add(G.Spread[m]);
 			++AnimalCount;

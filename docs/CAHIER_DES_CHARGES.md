@@ -117,6 +117,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R107 | La planète de 3 km est supprimée et ne sert plus, même en essai ; la cible : des planètes et des lunes crédibles par leur taille et leur environnement, avec un rendu photoréaliste | G20, G26, A1, A2 |
 | R108 | La documentation est mise à jour en même temps que le code, dans le même commit | F1 |
 | R109 | Les specs et les règles sont mises à jour à chaque demande du titulaire | F1 |
+| R110 | Les animaux avancent tête devant, à toutes les tailles de planète | G12, G13, G14 |
 
 Toute nouvelle demande reçoit un numéro ici, puis des critères et des tâches.
 

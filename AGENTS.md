@@ -88,6 +88,7 @@ La gravité, les animations, le ragdoll et les véhicules Chaos fonctionnent don
 Ne pas réintroduire de gravité radiale.
 Deux points voisins sont très proches vus du centre : normaliser leur différence avec une tolérance explicite
 (`GetSafeNormal(FPlanetHydrology::Tiny)`), sinon le vecteur est nul dès 100 km.
+`Normalize()` a le même piège et le cache derrière sa valeur de repli : lui donner aussi la tolérance (animaux à reculons, T235).
 
 `Planet_3km`, l'ancienne carte prototype, est supprimée (R107) : ne pas la recréer. `PROJECT_STATUS.md` en est l'historique.
 La carte cible est `/Game/ProceduralPlanet/PlanetExplorer`.

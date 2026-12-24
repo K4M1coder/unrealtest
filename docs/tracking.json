@@ -3729,6 +3729,20 @@
    "note": "",
    "updated": "2026-12-24",
    "rev": "1707cef75e04f15876d639f78494aeadfb77b9a3"
+  },
+  {
+   "id": "T235",
+   "milestone": "M4",
+   "title": "Animaux qui marchent à reculons ou en crabe : orientation selon le déplacement à la vraie taille",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "G12"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
   }
  ],
  "criteria": [

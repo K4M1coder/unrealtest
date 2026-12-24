@@ -167,3 +167,4 @@ cela demande une relecture (T139).
 | D151 | 115 | question | Continuer jusqu’à ce que le projet soit complètement terminé : enchaîner les tâches et les lots | R94 | T032 |
 | D152 | 116 | changement | Supprimer la planète de 3 km ; la vraie cible est des planètes et lunes crédibles en taille et en environnement avec un rendu photoréaliste | R107 | T229 |
 | D153 | 116 | ajout | La documentation se met à jour en même temps que le code ; les specs et les règles à chaque demande | R108, R109 | T230 |
+| D154 | 117 | correction | Les mammouths marchent à reculons, pourquoi ? Tout animal avance tête devant | R110 | G12, T235 |

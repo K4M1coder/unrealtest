@@ -281,4 +281,39 @@ bool FPlanetFaunaModelTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetFaunaFacingTest, "CodexMCPTest.Fauna.WalksNoseFirst", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetFaunaFacingTest::RunTest(const FString&)
+{
+	using namespace PlanetFauna;
+	// At the real sizes two places a step apart are almost the same direction: an animal that then keeps a fixed
+	// heading walks sideways or backwards. From the Moon to the largest planet of the menu.
+	const FVector Home = FVector(0.3, -0.5, 0.81).GetSafeNormal();
+	FVector East, North;
+	Home.FindBestAxisVectors(East, North);
+	for (const double Radius : { 1.737e6, 1.0e7, 1.0e9 })
+	{
+		double Worst = 1.0;
+		FString Who;
+		for (int32 s = 0; s < NumSpecies(); ++s)
+		{
+			for (double T = 0.0; T < 400.0; T += 16.7)
+			{
+				auto At = [&](double Time)
+				{
+					const FVector Off = MemberOffset(GetSpecies(s), 77, 2, Time);
+					return (Home + (East * Off.X + North * Off.Y) / Radius).GetSafeNormal();
+				};
+				const FVector Steps = MemberOffset(GetSpecies(s), 77, 2, T + 0.2) - MemberOffset(GetSpecies(s), 77, 2, T);
+				const FVector Way = (East * Steps.X + North * Steps.Y) / FVector2D(Steps).Size();
+				const FQuat Facing = FacingAlong(At(T), At(T + 0.2), East);
+				const double Along = FVector::DotProduct(Facing.GetForwardVector(), Way);
+				if (Along < Worst) { Worst = Along; Who = GetSpecies(s).Name; }
+				if (FVector::DotProduct(Facing.GetUpVector(), At(T)) < 0.999) AddError(TEXT("not upright"));
+			}
+		}
+		TestTrue(FString::Printf(TEXT("radius %.0f km, nose along the way: worst %.3f (%s)"), Radius / 1.0e5, Worst, *Who), Worst > 0.98);
+	}
+	return true;
+}
+
 #endif
