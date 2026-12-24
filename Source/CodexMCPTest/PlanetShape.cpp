@@ -1,5 +1,6 @@
 #include "PlanetShape.h"
 #include "PlanetDetail.h"
+#include "PlanetWetness.h"
 
 namespace
 {
@@ -489,7 +490,30 @@ FLinearColor FPlanetShape::Weights(const FVector& Dir, double HeightCm, double S
 		float(FMath::Clamp(Snow, 0.0, 1.0)));
 }
 
-EPlanetBiome FPlanetShape::Biome(const FVector& Dir, double HeightCm, const FLinearColor& W, double SlopeCos) const
+double FPlanetShape::MarshShare(const FVector& Dir, double HeightCm, const FLinearColor& W) const
+{
+	if (HeightCm > 750.0) return 0.0;
+	const double Mask = MarshMask(Dir);
+	if (Mask <= 0.0) return 0.0;
+	return Smooth(0.2, 0.8, Mask) * (1.0 - Smooth(450.0, 750.0, HeightCm)) * Smooth(0.0, 0.006, Continent(Dir))
+		* (1.0 - Smooth(0.3, 0.7, W.R)) * (1.0 - Smooth(0.3, 0.7, W.A));
+}
+
+FLinearColor FPlanetShape::GroundLook(const FVector& Dir, double HeightCm, const FLinearColor& W, double SlopeCos) const
+{
+	const double Bog = MarshShare(Dir, HeightCm, W);
+	const FPlanetClimate Air = Climate(Dir, HeightCm);
+	// Under the marsh and around its pools lies the meadow or the wood of the place, not the bed of a sea.
+	const EPlanetBiome Here = Biome(Dir, Bog > 0.0 ? FMath::Max(HeightCm, 40.0) : HeightCm, W, SlopeCos, false);
+	FLinearColor Look = Tint(Here, Dir);
+	Look.A = PlanetWetness::ShoreBaseline(Air, Here, HeightCm);
+	if (Bog <= 0.0) return Look;
+	FLinearColor Wet = Tint(EPlanetBiome::Marsh, Dir);
+	Wet.A = PlanetWetness::ShoreBaseline(Air, EPlanetBiome::Marsh, HeightCm);
+	return FMath::Lerp(Look, Wet, float(Bog));
+}
+
+EPlanetBiome FPlanetShape::Biome(const FVector& Dir, double HeightCm, const FLinearColor& W, double SlopeCos, bool bMarshes) const
 {
 	if (IsDry())
 	{
@@ -507,7 +531,7 @@ EPlanetBiome FPlanetShape::Biome(const FVector& Dir, double HeightCm, const FLin
 		return bIce ? EPlanetBiome::Glacier : EPlanetBiome::Snow;
 	}
 	if (W.R > 0.5f) return EPlanetBiome::Rock;
-	if (HeightCm < 600.0 && MarshMask(Dir) > 0.5) return EPlanetBiome::Marsh;
+	if (bMarshes && HeightCm < 600.0 && MarshMask(Dir) > 0.5) return EPlanetBiome::Marsh;
 	if (W.B > 0.5f) return HeightCm < 300.0 ? EPlanetBiome::Beach : EPlanetBiome::Desert;
 
 	const FPlanetClimate Here = Climate(Dir, HeightCm);

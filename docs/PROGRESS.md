@@ -10,8 +10,8 @@ L0 à L4 atteints. **Lot en cours : L5** (finition, 98 critères à 3), puis L6 
 Revue du titulaire, à traiter avant le reste de L5. Faites : T235 (animaux à reculons), T236 (gel de téléportation), T237 (animaux dans la pente),
 T243 (vaisseau hors cadre pendant la montée), T244 (VTOL et six axes, lecture des commandes dans `docs/specs/conduite-vehicules.md`), T245 (jets
 de plasma et traînée), T238 et T239 (vallées et courant des rivières). T240 (vent à 150 m, tout arbre
-finit par tomber, bois mort destructible), T241 (océan sans tache ni ligne droite), T242 (trois étages de nuages, `docs/specs/nuages.md`). **À faire** : T246 (mares
-anguleuses vues d'avion), puis paquet à refaire (le dernier date de T245).
+finit par tomber, bois mort destructible), T241 (océan sans tache ni ligne droite), T242 (trois étages de nuages, `docs/specs/nuages.md`). T246 (marais et chenaux vus
+d'avion). La revue est close, paquet refait le 24 à 13 h avec tout cela. **Suite** : L5, critères à 3.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin.
 
 ### Relais du 23 décembre
@@ -61,6 +61,12 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. Le lanceur désactive `ExternalGPUStatistics` pendant les scénarios : cela évite les erreurs de metrics streamer malgré `r.GPUStatistics=0` dans le paquet. gait PID 24736, 541 images, sortie 0, zéro erreur ; transitions PID 38512, 1301 images, sortie 0, zéro erreur. Voir `Saved/Package/scenarios.txt`. E15 à 3. T198 reste ouverte : deux démarrages propres ne remplacent pas la série de reproduction du DXGI_ERROR_DEVICE_HUNG.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-24 — T246 : marais et chenaux vus d'avion
+
+- Les « mares » anguleuses étaient le sol des marais, peint en tout ou rien à chaque sommet : prouvé en masquant l'eau. Preuve : `docs/preuves/T246.md`.
+- Plancher du régulateur de détail relevé de 0,4 à 0,7 ; `planet.Detail` fixe la finesse pour les essais.
+- Leçon : masquer un élément avant de l'accuser ; la lecture du code désignait l'eau.
 
 ### 2026-12-24 — T242 : trois étages de nuages
 

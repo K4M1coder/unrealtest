@@ -72,6 +72,12 @@ cinq secondes sous 80 % du budget (pour ne pas osciller). Ordre du délestage : 
 l'herbe, rayon des arbustes, rayon des arbres, finesse du terrain. Si la mémoire reste critique, le cache est
 détruit en premier.
 
+**Plancher du relief : 0,7** (T246). Plus bas, les chenaux se brisent en chapelet vus d'avion pour 1 à 2 ms gagnées. Au plancher, des images
+lentes réduisent la définition de l'image (70 % au moins) ; trop de carrés ou de mémoire ne la réduisent jamais. Essai : `planet.Detail` fixe la finesse.
+
+**Rien de tout ou rien peint au sommet** (T246) : une grandeur qui change de milieu en milieu (teinte, eau du sol) suit une part continue
+(`FPlanetShape::GroundLook`), sinon le maillage la découpe en plaques.
+
 ## Critères d'acceptation
 - Étant donné un joueur au sol, quand on compte les tuiles au-delà de l'horizon, alors aucune n'est affichée.
 - Étant donné des images de 25 ms pendant 1 s, alors le facteur de détail baisse d'un cran.

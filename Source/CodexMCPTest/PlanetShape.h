@@ -184,7 +184,12 @@ struct FPlanetShape
 	/** Material weights: R rock, G lush, B sand, A snow. */
 	FLinearColor Weights(const FVector& Dir, double HeightCm, double SlopeCos) const;
 
-	EPlanetBiome Biome(const FVector& Dir, double HeightCm, const FLinearColor& W, double SlopeCos = 1.0) const;
+	EPlanetBiome Biome(const FVector& Dir, double HeightCm, const FLinearColor& W, double SlopeCos = 1.0, bool bMarshes = true) const;
+	/** 0 to 1: how much of a marsh the ground is here. The biome is one thing or another, which a mesh draws as plates cut
+	 *  along its triangles (T246): what is painted follows this, which fades over hundreds of metres. */
+	double MarshShare(const FVector& Dir, double HeightCm, const FLinearColor& W) const;
+	/** What the ground material needs at a point: the tint of the biome and, in alpha, the water the place holds. */
+	FLinearColor GroundLook(const FVector& Dir, double HeightCm, const FLinearColor& W, double SlopeCos) const;
 
 	static const TCHAR* BiomeName(EPlanetBiome Biome);
 

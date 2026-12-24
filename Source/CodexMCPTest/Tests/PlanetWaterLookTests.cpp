@@ -66,6 +66,29 @@ bool FPlanetWaterLookTest::RunTest(const FString&)
 			MuddyRiver += Seen > 1.5 && Seen < 5.0 ? 1 : 0;
 		}
 	}
+	// What is painted of a marsh fades in: all or nothing at each vertex drew plates cut along the triangles (T246).
+	{
+		const FVector Heart = Shape.FindBiomeDirection(EPlanetBiome::Marsh);
+		const FVector East = FVector::CrossProduct(FVector::UpVector, Heart).GetSafeNormal(), North = FVector::CrossProduct(Heart, East);
+		const FLinearColor Meadow(0.f, 0.5f, 0.f, 0.f);
+		double Step = 0.0, Least = 1.0, Most = 0.0;
+		for (int32 Way = 0; Way < 8; ++Way)
+		{
+			const FVector Along = East * FMath::Cos(Way * PI / 4.0) + North * FMath::Sin(Way * PI / 4.0);
+			double Was = -1.0;
+			for (int32 k = 0; k < 400; ++k)
+			{
+				const double Share = Shape.MarshShare((Heart + Along * (k * 1000.0 / Shape.Radius)).GetSafeNormal(FPlanetHydrology::Tiny), 100.0, Meadow);
+				if (Was >= 0.0) Step = FMath::Max(Step, FMath::Abs(Share - Was));
+				Was = Share;
+				Least = FMath::Min(Least, Share);
+				Most = FMath::Max(Most, Share);
+			}
+		}
+		TestTrue(FString::Printf(TEXT("a marsh fades from %.2f to %.2f, by %.3f at most over 10 m, four quads (all or nothing: 1)"), Most, Least, Step), Most > 0.8 && Least < 0.05 && Step < 0.5);
+		TestTrue(TEXT("no marsh on the rock, in the snow nor up a hill"), Shape.MarshShare(Heart, 100.0, FLinearColor(1.f, 0.f, 0.f, 0.f)) == 0.0
+			&& Shape.MarshShare(Heart, 100.0, FLinearColor(0.f, 0.f, 0.f, 1.f)) == 0.0 && Shape.MarshShare(Heart, 800.0, Meadow) == 0.0);
+	}
 	// Seen from the air, a marsh out at sea is a green stain (T241).
 	int32 Open = 0, Boggy = 0, Stained = 0;
 	for (int32 i = 0; i < 40000; ++i)

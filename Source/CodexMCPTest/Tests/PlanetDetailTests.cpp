@@ -169,7 +169,7 @@ bool FPlanetGovernorResolutionTest::RunTest(const FString&)
 {
 	using G = PlanetDetail::FGovernor;
 	G Governor;
-	for (int32 i = 0; i < 60 * 4; ++i) Governor.Update(19.0, 1.0 / 60.0);
+	for (int32 i = 0; i < 60 * 2; ++i) Governor.Update(19.0, 1.0 / 60.0);
 	TestEqual(TEXT("the relief goes first, the picture keeps its size"), Governor.Resolution, 1.0);
 	for (int32 i = 0; i < 60 * 20; ++i) Governor.Update(19.0, 1.0 / 60.0);
 	TestEqual(TEXT("then the relief is at its floor"), Governor.Factor, G::MinFactor);
@@ -178,6 +178,9 @@ bool FPlanetGovernorResolutionTest::RunTest(const FString&)
 	for (int32 i = 0; i < 60 * 30; ++i) Governor.Update(12.0, 1.0 / 60.0);
 	TestEqual(TEXT("fast frames give the picture back first"), Governor.Resolution, 1.0);
 	TestTrue(TEXT("before the relief"), Governor.Factor < 1.0);
+	G Full;
+	for (int32 i = 0; i < 60 * 20; ++i) Full.Update(10.0, 1.0 / 60.0, 0, G::TileBudget + 50);
+	TestTrue(TEXT("too many squares on fast frames cost relief, never the picture"), Full.Factor == G::MinFactor && Full.Resolution == 1.0);
 	return true;
 }
 

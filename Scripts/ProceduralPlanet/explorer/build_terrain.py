@@ -305,6 +305,9 @@ float filled = smoothstep(0.75, 1.0, water);
 float puddle = saturate(filled * 4.0) * saturate((level - 0.97) * 60.0) * smoothstep(0.02, -0.04, hollow - 0.3 - filled * 0.18);
 // The sea covers what lies below it: no puddle there, and nothing to shine like one.
 puddle *= 1.0 - sunk;
+// From the air the grass and the crowns hide the water at their feet: a wet country is dark, not a mirror; a few glints stay.
+float hidden = smoothstep(15000.0, 60000.0, dist) * (1.0 - sandAmount) * (1.0 - rockAmount);
+puddle *= 1.0 - 0.85 * hidden;
 ground *= 1.0 - puddle * 0.35;
 // Settled snow by stage: dusting, patches, blanket, deep. The forest canopy keeps part of it off the floor.
 float snowDepth;
@@ -344,7 +347,7 @@ float fade = 1.0 - saturate((dist - 4000.0) / 20000.0) * 0.7;
 NormalOut = normalize(n + detail * 0.9 * fade * (1.0 - 0.8 * smoothing));
 
 Roughness = lerp(0.92, 0.78, rockAmount);
-Roughness = lerp(Roughness, 0.3, smoothstep(0.45, 0.85, water));
+Roughness = lerp(Roughness, lerp(0.3, 0.8, hidden), smoothstep(0.45, 0.85, water));
 Roughness = lerp(Roughness, 0.55, snowAmount);
 Roughness = lerp(Roughness, 0.13, film * (1.0 - cover));
 Roughness = lerp(Roughness, 0.04, puddle * (1.0 - cover));

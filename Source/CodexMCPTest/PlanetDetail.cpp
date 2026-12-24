@@ -103,7 +103,8 @@ void PlanetDetail::FGovernor::Update(double FrameMs, double Dt, int32 Instances,
 	{
 		// The relief first; once at its floor, the size of the picture (the card was still late in Balanced, 2026-12-20).
 		if (Factor > MinFactor) Factor = FMath::Max(MinFactor, Factor - Step);
-		else Resolution = FMath::Max(MinResolution, Resolution - 0.1);
+		// A smaller picture frees neither squares nor memory: it only answers slow frames.
+		else if (Smooth > BudgetMs) Resolution = FMath::Max(MinResolution, Resolution - 0.1);
 		Patience = SinceRise < 20.0 ? FMath::Min(Patience * 2.0, 160.0) : 5.0;
 		Over = 0.0;
 	}

@@ -326,8 +326,9 @@ namespace
 				const double Slope = FVector::DotProduct(Nm, Dirs[I]);
 				const double Seen = Dry(Dirs[I], Heights[I]);
 				C = Shape.Weights(Dirs[I], Seen, Slope);
-				const EPlanetBiome Here = Shape.Biome(Dirs[I], Seen, C, Slope);
-				Tint = Shape.Tint(Here, Dirs[I]);
+				Tint = Shape.GroundLook(Dirs[I], Seen, C, Slope);
+				// The damp of the bank goes by the true height, not by the one looked at.
+				const float Damp = Seen == Heights[I] ? Tint.A : Shape.GroundLook(Dirs[I], Heights[I], C, Slope).A;
 				if (bCoarse)
 				{
 					// The mean look of the ground around, leaving out the water of a dry place and the other way round.
@@ -340,13 +341,13 @@ namespace
 						const double Look = Dry(Around[k], H);
 						const FLinearColor W = Shape.Weights(Around[k], Look, Slope);
 						C += W;
-						Tint += Shape.Tint(Shape.Biome(Around[k], Look, W, Slope), Around[k]);
+						Tint += Shape.GroundLook(Around[k], Look, W, Slope);
 						++Count;
 					}
 					C *= 1.f / Count;
 					Tint *= 1.f / Count;
 				}
-				Tint.A = PlanetWetness::ShoreBaseline(Shape.Climate(Dirs[I], Heights[I]), Here, Heights[I]);
+				Tint.A = Damp;
 			});
 		Data->LandFrom = PlanetDetail::ParentShape(Data->Land.Vertices, LandQuads);
 		if (Atlas) OpenCaves(Data->Land, Data->LandFrom, Shape, Key, Data->Center, Size * 0.04 + 200.0, *Atlas);
@@ -1249,6 +1250,7 @@ bool AProceduralPlanet::GetViewLocation(FVector& Out) const
 
 static TAutoConsoleVariable<int32> CVarJournal(TEXT("planet.Journal"), 0, TEXT("1 records which squares and plants come and go; 0 writes Saved/journal.csv."));
 static bool CVarJournalOn();
+static TAutoConsoleVariable<float> CVarDetail(TEXT("planet.Detail"), 0.f, TEXT("Fineness of the relief, 0.7 to 1, whatever the frames cost; 0 leaves it to the governor."));
 
 void AProceduralPlanet::Tick(float DeltaSeconds)
 {
@@ -1271,6 +1273,7 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 			// The render thread's and the card's times include their wait for the screen: only the game thread is weighed apart.
 			const double GameMs = FPlatformTime::ToMilliseconds(GGameThreadTime);
 			Governor.Update(PlanetDetail::FGovernor::WeighedFrameMs(DeltaSeconds * 1000.0, GameMs), FMath::Min(DeltaSeconds, 0.1f), CountedInstances, Chunks.Num(), CountedMemoryMB);
+			if (const float Fixed = CVarDetail.GetValueOnGameThread(); Fixed > 0.f) Governor.Factor = FMath::Clamp(double(Fixed), PlanetDetail::FGovernor::MinFactor, 1.0);
 			PlanetQuality::ScaleResolution(Governor.Resolution);
 		}
 		AttachExplorer();

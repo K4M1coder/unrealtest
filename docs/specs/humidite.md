@@ -53,6 +53,10 @@ D'un lieu à l'autre la teinte change en continu : aucune marche, même au bord 
 La teinte des marais s'arrête à la côte : au large l'eau garde sa couleur de mer (T241, testé). La lumière du soleil diffusée dans l'eau s'éteint
 avec la hauteur du soleil au-dessus de l'horizon du lieu, sans compter sur l'ombre de la planète, qui finit en ligne droite.
 
+## Marais et pays mouillé vus de haut (T246)
+Le marais se fond dans le milieu voisin (`MarshShare`, testé). De 150 à 600 m, l'herbe et les cimes cachent l'eau à leur pied : le sol mouillé
+reste sombre mais ne reflète plus le ciel, sauf le sable et la roche ; quelques éclats demeurent.
+
 ## Critères d’acceptation
 - Étant donné une averse, quand elle dure trois minutes, alors le sol passe de sec à trempé ou plus.
 - Étant donné un vêtement trempé, quand le soleil chauffe, alors il repasse par chaque état jusqu’à sec.

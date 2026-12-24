@@ -71,7 +71,8 @@ namespace PlanetDetail
 	{
 		static constexpr double BudgetMs = 16.7;
 		static constexpr double Step = 0.15;
-		static constexpr double MinFactor = 0.4;
+		/** 0.4 spared 1 to 2 ms of 17 and broke the channels into beads seen from a plane (T246): the picture gives way next. */
+		static constexpr double MinFactor = 0.7;
 		/** Share of the picture's resolution kept once the relief is at its floor and frames are still slow. */
 		static constexpr double MinResolution = 0.7;
 		/** Vegetation instances alive at most (criteria): more is as bad as slow frames. */
