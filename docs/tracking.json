@@ -3842,6 +3842,34 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-24"
+  },
+  {
+   "id": "T243",
+   "milestone": "M4",
+   "title": "Montée hors de l'atmosphère : le vaisseau reste dans l'image d'un bout à l'autre (R116)",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "D7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
+  },
+  {
+   "id": "T244",
+   "milestone": "M4",
+   "title": "Vaisseau : mode VTOL (décollage, stationnaire, translation, atterrissage, transition) et mode vol à six axes, dans l'air et dans l'espace (R117)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
   }
  ],
  "criteria": [

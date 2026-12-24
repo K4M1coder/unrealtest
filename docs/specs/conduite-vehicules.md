@@ -21,6 +21,12 @@ Contre les arbres et les obstacles solides : `contact-vegetation.md`.
 
 Touche **Mode** (F) : hybride, décollage et pose ; tous les autres, projecteur.
 
+## Caméra (R116, T243)
+
+La caméra traîne derrière l'engin selon sa vitesse, sans limite vers l'arrière ; vers l'avant, le côté et la hauteur, le retard est borné
+en douceur à 25, 18 et 15 % de la longueur du bras. L'engin reste donc dans l'image à toute vitesse et dans toute direction
+(`APlanetCraft::Framed`, essai `Handling.CameraFramed`, relevé en jeu `sh Scripts/agent/climb_look.sh`).
+
 ## Acceptation (banc en jeu : `sh Scripts/agent/drive_bench.sh`)
 
 Mesuré engin par engin : vitesse atteinte, temps pour l'atteindre, distance d'arrêt, rayon de virage, marche arrière, et le propre de

@@ -24,6 +24,29 @@ bool FPlanetCameraTrailTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetCameraFramedTest, "CodexMCPTest.Handling.CameraFramed", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetCameraFramedTest::RunTest(const FString&)
+{
+	// Whatever way it goes and wherever one looks from, the craft stays inside the picture (90 degrees wide, 16:9).
+	constexpr double Arm = 1400.0;
+	FRandomStream Rng(7);
+	double Worst = 0.0;
+	for (int32 i = 0; i < 4000; ++i)
+	{
+		const FQuat View = FRotator(Rng.FRandRange(-70.f, 40.f), Rng.FRandRange(-180.f, 180.f), 0.0).Quaternion();
+		const FVector Lag = APlanetCraft::Trail(FVector::ZeroVector, FVector(Rng.GetUnitVector()) * FMath::Pow(10.0, double(Rng.FRandRange(1.f, 6.f))), 10.0);
+		const FVector Craft = View.UnrotateVector(-APlanetCraft::Framed(Lag, View, Arm)) + FVector(Arm, 0.0, -0.19 * Arm);
+		Worst = FMath::Max3(Worst, FMath::Abs(Craft.Y / Craft.X), FMath::Abs(Craft.Z / Craft.X) * 16.0 / 9.0);
+		if (Craft.X < 0.7 * Arm) Worst = 9.0;
+	}
+	TestTrue(FString::Printf(TEXT("never past %.2f of the way to the edge"), Worst), Worst < 0.85);
+	const FVector Behind(-4300.0, 0.0, 0.0);
+	TestTrue(TEXT("falls behind as before"), APlanetCraft::Framed(Behind, FQuat::Identity, Arm).Equals(Behind, 0.1));
+	const FVector Little(0.0, 20.0, -20.0);
+	TestTrue(TEXT("a small lag is left alone"), APlanetCraft::Framed(Little, FQuat::Identity, Arm).Equals(Little, 0.5));
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetHandlingBoatTest, "CodexMCPTest.Handling.Boat", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FPlanetHandlingBoatTest::RunTest(const FString&)
 {

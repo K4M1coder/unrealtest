@@ -108,7 +108,7 @@ void APlanetCraft::SetInside(bool bNewInside)
 	Boom->TargetArmLength = bInside ? 0.f : Arm;
 	Boom->SocketOffset = bInside ? FVector::ZeroVector : FVector(0.0, 0.0, Arm * 0.19);
 	Boom->bDoCollisionTest = !bInside;
-	if (bInside) Boom->TargetOffset = FVector::ZeroVector;
+	if (bInside) Boom->TargetOffset = Lag = FVector::ZeroVector;
 	Camera->SetFieldOfView(90.f);
 	// Ahead and a little down, over the controls, wherever one was looking from outside.
 	if (bInside) Boom->SetWorldRotation(GetActorQuat() * FRotator(-13.0, 0.0, 0.0).Quaternion());
@@ -346,6 +346,14 @@ void APlanetCraft::TickWreck(float Dt)
 	SetActorLocation(GetActorLocation(), false, nullptr, ETeleportType::TeleportPhysics);
 }
 
+FVector APlanetCraft::Framed(const FVector& Lag, const FQuat& View, double Arm)
+{
+	// Straight through at first, then less and less: no edge to be felt.
+	const auto Soft = [](double Value, double Limit) { return Limit * FMath::Tanh(Value / Limit); };
+	const FVector In = View.UnrotateVector(Lag);
+	return View.RotateVector(FVector(In.X > 0.0 ? Soft(In.X, 0.25 * Arm) : In.X, Soft(In.Y, 0.18 * Arm), Soft(In.Z, 0.15 * Arm)));
+}
+
 FVector APlanetCraft::Trail(const FVector& Offset, const FVector& Velocity, double Dt)
 {
 	constexpr double Rate = 12.0;
@@ -370,7 +378,11 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	Blow += PlanetWood::Jolt(Ordered / 100.0, Body->GetPhysicsLinearVelocity().Size() / 100.0, Dt);
 	ON_SCOPE_EXIT { Ordered = bCosmic ? 0.0 : Body->GetPhysicsLinearVelocity().Size(); };
 
-	if (!bInside) Boom->TargetOffset = Trail(Boom->TargetOffset, Body->GetPhysicsLinearVelocity(), Dt);
+	if (!bInside)
+	{
+		Lag = Trail(Lag, Body->GetPhysicsLinearVelocity(), Dt);
+		Boom->TargetOffset = Framed(Lag, Boom->GetComponentQuat(), Arm);
+	}
 
 	FPlanetIntent In = UPlanetInput::Read(PC);
 	if (In.bModePressed && Kind != EPlanetCraftKind::Hybrid) SetLights(!bLights);

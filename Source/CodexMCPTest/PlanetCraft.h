@@ -76,6 +76,9 @@ public:
 
 	/** How far the camera trails the craft (world, cm): from its speed, so that frames of uneven length do not shake the picture. */
 	static FVector Trail(const FVector& Offset, const FVector& Velocity, double Dt);
+	/** That lag as the picture can bear it, in the frame of the view (X into the picture) and against the length of the arm: free to fall behind,
+	 *  hardly closer, and hardly to the side, so that a climb at 160 m/s keeps the craft in the picture (R116). */
+	static FVector Framed(const FVector& Lag, const FQuat& View, double Arm);
 	/** Angle of one of the turning parts, rad (the cranks of the bicycle). */
 	double GetPartAngle(int32 Part) const { return PartAngles.IsValidIndex(Part) ? PartAngles[Part] : 0.0; }
 	/** Where a point of the machine at rest is now, carried by what the left (0) or right (1) hand holds. */
@@ -169,6 +172,8 @@ private:
 	double Yawing = 0.0, Steering = 0.0, Engine = 0.0;
 	bool bInside = false;
 	float Arm = 600.f;
+	/** How far the camera would trail if the picture had no edges. */
+	FVector Lag = FVector::ZeroVector;
 	/** What the camera looks at, over the pivot. */
 	double Middle = 0.0;
 

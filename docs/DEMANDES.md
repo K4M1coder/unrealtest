@@ -174,3 +174,5 @@ cela demande une relecture (T139).
 | D158 | 118 | correction | Taches bizarres sur les océans pendant le vol en altitude | R113 | A5, T241 |
 | D159 | 118 | ajout | Une seule couche de nuages : il en faut plusieurs | R114 | A4, T242 |
 | D160 | 118 | ajout | Partage du PC avec une autre session par un forum commun : lire, écrire OCCUPE puis LIBRE | R115 | F11 |
+| D161 | 119 | correction | En montant hors de l'atmosphère, le vaisseau sort de la caméra pendant une partie de l'ascension | R116 | D7, T243 |
+| D162 | 120 | ajout | Le vaisseau doit avoir un mode VTOL complet, pas un simple stationnaire, et un mode vol à six axes | R117 | D7, T244 |
