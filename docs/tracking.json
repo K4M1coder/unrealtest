@@ -4057,23 +4057,24 @@
    "id": "T256",
    "milestone": "M4",
    "title": "Humidité des grottes selon la roche au-dessus, la surface et la météo : roche luisante, gouttes isolées",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "B12",
     "B8"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T256.md : 165 essais sur 165, même grotte photographiée sèche et après la pluie",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "7108054b04000f8e58b386e7cffb75ec963286e7"
   },
   {
    "id": "T257",
    "milestone": "M4",
    "title": "Rivière et cascade souterraines dans certaines grottes",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "B12",
     "B11"
