@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**159 / 245 tâches vérifiées.**
+**165 / 245 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
 | M2 | Déplacements (Apex, escalade, plongée) | 15 / 31 |
 | M3 | Véhicules, orbite et EVA | 9 / 13 |
-| M4 | Richesse des environnements | 21 / 40 |
+| M4 | Richesse des environnements | 27 / 40 |
 | M5 | Rendu photoréaliste | 7 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
@@ -158,17 +158,17 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T232 · Falaises lointaines en dents de scie : aretes en zigzag des tuiles grossieres sur les parois raides (vu sur la rive du lac, releve water 20832) — A7, B1
 - [x] T233 · Rivage : berges anguleuses du chenal des rivieres au bord de mer et rochers semes trop regulierement sur la plage (releve water 6252, vue shore) — A5, B4, B11
 - [x] T234 · Roche et neige : relief reel de pres (geometrie Nanite deplacee ou vraie carte de hauteur) et derniere zone etiree au bord de la paroi de la chute (releve rock 15668) — A1, B1
-- [~] T235 · Animaux qui marchent à reculons ou en crabe : orientation selon le déplacement à la vraie taille — G12 **[claude]**
-- [~] T236 · Gel de 3 s quand le joueur est envoyé ailleurs sur la planète — E4 **[claude]**
-- [~] T237 · Animaux terrestres inclinés selon la pente : plus de patte en l'air ni enfoncée — G13 **[claude]**
+- [x] T235 · Animaux qui marchent à reculons ou en crabe : orientation selon le déplacement à la vraie taille — G12
+- [x] T236 · Gel de 3 s quand le joueur est envoyé ailleurs sur la planète — E4
+- [x] T237 · Animaux terrestres inclinés selon la pente : plus de patte en l'air ni enfoncée — G13
 - [ ] T238 · Rivières posées dans une vraie vallée : rives en pente douce, plage de galets, végétation de bord, sans tranchée ni dents de scie (R111) — B11
 - [ ] T239 · Courant des rivières : l'eau coule vers l'aval, à l'image comme pour le nageur, vérifié sur film (R111) — B11
 - [ ] T240 · Tous les arbres bougent au vent et peuvent être abattus : inventaire espèce par espèce, proches et lointains (R112) — B5, D15
 - [ ] T241 · Taches sur l'océan vu en altitude : trouver la cause et la supprimer (R113, suite de T170) — A5
 - [ ] T242 · Plusieurs couches de nuages : bas, moyens et hauts (cirrus), qui varient avec la météo et se traversent en vol (R114) — A4
-- [~] T243 · Montée hors de l'atmosphère : le vaisseau reste dans l'image d'un bout à l'autre (R116) — D7 **[claude]**
-- [~] T244 · Vaisseau : mode VTOL (décollage, stationnaire, translation, atterrissage, transition) et mode vol à six axes, dans l'air et dans l'espace (R117) — D7 **[claude]**
-- [~] T245 · Vaisseau : traînée à la sortie des propulseurs, jet de plasma selon la poussée, postcombustion, lueur au ralenti (R118) — D10 **[claude]**
+- [x] T243 · Montée hors de l'atmosphère : le vaisseau reste dans l'image d'un bout à l'autre (R116) — D7
+- [x] T244 · Vaisseau : mode VTOL (décollage, stationnaire, translation, atterrissage, transition) et mode vol à six axes, dans l'air et dans l'espace (R117) — D7
+- [x] T245 · Vaisseau : traînée à la sortie des propulseurs, jet de plasma selon la poussée, postcombustion, lueur au ralenti (R118) — D10
 
 ## M5 — Rendu photoréaliste
 

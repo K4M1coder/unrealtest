@@ -2,8 +2,16 @@
 
 ## Reprendre ici
 
-État au 2026-12-23 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
+État au 2026-12-24 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
 L0 à L4 atteints. **Lot en cours : L5** (finition, 98 critères à 3), puis L6 (mondes déclinés).
+
+### Relais du 24 décembre
+
+Revue du titulaire, à traiter avant le reste de L5. Faites : T235 (animaux à reculons), T236 (gel de téléportation), T237 (animaux dans la pente),
+T243 (vaisseau hors cadre pendant la montée), T244 (VTOL et six axes, lecture des commandes dans `docs/specs/conduite-vehicules.md`), T245 (jets
+de plasma et traînée). **À faire, dans l'ordre** : T238 et T239 (rivières en tranchée à bords dentelés, sens du courant), T240 (arbres sans vent
+ni destruction), T241 (taches sur l'océan vues de haut), T242 (plusieurs couches de nuages). Paquet refait après T245 : voir l'entrée du jour.
+PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin.
 
 ### Relais du 23 décembre
 
