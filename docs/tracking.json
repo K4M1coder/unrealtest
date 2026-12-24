@@ -4073,16 +4073,17 @@
    "id": "T257",
    "milestone": "M4",
    "title": "Rivière et cascade souterraines dans certaines grottes",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "B12",
     "B11"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T257.md : 166 essais sur 166, cascade et bassin photographiés, grotte parcourue à pied",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "9e0efa805d3cf529ab489370fc107c926ece0064"
   }
  ],
  "criteria": [
