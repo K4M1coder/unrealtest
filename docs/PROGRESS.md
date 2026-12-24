@@ -7,7 +7,7 @@ L0 à L4 atteints. **Lot en cours : L5** (finition, 98 critères à 3), puis L6 
 
 ### Relais du 23 décembre
 
-T229 et T230 faites : plus de planète de 3 km, documentation dans le même commit que le code. T017, T023, T039, T045 closes. T198 : défragmentation de la mémoire vidéo coupée par défaut, nouveau paquet et 36 démarrages sur 36 (docs/preuves/T198_blocage_gpu.md) ; cause probable, pas prouvée, la tâche reste ouverte. T231 en cours : rives et chutes corrigées, reste dans docs/preuves/T231.md. Ensuite T032 (frontières entre couches, dernières facettes étirées), puis L5.
+T229 et T230 faites : plus de planète de 3 km, documentation dans le même commit que le code. T017, T023, T039, T045 closes. T198 : défragmentation de la mémoire vidéo coupée par défaut, nouveau paquet et 36 démarrages sur 36 (docs/preuves/T198_blocage_gpu.md) ; cause probable, pas prouvée, la tâche reste ouverte. T231 en cours : rives, chutes, fleuves et vue d'orbite corrigés, reste dans docs/preuves/T231.md. Ensuite T032 (frontières entre couches, dernières facettes étirées), puis L5.
 
 Claude a repris T032 de Codex, coupé par un redémarrage le 22 à 23 h 46. Relief en mouvement vérifié sur trois sols (docs/preuves/T032.md). Coût du relief : 0,11 ms (planet.Relief). Suite de T032 : pentes et frontières entre couches.
 
@@ -52,6 +52,10 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. Le lanceur désactive `ExternalGPUStatistics` pendant les scénarios : cela évite les erreurs de metrics streamer malgré `r.GPUStatistics=0` dans le paquet. gait PID 24736, 541 images, sortie 0, zéro erreur ; transitions PID 38512, 1301 images, sortie 0, zéro erreur. Voir `Saved/Package/scenarios.txt`. E15 à 3. T198 reste ouverte : deux démarrages propres ne remplacent pas la série de reproduction du DXGI_ERROR_DEVICE_HUNG.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-24 — T231, vue d'orbite, grands fleuves, chargement
+
+La vue de 20 km d'altitude, ajoutée au relevé `water`, montrait des hexagones de sable, des volcans identiques et des forêts grises : corrigés. Tracé des rivières en parallèle, 0,3 à 1,5 s. 132/132 essais, relevé 8316 accepté (onze vues). Le point de départ a changé. À mesurer : coût des tuiles lointaines. Piège : `test.sh` lancé après une compilation ratée teste l'ancien code ; toujours lire `Result: Succeeded` avant.
 
 ### 2026-12-24 — T231 et T032, rives, lèvre des chutes, facettes raides
 

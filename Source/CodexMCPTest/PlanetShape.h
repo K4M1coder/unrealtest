@@ -82,12 +82,14 @@ struct FPlanetShape
 	double Scale = 1.0;
 	double Rise = 1.0;
 
-	/** Cones with a crater, placed on land by Init: four per ShapeUnit squared, up to MostVolcanoes. */
+	/** Cones with a crater, placed on land by Init: four per ShapeUnit squared, up to MostVolcanoes. Few large, many small;
+	 *  most have slept long enough for plants to climb back to the summit. */
 	static constexpr int32 MaxVolcanoes = 4;
-	static constexpr int32 MostVolcanoes = 400;
+	static constexpr int32 MostVolcanoes = 120;
 	static constexpr double VolcanoRadius = 40000.0;   // cm, at 200 m mountains
 	static constexpr double VolcanoHeight = 8000.0;    // cm above the surrounding ground
 	TArray<FVector> Volcanoes;
+	TArray<float> VolcanoShare;    // size of each over VolcanoSize, negative when it sleeps
 	int32 VolcanoCount = 0;
 	double VolcanoSize() const { return VolcanoRadius * Rise; }
 	double VolcanoRise() const { return VolcanoHeight * Rise; }
@@ -162,12 +164,16 @@ struct FPlanetShape
 	int32 ContinentOctaves() const;
 
 	FPlanetClimate Climate(const FVector& Dir, double HeightCm) const;
+	/** Pines and spruces cling to the crags of cool, damp country, not to those of a desert. */
+	static bool TreesHoldOnRock(const FPlanetClimate& Climate);
 
 	/** 0 dry ground, 1 heart of a marsh (warm, soaked lowland). */
 	double MarshMask(const FVector& Dir) const;
 
-	/** Distance to the nearest volcano over its radius: below 1 on a cone. */
-	double VolcanoDistance(const FVector& Dir) const;
+	/** Distance to the nearest volcano over its radius: below 1 on a cone. Which receives its index. */
+	double VolcanoDistance(const FVector& Dir, int32* Which = nullptr) const;
+	/** The same for its bare lava: the summit only of a volcano that sleeps. */
+	double LavaDistance(const FVector& Dir) const;
 
 	/** Material weights: R rock, G lush, B sand, A snow. */
 	FLinearColor Weights(const FVector& Dir, double HeightCm, double SlopeCos) const;

@@ -87,12 +87,21 @@ bool FPlanetScaleVolcanoTest::RunTest(const FString&)
 	FPlanetShape Today;
 	Today.bHydrology = false;
 	Today.Init(1337, SizeSmall.Radius, SizeSmall.Mountains, SizeSmall.Depth);
-	TestTrue(TEXT("many, below the most a height can test"), Today.VolcanoCount >= 4 * 50 && Today.VolcanoCount <= FPlanetShape::MostVolcanoes);
+	TestTrue(TEXT("many, below the most a height can test"), Today.VolcanoCount >= FPlanetShape::MostVolcanoes / 2 && Today.VolcanoCount <= FPlanetShape::MostVolcanoes);
 
 	FPlanetShape Wider;
 	Wider.bHydrology = false;
 	Wider.Init(1337, SizeHome.Radius, SizeHome.Mountains, SizeHome.Depth);
 	TestTrue(TEXT("their number follows the surface"), Wider.VolcanoCount >= Today.VolcanoCount);
+	int32 Small = 0, Large = 0, Asleep = 0;
+	for (const float Share : Wider.VolcanoShare)
+	{
+		Small += FMath::Abs(Share) < 0.5f;
+		Large += FMath::Abs(Share) > 1.f;
+		Asleep += Share < 0.f;
+	}
+	TestTrue(FString::Printf(TEXT("few large (%d), many small (%d), most asleep (%d)"), Large, Small, Asleep),
+		Large > 0 && Small > 2 * Large && Asleep > Wider.VolcanoCount / 2);
 	TestEqual(TEXT("the array holds them all"), Wider.Volcanoes.Num(), Wider.VolcanoCount);
 	TestTrue(TEXT("a volcano is as big as a mountain: radius follows the height"),
 		FMath::IsNearlyEqual(Wider.VolcanoSize(), SizeHome.Mountains / SizeSmall.Mountains * Today.VolcanoSize(), 0.01 * Today.VolcanoSize()));

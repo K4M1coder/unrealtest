@@ -9,7 +9,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import perf_common as C
 
 # place, how far back and how high the eye stands from what it looks at, m
-VIEWS = (('fall', 14, 5), ('fall', 60, 40), ('torrent', 12, 5), ('torrent', 150, 120), ('tarn', 60, 25), ('tarn', 500, 350))
+VIEWS = (('fall', 14, 5), ('fall', 60, 40), ('torrent', 12, 5), ('torrent', 150, 120), ('tarn', 60, 25), ('tarn', 500, 350),
+         ('tarn', 8000, 20000), ('widest', 60, 25), ('widest', 600, 300), ('lake', 200, 80))
 
 
 def scenario():
@@ -36,6 +37,7 @@ def scenario():
         arm.set_editor_property(key, value)
     camera.set_actor_enable_collision(False)
     camera.set_actor_hidden_in_game(True)
+    last = None
     for name, back, high in VIEWS:
         place = planet.find_biome('water:' + name)
         if place.length() < 0.5:
@@ -43,8 +45,15 @@ def scenario():
         pc.set_view_target_with_blend(pawn, 0.0)
         # The fall is looked at from downstream.
         stand = planet.find_biome('water:fall-view') if name == 'fall' else place
-        comp.teleport_to_direction(stand.normal())
-        yield 12.0
+        if name != last:
+            comp.teleport_to_direction(stand.normal())
+            # Noon-like light wherever the planet turned us.
+            for light in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.DirectionalLight):
+                source = light.get_component_by_class(unreal.DirectionalLightComponent)
+                sun = source.get_editor_property('atmosphere_sun_light_index') == 0
+                light.set_actor_rotation(unreal.Rotator(pitch=-42 if sun else 42, yaw=40 if sun else 220, roll=0), False)
+            yield 12.0
+        last = name
         frame = planet.get_actor_transform()
         world = lambda d: frame.transform_location(d.normal() * planet.get_editor_property('radius'))
         level = planet.get_water_level_at(place)

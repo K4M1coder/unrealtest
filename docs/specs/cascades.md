@@ -18,7 +18,8 @@ C'est elle qu'on développe. Le reste de cette spec est la cible possible, par �
 1. Une vingtaine de **sources** déterministes en altitude.
 2. De chacune, un **tracé** par plus forte pente jusqu'à la mer ou un cours existant.
 3. Dans un creux : un **petit lac**, puis reprise au point le plus bas de son bord.
-4. **Lit et vallée** creusés le long du tracé, plus larges et profonds vers l'aval.
+4. **Lit et vallée** creusés le long du tracé, plus larges et profonds vers l'aval : 5 m à 100 m de la source,
+   une vingtaine à 10 km, une trentaine à 50 km, 40 m au plus.
 5. **Cascade** là où le lit perd au moins 3 m sur 5 m.
 6. Ruban d'eau, nage et niveau d'eau local (`WaterLevel`).
 

@@ -60,6 +60,8 @@ bool FPlanetWaterLookTest::RunTest(const FString&)
 		TestTrue(FString::Printf(TEXT("seed %d: lakes cover %.2f %% of the inland, expected 0.3 to 10"), Seed, Share * 100.f),
 			Share > 0.003f && Share < 0.1f);
 	}
+	TestFalse(TEXT("no pine on the rocks of a desert"), FPlanetShape::TreesHoldOnRock({ 30.0, 0.1 }) || FPlanetShape::TreesHoldOnRock({ 15.0, 0.1 }));
+	TestTrue(TEXT("pines on the crags of a cool country"), FPlanetShape::TreesHoldOnRock({ 8.0, 0.6 }));
 	// Far from the sea the ground just above the water is not a beach.
 	{
 		int32 Low = 0, Sandy = 0;

@@ -12,7 +12,10 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 - La planète de 3 km est supprimée. Le code, les essais et les mesures portent sur les tailles réelles : planètes de
   100 km de rayon et plus, Lune de 17,4 km.
 - On arrive sous un climat doux (10 à 25 °C) au lieu de la limite des neiges. Le point de départ a donc changé.
-- Les rivières vont jusqu’à la mer (jusqu’à 49 km, contre 4,5 km). Le chargement prend environ 3 s de plus.
+- Les rivières vont jusqu’à la mer (jusqu’à 49 km, contre 4,5 km). Leur tracé prend environ 1 s
+  au chargement, et les plus longues atteignent une trentaine de mètres de large.
+- Volcans moins nombreux, de tailles variées, la plupart endormis et reverdis.
+- Vue d’orbite : plus de confettis de sable à la place des mares, forêts vert sombre au lieu de grises.
 - Lacs de toutes tailles, groupés en régions, au lieu de mares rondes toutes semblables ; marais plus étendus ; eau douce
   moins turquoise.
 - Un commit de code sans documentation est refusé par la vérification.
@@ -25,6 +28,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 
 ### Corrigé
 - L’écume près des chutes ne forme plus un panneau blanc uni, et la rivière n’est plus plus large que la nappe qui tombe.
+- Plus de conifères sur les rochers des déserts.
 - Le sable reste au bord de la mer : les rives des lacs et des rivières sont herbeuses.
 - Textures moins étirées sur les facettes raides des parois.
 - Cascades invisibles et rivières pouvant se réduire à une ligne sur les planètes de taille réelle.

@@ -99,7 +99,7 @@ bool FPlanetBiomeTest::RunTest(const FString&)
 	{
 		const FPlanetShape Shape = MakeShape(Seed);
 		// Four per ShapeUnit squared up to MostVolcanoes; the last ones may find no room 4 cones away from the others.
-		TestTrue(FString::Printf(TEXT("seed %d: hundreds of volcanoes (%d)"), Seed, Shape.VolcanoCount),
+		TestTrue(FString::Printf(TEXT("seed %d: scores of volcanoes (%d)"), Seed, Shape.VolcanoCount),
 			Shape.VolcanoCount > FPlanetShape::MostVolcanoes / 2 && Shape.VolcanoCount <= FPlanetShape::MostVolcanoes);
 
 		int32 Found[Count] = { 0 };

@@ -185,6 +185,9 @@ float lush = saturate(Weights.g + (macro2 - 0.25) * 0.8);
 float3 meadow = grass * lerp(float3(1.55, 1.30, 0.70), float3(0.72, 1.12, 0.55), lush);
 float3 ground = lerp(meadow, forest * float3(0.62, 0.80, 0.45), smoothstep(0.55, 0.95, lush));
 ground *= 0.75 + macro * 1.1;
+// Past the last trees drawn (4 km) a wood is its crowns, not the dead leaves under them.
+float3 canopy = float3(0.026, 0.047, 0.016) * (0.7 + macro * 1.1);
+ground = lerp(ground, canopy, smoothstep(0.45, 0.85, Weights.g) * smoothstep(250000.0, 450000.0, dist));
 
 float sandAmount = saturate(Weights.b * 1.3);
 ground = lerp(ground, sand * float3(1.20, 1.05, 0.82), sandAmount);

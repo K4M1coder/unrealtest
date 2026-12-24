@@ -90,6 +90,7 @@ void FPlanetShape::Init(int32 InSeed, double InRadius, double InMountainHeight, 
 	const int32 Wanted = IsDry() && Nature != PlanetSystem::EKind::Volcanic ? 0
 		: FMath::Clamp(FMath::RoundToInt(MaxVolcanoes * Scale * Scale), MaxVolcanoes, MostVolcanoes);
 	Volcanoes.Reset();
+	VolcanoShare.Reset();
 	for (int32 Try = 0; Try < 500 * Wanted && Volcanoes.Num() < Wanted; ++Try)
 	{
 		const FVector Dir = Rng.VRand();
@@ -99,7 +100,12 @@ void FPlanetShape::Init(int32 InSeed, double InRadius, double InMountainHeight, 
 		{
 			bApart &= FVector::Dist(Dir, Other) * Radius > 4.0 * VolcanoSize();
 		}
-		if (bApart) Volcanoes.Add(Dir);
+		if (!bApart) continue;
+		const int32 i = Volcanoes.Add(Dir);
+		// The first is large and awake, so that every planet has one to show.
+		const float Share = i == 0 ? 1.f : FMath::Lerp(0.3f, 1.4f, FMath::Pow(Rng.FRand(), 2.5f));
+		const bool bAwake = i == 0 || Nature == PlanetSystem::EKind::Volcanic || Rng.FRand() < 0.3f;
+		VolcanoShare.Add(bAwake ? Share : -Share);
 	}
 	VolcanoCount = Volcanoes.Num();
 	BuildHydrology();
@@ -131,8 +137,8 @@ void FPlanetShape::BuildHydrology()
 	FRandomStream Rng(Seed + 31);
 	double Closest = UE_BIG_NUMBER;
 	FVector Near = FVector::ZeroVector;
-	FPlanetHydrology Trial;
 	int32 Tried = 0;
+	const double Placed = FPlatformTime::Seconds();
 	for (int32 i = 0; i < 4000 && Tried < 40 && Closest > 30000.0; ++i)
 	{
 		FVector T, B;
@@ -141,6 +147,7 @@ void FPlanetShape::BuildHydrology()
 		const FVector Dir = (Spawn + (T * FMath::Cos(Angle) + B * FMath::Sin(Angle)) * (Distance / Radius)).GetSafeNormal();
 		if (RawHeight(Dir) < 2500.0) continue;
 		++Tried;
+		FPlanetHydrology Trial;
 		Trial.Build(Relief, Radius, { Dir }, 300);   // 1.8 km: only a fall near the landing site counts
 		for (const FPlanetFall& Fall : Trial.Falls)
 		{
@@ -163,12 +170,13 @@ void FPlanetShape::BuildHydrology()
 		Sources.Add(Dir);
 	}
 
+	const double Chosen = FPlatformTime::Seconds();
 	TSharedPtr<FPlanetHydrology> Traced = MakeShared<FPlanetHydrology>();
 	Traced->Build(Relief, Radius, Sources);
 	Hydrology = Traced;
 	Built.Add(Key, Hydrology);
-	UE_LOG(LogTemp, Log, TEXT("Hydrology of seed %d: %d courses, %d lakes, %d falls in %.2f s"),
-		Seed, Traced->Courses.Num(), Traced->Lakes.Num(), Traced->Falls.Num(), FPlatformTime::Seconds() - Began);
+	UE_LOG(LogTemp, Log, TEXT("Hydrology of seed %d: %d courses, %d lakes, %d falls in %.2f s (landing %.2f, nearby fall %.2f)"),
+		Seed, Traced->Courses.Num(), Traced->Lakes.Num(), Traced->Falls.Num(), FPlatformTime::Seconds() - Began, Placed - Began, Chosen - Placed);
 }
 
 double FPlanetShape::WaterLevel(const FVector& Dir) const
@@ -216,20 +224,34 @@ double FPlanetShape::MarshMask(const FVector& Dir) const
 	return Region * Smooth(0.52, 0.66, Moisture) * Smooth(0.25, 0.40, Temperature);
 }
 
-double FPlanetShape::VolcanoDistance(const FVector& Dir) const
+double FPlanetShape::VolcanoDistance(const FVector& Dir, int32* Which) const
 {
-	double Best = UE_BIG_NUMBER;
+	double Best = UE_BIG_NUMBER, Size = VolcanoSize();
+	int32 Nearest = INDEX_NONE;
 	for (int32 i = 0; i < VolcanoCount; ++i)
 	{
-		Best = FMath::Min(Best, FVector::Dist(Dir, Volcanoes[i]) * Radius / VolcanoSize());
+		const double Own = VolcanoSize() * FMath::Abs(VolcanoShare[i]);
+		const double Away = FVector::Dist(Dir, Volcanoes[i]) * Radius / Own;
+		if (Away >= Best) continue;
+		Best = Away;
+		Size = Own;
+		Nearest = i;
 	}
+	if (Which) *Which = Nearest;
 	// Flows went further one way than another: the foot is lobed, the crater stays round.
 	if (Best > 0.2 && Best < 1.6)
 	{
-		const double Lobes = Fbm(Dir * (2.2 * Radius / VolcanoSize()) + Offset[8], 5);
+		const double Lobes = Fbm(Dir * (2.2 * Radius / Size) + Offset[8], 5);
 		Best = FMath::Max(0.2, Best * (1.0 + 0.9 * Lobes * Smooth(0.2, 0.7, Best)));
 	}
 	return Best;
+}
+
+double FPlanetShape::LavaDistance(const FVector& Dir) const
+{
+	int32 Which;
+	const double Away = VolcanoDistance(Dir, &Which);
+	return Which != INDEX_NONE && VolcanoShare[Which] < 0.f ? Away * 3.0 : Away;
 }
 
 double FPlanetShape::Height(const FVector& Dir) const
@@ -299,13 +321,15 @@ double FPlanetShape::RawHeight(const FVector& Dir) const
 		}
 	}
 
-	const double Cone = VolcanoDistance(Dir);
+	int32 Volcano;
+	const double Cone = VolcanoDistance(Dir, &Volcano);
 	if (Cone < 1.0)
 	{
 		constexpr double Crater = 0.2;
 		const double Flank = 1.0 - FMath::Max(Cone, Crater);
-		H += VolcanoRise() * Flank * Flank;
-		if (Cone < Crater) H -= 2000.0 * Rise * (1.0 - FMath::Square(Cone / Crater));
+		const double Share = FMath::Abs(VolcanoShare[Volcano]);
+		H += VolcanoRise() * Share * Flank * Flank;
+		if (Cone < Crater) H -= 2000.0 * Rise * Share * (1.0 - FMath::Square(Cone / Crater));
 	}
 
 	// Small relief, faded out near the shore to keep beaches walkable.
@@ -393,7 +417,7 @@ FLinearColor FPlanetShape::Weights(const FVector& Dir, double HeightCm, double S
 	double Bare = Rock;
 
 	// A volcano keeps its flanks warm: no snow holds there, whatever the altitude; scoria between the outcrops.
-	const double Warm = 1.0 - Smooth(0.80, 0.95, VolcanoDistance(Dir));
+	const double Warm = 1.0 - Smooth(0.80, 0.95, LavaDistance(Dir));
 	if (Warm > 0.0)
 	{
 		Snow *= 1.0 - Warm;
@@ -428,7 +452,7 @@ EPlanetBiome FPlanetShape::Biome(const FVector& Dir, double HeightCm, const FLin
 	}
 	if (HeightCm < 30.0) return HeightCm < -0.75 * OceanDepth ? EPlanetBiome::Trench : EPlanetBiome::Underwater;
 	if (HeightCm < WaterLevel(Dir)) return EPlanetBiome::Underwater;
-	if (VolcanoDistance(Dir) < 0.85) return EPlanetBiome::Volcanic;
+	if (LavaDistance(Dir) < 0.85) return EPlanetBiome::Volcanic;
 	if (W.A > 0.5f)
 	{
 		// Ice builds up where it can rest: high flat ground and the polar caps.
@@ -449,6 +473,11 @@ EPlanetBiome FPlanetShape::Biome(const FVector& Dir, double HeightCm, const FLin
 		return Here.Moisture > 0.30 ? EPlanetBiome::Savanna : EPlanetBiome::Desert;
 	}
 	return bWet ? EPlanetBiome::Forest : EPlanetBiome::Grassland;
+}
+
+bool FPlanetShape::TreesHoldOnRock(const FPlanetClimate& Climate)
+{
+	return Climate.TemperatureC < 21.0 && Climate.Moisture > 0.35;
 }
 
 const TCHAR* FPlanetShape::BiomeName(EPlanetBiome Biome)
@@ -574,12 +603,14 @@ double FPlanetShape::DryHeight(const FVector& Dir) const
 		// Sheets of lava one over the other.
 		const double Sheets = Smooth(-0.05, 0.05, Noise(P * (4.0 * Scale / Rise) + Offset[10]));
 		H = M * (0.10 + 0.16 * Swell + 0.35 * Peaks) + Sheets * 700.0;
-		const double Cone = VolcanoDistance(Dir);
+		int32 Volcano;
+		const double Cone = VolcanoDistance(Dir, &Volcano);
 		if (Cone < 1.0)
 		{
 			const double Flank = 1.0 - FMath::Max(Cone, 0.2);
-			H += VolcanoRise() * Flank * Flank;
-			if (Cone < 0.2) H -= 2000.0 * Rise * (1.0 - FMath::Square(Cone / 0.2));
+			const double Share = FMath::Abs(VolcanoShare[Volcano]);
+			H += VolcanoRise() * Share * Flank * Flank;
+			if (Cone < 0.2) H -= 2000.0 * Rise * Share * (1.0 - FMath::Square(Cone / 0.2));
 		}
 		break;
 	}
@@ -787,7 +818,7 @@ FVector2f FPlanetShape::WaterLook(const FVector& Dir) const
 	const double Running = River(Dir);
 	const double Bog = MarshMask(Dir);
 	const double Turbidity = FMath::Max(Smooth(0.0, 0.3, Bog), Inland * FMath::Lerp(0.2, 0.3, Running));
-	const double Brown = Bog > 0.0 ? 0.3 : FMath::Lerp(0.1, 0.8, Running);
+	const double Brown = Bog > 0.0 ? 0.3 : 0.8 * Inland;   // peat, as in the lakes of the heights
 	return FVector2f(float(Turbidity), float(Brown));
 }
 
@@ -834,6 +865,18 @@ FVector FPlanetShape::FindWaterDirection(const FString& Kind) const
 			}
 			return FVector::ZeroVector;
 		}
+		if (Kind == TEXT("widest"))
+		{
+			const FPlanetRiverNode* Best = nullptr;
+			for (const FPlanetCourse& Course : Hydrology->Courses)
+			{
+				for (const FPlanetRiverNode& Node : Course.Nodes)
+				{
+					if (Node.Level > 100.0 && Node.Lake == INDEX_NONE && !Node.bFall && (!Best || Node.HalfWidth > Best->HalfWidth)) Best = &Node;
+				}
+			}
+			return Best ? Best->Dir : FVector::ZeroVector;
+		}
 		if (Kind == TEXT("tarn"))
 		{
 			// The lake of some size nearest the landing site.
@@ -861,7 +904,7 @@ FVector FPlanetShape::FindWaterDirection(const FString& Kind) const
 			return Height(Left) < Height(Right) ? Left : Right;
 		}
 	}
-	else if (Kind == TEXT("source") || Kind == TEXT("torrent") || Kind == TEXT("tarn") || Kind.StartsWith(TEXT("fall")))
+	else if (Kind == TEXT("source") || Kind == TEXT("torrent") || Kind == TEXT("widest") || Kind == TEXT("tarn") || Kind.StartsWith(TEXT("fall")))
 	{
 		return FVector::ZeroVector;
 	}
@@ -886,7 +929,7 @@ FVector FPlanetShape::FindWaterDirection(const FString& Kind) const
 			: Bog > 0.0 ? false
 			: Kind == TEXT("river") ? Inland > 0.1 && Running > 0.9
 			: Kind == TEXT("lake") ? Inland > 0.1 && Running < 0.1
-			: Kind == TEXT("sea") || Kind == TEXT("warmsea") || Kind == TEXT("coldsea") ? Inland < -0.03 && H > -900.0 : false;
+			: Kind == TEXT("sea") || Kind == TEXT("warmsea") || Kind == TEXT("coldsea") ? Inland < -0.015 && H > -900.0 : false;
 		if (bMatch && Kind == TEXT("warmsea"))
 		{
 			const double C = Climate(Dir, 0.0).TemperatureC;

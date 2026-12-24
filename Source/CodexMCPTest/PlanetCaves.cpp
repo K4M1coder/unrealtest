@@ -123,7 +123,8 @@ double PlanetCaves::Headroom(double X)
 bool PlanetCaves::Inside(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height, double Margin)
 {
 	const FVector2D P = Site.Where(Radius, Dir);
-	if (P.X < -Margin || P.X > Length + Margin) return false;
+	// A tenth of a millimetre of play: that is how well a place is known this far from the centre.
+	if (P.X < -Margin - 0.01 || P.X > Length + Margin) return false;
 	const double W = HalfWidth(P.X) + Margin, Y = P.Y - Axis(Site, P.X);
 	if (W <= 0.0 || FMath::Abs(Y) >= W) return false;
 	const double Z = Height - Site.Level - Floor(P.X);

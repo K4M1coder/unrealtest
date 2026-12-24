@@ -60,7 +60,7 @@ relatives à leur cellule, climat et parts de biomes (fonctions de la direction)
    que hautes (fréquence `Scale / Rise`). Les continents, ceintures de montagnes, plateaux, sillons et zones
    climatiques restent proportionnels à la planète ; le continent gagne une octave à chaque doublement du rayon pour
    garder des côtes déchiquetées. Les seuils d'altitude des biomes (forêt de montagne, hauts plateaux) et le plateau
-   suivent `Rise`. Volcans : quatre à 3 km, puis autant par kilomètre carré (plafond 400 dans l'attente d'une grille),
+   suivent `Rise`. Volcans : quatre à 3 km, puis autant par kilomètre carré (plafond ramené de 400 à 120 par T231),
    aussi grands que des montagnes. *Vérifié par les essais `Planet.Scale.*` à 3, 30 et 100 km : parts d'eau, de
    neige, de falaises, de rivières et pente moyenne dans les mêmes bornes.*
 3. **Précision des matériaux** : `PlanetRadius` réglé par le C++ ; hachage entier ; `ChunkCenter` transmis découpé

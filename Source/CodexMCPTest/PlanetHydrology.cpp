@@ -1,5 +1,6 @@
 #include "PlanetHydrology.h"
 #include "Algo/Reverse.h"
+#include "Async/ParallelFor.h"
 
 namespace
 {
@@ -18,9 +19,10 @@ namespace
 		return (Dir + (T * X + B * Y) / Radius).GetSafeNormal();
 	}
 
-	FIntVector Bucket(const FVector& P)
+	constexpr double Meeting = 1.5 * FPlanetHydrology::Step;   // a course this close to another flows into it
+
+	FIntVector Bucket(const FVector& P, double Size = FPlanetHydrology::Influence)
 	{
-		constexpr double Size = FPlanetHydrology::Influence;
 		return FIntVector(FMath::FloorToInt32(P.X / Size), FMath::FloorToInt32(P.Y / Size), FMath::FloorToInt32(P.Z / Size));
 	}
 
@@ -131,6 +133,29 @@ namespace
 	}
 }
 
+struct FPlanetHydrology::FWalk
+{
+	struct FStride
+	{
+		FVector Dir;
+		double Here;
+		int32 Hollow = INDEX_NONE;
+	};
+	struct FHollow
+	{
+		FFlood Flood;
+		bool bFine;
+	};
+	TArray<FStride> Strides;
+	TArray<FHollow> Hollows;
+};
+
+double FPlanetHydrology::HalfWidthAfter(double Travelled)
+{
+	const double Root = FMath::Sqrt(FMath::Max(0.0, Travelled) / 100.0);
+	return FMath::Min(1600.0, FMath::Min(800.0, 200.0 + Root * 16.0) + FMath::Max(0.0, Root - 37.5) * 4.0);
+}
+
 void FPlanetHydrology::Build(FRelief Height, double InRadius, const TArray<FVector>& Sources, int32 InMaxSteps)
 {
 	Radius = InRadius;
@@ -139,11 +164,62 @@ void FPlanetHydrology::Build(FRelief Height, double InRadius, const TArray<FVect
 	Lakes.Reset();
 	Falls.Reset();
 	Index.Reset();
-	for (const FVector& Source : Sources) Trace(Height, Source);
+	Meetings.Reset();
+	// Each way down is searched on its own thread; the meetings are then settled in order, so the result does not
+	// depend on the threads.
+	TArray<FWalk> Walks;
+	Walks.SetNum(Sources.Num());
+	ParallelFor(Sources.Num(), [&](int32 i) { Walks[i] = Descend(Height, Sources[i], Radius, MaxSteps); }, EParallelForFlags::Unbalanced);
+	for (const FWalk& Walk : Walks) Trace(Height, Walk);
 	Finish();
 }
 
-bool FPlanetHydrology::Trace(FRelief Height, const FVector& Source)
+FPlanetHydrology::FWalk FPlanetHydrology::Descend(FRelief Height, const FVector& Source, double Radius, int32 MaxSteps)
+{
+	FWalk Walk;
+	FVector Dir = Source.GetSafeNormal();
+	for (int32 Guard = 0; Guard < MaxSteps; ++Guard)
+	{
+		const double Here = Height(Dir);
+		FWalk::FStride& Stride = Walk.Strides.Add_GetRef({ Dir, Here });
+		if (Here <= 0.0) break;
+
+		FVector T, B;
+		Dir.FindBestAxisVectors(T, B);
+		FVector Down = Dir;
+		double Lowest = Here - 1.0;
+		for (int32 k = 0; k < 16; ++k)
+		{
+			const double A = k * UE_DOUBLE_PI / 8.0;
+			const FVector Next = Aside(Dir, T, B, Step * FMath::Cos(A), Step * FMath::Sin(A), Radius);
+			const double H = Height(Next);
+			if (H < Lowest)
+			{
+				Lowest = H;
+				Down = Next;
+			}
+		}
+		if (Down != Dir)
+		{
+			Dir = Down;
+			continue;
+		}
+
+		Stride.Hollow = Walk.Hollows.AddDefaulted();
+		FWalk::FHollow& Hollow = Walk.Hollows.Last();
+		for (const FGrid& Grid : FloodGrids)
+		{
+			Hollow.bFine = Grid.Cell == FloodGrids[0].Cell;
+			Hollow.Flood = Flood(Height, Dir, Radius, Grid.Cell, Grid.Limit);
+			if (Hollow.Flood.bOut) break;
+		}
+		if (!Hollow.Flood.bOut) break;
+		Dir = Hollow.Flood.Path.Last();
+	}
+	return Walk;
+}
+
+bool FPlanetHydrology::Trace(FRelief Height, const FWalk& Walk)
 {
 	TArray<FVector> Path;
 	TArray<int32> Lake;
@@ -151,10 +227,10 @@ bool FPlanetHydrology::Trace(FRelief Height, const FVector& Source)
 	Course.End = EPlanetCourseEnd::Lake;
 	double Floor = -UE_BIG_NUMBER;   // the level the course must end at
 
-	FVector Dir = Source.GetSafeNormal();
-	for (int32 Guard = 0; Guard < MaxSteps; ++Guard)
+	for (const FWalk::FStride& Stride : Walk.Strides)
 	{
-		const double Here = Height(Dir);
+		const FVector Dir = Stride.Dir;
+		const double Here = Stride.Here;
 		if (Here <= 0.0)
 		{
 			Path.Add(Dir);
@@ -165,18 +241,21 @@ bool FPlanetHydrology::Trace(FRelief Height, const FVector& Source)
 		}
 
 		// A course already runs here: flow into it.
-		double Best = FMath::Square(1.5 * Step / Radius);
-		for (int32 c = 0; c < Courses.Num(); ++c)
+		double Best = FMath::Square(Meeting / Radius);
+		const FIntVector Cell = Bucket(Dir * Radius, Meeting);
+		for (int32 k = 0; k < 27 && Meetings.Num() > 0; ++k)
 		{
-			const TArray<FPlanetRiverNode>& Nodes = Courses[c].Nodes;
-			for (int32 n = 0; n < Nodes.Num(); ++n)
+			const TArray<FSegment>* Points = Meetings.Find(Cell + FIntVector(k % 3 - 1, k / 3 % 3 - 1, k / 9 - 1));
+			if (!Points) continue;
+			for (const FSegment& Point : *Points)
 			{
-				const double D = FVector::DistSquared(Nodes[n].Dir, Dir);
-				if (D < Best && Nodes[n].Level <= Here + 100.0)
+				const FPlanetRiverNode& Node = Courses[Point.Course].Nodes[Point.Node];
+				const double D = FVector::DistSquared(Node.Dir, Dir);
+				if (D < Best && Node.Level <= Here + 100.0)
 				{
 					Best = D;
-					Course.Joins = c;
-					Course.JoinNode = n;
+					Course.Joins = Point.Course;
+					Course.JoinNode = Point.Node;
 				}
 			}
 		}
@@ -201,35 +280,9 @@ bool FPlanetHydrology::Trace(FRelief Height, const FVector& Source)
 		Path.Add(Dir);
 		Lake.Add(INDEX_NONE);
 
-		FVector T, B;
-		Dir.FindBestAxisVectors(T, B);
-		FVector Down = Dir;
-		double Lowest = Here - 1.0;
-		for (int32 k = 0; k < 16; ++k)
-		{
-			const double A = k * UE_DOUBLE_PI / 8.0;
-			const FVector Next = Aside(Dir, T, B, Step * FMath::Cos(A), Step * FMath::Sin(A), Radius);
-			const double H = Height(Next);
-			if (H < Lowest)
-			{
-				Lowest = H;
-				Down = Next;
-			}
-		}
-		if (Down != Dir)
-		{
-			Dir = Down;
-			continue;
-		}
-
-		FFlood Hollow;
-		bool bFine = true;
-		for (const FGrid& Grid : FloodGrids)
-		{
-			bFine = Grid.Cell == FloodGrids[0].Cell;
-			Hollow = Flood(Height, Dir, Radius, Grid.Cell, Grid.Limit);
-			if (Hollow.bOut) break;
-		}
+		if (Stride.Hollow == INDEX_NONE) continue;
+		const FFlood& Hollow = Walk.Hollows[Stride.Hollow].Flood;
+		const bool bFine = Walk.Hollows[Stride.Hollow].bFine;
 		int32 Filled = INDEX_NONE;
 		if (!Hollow.bOut || (bFine && Hollow.Lake.Level - Here >= LakeMin && Hollow.Lake.Cells.Num() >= 4))
 		{
@@ -241,21 +294,20 @@ bool FPlanetHydrology::Trace(FRelief Height, const FVector& Source)
 			Floor = Hollow.Lake.Level;
 			break;
 		}
-		const FVector Exit = Hollow.Path.Pop();
-		for (const FVector& P : Hollow.Path)
+		for (const FVector& P : MakeArrayView(Hollow.Path).LeftChop(1))   // the next stride starts at the last one
 		{
 			Path.Add(P);
 			Lake.Add(Filled != INDEX_NONE && InCells(Lakes[Filled], P, Radius) && Height(P) < Lakes[Filled].Level ? Filled : INDEX_NONE);
 		}
-		Dir = Exit;
 	}
 	if (Path.Num() < 3) return false;
 
-	// The search steps in sixteen directions: round off its zigzags.
-	for (int32 Pass = 0; Pass < 2; ++Pass)
+	// The search steps in sixteen directions: round off its zigzags. A wide river turns more slowly than a stream,
+	// or its inner bank would fold.
+	for (int32 Pass = 0; Pass < 12; ++Pass)
 	{
 		TArray<FVector> Smooth = Path;
-		for (int32 i = 1; i + 1 < Path.Num(); ++i)
+		for (int32 i = Pass < 2 ? 1 : Pass * 120; i + 1 < Path.Num(); ++i)
 		{
 			if (Lake[i] == INDEX_NONE) Smooth[i] = (Path[i] * 0.5 + (Path[i - 1] + Path[i + 1]) * 0.25).GetSafeNormal();
 		}
@@ -318,7 +370,7 @@ bool FPlanetHydrology::Trace(FRelief Height, const FVector& Source)
 		FPlanetRiverNode Node;
 		Node.Dir = At;
 		Node.Level = AtLevel;
-		Node.HalfWidth = FMath::Min(800.0, 200.0 + Root * 16.0);
+		Node.HalfWidth = HalfWidthAfter(Travelled);
 		Node.Depth = FMath::Min(350.0, 80.0 + Root * 8.0);
 		Node.Lake = InLake;
 		Course.Nodes.Add(Node);
@@ -342,12 +394,15 @@ bool FPlanetHydrology::Trace(FRelief Height, const FVector& Source)
 			Course.Nodes.Last().Depth += PoolDepth;
 		}
 	}
-	Courses.Add(MoveTemp(Course));
+	const int32 Traced = Courses.Add(MoveTemp(Course));
+	const TArray<FPlanetRiverNode>& Nodes = Courses[Traced].Nodes;
+	for (int32 n = 0; n < Nodes.Num(); ++n) Meetings.FindOrAdd(Bucket(Nodes[n].Dir * Radius, Meeting)).Add({ Traced, n });
 	return true;
 }
 
 void FPlanetHydrology::Finish()
 {
+	Meetings.Empty();
 	// A river carries what its tributaries bring: they were all traced after it.
 	for (int32 c = Courses.Num() - 1; c >= 0; --c)
 	{
@@ -357,7 +412,7 @@ void FPlanetHydrology::Finish()
 		TArray<FPlanetRiverNode>& Into = Courses[Tributary.Joins].Nodes;
 		for (int32 n = Tributary.JoinNode; n < Into.Num(); ++n)
 		{
-			Into[n].HalfWidth = FMath::Min(1000.0, FMath::Sqrt(FMath::Square(Into[n].HalfWidth) + FMath::Square(Brought)));
+			Into[n].HalfWidth = FMath::Min(WidestHalf, FMath::Sqrt(FMath::Square(Into[n].HalfWidth) + FMath::Square(Brought)));
 		}
 	}
 
@@ -367,7 +422,7 @@ void FPlanetHydrology::Finish()
 		for (int32 n = 0; n + 1 < Nodes.Num(); ++n)
 		{
 			const FVector A = Nodes[n].Dir * Radius, B = Nodes[n + 1].Dir * Radius;
-			const FIntVector Low = Bucket(A.ComponentMin(B) - FVector(Influence)), High = Bucket(A.ComponentMax(B) + FVector(Influence));
+			const FIntVector Low = Bucket(A.ComponentMin(B) - FVector(Influence + WidestHalf)), High = Bucket(A.ComponentMax(B) + FVector(Influence + WidestHalf));
 			for (int32 z = Low.Z; z <= High.Z; ++z)
 			{
 				for (int32 y = Low.Y; y <= High.Y; ++y)

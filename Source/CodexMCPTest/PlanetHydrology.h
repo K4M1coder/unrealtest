@@ -68,6 +68,10 @@ public:
 	static constexpr double FallDrop = 300.0;      // a waterfall loses at least this, cm
 	static constexpr double FallSlope = 0.6;       // 3 m over 5 m
 	static constexpr double Influence = 4000.0;    // how far a course shapes the ground, cm
+	static constexpr double WidestHalf = 2000.0;   // no course is wider than 40 m
+
+	/** Half width of a course this far from its source, cm: a stream within a kilometre, 30 m across after 50 km. */
+	static double HalfWidthAfter(double Travelled);
 
 	/** For GetSafeNormal: two points of a course are 1e-4 apart or less as directions, under its usual tolerance. */
 	static constexpr double Tiny = 1e-24;
@@ -106,8 +110,12 @@ private:
 	double Radius = 10000000.0;
 	int32 MaxSteps = 0;
 	TMap<FIntVector, TArray<FSegment>> Index;
+	TMap<FIntVector, TArray<FSegment>> Meetings;   // points of the courses already traced, while tracing
 
-	bool Trace(FRelief Height, const FVector& Source);
+	struct FWalk;
+	/** The way down from a source as if it were alone: the slow part, which touches nothing shared. */
+	static FWalk Descend(FRelief Height, const FVector& Source, double Radius, int32 MaxSteps);
+	bool Trace(FRelief Height, const FWalk& Walk);
 	void Finish();
 	const TArray<FSegment>* Near(const FVector& Dir) const;
 	/** Nearest point of a segment to P: distance and place along it; false before the lip of a fall. */

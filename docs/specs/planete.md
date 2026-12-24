@@ -16,7 +16,11 @@ Des planètes et des lunes crédibles par leur taille et leur environnement, tou
   marais larges d'environ 2 km.
 - Sable des plages réservé au littoral. Loin de la mer, les rives des lacs et des rivières sont herbeuses, avec un liseré
   de sable de quelques décimètres au plus au-dessus de l'eau.
-- Volcans : autant par kilomètre carré, 400 au plus, à quatre cônes au moins l'un de l'autre.
+- Volcans : 120 au plus, à quatre cônes au moins l'un de l'autre, beaucoup de petits et peu de grands. La plupart dorment :
+  la végétation y remonte et seul le sommet reste de lave nue.
+- Conifères sur la roche : seulement sous 21 °C et hors des climats arides.
+- Vu de loin (plus de 100 m entre deux points du maillage), chaque point montre l'aspect moyen du sol autour de lui : pas de
+  mare isolée en polygone de sable. Les forêts y ont la couleur des cimes.
 - Point de départ : terre ferme, prairie, à 3 km au moins de la mer, sol dégagé sur 60 m, **de 10 à 25 °C**. Si
   rien ne convient, on renonce d'abord au sol dégagé (la forêt est alors admise), puis au climat, puis à la distance.
 
@@ -27,11 +31,12 @@ Des planètes et des lunes crédibles par leur taille et leur environnement, tou
 - Étant donné un rayon de 100, 300 ou 1 000 km et trois graines, alors le départ est au sec, tempéré et entre 5 et 30 °C.
 - Étant donné une hauteur négative, alors le biome est « sous l'eau ».
 - Au moins 1 % des terres est trop raide pour marcher (falaises à escalader).
+- Vu de loin, moins de 0,5 % des points tempérés de l'intérieur des terres sont du sable.
 - Loin de la mer, moins de 10 % des rives sont sableuses.
 - Les petits lacs du relief couvrent 0,3 à 10 % de l'intérieur des terres, sans compter ceux des rivières.
 
 ## Tests
-`PlanetShapeTests`, `PlanetLargeTests`, `PlanetScaleTests` (17,4, 34, 100 et 300 km), `PlanetWaterLookTests` (rives). Aspect des biomes : en jeu.
+`PlanetShapeTests`, `PlanetLargeTests`, `PlanetScaleTests` (17,4, 34, 100 et 300 km), `PlanetWaterLookTests` (rives), `PlanetChunkTests` (vue de loin). Aspect des biomes : en jeu.
 
 ## Voir aussi
 Rivières, lacs et chutes : `cascades.md`. Autres mondes : `systeme-solaire.md`.

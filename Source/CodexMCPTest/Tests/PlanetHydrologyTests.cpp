@@ -88,6 +88,17 @@ bool FHydroJoinTest::RunTest(const FString&)
 	return Descends(*this, Second) && Descends(*this, Water.Courses[0]);
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHydroGrowthTest, "CodexMCPTest.Hydrology.LongRiversAreWide", HydroTestFlags)
+bool FHydroGrowthTest::RunTest(const FString&)
+{
+	auto Across = [](double Km) { return 2.0 * FPlanetHydrology::HalfWidthAfter(Km * 100000.0) / 100.0; };
+	TestTrue(FString::Printf(TEXT("a stream at 100 m (%.0f m)"), Across(0.1)), Across(0.1) < 8.0);
+	TestTrue(FString::Printf(TEXT("a river at 10 km (%.0f m)"), Across(10.0)), Across(10.0) > 18.0);
+	TestTrue(FString::Printf(TEXT("a large one at 49 km (%.0f m)"), Across(49.0)), Across(49.0) > 28.0);
+	TestTrue(TEXT("never wider than what the ground is cut for"), FPlanetHydrology::HalfWidthAfter(1.0e9) <= FPlanetHydrology::WidestHalf);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHydroFallTest, "CodexMCPTest.Hydrology.CliffMakesAFall", HydroTestFlags)
 bool FHydroFallTest::RunTest(const FString&)
 {

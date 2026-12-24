@@ -52,6 +52,7 @@
 namespace
 {
 	constexpr int32 LandQuads = 32;
+	constexpr double CoarseSpacing = 10000.0;   // beyond 100 m between two vertices, each stands for the ground around it
 	constexpr int32 WaterQuads = 32;   // waves down to 10 m need vertices every 2-3 m
 	constexpr double SurfDepth = PlanetSurf::FadeDepth;   // the bed under the rollers is read down to here
 	constexpr int32 MaxInFlight = 24;
@@ -258,9 +259,42 @@ namespace
 				Dirs[I] = KeyDir(Key, double(i - 1) / LandQuads, double(j - 1) / LandQuads);
 				Heights[I] = Shape.Height(Dirs[I]);
 				Pos[I] = Dirs[I] * (Shape.Radius + Heights[I]);
-				MinHeight = FMath::Min(MinHeight, Heights[I]);
 			}
 		}
+
+		// Seen from far away a square holds many ponds, crags and groves: one height per vertex would draw each pond it
+		// meets as a hexagon of sand. Four more places around it tell what most of its ground is.
+		const bool bCoarse = Size / LandQuads > CoarseSpacing;
+		TArray<FVector> Around;
+		TArray<double> AroundHeights;
+		if (bCoarse)
+		{
+			Around.SetNumUninitialized(4 * N * N);
+			AroundHeights.SetNumUninitialized(4 * N * N);
+			for (int32 I = 0; I < N * N; ++I)
+			{
+				const int32 i = I % N, j = I / N;
+				int32 Wet = Heights[I] < 0.0;
+				double Sum[2] = { 0.0, 0.0 };
+				for (int32 k = 0; k < 4; ++k)
+				{
+					const FVector Dir = KeyDir(Key, (i - 1 + (k & 1 ? 0.3 : -0.3)) / LandQuads, (j - 1 + (k & 2 ? 0.3 : -0.3)) / LandQuads);
+					const double H = Shape.Height(Dir);
+					Around[4 * I + k] = Dir;
+					AroundHeights[4 * I + k] = H;
+					Sum[H < 0.0] += H;
+					Wet += H < 0.0;
+				}
+				// A lone pond is filled in, a lone islet sinks: the coasts and the large lakes keep their shape.
+				const bool bMostWet = Wet > 2;
+				if ((Heights[I] < 0.0) != bMostWet)
+				{
+					Heights[I] = Sum[bMostWet] / (bMostWet ? Wet : 5 - Wet);
+					Pos[I] = Dirs[I] * (Shape.Radius + Heights[I]);
+				}
+			}
+		}
+		for (const double H : Heights) MinHeight = FMath::Min(MinHeight, H);
 
 		// Slope of the bed at a grid point, cm per cm, pointing uphill (towards the shore).
 		auto Gradient = [&](int32 I) -> FVector
@@ -281,6 +315,23 @@ namespace
 				C = Shape.Weights(Dirs[I], Heights[I], Slope);
 				const EPlanetBiome Here = Shape.Biome(Dirs[I], Heights[I], C, Slope);
 				Tint = Shape.Tint(Here, Dirs[I]);
+				if (bCoarse)
+				{
+					// The mean look of the ground around, leaving out the water of a dry place and the other way round.
+					const bool bWet = Heights[I] < 0.0;
+					int32 Count = 1;
+					for (int32 k = 4 * I; k < 4 * I + 4; ++k)
+					{
+						const double H = AroundHeights[k];
+						if ((H < Shape.WaterLevel(Around[k]) + 20.0) != bWet) continue;
+						const FLinearColor W = Shape.Weights(Around[k], H, Slope);
+						C += W;
+						Tint += Shape.Tint(Shape.Biome(Around[k], H, W, Slope), Around[k]);
+						++Count;
+					}
+					C *= 1.f / Count;
+					Tint *= 1.f / Count;
+				}
 				Tint.A = PlanetWetness::ShoreBaseline(Shape.Climate(Dirs[I], Heights[I]), Here, Heights[I]);
 			});
 		Data->LandFrom = PlanetDetail::ParentShape(Data->Land.Vertices, LandQuads);
@@ -419,6 +470,7 @@ namespace
 					if (Sites.ContainsByPredicate([&](const PlanetSites::FSite& Site) { return PlanetSites::Clears(Site, Shape.Radius, Dir, IsGrassTier(Sp.Tier)); })) break;
 					// The ground turns white well before the snow biome: no grass there, with a ragged edge.
 					if (Sp.SeaPlant == INDEX_NONE && IsGrassTier(Sp.Tier) && Ground.A > 0.1f + 0.22f * Yaw / 360.f) break;
+					if (Sp.Tier == TreeTier && !Sp.bMineral && Biome == int32(EPlanetBiome::Rock) && !FPlanetShape::TreesHoldOnRock(Shape.Climate(Dir, H))) break;
 					// Each sea plant keeps to its depths and its waters.
 					if (Sp.SeaPlant != INDEX_NONE)
 					{
