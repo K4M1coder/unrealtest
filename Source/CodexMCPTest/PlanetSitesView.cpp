@@ -141,8 +141,33 @@ void UPlanetSitesComponent::ShowCave(FShown& Place, const PlanetCaves::FMesh& Ca
 		Place.Surface = Shape.GroundWater(Shape.Climate(Over, H), Shape.Biome(Over, H, Shape.Weights(Over, H, 1.0)), H);
 		const AProceduralPlanet* World = Cast<AProceduralPlanet>(GetOwner());
 		if (World && World->SkyView.IsValid()) Place.Soak = PlanetUnderground::StepSoak(0.0, World->SkyView->Shown().Rain, World->SkyView->Air().TemperatureC, 200.0);
+		if (Place.Site.bStream) Place.Surface = FMath::Max(Place.Surface, 0.55);   // its spray and its breath
 		C->SetCustomPrimitiveDataFloat(CaveSurfaceSlot, float(Place.Surface));
 		Place.Rock = C;
+	}
+	if (UMaterialInterface* River = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_PlanetRiver.M_PlanetRiver")); River && Cave.Water.Num() > 0)
+	{
+		// The colour the sky gives to open water does not reach this one.
+		UMaterialInstanceDynamic* Dark = UMaterialInstanceDynamic::Create(River, this);
+		Dark->SetScalarParameterValue(TEXT("OpenSky"), 0.f);
+		UMaterialInterface* Fall = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_CaveFall.M_CaveFall"));
+		UProceduralMeshComponent* Water = NewObject<UProceduralMeshComponent>(GetOwner(), NAME_None, RF_Transient);
+		Water->SetMobility(EComponentMobility::Movable);
+		Water->SetupAttachment(this);
+		Water->SetRelativeLocation(Cave.Origin);
+		Water->SetCustomPrimitiveDataVector3(0, Cave.Origin);
+		Water->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Water->SetCanEverAffectNavigation(false);
+		Water->SetCastShadow(false);
+		Water->RegisterComponent();
+		for (int32 i = 0; i < Cave.Water.Num(); ++i)
+		{
+			const FPlanetSheet& Sheet = Cave.Water[i];
+			Water->CreateMeshSection_LinearColor(i, Sheet.Vertices, Sheet.Triangles, Sheet.Normals, TArray<FVector2D>(), Sheet.FlowXY, Sheet.FlowZ,
+				TArray<FVector2D>(), Sheet.Colors, TArray<FProcMeshTangent>(), false, false);
+			Water->SetMaterial(i, i == 1 && Fall ? Fall : Dark);
+		}
+		Place.Decor.Add(Water);
 	}
 	UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
 	UMaterialInterface* Water = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_Mote.M_Mote"));
@@ -247,6 +272,16 @@ void UPlanetSitesComponent::ShowCave(FShown& Place, const PlanetCaves::FMesh& Ca
 	}
 }
 
+double UPlanetSitesComponent::StreamDepth(const FVector& Local) const
+{
+	double Deep = 0.0;
+	for (const FShown& S : Shown)
+	{
+		if (S.Site.bStream && S.bSolid) Deep = FMath::Max(Deep, PlanetCaves::StreamDepth(S.Site, Atlas->GetShape().Radius, Local.GetSafeNormal(), Local.Size() - Atlas->GetShape().Radius));
+	}
+	return Deep;
+}
+
 void UPlanetSitesComponent::Seep(const FVector& LocalView)
 {
 	Around = PlanetUnderground::FAround();
@@ -273,6 +308,12 @@ void UPlanetSitesComponent::Seep(const FVector& LocalView)
 			Around.Outside = Left;
 			Around.Roof = FMath::Max(0.0, Shape.Height(Dir) - Height);
 			Around.Damp = PlanetUnderground::Damp(S.Surface, Around.Roof, Soak);
+		}
+		if (S.Site.bStream && PlanetCaves::Inside(S.Site, Shape.Radius, Dir, Height, 100.0))
+		{
+			const double Fall = FVector::Dist(LocalView, PlanetCaves::StreamPoint(S.Site, Shape.Radius, 0.0));
+			const double Run = FVector::Dist(LocalView, PlanetCaves::StreamPoint(S.Site, Shape.Radius, S.Site.Where(Shape.Radius, Dir).X));
+			Around.Stream = FMath::Max(1.0 / (1.0 + FMath::Square(Fall / 450.0)), 0.35 / (1.0 + FMath::Square(Run / 250.0)));
 		}
 		UInstancedStaticMeshComponent* Drops = S.Drops.Get();
 		if (!Drops) continue;

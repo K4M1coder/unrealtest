@@ -24,6 +24,7 @@ namespace PlanetSites
 		FVector Forward = FVector::ForwardVector;// tangent: along the strip, out to sea for the dock
 		double Level = 0.0;                      // height of the dock's deck or of the cave's mouth, cm above sea level
 		double Back = 0.0;                       // how far the dock reaches inland, cm
+		bool bStream = false;                    // a cave with a stream and a waterfall in it
 
 		FVector Right() const { return FVector::CrossProduct(Dir, Forward); }
 		/** Planet-space direction of the point X forward and Y to the right, cm. */
@@ -74,7 +75,7 @@ namespace PlanetSites
 		void Near(const FVector& Dir, double Range, TArray<FSite>& Out);
 
 		/** The nearest site of a kind, searched outwards to MaxRange cm; false when none. */
-		bool Nearest(const FVector& Dir, EKind Kind, double MaxRange, FSite& Out);
+		bool Nearest(const FVector& Dir, EKind Kind, double MaxRange, FSite& Out, bool bWithStream = false);
 
 		const FPlanetShape& GetShape() const { return Shape; }
 

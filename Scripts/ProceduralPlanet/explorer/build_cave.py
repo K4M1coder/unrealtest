@@ -108,7 +108,7 @@ TRIN(RockN, 225.0, rF);
 TRIN(GrassN, 75.0, gN);
 float3 detail = lerp(rN * 1.3 + rF * 1.1, gN * 1.2, moss);
 NormalOut = normalize(n + detail * (1.0 - 0.3 * wet));
-Roughness = lerp(lerp(0.88 - 0.25 * damp, 0.95, moss), 0.24, wet);
+Roughness = lerp(lerp(0.88 - 0.25 * damp, 0.95, moss), 0.3, wet);
 return ground;
 '''
 TEXTURES = {'RockC': BRUSH + 'Cliffs/T_CliffSurface_D', 'RockN': BRUSH + 'Cliffs/T_CliffSurface_N',
@@ -191,4 +191,41 @@ MEL.connect_material_property(body, 'Glow', unreal.MaterialProperty.MP_EMISSIVE_
 MEL.connect_material_property(rough, '', unreal.MaterialProperty.MP_ROUGHNESS)
 MEL.recompile_material(shroom)
 assert unreal.EditorAssetLibrary.save_asset(FOLDER + '/M_CaveMushroom', only_if_is_dirty=False), 'save failed'
+
+# ---------------------------------------------------------------- cascade
+# UV1: across the sheet (-1..1) and way fallen (cm); UV2.x: number of the sheet (PlanetCaves::Build).
+FALL = r'''
+struct FThread
+{
+    float Hash(float2 c) { uint2 v = asuint(int2(c)) * uint2(1664525u, 1013904223u); v.x ^= v.y >> 13u; v.x *= 2654435761u; v.x += v.y; v.x ^= v.x >> 15u; v.x *= 2246822519u; return float((v.x ^ (v.x >> 13u)) >> 8u) / 16777215.0; }
+    float At(float2 p) { float2 c = floor(p), f = p - c; f = f * f * (3.0 - 2.0 * f); return lerp(lerp(Hash(c), Hash(c + float2(1, 0)), f.x), lerp(Hash(c + float2(0, 1)), Hash(c + 1.0), f.x), f.y); }
+};
+FThread Thread;
+// A drop keeps the pattern it left the lip with: threads stretch as the water gains speed.
+float left = Time - sqrt(max(Across.y, 0.0) / 490.0);
+float s = Sheet * 17.0, x = Across.x + 0.12 * sin(left * 2.3 + s);
+float wide = Thread.At(float2(x * 2.2 + s, left * 4.0)), thin = Thread.At(float2(x * 9.0 + s, left * 9.0)), fine = Thread.At(float2(x * 24.0 + s, left * 26.0));
+float fallen = saturate(Across.y / 330.0);
+float body = 0.5 * wide + 0.45 * thin + 0.35 * fine;
+body *= smoothstep(1.0, 0.25, abs(Across.x) + 0.45 * (wide - 0.5));
+Mask = saturate((body - lerp(0.22, 0.4, fallen)) * 2.2) * (Sheet < 0.5 ? 0.85 : 0.6);
+Mask = Mask > InterleavedGradientNoise(Parameters.SvPosition.xy, View.StateFrameIndexMod8) ? 1.0 : 0.0;
+return lerp(float3(0.32, 0.38, 0.40), float3(0.78, 0.82, 0.84), saturate(0.3 + fallen + 0.5 * fine - 0.25));
+'''
+fall = new_material('M_CaveFall')
+fall.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
+fall.set_editor_property('two_sided', True)
+across = node(fall, unreal.MaterialExpressionTextureCoordinate, -900, 0, coordinate_index=1)
+sheet_uv = node(fall, unreal.MaterialExpressionTextureCoordinate, -900, 100, coordinate_index=2)
+sheet = node(fall, unreal.MaterialExpressionComponentMask, -750, 100, r=True, g=False, b=False, a=False)
+MEL.connect_material_expressions(sheet_uv, '', sheet, '')
+seconds = node(fall, unreal.MaterialExpressionTime, -900, 200)
+torn = custom(fall, FALL, ['Across', 'Sheet', 'Time'], [('Mask', FLOAT1)], -500, 100)
+for source, pin in ((across, 'Across'), (sheet, 'Sheet'), (seconds, 'Time')):
+    assert MEL.connect_material_expressions(source, '', torn, pin), pin
+MEL.connect_material_property(torn, '', unreal.MaterialProperty.MP_BASE_COLOR)
+MEL.connect_material_property(torn, 'Mask', unreal.MaterialProperty.MP_OPACITY_MASK)
+MEL.connect_material_property(node(fall, unreal.MaterialExpressionConstant, -300, 300, r=0.35), '', unreal.MaterialProperty.MP_ROUGHNESS)
+MEL.recompile_material(fall)
+assert unreal.EditorAssetLibrary.save_asset(FOLDER + '/M_CaveFall', only_if_is_dirty=False), 'save failed'
 unreal.log('CAVE materials saved')

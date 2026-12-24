@@ -302,7 +302,9 @@ bool PlanetSites::InCell(const FPlanetShape& Shape, const FIntVector& Cell, FSit
 		if (Flat > 0.965 || Flat < 0.75) continue;
 		Out.Forward = (Out.Dir * Flat - N).GetSafeNormal();   // uphill
 		Out.Level = Shape.Height(Out.Dir);
-		if (PlanetCaves::Fits(Shape, Out)) return true;
+		if (!PlanetCaves::Fits(Shape, Out)) continue;
+		Out.bStream = PlanetCaves::HasStream(Shape, Out);
+		return true;
 	}
 	Out.Level = 0.0;
 
@@ -412,7 +414,7 @@ void PlanetSites::FAtlas::Near(const FVector& Dir, double Range, TArray<FSite>& 
 	}
 }
 
-bool PlanetSites::FAtlas::Nearest(const FVector& Dir, EKind Kind, double MaxRange, FSite& Out)
+bool PlanetSites::FAtlas::Nearest(const FVector& Dir, EKind Kind, double MaxRange, FSite& Out, bool bWithStream)
 {
 	TArray<FSite> Here;
 	for (double Range = FMath::Min(300000.0, MaxRange); ; Range = FMath::Min(Range * 2.0, MaxRange))
@@ -422,7 +424,7 @@ bool PlanetSites::FAtlas::Nearest(const FVector& Dir, EKind Kind, double MaxRang
 		for (const FSite& S : Here)
 		{
 			const double D = FVector::DistSquared(S.Dir, Dir);
-			if (S.Kind != Kind || D >= Best) continue;
+			if (S.Kind != Kind || D >= Best || (bWithStream && !S.bStream)) continue;
 			Best = D;
 			Out = S;
 		}

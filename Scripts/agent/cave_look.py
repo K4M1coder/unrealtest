@@ -1,7 +1,8 @@
 """Caves (B12): goes to the nearest cave, walks in from outside to the far end with the stick, notes how deep under the
 ground the player gets, and takes pictures of the mouth, the tunnel and the chamber. Run: sh Scripts/agent/cave_look.sh;
 pictures in Saved/Screenshots, figures in Saved/cave_<r>.json. DAYLIGHT=1 puts the sun over the site (pictures only).
-RAIN=1 makes it rain, SOAK=0..1 sets the rain sunk into the hill."""
+RAIN=1 makes it rain, SOAK=0..1 sets the rain sunk into the hill, STREAM=1 goes to a cave with a stream
+and looks at its fall, its run and its sink instead."""
 import os, sys
 import unreal
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/agent')
@@ -18,7 +19,7 @@ def scenario():
     comp = pawn.get_components_by_class(unreal.PlanetCharacterComponent)[0]
     planet = unreal.GameplayStatics.get_all_actors_of_class(w, unreal.ProceduralPlanet)[0]
     yield 20.0
-    mouth = planet.site_point(pawn.get_actor_location(), 'cave', -500.0, 0.0)
+    mouth = planet.site_point(pawn.get_actor_location(), 'river cave' if os.environ.get('STREAM') else 'cave', -500.0, 0.0)
     C.results['found'] = mouth.length() > 1.0
     C.save()
     if not C.results['found']:
@@ -108,6 +109,18 @@ def scenario():
                 heading[0] = None
                 yield 0.5
                 a, b, ha, hb = shots[x]
+                if os.environ.get('STREAM'):
+                    if x > 1500.0:
+                        continue
+                    # All from here: the player stands behind, out of the picture. Eye: X, share of the way to the stream, height.
+                    for ex, near, eh, tx, th in ((2450.0, -0.3, 170.0, 2750.0, 130.0), (2800.0, -0.2, 150.0, 2750.0, 150.0), (3150.0, 0.0, 170.0, 3700.0, 0.0),
+                                                 (4000.0, 0.6, 150.0, 4500.0, 0.0), (5250.0, 0.2, 170.0, 5650.0, 0.0)):
+                        def eye():
+                            axis = planet.cave_point(me(), ex, eh)
+                            side = planet.cave_stream_point(me(), ex) - planet.cave_point(me(), max(ex, 2750.0), 0.0)
+                            return axis + unreal.Vector(side.x, side.y, 0.0) * near
+                        yield from shoot(eye, lambda: planet.cave_stream_point(me(), tx) + unreal.Vector(0.0, 0.0, th))
+                    continue
                 yield from shoot(lambda: planet.cave_point(me(), a, ha), lambda: planet.cave_point(me(), b, hb))
                 if x == 2600.0:
                     yield from against_the_wall()

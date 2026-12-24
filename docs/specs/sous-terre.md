@@ -29,6 +29,13 @@ volumes d'air ni d'eau qui circule dans la roche. Quelques valeurs suffisent, et
 - Une averse n'agit qu'après un délai, puis la grotte sèche lentement. S'il gèle dehors, rien ne s'infiltre.
 - L'eau ne coule que dans une grotte qui a une rivière ou une cascade souterraine (T257).
 
+## Rivière et cascade (T257)
+- Seules certaines grottes en ont une : plus souvent sous un terrain humide, jamais sous un sol gelé ni sur un monde sec.
+- L'eau sort de la paroi de la première salle, tombe de 3,3 m dans un bassin, suit la pente du sol et se perd dans un second bassin au fond.
+- On y marche (moins de 80 cm d'eau, sans nage) ; le milieu du passage reste sec. Elle mouille les jambes, rend la roche humide autour et s'entend de
+  plus en plus fort en approchant.
+- Elle n'a pas de lumière propre : la matière des rivières ajoute la lumière du ciel, coupée ici par `OpenSky` à 0.
+
 ## Dans le code
 `PlanetUnderground` (fonctions pures), `UPlanetSitesComponent::GetAround` (valeurs au point de vue, une fois par image), `build_cave.py` (la même somme
 d'humidité dans la matière). Tout nouveau système qui dépend du dehors lit `GetAround`. Réglages : `planet.CaveSoak`, `planet.CaveDay`, `planet.CaveGlow`.

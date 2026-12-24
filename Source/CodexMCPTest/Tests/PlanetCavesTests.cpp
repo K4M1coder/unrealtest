@@ -318,4 +318,67 @@ bool FPlanetCavesGroundTest::RunTest(const FString&)
 	return true;
 }
 
+// Some caves have a stream: it runs downhill in its bed, one wades in it, and the way in stays dry.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetCavesStreamTest, "CodexMCPTest.Caves.Stream", PlanetCavesTests::Flags)
+bool FPlanetCavesStreamTest::RunTest(const FString&)
+{
+	using namespace PlanetCaves;
+	TArray<PlanetSites::FSite> Near;
+	PlanetCavesTests::Atlas().Near(PlanetCavesTests::Atlas().GetShape().FindSpawnDirection(), 4.0e6, Near);
+	int32 All = 0, Wet = 0;
+	PlanetSites::FSite Site;
+	for (const PlanetSites::FSite& S : Near)
+	{
+		if (S.Kind != PlanetSites::EKind::Cave) continue;
+		++All;
+		if (S.bStream && Wet++ == 0) Site = S;
+	}
+	if (!TestTrue(FString::Printf(TEXT("%d of %d caves have a stream: some, not all"), Wet, All), Wet > 0 && Wet < All)) return false;
+	const FPlanetShape& Shape = PlanetCavesTests::Atlas().GetShape();
+	const double R = Shape.Radius;
+	double Last = TNumericLimits<double>::Max(), Deepest = 0.0;
+	int32 Uphill = 0, Dry = 0, WetWay = 0, Walled = 0;
+	for (double X = FallX; X <= SinkX; X += 25.0)
+	{
+		const double Level = Floor(X) + StreamLevel(X);
+		if (Level > Last + 0.01) ++Uphill;
+		Last = Level;
+		const FVector Dir = StreamPoint(Site, R, X).GetSafeNormal();
+		// Down from the face of the water to the bed.
+		double Deep = 0.0;
+		while (Deep < 150.0 && Hollow(Site, R, Dir, Site.Level + Level + 60.0 - Deep)) Deep += 2.0;
+		Walled += Deep == 0.0;
+		if (StreamDepth(Site, R, Dir, Site.Level + Level - 15.0) < 14.0) ++Dry;
+		Deepest = FMath::Max(Deepest, Deep - 60.0);
+		if (StreamDepth(Site, R, Site.At(R, X, Axis(Site, X)), Site.Level + Floor(X) - 30.0) > 0.0) ++WetWay;
+	}
+	TestEqual(TEXT("it never runs uphill"), Uphill, 0);
+	TestEqual(TEXT("water all along"), Dry, 0);
+	TestEqual(TEXT("in the open, not in the rock"), Walled, 0);
+	TestEqual(TEXT("the middle of the way stays dry"), WetWay, 0);
+	TestTrue(FString::Printf(TEXT("one wades: %.0f cm at most"), Deepest), Deepest < 80.0);
+	FMesh Mesh;
+	Build(Shape, Site, Mesh);
+	if (!TestEqual(TEXT("a run and a fall"), Mesh.Water.Num(), 2)) return false;
+	// The banks hide the edge of the water: no border vertex hangs over the floor.
+	const FPlanetSheet& Run = Mesh.Water[0];
+	TMap<TPair<int32, int32>, int32> Uses;
+	for (int32 t = 0; t < Run.Triangles.Num(); ++t)
+	{
+		const int32 A = Run.Triangles[t], B = Run.Triangles[t % 3 == 2 ? t - 2 : t + 1];
+		++Uses.FindOrAdd({ FMath::Min(A, B), FMath::Max(A, B) });
+	}
+	int32 Hanging = 0, Borders = 0;
+	for (const auto& Use : Uses)
+	{
+		if (Use.Value != 1) continue;
+		++Borders;
+		const FVector P = Run.Vertices[Use.Key.Key] + Mesh.Origin;
+		Hanging += Hollow(Site, R, P.GetSafeNormal(), P.Size() - R);
+	}
+	TestTrue(TEXT("it has a border"), Borders > 100);
+	TestEqual(TEXT("border points of the water that hang over the floor"), Hanging, 0);
+	return true;
+}
+
 #endif

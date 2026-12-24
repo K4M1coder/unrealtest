@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "PlanetHydrology.h"
 #include "PlanetSites.h"
 #include "ProceduralPlanet.h"
 
@@ -34,6 +35,20 @@ namespace PlanetCaves
 
 	/** Daylight left at a point, 1 outside to 0 in the depths: the sky must not shine through the rock. */
 	CODEXMCPTEST_API double Daylight(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height);
+
+	// The stream of some caves (T257): it falls from the wall of the first chamber, follows the floor down and sinks at the
+	// foot of the second one. One wades through it; the way in stays dry beside it.
+	constexpr double FallX = 2750.0, SinkX = 5650.0;
+	constexpr double FallHeight = 330.0;         // of the lip over the floor, cm
+
+	/** Whether water runs in the cave: the wetter the land above, the more often; never under frozen ground. */
+	CODEXMCPTEST_API bool HasStream(const FPlanetShape& Shape, const PlanetSites::FSite& Site);
+	/** Face of the water over the smooth floor at X, cm. */
+	CODEXMCPTEST_API double StreamLevel(double X);
+	/** Middle of the stream at X, on its face, in planet space; the ends are the foot of the fall and the sink. */
+	CODEXMCPTEST_API FVector StreamPoint(const PlanetSites::FSite& Site, double Radius, double X);
+	/** How far under the face of the stream a point is, cm; 0 out of the water. */
+	CODEXMCPTEST_API double StreamDepth(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height);
 
 	/** What lies on the floor of a cave. */
 	enum class EDecor : uint8 { Mushroom, TallMushroom, Stone, Pebbles, Fern, Count };
@@ -73,6 +88,7 @@ namespace PlanetCaves
 		TArray<FDecor> Decor;
 		TArray<FGlow> Glows;
 		TArray<FDrip> Drips;
+		TArray<FPlanetSheet> Water;              // the stream, then its fall; none in most caves
 		int32 Concretions = 0;
 	};
 	CODEXMCPTEST_API void Build(const FPlanetShape& Shape, const PlanetSites::FSite& Site, FMesh& Out);

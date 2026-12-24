@@ -44,6 +44,7 @@ namespace PlanetAmbience
 		Out.Birds *= Around.Outside;
 		Out.Insects *= Around.Outside;
 		Out.Drips = Air * (1.f - Around.Outside) * FMath::Clamp((Around.Damp - 0.12f) * 1.3f, 0.f, 1.f);
+		Out.Stream = Air * Around.Stream;
 		if (Around.Medium == EMedium::Cabin)
 		{
 			Out.Birds *= 0.2f;
@@ -139,6 +140,7 @@ namespace PlanetAmbience
 			Current.Birds += (Target.Birds - Current.Birds) * Glide;
 			Current.Insects += (Target.Insects - Current.Insects) * Glide;
 			Current.Drips += (Target.Drips - Current.Drips) * Glide;
+			Current.Stream += (Target.Stream - Current.Stream) * Glide;
 
 			// Breakers come in two overlapping rhythms of 7 and 11 seconds.
 			const float Swell = 0.5f + 0.25f * float(FMath::Sin(Time * 2.0 * PI / 7.0) + FMath::Sin(Time * 2.0 * PI / 11.0));
@@ -149,7 +151,8 @@ namespace PlanetAmbience
 				+ Current.Deep * Layer(2, 110.f)
 				+ Current.Birds * 0.6f * Bird()
 				+ Current.Insects * 0.15f * Cricket()
-				+ FMath::Min(1.f, 0.25f + Current.Drips) * 0.5f * Drip(Current.Drips);
+				+ FMath::Min(1.f, 0.25f + Current.Drips) * 0.5f * Drip(Current.Drips)
+				+ Current.Stream * 0.5f * (1.f + 0.2f * float(FMath::Sin(Time * 9.0) * FMath::Sin(Time * 3.7))) * Layer(3, 700.f + 1100.f * Current.Stream);
 			Out[i] = FMath::Tanh(0.5f * Mix);
 		}
 	}

@@ -630,7 +630,11 @@ for pin, (source, output) in sources.items():
 water = node(river, unreal.MaterialExpressionSingleLayerWaterMaterialOutput, -100, 100)
 assert MEL.connect_material_expressions(shader, 'Scattering', water, 'ScatteringCoefficients')
 assert MEL.connect_material_expressions(shader, 'Absorption', water, 'AbsorptionCoefficients')
-assert MEL.connect_material_property(shader, 'Glow', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+# The light of the sky in the water is worked out, not cast: 0 for a stream in a cave (PlanetSitesView.cpp).
+open_sky = node(river, unreal.MaterialExpressionScalarParameter, -400, 420, parameter_name='OpenSky', default_value=1.0)
+lit = node(river, unreal.MaterialExpressionMultiply, -200, 400)
+assert MEL.connect_material_expressions(shader, 'Glow', lit, 'A') and MEL.connect_material_expressions(open_sky, '', lit, 'B')
+assert MEL.connect_material_property(lit, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
 MEL.connect_material_property(shader, '', unreal.MaterialProperty.MP_BASE_COLOR)
 MEL.connect_material_property(shader, 'Coverage', unreal.MaterialProperty.MP_OPACITY)
 MEL.connect_material_property(shader, 'Roughness', unreal.MaterialProperty.MP_ROUGHNESS)

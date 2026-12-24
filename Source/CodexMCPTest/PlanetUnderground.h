@@ -16,6 +16,8 @@ namespace PlanetUnderground
 		double Roof = 0.0;
 		/** Water in the rock and in the air, 0 dry to 1 streaming. */
 		double Damp = 0.0;
+		/** Loudness of the stream of the cave, 0 none to 1 at the foot of its fall. */
+		double Stream = 0.0;
 	};
 
 	/** Share of the weather that gets through that much rock, 1 at the surface. */

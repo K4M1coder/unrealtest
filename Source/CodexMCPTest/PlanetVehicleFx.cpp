@@ -109,7 +109,7 @@ namespace
 	static TAutoConsoleVariable<int32> CVarVehicleFx(TEXT("planet.VehicleFx"), 1, TEXT("Dust, water, snow and glow of the vehicles."));
 
 	constexpr int32 MaxSpecks = 900;
-	constexpr double Gravity = 980.0;
+	constexpr double VehicleFxGravity = 980.0;
 
 	/** Specks per second at full strength, for one source. */
 	enum EEmitter { Dust, Mud, Powder, Splash, Wake, Bow, Mist, Exhaust, Trail, Smoke };
@@ -503,7 +503,7 @@ void UPlanetVehicleFx::Draw(float Dt)
 		if (S.Age >= S.Life) continue;
 		bAny = true;
 		const FVector Dir = S.Place.GetSafeNormal();
-		S.Speed -= Dir * (Gravity * S.Weight * Dt);
+		S.Speed -= Dir * (VehicleFxGravity * S.Weight * Dt);
 		S.Speed *= FMath::Exp(-S.Drag * Dt);
 		S.Place += S.Speed * Dt;
 		const float T = S.Age / S.Life;

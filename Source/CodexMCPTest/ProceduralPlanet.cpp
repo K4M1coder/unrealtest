@@ -678,6 +678,13 @@ FVector AProceduralPlanet::CavePoint(FVector World, float X, float Height) const
 	return GetActorTransform().TransformPositionNoScale(Dir * (Shape.Radius + Site.Level + PlanetCaves::Floor(X) + Height));
 }
 
+FVector AProceduralPlanet::CaveStreamPoint(FVector World, float X) const
+{
+	PlanetSites::FSite Site;
+	if (!Atlas || !Atlas->Nearest(DirectionAt(World), PlanetSites::EKind::Cave, 4.0e6, Site) || !Site.bStream) return FVector::ZeroVector;
+	return GetActorTransform().TransformPositionNoScale(PlanetCaves::StreamPoint(Site, Shape.Radius, X));
+}
+
 double AProceduralPlanet::FloorAt(const FVector& World) const
 {
 	const double Ground = GroundAt(World), Height = AltitudeAt(World);
@@ -696,6 +703,10 @@ double AProceduralPlanet::FloorAt(const FVector& World) const
 
 FVector AProceduralPlanet::SitePoint(FVector World, const FString& Kind, float X, float Y) const
 {
+	if (PlanetSites::FSite Wet; Atlas && Kind == TEXT("river cave"))
+	{
+		return Atlas->Nearest(DirectionAt(World), PlanetSites::EKind::Cave, 4.0e6, Wet, true) ? SurfacePoint(Wet.At(Shape.Radius, X, Y), 0.0) : FVector::ZeroVector;
+	}
 	for (int32 k = 0; Atlas && k < int32(PlanetSites::EKind::Count); ++k)
 	{
 		PlanetSites::FSite Site;

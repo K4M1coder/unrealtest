@@ -1,4 +1,5 @@
 #include "PlanetExposure.h"
+#include "PlanetSitesView.h"
 #include "ProceduralPlanet.h"
 
 #include "Components/MeshComponent.h"
@@ -33,7 +34,8 @@ void UPlanetExposure::TickComponent(float Dt, ELevelTick TickType, FActorCompone
 	const double Half = FMath::Abs(Extent.Z);
 	const FVector Feet = Middle - Up * Half;
 	const bool bOverWater = Planet->GroundAt(Feet) < Planet->WaterLevelAt(Feet);
-	const double Immersed = bOverWater ? Planet->SeaHeightAt(Feet) - Planet->AltitudeAt(Feet) : 0.0;
+	const double Immersed = bOverWater ? Planet->SeaHeightAt(Feet) - Planet->AltitudeAt(Feet)
+		: Planet->Sites ? Planet->Sites->StreamDepth(Planet->GetActorTransform().InverseTransformPositionNoScale(Feet)) : 0.0;
 	// Under a roof, a bridge or a canopy the snow does not settle: look up now and then (6 m is the reach).
 	SinceRoof += Dt;
 	if (SinceRoof > 0.5f)

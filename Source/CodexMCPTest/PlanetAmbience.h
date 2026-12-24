@@ -19,6 +19,7 @@ namespace PlanetAmbience
 		EPlanetBiome Biome = EPlanetBiome::Rock;
 		float Outside = 1.f;        // 0 in the depths of a cave: nothing of the outside is heard
 		float Damp = 0.f;           // of the cave (PlanetUnderground)
+		float Stream = 0.f;         // of an underground stream or fall, 0..1 by its distance
 	};
 
 	/** Loudness of each layer, 0..1; Brightness opens the wind's filter. */
@@ -31,6 +32,7 @@ namespace PlanetAmbience
 		float Birds = 0.f;
 		float Insects = 0.f;
 		float Drips = 0.f;
+		float Stream = 0.f;
 	};
 
 	CODEXMCPTEST_API FLevels Levels(const FSurroundings& Around);
@@ -47,7 +49,7 @@ namespace PlanetAmbience
 		FLevels Current;
 		double Time = 0.0;
 		uint32 Seed = 0x1234567u;
-		float State[3][2] = {};
+		float State[4][2] = {};
 
 		// The bird now singing: notes left, samples into the note, its length and sweep.
 		int32 NotesLeft = 0, NoteAt = 0, NoteLength = 0, Rest = 0;

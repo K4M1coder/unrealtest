@@ -262,6 +262,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet|Vegetation")
 	FVector CavePoint(FVector World, float X, float Height) const;
 
+	/** Middle of the stream of the nearest cave, on the water; zero when it has none. X from the mouth, cm. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Vegetation")
+	FVector CaveStreamPoint(FVector World, float X) const;
+
 	/** Degrees of drift from the world vertical before the planet is turned back under the player. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Planet|World")
 	float RecenterDegrees = 0.6f;

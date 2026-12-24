@@ -42,7 +42,39 @@ namespace
 	{
 		float Offset;
 
-		explicit FCaveRock(const PlanetSites::FSite& Site) : Offset(float(Site.Seed & 4095) * 0.37f) {}
+		// The stream: side of the cave it runs on (0: none), where its fall leaves the wall and where that lands.
+		double Bank = 0.0, Lip = 0.0, Foot = 0.0;
+
+		explicit FCaveRock(const PlanetSites::FSite& Site) : Offset(float(Site.Seed & 4095) * 0.37f)
+		{
+			if (!Site.bStream) return;
+			const double On = Site.Seed & 2 ? 1.0 : -1.0;
+			for (int32 i = 1; i < 30; ++i)
+			{
+				const FVector2D V = Vault(PlanetCaves::FallX, On > 0.0 ? i * 0.05 : PI - i * 0.05);
+				Lip = FMath::Abs(V.X);
+				if (V.Y > PlanetCaves::FallHeight) break;
+			}
+			Foot = Lip - 95.0;
+			Bank = On;
+		}
+
+		/** Middle of the stream, across the axis. */
+		double Course(double X) const
+		{
+			const double Along = FMath::Max(150.0, 0.42 * PlanetCaves::HalfWidth(FMath::Min(X, PlanetCaves::SinkX)));
+			return Bank * FMath::Lerp(Foot, Along, FMath::SmoothStep(PlanetCaves::FallX + 100.0, PlanetCaves::FallX + 700.0, X));
+		}
+		/** Distance to the edge of the water, negative in it, cm. */
+		double Shore(double X, double Y) const
+		{
+			if (Bank == 0.0) return 1.0e6;
+			const double Off = FMath::Abs(Y - Course(X));
+			const double Plunge = FVector2D(X - PlanetCaves::FallX, Y - Course(PlanetCaves::FallX)).Size() - 130.0;
+			const double Sink = FVector2D(X - PlanetCaves::SinkX, Y - Course(PlanetCaves::SinkX)).Size() - 170.0;
+			const double Run = X > PlanetCaves::FallX && X < PlanetCaves::SinkX ? Off - 60.0 : 1.0e6;
+			return FMath::Min3(Plunge, Sink, Run);
+		}
 
 		/** Uneven from the mouth, more so inside. */
 		static double Rough(double X) { return FMath::Clamp((X + 150.0) / 800.0, 0.0, 1.0) * CaveEnd(X); }
@@ -61,14 +93,24 @@ namespace
 			In += 0.22 * FMath::SmoothStep(0.55, 0.8, Bed - FMath::FloorToDouble(Bed));
 			const double Pull = Rough(X) * FMath::Min(0.3 * FMath::Min(Half, High), 175.0) * FMath::Clamp(In, 0.0, 1.0);
 			const double Y = C * (Half - Pull);
-			return FVector2D(Y, FMath::Lerp(Bumps(X, Y, Half), High - Pull, S));
+			return FVector2D(Y, FMath::Lerp(Dug(X, Y, Half), High - Pull, S));
 		}
 		/** How far the wall stands on one side, at the floor. */
 		double Side(double X, double Which) const { return FMath::Abs(Vault(X, Which > 0.0 ? 0.0 : PI).X); }
 		/** Height of the uneven floor over the smooth one; rubble banks up against the walls. */
-		double Ground(double X, double Y) const { return Bumps(X, Y, PlanetCaves::HalfWidth(X)); }
+		double Ground(double X, double Y) const { return Dug(X, Y, PlanetCaves::HalfWidth(X)); }
 
 	private:
+		/** The floor, with the bed the stream has dug. */
+		double Dug(double X, double Y, double Half) const
+		{
+			const double Dry = Bumps(X, Y, Half);
+			const double Edge = Shore(X, Y);
+			if (Edge > 80.0) return Dry;
+			const double Level = PlanetCaves::StreamLevel(X);
+			if (Edge < 0.0) return Level - 26.0 * FMath::SmoothStep(0.0, 45.0, -Edge) - 30.0 * FMath::SmoothStep(40.0, 110.0, -Edge);
+			return FMath::Lerp(Level + 0.5 * Edge, FMath::Max(Dry, Level + 6.0), FMath::SmoothStep(0.0, 80.0, Edge));
+		}
 		double Bumps(double X, double Y, double Half) const
 		{
 			const FVector P(X, Y, Offset * 100.0);
@@ -121,6 +163,39 @@ double PlanetCaves::Headroom(double X)
 	return (350.0 + 300.0 * CaveBump(X, 3000.0, 900.0) + 200.0 * CaveBump(X, 5400.0, 600.0)) * CaveEnd(X);
 }
 
+bool PlanetCaves::HasStream(const FPlanetShape& Shape, const PlanetSites::FSite& Site)
+{
+	const FVector Over = Site.At(Shape.Radius, 0.5 * Length, Axis(Site, 0.5 * Length));
+	const double H = Shape.Height(Over);
+	const FPlanetClimate Climate = Shape.Climate(Over, H);
+	if (Shape.IsDry() || Climate.TemperatureC < 1.0) return false;
+	const double Water = Shape.GroundWater(Climate, Shape.Biome(Over, H, Shape.Weights(Over, H, 1.0)), H);
+	return FMath::Frac((Site.Seed & 0xffff) * 0.618034) < 0.1 + 0.8 * Water;
+}
+
+double PlanetCaves::StreamLevel(double X)
+{
+	// A thread of water a hand below the floor; both pools lie flat, held by their lower edge.
+	constexpr double Under = 14.0, PlungeEnd = FallX + 130.0, SinkEnd = SinkX + 170.0;
+	if (X < PlungeEnd) return Floor(PlungeEnd) - Under - Floor(X);
+	const double Pool = Floor(SinkEnd) - Under - Floor(X);
+	return FMath::Lerp(-Under, Pool, FMath::Clamp((X - (SinkX - 220.0)) / 100.0, 0.0, 1.0));
+}
+
+FVector PlanetCaves::StreamPoint(const PlanetSites::FSite& Site, double Radius, double X)
+{
+	X = FMath::Clamp(X, FallX, SinkX);
+	return Site.At(Radius, X, Axis(Site, X) + FCaveRock(Site).Course(X)) * (Radius + Site.Level + Floor(X) + StreamLevel(X));
+}
+
+double PlanetCaves::StreamDepth(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height)
+{
+	if (!Site.bStream || !Inside(Site, Radius, Dir, Height, 120.0)) return 0.0;
+	const FVector2D P = Site.Where(Radius, Dir);
+	if (FCaveRock(Site).Shore(P.X, P.Y - Axis(Site, P.X)) > 0.0) return 0.0;
+	return FMath::Max(0.0, Site.Level + Floor(P.X) + StreamLevel(P.X) - Height);
+}
+
 bool PlanetCaves::Inside(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height, double Margin)
 {
 	const FVector2D P = Site.Where(Radius, Dir);
@@ -134,6 +209,18 @@ bool PlanetCaves::Inside(const PlanetSites::FSite& Site, double Radius, const FV
 
 bool PlanetCaves::Hollow(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height)
 {
+	if (Site.bStream)
+	{
+		// The bed of the stream is dug under the smooth floor.
+		const FVector2D P = Site.Where(Radius, Dir);
+		const double Under = Height - Site.Level - Floor(P.X);
+		if (Under <= 0.0 && P.X > FallX - 250.0 && P.X < SinkX + 300.0)
+		{
+			const FCaveRock Rock(Site);
+			const double Off = P.Y - Axis(Site, P.X);
+			return FMath::Abs(Off) < Rock.Side(P.X, Off) && Under > Rock.Ground(P.X, Off);
+		}
+	}
 	if (!Inside(Site, Radius, Dir, Height)) return false;
 	const double X = Site.Where(Radius, Dir).X;
 	const double Y = Site.Where(Radius, Dir).Y - Axis(Site, X), Z = Height - Site.Level - Floor(X);
@@ -190,7 +277,10 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 	const FVector Up = Site.Dir;
 
 	// Walls: rings across the floor and over the vault, fine enough for the relief of the rock.
-	constexpr int32 FloorSteps = 20, VaultSteps = 44, Ring = FloorSteps + VaultSteps;
+	// The bed of a stream is a metre wide: its floor is cut finer.
+	const int32 FloorSteps = Site.bStream ? 64 : 20;
+	constexpr int32 VaultSteps = 44;
+	const int32 Ring = FloorSteps + VaultSteps;
 	constexpr double Step = 40.0, RingStep = 26.0;
 	const int32 Rings = FMath::CeilToInt32(Length / RingStep) + 1;
 	const FCaveRock Rock(Site);
@@ -204,33 +294,52 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 	const FLinearColor Hues[] = { FLinearColor(0.12f, 0.75f, 0.55f), FLinearColor(0.14f, 0.58f, 0.75f), FLinearColor(0.24f, 0.7f, 0.34f) };
 	int32 Family = Rng.RandRange(0, 2);
 	double Wall = Rng.FRand() < 0.5f ? -1.0 : 1.0;
+	bool bFallLit = false;
 	for (double X = 1500.0; X < Length - 500.0; X += Rng.FRandRange(330.0f, 760.0f))
 	{
 		// Mostly from one wall to the other, or a whole side of a hall stays black.
 		if (Rng.FRand() < 0.85f) Wall = -Wall;
+		// One of them stands by the fall: it would be heard and never seen.
+		if (Site.bStream && !bFallLit && X > FallX)
+		{
+			bFallLit = true;
+			Wall = Rock.Bank;
+			X = FallX + 210.0;
+		}
 		const double Side = Wall;
-		const double Y = Side * (Rock.Side(X, Side) - Rng.FRandRange(45.0f, 90.0f));
+		double Y = Side * (Rock.Side(X, Side) - Rng.FRandRange(45.0f, 90.0f));
+		// The narrow bank between the water and the wall holds none: they grow on the near side of the stream.
+		if (Rock.Shore(X, Y) < 40.0) Y = Rock.Course(X) - Side * 125.0;
 		const FLinearColor Color = Hues[(Family += Rng.RandRange(1, 2)) % 3];
 		// Small patches among the big ones: pools of shade between the lit stretches, whatever the cave.
 		const int32 Count = Rng.FRand() < 0.35f ? Rng.RandRange(7, 14) : Rng.RandRange(18, 34);
 		FVector Middle = FVector::ZeroVector;
+		int32 Grown = 0;
 		for (int32 i = 0; i < Count; ++i)
 		{
 			const double Turn = Rng.FRand() * 2.0 * PI, Far = 70.0 * FMath::Sqrt(Rng.FRand());
 			const double Mx = X + Far * FMath::Cos(Turn);
 			const double Edge = Rock.Side(Mx, Side) - 12.0;
-			const double My = Side * FMath::Min(FMath::Abs(Y + Far * FMath::Sin(Turn)), Edge);
+			const double My = Side * FMath::Clamp(Side * (Y + Far * FMath::Sin(Turn)), -Edge, Edge);
+			if (Rock.Shore(Mx, My) < 8.0 || (Site.bStream && FMath::Abs(My) < 45.0)) continue;   // neither in the water nor underfoot
 			FDecor& D = Out.Decor.AddDefaulted_GetRef();
 			D.Kind = Rng.FRand() < 0.5f ? EDecor::Mushroom : EDecor::TallMushroom;
 			D.Place = FTransform(CaveUpright(Up, Rng.FRand() * 2.0 * PI, Rng.FRandRange(-0.2f, 0.2f)), Place(Mx, My, Rock.Ground(Mx, My) - 2.0));
 			D.Size = FMath::Lerp(0.12, 0.75, FMath::Pow(double(Rng.FRand()), 1.8));   // 4 to 25 cm tall
 			D.Glow = Color;
-			Middle += D.Place.GetLocation() / Count;
+			Middle += D.Place.GetLocation();
+			++Grown;
 		}
+		if (Grown < 4)
+		{
+			Out.Decor.SetNum(Out.Decor.Num() - Grown);   // too few to give light
+			continue;
+		}
+		Middle /= Grown;
 		FGlow& G = Out.Glows.AddDefaulted_GetRef();
 		G.At = Middle + Up * 45.0;
 		G.Color = Color;
-		G.Reach = 420.0 + 18.0 * Count;
+		G.Reach = 420.0 + 18.0 * Grown;
 		Patches.Add({ Middle, Color });
 	}
 
@@ -266,6 +375,11 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 		// Seeping water runs down in streaks: the damper the cave, the more of them fill.
 		C.A = float(FMath::Clamp(0.5 + 0.8 * FMath::PerlinNoise3D(FVector(X / 70.0, Upward * 0.6, Rock.Offset)) + 0.25 * FMath::PerlinNoise3D(Q * 1.6), 0.0, 1.0));
 		Tint.A = Through(X, P);
+		if (Site.bStream)
+		{
+			const FVector2D Flat = Site.Where(R, (P + Out.Origin).GetSafeNormal());
+			C.A = FMath::Min(1.f, C.A + float(0.7 * FMath::Exp(-FMath::Max(0.0, Rock.Shore(Flat.X, Flat.Y - Axis(Site, Flat.X))) / 90.0)));
+		}
 	};
 
 	TArray<bool> Above;       // vertices that stand over the ground
@@ -473,6 +587,7 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 	{
 		FDecor& D = Out.Decor.AddDefaulted_GetRef();
 		D.Kind = Kind;
+		if (Kind == EDecor::Fern && Rock.Shore(X, Y) < 10.0) D.Kind = EDecor::Pebbles;
 		D.Place = FTransform(CaveUpright(Up, Rng.FRand() * 2.0 * PI, Kind == EDecor::Stone ? Rng.FRandRange(-0.5f, 0.5f) : 0.0), Place(X, Y, Rock.Ground(X, Y) - Sink));
 		D.Size = Size;
 	};
@@ -494,6 +609,93 @@ void PlanetCaves::Build(const FPlanetShape& Shape, const PlanetSites::FSite& Sit
 		const double X = Rng.FRandRange(650.0f, 1500.0f), Side = i & 1 ? -1.0 : 1.0;
 		Lay(EDecor::Fern, X, Side * (Rock.Side(X, Side) - Rng.FRandRange(10.0f, 60.0f)), 2.0, Rng.FRandRange(0.35f, 0.75f));
 	}
+
+	if (!Site.bStream) return;
+	const FLinearColor Clear(0.f, 0.05f, 0.08f, 1.f);
+	auto Wet = [&](FPlanetSheet& Sheet, const FVector& P, const FVector& N, double White, const FVector& Flow, double Speed)
+	{
+		Sheet.Vertices.Add(P);
+		Sheet.Normals.Add(N);
+		Sheet.Colors.Add(FLinearColor(float(White), Clear.G, Clear.B, 1.f));
+		Sheet.FlowXY.Emplace(Flow.X, Flow.Y);
+		Sheet.FlowZ.Emplace(Flow.Z, Speed);
+	};
+	auto Face = [](FPlanetSheet& Sheet, int32 A, int32 B, int32 C, const FVector& Towards)
+	{
+		const FVector N = FVector::CrossProduct(Sheet.Vertices[B] - Sheet.Vertices[C], Sheet.Vertices[A] - Sheet.Vertices[C]);
+		if (FVector::DotProduct(N, Towards) < 0.0) Swap(B, C);
+		Sheet.Triangles.Append({ A, B, C });
+	};
+
+	// One face for the pools and the run between them, a little wider than the bed so that the banks draw its edge.
+	FPlanetSheet& Face1 = Out.Water.AddDefaulted_GetRef();
+	Face1.Center = Out.Origin;
+	constexpr double Cell = 20.0;
+	constexpr int32 Half = 11;
+	const int32 Longs = FMath::CeilToInt32((SinkX - FallX + 400.0) / Cell) + 1, Wides = 2 * Half + 1;
+	TArray<double> Edge;
+	for (int32 i = 0; i < Longs; ++i)
+	{
+		const double X = FallX - 180.0 + i * Cell, Middle = Rock.Course(X);
+		const FVector Flow = (Place(X + 20.0, Rock.Course(X + 20.0), 0.0) - Place(X, Middle, 0.0)).GetSafeNormal();
+		const bool bRun = X > FallX + 100.0 && X < SinkX - 120.0;
+		const double Rapid = FMath::Clamp(1.0 - FMath::Abs(X - (SinkX - 170.0)) / 110.0, 0.0, 1.0);
+		for (int32 k = -Half; k <= Half; ++k)
+		{
+			const double Y = Middle + k * Cell;
+			const double Splash = FMath::Exp(-FVector2D(X - FallX, Y - Rock.Course(FallX)).Size() / 75.0);
+			Wet(Face1, Place(X, Y, StreamLevel(X)), Up, FMath::Clamp(0.9 * Splash + 0.45 * Rapid + (bRun ? 0.08 : 0.0), 0.0, 1.0), Flow, bRun ? 1.2 + Rapid : 0.25);
+			Edge.Add(Rock.Shore(X, Y));
+		}
+	}
+	for (int32 i = 0; i + 1 < Longs; ++i)
+	{
+		for (int32 k = 0; k + 1 < Wides; ++k)
+		{
+			const int32 A = i * Wides + k, B = A + 1, C = A + Wides, D = C + 1;
+			if (FMath::Min(FMath::Min3(Edge[A], Edge[B], Edge[C]), Edge[D]) > 12.0) continue;
+			Face(Face1, A, B, C, Up);
+			Face(Face1, B, D, C, Up);
+		}
+	}
+
+	// The fall comes out of the rock and bends down into the pool: three thin sheets, torn by their material (M_CaveFall),
+	// which reads across (-1..1) and the way fallen (cm) in the first pair, the number of the sheet in the second.
+	FPlanetSheet Nappe;
+	Nappe.Center = Out.Origin;
+	const FVector Ahead = Site.Right() * -Rock.Bank;
+	const double Bottom = StreamLevel(FallX) - 6.0;
+	constexpr int32 Rows = 14, Across = 7;
+	for (int32 Layer = 0; Layer < 3; ++Layer)
+	{
+		const int32 First = Nappe.Vertices.Num();
+		const double Shift = Layer == 0 ? 0.0 : Layer == 1 ? 13.0 : -12.0, Throw = Layer == 0 ? 0.0 : Layer == 1 ? 16.0 : -13.0;
+		for (int32 r = 0; r <= Rows; ++r)
+		{
+			const double T = double(r) / Rows;
+			for (int32 k = 0; k < Across; ++k)
+			{
+				const double Aside = 2.0 * k / (Across - 1) - 1.0;
+				const double Forward = -45.0 + (140.0 + Throw + 20.0 * (1.0 - Aside * Aside)) * T;
+				const double Fallen = (FallHeight - Bottom) * T * T;
+				Nappe.Vertices.Add(Place(FallX + (Shift + Aside * 34.0) * (0.55 + 0.45 * T), Rock.Bank * (Rock.Lip - Forward), FallHeight - Fallen));
+				Nappe.Normals.Add((Ahead + Site.Forward * (0.6 * Aside) + Up * 0.3).GetSafeNormal());
+				Nappe.Colors.Add(FLinearColor::White);
+				Nappe.FlowXY.Emplace(Aside, Fallen);
+				Nappe.FlowZ.Emplace(Layer, 0.0);
+			}
+		}
+		for (int32 r = 0; r < Rows; ++r)
+		{
+			for (int32 k = 0; k + 1 < Across; ++k)
+			{
+				const int32 A = First + r * Across + k, B = A + 1, D = A + Across;
+				Face(Nappe, A, B, D, Ahead + Up);
+				Face(Nappe, B, D + 1, D, Ahead + Up);
+			}
+		}
+	}
+	Out.Water.Add(MoveTemp(Nappe));
 }
 
 double PlanetCaves::Daylight(const PlanetSites::FSite& Site, double Radius, const FVector& Dir, double Height)

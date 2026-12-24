@@ -47,6 +47,8 @@ public:
 	double GetDaylight() const { return Daylight; }
 	/** The medium where the viewer is: every system reads this one. */
 	const PlanetUnderground::FAround& GetAround() const { return Around; }
+	/** How far under the face of an underground stream a point in planet space is, cm; 0 out of the water. */
+	double StreamDepth(const FVector& Local) const;
 
 private:
 	struct FShown

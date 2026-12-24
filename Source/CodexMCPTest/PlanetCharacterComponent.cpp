@@ -1375,6 +1375,7 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	{
 		Around.Outside = float(Planet->Sites->GetAround().Outside);
 		Around.Damp = float(Planet->Sites->GetAround().Damp);
+		Around.Stream = float(Planet->Sites->GetAround().Stream);
 	}
 	Ambience->SetLevels(PlanetAmbience::Levels(Around));
 
