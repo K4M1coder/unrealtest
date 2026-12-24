@@ -185,9 +185,14 @@ float lush = saturate(Weights.g + (macro2 - 0.25) * 0.8);
 float3 meadow = grass * lerp(float3(1.55, 1.30, 0.70), float3(0.72, 1.12, 0.55), lush);
 float3 ground = lerp(meadow, forest * float3(0.62, 0.80, 0.45), smoothstep(0.55, 0.95, lush));
 ground *= 0.75 + macro * 1.1;
-// Past the last trees drawn (4 km) a wood is its crowns, not the dead leaves under them.
-float3 canopy = float3(0.026, 0.047, 0.016) * (0.7 + macro * 1.1);
-ground = lerp(ground, canopy, smoothstep(0.45, 0.85, Weights.g) * smoothstep(250000.0, 450000.0, dist));
+// Past the dense trees (700 m) one in sixteen is left: between them a wood is its crowns, not the dead leaves under
+// them. Savanna (light tint) and marsh (dark tint) keep their open ground.
+float wood = smoothstep(0.42, 0.62, Weights.g) * smoothstep(0.58, 0.68, TintRG.x) * (1.0 - smoothstep(1.05, 1.20, TintRG.x));
+float crowns = TRI(GrassC, 2900.0).g;
+float3 canopy = float3(0.028, 0.050, 0.017) * (0.7 + macro * 1.1) * (0.45 + 2.2 * crowns);
+// Damp or not, hardly a tree grows where the snow stays (the snow biome starts at 0.5).
+wood *= smoothstep(45000.0, 90000.0, dist) * (1.0 - smoothstep(0.42, 0.55, Snow));
+ground = lerp(ground, canopy, wood);
 
 float sandAmount = saturate(Weights.b * 1.3);
 ground = lerp(ground, sand * float3(1.20, 1.05, 0.82), sandAmount);
@@ -205,6 +210,8 @@ ground = lerp(ground, rock * strata * float3(1.02, 0.94, 0.85), rockAmount);
 
 // A trace of snow weight must not bleach the meadow: it starts to show where the grass thins out.
 float snowAmount = saturate(smoothstep(0.18, 0.6, Snow) - steep * 0.8) * (1.0 - washed);
+// Crowns shed most of theirs: from the air a cold wood stays dark in a white country.
+snowAmount *= 1.0 - 0.8 * wood;
 // Fresh snow is nearly uniform: keep only a hint of the texture's dark pebbles.
 snow = lerp(float3(0.74, 0.76, 0.80), snow, 0.25);
 ground = lerp(ground, snow * 1.15, snowAmount);
@@ -219,7 +226,7 @@ ground *= float3(TintRG, TintB.x);
 // Water and snow (docs/specs/humidite.md): what the place holds (TintB.y), plus what the weather added.
 float water = Forced >= 0.0 ? saturate(Forced) : saturate(TintB.y + Soak);
 water = lerp(water, 0.1, sunk);
-float parched = (1.0 - smoothstep(0.02, 0.1, water)) * (1.0 - snowAmount);
+float parched = (1.0 - smoothstep(0.02, 0.1, water)) * (1.0 - snowAmount) * (1.0 - wood);
 ground = lerp(ground, dot(ground, float3(0.3, 0.59, 0.11)) * float3(1.35, 1.2, 0.98), parched * 0.7);
 ground *= 1.0 - saturate((water - 0.2) / 0.65) * 0.55;
 // Swash extends the ocean roller phase up the dry beach. The damp bank remains after the film drains.
@@ -281,7 +288,7 @@ cover *= smoothstep(-2.5, 0.5, settled);
 float grains = SnowLaw.Value(PT / 1.1) * 0.6 + SnowLaw.Value(PT / 0.45) * 0.4;
 cover *= lerp(smoothstep(0.25, 0.75, grains + cover * 0.25), 1.0, smoothstep(0.25, 0.7, SnowCover));
 // A volcano's ground (dark tint) is warm: it melts what falls.
-cover *= (1.0 - volcano) * (1.0 - washed) * (1.0 - sunk);
+cover *= (1.0 - volcano) * (1.0 - washed) * (1.0 - sunk) * (1.0 - 0.6 * wood);
 ground = lerp(ground, snow * 1.15, cover);
 snowAmount = max(snowAmount, cover);
 // Thick snow rounds the ground off: the detail normals fade.

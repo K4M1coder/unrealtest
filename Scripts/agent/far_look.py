@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in g
 import perf_common as C
 
 VIEWS = [(200.0, -2.0), (30000.0, -10.0), (100000.0, -18.0), (170000.0, -25.0)]   # cm above the ground, pitch
-SHARES = [0.0, 0.06]
+SHARES = [float(s) for s in os.environ.get("FAR_SHARES", "0,0.06").split(",")]
 
 
 def working_set_mb():
@@ -49,6 +49,7 @@ def scenario():
     up = (base - planet.get_actor_location()).normal()
     fwd = pawn.get_actor_forward_vector()
     fwd = (fwd - up * fwd.dot(up)).normal()
+    fwd = fwd.rotate_angle_axis(float(os.environ.get('FAR_YAW', '0')), up)   # where the land is
     # The parked plane carries the camera: it does not simulate, so it stays where it is put.
     def plane():
         # A teleport brings new vehicles to the player: take the plane parked nearest to it.
@@ -60,6 +61,7 @@ def scenario():
         planet.set_editor_property('far_tree_share', share)
         for height, pitch in VIEWS:
             cam = plane()
+            cam.set_actor_hidden_in_game(True)
             boom = cam.get_components_by_class(unreal.SpringArmComponent)[0]
             rot = unreal.MathLibrary.make_rot_from_xz(fwd, up)
             rot = unreal.Rotator(roll=rot.roll, pitch=rot.pitch + pitch, yaw=rot.yaw)

@@ -15,7 +15,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 - Les rivières vont jusqu’à la mer (jusqu’à 49 km, contre 4,5 km). Leur tracé prend environ 1 s
   au chargement, et les plus longues atteignent une trentaine de mètres de large.
 - Volcans moins nombreux, de tailles variées, la plupart endormis et reverdis.
-- Vue d’orbite : plus de confettis de sable à la place des mares, forêts vert sombre au lieu de grises.
+- Vue d’orbite : plus de confettis de sable à la place des mares, forêts vert sombre au lieu de grises, lisibles dès 700 m.
 - Lacs de toutes tailles, groupés en régions, au lieu de mares rondes toutes semblables ; marais plus étendus ; eau douce
   moins turquoise.
 - Un commit de code sans documentation est refusé par la vérification.

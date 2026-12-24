@@ -3096,16 +3096,17 @@
    "id": "T195",
    "milestone": "M3",
    "title": "Sol-orbite plus fluide : montee plus rapide sous le debut de l'espace, images longues (984 ms) a supprimer, rentree de l'hybride (suite de T022)",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "D7",
     "C12"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T231.md et T195_montee.json (5c80851) : 1,9 km en 20 s au lieu de 2 min, pire image 51,8 ms en montée et 46,6 en descente sans capture, rentrée de l'hybride visible (T195_montee.jpg)",
    "note": "",
-   "updated": "2026-12-19"
+   "updated": "2026-12-24",
+   "rev": "5c8085149080583ade237301038a18ee413f9fe3"
   },
   {
    "id": "T196",
@@ -3659,16 +3660,17 @@
    "id": "T231",
    "milestone": "M1",
    "title": "R107 : eaux douces crédibles (lacs de tailles variées, rives sans plaques, teinte, écume des chutes, marais étendus)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A5",
     "G20"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T231.md : relevé water 8316 accepté (11 vues), orbite et descente vues sans halo, 132/132 essais, tracé 0,3 à 1,5 s",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "5c8085149080583ade237301038a18ee413f9fe3"
   }
  ],
  "criteria": [

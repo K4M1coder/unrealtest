@@ -4,14 +4,14 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**145 / 231 tâches vérifiées.**
+**147 / 231 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 32 / 40 |
-| M1 | Premier jouable : la planète se voit et se parcourt | 11 / 12 |
+| M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
 | M2 | Déplacements (Apex, escalade, plongée) | 14 / 31 |
-| M3 | Véhicules, orbite et EVA | 8 / 13 |
+| M3 | Véhicules, orbite et EVA | 9 / 13 |
 | M4 | Richesse des environnements | 17 / 26 |
 | M5 | Rendu photoréaliste | 6 / 18 |
 | M6 | Performance et finition | 11 / 18 |
@@ -75,7 +75,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T183 · Passage du jeu sur Unreal Engine 5.9 : projet, compilation, scripts agent, MCP 5.9, connexion Anthropic et plugins IA experimentaux (R92) — F1
 - [x] T184 · Lot L0 : planete de 100 km par defaut, rayon reglable et pret pour de grandes planetes (100 a 1000 km), planete de 3 km abandonnee (essai fige, scenarios, valeurs par defaut) (R93) — G20, D6, D13, E4
 - [x] T188 · Actualiser la documentation active pour Unreal 5.9 et distinguer les archives (R98) — F1, F6
-- [~] T231 · R107 : eaux douces crédibles (lacs de tailles variées, rives sans plaques, teinte, écume des chutes, marais étendus) — A5, G20 **[claude]**
+- [x] T231 · R107 : eaux douces crédibles (lacs de tailles variées, rives sans plaques, teinte, écume des chutes, marais étendus) — A5, G20
 
 ## M2 — Déplacements (Apex, escalade, plongée)
 
@@ -124,7 +124,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [!] T179 · Vehicules : effets de particules et comportement propres a chacun (R89) — D1, D2, D3, D4 — Corrige (027533c, docs/preuves/T179.md), a juger en jeu par le titulaire
 - [x] T180 · Voiture de sport : comportement anormal au demarrage (R90) — D1
 - [!] T181 · Entree atmospherique : calcul juste, effet epousant la forme de l'objet dans le sens du deplacement (R91) — D7 — Corrige (eda5b4a, docs/preuves/T181.md), a juger en jeu par le titulaire
-- [ ] T195 · Sol-orbite plus fluide : montee plus rapide sous le debut de l'espace, images longues (984 ms) a supprimer, rentree de l'hybride (suite de T022) — D7, C12
+- [x] T195 · Sol-orbite plus fluide : montee plus rapide sous le debut de l'espace, images longues (984 ms) a supprimer, rentree de l'hybride (suite de T022) — D7, C12
 - [x] T199 · Véhicules : conduite propre, modes et pièces mobiles de chaque engin, banc d'essai en jeu — D14, D9, D10
 
 ## M4 — Richesse des environnements

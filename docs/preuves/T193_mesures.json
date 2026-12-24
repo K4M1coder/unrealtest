@@ -1,0 +1,68 @@
+{
+ "radius_cm": 10000000.0,
+ "still_sun": true,
+ "forest_found": true,
+ "moved_km": 0.0,
+ "shots": [
+  {
+   "share": 0.06,
+   "height_m": 2.0,
+   "far_trees": 24366,
+   "near_plants": 33661,
+   "tiles": 289,
+   "view_altitude_m": 5.4,
+   "view_on_camera": true,
+   "detail_factor": 0.4,
+   "working_set_mb": 0,
+   "frames": 473,
+   "median_ms": 16.9,
+   "p99_ms": 19.5,
+   "max_ms": 24.3
+  },
+  {
+   "share": 0.06,
+   "height_m": 300.0,
+   "far_trees": 24366,
+   "near_plants": 0,
+   "tiles": 256,
+   "view_altitude_m": 308.1,
+   "view_on_camera": true,
+   "detail_factor": 0.4,
+   "working_set_mb": 0,
+   "frames": 639,
+   "median_ms": 12.3,
+   "p99_ms": 18.3,
+   "max_ms": 51.9
+  },
+  {
+   "share": 0.06,
+   "height_m": 1000.0,
+   "far_trees": 24366,
+   "near_plants": 0,
+   "tiles": 230,
+   "view_altitude_m": 1009.9,
+   "view_on_camera": true,
+   "detail_factor": 0.4,
+   "working_set_mb": 0,
+   "frames": 562,
+   "median_ms": 14.1,
+   "p99_ms": 16.4,
+   "max_ms": 57.1
+  },
+  {
+   "share": 0.06,
+   "height_m": 1700.0,
+   "far_trees": 24366,
+   "near_plants": 0,
+   "tiles": 257,
+   "view_altitude_m": 1711.3,
+   "view_on_camera": true,
+   "detail_factor": 0.7,
+   "working_set_mb": 0,
+   "frames": 535,
+   "median_ms": 14.9,
+   "p99_ms": 17.2,
+   "max_ms": 62.2
+  }
+ ]
+}
