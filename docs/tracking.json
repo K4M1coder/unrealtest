@@ -4120,7 +4120,7 @@
    "id": "T260",
    "milestone": "M4",
    "title": "Brume de pluie : les arbres lointains se fondent dans le ciel au lieu de s'y découper en blanc",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A3",
@@ -4128,9 +4128,10 @@
     "B9"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T260.md : arbre 167 et ciel 202 au lieu de 187 et 171, coût non mesurable",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "1f57884a83ceee040c39a7420f1a72d603f4e768"
   }
  ],
  "criteria": [
