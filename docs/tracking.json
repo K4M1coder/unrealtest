@@ -4104,16 +4104,17 @@
    "id": "T259",
    "milestone": "M4",
    "title": "Cheveux mouillés : la tête ne se voit plus à travers sous la pluie",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "C14",
     "G18"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T259.md : cheveux opaques après une minute de pluie, 3 vues, 168 essais sur 168",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "f1871e014ef81cfff3c70112d0c1671dea99ab87"
   }
  ],
  "criteria": [
