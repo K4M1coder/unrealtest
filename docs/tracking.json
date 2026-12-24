@@ -4089,15 +4089,16 @@
    "id": "T258",
    "milestone": "M4",
    "title": "Grottes de formes variées : salles, largeurs, pente et tracé selon la graine",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "B12"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T258.md : 167 essais sur 167, 283 grottes contrôlées, deux grottes parcourues",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "838dd97086fe60f0bf73794f99f540a8700298ed"
   }
  ],
  "criteria": [
@@ -4225,7 +4226,7 @@
    "id": "B12",
    "text": "Grottes explorables",
    "score": 2,
-   "proof": "Grotte parcourue a pied en jeu (58 m, sans blocage), noire hors de la lueur des champignons ; camera collee a la paroi : le personnage quitte sa propre vue ; docs/preuves/L4_B12_grottes.jpg et .json"
+   "proof": "T255 à T258 : trois plans, cascade, humidité, ni pluie ni brouillard, 10 ms par image ; reste : embranchements, sons jamais écoutés"
   },
   {
    "id": "B13",

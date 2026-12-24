@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**184 / 258 tâches vérifiées.**
+**185 / 258 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
 | M2 | Déplacements (Apex, escalade, plongée) | 15 / 31 |
 | M3 | Véhicules, orbite et EVA | 9 / 13 |
-| M4 | Richesse des environnements | 44 / 53 |
+| M4 | Richesse des environnements | 45 / 53 |
 | M5 | Rendu photoréaliste | 9 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
@@ -181,7 +181,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T255 · Pas de pluie ni de neige sous un toit : grottes, ruines, camps — B12, B8
 - [x] T256 · Humidité des grottes selon la roche au-dessus, la surface et la météo : roche luisante, gouttes isolées — B12, B8
 - [x] T257 · Rivière et cascade souterraines dans certaines grottes — B12, B11
-- [~] T258 · Grottes de formes variées : salles, largeurs, pente et tracé selon la graine — B12 **[claude]**
+- [x] T258 · Grottes de formes variées : salles, largeurs, pente et tracé selon la graine — B12
 
 ## M5 — Rendu photoréaliste
 

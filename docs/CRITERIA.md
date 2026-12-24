@@ -36,7 +36,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | B9 | Végétation et terrain lointains visibles (pas de « calvitie » au-delà de 700 m) | 2 | docs/preuves/L4_B9_lointain.jpg : arbres lointains en voxels Nanite, vus en jeu 2026-12-20 |
 | B10 | Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers | 2 | docs/preuves/T224_final.json et .jpg, T224_wind.jpg, B5 et R99. PID 5156 sortie 0, 22 044 m puis 0,90 m a pied, 677 echantillons, niveaux 11 a 4 puis 11 sans palier saute, 58 114 instances. Observation par sondage sur un trajet. |
 | B11 | Rivières et cascades | 2 | T238, T239 (docs/preuves/T238.md) : vallees, rives, lacs, courant vers l'aval mesure ; reste : 9 cours sur 22 finissent en lac, autre planete |
-| B12 | Grottes explorables | 2 | Grotte parcourue a pied en jeu (58 m, sans blocage), noire hors de la lueur des champignons ; camera collee a la paroi : le personnage quitte sa propre vue ; docs/preuves/L4_B12_grottes.jpg et .json |
+| B12 | Grottes explorables | 2 | T255 à T258 : trois plans, cascade, humidité, ni pluie ni brouillard, 10 ms par image ; reste : embranchements, sons jamais écoutés |
 | B13 | Déserts et falaises marqués, identifiables comme des lieux distincts | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | B14 | Tapis d’herbe dense autour du joueur, dans le budget d’image | 2 | Prairie dense jusqu'à 150 m puis couleur du sol (captures PIE) ; 19,5 ms pour 16,7 visés ; non mesuré en déplacement |
 | B15 | Forêt dense et structures rocheuses au niveau des démos de référence | 2 | docs/preuves/L4_B3_forets.jpg, L4_B4_sol_des_forets.jpg, L4_B9_lointain.jpg ; 126 especes, foret a 16,8 ms |
