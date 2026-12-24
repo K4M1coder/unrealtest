@@ -4115,6 +4115,22 @@
    "note": "",
    "updated": "2026-12-24",
    "rev": "f1871e014ef81cfff3c70112d0c1671dea99ab87"
+  },
+  {
+   "id": "T260",
+   "milestone": "M4",
+   "title": "Brume de pluie : les arbres lointains se fondent dans le ciel au lieu de s'y découper en blanc",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "A3",
+    "A7",
+    "B9"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
   }
  ],
  "criteria": [

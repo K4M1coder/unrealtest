@@ -25,7 +25,8 @@ météo, et l'on traverse les trois en montant vers l'espace.
   après son coucher au sol : ils rosissent, puis s'éteignent quand il passe 11° sous l'horizon.
 - **Ciel couvert** : au moins 32 échantillons par rayon dans les nuages bas (`r.VolumetricCloud.SampleMinCount`), sinon des anneaux apparaissent.
 - **Traversée** : la nappe s'efface de 600 à 60 m de l'œil, elle ne coupe pas la vue comme une vitre.
-- Les nuages bas passent devant les nappes vues du sol (brume de nuages du moteur sur les translucides).
+- Les nuages bas passent devant les nappes vues du sol (brume de nuages du moteur sur les translucides), brume comprise :
+  sous la pluie, un arbre lointain n'est jamais plus clair que le ciel derrière lui (`r.VolumetricCloud.ApplyFogLate.CloudOnTranslucent`, T260).
 - Aucun nuage sur les mondes sans air, désertiques ou volcaniques (`PlanetAir::HueOf`).
 
 - **Ombre au sol** : les nuages bas ont celle du moteur. Les nappes filtrent la lumière du soleil (`M_PlanetCloudShadow`) en lisant une carte de 40 km

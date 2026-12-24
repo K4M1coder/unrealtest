@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**186 / 259 tâches vérifiées.**
+**186 / 260 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
 | M2 | Déplacements (Apex, escalade, plongée) | 15 / 31 |
 | M3 | Véhicules, orbite et EVA | 9 / 13 |
-| M4 | Richesse des environnements | 46 / 54 |
+| M4 | Richesse des environnements | 46 / 55 |
 | M5 | Rendu photoréaliste | 9 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
@@ -183,6 +183,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T257 · Rivière et cascade souterraines dans certaines grottes — B12, B11
 - [x] T258 · Grottes de formes variées : salles, largeurs, pente et tracé selon la graine — B12
 - [x] T259 · Cheveux mouillés : la tête ne se voit plus à travers sous la pluie — C14, G18
+- [~] T260 · Brume de pluie : les arbres lointains se fondent dans le ciel au lieu de s'y découper en blanc — A3, A7, B9 **[claude]**
 
 ## M5 — Rendu photoréaliste
 

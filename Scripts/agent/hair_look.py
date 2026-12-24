@@ -46,6 +46,36 @@ def scenario():
     run('planet.Weather 1')
     yield 60.0
     yield from views()
+    if os.environ.get('COST'):
+        # What the fog laid on the clouds before the high sheets costs (T260), the setting off and on in turn.
+        for turn in range(6):
+            run('r.VolumetricCloud.ApplyFogLate.CloudOnTranslucent %d' % (turn % 2))
+            yield 3.0
+            first = len(C.frames)
+            yield 6.0
+            spent = sorted(dt * 1000.0 for _, dt in C.frames[first:])
+            C.results.setdefault('ms', []).append({'on': turn % 2, 'median': round(spent[len(spent) // 2], 2), 'p99': round(spent[int(len(spent) * 0.99)], 2)})
+            C.save()
+    if os.environ.get('PROBE'):
+        # What whitens the far trees in the rain (T260): the same view with each suspect turned off in turn.
+        ahead, side = pawn.get_actor_forward_vector(), pawn.get_actor_right_vector()
+        eye = pawn.get_actor_location() + side * 250.0 + unreal.Vector(0.0, 0.0, 60.0)
+        rot = unreal.MathLibrary.make_rot_from_x((side * -1.0 + unreal.Vector(0.0, 0.0, 0.1)).normal())
+        sheets = [c for c in planet.get_components_by_class(unreal.PlanetHighClouds)]
+        high = lambda order: [c.set_visibility(order[-1] == '1', True) for c in sheets]
+        for off, on in (('', ''), ('r.Fog 0', 'r.Fog 1'), ('r.Lumen.Reflections.Allow 0', 'r.Lumen.Reflections.Allow 1'),
+                        ('HIGH 0', 'HIGH 1'), ('r.VolumetricCloud 0', 'r.VolumetricCloud 1'),
+                        ('r.VolumetricCloud.ApplyFogLate.CloudOnTranslucent 0', 'r.VolumetricCloud.ApplyFogLate.CloudOnTranslucent 1'), ('HIGH 0|r.VolumetricCloud 0', 'HIGH 1|r.VolumetricCloud 1')):
+            for order in filter(None, off.split('|')):
+                high(order) if order[:4] == 'HIGH' else run(order)
+            for step in range(40):
+                cam.set_actor_location_and_rotation(eye, rot, False, True)
+                arm.set_world_rotation(rot, False, True)
+                yield 0.1
+            run('HighResShot 1')
+            yield 0.7
+            for order in filter(None, on.split('|')):
+                high(order) if order[:4] == 'HIGH' else run(order)
     if os.environ.get('ORDER'):
         run('r.HairStrands.ComposeAfterTranslucency 2')
         yield 1.0
