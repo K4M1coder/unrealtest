@@ -4041,16 +4041,17 @@
    "id": "T255",
    "milestone": "M4",
    "title": "Pas de pluie ni de neige sous un toit : grottes, ruines, camps",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "B12",
     "B8"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T255.md : sept vues sous une averse, 162 essais sur 162",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "a98646f7f2e50304e11a8499d582ed682c3c4502"
   },
   {
    "id": "T256",
