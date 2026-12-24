@@ -37,7 +37,7 @@ namespace
 			{ EKeys::SpaceBar, TEXT("Espace") }, { EKeys::LeftShift, TEXT("Maj") }, { EKeys::BackSpace, TEXT("Retour") },
 			{ EKeys::Gamepad_FaceButton_Bottom, TEXT("A") }, { EKeys::Gamepad_FaceButton_Right, TEXT("B") },
 			{ EKeys::Gamepad_FaceButton_Left, TEXT("X") }, { EKeys::Gamepad_FaceButton_Top, TEXT("Y") },
-			{ EKeys::Gamepad_LeftThumbstick, TEXT("Stick gauche") }, { EKeys::Gamepad_RightThumbstick, TEXT("Stick droit") },
+			{ EKeys::Gamepad_LeftThumbstick, TEXT("Clic stick gauche") }, { EKeys::Gamepad_RightThumbstick, TEXT("Clic stick droit") },
 			{ EKeys::Gamepad_LeftShoulder, TEXT("LB") }, { EKeys::Gamepad_RightShoulder, TEXT("RB") },
 			{ EKeys::Gamepad_LeftTrigger, TEXT("LT") }, { EKeys::Gamepad_RightTrigger, TEXT("RT") },
 			{ EKeys::Gamepad_DPad_Up, TEXT("Croix haut") }, { EKeys::Gamepad_DPad_Down, TEXT("Croix bas") },
@@ -124,7 +124,7 @@ FString PlanetActions::HelpText(EPlace Place)
 	{
 		if (!Label(Line.Act).IsEmpty()) Lines.Add(Prompt(Line.Act, Line.What));
 	}
-	for (const FLine& Line : { FLine{ EAct::Info, TEXT("informations") }, FLine{ EAct::Rate, TEXT("afficher ou masquer les FPS") }, FLine{ EAct::Sync, TEXT("synchronisation verticale") }, FLine{ EAct::Menu, TEXT("menu et réglages") }, FLine{ EAct::Help, TEXT("masquer cette aide") } })
+	for (const FLine& Line : { FLine{ EAct::Info, TEXT("informations") }, FLine{ EAct::Rate, TEXT("afficher ou masquer les FPS") }, FLine{ EAct::Sync, TEXT("synchronisation verticale") }, FLine{ EAct::Menu, TEXT("menu et réglages") }, FLine{ EAct::Help, TEXT("afficher ou masquer cette aide") } })
 	{
 		if (!Label(Line.Act).IsEmpty()) Lines.Add(Prompt(Line.Act, Line.What));
 	}

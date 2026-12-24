@@ -2,32 +2,51 @@
 
 #include "CoreMinimal.h"
 #include "PlanetActions.h"
+#include "PlanetHudModel.h"
 
 class UWorld;
+class SBox;
 class STextBlock;
 class SWidget;
 
-/** Minimal HUD: speed and altitude, one contextual line, a key reminder and an information panel on demand. */
+/** Minimal HUD: speed and height, gauges while they matter, one contextual action, help that goes away by itself. */
 class FPlanetHud
 {
 public:
+	/** The line at the bottom: what it is about, then the button to press and what it does. */
+	struct FHint
+	{
+		FString Lead;
+		TOptional<PlanetActions::EAct> Act;
+		FString What;
+	};
+
 	void Create(UWorld* World);
 	void Destroy(UWorld* World);
-	void Update(const FString& Status, const FString& Prompt);
+	/** Number and unit in large; Detail under them. */
+	void Update(const FString& Number, const FString& Unit, const FString& Detail, const FHint& Hint);
+	void SetGauges(const PlanetHudModel::FGauge& Air, const PlanetHudModel::FGauge& Thrust);
 	/** The panel shows while Info is not empty. */
 	void SetInfo(const FString& Info);
 	/** Frames per second, at the top; empty hides them. */
 	void SetRate(const FString& Rate);
-	void ToggleHelp();
+	void ToggleHelp() { Help.Toggle(); }
 	/** The help of the place the player is in, with the buttons of the device in hand. */
-	void ShowHelp(PlanetActions::EPlace Place);
+	void ShowHelp(PlanetActions::EPlace Place, float Dt);
 
 private:
+	struct FBar
+	{
+		TSharedPtr<SWidget> Whole;
+		TSharedPtr<SBox> Fill;
+		TSharedPtr<class SBorder> Paint;
+	};
+	FBar MakeBar(const TCHAR* Name);
+	static void Set(const FBar& Bar, const PlanetHudModel::FGauge& Gauge);
+
+	PlanetHudModel::FHelp Help;
 	TOptional<uint64> Shown;
-	TSharedPtr<SWidget> Root;
-	TSharedPtr<STextBlock> StatusText;
-	TSharedPtr<STextBlock> PromptText;
-	TSharedPtr<STextBlock> HelpText;
-	TSharedPtr<STextBlock> InfoText;
-	TSharedPtr<STextBlock> RateText;
+	TSharedPtr<SWidget> Root, KeyCap;
+	TSharedPtr<STextBlock> NumberText, UnitText, DetailText, LeadText, KeyText, PromptText, HelpText, InfoText, RateText;
+	FBar AirBar, ThrustBar;
 };

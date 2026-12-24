@@ -200,10 +200,10 @@ void FPlanetMenu::Open(APlayerController* PC, int32 Seed, int32 RadiusKm, TFunct
 		[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Text(Action.Label, 12)]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(12.f, 0.f, 0.f, 0.f)[SNew(SBox).WidthOverride(130.f)[SNew(SPlanetKeyField).Default(Action.Default)]]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(12.f, 0.f, 0.f, 0.f)[SNew(SBox).WidthOverride(150.f)[SNew(SPlanetKeyField).Default(Action.Default)]]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(6.f, 0.f, 0.f, 0.f)
 			[
-				SNew(SBox).WidthOverride(130.f)
+				SNew(SBox).WidthOverride(150.f)
 				[
 				Action.Pad.IsValid() ? StaticCastSharedRef<SWidget>(SNew(SPlanetKeyField).Default(Action.Pad)) 	: SNullWidget::NullWidget
 				]

@@ -40,6 +40,7 @@ bool FPlanetActionsTest::RunTest(const FString&)
 
 	UsePad(true);
 	TestEqual(TEXT("with the pad in hand, its button"), Label(EAct::Use), FString(TEXT("Y")));
+	TestNotEqual(TEXT("moving the stick and pressing it are told apart"), Label(EAct::Run), FString(TEXT("Stick gauche")));
 	TestFalse(TEXT("nothing is said of what the pad cannot do"), HelpText(EPlace::Foot).Contains(TEXT("nouvelle planète")));
 	PlanetKeys::Rebind(EKeys::Gamepad_FaceButton_Top, EKeys::Gamepad_FaceButton_Left);
 	TestEqual(TEXT("pad buttons move too"), Label(EAct::Use), FString(TEXT("X")));

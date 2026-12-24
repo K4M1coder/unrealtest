@@ -137,13 +137,6 @@ void UPlanetCharacterComponent::EndPlay(const EEndPlayReason::Type Reason)
 	Super::EndPlay(Reason);
 }
 
-/** Speed and height for a ship between worlds: km, then thousands of km. */
-static FString SpaceReadout(double KmPerSecond, double Km, const TCHAR* From)
-{
-	const FString Away = Km < 10000.0 ? FString::Printf(TEXT("%.0f km"), Km) : FString::Printf(TEXT("%.1f milliers de km"), Km / 1000.0);
-	return FString::Printf(TEXT("%.1f km/s   %s de %s"), KmPerSecond, *Away, From);
-}
-
 static FAutoConsoleCommandWithWorldAndArgs PlanetMenuPlay(TEXT("planet.MenuPlay"),
 	TEXT("Presses the launch menu's play button with the given seed."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
@@ -663,7 +656,9 @@ void UPlanetCharacterComponent::UpdateSpace(const FPlanetIntent& In, const APlay
 	// Inertial thrusters; in full gravity they can only brake the fall.
 	const double Thrust = In.bBoost ? 1800.0 : 600.0;
 	Velocity += (Look * In.Move.X + Right * In.Move.Y + Up * In.Lift).GetClampedToMaxSize(1.0) * Thrust * (1.0 - Gravity) * Dt;
+	SuitThrust = float(FMath::Min(FVector(In.Move.X, In.Move.Y, In.Lift).Size(), 1.0) * (Thrust / 1800.0) * (1.0 - Gravity));
 	const double Falling = -FVector::DotProduct(Velocity, Up);
+	if (In.bJump && Gravity > 0.0 && Falling > 600.0) SuitThrust = 1.f;
 	if (In.bJump && Gravity > 0.0 && Falling > 600.0) Velocity += Up * FMath::Min(Falling - 600.0, 2600.0 * Dt);
 	// Thin air limits the fall.
 	Velocity = Velocity.GetClampedToMaxSize(6000.0);
@@ -1256,6 +1251,12 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 			Character->SetActorLocation(Character->GetActorLocation() + Up * (Ground - Feet + 40.0), false, nullptr, ETeleportType::TeleportPhysics);
 		}
 	}
+	if (Action == EPlanetAction::Driving || Action == EPlanetAction::Space || Action == EPlanetAction::Ragdoll)
+	{
+		// UpdateSwim does not run here: aboard and in the suit there is air, a limp body under the sea has none.
+		bUnderwater = Action == EPlanetAction::Ragdoll && Planet->IsUnderSea(Character->GetActorLocation());
+		Breath = PlanetMoves::Breathe(Breath, bUnderwater, DeltaTime);
+	}
 	PoseRider(DeltaTime);
 	PoseSwimmer(DeltaTime);
 	FVector Eye;
@@ -1675,11 +1676,25 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 		? FrameRate.Text + TEXT("\n") + PlanetReadout::Mode(PlanetQuality::Name(PlanetQuality::Current()), PlanetQuality::HasVSync(), FCommandLine::Get()) : FString());
 	const APawn* Pawn = PC->GetPawn();
 	if (!Pawn) Pawn = Cast<APawn>(GetOwner());
-	const double Altitude = Planet->AltitudeAt(Pawn->GetActorLocation()) / 100.0;
-	const double Speed = Pawn->GetVelocity().Size() * 0.036;
-	FString Status = FString::Printf(TEXT("%.0f km/h   %.0f m"), Speed, Altitude);
+	const float Dt = GetWorld()->GetDeltaSeconds();
+	const FVector Here = Pawn->GetActorLocation();
+	const double Altitude = Planet->AltitudeAt(Here) / 100.0;
+	// A limp body is moved by its bones: the capsule itself has no speed.
+	const FVector Going = Action == EPlanetAction::Ragdoll ? GetCharacter()->GetMesh()->GetPhysicsLinearVelocity(TEXT("pelvis")) : Pawn->GetVelocity();
+	const double Speed = Going.Size() * 0.036;
 	const APlanetCraft* Ship = Cast<APlanetCraft>(Vehicle);
-	if (Ship && Ship->IsCosmic()) Status = FString::Printf(TEXT("%s"), *SpaceReadout(Speed / 3600.0, Altitude / 1000.0, *Planet->Systems->GetBodyName(Planet->Systems->GetReference())));
+	const bool bCosmic = Ship && Ship->IsCosmic();
+	FString Figure, Unit;
+	PlanetHudModel::Speed(Going.Size(), Figure, Unit);
+	// Under water the depth is what matters; at the surface, the height of the water.
+	const double Under = !bCosmic && Planet->GroundAt(Here) < Planet->WaterLevelAt(Here) ? Planet->SeaHeightAt(Here) - Altitude * 100.0 : 0.0;
+	FString Status = PlanetHudModel::Height(Altitude * 100.0 + FMath::Clamp(Under, 0.0, 100.0), Under > 100.0 ? Under : 0.0);
+	if (bCosmic) Status += TEXT(" de ") + Planet->Systems->GetBodyName(Planet->Systems->GetReference());
+	else if (Action == EPlanetAction::Space || (Ship && !Ship->IsRoadCraft() && Ship->Kind != EPlanetCraftKind::Boat))
+	{
+		const FString Climb = PlanetHudModel::Climb(FVector::DotProduct(Going, Planet->UpAt(Here)));
+		if (!Climb.IsEmpty()) Status += TEXT("   ") + Climb;
+	}
 	if (Ship && (Ship->Kind == EPlanetCraftKind::Plane || Ship->Kind == EPlanetCraftKind::Helicopter || Ship->Kind == EPlanetCraftKind::Hybrid) && !Ship->IsCosmic())
 	{
 		// Only where it matters: low, and slow enough to be about to land or to take off. Five times a second.
@@ -1697,9 +1712,13 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 		Status += StripText;
 	}
 	else StripText.Reset();
-	if (Breath < 1.0) Status += FString::Printf(TEXT("   air %.0f %%"), Breath * 100.0);
+	AirGauge.Step(float(Breath), bUnderwater || Breath < 0.999, 0.25f, Dt);
+	if (Action != EPlanetAction::Space) SuitThrust = 0.f;
+	ThrustGauge.Step(SuitThrust, SuitThrust > 0.02f, 0.f, Dt);
+	Hud.SetGauges(AirGauge, ThrustGauge);
 
-	FString Hint;
+	using PlanetActions::EAct;
+	FPlanetHud::FHint Hint;
 	if (Action == EPlanetAction::Driving && Ship && Planet->Systems && Ship->Kind == EPlanetCraftKind::Hybrid)
 	{
 		const UPlanetSystemComponent& Space = *Planet->Systems;
@@ -1707,36 +1726,38 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 		FRotator Look;
 		PC->GetPlayerViewPoint(Eye, Look);
 		const int32 Aim = Ship->GetCourse() != INDEX_NONE ? Ship->GetCourse() : Space.Aimed(Eye, Look.Vector(), 8.0);
-		Hint = PlanetActions::Prompt(PlanetActions::EAct::Use, TEXT("descendre"));
+		Hint = { FString(), EAct::Use, TEXT("descendre") };
 		const int32 Star = Aim == INDEX_NONE && Ship->IsCosmic() ? Space.AimedStar(Look.Vector(), 6.0) : INDEX_NONE;
-		if (Space.IsLeaping()) Hint = TEXT("saut vers une autre étoile");
+		if (Space.IsLeaping()) Hint = { TEXT("saut vers une autre étoile") };
 		else if (Star != INDEX_NONE)
 		{
-			Hint = FString::Printf(TEXT("%s, %s  —  %.0f millions de km     %s"), *Space.GetStarName(Star), PlanetGalaxy::Sort(Space.GetStar(Star).Mass), Space.GetStarDistance(Star),
-				*PlanetActions::Prompt(PlanetActions::EAct::Course, TEXT("sauter")));
+			Hint = { FString::Printf(TEXT("%s, %s  —  %.0f millions de km"), *Space.GetStarName(Star), PlanetGalaxy::Sort(Space.GetStar(Star).Mass), Space.GetStarDistance(Star)), EAct::Course, TEXT("sauter") };
 		}
 		else if (Aim != INDEX_NONE)
 		{
 			const double Km = FMath::Max(0.0, FVector::Dist(Eye, Space.GetBodyCentre(Aim)) - Space.GetBodyRadius(Aim)) / 1.0e5;
-			Hint = FString::Printf(TEXT("%s, %s  —  %s km     %s"), *Space.GetBodyName(Aim), *Space.GetBodyKind(Aim), *FText::AsNumber(FMath::RoundToInt64(Km)).ToString(),
-				*PlanetActions::Prompt(PlanetActions::EAct::Course, Ship->GetCourse() != INDEX_NONE ? TEXT("reprendre les commandes") : TEXT("mettre le cap")));
+			Hint = { FString::Printf(TEXT("%s, %s  —  %s km"), *Space.GetBodyName(Aim), *Space.GetBodyKind(Aim), *FText::AsNumber(FMath::RoundToInt64(Km)).ToString()), EAct::Course, Ship->GetCourse() != INDEX_NONE ? TEXT("reprendre les commandes") : TEXT("mettre le cap") };
 		}
 	}
-	else if (Action == EPlanetAction::Driving) Hint = PlanetActions::Prompt(PlanetActions::EAct::Use, TEXT("descendre"));
-	else if (Action == EPlanetAction::Ragdoll) Hint = PlanetActions::Prompt(PlanetActions::EAct::Ragdoll, TEXT("se relever"));
-	else if (Action == EPlanetAction::Climb) Hint = PlanetActions::Prompt(PlanetActions::EAct::Crouch, TEXT("lâcher"));
-	else if (!bOrbit && NearestVehicle()) Hint = PlanetActions::Prompt(PlanetActions::EAct::Use, TEXT("monter"));
-	else if (Action == EPlanetAction::Space) Hint = Altitude * 100.0 - Planet->SpaceBase() > PlanetMoves::ZeroGAltitude
-		? FString(TEXT("Apesanteur")) : TEXT("Rentrée — ") + PlanetActions::Prompt(PlanetActions::EAct::Jump, TEXT("freiner"));
-	Hud.Update(Status, Hint);
+	else if (Action == EPlanetAction::Driving) Hint = { FString(), EAct::Use, TEXT("descendre") };
+	else if (Action == EPlanetAction::Ragdoll) Hint = { FString(), EAct::Ragdoll, TEXT("se relever") };
+	else if (Action == EPlanetAction::Climb) Hint = { FString(), EAct::Crouch, TEXT("lâcher") };
+	else if (!bOrbit && NearestVehicle()) Hint = { FString(), EAct::Use, TEXT("monter") };
+	else if (Action == EPlanetAction::Space)
+	{
+		if (Altitude * 100.0 - Planet->SpaceBase() > PlanetMoves::ZeroGAltitude) Hint = { TEXT("apesanteur") };
+		else Hint = { TEXT("rentrée"), EAct::Jump, TEXT("freiner") };
+	}
+	Hud.Update(Figure, Unit, Status, Hint);
 
+	// The help waits for the menu to be closed: behind it nobody reads it.
 	using PlanetActions::EPlace;
 	const ACharacter* Body = Cast<ACharacter>(GetOwner());
 	const bool bSwimNow = Body && Body->GetCharacterMovement()->IsSwimming();
 	const bool bRoad = Action == EPlanetAction::Driving && (!Ship || Ship->IsRoadCraft());
 	Hud.ShowHelp(Action == EPlanetAction::Driving ? (bRoad ? EPlace::Road : EPlace::Air)
 		: Action == EPlanetAction::Space ? EPlace::Space
-		: bUnderwater || Breath < 1.0 || bSwimNow ? EPlace::Water : EPlace::Foot);
+		: bUnderwater || Breath < 1.0 || bSwimNow ? EPlace::Water : EPlace::Foot, Menu.IsOpen() ? 0.f : Dt);
 
 	FString Info;
 	if (CVarInfo.GetValueOnGameThread() && Sky)

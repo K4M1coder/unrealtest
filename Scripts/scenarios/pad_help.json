@@ -1,0 +1,11 @@
+{
+ "events": [
+  { "frame": 600, "key": "Gamepad_FaceButton_Bottom", "action": "press" },
+  { "frame": 606, "key": "Gamepad_FaceButton_Bottom", "action": "release" },
+  { "frame": 1500, "key": "W", "action": "press" },
+  { "frame": 1506, "key": "W", "action": "release" }
+ ],
+ "expectations": [
+  { "interval": [30, 3000], "metric": "speed", "min": 0, "max": 5000 }
+ ]
+}

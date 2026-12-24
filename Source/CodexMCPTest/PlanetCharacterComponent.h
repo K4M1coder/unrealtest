@@ -199,6 +199,9 @@ private:
 	TObjectPtr<class UMaterialInstanceDynamic> WaterView;
 
 	FPlanetHud Hud;
+	PlanetHudModel::FGauge AirGauge, ThrustGauge;
+	/** Share of the suit's thrusters in use this frame. */
+	float SuitThrust = 0.f;
 	FPlanetMenu Menu;
 	bool bMenuConsidered = false;
 
