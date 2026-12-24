@@ -66,7 +66,8 @@ bool FPlanetChunkFarTest::RunTest(const FString&)
 	// Seen from high up, a pond smaller than the mesh must not become a ring of sand around one sunken point.
 	FPlanetShape Shape;
 	Shape.Init(1337, 10000000.0, 150000.0, 45000.0);
-	constexpr int32 Level = 4;   // 300 m between two vertices
+	for (const int32 Level : { 4, 6 })   // 300 and 80 m between two vertices
+	{
 	int32 Ground = 0, Sandy = 0;
 	FRandomStream Rng(5);
 	for (int32 k = 0; k < 60; ++k)
@@ -78,12 +79,13 @@ bool FPlanetChunkFarTest::RunTest(const FString&)
 			const FVector P = Data->Center + Data->Land.Vertices[i];
 			const FVector Dir = P.GetSafeNormal();
 			const double H = P.Size() - Shape.Radius;
-			if (H < 0.0 || Shape.Continent(Dir) * Shape.Radius / 2.2 < 60000.0 || Shape.Climate(Dir, H).TemperatureC > 14.0) continue;
+			if (Shape.Continent(Dir) * Shape.Radius / 2.2 < 60000.0 || Shape.Climate(Dir, H).TemperatureC > 14.0) continue;
 			++Ground;
 			Sandy += Data->Land.Colors[i].B > 0.4f;
 		}
 	}
-	TestTrue(FString::Printf(TEXT("%d of %d inland points are sand"), Sandy, Ground), Ground > 5000 && Sandy * 200 < Ground);
+	TestTrue(FString::Printf(TEXT("level %d: %d of %d inland points are sand"), Level, Sandy, Ground), Ground > 5000 && Sandy * 200 < Ground);
+	}
 	return true;
 }
 

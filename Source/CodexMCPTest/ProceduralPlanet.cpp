@@ -52,6 +52,7 @@
 namespace
 {
 	constexpr int32 LandQuads = 32;
+	constexpr double ThinShoreSpacing = 2000.0;
 	constexpr double CoarseSpacing = 10000.0;   // beyond 100 m between two vertices, each stands for the ground around it
 	constexpr int32 WaterQuads = 32;   // waves down to 10 m need vertices every 2-3 m
 	constexpr double SurfDepth = PlanetSurf::FadeDepth;   // the bed under the rollers is read down to here
@@ -304,6 +305,16 @@ namespace
 			return Across / Ls * ((Heights[I + 1] - Heights[I - 1]) / Ls) + Along / Ln * ((Heights[I + N] - Heights[I - N]) / Ln);
 		};
 
+		// Inland, the sand along the water is a metre or two wide: a mesh coarser than that would spread it over a whole
+		// quad, a pale halo around each pond. The ground is then looked at a little above the water.
+		const bool bThinShore = Size / LandQuads > ThinShoreSpacing;
+		auto Dry = [&](const FVector& Dir, double H)
+		{
+			if (!bThinShore) return H;
+			const double Water = Shape.WaterLevel(Dir);
+			if (H > Water + 300.0) return H;
+			return FMath::Lerp(H, Water + 300.0, FMath::SmoothStep(15000.0, 50000.0, Shape.Continent(Dir) * Shape.Radius / 2.2));
+		};
 		BuildGrid(Data->Land, LandQuads, Size * 0.04 + 200.0, 0.0, Data->Center,
 			[&](int32 i, int32 j, FVector& P, FVector& Nm, FLinearColor& C, FLinearColor& Tint)
 			{
@@ -312,8 +323,9 @@ namespace
 				Nm = FVector::CrossProduct(Pos[I + 1] - Pos[I - 1], Pos[I + N] - Pos[I - N]).GetSafeNormal();
 				if (FVector::DotProduct(Nm, Dirs[I]) < 0.0) Nm = -Nm;
 				const double Slope = FVector::DotProduct(Nm, Dirs[I]);
-				C = Shape.Weights(Dirs[I], Heights[I], Slope);
-				const EPlanetBiome Here = Shape.Biome(Dirs[I], Heights[I], C, Slope);
+				const double Seen = Dry(Dirs[I], Heights[I]);
+				C = Shape.Weights(Dirs[I], Seen, Slope);
+				const EPlanetBiome Here = Shape.Biome(Dirs[I], Seen, C, Slope);
 				Tint = Shape.Tint(Here, Dirs[I]);
 				if (bCoarse)
 				{
@@ -324,9 +336,10 @@ namespace
 					{
 						const double H = AroundHeights[k];
 						if ((H < Shape.WaterLevel(Around[k]) + 20.0) != bWet) continue;
-						const FLinearColor W = Shape.Weights(Around[k], H, Slope);
+						const double Look = Dry(Around[k], H);
+						const FLinearColor W = Shape.Weights(Around[k], Look, Slope);
 						C += W;
-						Tint += Shape.Tint(Shape.Biome(Around[k], H, W, Slope), Around[k]);
+						Tint += Shape.Tint(Shape.Biome(Around[k], Look, W, Slope), Around[k]);
 						++Count;
 					}
 					C *= 1.f / Count;

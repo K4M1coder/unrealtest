@@ -1,0 +1,156 @@
+{
+ "radius_cm": 10000000.0,
+ "detail_changes": [
+  {
+   "t": 0.078,
+   "altitude_m": 1,
+   "level": 11,
+   "plants": 117591,
+   "far_trees": 14432
+  },
+  {
+   "t": 7.24,
+   "altitude_m": 215,
+   "level": 10,
+   "plants": 382,
+   "far_trees": 14432
+  },
+  {
+   "t": 9.786,
+   "altitude_m": 432,
+   "level": 9,
+   "plants": 404,
+   "far_trees": 14432
+  },
+  {
+   "t": 12.911,
+   "altitude_m": 891,
+   "level": 8,
+   "plants": 0,
+   "far_trees": 14432
+  },
+  {
+   "t": 17.931,
+   "altitude_m": 1692,
+   "level": 7,
+   "plants": 0,
+   "far_trees": 14432
+  },
+  {
+   "t": 29.752,
+   "altitude_m": 3575,
+   "level": 6,
+   "plants": 0,
+   "far_trees": 14356
+  },
+  {
+   "t": 34.975,
+   "altitude_m": 6968,
+   "level": 5,
+   "plants": 0,
+   "far_trees": 14276
+  },
+  {
+   "t": 39.183,
+   "altitude_m": 13483,
+   "level": 4,
+   "plants": 0,
+   "far_trees": 0
+  },
+  {
+   "t": 48.536,
+   "altitude_m": 11075,
+   "level": 5,
+   "plants": 0,
+   "far_trees": 0
+  },
+  {
+   "t": 49.658,
+   "altitude_m": 5539,
+   "level": 6,
+   "plants": 0,
+   "far_trees": 0
+  },
+  {
+   "t": 51.0,
+   "altitude_m": 3056,
+   "level": 7,
+   "plants": 0,
+   "far_trees": 14381
+  },
+  {
+   "t": 56.341,
+   "altitude_m": 1499,
+   "level": 8,
+   "plants": 0,
+   "far_trees": 14474
+  },
+  {
+   "t": 61.023,
+   "altitude_m": 753,
+   "level": 9,
+   "plants": 2963,
+   "far_trees": 14474
+  },
+  {
+   "t": 63.666,
+   "altitude_m": 363,
+   "level": 10,
+   "plants": 2963,
+   "far_trees": 14474
+  },
+  {
+   "t": 65.925,
+   "altitude_m": 172,
+   "level": 11,
+   "plants": 12508,
+   "far_trees": 14474
+  }
+ ],
+ "missing_samples": 0,
+ "start_agl_m": 1,
+ "space_entry_m": 2089,
+ "climb": {
+  "seconds": 41.4,
+  "agl_m": 20202,
+  "tiles": 98,
+  "frames": 2656,
+  "median_ms": 12.3,
+  "p99_ms": 36.6,
+  "max_ms": 51.8
+ },
+ "space_exit_m": 1945,
+ "descent": {
+  "seconds": 20.9,
+  "agl_m": 15,
+  "tiles": 260,
+  "frames": 1503,
+  "median_ms": 11.8,
+  "p99_ms": 34.2,
+  "max_ms": 46.6
+ },
+ "round_trip": {
+  "frames": 5330,
+  "median_ms": 12.0,
+  "p99_ms": 35.7,
+  "max_ms": 51.8
+ },
+ "peak_agl_m": 21947,
+ "shots": [
+  "up 2 km",
+  "up 5 km",
+  "orbit",
+  "down 5 km",
+  "down 2 km",
+  "down 0.3 km",
+  "down 0.08 km",
+  "down 0.03 km",
+  "ground",
+  "foot 0",
+  "foot 1",
+  "foot 2"
+ ],
+ "detail_samples": 890,
+ "end_agl_m": 0.89,
+ "end_plants": 14504
+}

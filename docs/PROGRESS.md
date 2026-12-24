@@ -55,7 +55,7 @@ Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. 
 
 ### 2026-12-24 — T231, vue d'orbite, grands fleuves, chargement
 
-La vue de 20 km d'altitude, ajoutée au relevé `water`, montrait des hexagones de sable, des volcans identiques et des forêts grises : corrigés. Tracé des rivières en parallèle, 0,3 à 1,5 s. 132/132 essais, relevé 8316 accepté (onze vues). Le point de départ a changé. À mesurer : coût des tuiles lointaines. Piège : `test.sh` lancé après une compilation ratée teste l'ancien code ; toujours lire `Result: Succeeded` avant.
+La vue de 20 km d'altitude, ajoutée au relevé `water`, montrait des hexagones de sable, des volcans identiques et des forêts grises : corrigés. Tracé des rivières en parallèle, 0,3 à 1,5 s. 132/132 essais, relevé 8316 accepté (onze vues). Le point de départ a changé. Halos beiges des mares supprimés ensuite. Montée en orbite sans capture : pire image 51,8 ms ; les 984 ms de T195 venaient des captures (`NO_SHOTS=1` pour mesurer). Piège : `test.sh` lancé après une compilation ratée teste l'ancien code ; toujours lire `Result: Succeeded` avant.
 
 ### 2026-12-24 — T231 et T032, rives, lèvre des chutes, facettes raides
 

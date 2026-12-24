@@ -10,6 +10,12 @@ V = unreal.Vector2D
 ORBIT_KM = 20.0
 
 
+def shoot(w, command):
+    # A picture stops the game for half a second: NO_SHOTS=1 leaves only the hitches of the game itself.
+    if not os.environ.get('NO_SHOTS'):
+        unreal.SystemLibrary.execute_console_command(w, command)
+
+
 def stats(since, until=None):
     dts = sorted(dt * 1000.0 for t, dt in C.frames if t >= since and (until is None or t <= until))
     if not dts:
@@ -72,7 +78,7 @@ def scenario():
             C.save()
         peak = max(peak, agl())
         if marks and agl() >= marks[0] * 1000.0:
-            unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
+            shoot(w, 'HighResShot 1')
             shots.append('up %g km' % marks.pop(0))
         yield 0.1
     top = time.perf_counter()
@@ -84,7 +90,7 @@ def scenario():
     yield 3.0
     craft.set_course(planet.get_editor_property('systems').get_home())
     yield 2.8
-    unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
+    shoot(w, 'HighResShot 1')
     shots.append('orbit')
     yield 2.0
     C.save()
@@ -101,7 +107,7 @@ def scenario():
             sim(V(0, 0), False, True, False, False, False)
             C.save()
         if marks and agl() <= marks[0] * 1000.0:
-            unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
+            shoot(w, 'HighResShot 1')
             shots.append('down %g km' % marks.pop(0))
         yield 0.1
     low = time.perf_counter()
@@ -109,7 +115,7 @@ def scenario():
     C.results['descent'] = {'seconds': round(low - down, 1), 'agl_m': round(agl()), 'tiles': planet.get_tile_count()}
     C.results['descent'].update(stats(down, low))
     yield 6.0
-    unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
+    shoot(w, 'HighResShot 1')
     shots.append('ground')
     C.results['round_trip'] = stats(began)
     C.results['peak_agl_m'] = round(max(a for t, a in log))
@@ -130,7 +136,7 @@ def scenario():
                                        planet.ground_at(pawn.get_actor_location())) / 100, 2)
         C.results['end_plants'] = planet.get_instance_count()
         for i in range(3):
-            unreal.SystemLibrary.execute_console_command(w, 'Shot')
+            shoot(w, 'Shot')
             shots.append('foot %d' % i)
             yield 0.6
     C.save()

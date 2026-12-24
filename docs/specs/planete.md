@@ -20,7 +20,7 @@ Des planètes et des lunes crédibles par leur taille et leur environnement, tou
   la végétation y remonte et seul le sommet reste de lave nue.
 - Conifères sur la roche : seulement sous 21 °C et hors des climats arides.
 - Vu de loin (plus de 100 m entre deux points du maillage), chaque point montre l'aspect moyen du sol autour de lui : pas de
-  mare isolée en polygone de sable. Les forêts y ont la couleur des cimes.
+  mare isolée en polygone de sable, ni de halo de sable au bord des eaux intérieures dès 20 m entre deux points. Les forêts y ont la couleur des cimes.
 - Point de départ : terre ferme, prairie, à 3 km au moins de la mer, sol dégagé sur 60 m, **de 10 à 25 °C**. Si
   rien ne convient, on renonce d'abord au sol dégagé (la forêt est alors admise), puis au climat, puis à la distance.
 
