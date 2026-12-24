@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**177 / 252 tâches vérifiées.**
+**178 / 252 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -13,7 +13,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M2 | Déplacements (Apex, escalade, plongée) | 15 / 31 |
 | M3 | Véhicules, orbite et EVA | 9 / 13 |
 | M4 | Richesse des environnements | 39 / 47 |
-| M5 | Rendu photoréaliste | 7 / 18 |
+| M5 | Rendu photoréaliste | 8 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
@@ -192,7 +192,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T073 · Orbite : planète lisible et atmosphère en EVA — A5
 - [x] T078 · Eau transparente à turbidité variable — G8
 - [ ] T123 · Prises de vue rejouables (Sequencer, Movie Render Queue) pour le contrôle visuel — F12, A7
-- [~] T154 · Caustiques près de la surface (terme dans le matériau du terrain, mesuré) — A6, A8 (après T034) **[claude]**
+- [x] T154 · Caustiques près de la surface (terme dans le matériau du terrain, mesuré) — A6, A8 (après T034)
 - [ ] T155 · Cheveux qui flottent visibles sous l’eau : les mèches ne sont pas dans la profondeur, la passe les efface (cartes rigides en attendant) — A5
 - [x] T156 · La pellicule mouillée recouvre les particules de pluie et de neige (matériau gris, erreurs en boucle) — A8
 - [~] T198 · Blocage rare de la carte graphique au demarrage du paquet (DXGI_ERROR_DEVICE_HUNG, GPUSkinCache, image 1) : 1 lancement sur 12 le 20/12, pilote Intel 32.0.101.8805 ; a reproduire en serie — E15, E5 **[claude]**

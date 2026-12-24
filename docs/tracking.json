@@ -2443,7 +2443,7 @@
    "id": "T154",
    "milestone": "M5",
    "title": "Caustiques près de la surface (terme dans le matériau du terrain, mesuré)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A6",
@@ -2452,9 +2452,10 @@
    "depends": [
     "T034"
    ],
-   "proof": "",
+   "proof": "docs/preuves/T154.md : photos avant et après sur trois lieux, 161 essais sur 161, environ 0,2 ms",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "ac1acc69f9bd2d70ff95a0cc7c23a70426089579"
   },
   {
    "id": "T155",
