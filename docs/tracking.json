@@ -3695,7 +3695,7 @@
    "id": "T233",
    "milestone": "M4",
    "title": "Rivage : berges anguleuses du chenal des rivieres au bord de mer et rochers semes trop regulierement sur la plage (releve water 6252, vue shore)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A5",
@@ -3703,9 +3703,10 @@
     "B11"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T233.md : marche de 284 cm a la cote avant, moins de 5 cm apres (essai), pierres en champs, vues 6252 et 16076, 136/136",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "c608c06610356a4823997d67739317498a15012a"
   },
   {
    "id": "T234",
