@@ -1052,16 +1052,17 @@
    "id": "T064",
    "milestone": "M7",
    "title": "Végétation écartée par le joueur et les véhicules (WPO)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "G4",
     "B5"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T064.md, revision 54053b7 : films prairie (coureur, voiture lente) et foret, 148 essais, 0,3 ms GPU au pire. Reserve : branche basse franchement traversee non prouvee, G4 reste a 2",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "54053b77d37f68e36d228a0d15589e248f916987"
   },
   {
    "id": "T065",

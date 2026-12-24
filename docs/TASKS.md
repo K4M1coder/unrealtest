@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**157 / 234 tâches vérifiées.**
+**158 / 234 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 21 / 29 |
 | M5 | Rendu photoréaliste | 7 / 18 |
 | M6 | Performance et finition | 11 / 18 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 49 / 58 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 | M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 9 |
 
@@ -206,7 +206,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T061 · Océan Gerstner : vagues, écume, reflets, vent ; même fonction pour la flottaison — G1, A5
 - [ ] T062 · Sillages, éclaboussures et ondes autour du personnage et des objets — G2, B8
 - [x] T063 · Traces dans la neige et le sable (cible de rendu locale) — G3
-- [~] T064 · Végétation écartée par le joueur et les véhicules (WPO) — G4, B5 **[claude]**
+- [x] T064 · Végétation écartée par le joueur et les véhicules (WPO) — G4, B5
 - [x] T065 · Fauchage des plantes et dégâts aux arbres — G5
 - [x] T066 · Rochers et falaises destructibles en Geometry Collections — G6
 - [x] T074 · Cheveux longs simulés et vent commun sur la végétation — C14, G4
