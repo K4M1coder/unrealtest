@@ -287,7 +287,7 @@ void UPlanetSitesComponent::Seep(const FVector& LocalView)
 	Around = PlanetUnderground::FAround();
 	const AProceduralPlanet* World = Cast<AProceduralPlanet>(GetOwner());
 	if (!World || !GetWorld()) return;
-	const double Forced = CVarCaveSoak.GetValueOnGameThread(), Time = GetWorld()->GetTimeSeconds();
+	const double SoakAsked = CVarCaveSoak.GetValueOnGameThread(), Time = GetWorld()->GetTimeSeconds();
 	const FPlanetShape& Shape = Atlas->GetShape();
 	const FVector Dir = LocalView.GetSafeNormal();
 	const double Height = LocalView.Size() - Shape.Radius;
@@ -296,7 +296,7 @@ void UPlanetSitesComponent::Seep(const FVector& LocalView)
 		UPrimitiveComponent* Rock = S.Rock.Get();
 		if (!Rock) continue;
 		if (World->SkyView.IsValid()) S.Soak = PlanetUnderground::StepSoak(S.Soak, World->SkyView->Shown().Rain, World->SkyView->Air().TemperatureC, GetWorld()->GetDeltaSeconds());
-		const double Soak = Forced >= 0.0 ? FMath::Min(Forced, 1.0) : S.Soak;
+		const double Soak = SoakAsked >= 0.0 ? FMath::Min(SoakAsked, 1.0) : S.Soak;
 		if (FMath::Abs(Soak - S.SoakShown) > 0.01)
 		{
 			S.SoakShown = Soak;
