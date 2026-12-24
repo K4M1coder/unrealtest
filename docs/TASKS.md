@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**175 / 251 tâches vérifiées.**
+**176 / 251 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
 | M2 | Déplacements (Apex, escalade, plongée) | 15 / 31 |
 | M3 | Véhicules, orbite et EVA | 9 / 13 |
-| M4 | Richesse des environnements | 37 / 46 |
+| M4 | Richesse des environnements | 38 / 46 |
 | M5 | Rendu photoréaliste | 7 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
@@ -174,7 +174,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T248 · Planète océan : boules blanches alignées à l'horizon (embruns des rouleaux) et coin d'écume carré — A5
 - [x] T249 · Planète désertique : poussière en blocs carrés et plaques bleues luisantes sur le sable sec — B8
 - [x] T250 · Arrivée sur un monde : ne jamais apparaître dans un véhicule posé là (bateau sur l'herbe) — A7
-- [~] T251 · Rivage filmé : vagues, écume et profondeur crédibles en mouvement, vues de 3, 30 et 150 m — A5, G1 **[claude]**
+- [x] T251 · Rivage filmé : vagues, écume et profondeur crédibles en mouvement, vues de 3, 30 et 150 m — A5, G1
 
 ## M5 — Rendu photoréaliste
 

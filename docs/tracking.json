@@ -3975,16 +3975,17 @@
    "id": "T251",
    "milestone": "M4",
    "title": "Rivage filmé : vagues, écume et profondeur crédibles en mouvement, vues de 3, 30 et 150 m",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A5",
     "G1"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T251.md, 160/160 essais, deux rivages filmés avant et après",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "6eb864f33203ac5512f92cb69d77a07b67b0b530"
   }
  ],
  "criteria": [
