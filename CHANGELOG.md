@@ -30,6 +30,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 - L’écume près des chutes ne forme plus un panneau blanc uni, et la rivière n’est plus plus large que la nappe qui tombe.
 - Plus de conifères sur les rochers des déserts.
 - Les falaises lointaines ne se couvrent plus de triangles, et l’eau d’un lac ne change plus de couleur le long d’une ligne.
+- Au large, de petites crêtes blanches remplacent les plaques d’écume ; les lacs abrités n’en portent plus.
 - L’écume des hauts-fonds ne dessine plus de courbes de niveau ; les rivières s’évasent en arrivant à la mer.
 - Le sable reste au bord de la mer : les rives des lacs et des rivières sont herbeuses.
 - Textures moins étirées sur les facettes raides des parois.

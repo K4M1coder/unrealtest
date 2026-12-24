@@ -288,7 +288,16 @@ gf = gf * gf * (3.0 - 2.0 * gf);
 float gust = lerp(lerp(lerp(H3(gc), H3(gc + float3(1,0,0)), gf.x), lerp(H3(gc + float3(0,1,0)), H3(gc + float3(1,1,0)), gf.x), gf.y),
                   lerp(lerp(H3(gc + float3(0,0,1)), H3(gc + float3(1,0,1)), gf.x), lerp(H3(gc + float3(0,1,1)), H3(gc + float3(1,1,1)), gf.x), gf.y), gf.z);
 #undef H3
-float caps = lerp(saturate((height - 42.0) / 22.0), saturate((gust - 0.68) * 7.0), saturate((dist - 4000.0) / 6000.0));
+// Inside a gust, single crests of a few metres, and only where the swell is open: a sheltered lake stays bare.
+float3 bq = P / 520.0 + t * float3(0.10, -0.07, 0.05);
+float3 bc = floor(bq), bf = frac(bq);
+bf = bf * bf * (3.0 - 2.0 * bf);
+#define H3(v) (float(Ripple.Hash(asuint(int3(v))).x >> 8u) / 16777215.0)
+float crestlet = lerp(lerp(lerp(H3(bc), H3(bc + float3(1,0,0)), bf.x), lerp(H3(bc + float3(0,1,0)), H3(bc + float3(1,1,0)), bf.x), bf.y),
+                      lerp(lerp(H3(bc + float3(0,0,1)), H3(bc + float3(1,0,1)), bf.x), lerp(H3(bc + float3(0,1,1)), H3(bc + float3(1,1,1)), bf.x), bf.y), bf.z);
+#undef H3
+float farCaps = saturate((gust - 0.45) * 3.0) * saturate((crestlet - 0.72) * 8.0) * smoothstep(0.45, 0.8, openness);
+float caps = lerp(saturate((height - 42.0) / 22.0), farCaps, saturate((dist - 4000.0) / 6000.0));
 foam = max(foam, caps * saturate(breakup * 1.6) * saturate(1.0 - dist / 40000.0));
 foam = max(foam, RingFoam * saturate(0.55 + breakup));
 // Streaks of foam where the current runs fast.

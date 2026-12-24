@@ -3677,16 +3677,17 @@
    "id": "T232",
    "milestone": "M4",
    "title": "Falaises lointaines en dents de scie : aretes en zigzag des tuiles grossieres sur les parois raides (vu sur la rive du lac, releve water 20832)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A7",
     "B1"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T232.md : avant/après au même lieu (relevés 33548 et 7068), marche de couleur 0,300 en 1 cm avant, essai réussi après, 132/132 ; coût GPU non mesuré",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "86e2bf43d2d31a126975d646620484686f93588d"
   }
  ],
  "criteria": [

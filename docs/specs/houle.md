@@ -8,6 +8,7 @@ La mer est calme dans les lacs et les rivières, agitée au large, et la plus fo
 ## Règles
 - Chaque lieu a une **exposition** de 0 à 1, fonction pure de la graine : distance à la côte (approchée par le champ
   `Continent`, négatif en mer), profondeur, et nature du plan d'eau (lac, rivière, marais : près de 0).
+- Les moutons suivent l'exposition, de près comme de loin : aucun sur un lac abrité.
 - La hauteur des vagues croît avec l'exposition, sans jamais décroître quand on s'éloigne ou que le fond descend ; elle
   est maximale sur les abysses et les sillons, et reste sous `0,78 × profondeur`.
 - Proposition à régler : lac ≤ 10 cm crête à creux, côte 30 à 80 cm, large 1,5 m, abysses 3 m par vent établi.
