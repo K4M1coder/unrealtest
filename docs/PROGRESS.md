@@ -16,7 +16,7 @@ embruns), T249 (sol sec qui ne luit plus), T250 (véhicules jamais posés sur le
 mouvement), T252 (sol sans motif répété ni plaque). T154 et T254 (lumière sous l'eau, ciel vu d'en dessous), T253
 (roche et neige). A1 et A6 à 3. T255 à T257 (grottes sans pluie, sombres, humides selon le lieu et la
 météo, sans vent ; ruisseau et cascade dans certaines), dans le paquet aussi, comme T046. T258 (formes des grottes, brouillard) aussi.
-T259 (cheveux opaques sous la pluie, `docs/preuves/T259.md`) et T260 (brume de pluie sur tout le ciel), **pas encore dans le paquet**. **Suite** : les autres critères de L5. A2 à 3.
+T259 (cheveux opaques sous la pluie, `docs/preuves/T259.md`) et T260 (brume de pluie sur tout le ciel) : dans le paquet du 24 à 21 h 21 (168 essais, deux scénarios réussis, 0 erreur). **Suite** : les autres critères de L5. A2 à 3.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin. Une DEMANDE d'un autre agent passe avant
 notre créneau suivant (R119) : prendre les créneaux avec `Scripts/agent/slot.py`.
 
@@ -77,7 +77,7 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 ### 2026-12-24 — Cheveux sous la pluie (T259)
 
 - Demande D168, règle R123. Le film d'eau de la tête était dessiné par-dessus les cheveux : il passe avant eux. Liseré blanc ôté aussi.
-  Preuve `docs/preuves/T259.md`, 168 sur 168. Paquet à refaire.
+  Preuve `docs/preuves/T259.md`, 168 sur 168.
 
 ### 2026-12-24 — Formes des grottes et brouillard (T258)
 
