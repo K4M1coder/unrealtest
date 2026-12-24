@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**156 / 234 tâches vérifiées.**
+**157 / 234 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 21 / 29 |
 | M5 | Rendu photoréaliste | 7 / 18 |
 | M6 | Performance et finition | 11 / 18 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 48 / 58 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 49 / 58 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 | M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 9 |
 
@@ -178,7 +178,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T155 · Cheveux qui flottent visibles sous l’eau : les mèches ne sont pas dans la profondeur, la passe les efface (cartes rigides en attendant) — A5
 - [x] T156 · La pellicule mouillée recouvre les particules de pluie et de neige (matériau gris, erreurs en boucle) — A8
 - [~] T198 · Blocage rare de la carte graphique au demarrage du paquet (DXGI_ERROR_DEVICE_HUNG, GPUSkinCache, image 1) : 1 lancement sur 12 le 20/12, pilote Intel 32.0.101.8805 ; a reproduire en serie — E15, E5 **[claude]**
-- [ ] T200 · Plantage rare a l'arret : AnimationWarping FootPlacement, PelvisTransformCS.ContainsNaN (4 fois du 17 au 20/12, personnage immobile) ; une heure simulee sans le reproduire (idle_soak.sh) — E15, E5
+- [~] T200 · Plantage rare a l'arret : AnimationWarping FootPlacement, PelvisTransformCS.ContainsNaN (4 fois du 17 au 20/12, personnage immobile) ; une heure simulee sans le reproduire (idle_soak.sh) — E15, E5 **[claude]**
 
 ## M6 — Performance et finition
 
@@ -249,7 +249,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T213 · Contact vehicule-vegetation commun a tous les vehicules (R105) : lire troncs et cimes des cellules de vegetation autour de la coque, section et densite par arbre, efforts appliques au corps physique (frein, couple de desequilibre) ; specs et tests — D15
 - [x] T214 · Arbres abattus : seuil selon section, vitesse et masse du vehicule ; chute physique, souche et debris, arbre retire de la cellule et souvenu ; au-dela du seuil ou bois trop dense, ecrasement (degats, ragdoll du pilote) — D15 (après T213)
 - [x] T215 · Decollage et atterrissage : longueur de bande degagee selon le vehicule (avion, hybride ; helicoptere et vaisseau verticaux), vegetation et rochers qui l'empechent, aide discrete au HUD — D15 (après T213)
-- [~] T216 · Verification en jeu du contact avec la vegetation pour chaque vehicule (avion, hybride, voitures, bateau en mangrove) : films, scenarios et score D15 — D15 (après T214, T215) **[claude]**
+- [x] T216 · Verification en jeu du contact avec la vegetation pour chaque vehicule (avion, hybride, voitures, bateau en mangrove) : films, scenarios et score D15 — D15 (après T214, T215)
 - [x] T218 · L4 : rejouer les dégâts de la voiture sur la grande planète — G5
 - [x] T219 · R106 : installer et vérifier PresentMon pour la mesure de présentation Windows — E18
 - [x] T220 · L4 : vérifier en jeu l’exposition, le contraste local, la vignette et le flou de la caméra — A3

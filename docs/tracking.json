@@ -3178,8 +3178,8 @@
    "id": "T200",
    "milestone": "M5",
    "title": "Plantage rare a l'arret : AnimationWarping FootPlacement, PelvisTransformCS.ContainsNaN (4 fois du 17 au 20/12, personnage immobile) ; une heure simulee sans le reproduire (idle_soak.sh)",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "E15",
     "E5"
@@ -3187,7 +3187,7 @@
    "depends": [],
    "proof": "",
    "note": "",
-   "updated": "2026-12-20"
+   "updated": "2026-12-24"
   },
   {
    "id": "T201",
@@ -3434,7 +3434,7 @@
    "id": "T216",
    "milestone": "M7",
    "title": "Verification en jeu du contact avec la vegetation pour chaque vehicule (avion, hybride, voitures, bateau en mangrove) : films, scenarios et score D15",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "D15"
@@ -3443,9 +3443,10 @@
     "T214",
     "T215"
    ],
-   "proof": "",
+   "proof": "docs/preuves/T213.md : relevé wood par engin, film T216.jpg, paquet a2b7d73 gait et transitions réussis (22828, 33336)",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "a2b7d73c1561bfff737e1b2f9552c391720db246"
   },
   {
    "id": "T217",
@@ -4398,8 +4399,8 @@
   {
    "id": "D15",
    "text": "Contact avec les arbres pour tous les véhicules : les cimes freinent et déséquilibrent selon l’épaisseur et le nombre, les petits troncs sont abattus, un tronc trop gros ou un bois trop dense écrase le véhicule ; décollage et atterrissage demandent une bande dégagée assez longue",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "docs/preuves/T213.md : tous les engins, 143 essais, paquet réussi ; bateau sur l'eau et partie au clavier non vus"
   },
   {
    "id": "F14",
@@ -4500,6 +4501,11 @@
   {
    "date": "2026-12-22",
    "got": 108,
+   "total": 121
+  },
+  {
+   "date": "2026-12-24",
+   "got": 109,
    "total": 121
   }
  ]

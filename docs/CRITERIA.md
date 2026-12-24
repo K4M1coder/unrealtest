@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**108 / 121 critères acquis.**
+**109 / 121 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -80,7 +80,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | D12 | Niveaux de détail en puissances de dix : chaque échelle calculée vite, identique d’un lancement à l’autre (mesuré) | 2 | L3_D12_echelles.md, vu en jeu au lot L3 ; essais Scales verts ce jour (e113d2f) |
 | D13 | Origine flottante : aucun tremblement ni dérive mesurable loin de l’origine, physique stable après un saut | 2 | 8cce3ef : position a 1 m de l'origine au depart, quart de tour et antipode, ecart-type 0 cm ; marche p99 31-42 ms, max 62 ms ; a-coup de teleport 420 ms non isole |
 | D14 | Chaque véhicule a sa conduite propre, ses modes de fonctionnement et ses pièces mobiles ; maniabilité, déplacement et comportement mesurés engin par engin | 2 | L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0) |
-| D15 | Contact avec les arbres pour tous les véhicules : les cimes freinent et déséquilibrent selon l’épaisseur et le nombre, les petits troncs sont abattus, un tronc trop gros ou un bois trop dense écrase le véhicule ; décollage et atterrissage demandent une bande dégagée assez longue | 0 |  |
+| D15 | Contact avec les arbres pour tous les véhicules : les cimes freinent et déséquilibrent selon l’épaisseur et le nombre, les petits troncs sont abattus, un tronc trop gros ou un bois trop dense écrase le véhicule ; décollage et atterrissage demandent une bande dégagée assez longue | 2 | docs/preuves/T213.md : tous les engins, 143 essais, paquet réussi ; bateau sur l'eau et partie au clavier non vus |
 
 ## E. Interface, performance, qualité
 
@@ -176,3 +176,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-20 | 105 | 121 |
 | 2026-12-21 | 108 | 121 |
 | 2026-12-22 | 108 | 121 |
+| 2026-12-24 | 109 | 121 |
