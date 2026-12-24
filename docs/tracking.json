@@ -3930,43 +3930,46 @@
    "id": "T248",
    "milestone": "M4",
    "title": "Planète océan : boules blanches alignées à l'horizon (embruns des rouleaux) et coin d'écume carré",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A5"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T248.md ; 160 essais sur 160, e910131",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "e9101312ed851cc886b9898bd81a8cda9448d236"
   },
   {
    "id": "T249",
    "milestone": "M4",
    "title": "Planète désertique : poussière en blocs carrés et plaques bleues luisantes sur le sable sec",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "B8"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T248.md ; 160 essais sur 160, e910131",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "e9101312ed851cc886b9898bd81a8cda9448d236"
   },
   {
    "id": "T250",
    "milestone": "M4",
    "title": "Arrivée sur un monde : ne jamais apparaître dans un véhicule posé là (bateau sur l'herbe)",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "A7"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T248.md ; 160 essais sur 160, e910131",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "e9101312ed851cc886b9898bd81a8cda9448d236"
   }
  ],
  "criteria": [
