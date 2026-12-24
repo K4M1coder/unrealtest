@@ -40,6 +40,13 @@ def scenario():
                  'temperature_c': round(planet.temperature_at(p), 1), 'water_m': round(planet.water_level_at(p) / 100.0, 1)}
         unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
         yield 1.5
+        # SWEEP="a 1|b 2,a 3": the same view after each set of commands, eight seconds for the eye to settle (T262).
+        for order in filter(None, os.environ.get('SWEEP', '').split(',')):
+            for text in order.split('|'):
+                unreal.SystemLibrary.execute_console_command(w, text)
+            yield 8.0
+            unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')
+            yield 1.5
         if os.environ.get('CLOSE'):
             # The ground at 1 m (A8 sand grain, wet sand): from 1.2 m, looking 50 degrees down, toward the water if any.
             planes = [v for v in planet.get_vehicle_pawns() if v and isinstance(v, unreal.PlanetCraft) and v.get_editor_property('kind').name == 'PLANE']

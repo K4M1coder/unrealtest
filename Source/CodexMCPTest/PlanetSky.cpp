@@ -20,6 +20,7 @@ namespace
 	TAutoConsoleVariable<float> CVarSnowExposure(TEXT("planet.SnowExposure"), 0.4f, TEXT("How far the exposure opens over a snowy country, in stops."));
 	TAutoConsoleVariable<float> CVarSnowMeter(TEXT("planet.SnowMeter"), 0.9f, TEXT("Brightest the meter goes by over a snowy country (the map: 2.5)."));
 	TAutoConsoleVariable<float> CVarShadeMeter(TEXT("planet.ShadeMeter"), -3.5f, TEXT("Darkest the meter goes by near the ground by day (the map, for night and space: -2)."));
+	TAutoConsoleVariable<float> CVarSnowShade(TEXT("planet.SnowShade"), -1.f, TEXT("Darkest the meter goes by near the ground by day where snow lies: it lights the undergrowth from below."));
 	TAutoConsoleVariable<float> CVarSnowCover(TEXT("planet.SnowCover"), -1.f, TEXT("Settled snow, 0 to 1; -1 follows the weather."));
 	TAutoConsoleVariable<float> CVarRelief(TEXT("planet.Relief"), 1.f, TEXT("Relief traced in the ground texture near the camera, 0 none to 1 full."), ECVF_Scalability);
 	// The cloud material of the map was tuned for a 180 m layer; these fit a planet of 100 km or more.
@@ -158,12 +159,14 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, const
 	Grade->BlendWeight = FMath::Max(Closed, Night);
 	Grade->Settings.AutoExposureBias = FMath::Lerp(0.3f, 0.65f, Night);
 	White = FMath::Lerp(White, FMath::Clamp(FMath::Max(WhiteGround, FMath::SmoothStep(0.4f, 0.8f, Soil.Snow)), 0.f, 1.f), Blend);
+	SnowSeen = FMath::Lerp(SnowSeen, FMath::Clamp(FMath::Max3(WhiteGround, SnowInGround, Soil.Snow), 0.f, 1.f), Blend);
 	// Not Ground, which goes by the altitude above the sea: a mountain wood would be left in the dark.
 	Close = FMath::Lerp(Close, AtGround, Blend);
 	const float Day = Close * (Sun ? 1.f - FMath::SmoothStep(0.0f, 0.18f, float(Sun->GetForwardVector().Z)) : 1.f);
 	Meter->BlendWeight = Day > 0.01f ? 1.f : 0.f;
 	// The undergrowth lies below the limit that keeps the night dark: by day, let the eye open further.
-	Meter->Settings.AutoExposureMinBrightness = FMath::Lerp(-2.f, CVarShadeMeter.GetValueOnGameThread(), Day);
+	Meter->Settings.AutoExposureMinBrightness = FMath::Lerp(-2.f, DarkestMeter(CVarShadeMeter.GetValueOnGameThread(),
+		CVarSnowShade.GetValueOnGameThread(), SnowSeen), Day);
 	Meter->Settings.AutoExposureBias = Grade->BlendWeight * Grade->Settings.AutoExposureBias + CVarSnowExposure.GetValueOnGameThread() * White * Day;
 	// Snow that fills the picture would close the meter down: there is a limit to what it goes by.
 	Meter->Settings.AutoExposureMaxBrightness = FMath::Lerp(2.5f, CVarSnowMeter.GetValueOnGameThread(), White * Day);

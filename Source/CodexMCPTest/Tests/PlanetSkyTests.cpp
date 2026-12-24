@@ -54,6 +54,9 @@ bool FPlanetFogTest::RunTest(const FString&)
 			Last = Next;
 		}
 	}
+	TestEqual(TEXT("no snow: the eye opens to the undergrowth"), UPlanetSky::DarkestMeter(-3.5f, -1.f, 0.f), -3.5f);
+	TestEqual(TEXT("snow on the ground lights the undergrowth"), UPlanetSky::DarkestMeter(-3.5f, -1.f, 0.6f), -1.f);
+	TestEqual(TEXT("snow never opens the eye further"), UPlanetSky::DarkestMeter(-0.5f, -1.f, 1.f), -0.5f);
 	TestEqual(TEXT("whole near the ground"), PlanetFog::Share({ 200.0, 200.0 }), 1.0);
 	TestTrue(TEXT("gone before it is given up"), PlanetFog::Share({ 29900.0, 29900.0 }) < 0.001);
 	return true;

@@ -1370,7 +1370,8 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	Around.GroundHeight = Planet->GroundAt(Eye);
 	const FVector Below = Planet->DirectionAt(Eye);
 	const FPlanetShape& Shape = Planet->GetShape();
-	Around.Biome = Shape.Biome(Below, Around.GroundHeight, Shape.Weights(Below, Around.GroundHeight, 1.0));
+	const FLinearColor Matter = Shape.Weights(Below, Around.GroundHeight, 1.0);
+	Around.Biome = Shape.Biome(Below, Around.GroundHeight, Matter);
 	if (Planet->Sites)
 	{
 		Around.Outside = float(Planet->Sites->GetAround().Outside);
@@ -1398,6 +1399,7 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	const float Height = Around.Altitude - FMath::Max(0.f, Around.GroundHeight);
 	Sky->SunShare = Planet->Systems ? Planet->Systems->GetSunShare() : 1.f;
 	Sky->WhiteGround = Around.Biome == EPlanetBiome::Snow || Around.Biome == EPlanetBiome::Glacier ? 1.f : 0.f;
+	Sky->SnowInGround = Matter.A;
 	// Under the ground the eye stays with the dark: the meter does not open as it does under trees.
 	const float DayIn = Planet->Sites ? float(Planet->Sites->GetDaylight()) : 1.f;
 	Sky->AtGround = bEyeUnder ? 0.f : DayIn * (1.f - FMath::SmoothStep(20000.f, 200000.f, Height));

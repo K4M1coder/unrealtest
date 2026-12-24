@@ -17,7 +17,8 @@ mouvement), T252 (sol sans motif répété ni plaque). T154 et T254 (lumière so
 (roche et neige). A1 et A6 à 3. T255 à T257 (grottes sans pluie, sombres, humides selon le lieu et la
 météo, sans vent ; ruisseau et cascade dans certaines), dans le paquet aussi, comme T046. T258 (formes des grottes, brouillard) aussi.
 T259 (cheveux opaques sous la pluie, `docs/preuves/T259.md`) et T260 (brume de pluie sur tout le ciel) : dans le paquet du 24 à 21 h 21 (168 essais, deux scénarios réussis, 0 erreur).
-T261 (couleur de l'herbe, `docs/preuves/T261.md`), pas encore dans le paquet. À revoir : forêt de montagne enneigée trop claire à midi. **Suite** : les autres critères de L5. A2 à 3.
+T261 (couleur de l'herbe, `docs/preuves/T261.md`), pas encore dans le paquet. T262 (sous-bois enneigé, ciel de jour) et T263 (cheveux devant poussière, neige
+soufflée, fumée) : faites, pas encore dans le paquet. **Suite** : les autres critères de L5. A2 à 3.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin. Une DEMANDE d'un autre agent passe avant
 notre créneau suivant (R119) : prendre les créneaux avec `Scripts/agent/slot.py`.
 
@@ -69,6 +70,12 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - (Réglé le 19/12 : voiture de sport validée par le titulaire, T180 close ; TerrainDesigner déclaré 5.9.)
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
+
+### 2026-12-24 — Cheveux, suite, et exposition sous la neige (T263, T262)
+
+- T259 était incomplet : toute surface transparente derrière la tête effaçait encore les cheveux. Le moteur remplaçait la profondeur par celle de l'eau, faite sans
+  eux ; trois réglages, eau inchangée. Preuve `docs/preuves/T263.md`.
+- Forêt enneigée à midi délavée : l'œil s'ouvre moins dès que la neige tient. Bleu du ciel ramené à celui de la Terre. Preuve `docs/preuves/T262.md`. 168 sur 168.
 
 ### 2026-12-24 — Couleur de l'herbe (T261)
 

@@ -55,6 +55,9 @@ bool FPlanetAirThickTest::RunTest(const FString&)
 	TestTrue(TEXT("the haze stretches as much"), FMath::IsNearlyEqual(Thick.MieScaleKm, 0.06 * 5.0, 1.e-9));
 	TestTrue(TEXT("the sky goes high enough not to cut the air off"), Thick.HeightKm >= 8.0 * 0.6 - 1.e-9);
 	TestTrue(TEXT("same ground"), FMath::IsNearlyEqual(Thick.BottomKm, Map.BottomKm, 1.e-12));
+	const PlanetAir::FAir Full = PlanetAir::Earthly(Thick, 1.0);
+	TestTrue(TEXT("as deep a blue as the Earth's"), FMath::IsNearlyEqual(Full.Rayleigh * Full.RayleighScaleKm, PlanetAir::EarthBlueDepth, 1.e-9));
+	TestTrue(TEXT("spread over the same height, with the same haze"), Full.RayleighScaleKm == Thick.RayleighScaleKm && Full.Mie == Thick.Mie);
 	const PlanetAir::FAir Same = PlanetAir::Thickened(Map, 0.05);
 	TestTrue(TEXT("never thinner than the map's"), FMath::IsNearlyEqual(Same.RayleighScaleKm, 0.12, 1.e-9));
 	return true;

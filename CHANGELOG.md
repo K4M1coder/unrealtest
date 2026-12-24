@@ -46,7 +46,8 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   les jetons GitLab sont reconnus ; `finish` ne lance la vérification qu’une fois.
 
 ### Corrigé
-- Sous la pluie, la tête ne se voit plus à travers les cheveux, et le visage n’a plus de liseré blanc.
+- Les cheveux ne disparaissent plus devant la pluie, la poussière, la neige soufflée ou la fumée, et le visage n’a plus de liseré blanc.
+- À midi, les forêts enneigées ne sont plus délavées, et le ciel de jour a un bleu plus naturel.
 - Sous la pluie, le ciel est clair et couvert et les arbres s’estompent au loin ; ils ne s’y découpent plus en blanc.
 - L’herbe a des verts et des blonds naturels, en taches, au lieu d’un vert-jaune uniforme ; les hauts plateaux ressemblent à une toundra.
 - L’écume près des chutes ne forme plus un panneau blanc uni, et la rivière n’est plus plus large que la nappe qui tombe.

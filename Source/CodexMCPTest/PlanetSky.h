@@ -70,6 +70,11 @@ public:
 	float SunShare = 1.f;
 	/** How much of the ground around is white, 0 to 1 (the snow the weather laid is added to it). */
 	float WhiteGround = 0.f;
+	/** Snow in the ground material where the viewer stands, 0 to 1: a snowy wood is no snowy country, yet it is no dark undergrowth (T262). */
+	float SnowInGround = 0.f;
+	/** Darkest the meter goes by near the ground by day: Shade under bare trees, Snow where the ground is white. A tenth of snow already
+	 *  whitens half the ground. */
+	static float DarkestMeter(float Shade, float Snow, float Whiteness) { return FMath::Lerp(Shade, FMath::Max(Shade, Snow), FMath::SmoothStep(0.f, 0.12f, Whiteness)); }
 	/** 1 with the ground at hand and the eye in the air, whatever the altitude; 0 high above it or under water. */
 	float AtGround = 0.f;
 	/** Where the mist begins, cm from the viewer: none of it in a cave (PlanetUnderground). */
@@ -122,6 +127,7 @@ private:
 	UPROPERTY()
 	TObjectPtr<class UPostProcessComponent> Meter;
 	float White = 0.f;
+	float SnowSeen = 0.f;
 	float Close = 0.f;
 
 	UPROPERTY()

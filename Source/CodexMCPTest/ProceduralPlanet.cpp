@@ -984,9 +984,10 @@ void AProceduralPlanet::SinkAtmosphereGround()
 		}
 		// The air reaches at least where space begins: under it the sky stays blue around the clouds.
 		const double SpaceStart = SpaceBase() + PlanetMoves::SpaceAltitude;
-		const PlanetAir::FAir Fit = PlanetAir::Thickened(
+		// Half the air of the Earth left the sky of noon navy blue, black in the mountains (T262).
+		const PlanetAir::FAir Fit = PlanetAir::Earthly(PlanetAir::Thickened(
 			PlanetAir::Fitted(MapAir.GetValue(), Radius / 100000.0, FMath::Max(double(AtmosphereHeight), SpaceStart) / 100000.0),
-			SpaceStart / 300000.0);
+			SpaceStart / 300000.0), MapRayleigh.B);
 		const PlanetAir::FAir Deep = PlanetAir::Sunk(Fit, (Radius - Shape.OceanDepth - 1000.0) / 100000.0);
 		Sky->SetBottomRadius(float(Deep.BottomKm));
 		Sky->SetAtmosphereHeight(float(Deep.HeightKm));

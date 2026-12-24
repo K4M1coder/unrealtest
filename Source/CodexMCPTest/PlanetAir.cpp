@@ -34,6 +34,14 @@ PlanetAir::FAir PlanetAir::Thickened(const FAir& Air, double ScaleKm)
 	return Out;
 }
 
+PlanetAir::FAir PlanetAir::Earthly(const FAir& Air, double Blue)
+{
+	FAir Out = Air;
+	const double Depth = Air.Rayleigh * Air.RayleighScaleKm * Blue;
+	if (Depth > 1.e-9) Out.Rayleigh *= EarthBlueDepth / Depth;
+	return Out;
+}
+
 PlanetAir::FHue PlanetAir::HueOf(PlanetSystem::EKind Kind, double AirShare)
 {
 	using PlanetSystem::EKind;

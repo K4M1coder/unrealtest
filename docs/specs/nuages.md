@@ -39,6 +39,7 @@ Réglages d'essai : `planet.CloudsMiddle`, `planet.CloudsHigh` (0 à 1, -1 suit 
 - Étant donné un ciel clair, quand on lève les yeux, alors on distingue des cumulus et des cirrus à des hauteurs différentes.
 - Étant donné une montée vers l'espace, alors on traverse trois étages, avec du ciel libre entre eux.
 - Étant donné la pluie, alors l'étage moyen est presque fermé.
+- De jour, le bleu du ciel a l'épaisseur de celui de la Terre (`PlanetAir::Earthly`, T262, testé) : pas de trou noir entre les nuages.
 - Les nappes ajoutent moins de 1 ms par image au sol en 1080p (mesuré le 2026-12-24 : 0,7 ms, `docs/preuves/T242.md`).
 
 - Étant donné des nuages moyens épars, quand on regarde le sol, alors leur ombre s'y voit et avance avec eux, pour moins de 0,3 ms.
