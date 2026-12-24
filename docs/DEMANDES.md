@@ -181,3 +181,4 @@ cela demande une relecture (T139).
 | D165 | 123 | correction | Il pleut dans les grottes : la pluie ne doit pas traverser le sol ; et les grottes sont de nouveau trop éclairées, sans naturel | R120 | B12, B8, T255 |
 | D166 | 124 | précision | Dans les grottes, un peu d'humidité est bienvenue selon la distance à la surface, ce qu'il y a dessus et la météo ; jamais de pluie directe, sauf rivière ou cascade souterraine | R121 | B12, B8, T256, T257 |
 | D167 | 125 | question | Faut-il un système d'environnement souterrain, ou une autre technique ? | R122 | B12, B8, T256 |
+| D168 | 126 | correction | Sous la pluie, les cheveux sont trop transparents : on voit la tête à travers | R123 | C14, G18, T259 |

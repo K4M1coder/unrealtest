@@ -4099,6 +4099,21 @@
    "note": "",
    "updated": "2026-12-24",
    "rev": "838dd97086fe60f0bf73794f99f540a8700298ed"
+  },
+  {
+   "id": "T259",
+   "milestone": "M4",
+   "title": "Cheveux mouillés : la tête ne se voit plus à travers sous la pluie",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "C14",
+    "G18"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
   }
  ],
  "criteria": [

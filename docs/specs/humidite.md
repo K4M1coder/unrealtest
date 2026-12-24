@@ -35,6 +35,8 @@ Une surface porte une quantité d’eau (0 à 1) et une couche de neige (0 à 1)
   le tissu s’imbibe vite ; le dur (roche, carrosserie) ruisselle et sèche vite.
 - Le sol a un fond propre au lieu (désert desséché, marais détrempé, berge humide). Les objets reviennent à sec.
 - Sur une personne ou un animal, l’eau où il patauge mouille jusqu’à la ligne d’eau seulement.
+- **Le film ne se voit jamais à travers les cheveux** (R123, T259, testé) : il est dessiné avant eux, et ils restent aussi opaques qu'au sec.
+  Vu par la tranche, il s'efface : pas de liseré blanc autour du visage ni des manches.
 - Tout ce qui apparaît dans le monde (véhicules, animaux, objets physiques) reçoit la règle sans code propre.
 
 ## Eau trouble (R50, G19)

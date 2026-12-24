@@ -1,4 +1,5 @@
 #include "Misc/AutomationTest.h"
+#include "Materials/Material.h"
 #include "PlanetWetness.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -164,6 +165,17 @@ bool FPlanetWetnessSupplyTest::RunTest(const FString&)
 	TestTrue(TEXT("out of the water they stay bare of snow"), Body.LineCm == 90.f && Body.Low.Snow == 0.f);
 	for (int32 i = 0; i < 300; ++i) Body = StepBody(Body, EMatter::Cloth, Blizzard, 0.f, 180.f, 1.0);
 	TestTrue(TEXT("fresh snow covers them again"), Body.Low.Snow > 0.9f);
+	return true;
+}
+
+// Hair is composed before whatever is drawn after the depth of field: a film left there covers it with the head beneath (T259).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetWetnessFilmUnderHairTest, "CodexMCPTest.Wetness.FilmStaysUnderHair",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetWetnessFilmUnderHairTest::RunTest(const FString&)
+{
+	const UMaterial* Film = LoadObject<UMaterial>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_PlanetWet.M_PlanetWet"));
+	if (!TestNotNull(TEXT("the film material"), Film)) return false;
+	TestEqual(TEXT("the film is drawn before the hair is composed"), int32(Film->TranslucencyPass), int32(MTP_BeforeDOF));
 	return true;
 }
 

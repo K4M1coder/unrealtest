@@ -14,7 +14,8 @@ float water = max(Water, low ? LineWater : 0.0);
 float wet = saturate((water - 0.2) / 0.6);
 float depth;
 float cover = SnowLaw.Mask(low ? LineSnow : Snow, Normal.z, 0.0, World - Origin, depth);
-float film = wet * 0.38;
+// Seen edge on, the film mirrored the white sky of a rainy day: a drawn outline round the jaw and the sleeves (T259).
+float film = wet * 0.38 * smoothstep(0.05, 0.55, dot(normalize(Normal), Eye));
 // Skin is warm and keeps no snow; the top of the head is under the hair and takes no film at all.
 if (Skin > 0.5) { cover = 0.0; film *= 1.0 - smoothstep(0.35, 0.75, Normal.z); }
 // Under the sea surface nothing shows: neither film nor snow.
@@ -40,6 +41,9 @@ def main():
         material = unreal.AssetToolsHelpers.get_asset_tools().create_asset(
             'M_PlanetWet', FOLDER, unreal.Material, unreal.MaterialFactoryNew())
     material.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
+    # Hair is composed after the ordinary see-through surfaces and before those drawn after the depth of field (the
+    # engine's default): there, the film of the head and the collar was laid over the hair (T259).
+    material.set_editor_property('translucency_pass', unreal.MaterialTranslucencyPass.MTP_BEFORE_DOF)
     material.set_editor_property('translucency_lighting_mode',
                                  unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING)
     material.set_editor_property('used_with_skeletal_mesh', True)
@@ -47,7 +51,8 @@ def main():
 
     sources = {'World': node(material, unreal.MaterialExpressionWorldPosition, -700, -200),
                'Origin': node(material, unreal.MaterialExpressionObjectPositionWS, -700, -320),
-               'Normal': node(material, unreal.MaterialExpressionVertexNormalWS, -700, -80)}
+               'Normal': node(material, unreal.MaterialExpressionVertexNormalWS, -700, -80),
+               'Eye': node(material, unreal.MaterialExpressionCameraVectorWS, -700, -440)}
     for row, name in enumerate(('Water', 'Snow', 'LineZ', 'LineWater', 'LineSnow', 'SeaZ', 'Skin')):
         sources[name] = node(material, unreal.MaterialExpressionScalarParameter, -700, 60 + row * 100,
                              parameter_name=name, default_value=-1.0e9 if name == 'SeaZ' else 0.0)

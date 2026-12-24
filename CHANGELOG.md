@@ -46,6 +46,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   les jetons GitLab sont reconnus ; `finish` ne lance la vérification qu’une fois.
 
 ### Corrigé
+- Sous la pluie, la tête ne se voit plus à travers les cheveux, et le visage n’a plus de liseré blanc.
 - L’écume près des chutes ne forme plus un panneau blanc uni, et la rivière n’est plus plus large que la nappe qui tombe.
 - Plus de conifères sur les rochers des déserts.
 - La roche a un vrai relief de près : blocs et fissures se creusent selon l’angle de vue.
