@@ -42,6 +42,9 @@ def check(name, data, aim=''):
         valid &= all(r.get('body_above_ground_m', 0.0) > -0.6 for r in runs.values())
         valid &= 'car_small' not in runs or runs['car_small']['felled'] >= 1
         valid &= 'again' not in data or data['again']['nearest_m'] > 0.3
+    elif name == 'parting':
+        # A trail while moving; once still, only what stands there keeps plants down.
+        valid = data.get('complete') and all(r['most'] >= 3 and all(p == 1.0 or abs(p) < 0.1 for _, p in r['after']) for r in data['runs'])
     elif name == 'camera':
         valid = data['complete'] and any(v['enabled'] and v['weight'] > 0 for v in data['volumes'])
     elif name == 'shore':

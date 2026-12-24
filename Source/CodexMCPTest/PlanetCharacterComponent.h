@@ -8,6 +8,7 @@
 #include "PlanetMenu.h"
 #include "PlanetRider.h"
 #include "PlanetRipples.h"
+#include "PlanetParting.h"
 #include "PlanetSwim.h"
 #include "PlanetCharacterComponent.generated.h"
 
@@ -144,6 +145,8 @@ private:
 	void UpdateWind(float Dt);
 	/** Rings on the water around every body that crosses its surface near the viewer. */
 	void UpdateRipples();
+	/** The plants give way to the player and to the vehicles near them. */
+	void UpdateParting();
 	/** A wall at the back can push the camera into the head: the body then leaves its own view, its shadow stays. */
 	void ClearView(const class APlayerController* PC);
 	TArray<TWeakObjectPtr<UPrimitiveComponent>> OutOfView;
@@ -165,6 +168,7 @@ private:
 	double RiderWeight = 0.0;
 	PlanetRider::FPose RiderPose;
 	FPlanetRipples Ripples;
+	FPlanetParting Parting;
 	UPROPERTY()
 	TObjectPtr<class UMaterialParameterCollection> WindParameters;
 	double GustTravel = 0.0;

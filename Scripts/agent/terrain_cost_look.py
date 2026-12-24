@@ -1,7 +1,8 @@
 """T032: what the traced ground relief costs. The same close view of bare ground, relief off and on in turn.
 
 One CSV capture covers the series; the passes of the graphics card are read frame by frame. Alternating pairs cancel
-the slow drift of the run. AgentMode: read the difference, not the frame rate. COST_SITE=Volcanic: elsewhere than the forest."""
+the slow drift of the run. AgentMode: read the difference, not the frame rate. COST_SITE=Volcanic: elsewhere than the forest.
+COST_CVAR=planet.Parting:2 compares another switch (0 against 2), with the plants shown."""
 import csv
 import glob
 import os
@@ -13,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import perf_common as C
 
 PAIRS = 6
+SWITCH, ON = (os.environ.get('COST_CVAR') or 'planet.Relief:1').split(':')
 
 
 def scenario():
@@ -23,7 +25,7 @@ def scenario():
     pawn = pc.get_controlled_pawn()
     planet = unreal.GameplayStatics.get_all_actors_of_class(w, unreal.ProceduralPlanet)[0]
     for command in ('planet.Sun 0', 'planet.Water 0', 'planet.Weather 0', 'planet.SnowCover 0',
-                    'ShowFlag.InstancedStaticMeshes 0'):
+                    'ShowFlag.InstancedStaticMeshes %d' % ('COST_CVAR' in os.environ)):
         run(command)
     pawn.get_component_by_class(unreal.PlanetCharacterComponent).teleport_to_direction(planet.find_biome(os.environ.get('COST_SITE', 'Forest')).normal())
     yield 12.0
@@ -40,7 +42,7 @@ def scenario():
     camera.set_actor_enable_collision(False)
     camera.set_actor_hidden_in_game(True)
     pawn.set_actor_hidden_in_game(True)
-    rot = unreal.Rotator(pitch=-50, yaw=15, roll=0)
+    rot = unreal.Rotator(pitch=-15 if 'COST_CVAR' in os.environ else -50, yaw=15, roll=0)
     camera.set_actor_location_and_rotation(ground + up * 160.0, rot, False, True)
     arm.set_world_rotation(rot, False, True)
     pc.set_view_target_with_blend(camera, 0.0)
@@ -48,7 +50,7 @@ def scenario():
     here = unreal.GameplayStatics.get_player_camera_manager(w, 0).get_camera_location()
     C.results['height_m'] = round((planet.altitude_at(here) - planet.ground_at(here)) / 100, 2)
     for relief in (0, 1):
-        run('planet.Relief %d' % relief)
+        run('%s %d' % (SWITCH, relief * int(ON)))
         yield 1.5
         run('Shot')
         yield 1.0
@@ -61,7 +63,7 @@ def scenario():
     spans = []
     for pair in range(PAIRS):
         for relief in ((0, 1) if pair % 2 else (1, 0)):
-            run('planet.Relief %d' % relief)
+            run('%s %d' % (SWITCH, relief * int(ON)))
             yield 0.6
             first = len(C.frames) - base
             yield 1.8
@@ -79,7 +81,9 @@ def scenario():
         rows = [row for row in csv.DictReader(stream) if (row.get('FrameTime') or '').replace('.', '', 1).isdigit()]
     # The two counts may differ by a few frames: the ends of each span are left out.
     C.results.update(frames=len(rows), counted=len(C.frames) - base, cost={})
-    for key in ('GPU/Basepass', 'GPUTime'):
+    for key in ('GPU/Basepass', 'GPUTime') + (('GPU/ShadowDepths', 'GameThreadTime') if 'COST_CVAR' in os.environ else ()):
+        if key not in rows[0]:
+            continue
         table = {}
         for pair, relief, first, last in spans:
             table[pair, relief] = statistics.median(float(row[key]) for row in rows[first + 8:last - 8])

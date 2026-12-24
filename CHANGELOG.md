@@ -7,6 +7,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ### Ajouté
 - Tous les véhicules touchent les arbres : les cimes freinent et déséquilibrent, les petits arbres tombent et restent couchés, un gros
   tronc ou un bois trop dense détruit l'engin et jette le pilote dehors. Remonter dans l'épave la remet en état.
+- L'herbe et les buissons s'ouvrent devant le joueur et tous les véhicules proches, puis se redressent en souplesse derrière eux.
 - Les rapports de plantage contiennent l'état du personnage sur les huit dernières images (`planet.PoseTrace` l'affiche).
 - Près du sol, l'avion indique la longueur de piste dégagée devant lui et celle qu'il lui faut.
 - Nage : les épaules et les hanches roulent avec les bras, la tête suit le regard et les jambes traînent dans les

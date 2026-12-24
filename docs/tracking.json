@@ -1052,8 +1052,8 @@
    "id": "T064",
    "milestone": "M7",
    "title": "Végétation écartée par le joueur et les véhicules (WPO)",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "G4",
     "B5"
@@ -1061,7 +1061,7 @@
    "depends": [],
    "proof": "",
    "note": "",
-   "updated": "2026-12-12"
+   "updated": "2026-12-24"
   },
   {
    "id": "T065",
@@ -4178,7 +4178,7 @@
    "id": "G4",
    "text": "Végétation qui s’écarte au passage du joueur et des véhicules",
    "score": 2,
-   "proof": "PIE : touffe couchée sous le joueur et champ entier plié par vent forcé ; arbres non observés séparément"
+   "proof": "docs/preuves/T064.md : sillage souple pour le marcheur et la voiture, herbe et buissons ; reste les branches basses"
   },
   {
    "id": "G5",

@@ -1168,6 +1168,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	UpdateHair();
 	UpdateWind(DeltaTime);
 	UpdateRipples();
+	UpdateParting();
 	ClearView(PC);
 	if (Outfit)
 	{
@@ -1583,6 +1584,60 @@ void UPlanetCharacterComponent::UpdateRipples()
 		if (W <= 0.f && Time - Ring.Born > FPlanetRipples::Life + 1.0) continue;   // already told once it was over
 		const FVector World = Home.TransformPositionNoScale(Ring.Local);
 		UKismetMaterialLibrary::SetVectorParameterValue(this, WindParameters, Names[i], FLinearColor(float(World.X), float(World.Y), float(World.Z), W));
+	}
+}
+
+static TAutoConsoleVariable<int32> CVarParting(TEXT("planet.Parting"), 1,
+	TEXT("Plants give way to bodies. 0: they do not. 2: every patch in use around the player, to measure the worst cost."));
+
+void UPlanetCharacterComponent::UpdateParting()
+{
+	if (!WindParameters || !Planet) return;
+	const double Time = GetWorld()->GetTimeSeconds();
+	const ACharacter* Character = GetCharacter();
+	const FTransform& Home = Planet->GetActorTransform();
+	const bool bDriving = Action == EPlanetAction::Driving && Vehicle;
+	const FVector Near = bDriving ? Vehicle->GetActorLocation() : Character->GetActorLocation();
+
+	auto Stand = [&](const AActor* Body, const FVector& At, double Below, double Reach)
+	{
+		const double Ground = Planet->GroundAt(At);
+		if (Planet->AltitudeAt(At) - Below - Ground > 60.0) return;   // in the air, or on something
+		const FVector Foot = Planet->GetActorLocation() + Planet->UpAt(At) * (Planet->Radius + Ground);
+		Parting.Touch(Body->GetUniqueID(), Home.InverseTransformPositionNoScale(Foot), Reach, Time);
+	};
+	if (!bDriving) Stand(Character, Near, Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight(), 90.0);
+	TArray<APawn*> Fleet = Planet->GetVehiclePawns();
+	Fleet.RemoveAll([&](const APawn* Pawn) { return !Pawn || FVector::DistSquared(Pawn->GetActorLocation(), Near) > FMath::Square(6000.0); });
+	Fleet.Sort([&](const APawn& A, const APawn& B) { return FVector::DistSquared(A.GetActorLocation(), Near) < FVector::DistSquared(B.GetActorLocation(), Near); });
+	// Half of the patches at most are held by bodies: the others are for what moves.
+	for (int32 i = 0; i < FMath::Min(Fleet.Num(), FPlanetParting::Count / 2); ++i)
+	{
+		FVector Origin, Extent;
+		Fleet[i]->GetActorBounds(true, Origin, Extent);
+		Stand(Fleet[i], Origin, Extent.Z, FMath::Clamp((Extent.X + Extent.Y) * 0.5 + 60.0, 90.0, 350.0));
+	}
+	Parting.Step(Time);
+
+	static const TArray<FName> Names = []()
+	{
+		TArray<FName> Out;
+		for (int32 i = 0; i < FPlanetParting::Count; ++i) Out.Add(*FString::Printf(TEXT("Part%d"), i));
+		return Out;
+	}();
+	for (int32 i = 0; i < FPlanetParting::Count; ++i)
+	{
+		FPlanetParting::FPatch Patch = Parting.Patches[i];
+		const int32 Wanted = CVarParting.GetValueOnGameThread();
+		if (Wanted == 0) Patch.Radius = 0.0;
+		if (Wanted == 2)
+		{
+			Patch.Radius = 200.0;
+			Patch.bHeld = true;
+			Patch.Local = Home.InverseTransformPositionNoScale(Near + FVector(FMath::Cos(i * 0.52), FMath::Sin(i * 0.52), 0.0) * 500.0);
+		}
+		const FVector World = Home.TransformPositionNoScale(Patch.Local);
+		UKismetMaterialLibrary::SetVectorParameterValue(this, WindParameters, Names[i], FLinearColor(float(World.X), float(World.Y), float(World.Z), FPlanetParting::Pack(Patch, Time)));
 	}
 }
 

@@ -206,7 +206,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T061 · Océan Gerstner : vagues, écume, reflets, vent ; même fonction pour la flottaison — G1, A5
 - [ ] T062 · Sillages, éclaboussures et ondes autour du personnage et des objets — G2, B8
 - [x] T063 · Traces dans la neige et le sable (cible de rendu locale) — G3
-- [ ] T064 · Végétation écartée par le joueur et les véhicules (WPO) — G4, B5
+- [~] T064 · Végétation écartée par le joueur et les véhicules (WPO) — G4, B5 **[claude]**
 - [x] T065 · Fauchage des plantes et dégâts aux arbres — G5
 - [x] T066 · Rochers et falaises destructibles en Geometry Collections — G6
 - [x] T074 · Cheveux longs simulés et vent commun sur la végétation — C14, G4
