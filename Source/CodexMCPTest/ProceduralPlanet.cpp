@@ -2157,7 +2157,7 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		const bool bSunk = !Data.bFar && !Data.Instances[k].ContainsByPredicate([&](const FTransform& T) { return (Data.Center + T.GetLocation()).SizeSquared() > FMath::Square(Shape.Radius - 60.0); });
 		C->SetDefaultCustomPrimitiveDataFloat(8, bSunk ? 2.f : Data.Water); // read by build_wetness.py
 		C->RegisterComponent();
-		if (Sp.Tier == TreeTier && Felled.Num())
+		if (Sp.bCollision && (Felled.Num() || Burst.Num()))
 		{
 			TArray<FTransform> Standing = Data.Instances[k];
 			HideFelled(Data.Center, Standing);
@@ -2167,8 +2167,10 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		Cell.Components.Add(C);
 		const bool bRock = Sp.Mesh && (Sp.Mesh->GetName().Contains(TEXT("Rock")) ||
 			Sp.Mesh->GetName() == TEXT("S_Cliff_Slab_01_Desert"));
-		const bool bTree = Sp.Tier == TreeTier && !bRock && !Sp.bMineral && !PlanetWood::IsDeadWood(Sp.Mesh->GetName());
-		Cell.Kinds.Add(bTree ? 1 : Data.bFar || Sp.Tier == TreeTier && !bRock ? 2 : bRock ? 3 : 0);
+		const bool bDead = PlanetWood::IsDeadWood(Sp.Mesh->GetName());
+		const bool bTree = Sp.Tier == TreeTier && !bRock && !Sp.bMineral && !bDead;
+		// A stump is no grass: it used to be flattened with the plants.
+		Cell.Kinds.Add(bTree ? 1 : Data.bFar || bDead || Sp.Tier == TreeTier && !bRock ? 2 : bRock ? 3 : 0);
 	}
 }
 

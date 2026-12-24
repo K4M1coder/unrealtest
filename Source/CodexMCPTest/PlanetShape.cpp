@@ -885,7 +885,8 @@ FVector2f FPlanetShape::WaterLook(const FVector& Dir) const
 	// Water inside a land mass is a lake or a river; off the coasts it is the sea, left clear.
 	const double Inland = Smooth(0.02, 0.1, Continent(Dir));
 	const double Running = River(Dir);
-	const double Bog = MarshMask(Dir);
+	// The mask of the marshes knows nothing of the coast: out at sea it drew green stains that showed from the air (T241).
+	const double Bog = MarshMask(Dir) * Smooth(-0.004, 0.004, Continent(Dir));
 	const double Rotting = Smooth(0.0, 0.3, Bog);
 	const double Turbidity = FMath::Max(Rotting, Inland * FMath::Lerp(0.2, 0.3, Running));
 	// Peat, as in the lakes of the heights; it gives way to the green of the marsh little by little.

@@ -50,6 +50,8 @@ La couleur et la transparence de l’eau dépendent du lieu et de l’épaisseur
 
 La même règle sert à la surface vue d’en haut et à la vue sous l’eau. Testé : la visibilité de chaque lieu.
 D'un lieu à l'autre la teinte change en continu : aucune marche, même au bord d'un marais (testé).
+La teinte des marais s'arrête à la côte : au large l'eau garde sa couleur de mer (T241, testé). La lumière du soleil diffusée dans l'eau s'éteint
+avec la hauteur du soleil au-dessus de l'horizon du lieu, sans compter sur l'ombre de la planète, qui finit en ligne droite.
 
 ## Critères d’acceptation
 - Étant donné une averse, quand elle dure trois minutes, alors le sol passe de sec à trempé ou plus.

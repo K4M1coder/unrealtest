@@ -38,7 +38,7 @@ namespace PlanetWood
 
 	/** Share of the height the crown starts at, by species (name of the mesh). */
 	CODEXMCPTEST_API double CrownShare(const FString& Mesh);
-	/** Lies on the ground or is only a stump: an obstacle, not a tree. */
+	/** Lies on the ground or is only a stump: it does not topple, it bursts (StrikeDead). */
 	CODEXMCPTEST_API bool IsDeadWood(const FString& Mesh);
 	CODEXMCPTEST_API const FHull& Hull(EPlanetCraftKind Kind);
 
@@ -59,7 +59,14 @@ namespace PlanetWood
 		/** Speed left. */
 		double Speed = 0.0;
 	};
-	CODEXMCPTEST_API FStrike Strike(const FHull& Hull, const FTree& Tree, double At, double Speed);
+	/** Spent: what earlier blows have already taken out of the trunk, J. */
+	CODEXMCPTEST_API FStrike Strike(const FHull& Hull, const FTree& Tree, double At, double Speed, double Spent = 0.0);
+	/** What a blow that broke nothing leaves in the wood, J: the next ones start from there. A nudge only marks the bark. */
+	CODEXMCPTEST_API double Wound(const FHull& Hull, double Speed);
+	/** Thickness of a stump or of a lying trunk, m, from the size of its mesh, m. */
+	CODEXMCPTEST_API double DeadThickness(const FVector& Size);
+	/** The same blow against rotten wood of this thickness: it bursts or it holds. */
+	CODEXMCPTEST_API FStrike StrikeDead(const FHull& Hull, double Thickness, double Speed, double Spent = 0.0);
 
 	/** What a crown holds back. Share: of the vehicle inside; Arm: where it pulls from the middle, m, positive to the right. */
 	struct FBrush

@@ -9,8 +9,9 @@ L0 à L4 atteints. **Lot en cours : L5** (finition, 98 critères à 3), puis L6 
 
 Revue du titulaire, à traiter avant le reste de L5. Faites : T235 (animaux à reculons), T236 (gel de téléportation), T237 (animaux dans la pente),
 T243 (vaisseau hors cadre pendant la montée), T244 (VTOL et six axes, lecture des commandes dans `docs/specs/conduite-vehicules.md`), T245 (jets
-de plasma et traînée), T238 et T239 (vallées et courant des rivières). **À faire, dans l'ordre** : T240 (arbres sans vent
-ni destruction), T241 (taches sur l'océan vues de haut), T242 (plusieurs couches de nuages). Paquet refait après T245 : voir l'entrée du jour.
+de plasma et traînée), T238 et T239 (vallées et courant des rivières). T240 (vent à 150 m, tout arbre
+finit par tomber, bois mort destructible), T241 (océan sans tache ni ligne droite). **À faire** : T242 (plusieurs couches de nuages), T246 (mares
+anguleuses vues d'avion), puis paquet à refaire (le dernier date de T245).
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin.
 
 ### Relais du 23 décembre
@@ -60,6 +61,14 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 Reconstruction complète par `sh Scripts/agent/package.sh`, `BUILD SUCCESSFUL`. Le lanceur désactive `ExternalGPUStatistics` pendant les scénarios : cela évite les erreurs de metrics streamer malgré `r.GPUStatistics=0` dans le paquet. gait PID 24736, 541 images, sortie 0, zéro erreur ; transitions PID 38512, 1301 images, sortie 0, zéro erreur. Voir `Saved/Package/scenarios.txt`. E15 à 3. T198 reste ouverte : deux démarrages propres ne remplacent pas la série de reproduction du DXGI_ERROR_DEVICE_HUNG.
 
 ## Entrées (la plus récente en haut)
+
+### 2026-12-24 — T240, T241 : arbres et océan
+
+- Arbres : vent jusqu'à 150 m, peupliers compris ; un tronc qui tient reste entamé et finit par tomber ; souches et troncs couchés éclatent.
+- Océan : teinte des marais arrêtée à la côte ; lumière dans l'eau éteinte avec la hauteur du soleil. Le moteur éclaire l'intérieur de l'eau
+  même soleil couché : la ligne droite au crépuscule était le bord de l'ombre de la planète.
+- Piège : un essai de règle pure ne voit pas un mauvais branchement (énergie du choc lue après remise à zéro). Rejouer en jeu : `deadwood_look.sh`.
+- Preuves : `docs/preuves/T240.md`, `docs/preuves/T241.md`. 156 essais réussis.
 
 ### 2026-12-24 — Revue du titulaire : eau, arbres, nuages
 

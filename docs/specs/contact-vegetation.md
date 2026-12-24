@@ -1,6 +1,6 @@
 # Spec : contact des véhicules avec la végétation
 
-Demandes : R105 · Critères : D15, G5 · Tâches : T213, T214, T215, T216
+Demandes : R105, R112 · Critères : D15, G5 · Tâches : T213, T214, T215, T216, T240
 
 ## But
 Les arbres comptent pour tout ce qui roule, vole ou flotte. Frôler des cimes ralentit et déséquilibre ; un petit arbre tombe ; un gros
@@ -11,7 +11,10 @@ Un seul système, `PlanetWood` (règles pures, unités SI) appliqué par `AProce
 
 **L'arbre** vient de l'instance posée : hauteur H du maillage à l'échelle, rayon de cime, bas de cime selon l'essence (épicéa 5 % de H,
 pin 50 %, feuillus 35 %). Diamètre du tronc au pied : H / 50, nul au sommet, linéaire entre les deux (20 m : 40 cm).
-Les troncs couchés et les souches ne sont pas des arbres : ils restent des obstacles solides.
+Les troncs couchés et les souches ne basculent pas : ils éclatent (voir **Bois mort**).
+
+**Le vent** agite tous les arbres debout jusqu'à 150 m (`planet.TreeWind`, 90 m en réglage Fluide), les autres plantes jusqu'à 25 m. Les rochers
+et le bois mort ne bougent pas au vent.
 
 **L'engin** est un fuselage (demi-largeur, bas, haut) et, s'il en a, des ailes ou un rotor (demi-envergure, hauteur), avec sa masse, sa
 surface frontale et sa tenue : la perte de vitesse brutale qu'il supporte.
@@ -31,10 +34,14 @@ surface frontale et sa tenue : la perte de vitesse brutale qu'il supporte.
   (lacet, l'aile de ce côté s'enfonce). Les parts s'ajoutent d'un arbre à l'autre sans dépasser l'engin entier.
 - **Tronc** : le casser coûte 5·10⁶ × d³ joules, d étant le diamètre à la hauteur du choc. Si l'énergie de l'engin suffit, l'arbre tombe et
   l'engin garde le reste de sa vitesse ; sinon l'arbre tient et l'engin s'arrête. Touché dans sa moitié haute, l'arbre plie sans tomber.
+- **Tronc entamé** : un choc au-delà de 3 m/s qui ne casse pas l'arbre y laisse son énergie ; le suivant part de là. Tout arbre finit donc par
+  tomber (20 m : six chocs de voiture à 33 km/h). Les 256 derniers troncs entamés sont retenus.
+- **Bois mort** (souche, tronc couché) : bois pourri, dix fois moins tenace, épaisseur de 10 à 60 cm tirée de la taille du maillage. Assez
+  d'énergie : il éclate en deux à six morceaux et ne revient pas avec sa cellule. Sinon il tient, s'entame et arrête l'engin.
 - **Usure du choc** : les pertes de vitesse s'additionnent et s'oublient en une seconde. Au-delà de la tenue de l'engin, il est détruit :
   un tronc trop gros ou un bois trop dense, c'est la même règle.
-- **Obstacle solide** (souche, tronc couché, rocher, sol) : la vitesse perdue d'une image à l'autre au-delà de ce que font des freins
-  (30 m/s²) compte dans la même usure. Percuter une souche à 60 km/h détruit une voiture.
+- **Obstacle solide** (gros rocher, sol, bois mort qui tient) : la vitesse perdue d'une image à l'autre au-delà de ce que font des freins
+  (30 m/s²) compte dans la même usure. Percuter un gros rocher à 60 km/h détruit une voiture.
 - **Arbre abattu** : il disparaît de sa cellule, bascule dans le sens du choc, reste couché, laisse une souche.
   L'engin le couche en avançant (jamais de tronc debout au travers de l'engin) et traîne son pied, au plus la moitié de sa hauteur. La planète s'en souvient
   toute la partie, même quand la cellule est refaite.
@@ -54,8 +61,12 @@ surface frontale et sa tenue : la perte de vitesse brutale qu'il supporte.
 - Étant donné un avion qui frôle des cimes, alors il continue ; en plein bois dense, alors il s'écrase.
 - Étant donné un arbre abattu, quand on revient après s'être éloigné, alors il n'est plus debout.
 
+- Étant donné une voiture à 60 km/h, quand elle heurte une souche ou un tronc couché, alors il éclate et elle continue, ralentie.
+- Étant donné un arbre qui tient, quand on le heurte plusieurs fois, alors il tombe.
+
 ## Tests
-Règles pures : `CodexMCPTest.Wood.*`. En jeu : `python Scripts/agent/survey.py wood`.
+Règles pures : `CodexMCPTest.Wood.*`. En jeu : `python Scripts/agent/survey.py wood`, `sh Scripts/agent/deadwood_look.sh` (bois mort, chocs
+répétés), `sh Scripts/agent/tree_wind.sh` (vent).
 
 ## Hors périmètre
 Dégâts partiels sur la carrosserie, incendie, arbres poussés à pied.

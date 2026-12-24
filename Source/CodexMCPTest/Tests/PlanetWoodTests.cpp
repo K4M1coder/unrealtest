@@ -45,6 +45,35 @@ bool FPlanetWoodTrunkTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetWoodWoundTest, "CodexMCPTest.Wood.Wound", WoodFlags)
+bool FPlanetWoodWoundTest::RunTest(const FString&)
+{
+	const FHull& Car = Hull(EPlanetCraftKind::Car);
+	// Every tree that grows here comes down in the end, one blow after the other at 54 km/h.
+	for (double Height = 5.0; Height <= 45.0; Height += 5.0)
+	{
+		double Spent = 0.0;
+		int32 Blows = 1;
+		while (!Strike(Car, Oak(Height), 0.5, 15.0, Spent).bFalls && Blows < 100)
+		{
+			Spent += Wound(Car, 15.0);
+			++Blows;
+		}
+		TestTrue(FString::Printf(TEXT("a %.0f m tree falls after %d blows"), Height, Blows), Blows < 30);
+		if (Height <= 10.0) TestEqual(TEXT("a small one at once"), Blows, 1);
+		if (Height >= 30.0) TestTrue(TEXT("a big one takes several"), Blows > 3);
+	}
+	TestEqual(TEXT("leaning on a trunk does nothing to it"), Wound(Car, 2.0), 0.0);
+
+	const double Stump = DeadThickness(FVector(1.6, 1.6, 1.2)), Log = DeadThickness(FVector(9.0, 1.0, 0.8));
+	TestTrue(TEXT("a log is thinner than its box"), Log > 0.1 && Log < 0.8);
+	TestTrue(TEXT("a rotten stump bursts under a car at 60 km/h"), StrikeDead(Car, Stump, 16.7).bBreaks);
+	TestTrue(TEXT("which feels it"), StrikeDead(Car, Stump, 16.7).Speed < 15.7);
+	TestFalse(TEXT("it holds at walking pace"), StrikeDead(Car, Stump, 1.5).bBreaks);
+	TestFalse(TEXT("and against a bicycle"), StrikeDead(Hull(EPlanetCraftKind::Bicycle), Stump, 8.0).bBreaks);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetWoodMeetsTest, "CodexMCPTest.Wood.Meets", WoodFlags)
 bool FPlanetWoodMeetsTest::RunTest(const FString&)
 {
@@ -104,7 +133,7 @@ bool FPlanetWoodStrainTest::RunTest(const FString&)
 	FStrain Blow;
 	TestTrue(TEXT("stopped dead at 54 km/h by a trunk: wrecked"), Blow.Take(15.0, Hull(EPlanetCraftKind::Car).Hold, 0.016));
 	TestEqual(TEXT("hard braking is no blow"), Jolt(30.0, 28.8, 0.05), 0.0);
-	TestTrue(TEXT("a stump at 60 km/h is one"), Blow.Take(Jolt(17.0, 0.5, 0.016), Hull(EPlanetCraftKind::Car).Hold, 0.016));
+	TestTrue(TEXT("a boulder at 60 km/h is one"), Blow.Take(Jolt(17.0, 0.5, 0.016), Hull(EPlanetCraftKind::Car).Hold, 0.016));
 	TestEqual(TEXT("gaining speed neither"), Jolt(5.0, 30.0, 0.016), 0.0);
 	FStrain Nudge;
 	TestFalse(TEXT("nudging a trunk: nothing"), Nudge.Take(2.0, Hull(EPlanetCraftKind::Car).Hold, 0.016));

@@ -13,6 +13,10 @@ MW = '/Game/MWCommon/_Legacy2/Materials/MASTER/'
 ROOT_MASTERS = [
     '/Game/Meadow_Environment_Set/Environment/Foliage/Materials/M_Grass_Material',
     '/Game/Meadow_Environment_Set/Environment/Foliage/Materials/M_Bush',
+    # The poplars: left out, they stood still beside swaying oaks (T240).
+    '/Game/Meadow_Environment_Set/Environment/Foliage/Materials/M_leaves',
+    '/Game/Meadow_Environment_Set/Environment/Foliage/Materials/M_Bark',
+    '/Game/Meadow_Environment_Set/Environment/Foliage/Materials/M_Cross',
 ]
 SWITCH_MASTERS = [
     '/Game/NordicForest/Materials/Master/M_NF_Foliage',

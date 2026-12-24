@@ -73,4 +73,10 @@ bool PlanetQuality::HasVSync()
 
 bool PlanetQuality::HairCards() { return Chosen == ELevel::Fluid; }
 float PlanetQuality::WholeNeedles() { return Chosen == ELevel::Fluid ? 4000.f : 0.f; }
-float PlanetQuality::WindReach(bool bTree) { return (bTree ? 5000.f : 2500.f) * (Chosen == ELevel::Fluid ? 0.6f : 1.f); }
+// 35 cm of sway at 150 m is two or three pixels: further trees may stand still unseen (T240).
+static TAutoConsoleVariable<float> TreeWind(TEXT("planet.TreeWind"), 15000.f, TEXT("How far the trees sway, cm. Read when a square of plants is laid."));
+
+float PlanetQuality::WindReach(bool bTree)
+{
+	return (bTree ? TreeWind.GetValueOnGameThread() : 2500.f) * (Chosen == ELevel::Fluid ? 0.6f : 1.f);
+}

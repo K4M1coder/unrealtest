@@ -66,6 +66,17 @@ bool FPlanetWaterLookTest::RunTest(const FString&)
 			MuddyRiver += Seen > 1.5 && Seen < 5.0 ? 1 : 0;
 		}
 	}
+	// Seen from the air, a marsh out at sea is a green stain (T241).
+	int32 Open = 0, Boggy = 0, Stained = 0;
+	for (int32 i = 0; i < 40000; ++i)
+	{
+		const FVector Dir = Rng.GetUnitVector();
+		if (Shape.Continent(Dir) > -0.005) continue;
+		++Open;
+		Boggy += Shape.MarshMask(Dir) > 0.1;
+		Stained += Shape.WaterLook(Dir).X > 0.001f;
+	}
+	TestTrue(FString::Printf(TEXT("%d of %d places at sea are stained, %d lie under the mask of the marshes"), Stained, Open, Boggy), Open > 5000 && Boggy > 20 && Stained == 0);
 	TestTrue(TEXT("deep sea found and clear"), Sea > 0 && ClearSea > Sea * 0.9);
 	TestTrue(TEXT("rivers found and clouded"), River > 0 && MuddyRiver > River * 0.9);
 

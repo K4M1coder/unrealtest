@@ -7,6 +7,10 @@ namespace
 	constexpr double Slender = 50.0;
 	/** J/m3: a 20 cm trunk takes 40 kJ. */
 	constexpr double Toughness = 5.0e6;
+	/** Share of it left in wood that has lain on the ground for years. */
+	constexpr double Rotten = 0.1;
+	/** Under this speed, m/s, a vehicle only leans on a trunk. */
+	constexpr double Nudge = 3.0;
 	/** What branches push back with at rest, Pa. */
 	constexpr double Stiff = 250.0;
 	constexpr double HalfAir = 0.6;
@@ -88,12 +92,32 @@ double PlanetWood::Meets(const FHull& Hull, const FTree& Tree, double Side, doub
 	return Hull.Span > 0.0 && Off < Hull.Span && Wing > 0.0 && Wing < Tree.Height ? Wing : -1.0;
 }
 
-PlanetWood::FStrike PlanetWood::Strike(const FHull& Hull, const FTree& Tree, double At, double Speed)
+PlanetWood::FStrike PlanetWood::Strike(const FHull& Hull, const FTree& Tree, double At, double Speed, double Spent)
 {
 	FStrike Out;
-	const double Left = Speed * Speed - 2.0 * BreakEnergy(Trunk(Tree, At)) / Hull.Mass;
+	const double Left = Speed * Speed - 2.0 * FMath::Max(0.0, BreakEnergy(Trunk(Tree, At)) - Spent) / Hull.Mass;
 	Out.bBreaks = Speed > 0.0 && Left > 0.0;
 	Out.bFalls = Out.bBreaks && At < Tree.Height * 0.5;
+	Out.Speed = Out.bBreaks ? FMath::Sqrt(Left) : 0.0;
+	return Out;
+}
+
+double PlanetWood::Wound(const FHull& Hull, double Speed)
+{
+	return Speed > Nudge ? 0.5 * Hull.Mass * Speed * Speed : 0.0;
+}
+
+double PlanetWood::DeadThickness(const FVector& Size)
+{
+	// Roots and broken branches make the box wider than the wood.
+	return FMath::Clamp(0.4 * FMath::Min3(Size.X, Size.Y, Size.Z), 0.1, 0.6);
+}
+
+PlanetWood::FStrike PlanetWood::StrikeDead(const FHull& Hull, double Thickness, double Speed, double Spent)
+{
+	FStrike Out;
+	const double Left = Speed * Speed - 2.0 * FMath::Max(0.0, Rotten * BreakEnergy(Thickness) - Spent) / Hull.Mass;
+	Out.bBreaks = Speed > 0.0 && Left > 0.0;
 	Out.Speed = Out.bBreaks ? FMath::Sqrt(Left) : 0.0;
 	return Out;
 }

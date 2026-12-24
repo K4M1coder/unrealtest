@@ -322,13 +322,16 @@ Scattering = lerp(Scattering, lerp(float3(0.002, 0.006, 0.002), float3(0.006, 0.
 // A shadow on water darkens less than on the ground: light entering the lit water around it scatters into the
 // shaded column. The engine takes all the scattered sunlight away, so a share of it (Spread) is moved out of the
 // water body and given back as emissive light, which no shadow touches. Lit water keeps the same brightness.
-float3 spread = Scattering * Spread * saturate(Side);   // nothing changes seen from below
+// The engine lights the inside of the water without asking whether the sun is up: past the terminator only the shadow of
+// the planet put it out, and that shadow ends in a straight line far from the eye (T241). The height of the sun does it.
+float day = smoothstep(-0.02, 0.06, dot(WorldUp, SunDir));
+float3 spread = Scattering * lerp(1.0, Spread, day) * saturate(Side);   // nothing changes seen from below
 Absorption += spread;   // the same extinction: the water is not clearer
 Scattering -= spread;
 float3 extinction = max(Absorption + Scattering, 0.00001);
 float fresnel = 0.02 + 0.98 * pow(1.0 - saturate(dot(-normalize(Camera), WorldUp)), 5.0);
 // Deep water sends it all back, shallows only what their column holds. Sun and sky light the water, as in the engine.
-Glow = (SunLight + 3.14159 * SkyLight) * spread / extinction * (1.0 - exp(-extinction * depth * 3000.0))
+Glow = (SunLight * day + 3.14159 * SkyLight) * spread / extinction * (1.0 - exp(-extinction * depth * 3000.0))
        * (1.0 - fresnel) / 12.56637 * (1.0 - foam);
 // Only the foam covers the surface; elsewhere one looks through it.
 Coverage = foam;
@@ -406,20 +409,21 @@ ocean.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_SINGL
 walker = node(ocean, unreal.MaterialExpressionCollectionParameter, -1000, 650,
               collection=unreal.load_asset(FOLDER + '/MPC_PlanetWind'), parameter_name='Walker')
 sunlight = node(ocean, unreal.MaterialExpressionSkyAtmosphereLightIlluminance, -1000, 800)
+sun_dir = node(ocean, unreal.MaterialExpressionSkyAtmosphereLightDirection, -1000, 760)
 skylight = node(ocean, unreal.MaterialExpressionSkyAtmosphereDistantLightScatteredLuminance, -1000, 850)
 side = node(ocean, unreal.MaterialExpressionTwoSidedSign, -1000, 900)
 world_up = node(ocean, unreal.MaterialExpressionVertexNormalWS, -1000, 960)
 spread = node(ocean, unreal.MaterialExpressionScalarParameter, -1000, 1020, parameter_name='ShadowSpread',
               default_value=SHADOW_SPREAD)
 shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope',
-                               'SunLight', 'SkyLight', 'Side', 'WorldUp', 'Spread', 'Rings', 'RingFoam'],
+                               'SunLight', 'SunDir', 'SkyLight', 'Side', 'WorldUp', 'Spread', 'Rings', 'RingFoam'],
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
                  ('Scattering', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Absorption', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Coverage', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
                  ('Glow', unreal.CustomMaterialOutputType.CMOT_FLOAT3)], -600, 0)
-for pin, source in (('SunLight', sunlight), ('SkyLight', skylight), ('Side', side), ('WorldUp', world_up), ('Spread', spread)):
+for pin, source in (('SunLight', sunlight), ('SunDir', sun_dir), ('SkyLight', skylight), ('Side', side), ('WorldUp', world_up), ('Spread', spread)):
     assert MEL.connect_material_expressions(source, '', shader, pin), pin
 ring_slope, ring_shader = rings(ocean, world, eye, world_up)
 assert MEL.connect_material_expressions(ring_slope, '', shader, 'Rings')
@@ -562,12 +566,13 @@ Roughness = lerp(pow(pow(0.07, 4.0) + lost, 0.25), 0.65, foam);
 Absorption = lerp(float3(0.0045, 0.0009, 0.0006), lerp(float3(0.009, 0.0045, 0.012), float3(0.006, 0.009, 0.016), Mud), Turbid);
 Scattering = lerp(float3(0.00006, 0.00016, 0.00020), lerp(float3(0.002, 0.006, 0.002), float3(0.006, 0.0045, 0.002), Mud), Turbid);
 // As on the sea (T174): a share of the scattered sunlight escapes the shadows.
-float3 spread = Scattering * @SPREAD@ * saturate(Side);
+float day = smoothstep(-0.02, 0.06, dot(WorldUp, SunDir));   // as on the sea (T241)
+float3 spread = Scattering * lerp(1.0, @SPREAD@, day) * saturate(Side);
 Absorption += spread;
 Scattering -= spread;
 float3 extinction = max(Absorption + Scattering, 0.00001);
 float fresnel = 0.02 + 0.98 * pow(1.0 - saturate(dot(-normalize(Camera), WorldUp)), 5.0);
-Glow = (SunLight + 3.14159 * SkyLight) * spread / extinction * (1.0 - exp(-extinction * 250.0))
+Glow = (SunLight * day + 3.14159 * SkyLight) * spread / extinction * (1.0 - exp(-extinction * 250.0))
        * (1.0 - fresnel) / 12.56637 * (1.0 - foam);
 Coverage = foam;
 return float3(0.75, 0.78, 0.80);
@@ -590,6 +595,7 @@ sources = {
     'FlowXY': (node(river, unreal.MaterialExpressionTextureCoordinate, -1000, 600, coordinate_index=1), ''),
     'FlowZ': (node(river, unreal.MaterialExpressionTextureCoordinate, -1000, 660, coordinate_index=2), ''),
     'SunLight': (node(river, unreal.MaterialExpressionSkyAtmosphereLightIlluminance, -1000, 800), ''),
+    'SunDir': (node(river, unreal.MaterialExpressionSkyAtmosphereLightDirection, -1000, 760), ''),
     'SkyLight': (node(river, unreal.MaterialExpressionSkyAtmosphereDistantLightScatteredLuminance, -1000, 850), ''),
     'Side': (node(river, unreal.MaterialExpressionTwoSidedSign, -1000, 900), ''),
     'WorldUp': (node(river, unreal.MaterialExpressionVertexNormalWS, -1000, 960), ''),

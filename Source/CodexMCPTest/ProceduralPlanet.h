@@ -544,7 +544,7 @@ private:
 		bool bPartly = false;   // some of its components are done, not all
 		/** Far trees: counted apart from the plant budget. */
 		bool bFar = false;
-		/** Per component: 0 plants a vehicle crushes, 1 trees (PlanetWood), 2 left alone (far rocks, dead wood), 3 rocks it may break. */
+		/** Per component: 0 plants a vehicle crushes, 1 trees (PlanetWood), 2 dead wood (it bursts; in a far cell, what is left alone), 3 rocks it may break. */
 		TArray<uint8> Kinds;
 	};
 
@@ -580,6 +580,21 @@ private:
 		TArray<TPair<FVector, double>> Bent;
 	};
 	TMap<TWeakObjectPtr<APawn>, FContact> Contacts;
+	/** A trunk that held, planet space, and the energy already spent on it, J. */
+	struct FWound
+	{
+		int32 World = 0;
+		FVector Foot = FVector::ZeroVector;
+		double Spent = 0.0;
+	};
+	TArray<FWound> Wounds;
+	double SpentOn(const FVector& Foot) const;
+	void Hurt(const FVector& Foot, double Energy);
+	/** Stumps and lying trunks burst by a vehicle: they do not come back with their cell. */
+	TArray<TPair<int32, FVector>> Burst;
+	/** Dead wood ahead of a vehicle: what is left of its speed, m/s. */
+	double TouchDeadWood(APawn& Vehicle, const FVector& Lowest, const FVector& Heading, double Speed, double Look);
+	void BurstWood(UHierarchicalInstancedStaticMeshComponent& C, int32 Index, const FTransform& World, double Thickness, const FVector& Velocity);
 	int32 WreckCount = 0;
 	float WoodMs = 0.f;
 	/** Trunks and crowns against the vehicles (PlanetFelling.cpp). */

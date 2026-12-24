@@ -6,6 +6,7 @@
 #include "PlanetHydrology.h"
 #include "PlanetVehicleFx.h"
 
+#include "Components/CapsuleComponent.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -54,6 +55,137 @@ void AProceduralPlanet::HideFelled(const FVector& Centre, TArray<FTransform>& In
 		{
 			if (FVector::DistSquared(T.GetLocation(), Foot) < SameTree * SameTree) T = Buried(T, F.Stood.GetLocation().GetSafeNormal());
 		}
+	}
+	for (const TPair<int32, FVector>& Gone : Burst)
+	{
+		if (Gone.Key != WorldNumber) continue;
+		for (FTransform& T : Instances)
+		{
+			if (FVector::DistSquared(T.GetLocation(), Gone.Value - Centre) < SameTree * SameTree) T = Buried(T, Gone.Value.GetSafeNormal());
+		}
+	}
+}
+
+double AProceduralPlanet::SpentOn(const FVector& Foot) const
+{
+	const FWound* Known = Wounds.FindByPredicate([&](const FWound& W) { return W.World == WorldNumber && FVector::DistSquared(W.Foot, Foot) < SameTree * SameTree; });
+	return Known ? Known->Spent : 0.0;
+}
+
+void AProceduralPlanet::Hurt(const FVector& Foot, double Energy)
+{
+	if (Energy <= 0.0) return;
+	FWound* Known = Wounds.FindByPredicate([&](const FWound& W) { return W.World == WorldNumber && FVector::DistSquared(W.Foot, Foot) < SameTree * SameTree; });
+	if (!Known)
+	{
+		constexpr int32 Most = 256;   // the oldest heal
+		if (Wounds.Num() >= Most) Wounds.RemoveAt(0);
+		Known = &Wounds.AddDefaulted_GetRef();
+		Known->World = WorldNumber;
+		Known->Foot = Foot;
+	}
+	Known->Spent += Energy;
+}
+
+double AProceduralPlanet::TouchDeadWood(APawn& Vehicle, const FVector& Lowest, const FVector& Heading, double Speed, double Look)
+{
+	using namespace PlanetWood;
+	const APlanetCraft* Craft = Cast<APlanetCraft>(&Vehicle);
+	const FHull& Shell = Hull(Craft ? Craft->Kind : EPlanetCraftKind::Car);
+	const FVector World = Vehicle.GetActorLocation(), Local = GetActorTransform().InverseTransformPositionNoScale(World), Up = UpAt(World);
+	const FVector Right = FVector::CrossProduct(Up, Heading);
+	double Left = Speed;
+	for (const TPair<FPlanetKey, FCell>& Pair : Cells)
+	{
+		const FCell& Cell = Pair.Value;
+		if (!Cell.bBuilt || Cell.bFar || FVector::Dist(Cell.Center, Local) > Shape.Radius * UE_DOUBLE_HALF_PI / double(1 << Pair.Key.Level) + 3000.0) continue;
+		for (int32 i = 0; i < Cell.Components.Num() && i < Cell.Kinds.Num(); ++i)
+		{
+			UHierarchicalInstancedStaticMeshComponent* C = Cell.Components[i].Get();
+			if (!C || Cell.Kinds[i] != 2 || !C->GetStaticMesh() || !IsDeadWood(C->GetStaticMesh()->GetName())) continue;
+			const FBox Box = C->GetStaticMesh()->GetBoundingBox();
+			for (int32 Index = 0; Index < C->PerInstanceSMData.Num(); ++Index)
+			{
+				FTransform T;
+				C->GetInstanceTransform(Index, T, true);
+				const double Scale = T.GetScale3D().Z;
+				if (Scale < 0.01 || FVector::DistSquared(T.GetLocation(), World) > FMath::Square(Box.GetSize().Size() * Scale + (Shell.Front + Look) * 100.0)) continue;
+				// The part of it nearest to the nose: a trunk lies metres away from its pivot.
+				const FVector Near = T.TransformPosition(Box.GetClosestPointTo(T.InverseTransformPosition(World + Heading * (Shell.Front * 100.0))));
+				const double Side = FVector::DotProduct(Near - World, Right) / 100.0, Along = FVector::DotProduct(Near - World, Heading) / 100.0;
+				if (FMath::Abs(Side) > Shell.Half + 0.1 || Along < -0.3 || Along > Shell.Front + Look) continue;
+				if (FVector::DotProduct(T.GetLocation() - Lowest, Up) + Box.GetSize().Z * Scale < 0.0) continue;   // flown over
+				const FVector Foot = GetActorTransform().InverseTransformPositionNoScale(T.GetLocation());
+				const double Thickness = DeadThickness(Box.GetSize() * Scale / 100.0);
+				const FStrike Blow = StrikeDead(Shell, Thickness, Left, SpentOn(Foot));
+				if (!Blow.bBreaks)
+				{
+					Hurt(Foot, Wound(Shell, Left));
+					return 0.0;
+				}
+				Left = Blow.Speed;
+				BurstWood(*C, Index, T, Thickness, Vehicle.GetVelocity());
+			}
+		}
+	}
+	return Left;
+}
+
+void AProceduralPlanet::BurstWood(UHierarchicalInstancedStaticMeshComponent& C, int32 Index, const FTransform& World, double Thickness, const FVector& Velocity)
+{
+	const FVector Place = GetActorTransform().InverseTransformPositionNoScale(World.GetLocation()), Up = UpAt(World.GetLocation());
+	const FBox Box = C.GetStaticMesh()->GetBoundingBox();
+	C.UpdateInstanceTransform(Index, Buried(World, Up), true, true, true);
+	Burst.Emplace(WorldNumber, Place);
+	++BrokenCount;
+	LastBreak = Place;
+
+	// Lengths of trunk laid along what was there.
+	UStaticMesh* Piece = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/MWBroadleafForest/Meshes/Debris/SM_BF_DebrisTrunk_A.SM_BF_DebrisTrunk_A"));
+	if (!Piece) return;
+	auto Longest = [](const FVector& Size) { return Size.X >= Size.Y && Size.X >= Size.Z ? 0 : Size.Y >= Size.Z ? 1 : 2; };
+	const FVector Size = Box.GetSize() * World.GetScale3D(), Cut = Piece->GetBoundingBox().GetSize();
+	const int32 Axis = Longest(Size), Grain = Longest(Cut);
+	FVector Way = FVector::ZeroVector, Fibre = FVector::ZeroVector;
+	Way[Axis] = 1.0;
+	Fibre[Grain] = 1.0;
+	Way = World.GetRotation().RotateVector(Way);
+	const int32 Count = FMath::Clamp(FMath::RoundToInt32(Size[Axis] / 130.0), 2, 6);
+	const double Long = FMath::Clamp(Size[Axis] / Count * 0.85, 40.0, 180.0), Wide = Thickness * 100.0;
+	FVector PieceScale(Wide / FMath::Max(1.0, FMath::Min3(Cut.X, Cut.Y, Cut.Z)));
+	PieceScale[Grain] = Long / FMath::Max(1.0, Cut[Grain]);
+	FRandomStream Rng(Index * 7919 + int32(Size[Axis]));
+	const FVector Middle = World.TransformPosition(Box.GetCenter());
+	for (int32 k = 0; k < Count; ++k)
+	{
+		AActor* Shard = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity);
+		if (!Shard) continue;
+		UCapsuleComponent* Body = NewObject<UCapsuleComponent>(Shard, TEXT("Body"));
+		Shard->SetRootComponent(Body);
+		Body->SetCapsuleSize(float(Wide * 0.45), float(FMath::Max(Long * 0.5, Wide * 0.45)));
+		Body->SetCollisionProfileName(TEXT("PhysicsActor"));
+		Body->RegisterComponent();
+		UStaticMeshComponent* Look = NewObject<UStaticMeshComponent>(Shard, TEXT("Look"));
+		Look->SetStaticMesh(Piece);
+		Look->SetupAttachment(Body);
+		const FQuat Upright = FQuat::FindBetweenNormals(Fibre, FVector::UpVector);
+		Look->SetRelativeRotation(Upright);
+		Look->SetRelativeScale3D(PieceScale);
+		Look->SetRelativeLocation(-Upright.RotateVector(Piece->GetBoundingBox().GetCenter() * PieceScale));
+		Look->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Look->RegisterComponent();
+		FVector At = Middle + Way * ((k + 0.5) / Count - 0.5) * Size[Axis];
+		// Clear of the ground: a body born under it falls for ever.
+		At += Up * FMath::Max(0.0, GroundAt(At) + Wide * 0.6 - AltitudeAt(At));
+		const FVector Out = Rng.GetUnitVector();
+		Body->SetWorldLocationAndRotation(At, FQuat(Out, Rng.FRandRange(-0.3f, 0.3f)) * FQuat::FindBetweenNormals(FVector::UpVector, Way), false, nullptr, ETeleportType::TeleportPhysics);
+		Body->SetLinearDamping(0.6f);
+		Body->SetAngularDamping(2.0f);
+		Body->SetSimulatePhysics(true);
+		Body->SetPhysicsLinearVelocity(Velocity * 0.35 + Up * 180.0 + Out * 120.0);
+		Body->SetPhysicsAngularVelocityInRadians(Out * 3.0);
+		Shard->SetLifeSpan(40.f);
+		AddRider(Shard);
 	}
 }
 
@@ -298,9 +430,10 @@ void AProceduralPlanet::TouchWood(APawn& Vehicle, float Dt)
 	{
 		const FVector Foot = Planet.InverseTransformPositionNoScale(One.Tree.Foot);
 		if (Contact.Bent.ContainsByPredicate([&](const TPair<FVector, double>& B) { return FVector::DistSquared(B.Key, Foot) < SameTree * SameTree; })) continue;
-		const FStrike Blow = Strike(Shell, One.Tree.Shape, One.At, Left);
+		const FStrike Blow = Strike(Shell, One.Tree.Shape, One.At, Left, SpentOn(Foot));
 		// Caught by a wing it swings round it.
 		Yaw += (Left - Blow.Speed) * One.Side / FMath::Max(1.0, FMath::Square(Shell.Reach()));
+		const double Struck = Left;
 		Left = Blow.Speed;
 		if (Fx) Fx->Shed(One.Tree.Foot + Up * One.At * 100.0, Velocity, 80.0, 14);
 		if (Blow.bFalls) Fell(*One.Tree.Component, One.Tree.Index, One.Tree.Local, One.Tree.Shape.Height, Velocity, Vehicle,
@@ -308,9 +441,17 @@ void AProceduralPlanet::TouchWood(APawn& Vehicle, float Dt)
 		else if (Blow.bBreaks) Contact.Bent.Emplace(Foot, 1.5);
 		else
 		{
+			// It holds, but the next blow starts from there: in the end any tree comes down.
+			Hurt(Foot, Wound(Shell, Struck));
 			Holds = &One;
 			break;
 		}
+	}
+	if (Left > 1.0)
+	{
+		const double After = TouchDeadWood(Vehicle, Lowest, Heading, Left, Look);
+		if (Fx && After < Left) Fx->Shed(World + Heading * Shell.Front * 100.0, Velocity, 80.0, 14);
+		Left = After;
 	}
 	const bool bBreaksUp = Contact.Strain.Take(Solid + Speed - Left, Shell.Hold, Dt);
 	if (Left < Speed)
