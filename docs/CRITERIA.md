@@ -86,12 +86,12 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
-| E1 | HUD minimaliste : vitesse, altitude, action contextuelle, oxygène/propulsion si utile | 2 | L4_fluidite.md (mesure du 2026-12-20) |
+| E1 | HUD minimaliste : vitesse, altitude, action contextuelle, oxygène/propulsion si utile | 3 | bae807c, docs/preuves/T036.md : vitesse, hauteur, profondeur, action, air et propulsion vus en jeu ; reste l'avis du titulaire |
 | E2 | Au moins 60 images/s en 1080p au sol en forêt sur la machine cible (Arc Pro B60) | 2 | L4_fluidite.md (mesure du 2026-12-20) |
 | E3 | Au moins 60 images/s en vol et en orbite | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
 | E4 | Aucun à-coup de plus de 50 ms en se déplaçant (streaming du terrain et de la végétation) | 2 | L4_fluidite.md (mesure du 2026-12-20) |
 | E5 | 15 minutes de jeu sans crash ni erreur répétée dans le journal | 2 | docs/preuves/L4_E5_endurance.md : 900 s de jeu, sortie 0, 0 erreur au journal, 104 338 plantes au plus |
-| E6 | Aide des touches en jeu, clavier/souris et manette | 2 | L4_fluidite.md (mesure du 2026-12-20) |
+| E6 | Aide des touches en jeu, clavier/souris et manette | 3 | bae807c, docs/preuves/T036.md : aide vue au clavier et avec un bouton de manette simulé, bascule dans les deux sens ; manette réelle non essayée |
 | E7 | Nanite pour les maillages denses, Niagara et PCG utilisés ; MetaHuman en personnage | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | E8 | Budgets de tuiles, d’instances, de mémoire et de temps respectés par délestage automatique | 2 | Quatre budgets (temps, plantes, tuiles, memoire) tenus par delestage : le regulateur ne compte plus l'attente de l'ecran (WeighedFrameMs), descend le relief puis la resolution (jusqu'a 70 %) et rend l'image avant le relief. Mesures 2026-12-20 en fenetre reelle (gov_look.sh) : Fluide detail 1,0 a 60 i/s ; Equilibre 16,7 ms en regime ; essais Detail.WeighedFrame, Detail.GovernorResolution, GovernorBudgets ; suite 129/129 |
 | E9 | Commandes adaptées automatiquement aux claviers QWERTY et AZERTY (pied et véhicules) | 2 | e711013, keyboard_look.sh, PID 47572 sortie 0. 12/12 touches brutes simulées en jeu à 100 km : Windows FR auto et AZERTY Z/Q, QWERTY forcé W/A. Vitesse avant 440 à 452 cm/s, gauche 350, accélérateur et direction Chaos à 1 en valeur absolue. docs/preuves/T221_keyboard.json |

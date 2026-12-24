@@ -612,7 +612,7 @@
    "id": "T036",
    "milestone": "M6",
    "title": "HUD minimaliste vérifié (action, oxygène, propulsion) et aide des touches",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "E1",
@@ -621,9 +621,10 @@
    "depends": [
     "T010"
    ],
-   "proof": "",
+   "proof": "bae807c : 150 essais, captures en jeu dans neuf situations, manette simulée ; docs/preuves/T036.md",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "bae807cebfeba0e91cca2016715131ec264a07d4"
   },
   {
    "id": "T037",
@@ -4034,8 +4035,8 @@
   {
    "id": "E1",
    "text": "HUD minimaliste : vitesse, altitude, action contextuelle, oxygène/propulsion si utile",
-   "score": 2,
-   "proof": "L4_fluidite.md (mesure du 2026-12-20)"
+   "score": 3,
+   "proof": "bae807c, docs/preuves/T036.md : vitesse, hauteur, profondeur, action, air et propulsion vus en jeu ; reste l'avis du titulaire"
   },
   {
    "id": "E2",
@@ -4064,8 +4065,8 @@
   {
    "id": "E6",
    "text": "Aide des touches en jeu, clavier/souris et manette",
-   "score": 2,
-   "proof": "L4_fluidite.md (mesure du 2026-12-20)"
+   "score": 3,
+   "proof": "bae807c, docs/preuves/T036.md : aide vue au clavier et avec un bouton de manette simulé, bascule dans les deux sens ; manette réelle non essayée"
   },
   {
    "id": "E7",
