@@ -35,7 +35,8 @@ surface frontale et sa tenue : la perte de vitesse brutale qu'il supporte.
   un tronc trop gros ou un bois trop dense, c'est la même règle.
 - **Obstacle solide** (souche, tronc couché, rocher, sol) : la vitesse perdue d'une image à l'autre au-delà de ce que font des freins
   (30 m/s²) compte dans la même usure. Percuter une souche à 60 km/h détruit une voiture.
-- **Arbre abattu** : il disparaît de sa cellule, bascule dans le sens du choc, reste couché, laisse une souche. La planète s'en souvient
+- **Arbre abattu** : il disparaît de sa cellule, bascule dans le sens du choc, reste couché, laisse une souche.
+  L'engin le couche en avançant (jamais de tronc debout au travers de l'engin) et traîne son pied, au plus la moitié de sa hauteur. La planète s'en souvient
   toute la partie, même quand la cellule est refaite.
 - **Écrasement** : le conducteur est jeté dehors en ragdoll, avec la vitesse de l'engin s'il est à découvert (vélo, moto), presque sans
   vitesse sinon ; jamais vers le bas ni à plus de 20 m/s, et un corps passé sous le sol y est reposé. L'engin tombe sous son poids, fume, s'immobilise. Remonter dedans une fois immobile le remet en état : on ne reste

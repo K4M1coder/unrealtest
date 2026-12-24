@@ -68,7 +68,7 @@ def scenario():
         entered = comp.enter_vehicle(craft)
         yield 1.0
         wrecked_before = craft.is_wrecked() if kind else False
-        near = [v for v in trees(pawn.get_actor_location(), 7000.0) if v[0] > 1500.0]
+        near = [v for v in trees(pawn.get_actor_location(), float(os.environ.get('WOOD_WITHIN', '7000'))) if v[0] > 1500.0]
         order = sorted(near, key=lambda v: v[1])
         tree = {'small': order[0], 'big': order[-1], 'mean': order[len(order) // 2]}[which]
         up = (tree[3] - centre()).normal()
@@ -102,6 +102,12 @@ def scenario():
             craft.set_actor_location_and_rotation(spot, rot, False, True)
             craft.get_component_by_class(unreal.SkeletalMeshComponent).set_physics_linear_velocity(way * (speed * 100.0))
         unreal.PlanetInput.simulate(unreal.Vector2D(1, 0), False, False, False, False, False)
+        if os.environ.get('FILM'):
+            # From the side, 30 images per second of game time.
+            film(tree[3], way)
+            unreal.SystemLibrary.execute_console_command(w, 't.OverrideFPS 30')
+            unreal.SystemLibrary.execute_console_command(w, 'r.DumpingMovie %s' % os.environ['FILM'])
+            seconds += 5.0
         log = []
 
         def record(dt):

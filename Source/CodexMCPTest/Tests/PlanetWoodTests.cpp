@@ -127,6 +127,17 @@ bool FPlanetWoodToppleTest::RunTest(const FString&)
 	const double Small = Falls(5.0, 1.0 / 60.0), Tall = Falls(20.0, 1.0 / 60.0);
 	TestTrue(TEXT("a 5 m tree is down within three seconds"), Small > 0.5 && Small < 3.0);
 	TestTrue(TEXT("a 20 m one takes longer, not over seven"), Tall > Small && Tall < 7.0);
+	// A car at 17 m/s, its bonnet a metre high, never stands in a trunk that is still upright.
+	FTopple Hit;
+	const double Dt = 1.0 / 60.0;
+	for (double T = Dt; T < 1.0; T += Dt)
+	{
+		const double Past = 17.0 * T - Dragged(17.0, 8.0, T);
+		Hit.Step(8.0, 9.8, 1.5, Dt);
+		Hit.Push(Past, 1.0, 1.5, Dt);
+		if (Past > 0.0 && Hit.Angle < 1.5 && FMath::Tan(Hit.Angle) < Past / 1.0 - 1.0e-6) AddError(FString::Printf(TEXT("the car is %.2f m into the trunk after %.2f s"), Past - FMath::Tan(Hit.Angle), T));
+	}
+	TestTrue(TEXT("dragged a few metres, no further"), Dragged(17.0, 8.0, 10.0) > 2.0 && Dragged(17.0, 8.0, 10.0) <= 4.3 && Dragged(60.0, 6.0, 10.0) <= 3.0);
 	FTopple Slow;
 	Slow.Rate = 0.1;
 	double At[4] = {};

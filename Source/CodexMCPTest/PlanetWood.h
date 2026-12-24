@@ -85,6 +85,8 @@ namespace PlanetWood
 		double Angle = 0.0, Rate = 0.0;
 		bool bDown = false;
 		void Step(double Height, double Gravity, double End, double Dt);
+		/** Leant on by a vehicle Past metres beyond its foot, touching it At metres up: never less tilted than that. */
+		void Push(double Past, double At, double End, double Dt);
 	};
 
 	/** The ground free ahead to take off or land. Everything is far enough while Length is not under Needed. */
@@ -100,6 +102,9 @@ namespace PlanetWood
 
 	/** Speed lost from one tick to the next against something solid (rock, stump, ground), m/s; 0 when brakes explain it. */
 	CODEXMCPTEST_API double Jolt(double Before, double After, double Dt);
+
+	/** How far the foot of a cut tree has been dragged, m, Seconds after a blow at Speed m/s. */
+	CODEXMCPTEST_API double Dragged(double Speed, double Height, double Seconds);
 
 	/** Losses of speed add up and are forgotten within a second. */
 	struct CODEXMCPTEST_API FStrain

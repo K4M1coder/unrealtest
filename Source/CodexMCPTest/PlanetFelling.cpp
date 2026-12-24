@@ -98,7 +98,7 @@ void AProceduralPlanet::ShowFelled(FFelled& Tree, bool bShow)
 	}
 }
 
-void AProceduralPlanet::Fell(UHierarchicalInstancedStaticMeshComponent& C, int32 Index, const FTransform& Local, double Height, const FVector& Velocity)
+void AProceduralPlanet::Fell(UHierarchicalInstancedStaticMeshComponent& C, int32 Index, const FTransform& Local, double Height, const FVector& Velocity, APawn& Pusher, double At, double Front)
 {
 	FFelled& Tree = Felled.AddDefaulted_GetRef();
 	Tree.World = WorldNumber;
@@ -107,6 +107,10 @@ void AProceduralPlanet::Fell(UHierarchicalInstancedStaticMeshComponent& C, int32
 	Tree.Stood = Local;
 	Tree.Stood.AddToTranslation(C.GetRelativeLocation());
 	Tree.Height = Height;
+	Tree.Pusher = &Pusher;
+	Tree.At = At;
+	Tree.Front = Front;
+	Tree.Blow = Velocity.Size() / 100.0;
 	const FVector Foot = Tree.Stood.GetLocation(), Up = Foot.GetSafeNormal();
 	FVector Way = FVector::VectorPlaneProject(GetActorTransform().InverseTransformVectorNoScale(Velocity), Up).GetSafeNormal();
 	if (Way.IsNearlyZero()) Way = FVector::VectorPlaneProject(FVector::ForwardVector, Up).GetSafeNormal();
@@ -299,7 +303,8 @@ void AProceduralPlanet::TouchWood(APawn& Vehicle, float Dt)
 		Yaw += (Left - Blow.Speed) * One.Side / FMath::Max(1.0, FMath::Square(Shell.Reach()));
 		Left = Blow.Speed;
 		if (Fx) Fx->Shed(One.Tree.Foot + Up * One.At * 100.0, Velocity, 80.0, 14);
-		if (Blow.bFalls) Fell(*One.Tree.Component, One.Tree.Index, One.Tree.Local, One.Tree.Shape.Height, Velocity);
+		if (Blow.bFalls) Fell(*One.Tree.Component, One.Tree.Index, One.Tree.Local, One.Tree.Shape.Height, Velocity, Vehicle,
+			One.At + Shell.Top * 0.6, FMath::Abs(One.Side) < Shell.Half + 0.2 ? Shell.Front : 0.6);
 		else if (Blow.bBreaks) Contact.Bent.Emplace(Foot, 1.5);
 		else
 		{
@@ -357,7 +362,7 @@ void AProceduralPlanet::UpdateWood(float Dt)
 
 	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	const FVector Eye = PC && PC->PlayerCameraManager ? GetActorTransform().InverseTransformPositionNoScale(PC->PlayerCameraManager->GetCameraLocation()) : FVector::ZeroVector;
-	const double Gravity = 9.8 * GetGravityShare();
+	const double Weight = 9.8 * GetGravityShare();
 	for (FFelled& Tree : Felled)
 	{
 		const double Away = FVector::Dist(Tree.Stood.GetLocation(), Eye);
@@ -368,10 +373,25 @@ void AProceduralPlanet::UpdateWood(float Dt)
 			Tree.Fall.Angle = Tree.End;
 			Tree.Fall.bDown = false;   // laid down below, once
 			Tree.Fall.Rate = 0.0;
+			Tree.Since = 10.0;
+			Tree.Pusher = nullptr;
 		}
 		if (!Tree.Lying.IsValid() || Tree.Fall.bDown) continue;
-		Tree.Fall.Step(Tree.Height, FMath::Max(Gravity, 0.5), Tree.End, Dt);
+		Tree.Fall.Step(Tree.Height, FMath::Max(Weight, 0.5), Tree.End, Dt);
+		const FVector Foot = Tree.Stood.GetLocation(), Up = Foot.GetSafeNormal(), Way = FVector::CrossProduct(Tree.Axis, Up);
+		Tree.Since += Dt;
+		Tree.Slid = PlanetWood::Dragged(Tree.Blow, Tree.Height, Tree.Since);
+		if (const APawn* Pusher = Tree.Pusher.Get())
+		{
+			const FVector From = GetActorTransform().InverseTransformPositionNoScale(Pusher->GetActorLocation()) - Foot;
+			const double Past = FVector::DotProduct(From, Way) / 100.0 + Tree.Front - Tree.Slid;
+			if (Past > Tree.Height || Tree.Since > 2.0) Tree.Pusher = nullptr;
+			else Tree.Fall.Push(Past, Tree.At, Tree.End, Dt);
+		}
 		FTransform T = Tree.Stood;
+		const FVector Moved = Foot + Way * (Tree.Slid * 100.0);
+		const FTransform Turn = GetActorTransform();
+		T.SetLocation(Moved + Up * (GroundAt(Turn.TransformPositionNoScale(Moved)) - GroundAt(Turn.TransformPositionNoScale(Foot))));
 		T.SetRotation(FQuat(Tree.Axis, Tree.Fall.Angle) * T.GetRotation());
 		Tree.Lying->SetRelativeTransform(T);
 	}

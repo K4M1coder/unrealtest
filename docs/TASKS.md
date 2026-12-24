@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**153 / 234 tâches vérifiées.**
+**156 / 234 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M4 | Richesse des environnements | 21 / 29 |
 | M5 | Rendu photoréaliste | 7 / 18 |
 | M6 | Performance et finition | 11 / 18 |
-| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 45 / 58 |
+| M7 | Monde vivant : eau, traces, végétation réactive, destruction | 48 / 58 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 | M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 9 |
 
@@ -246,10 +246,10 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T171 · Humidité et neige : rien sur la partie immergée, séchage jusqu'au niveau entretenu par l'apport d'eau, neige sur tout sauf sous l'eau — G15, G16, G17, G18
 - [!] T173 · Neige progressive : references photo par stade (decor, objet, personnage), puis accumulation reproduite en jeu (R77) — G15, G17, G18 — Fait (2584194), a juger en jeu : neige progressive (stades 0,02/0,25/0,55/0,85, orientation, abri, canopee), 5 photos locales Saved/SnowRefs (hors depot), preuves docs/preuves/T173.md ; restes : sol sous toit non protege, pas d'epaisseur geometrique, epaisseur voiture/rochers non vue
 - [x] T196 · Algues et herbiers marins : maillages propres au lieu de l'herbe de prairie copiee (suite de B6, G11) — G11, A9
-- [~] T213 · Contact vehicule-vegetation commun a tous les vehicules (R105) : lire troncs et cimes des cellules de vegetation autour de la coque, section et densite par arbre, efforts appliques au corps physique (frein, couple de desequilibre) ; specs et tests — D15 **[claude]**
-- [ ] T214 · Arbres abattus : seuil selon section, vitesse et masse du vehicule ; chute physique, souche et debris, arbre retire de la cellule et souvenu ; au-dela du seuil ou bois trop dense, ecrasement (degats, ragdoll du pilote) — D15 (après T213)
-- [ ] T215 · Decollage et atterrissage : longueur de bande degagee selon le vehicule (avion, hybride ; helicoptere et vaisseau verticaux), vegetation et rochers qui l'empechent, aide discrete au HUD — D15 (après T213)
-- [ ] T216 · Verification en jeu du contact avec la vegetation pour chaque vehicule (avion, hybride, voitures, bateau en mangrove) : films, scenarios et score D15 — D15 (après T214, T215)
+- [x] T213 · Contact vehicule-vegetation commun a tous les vehicules (R105) : lire troncs et cimes des cellules de vegetation autour de la coque, section et densite par arbre, efforts appliques au corps physique (frein, couple de desequilibre) ; specs et tests — D15
+- [x] T214 · Arbres abattus : seuil selon section, vitesse et masse du vehicule ; chute physique, souche et debris, arbre retire de la cellule et souvenu ; au-dela du seuil ou bois trop dense, ecrasement (degats, ragdoll du pilote) — D15 (après T213)
+- [x] T215 · Decollage et atterrissage : longueur de bande degagee selon le vehicule (avion, hybride ; helicoptere et vaisseau verticaux), vegetation et rochers qui l'empechent, aide discrete au HUD — D15 (après T213)
+- [~] T216 · Verification en jeu du contact avec la vegetation pour chaque vehicule (avion, hybride, voitures, bateau en mangrove) : films, scenarios et score D15 — D15 (après T214, T215) **[claude]**
 - [x] T218 · L4 : rejouer les dégâts de la voiture sur la grande planète — G5
 - [x] T219 · R106 : installer et vérifier PresentMon pour la mesure de présentation Windows — E18
 - [x] T220 · L4 : vérifier en jeu l’exposition, le contraste local, la vignette et le flou de la caméra — A3

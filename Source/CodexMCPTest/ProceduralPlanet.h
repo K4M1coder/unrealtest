@@ -558,6 +558,11 @@ private:
 		double End = 1.5;      // rad
 		PlanetWood::FTopple Fall;
 		TWeakObjectPtr<UStaticMeshComponent> Lying, Stump;
+		/** What still pushes it down, how high it touches it and how far its front is from its pivot, m. */
+		TWeakObjectPtr<APawn> Pusher;
+		double At = 0.0, Front = 0.0;
+		/** The blow, m/s, seconds since, and where the foot has been dragged to, m. */
+		double Blow = 0.0, Since = 0.0, Slid = 0.0;
 	};
 	TArray<FFelled> Felled;
 	/** What a vehicle is going through. */
@@ -587,7 +592,7 @@ private:
 	/** Standing trees (or the rocks, Kind 3) whose crown comes within Reach (cm, along the ground) of a place. */
 	void ForTrees(const FVector& World, double Reach, TFunctionRef<void(const FStandingTree&)> Visit, int32 Kind = 1) const;
 	void TouchWood(APawn& Vehicle, float DeltaSeconds);
-	void Fell(UHierarchicalInstancedStaticMeshComponent& C, int32 Index, const FTransform& Local, double Height, const FVector& Velocity);
+	void Fell(UHierarchicalInstancedStaticMeshComponent& C, int32 Index, const FTransform& Local, double Height, const FVector& Velocity, APawn& Pusher, double At, double Front);
 	void ShowFelled(FFelled& Tree, bool bShow);
 	void HideFelled(const FVector& Centre, TArray<FTransform>& Instances) const;
 	int32 CrushedCount = 0;

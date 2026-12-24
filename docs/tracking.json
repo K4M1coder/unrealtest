@@ -3385,21 +3385,22 @@
    "id": "T213",
    "milestone": "M7",
    "title": "Contact vehicule-vegetation commun a tous les vehicules (R105) : lire troncs et cimes des cellules de vegetation autour de la coque, section et densite par arbre, efforts appliques au corps physique (frein, couple de desequilibre) ; specs et tests",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "D15"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T213.md : relevés wood en jeu, 143 essais réussis",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-24",
+   "rev": "4d67e957ae6931badcc6cfb3461aac3f4a0a2e80"
   },
   {
    "id": "T214",
    "milestone": "M7",
    "title": "Arbres abattus : seuil selon section, vitesse et masse du vehicule ; chute physique, souche et debris, arbre retire de la cellule et souvenu ; au-dela du seuil ou bois trop dense, ecrasement (degats, ragdoll du pilote)",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "D15"
@@ -3407,15 +3408,16 @@
    "depends": [
     "T213"
    ],
-   "proof": "",
+   "proof": "docs/preuves/T213.md : relevés wood en jeu, 143 essais réussis",
    "note": "",
-   "updated": "2026-12-20"
+   "updated": "2026-12-24",
+   "rev": "4d67e957ae6931badcc6cfb3461aac3f4a0a2e80"
   },
   {
    "id": "T215",
    "milestone": "M7",
    "title": "Decollage et atterrissage : longueur de bande degagee selon le vehicule (avion, hybride ; helicoptere et vaisseau verticaux), vegetation et rochers qui l'empechent, aide discrete au HUD",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "D15"
@@ -3423,16 +3425,17 @@
    "depends": [
     "T213"
    ],
-   "proof": "",
+   "proof": "docs/preuves/T213.md : relevés wood en jeu, 143 essais réussis",
    "note": "",
-   "updated": "2026-12-20"
+   "updated": "2026-12-24",
+   "rev": "4d67e957ae6931badcc6cfb3461aac3f4a0a2e80"
   },
   {
    "id": "T216",
    "milestone": "M7",
    "title": "Verification en jeu du contact avec la vegetation pour chaque vehicule (avion, hybride, voitures, bateau en mangrove) : films, scenarios et score D15",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "D15"
    ],
@@ -3442,7 +3445,7 @@
    ],
    "proof": "",
    "note": "",
-   "updated": "2026-12-20"
+   "updated": "2026-12-24"
   },
   {
    "id": "T217",

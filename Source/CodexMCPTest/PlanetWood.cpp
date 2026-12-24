@@ -162,7 +162,7 @@ void PlanetWood::Count(FStrip& Strip, const FHull& Hull, const FTree& Tree, doub
 	}
 }
 
-void PlanetWood::FTopple::Step(double Height, double Gravity, double End, double Dt)
+void PlanetWood::FTopple::Step(double Height, double Pull, double End, double Dt)
 {
 	if (bDown || Height <= 0.0) return;
 	// A rod on its foot; the crown brakes it in the air. Small steps: the same fall at any frame rate.
@@ -170,7 +170,7 @@ void PlanetWood::FTopple::Step(double Height, double Gravity, double End, double
 	const double H = Dt / Steps;
 	for (int32 i = 0; i < Steps; ++i)
 	{
-		Rate += (1.5 * Gravity / Height * FMath::Sin(FMath::Max(Angle, 0.02)) - 0.35 * Rate * FMath::Abs(Rate)) * H;
+		Rate += (1.5 * Pull / Height * FMath::Sin(FMath::Max(Angle, 0.02)) - 0.35 * Rate * FMath::Abs(Rate)) * H;
 		Angle += Rate * H;
 		if (Angle < End) continue;
 		Angle = End;
@@ -178,6 +178,21 @@ void PlanetWood::FTopple::Step(double Height, double Gravity, double End, double
 		Rate = Rate > 0.25 ? -0.18 * Rate : 0.0;
 		if (Rate == 0.0) { bDown = true; return; }
 	}
+}
+
+void PlanetWood::FTopple::Push(double Past, double At, double End, double Dt)
+{
+	if (bDown || Past <= 0.0 || Dt <= 0.0) return;
+	const double Least = FMath::Min(End, FMath::Atan(Past / FMath::Max(At, 0.8)));
+	if (Least <= Angle) return;
+	Rate = FMath::Max(Rate, FMath::Min((Least - Angle) / Dt, 2.0));
+	Angle = Least;
+}
+
+double PlanetWood::Dragged(double Speed, double Height, double Seconds)
+{
+	constexpr double Fade = 0.25;
+	return FMath::Min(Speed * Fade, Height * 0.5) * (1.0 - FMath::Exp(-FMath::Max(0.0, Seconds) / Fade));
 }
 
 double PlanetWood::Jolt(double Before, double After, double Dt)

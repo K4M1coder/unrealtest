@@ -2240,14 +2240,14 @@ void AProceduralPlanet::BreakRock(UHierarchicalInstancedStaticMeshComponent& C, 
 	FRandomStream Rng(Index * 7919 + int32(Size));
 	for (int32 k = 0; k < Count; ++k)
 	{
-		AActor* Piece = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity);
-		if (!Piece) continue;
-		USphereComponent* Body = NewObject<USphereComponent>(Piece, TEXT("Body"));
-		Piece->SetRootComponent(Body);
+		AActor* Shard = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity);
+		if (!Shard) continue;
+		USphereComponent* Body = NewObject<USphereComponent>(Shard, TEXT("Body"));
+		Shard->SetRootComponent(Body);
 		Body->SetSphereRadius(float(Size * 0.32));
 		Body->SetCollisionProfileName(TEXT("PhysicsActor"));
 		Body->RegisterComponent();
-		UStaticMeshComponent* Look = NewObject<UStaticMeshComponent>(Piece, TEXT("Look"));
+		UStaticMeshComponent* Look = NewObject<UStaticMeshComponent>(Shard, TEXT("Look"));
 		Look->SetStaticMesh(Mesh);
 		Look->SetupAttachment(Body);
 		Look->SetRelativeScale3D(PieceScale);
@@ -2262,8 +2262,8 @@ void AProceduralPlanet::BreakRock(UHierarchicalInstancedStaticMeshComponent& C, 
 		Body->SetAngularDamping(3.0f);
 		Body->SetSimulatePhysics(true);
 		Body->SetPhysicsLinearVelocity(Velocity * 0.25 + Up * 200.0 + Out * 150.0);
-		Piece->SetLifeSpan(40.f);
-		AddRider(Piece);
+		Shard->SetLifeSpan(40.f);
+		AddRider(Shard);
 	}
 	++BrokenCount;
 	LastBreak = GetActorTransform().InverseTransformPositionNoScale(World.GetLocation());
