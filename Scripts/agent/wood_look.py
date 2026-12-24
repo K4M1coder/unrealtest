@@ -23,14 +23,14 @@ def scenario():
     yield 15.0
     crafts = {v.get_editor_property('kind').name: v for v in planet.get_vehicle_pawns() if isinstance(v, unreal.PlanetCraft)}
     cars = [v for v in planet.get_vehicle_pawns() if v and not isinstance(v, unreal.PlanetCraft)]
-    comp.teleport_to_direction(planet.find_biome('Forest').normal())
+    comp.teleport_to_direction(planet.find_biome(os.environ.get('WOOD_BIOME', 'Forest')).normal())
     yield 15.0
     centre = planet.get_actor_location
 
     def trees(near, within):
         return sorted((((t.translation - near).length(), t.scale3d.x, 'tree', t.translation) for t in planet.get_trees_near(near, within)), key=lambda v: v[0])
 
-    home = planet.find_biome('Forest').normal()
+    home = planet.find_biome(os.environ.get('WOOD_BIOME', 'Forest')).normal()
     wood = trees(pawn.get_actor_location(), 9000.0)
     eye_craft = crafts['SUBMARINE']
 
@@ -86,7 +86,7 @@ def scenario():
         yaw = max(range(0, 360, 10), key=free)
         way = unreal.MathLibrary.get_forward_vector(unreal.Rotator(0, 0, yaw))
         way = (way - up * way.dot(up)).normal()
-        back = 1100.0 if share == 0.0 else 2500.0
+        back = 550.0 if kind == 'BOAT' else 1100.0 if share == 0.0 else 2500.0
         spot = tree[3] - way * back
         if share == 0.0:
             spot = spot + up * (planet.ground_at(spot) - planet.altitude_at(spot) + 25.0)

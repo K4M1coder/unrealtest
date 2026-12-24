@@ -68,7 +68,7 @@ def check(name, data, aim=''):
                     and len(c['heights_m']) == c['transforms'] and min(c['heights_m']) >= -0.25
                     for c in run.get('collections', [])))
             elif aim == 'tree':
-                valid &= bool(run.get('aimed_tree') and run.get('felled'))
+                valid &= bool(run.get('aimed_tree') and (run.get('felled') or run.get('wrecked')))   # a big trunk holds (PlanetWood)
     else:
         raise ValueError(name)
     if not valid:

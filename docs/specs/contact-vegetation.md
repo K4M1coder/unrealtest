@@ -38,7 +38,7 @@ surface frontale et sa tenue : la perte de vitesse brutale qu'il supporte.
 - **Arbre abattu** : il disparaît de sa cellule, bascule dans le sens du choc, reste couché, laisse une souche. La planète s'en souvient
   toute la partie, même quand la cellule est refaite.
 - **Écrasement** : le conducteur est jeté dehors en ragdoll, avec la vitesse de l'engin s'il est à découvert (vélo, moto), presque sans
-  vitesse sinon. L'engin tombe sous son poids, fume, s'immobilise. Remonter dedans une fois immobile le remet en état : on ne reste
+  vitesse sinon ; jamais vers le bas ni à plus de 20 m/s, et un corps passé sous le sol y est reposé. L'engin tombe sous son poids, fume, s'immobilise. Remonter dedans une fois immobile le remet en état : on ne reste
   jamais à pied sans recours.
 - **Bande dégagée** (`GetStrip`, règle `Count`) : l'avion roule 40 m puis monte de 30 cm par mètre ; un obstacle de hauteur H doit donc être à
   40 + (H + 2) / 0,3 mètres (15 m : 97 m). Hélicoptère et hybride montent droit : il leur faut leur envergure et 1,5 m, tout autour. Arbres,

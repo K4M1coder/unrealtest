@@ -137,7 +137,7 @@ def scenario():
         run = {'biome': name, 'car': True, 'entered': entered, 'aimed_tree': locals().get('run_tree'), 'top_speed_kmh': round(top * 0.036, 1),
                'distance_m': round((car.get_actor_location() - start).length() / 100.0, 1),
                'crushed': planet.get_crushed_count() - crushed0, 'felled': planet.get_felled_count() - felled0,
-               'broken': planet.get_broken_count()}
+               'wrecked': planet.get_wreck_count(), 'broken': planet.get_broken_count()}
         picture()
         yield 2.0
         unreal.SystemLibrary.execute_console_command(w, 'HighResShot 1')

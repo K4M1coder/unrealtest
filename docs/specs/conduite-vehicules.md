@@ -17,6 +17,8 @@ Les pièces lisent les commandes réellement appliquées (`FControls`), jamais l
 | Avion | tangage et roulis libres, décroche, boucle, tonneau, poussée brève | roulage au sol, vol, décrochage | hélice, roues, ailerons, volets, profondeur, direction, volants, portière |
 | Hybride | coussin d'air glissant, vol stationnaire, vol rapide, espace | coussin, stationnaire, croisière, spatial | nacelles basculantes, soufflantes, train rentrant, manches, verrière |
 
+Contre les arbres et les obstacles solides : `contact-vegetation.md`.
+
 Touche **Mode** (F) : hybride, décollage et pose ; tous les autres, projecteur.
 
 ## Acceptation (banc en jeu : `sh Scripts/agent/drive_bench.sh`)
