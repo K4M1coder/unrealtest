@@ -4477,6 +4477,35 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-25"
+  },
+  {
+   "id": "T284",
+   "milestone": "M4",
+   "title": "Manette Xbox : prereglage complet par situation, boutons de la cabine compris",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E6",
+    "E14"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T285",
+   "milestone": "M4",
+   "title": "Joysticks, manettes des gaz, palonniers et volants : reconnus au branchement, prereglage de vol, axes et boutons reassignables",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E14"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
   }
  ],
  "criteria": [

@@ -291,7 +291,8 @@ void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& Loc
 		}
 		Want.Reserve(C->GetInstanceCount());
 		while (Want.Num() < C->GetInstanceCount()) Want.Add(Spare);
-		if (Want.Num() > 0 && (Used > 0 || Body.LastUsed > 0)) C->BatchUpdateInstancesTransforms(0, Want, false, true, true);
+		// Never mark the render state dirty here: it rebuilt every species each frame, up to 11 ms in the savanna (T274).
+		if (Want.Num() > 0 && (Used > 0 || Body.LastUsed > 0)) C->BatchUpdateInstancesTransforms(0, Want, false, false, true);
 		Body.LastUsed = Used;
 	}
 }

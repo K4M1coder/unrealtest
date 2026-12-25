@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**192 / 283 tâches vérifiées.**
+**192 / 285 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
 | M2 | Déplacements (Apex, escalade, plongée) | 15 / 31 |
 | M3 | Véhicules, orbite et EVA | 9 / 13 |
-| M4 | Richesse des environnements | 52 / 70 |
+| M4 | Richesse des environnements | 52 / 72 |
 | M5 | Rendu photoréaliste | 9 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
@@ -199,6 +199,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [~] T273 · Le bois ne fremit pas comme une feuille : troncs couches immobiles, ecorces sans ondulation — A7, B4 **[claude]**
 - [ ] T274 · Faune plus variee : troupeaux, bancs, nuees et insectes selon l'espece, dans tous les biomes — G12, G13, G14
 - [ ] T275 · Registre des decisions et mesure des impacts entre systemes (impact.py) — F2
+- [ ] T284 · Manette Xbox : prereglage complet par situation, boutons de la cabine compris — E6, E14
+- [ ] T285 · Joysticks, manettes des gaz, palonniers et volants : reconnus au branchement, prereglage de vol, axes et boutons reassignables — E14
 
 ## M5 — Rendu photoréaliste
 

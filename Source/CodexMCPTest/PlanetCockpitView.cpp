@@ -13,17 +13,17 @@
 
 namespace
 {
-	const TCHAR* const Folder = TEXT("/Game/ProceduralPlanet/Explorer/");
+	const TCHAR* const HoloFolder = TEXT("/Game/ProceduralPlanet/Explorer/");
 	/** Drawn after the canopy, which stands behind it but is sorted by its middle. */
 	constexpr int32 OverGlass = 10;
-	constexpr int32 Cells = 64;
+	constexpr int32 HoloCells = 64;
 	/** The map is read this much wider than the disc, and read again before its edge shows. */
-	constexpr double Spare = 1.35;
+	constexpr double HoloSpare = 1.35;
 	/** The ground never sinks lower under the miniature, cm. */
-	constexpr double Deepest = 4.5;
-	const FLinearColor Cyan(0.25f, 0.9f, 1.f, 0.9f), Amber(1.f, 0.62f, 0.15f, 0.95f), Pale(0.55f, 0.75f, 0.85f, 0.6f), White(0.9f, 1.f, 1.f, 1.f);
+	constexpr double HoloDeepest = 4.5;
+	const FLinearColor HoloCyan(0.25f, 0.9f, 1.f, 0.9f), HoloAmber(1.f, 0.62f, 0.15f, 0.95f), HoloPale(0.55f, 0.75f, 0.85f, 0.6f), HoloWhite(0.9f, 1.f, 1.f, 1.f);
 
-	template <typename T> T* Load(const TCHAR* Name) { return LoadObject<T>(nullptr, *FString::Printf(TEXT("%s%s.%s"), Folder, Name, Name)); }
+	template <typename T> T* HoloLoad(const TCHAR* Name) { return LoadObject<T>(nullptr, *FString::Printf(TEXT("%s%s.%s"), HoloFolder, Name, Name)); }
 
 	/** Small solids drawn into one mesh. */
 	struct FSketch
@@ -108,7 +108,7 @@ UTextRenderComponent* UPlanetCockpitView::MakeText(USceneComponent* On, const FV
 	Text->SetWorldSize(Size);
 	Text->SetHorizontalAlignment(Align < 0 ? EHTA_Left : Align > 0 ? EHTA_Right : EHTA_Center);
 	Text->SetVerticalAlignment(EVRTA_TextCenter);
-	if (UMaterialInterface* Look = Load<UMaterialInterface>(TEXT("M_HologramText"))) Text->SetTextMaterial(Look);
+	if (UMaterialInterface* Look = HoloLoad<UMaterialInterface>(TEXT("M_HologramText"))) Text->SetTextMaterial(Look);
 	Text->SetText(FText::GetEmpty());
 	Text->SetTranslucentSortPriority(OverGlass + 1);
 	Text->RegisterComponent();
@@ -129,7 +129,7 @@ void UPlanetCockpitView::Build()
 	const FVector Face = PlanetCockpit::Face();
 	const FVector UpPanel = FVector::VectorPlaneProject(FVector::UpVector, Face).GetSafeNormal();
 	const FQuat Lettering = FRotationMatrix::MakeFromXZ(Face, UpPanel).ToQuat();
-	UStaticMesh* Knob = Load<UStaticMesh>(TEXT("SM_CockpitButton"));
+	UStaticMesh* Knob = HoloLoad<UStaticMesh>(TEXT("SM_CockpitButton"));
 	for (int32 i = 0; i < PlanetCockpit::Buttons; ++i)
 	{
 		UStaticMeshComponent* One = NewObject<UStaticMeshComponent>(GetOwner(), NAME_None, RF_Transient);
@@ -153,7 +153,7 @@ void UPlanetCockpitView::Build()
 	Table->RegisterComponent();
 	Ground = MakeSheet(Table);
 	Marks = MakeSheet(Table);
-	if (UMaterialInterface* Look = Load<UMaterialInterface>(TEXT("M_Hologram")))
+	if (UMaterialInterface* Look = HoloLoad<UMaterialInterface>(TEXT("M_Hologram")))
 	{
 		GroundLook = UMaterialInstanceDynamic::Create(Look, this);
 		MarkLook = UMaterialInstanceDynamic::Create(Look, this);
@@ -164,7 +164,7 @@ void UPlanetCockpitView::Build()
 	Miniature = NewObject<UStaticMeshComponent>(GetOwner(), NAME_None, RF_Transient);
 	Miniature->SetMobility(EComponentMobility::Movable);
 	Miniature->SetupAttachment(this);
-	Miniature->SetStaticMesh(Load<UStaticMesh>(TEXT("SM_HoloShip")));
+	Miniature->SetStaticMesh(HoloLoad<UStaticMesh>(TEXT("SM_HoloShip")));
 	if (MarkLook) Miniature->SetMaterial(0, MarkLook);
 	Miniature->SetRelativeLocation(PlanetCockpit::Centre);
 	Miniature->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -237,8 +237,8 @@ TSharedPtr<UPlanetCockpitView::FRelief> UPlanetCockpitView::Survey(const FPlanet
 	TSharedPtr<FRelief> Out = MakeShared<FRelief>();
 	Out->Frame = Frame;
 	Out->RangeM = RangeM;
-	constexpr int32 N = Cells + 1;
-	const double Reach = RangeM * Spare;
+	constexpr int32 N = HoloCells + 1;
+	const double Reach = RangeM * HoloSpare;
 	double Low = TNumericLimits<double>::Max(), High = -Low;
 	TArray<FVector> Real;
 	TArray<double> Wet;
@@ -248,7 +248,7 @@ TSharedPtr<UPlanetCockpitView::FRelief> UPlanetCockpitView::Survey(const FPlanet
 	{
 		for (int32 i = 0; i < N; ++i)
 		{
-			const FVector Flat((2.0 * i / Cells - 1.0) * Reach * 100.0, (2.0 * j / Cells - 1.0) * Reach * 100.0, 0.0);
+			const FVector Flat((2.0 * i / HoloCells - 1.0) * Reach * 100.0, (2.0 * j / HoloCells - 1.0) * Reach * 100.0, 0.0);
 			const FVector Dir = Frame.TransformPositionNoScale(Flat).GetSafeNormal(FPlanetHydrology::Tiny);
 			const double Land = Shape.Height(Dir), Water = Shape.WaterLevel(Dir);
 			const double Top = FMath::Max(Land, Water);
@@ -269,7 +269,7 @@ TSharedPtr<UPlanetCockpitView::FRelief> UPlanetCockpitView::Survey(const FPlanet
 	{
 		for (int32 i = 0; i < N; ++i)
 		{
-			auto Get = [&](int32 I, int32 J) -> const FVector& { return Out->Places[FMath::Clamp(J, 0, Cells) * N + FMath::Clamp(I, 0, Cells)]; };
+			auto Get = [&](int32 I, int32 J) -> const FVector& { return Out->Places[FMath::Clamp(J, 0, HoloCells) * N + FMath::Clamp(I, 0, HoloCells)]; };
 			const FVector Up = FVector::CrossProduct(Get(i + 1, j) - Get(i - 1, j), Get(i, j + 1) - Get(i, j - 1)).GetSafeNormal(FPlanetHydrology::Tiny, FVector::UpVector);
 			Out->Normals.Add(Up);
 			// Squares of a fifth of the range.
@@ -309,9 +309,9 @@ void UPlanetCockpitView::StepGround(AProceduralPlanet& Planet, const FReading& N
 		static const TArray<int32> Triangles = []()
 		{
 			TArray<int32> Out;
-			constexpr int32 N = Cells + 1;
-			for (int32 j = 0; j < Cells; ++j)
-				for (int32 i = 0; i < Cells; ++i)
+			constexpr int32 N = HoloCells + 1;
+			for (int32 j = 0; j < HoloCells; ++j)
+				for (int32 i = 0; i < HoloCells; ++i)
 				{
 					const int32 A = j * N + i;
 					Out.Append({ A, A + N, A + 1, A + 1, A + N, A + N + 1 });
@@ -328,7 +328,7 @@ void UPlanetCockpitView::StepGround(AProceduralPlanet& Planet, const FReading& N
 	const FVector ShipIn = Turn.InverseTransformPositionNoScale(Ship);
 	const bool bNone = MapRange <= 0.0;
 	const FVector Gone = bNone ? FVector::ZeroVector : MapFrame.InverseTransformPositionNoScale(ShipIn) / 100.0;
-	if (!Pending.IsValid() && (bNone || MapRange != RangeM || Gone.Size2D() > RangeM * (Spare - 1.0) * 0.7))
+	if (!Pending.IsValid() && (bNone || MapRange != RangeM || Gone.Size2D() > RangeM * (HoloSpare - 1.0) * 0.7))
 	{
 		// Read where the ship will be when it shows.
 		const FTransform Frame(FRotationMatrix::MakeFromZX(UpIn, Heading).ToQuat(), UpIn * Shape.Radius);
@@ -341,7 +341,7 @@ void UPlanetCockpitView::StepGround(AProceduralPlanet& Planet, const FReading& N
 	const double Scale = PlanetCockpit::Disc / RangeM, Fit = MapRange / RangeM;
 	const FQuat Aside = (Turn.GetRotation() * FRotationMatrix::MakeFromZX(UpIn, Heading).ToQuat()).Inverse() * (Turn.GetRotation() * MapFrame.GetRotation());
 	const FVector Foot = FVector(Gone.X, Gone.Y, Surface / 100.0);
-	Under = FMath::Min(HeightM * Scale * Taller, Deepest);
+	Under = FMath::Min(HeightM * Scale * Taller, HoloDeepest);
 	const FVector FootDrawn = FVector(Foot.X, Foot.Y, Foot.Z * Taller) * Scale;
 	Ground->SetRelativeTransform(FTransform(Aside, FVector(0.0, 0.0, -Under) - Aside.RotateVector(FootDrawn), FVector(Fit)));
 	if (GroundLook)
@@ -359,11 +359,11 @@ void UPlanetCockpitView::DrawMarks(AProceduralPlanet& Planet, const FReading& No
 	const FQuat ToTable = Table->GetComponentQuat().Inverse();
 	if (!Now.bSpace)
 	{
-		Draw.Ring(Disc, 0.22, -Under, Cyan);
+		Draw.Ring(Disc, 0.22, -Under, HoloCyan);
 		// The nose: a notch on the rim.
-		Draw.Rod(FVector(Disc, 0.0, -Under), FVector(Disc + 1.4, 0.0, -Under), 0.5, White);
-		if (Under > 0.4) Draw.Rod(FVector::ZeroVector, FVector(0.0, 0.0, -Under), 0.09, Pale);
-		if (Under > 0.4) Draw.Ring(0.5, 0.15, -Under + 0.05, Amber);
+		Draw.Rod(FVector(Disc, 0.0, -Under), FVector(Disc + 1.4, 0.0, -Under), 0.5, HoloWhite);
+		if (Under > 0.4) Draw.Rod(FVector::ZeroVector, FVector(0.0, 0.0, -Under), 0.09, HoloPale);
+		if (Under > 0.4) Draw.Ring(0.5, 0.15, -Under + 0.05, HoloAmber);
 		// A dot every five seconds of the coming minute.
 		const FVector Way = ToTable.RotateVector(Now.Velocity) / 100.0;
 		const double Scale = PlanetCockpit::Disc / FMath::Max(RangeM, 1.0);
@@ -372,8 +372,8 @@ void UPlanetCockpitView::DrawMarks(AProceduralPlanet& Planet, const FReading& No
 			for (int32 i = 1; i <= 12; ++i)
 			{
 				const FVector At = PlanetCockpit::Ahead(Way, Now.YawRate, 5.0 * i) * FVector(Scale, Scale, Scale * Taller);
-				if (At.Size2D() > Disc || At.Z < -Deepest * 1.5 || At.Z > 9.0) break;
-				Draw.Gem(At, i % 6 == 0 ? 0.42 : 0.24, i % 6 == 0 ? White : Amber);
+				if (At.Size2D() > Disc || At.Z < -HoloDeepest * 1.5 || At.Z > 9.0) break;
+				Draw.Gem(At, i % 6 == 0 ? 0.42 : 0.24, i % 6 == 0 ? HoloWhite : HoloAmber);
 			}
 		}
 	}
@@ -385,9 +385,9 @@ void UPlanetCockpitView::DrawMarks(AProceduralPlanet& Planet, const FReading& No
 		for (int32 i = 0; i < Space->GetBodyCount(); ++i) Far = FMath::Max(Far, FVector::Dist(Here, Space->GetBodyCentre(i)) * 1.2);
 		// Each press draws the edge a hundred times nearer.
 		Far = FMath::Max(Near * 100.0, Far * FMath::Pow(0.1, double(Wider)));
-		for (double Mark = Near * 10.0; Mark < Far; Mark *= 10.0) Draw.Ring(Disc * PlanetCockpit::LogDisc(Mark, Near, Far), 0.08, 0.0, Pale);
-		Draw.Ring(Disc, 0.22, 0.0, Cyan);
-		Draw.Rod(FVector(Disc, 0.0, 0.0), FVector(Disc + 1.4, 0.0, 0.0), 0.5, White);
+		for (double Mark = Near * 10.0; Mark < Far; Mark *= 10.0) Draw.Ring(Disc * PlanetCockpit::LogDisc(Mark, Near, Far), 0.08, 0.0, HoloPale);
+		Draw.Ring(Disc, 0.22, 0.0, HoloCyan);
+		Draw.Rod(FVector(Disc, 0.0, 0.0), FVector(Disc + 1.4, 0.0, 0.0), 0.5, HoloWhite);
 		RangeM = Far / 100.0;
 		int32 Shown = 0;
 		for (int32 i = 0; i < Space->GetBodyCount() && Shown < 64; ++i)
@@ -399,12 +399,12 @@ void UPlanetCockpitView::DrawMarks(AProceduralPlanet& Planet, const FReading& No
 			const FVector At = ToTable.RotateVector(To.GetSafeNormal(FPlanetHydrology::Tiny)) * (Disc * PlanetCockpit::LogDisc(Away, Near, Far));
 			const double Size = FMath::GetMappedRangeValueClamped(FVector2D(5.0, 11.0), FVector2D(0.3, 1.1), FMath::LogX(10.0, FMath::Max(1.0, Space->GetBodyRadius(i))));
 			const bool bAim = i == Now.Aim;
-			Draw.Gem(At, Size, bAim ? Amber : Cyan);
-			Draw.Rod(At, FVector(At.X, At.Y, 0.0), 0.08, Pale);
-			Draw.Gem(FVector(At.X, At.Y, 0.0), 0.12, Pale);
+			Draw.Gem(At, Size, bAim ? HoloAmber : HoloCyan);
+			Draw.Rod(At, FVector(At.X, At.Y, 0.0), 0.08, HoloPale);
+			Draw.Gem(FVector(At.X, At.Y, 0.0), 0.12, HoloPale);
 			if (!bAim) continue;
-			Draw.Ring(Size + 0.7, 0.16, 0.0, White, At);
-			Draw.Rod(FVector::ZeroVector, At, 0.12, Amber);
+			Draw.Ring(Size + 0.7, 0.16, 0.0, HoloWhite, At);
+			Draw.Rod(FVector::ZeroVector, At, 0.12, HoloAmber);
 		}
 	}
 	Marks->CreateMeshSection_LinearColor(0, Draw.Places, Draw.Triangles, TArray<FVector>(), Draw.Solid, Draw.Colours, TArray<FProcMeshTangent>(), false, false);
@@ -427,7 +427,7 @@ void UPlanetCockpitView::Step(AProceduralPlanet& Planet, const FReading& Now, fl
 		// What is on stays half in: not told by the colour alone.
 		const double In = FMath::Max(PlanetCockpit::Pushed(Pressed[i]), On[i] ? 0.5 : 0.0);
 		Knobs[i]->SetRelativeLocation(PlanetCockpit::Button(i).Place - Face * In * 0.6);
-		Write(Labels[i], PlanetCockpit::Button(i).Label, i == AimedAt ? White : On[i] ? Amber : Pale);
+		Write(Labels[i], PlanetCockpit::Button(i).Label, i == AimedAt ? HoloWhite : On[i] ? HoloAmber : HoloPale);
 	}
 	if (bHolo)
 	{
@@ -452,16 +452,16 @@ void UPlanetCockpitView::Step(AProceduralPlanet& Planet, const FReading& Now, fl
 			FString Bar;
 			const int32 Lit = FMath::RoundToInt32(FMath::Clamp(FMath::Abs(Now.Power), 0.0, 1.0) * 10.0);
 			for (int32 i = 0; i < 10; ++i) Bar += i < Lit ? TEXT("|") : TEXT(".");
-			Write(Figures[0], Now.Speed, White);
-			Write(Figures[1], Now.SpeedUnit + TEXT("  ") + Bar, Cyan);
-			Write(Figures[2], Now.Mode, Pale);
-			Write(Figures[3], Now.Height, White);
-			Write(Figures[4], Now.Climb, Cyan);
-			Write(Figures[5], Now.Target, Amber);
-			Write(Figures[6], Now.TargetAway, Amber);
+			Write(Figures[0], Now.Speed, HoloWhite);
+			Write(Figures[1], Now.SpeedUnit + TEXT("  ") + Bar, HoloCyan);
+			Write(Figures[2], Now.Mode, HoloPale);
+			Write(Figures[3], Now.Height, HoloWhite);
+			Write(Figures[4], Now.Climb, HoloCyan);
+			Write(Figures[5], Now.Target, HoloAmber);
+			Write(Figures[6], Now.TargetAway, HoloAmber);
 			FString Range = TEXT("rayon ") + PlanetCockpit::Distance(RangeM);
 			if (Taller > 1.0) Range += FString::Printf(TEXT("   relief x%.0f"), Taller);
-			Write(Figures[7], Range, Pale);
+			Write(Figures[7], Range, HoloPale);
 		}
 	}
 	Spent = (FPlatformTime::Seconds() - Start) * 1000.0;

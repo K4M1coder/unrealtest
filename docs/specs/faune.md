@@ -1,7 +1,7 @@
 # Faune : espèces et vie en groupe
 
 Demandes R129 (vivant varié dans tous les biomes), D177. Critères G12 (mer), G13 (terre), G14 (air). Tâche T274.
-État : codé et vu en jeu le 2026-12-25 (`docs/preuves/T274.md`) ; coût trop élevé dans la savane, à corriger. Corps et matière : `PlanetFaunaModel`, `M_Fauna`. Table et mouvements : `PlanetFauna`.
+État : codé et vu en jeu le 2026-12-25 (`docs/preuves/T274.md`) ; 908 animaux coûtent environ 1,5 ms par image dans la savane. Corps et matière : `PlanetFaunaModel`, `M_Fauna`. Table et mouvements : `PlanetFauna`.
 
 ## Constat
 

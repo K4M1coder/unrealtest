@@ -1281,6 +1281,7 @@ bool AProceduralPlanet::GetViewLocation(FVector& Out) const
 
 static TAutoConsoleVariable<int32> CVarJournal(TEXT("planet.Journal"), 0, TEXT("1 records which squares and plants come and go; 0 writes Saved/journal.csv."));
 static bool CVarJournalOn();
+static TAutoConsoleVariable<int32> CVarFauna(TEXT("planet.Fauna"), 1, TEXT("0 leaves the animals where they stand, for measurements."));
 static TAutoConsoleVariable<float> CVarDetail(TEXT("planet.Detail"), 0.f, TEXT("Fineness of the relief, 0.7 to 1, whatever the frames cost; 0 leaves it to the governor."));
 
 void AProceduralPlanet::Tick(float DeltaSeconds)
@@ -1355,7 +1356,7 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 	}
 	UpdateTerrain(Local);
 	UpdateScatter(Local);
-	if (Fauna && !Shape.IsDry())
+	if (Fauna && !Shape.IsDry() && CVarFauna.GetValueOnGameThread() != 0)
 	{
 		TRACE_CPUPROFILER_EVENT_SCOPE(Planet.Fauna);
 		const APlayerController* Eyes = GetWorld()->GetFirstPlayerController();
