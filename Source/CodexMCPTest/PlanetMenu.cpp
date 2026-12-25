@@ -272,11 +272,11 @@ void FPlanetMenu::Open(APlayerController* PC, int32 Seed, int32 RadiusKm, TFunct
 	const FAction Actions[] = {
 		{ TEXT("Avancer"), EKeys::W }, { TEXT("Reculer"), EKeys::S }, { TEXT("Gauche"), EKeys::A }, { TEXT("Droite"), EKeys::D },
 		Of(TEXT("Sauter / monter"), EAct::Jump), Of(TEXT("S’accroupir / descendre"), EAct::Crouch), Of(TEXT("Courir / pleine puissance"), EAct::Run),
-		Of(TEXT("Monter à bord / descendre"), EAct::Use), Of(TEXT("Mode du vaisseau / phares"), EAct::Mode),
+		Of(TEXT("Monter à bord / descendre"), EAct::Use), Of(TEXT("Mode du vaisseau / phares / feu de camp"), EAct::Mode),
 		Of(TEXT("Roulis à gauche"), EAct::RollLeft), Of(TEXT("Roulis à droite"), EAct::RollRight),
 		Of(TEXT("Cap sur un astre"), EAct::Course), Of(TEXT("Vue du conducteur"), EAct::View),
-		Of(TEXT("Vaisseau : phares"), EAct::Lights), Of(TEXT("Vaisseau : hologramme"), EAct::Holo), Of(TEXT("Vaisseau : portée de la carte"), EAct::Range),
-		Of(TEXT("Tenue"), EAct::Outfit), Of(TEXT("Se laisser tomber"), EAct::Ragdoll), Of(TEXT("Aide"), EAct::Help), Of(TEXT("Menu"), EAct::Menu),
+		Of(TEXT("Vaisseau : phares ; à pied : lampe"), EAct::Lights), Of(TEXT("Vaisseau : hologramme"), EAct::Holo), Of(TEXT("Vaisseau : portée de la carte"), EAct::Range),
+		Of(TEXT("Tenue"), EAct::Outfit), Of(TEXT("Objet en main"), EAct::Gear), Of(TEXT("Carte"), EAct::Map), Of(TEXT("Se laisser tomber"), EAct::Ragdoll), Of(TEXT("Aide"), EAct::Help), Of(TEXT("Menu"), EAct::Menu),
 		Of(TEXT("FPS : afficher / masquer"), EAct::Rate), Of(TEXT("Synchro verticale"), EAct::Sync) };
 	auto Title = [&Text](const TCHAR* Label) { return SNew(SBox).WidthOverride(150.f)[Text(Label, 12, "Bold")]; };
 	TSharedRef<SVerticalBox> Keys = SNew(SVerticalBox);

@@ -46,6 +46,15 @@ namespace PlanetHandling
 	/** The ship on six axes: its way in its own frame (X ahead, Y right, Z up, cm/s) follows what is asked of each (-1..1) and stops when nothing is.
 	 *  Scale widens speeds and pushes alike, far up. */
 	CODEXMCPTEST_API FVector Thrust(const FVector& Now, const FVector& Asked, bool bBoost, double Scale, double Dt);
+	/** Water around the ship (R142): Soak 0..1, share of the hull under it. The drag of a 30 t hull, 7.5e-4 of v2 per cm: its engines take it to
+	 *  30 knots, 40 with the afterburner; whatever faster it comes in with is gone within its own length or two. */
+	CODEXMCPTEST_API FVector Soaked(const FVector& Now, double Soak, double Dt);
+	/** Share of the hull under water; Depth: of the keel under the surface. */
+	CODEXMCPTEST_API double Soak(double Depth);
+	/** Its way up or down once it touches the water, cm/s. Hands off half in, it comes to float on its own; deep, it holds its depth. Never below Deepest. */
+	CODEXMCPTEST_API double Float(double Up, double Lift, double Depth, double Dt);
+	/** Height of the hull; how deep its keel lies when it floats; the depth its hull holds, cm. */
+	constexpr double HullHeight = 320.0, FloatDraft = 110.0, Deepest = 30000.0;
 	/** Its rates about its own axes, rad/s: X yaw to the right, Y nose up, Z roll to the right. Hands off it keeps its attitude, whatever that is. */
 	CODEXMCPTEST_API FVector Spin(const FVector& Now, const FVector& Asked, double Dt);
 	/** A mouse has no position: its moves push a stick that comes back to the middle by itself. */

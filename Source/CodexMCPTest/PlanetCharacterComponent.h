@@ -6,6 +6,7 @@
 #include "PlanetReadout.h"
 #include "PlanetInput.h"
 #include "PlanetMenu.h"
+#include "PlanetMapView.h"
 #include "PlanetMotes.h"
 #include "PlanetRider.h"
 #include "PlanetRipples.h"
@@ -153,6 +154,13 @@ private:
 	TObjectPtr<class UInstancedStaticMeshComponent> Motes;
 	UPROPERTY()
 	TObjectPtr<class UPlanetDrift> Drift;
+	/** The breaking crests near the eye (PlanetCurl). */
+	UPROPERTY(Transient)
+	TObjectPtr<class UPlanetCurl> Curl;
+	/** Wheel and dials of an open car that came without. */
+	UPROPERTY(Transient)
+	TObjectPtr<class UPlanetDashView> CarDash;
+	void TickCarDash(float Dt);
 	UPROPERTY()
 	TObjectPtr<class UMaterialInstanceDynamic> MoteMaterial;
 	PlanetMotes::FSkyline Skyline;
@@ -162,6 +170,10 @@ private:
 	TWeakObjectPtr<class UGroomComponent> Hair;
 	UPROPERTY()
 	TObjectPtr<class UPlanetOutfitComponent> Outfit;
+	/** Axe, bow, rod, torch and fires (R146, R147). */
+	UPROPERTY()
+	TObjectPtr<class UPlanetGearComponent> Gear;
+	void UseGear(const APlayerController* PC, const FPlanetIntent& In, float Dt);
 
 	/** Feeds the vegetation materials: wind, gust fronts and who is pushing through the plants. */
 	void UpdateWind(float Dt);
@@ -200,7 +212,7 @@ private:
 	UPROPERTY()
 	TObjectPtr<class ACameraActor> FallView;
 	FVector FallEye = FVector::ZeroVector;
-	double RiderWeight = 0.0;
+	double RiderWeight = 0.0, RiderGrip = 0.0;
 	PlanetRider::FPose RiderPose;
 	FPlanetRipples Ripples;
 	FPlanetParting Parting;
@@ -239,8 +251,18 @@ private:
 	float SuitThrust = 0.f;
 	FPlanetMenu Menu;
 	bool bMenuConsidered = false;
+	FPlanetMapView Map;
+	/** The place marked on the map, and the world it is on. */
+	TOptional<PlanetMap::FPoint> Goal;
+	int32 GoalWorld = 0;
 
 public:
+	/** Opens the map this wide, km (0: as it was left), or closes it (R144). */
+	UFUNCTION(BlueprintCallable, Category = "Planet")
+	void ShowMap(bool bShow, float WidthKm = 0.f);
+	/** Marks a planet-space direction, as a click on the map does. */
+	UFUNCTION(BlueprintCallable, Category = "Planet|Test")
+	void MarkPlace(FVector Direction, const FString& Name);
 	void SubmitMenu(const FString& Seed) { Menu.Submit(Seed); }
 
 private:

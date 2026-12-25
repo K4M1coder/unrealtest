@@ -1,4 +1,6 @@
 #include "PlanetCraft.h"
+#include "PlanetDrift.h"
+#include "NiagaraComponent.h"
 #include "PlanetFleet.h"
 #include "PlanetInput.h"
 #include "PlanetMoves.h"
@@ -16,7 +18,10 @@
 #include "InputCoreTypes.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "PlanetCockpitView.h"
+#include "PlanetDash.h"
+#include "PlanetDashView.h"
 #include "PlanetKeys.h"
+#include "PlanetReadout.h"
 #include "PlanetSticks.h"
 
 APlanetCraft::APlanetCraft()
@@ -151,6 +156,7 @@ void APlanetCraft::BuildJets()
 void APlanetCraft::TickJets(float Dt)
 {
 	if (Jets.IsEmpty()) return;
+	Bubble(Dt);
 	const PlanetHandling::FBurn Want = PlanetHandling::Burn(bDriven, Controls.Tilt, Controls.Throttle, Controls.Lift, bBoosting);
 	// They light up at once and die down a little slower.
 	for (const auto& [Now, To] : { TPair<double*, double>(&Burning.Nacelle, Want.Nacelle), TPair<double*, double>(&Burning.Main, Want.Main),
@@ -171,12 +177,66 @@ void APlanetCraft::TickJets(float Dt)
 		}
 		if (!bLit) continue;
 		// The cylinder of the engine is 1 m high and 1 m wide, along Z; the jet starts just inside the outlet.
-		const double Long = Outlet.Length * (0.12 + 0.88 * Power) * (1.0 + 0.9 * After), Wide = Outlet.Radius * (1.25 + 0.25 * After);
+		// Water puts it out within a hand of the outlet.
+		const double Long = Outlet.Length * (0.12 + 0.88 * Power) * (1.0 + 0.9 * After) * (1.0 - 0.8 * Wet), Wide = Outlet.Radius * (1.25 + 0.25 * After);
 		Jets[i]->SetRelativeTransform(FTransform(FRotationMatrix::MakeFromZ(Outlet.Way).ToQuat(), Outlet.Place + Outlet.Way * (Long * 0.5), FVector(Wide / 50.0, Wide / 50.0, Long / 100.0)));
 		JetSkins[i]->SetScalarParameterValue(TEXT("Power"), float(Power));
 		JetSkins[i]->SetScalarParameterValue(TEXT("After"), float(After));
 		JetSkins[i]->SetScalarParameterValue(TEXT("Slim"), float(Long / Wide));
 	}
+}
+
+void APlanetCraft::Bubble(float Dt)
+{
+	const double Before = WetBefore;
+	WetBefore = Wet;
+	SplashFor = FMath::Max(0.0, SplashFor - Dt);
+	if (!Planet || (Wet <= 0.0 && Before <= 0.0 && !Foam)) return;
+	const FVector Up = Planet->UpAt(GetActorLocation()), Going = Body->GetPhysicsLinearVelocity();
+	if (!Foam)
+	{
+		Foam = UPlanetDrift::MakeCloud(*this);
+		Splash = UPlanetDrift::MakeCloud(*this);
+		for (UNiagaraComponent* C : { Foam.Get(), Splash.Get() }) if (C) C->SetUsingAbsoluteRotation(true);
+	}
+	if (!Foam || !Splash) return;
+
+	// What its engines boil and what the air it brought down lets go.
+	const double Power = FMath::Max3(Burning.Nacelle, Burning.Main, Burning.Belly);
+	PlanetDrift::FLook Look;
+	Look.Rate = Wet > 0.5 ? float(40.0 * Power + 0.12 * Going.Size()) : 0.f;
+	Look.Color = FLinearColor(0.75f, 0.92f, 0.95f, 0.35f);
+	Look.Rise = FVector(0.0, 0.0, 90.0);
+	Look.Fall = FVector(0.0, 0.0, 40.0);
+	Look.Box = FVector(160.0, 160.0, 60.0);
+	Look.Small = 5.f;
+	Look.Large = 45.f;
+	Look.Life = 2.2f;
+	Foam->SetWorldLocation(GetActorLocation() - GetActorForwardVector() * 380.0);
+	UPlanetDrift::Set(Foam, Look, Going * 0.15);
+
+	// Through the surface: the harder, the higher.
+	const double Hard = FMath::Clamp((Going.Size() * 0.35 + FMath::Abs(FVector::DotProduct(Going, Up))) / 2200.0, 0.0, 1.0);
+	if (Wet > 0.0 && Wet < 1.0 && Wet != Before && Hard > 0.08)
+	{
+		SplashFor = 0.25;
+		SplashHard = FMath::Max(SplashHard, Hard);
+	}
+	else if (SplashFor <= 0.0) SplashHard = 0.0;
+	PlanetDrift::FLook Sheet = SplashFor > 0.0 ? PlanetDrift::Burst(SplashHard, 400.0) : PlanetDrift::FLook();
+	Sheet.Rate *= 4.f;
+	Sheet.Rise *= 1.0 + SplashHard;
+	Sheet.Box = FVector(420.0, 420.0, 20.0);
+	const double Altitude = Planet->AltitudeAt(GetActorLocation());
+	// Drops in the air: from below the surface hides them.
+	const FVector Seen = Camera->GetComponentLocation();
+	if (Planet->AltitudeAt(Seen) < Planet->SeaHeightAt(Seen)) Sheet.Rate = 0.f;
+	Splash->SetWorldLocation(GetActorLocation() + Up * (Planet->SeaHeightAt(GetActorLocation()) - Altitude));
+	UPlanetDrift::Set(Splash, Sheet, Going * 0.25);
+
+	// It lights its own way down there.
+	if (Wet > 0.95 && Before <= 0.95 && !bLights) SetLights(bLitBelow = true);
+	else if (Wet < 0.5 && bLitBelow) SetLights(bLitBelow = false);
 }
 
 void APlanetCraft::GetJets(TArray<FJet>& Out) const
@@ -209,14 +269,15 @@ void APlanetCraft::SetInside(bool bNewInside)
 	FVector Seat;
 	bInside = bNewInside && FindSeat(Seat);
 	// The eyes of someone seated are 70 cm over the pelvis.
-	Boom->SetRelativeLocation(bInside ? Seat + FVector(16.0, 0.0, 72.0) : FVector(0.0, 0.0, Middle));
+	Boom->SetRelativeLocation(bInside ? Seat + PlanetDash::Eye : FVector(0.0, 0.0, Middle));
 	Boom->TargetArmLength = bInside ? 0.f : Arm;
 	Boom->SocketOffset = bInside ? FVector::ZeroVector : FVector(0.0, 0.0, Arm * 0.19);
 	Boom->bDoCollisionTest = !bInside;
 	if (bInside) Boom->TargetOffset = Lag = FVector::ZeroVector;
-	Camera->SetFieldOfView(90.f);
+	const PlanetDash::FCabin* Cabin = PlanetDash::Find(Kind);
+	Camera->SetFieldOfView(bInside && Cabin ? float(Cabin->View) : 90.f);
 	// Ahead and a little down, over the controls, wherever one was looking from outside.
-	Head = FRotator(-16.0, 0.0, 0.0);
+	Head = FRotator(Cabin ? Cabin->Look : -16.0, 0.0, 0.0);
 	Boom->SetUsingAbsoluteRotation(!bInside);
 	if (bInside) Boom->SetRelativeRotation(Head);
 	else Boom->SetWorldRotation(FRotator(-10.0, GetActorRotation().Yaw, 0.0));
@@ -227,6 +288,18 @@ void APlanetCraft::SetInside(bool bNewInside)
 		Cockpit->RegisterComponent();
 	}
 	if (Cockpit) Cockpit->Show(bInside);
+	if (bInside && !Dash && Cabin)
+	{
+		Dash = NewObject<UPlanetDashView>(this);
+		Dash->SetupAttachment(Body);
+		Dash->RegisterComponent();
+		TArray<FVector> Places;
+		if (const PlanetFleet::FMachine* Machine = PlanetFleet::Fit(Kind)) for (const PlanetFleet::FTurning& Part : Machine->Turning) Places.Add(Part.Place);
+		Dash->Build(*Cabin, Body, Parts, Places);
+	}
+	if (Dash) Dash->Show(bInside);
+	DashHeight = Planet ? Planet->AltitudeAt(GetActorLocation()) : 0.0;
+	DashClimb = 0.0;
 	// The canopy mirrored the engines behind the seat: a blue halo in the middle of the view, at night and in space.
 	for (UPointLightComponent* Light : JetLights) Light->SetSpecularScale(bInside ? 0.f : 1.f);
 	// From the seat the canopy is all but invisible: seen through both its faces it tinted the whole sky.
@@ -244,6 +317,35 @@ void APlanetCraft::SetInside(bool bNewInside)
 			}
 		}
 	}
+}
+
+void APlanetCraft::TickDash(float Dt)
+{
+	if (!Dash || !bInside || !Planet || Dt <= 0.f) return;
+	const FVector Here = GetActorLocation(), Up = Planet->UpAt(Here);
+	const double Height = Planet->AltitudeAt(Here);
+	// From the height itself: the ground wheels run on and the water are not in the velocity of every machine.
+	const double Rise = (Height - DashHeight) / Dt;
+	DashHeight = Height;
+	if (FMath::Abs(Rise) < 40000.0) DashClimb = FMath::FInterpTo(DashClimb, Rise, Dt, 4.f);
+	PlanetDash::FReading Now;
+	const PlanetFleet::FMachine* Machine = PlanetFleet::Fit(Kind);
+	const double Ahead = GetVelocity().Size();
+	Now.Speed = Ahead * 0.036;
+	Now.Revs = PlanetDash::Revs(Kind, Ahead, Machine && Machine->Sprint > 0.0 ? Machine->Sprint : 4000.0, Controls.Throttle);
+	Now.Rotor = bDriven ? 100.0 - 3.0 * FMath::Abs(Controls.Lift) : 0.0;
+	Now.Climb = FMath::Abs(DashClimb) < 5.0 ? 0.0 : DashClimb / 100.0;
+	Now.Altitude = Height / 100.0;
+	Now.Heading = PlanetReadout::Bearing(GetActorForwardVector(), Up, Planet->GetActorUpVector());
+	Now.Pitch = GetActorRotation().Pitch;
+	Now.Roll = GetActorRotation().Roll;
+	Now.Turn = FMath::RadiansToDegrees(GetYawRate());
+	// A boat reads the water under it, the submarine what is over it.
+	const double Water = Planet->WaterLevelAt(Here);
+	Now.Depth = FMath::Max(0.0, Kind == EPlanetCraftKind::Submarine ? Water - Height : Water - Planet->GroundAt(Here)) / 100.0;
+	Now.Power = 100.0 * (Kind == EPlanetCraftKind::Helicopter ? FMath::Clamp(0.45 + 0.35 * Controls.Lift + 0.2 * FMath::Abs(Controls.Throttle), 0.0, 1.0) : Controls.Throttle);
+	Now.bLights = bLights;
+	Dash->Step(Now, Dt);
 }
 
 void APlanetCraft::SetLights(bool bOn)
@@ -354,10 +456,10 @@ void APlanetCraft::Park()
 	const bool bShip = Kind == EPlanetCraftKind::Boat || Kind == EPlanetCraftKind::Submarine;
 	const double Draft = Kind == EPlanetCraftKind::Boat ? 30.0 : PlanetFleet::Afloat;
 	const double Level = Planet->GetShape().WaterLevel(Dir);
-	const double Rest = bShip && Ground < Level - Draft - (Kind == EPlanetCraftKind::Submarine ? Keel : 0.0) ? Level - Draft : FMath::Max(Level, Ground) + Keel + (Keel > 0.0 ? 5.0 : 0.0);
+	const double Rest = bShip && Ground < Level - Draft - (Kind == EPlanetCraftKind::Submarine ? Keel : 0.0) ? Level - Draft : FMath::Max(Kind == EPlanetCraftKind::Hybrid ? Level - PlanetHandling::FloatDraft : Level, Ground) + Keel + (Keel > 0.0 ? 5.0 : 0.0);
 
 	const FVector Up = Planet->UpAt(GetActorLocation());
-	if (Kind == EPlanetCraftKind::Submarine && Ground < Level && Planet->AltitudeAt(GetActorLocation()) < Level - PlanetFleet::Afloat)
+	if ((Kind == EPlanetCraftKind::Submarine || Kind == EPlanetCraftKind::Hybrid) && Ground < Level && Planet->AltitudeAt(GetActorLocation()) < Level - (Kind == EPlanetCraftKind::Hybrid ? PlanetHandling::HullHeight - Keel : PlanetFleet::Afloat))
 	{
 		// Left under water, it stays where it is.
 		bFlying = false;
@@ -510,7 +612,7 @@ void APlanetCraft::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	const float Dt = FMath::Min(DeltaSeconds, 0.05f);
-	ON_SCOPE_EXIT { TurnParts(Dt); };
+	ON_SCOPE_EXIT { TurnParts(Dt); TickDash(Dt); };
 	if (bWrecked)
 	{
 		TickWreck(Dt);
@@ -584,8 +686,12 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	const double Ground = Planet->GroundAt(GetActorLocation());
 	const double WaterTop = Planet->WaterLevelAt(GetActorLocation());
 	const double Surface = FMath::Max(WaterTop, Ground);
-	const double Clearance = Altitude - Keel - Surface;
 	const bool bOverWater = Ground < WaterTop - 30.0;
+	// The ship goes through the surface (R142): what it must keep off is the bottom.
+	const bool bShip = Kind == EPlanetCraftKind::Hybrid;
+	const double Clearance = Altitude - Keel - (bShip ? Ground : Surface);
+	const double Under = bShip && bOverWater ? Planet->SeaHeightAt(GetActorLocation()) - (Altitude - Keel) : 0.0;
+	if (bShip) Wet = FMath::FInterpConstantTo(Wet, PlanetHandling::Soak(Under), Dt, 4.f);
 
 	// Standing on its tail, a ship heads where its belly looks.
 	const double Upright = FVector::DotProduct(GetActorForwardVector(), Up);
@@ -614,7 +720,7 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	}
 	if (Kind == EPlanetCraftKind::Hybrid)
 	{
-		bAloft = Clearance > 30.0;
+		bAloft = Altitude - Keel - Surface > 30.0;
 		// Out of the air and of the pull of the ground: from here it travels between worlds.
 		if (Planet->Systems && Altitude - Planet->SpaceBase() > PlanetMoves::ZeroGAltitude)
 		{
@@ -669,7 +775,13 @@ void APlanetCraft::Tick(float DeltaSeconds)
 		Motion.Ahead = Speed;
 		Motion.Up = Vertical;
 		const FVector Turning = Course == INDEX_NONE ? ShipTurn(In, PC, Dt) : FVector::ZeroVector;
-		Motion = PlanetHandling::Vtol(Motion, Throttle, Steer, Turning.X, Lift, bBoost, Clearance, FMath::Max(1600.0 * Scale, PlanetMoves::LiftSpeed(Clearance)), Dt);
+		Motion = PlanetHandling::Vtol(Motion, Throttle, Steer, Turning.X, Lift, bBoost, Clearance, FMath::Max(1600.0 * Scale, Under > 0.0 ? 0.0 : PlanetMoves::LiftSpeed(Clearance)), Dt);
+		{
+			const FVector Way = PlanetHandling::Soaked(FVector(Motion.Ahead, Motion.Aside, Motion.Up), Wet, Dt);
+			Motion.Ahead = Way.X;
+			Motion.Aside = Way.Y;
+			Motion.Up = PlanetHandling::Float(Way.Z, Lift, Under, Dt);
+		}
 		Vertical = Motion.Up;
 		Pitch = FMath::RadiansToDegrees(Motion.Pitch);
 		Roll = FMath::RadiansToDegrees(Motion.Roll);
@@ -780,14 +892,15 @@ void APlanetCraft::TickSix(const FPlanetIntent& In, APlayerController* PC, float
 {
 	const FVector Up = Planet->UpAt(GetActorLocation());
 	const double Altitude = Planet->AltitudeAt(GetActorLocation());
-	const double Clearance = Altitude - Keel - FMath::Max(Planet->WaterLevelAt(GetActorLocation()), Planet->GroundAt(GetActorLocation()));
+	const double Ground = Planet->GroundAt(GetActorLocation()), Clearance = Altitude - Keel - Ground;
+	const double Under = Ground < Planet->WaterLevelAt(GetActorLocation()) - 30.0 ? Planet->SeaHeightAt(GetActorLocation()) - (Altitude - Keel) : 0.0;
 	const FQuat Stance = GetActorQuat();
 	const double Scale = PlanetMoves::ClimbScale(Altitude - Planet->SpaceBase() - PlanetMoves::SpaceAltitude);
 
 	// Its own way, as physics left it: what stopped it has stopped it.
-	const FVector Way = PlanetHandling::Thrust(Stance.UnrotateVector(Body->GetPhysicsLinearVelocity()), FVector(In.Move.X, In.Move.Y, In.Lift), In.bBoost,
+	const FVector Way = PlanetHandling::Soaked(PlanetHandling::Thrust(Stance.UnrotateVector(Body->GetPhysicsLinearVelocity()), FVector(In.Move.X, In.Move.Y, In.Lift), In.bBoost,
 		// Faster with room under it, as between worlds.
-		FMath::Max(Scale, FMath::Min(PlanetMoves::LiftSpeed(Clearance) / 1600.0, 6.0)), Dt);
+		Under > 0.0 ? 1.0 : FMath::Max(Scale, FMath::Min(PlanetMoves::LiftSpeed(Clearance) / 1600.0, 6.0)), Dt), Wet, Dt);
 	Speed = Way.X;
 	Motion.Ahead = Way.X;
 	Motion.Aside = Way.Y;
@@ -796,6 +909,10 @@ void APlanetCraft::TickSix(const FPlanetIntent& In, APlayerController* PC, float
 	// The ground is not to be flown into, even where its collision is not there yet.
 	const double Down = FVector::DotProduct(Velocity, Up), Least = Clearance < 100.0 ? FMath::Min((40.0 - Clearance) * 3.0, 600.0) : -TNumericLimits<double>::Max();
 	if (Down < Least) Velocity += Up * (Least - Down);
+	// Afloat with the controls let go it comes level with the water; any push is the pilot's.
+	const double Asks = FMath::Max3(FMath::Abs(In.Move.X), FMath::Abs(In.Move.Y), FMath::Abs(In.Lift));
+	const double Rise = FVector::DotProduct(Velocity, Up);
+	Velocity += Up * (PlanetHandling::Float(Rise, Asks, Under, Dt) - Rise);
 	if (Clearance < -40.0) SetActorLocation(GetActorLocation() - Up * (Clearance - 10.0), false, nullptr, ETeleportType::TeleportPhysics);
 	Body->SetPhysicsLinearVelocity(Velocity);
 
@@ -1014,9 +1131,13 @@ void APlanetCraft::TickCamera(APlayerController* PC, const FVector& Heading, flo
 		if (FreeLook > Back && FMath::Abs(Speed) > 200.0)
 		{
 			Head.Yaw = FMath::FInterpTo(Head.Yaw, 0.0, Dt, 4.f);
-			if (bChase) Head.Pitch = FMath::FInterpTo(Head.Pitch, -16.0, Dt, 4.f);
+			const PlanetDash::FCabin* Cabin = PlanetDash::Find(Kind);
+			if (bChase) Head.Pitch = FMath::FInterpTo(Head.Pitch, Cabin ? Cabin->Look : -16.0, Dt, 4.f);
 		}
-		Boom->SetRelativeRotation(Head);
+		// On two wheels the head stays nearly level while the machine leans.
+		const PlanetDash::FCabin* Cabin = PlanetDash::Find(Kind);
+		const double Level = Cabin ? GetActorRotation().Roll * (Cabin->Follow - 1.0) : 0.0;
+		Boom->SetRelativeRotation(FRotator(0.0, 0.0, Level).Quaternion() * Head.Quaternion());
 		PC->SetControlRotation(Boom->GetComponentRotation());
 		return;
 	}

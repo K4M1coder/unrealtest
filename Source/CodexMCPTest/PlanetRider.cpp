@@ -1,12 +1,22 @@
 #include "PlanetRider.h"
 
+void PlanetRider::FHold::Take(int32 Hand, const FVector& Centre, const FVector& Along, const FVector& Ahead)
+{
+	Shaft[Hand] = Along.GetSafeNormal();
+	Fingers[Hand] = FVector::VectorPlaneProject(Ahead, Shaft[Hand]).GetSafeNormal();
+	Grip[Hand] = 1.0;
+	// The bar lies across the palm, 8 cm from the wrist, under the skin of it.
+	const FVector Palm = FVector::CrossProduct(Shaft[Hand], Fingers[Hand]) * (Hand == 1 ? -1.0 : 1.0);
+	Hands[Hand] = Centre - Fingers[Hand] * 8.0 - Palm * 2.8;
+}
+
 PlanetRider::FHold PlanetRider::InCar(const FVector& Seat)
 {
 	FHold Out;
 	for (int32 i = 0; i < 2; ++i)
 	{
 		const double Side = i == 0 ? -1.0 : 1.0;
-		Out.Hands[i] = Seat + FVector(46.0, 16.0 * Side, 42.0);
+		Out.Take(i, Seat + FVector(54.0, 18.0 * Side, 42.0), FVector(0.35, 0.0, 0.94), FVector(0.94, 0.0, -0.35));
 		Out.Feet[i] = Seat + FVector(70.0, 9.0 * Side, -8.0);
 	}
 	Out.Lean = Seat.Z < 40.0 ? -22.0 : -6.0;   // lying back in a sports car
@@ -21,11 +31,20 @@ PlanetRider::FHold PlanetRider::Hold(EPlanetCraftKind Kind, const FVector& Seat,
 		To[0] = FVector(X, Middle - Y, Z);
 		To[1] = FVector(X, Middle + Y, Z);
 	};
+	// The same for both hands, the left one mirrored about Middle.
+	auto Take = [&Out](const FVector& Centre, const FVector& Along, const FVector& Ahead, double Middle = 0.0)
+	{
+		for (int32 i = 0; i < 2; ++i)
+		{
+			const FVector Side(1.0, i == 0 ? -1.0 : 1.0, 1.0);
+			Out.Take(i, Centre * Side + FVector(0.0, Middle, 0.0), Along * Side, Ahead * Side);
+		}
+	};
 	switch (Kind)
 	{
 	case EPlanetCraftKind::Bicycle:
 	{
-		Both(Out.Hands, 11.0, 30.0, 110.0);
+		Take(FVector(20.0, 30.5, 108.0), FVector(11.0, -7.0, -1.8), FVector(0.8, 0.2, -0.55));
 		// SM_Crank: the right pedal 10 cm ahead and 14 under the axle when Turn is zero, the left one opposite.
 		for (int32 i = 0; i < 2; ++i)
 		{
@@ -39,38 +58,39 @@ PlanetRider::FHold PlanetRider::Hold(EPlanetCraftKind Kind, const FVector& Seat,
 		break;
 	}
 	case EPlanetCraftKind::Motorbike:
-		Both(Out.Hands, 24.0, 36.0, 107.0);
+		Take(FVector(33.0, 36.0, 104.2), FVector(8.0, -12.0, -1.6), FVector(0.85, 0.15, -0.5));
 		Both(Out.Feet, -22.0, 23.0, 39.0);
 		Out.Lean = 22.0;
 		break;
 	case EPlanetCraftKind::Car:
-		Both(Out.Hands, 24.0, 16.0, 88.0, Seat.Y);
+		Take(FVector(34.0, 17.0, 86.0), FVector(0.423, 0.0, 0.906), FVector(0.906, 0.0, -0.423), Seat.Y);
 		Both(Out.Feet, 48.0, 9.0, 41.0, Seat.Y);
 		break;
 	case EPlanetCraftKind::Helicopter:
 		// Collective on the left of the seat, cyclic between the knees.
-		Out.Hands[0] = FVector(82.0, Seat.Y - 25.0, 94.0);
-		Out.Hands[1] = FVector(90.0, Seat.Y + 3.0, 110.0);
+		Out.Take(0, FVector(82.0, -64.0, 94.0), FVector(0.95, 0.0, 0.31), FVector(0.1, 0.15, -1.0));
+		Out.Take(1, FVector(98.4, Seat.Y, 105.0), FVector(-0.1, 0.0, 1.0), FVector::ForwardVector);
 		Both(Out.Feet, 136.0, 10.0, 78.0, Seat.Y);
 		Out.Lean = 2.0;
 		break;
 	case EPlanetCraftKind::Submarine:
-		Both(Out.Hands, 124.0, 29.0, -18.0);
+		Take(FVector(124.4, 30.0, -25.0), FVector(-0.1, 0.0, 1.0), FVector::ForwardVector);
 		Both(Out.Feet, 152.0, 13.0, -62.0);
 		Out.Lean = 4.0;
 		break;
 	case EPlanetCraftKind::Plane:
-		Both(Out.Hands, 46.0, 11.0, 134.0, Seat.Y);
+		Take(FVector(54.0, 11.0, 133.0), FVector::UpVector, FVector::ForwardVector, Seat.Y);
 		Both(Out.Feet, 76.0, 10.0, 90.0, Seat.Y);
 		Out.Lean = 2.0;
 		break;
 	case EPlanetCraftKind::Boat:
-		Both(Out.Hands, 8.0, 15.0, 120.0, Seat.Y);
+		Take(FVector(14.0, 16.0, 117.0), FVector(0.5, 0.0, 0.866), FVector(0.866, 0.0, -0.5), Seat.Y);
 		Both(Out.Feet, 8.0, 13.0, 61.0, Seat.Y);
 		Out.Lean = 4.0;
 		break;
 	case EPlanetCraftKind::Hybrid:
-		Both(Out.Hands, 34.0, 27.0, 92.0);
+		Out.Take(0, FVector(35.0, -27.0, 90.0), FVector::RightVector, FVector(0.8, 0.0, -0.5));
+		Out.Take(1, FVector(40.4, 28.0, 95.0), FVector(-0.1, 0.0, 1.0), FVector::ForwardVector);
 		Both(Out.Feet, 74.0, 12.0, 60.0);
 		Out.Lean = -8.0;
 		break;
@@ -114,6 +134,9 @@ PlanetRider::FPose PlanetRider::Pose(const FHold& Hold, const FVector& Seat, con
 	{
 		const double Side = i == 0 ? -1.0 : 1.0;
 		Out.Hands[i] = ToMesh.TransformPosition(Hold.Hands[i]);
+		Out.Shaft[i] = ToMesh.TransformVectorNoScale(Hold.Shaft[i]);
+		Out.Fingers[i] = ToMesh.TransformVectorNoScale(Hold.Fingers[i]);
+		Out.Grip[i] = Hold.Grip[i];
 		Out.Feet[i] = ToMesh.TransformPosition(Hold.Feet[i]);
 		// Elbows hang down and out, knees point up and ahead.
 		Out.Elbows[i] = ToMesh.TransformPosition(Seat + FVector(10.0, 60.0 * Side, -5.0));

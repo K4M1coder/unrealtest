@@ -25,8 +25,9 @@ T284 et T285 faites : manette Xbox et joysticks (`docs/preuves/T284.md`), à ess
 Windows du 25 à 8 h 28 avec tout cela (180 essais, deux scénarios réussis). T267 (sols des lunes et des volcans, pierres, matière des engins,
 `docs/preuves/T267.md`) vue en jeu, pas encore dans un paquet. La signature refonctionne.
 **Revue du titulaire du 25 à 9 h 45** (D185 à D198, T286 à T299, T060, T151) : caméras (T286), tenue spatiale (T289), nage (T288, T151)
-et montée à bord (T060) faites ; eau contre les solides (T292) presque : gerbes, coût et bande mouillée restent. **Suite** : objets en main
-(`PlanetGear`, T295 à T299), carte (T294), vaisseau dans l'eau (T291), cabines (T290), nuages (T287), rouleaux (T293), puis la forêt (E2).
+et montée à bord (T060) faites ; eau contre les solides (T292) presque : gerbes, coût et bande mouillée restent. **Relais du 25 à 13 h** : faits et vus en jeu, objets en main (T295 à T299), carte (T294),
+vaisseau dans l'eau (T291), cabines (T290), nuages en volume (T287), rouleaux en relief (T293) ; 195 essais réussis, pas encore dans un paquet.
+**Suite** : fin de T292, revoir la montée dans le buggy (T060), la forêt (E2, 21 ms), puis un paquet Windows.
 Cargo : l'import marche éditeur ouvert ; collision à ajouter, kits hors du dépôt (`docs/preuves/T283.md`). A1 redescendu à 2.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin. Une DEMANDE d'un autre agent passe avant
 notre créneau suivant (R119) : prendre les créneaux avec `Scripts/agent/slot.py`.
@@ -79,6 +80,15 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - (Réglé le 19/12 : voiture de sport validée par le titulaire, T180 close ; TerrainDesigner déclaré 5.9.)
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
+
+### 2026-12-25 — Objets en main, carte, cabines, mer et nuages (T287, T290, T291, T293 à T299)
+
+- Hache, arc, canne, feu de camp et lampe (`PlanetGear`), carte calculée depuis la planète (`PlanetMap`), vaisseau qui plonge et ressort, instruments et
+  mains dans chaque engin (`PlanetDash`), nuages moyens et cirrus en volume, rouleaux de plage qui se recourbent (`PlanetCurl`). Preuves : `docs/preuves/`.
+- Régressions trouvées et corrigées en route : grille dans les gouttes et la neige soufflée (`M_Drift`), profondeur affichée 0 sous l'eau, flèche partant à
+  côté du point visé, crêtes de `PlanetSurf` effacées sur les côtes irrégulières.
+- Mesuré : nuages 0,12 ms de carte graphique, rouleaux 0,8 à 0,9 ms de processeur au bord de l'eau. Pas mesuré : outils, carte ouverte, effets du vaisseau dans
+  l'eau, tableaux de bord. Pas essayé à la main : souris et manette sur les nouvelles commandes.
 
 ### 2026-12-25 — Mondes sans vie, pierres et engins (T267)
 

@@ -10,6 +10,9 @@
 #include "PlanetAmbience.h"
 #include "PlanetMotes.h"
 #include "PlanetSitesView.h"
+#include "PlanetCurl.h"
+#include "PlanetDash.h"
+#include "PlanetDashView.h"
 #include "PlanetDrift.h"
 #include "PlanetSky.h"
 #include "PlanetExposure.h"
@@ -34,6 +37,7 @@
 #include "Components/PostProcessComponent.h"
 #include "Animation/AnimInstance.h"
 #include "PlanetSwimPose.h"
+#include "PlanetGearView.h"
 #include "Animation/AnimMontage.h"
 #include "Animation/AnimSequenceBase.h"
 #include "Camera/CameraComponent.h"
@@ -131,6 +135,8 @@ void UPlanetCharacterComponent::BeginPlay()
 
 	Outfit = NewObject<UPlanetOutfitComponent>(Character, TEXT("PlanetOutfit"));
 	Outfit->RegisterComponent();
+	Gear = NewObject<UPlanetGearComponent>(Character, TEXT("PlanetGear"));
+	Gear->RegisterComponent();
 
 	Hud.Create(GetWorld());
 }
@@ -138,6 +144,7 @@ void UPlanetCharacterComponent::BeginPlay()
 void UPlanetCharacterComponent::EndPlay(const EEndPlayReason::Type Reason)
 {
 	Menu.Close();
+	Map.Close();
 	Hud.Destroy(GetWorld());
 	Super::EndPlay(Reason);
 }
@@ -200,6 +207,49 @@ void UPlanetCharacterComponent::OpenMenu(APlayerController* PC)
 	{
 		UPlanetCharacterComponent* Self = Weak.Get();
 		if (Self && Self->Planet && (Seed != Self->Planet->GetHomeSeed() || Km != FMath::RoundToInt32(Self->Planet->GetHomeRadius() / 100000.f))) Self->NewPlanet(Seed, Km);
+	});
+}
+
+void UPlanetCharacterComponent::MarkPlace(FVector Direction, const FString& Name)
+{
+	Goal = PlanetMap::FPoint{ PlanetMap::EPoint::Camp, Direction.GetSafeNormal(), Name };
+	GoalWorld = Planet ? Planet->GetShape().Seed : 0;
+}
+
+void UPlanetCharacterComponent::ShowMap(bool bShow, float WidthKm)
+{
+	using PlanetMap::EPoint;
+	APlayerController* PC = GetPlayer();
+	if (!bShow || !PC || !Planet)
+	{
+		Map.Close();
+		return;
+	}
+	if (WidthKm > 0.f) Map.Show(WidthKm);
+	const FPlanetShape& Shape = Planet->GetShape();
+	const APawn* Me = PC->GetPawn() ? PC->GetPawn() : GetCharacter();
+	const FTransform Home = Planet->GetActorTransform();
+	TArray<PlanetMap::FPoint> Points;
+	if (!Shape.IsDry()) Points.Add({ EPoint::Start, Shape.FindSpawnDirection(), PlanetMap::NameOf(EPoint::Start) });
+	for (APawn* Machine : Planet->GetVehiclePawns())
+	{
+		if (!Machine || Machine == Me) continue;
+		const APlanetCraft* Craft = Cast<APlanetCraft>(Machine);
+		static const TMap<EPlanetCraftKind, const TCHAR*> Names = { { EPlanetCraftKind::Boat, TEXT("Bateau") }, { EPlanetCraftKind::Plane, TEXT("Avion") }, { EPlanetCraftKind::Hybrid, TEXT("Vaisseau") },
+			{ EPlanetCraftKind::Bicycle, TEXT("Vélo") }, { EPlanetCraftKind::Motorbike, TEXT("Moto") }, { EPlanetCraftKind::Car, TEXT("Voiture") }, { EPlanetCraftKind::Helicopter, TEXT("Hélicoptère") }, { EPlanetCraftKind::Submarine, TEXT("Sous-marin") } };
+		const TCHAR* const* Known = Craft ? Names.Find(Craft->Kind) : nullptr;
+		Points.Add({ EPoint::Vehicle, Planet->DirectionAt(Machine->GetActorLocation()), Known ? *Known : TEXT("Voiture") });
+	}
+	if (Gear) for (const FVector& Fire : Gear->GetFires()) Points.Add({ EPoint::Fire, Fire.GetSafeNormal(), PlanetMap::NameOf(EPoint::Fire) });
+	if (Shape.Hydrology) for (const FPlanetFall& Fall : Shape.Hydrology->Falls) Points.Add({ EPoint::Fall, Fall.Dir, PlanetMap::NameOf(EPoint::Fall) });
+	for (int32 i = 0; i < Shape.VolcanoCount && Shape.Volcanoes.IsValidIndex(i); ++i) Points.Add({ EPoint::Volcano, Shape.Volcanoes[i].GetSafeNormal(), PlanetMap::NameOf(EPoint::Volcano) });
+	const FVector Here = Planet->DirectionAt(Me->GetActorLocation());
+	Map.Open(PC, *Planet, Here, Home.InverseTransformVectorNoScale(PC->GetControlRotation().Vector()), Points, Goal,
+		[Weak = TWeakObjectPtr<UPlanetCharacterComponent>(this)](const TOptional<PlanetMap::FPoint>& Mark)
+	{
+		if (!Weak.IsValid() || !Weak->Planet) return;
+		Weak->Goal = Mark;
+		Weak->GoalWorld = Weak->Planet->GetShape().Seed;
 	});
 }
 
@@ -575,6 +625,7 @@ void UPlanetCharacterComponent::PoseSwimmer(float Dt)
 		// One frame behind the step below, which a lag like this does not show.
 		Layer->State = Action == EPlanetAction::Ragdoll ? PlanetSwim::FState() : Stroke;
 		Layer->Rider = RiderPose;
+		if (Gear) Layer->Gear = Gear->Pose;
 	}
 	if (Action != EPlanetAction::Swim)
 	{
@@ -621,6 +672,7 @@ void UPlanetCharacterComponent::PoseRider(float Dt)
 		const UAnimInstance* Playing = Mesh->GetAnimInstance();
 		if (!bStepOut && Share > 0.4 && Playing && Planet->SitAnimation && !(ActionMontage && Playing->Montage_IsPlaying(ActionMontage))) PlayAction(Planet->SitAnimation, 1.f, 0.4f);
 		const PlanetRider::FStance Body = PlanetRider::Step(StepStand, PlanetRider::Seated(HoldOn(StepAt.Get(), Doorway), Doorway), StepWay, Share);
+		RiderGrip = 0.0;
 		RiderWeight = bStepOut ? 1.0 : FMath::Min(1.0, StepTime / 0.15);
 		RiderPose = PlanetRider::Pose(Body, StepAt->GetActorTransform().GetRelativeTransform(Mesh->GetComponentTransform()), FMath::SmoothStep(0.0, 1.0, RiderWeight));
 		if (bStepOut)
@@ -637,6 +689,7 @@ void UPlanetCharacterComponent::PoseRider(float Dt)
 	if (RiderWeight <= 0.0)
 	{
 		RiderPose.Weight = 0.0;
+		RiderGrip = 0.0;
 		return;
 	}
 	FVector Seat;
@@ -649,7 +702,11 @@ void UPlanetCharacterComponent::PoseRider(float Dt)
 	const UAnimInstance* Anim = Mesh->GetAnimInstance();
 	if (Anim && Planet->SitAnimation && !(ActionMontage && Anim->Montage_IsPlaying(ActionMontage))) PlayAction(Planet->SitAnimation, 1.f, 0.3f);
 	const FTransform ToMesh = Vehicle->GetActorTransform().GetRelativeTransform(Mesh->GetComponentTransform());
-	RiderPose = PlanetRider::Pose(HoldOn(Vehicle, Seat), Seat, ToMesh, FMath::SmoothStep(0.0, 1.0, RiderWeight));
+	// The fingers close once the hands are there.
+	RiderGrip = FMath::FInterpConstantTo(RiderGrip, 1.0, Dt, 3.0);
+	PlanetRider::FHold Hold = HoldOn(Vehicle, Seat);
+	for (double& Grip : Hold.Grip) Grip *= RiderGrip;
+	RiderPose = PlanetRider::Pose(Hold, Seat, ToMesh, FMath::SmoothStep(0.0, 1.0, RiderWeight));
 }
 
 PlanetRider::FHold UPlanetCharacterComponent::HoldOn(const APawn* Machine, const FVector& Seat) const
@@ -659,7 +716,10 @@ PlanetRider::FHold UPlanetCharacterComponent::HoldOn(const APawn* Machine, const
 	// The hands go where the handlebar, the wheel or the stick takes them.
 	for (int32 i = 0; Craft && i < 2; ++i)
 	{
-		Hold.Hands[i] = Craft->Held(i, Hold.Hands[i]);
+		const FVector At = Hold.Hands[i];
+		Hold.Hands[i] = Craft->Held(i, At);
+		Hold.Shaft[i] = Craft->Held(i, At + Hold.Shaft[i]) - Hold.Hands[i];
+		Hold.Fingers[i] = Craft->Held(i, At + Hold.Fingers[i]) - Hold.Hands[i];
 		FVector Button;
 		double Share = 0.0;
 		if (Craft->GetCockpit() && Craft->GetCockpit()->Reaching(i, Button, Share))
@@ -667,6 +727,7 @@ PlanetRider::FHold UPlanetCharacterComponent::HoldOn(const APawn* Machine, const
 			// Over the edge of the desk, the back leaning after the arm.
 			Hold.Hands[i] = FMath::Lerp(Hold.Hands[i], Button, Share) + FVector(0.0, 0.0, 10.0 * FMath::Sin(UE_DOUBLE_PI * Share));
 			Hold.Lean += 24.0 * Share;
+			Hold.Grip[i] *= 1.0 - Share;
 		}
 	}
 	return Hold;
@@ -1256,6 +1317,39 @@ void UPlanetCharacterComponent::UpdateDrift(bool bHandbrake, float Dt)
 	}
 }
 
+void UPlanetCharacterComponent::TickCarDash(float Dt)
+{
+	FVector Seat;
+	const bool bCar = Action == EPlanetAction::Driving && Vehicle && !Vehicle->IsA<APlanetCraft>() && Planet->FindSeat(Vehicle, Seat);
+	const UChaosWheeledVehicleMovementComponent* Wheeled = bCar ? Vehicle->FindComponentByClass<UChaosWheeledVehicleMovementComponent>() : nullptr;
+	// A closed car is seen from its bonnet: there is no inside in its mesh.
+	bool bSeen = false;
+	if (Wheeled && Seat.Z > 60.0)
+	{
+		TInlineComponentArray<UCameraComponent*> Eyes(Vehicle);
+		for (const UCameraComponent* Eye : Eyes) bSeen |= Eye->IsActive() && Eye->GetName().Contains(TEXT("Front"));
+	}
+	if (CarDash && (!bSeen || CarDash->GetOwner() != Vehicle))
+	{
+		CarDash->Show(false);
+		if (CarDash->GetOwner() != Vehicle) CarDash = nullptr;
+	}
+	if (!bSeen) return;
+	if (!CarDash) CarDash = Vehicle->FindComponentByClass<UPlanetDashView>();
+	if (!CarDash)
+	{
+		CarDash = NewObject<UPlanetDashView>(Vehicle);
+		CarDash->SetupAttachment(Vehicle->GetRootComponent());
+		CarDash->RegisterComponent();
+		CarDash->Build(PlanetDash::Open(Seat), Vehicle->GetRootComponent(), {}, {});
+	}
+	CarDash->Show(true);
+	PlanetDash::FReading Now;
+	Now.Speed = FMath::Abs(Wheeled->GetForwardSpeed()) * 0.036;
+	Now.Revs = Wheeled->GetEngineRotationSpeed() / 1000.0;
+	CarDash->Step(Now, Dt);
+}
+
 void UPlanetCharacterComponent::LeaveMarks()
 {
 	if (Action == EPlanetAction::Driving)
@@ -1346,6 +1440,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	AdaptInputToKeyboard(PC);
 	UPlanetSmoothView::Of(PC);   // there from the start: it carries over the first change of view as well
 	LeaveMarks();
+	TickCarDash(DeltaTime);
 	UpdateHair();
 	UpdateWind(DeltaTime);
 	UpdateRipples();
@@ -1382,7 +1477,10 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	}
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Menu)) OpenMenu(PC);
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Orbit, bShip)) SetOrbitView(!bOrbit);
-	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Course)) TakeCourse(PC);
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Course, bShip)) TakeCourse(PC);
+	// Aboard the shoulder is full power: the pad opens it on foot only.
+	if (!Menu.IsOpen() && (PC->WasInputKeyJustPressed(PlanetActions::Key(PlanetActions::EAct::Map, false))
+		|| (Action != EPlanetAction::Driving && PlanetActions::Pressed(PC, PlanetActions::EAct::Map, bShip)))) ShowMap(!Map.IsOpen());
 	const bool bAskedOut = UseCockpit(PC, In);
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Lights, bShip))
 	{
@@ -1415,7 +1513,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	}
 	else
 	{
-		if (bInteract) Board(NearestVehicle());
+		if (bInteract && !(Gear && Gear->Gather())) Board(NearestVehicle());
 		else if (Boarding.IsValid()) UpdateBoarding(In, DeltaTime);
 		if (PlanetActions::Pressed(PC, PlanetActions::EAct::Ragdoll)) ToggleRagdoll();
 
@@ -1458,6 +1556,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		bUnderwater = Action == EPlanetAction::Ragdoll && Planet->IsUnderSea(Character->GetActorLocation());
 		Breath = PlanetMoves::Breathe(Breath, bUnderwater, DeltaTime);
 	}
+	UseGear(PC, In, DeltaTime);
 	PoseRider(DeltaTime);
 	PoseSwimmer(DeltaTime);
 	FVector Eye;
@@ -1471,6 +1570,21 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	UpdateAmbience(Eye, bEyeUnder, PC);
 
 	UpdateHud(PC);
+}
+
+void UPlanetCharacterComponent::UseGear(const APlayerController* PC, const FPlanetIntent& In, float Dt)
+{
+	if (!Gear) return;
+	const bool bOnFoot = (Action == EPlanetAction::None || Action == EPlanetAction::Slide) && !bOrbit;
+	const bool bFree = bOnFoot && Action == EPlanetAction::None && !Boarding.IsValid() && !Menu.IsOpen() && !Map.IsOpen();
+	if (bFree)
+	{
+		if (PlanetActions::Pressed(PC, PlanetActions::EAct::Gear)) Gear->Next();
+		if (PlanetActions::LampPressed(PC)) Gear->SetLamp(!Gear->HasLamp());
+		if (In.bModePressed) Gear->Kindle();
+	}
+	const PlanetWetness::FExposure& Air = Planet->Air;
+	Gear->Step(*Planet, PC, bOnFoot, bFree, Air.Rain * (1.f - Air.Shelter), Dt);
 }
 
 void UPlanetCharacterComponent::UpdateHair()
@@ -1635,6 +1749,14 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	}
 	Drift->Show(*Planet, Eye, Around.Biome, Around.Medium == PlanetHair::EMedium::Air && Shape.HasAir() && DayIn > 0.95f,
 		PlanetWaves::Wind(GetWorld()->GetTimeSeconds()), Sky->Shown().Rain);
+	if (!Curl)
+	{
+		Curl = NewObject<UPlanetCurl>(GetOwner());
+		Curl->RegisterComponent();
+	}
+	FVector Shore, Out;
+	const bool bShore = Drift->GetShore(Shore, Out);
+	Curl->Show(*Planet, Shore, Out, bShore);
 
 	UpdateMotes(Eye, uint8(Around.Biome), Around.Medium == PlanetHair::EMedium::Air && Shape.HasAir(), Height, Sky->Shown().Rain, Sky->Shown().Snow,
 		bEyeUnder ? float(Planet->SeaHeightAt(Eye) - Planet->AltitudeAt(Eye)) : 0.f);
@@ -1673,6 +1795,27 @@ void UPlanetCharacterComponent::MarkSky(APlayerController* PC, const APlanetCraf
 			Detail = FString(PlanetGalaxy::Sort(Space->GetStar(Star).Mass)) + TEXT("  ") + PlanetHudModel::Number(Space->GetStarDistance(Star)) + TEXT("\u00a0millions de km");
 		}
 	}
+	if (Goal.IsSet() && GoalWorld != Planet->GetShape().Seed) Goal.Reset();
+	if (What == INDEX_NONE && Goal.IsSet())
+	{
+		FVector Eye;
+		FRotator Look;
+		PC->GetPlayerViewPoint(Eye, Look);
+		const FVector There = Planet->SurfacePoint(Goal->Dir, 250.f), To = There - Eye;
+		// Along the ground while one is on it: the straight way goes through the planet.
+		const double Along = FMath::Acos(FMath::Clamp(FVector::DotProduct(Goal->Dir, Planet->DirectionAt(Eye)), -1.0, 1.0)) * Planet->GetShape().Radius;
+		if (Along < 1500.0) Goal.Reset();
+		else
+		{
+			What = 600;
+			// Below the horizon it is shown on it, that way.
+			const FVector Up = Planet->UpAt(Eye), Level = FVector::VectorPlaneProject(To, Up).GetSafeNormal();
+			Way = To.GetSafeNormal();
+			if (FVector::DotProduct(Way, Up) < -0.05 && Along > 300000.0) Way = (Level - Up * 0.01).GetSafeNormal();
+			Name = Goal->Name;
+			Detail = PlanetMap::Distance(Along / 100.0);
+		}
+	}
 	FVector2D At = FVector2D::ZeroVector;
 	int32 Wide = 0, High = 0;
 	PC->GetViewportSize(Wide, High);
@@ -1681,6 +1824,14 @@ void UPlanetCharacterComponent::MarkSky(APlayerController* PC, const APlanetCraf
 	PC->GetPlayerViewPoint(Eye, Look);
 	const bool bSeen = What != INDEX_NONE && Wide > 0 && High > 0 && FVector::DotProduct(Way, Look.Vector()) > 0.1 && PC->ProjectWorldLocationToScreen(Eye + Way * 1.0e5, At);
 	const float View = PC->PlayerCameraManager ? PC->PlayerCameraManager->GetFOVAngle() : 90.f;
+	if (Gear && Gear->IsAiming())
+	{
+		// The sight of the bow: the same ring, small, where one looks.
+		MarkAt = FVector2D(0.5, 0.5);
+		Mark.Step(500, true, 0.012f, Dt);
+		Hud.SetMark(MarkAt, Mark, TEXT(" "), FString());
+		return;
+	}
 	const double Share = bSeen ? PlanetHudModel::RingShare(Angle, View, double(Wide) / High) : 0.0;
 	Mark.Step(What, bSeen && Share > 0.0, float(Share), Dt);
 	if (bSeen) MarkAt = At / FVector2D(Wide, High);
@@ -2026,6 +2177,7 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 	const double Under = !bCosmic && Planet->GroundAt(Here) < Planet->WaterLevelAt(Here) ? Planet->SeaHeightAt(Here) - Altitude * 100.0 : 0.0;
 	FString Status = PlanetHudModel::Height(Altitude * 100.0 + FMath::Clamp(Under, 0.0, 100.0), Under > 100.0 ? Under : 0.0);
 	// Two ways to fly the ship, two sets of controls: say which.
+	if (Ship && Ship->Kind == EPlanetCraftKind::Hybrid && Under > PlanetHandling::Deepest * 0.93) Status += TEXT("   limite de la coque");
 	if (Ship && Ship->Kind == EPlanetCraftKind::Hybrid) Status = (Ship->IsSixAxis() ? TEXT("six axes   ") : TEXT("VTOL   ")) + Status;
 	if (bCosmic) Status += TEXT(" de ") + Planet->Systems->GetBodyName(Planet->Systems->GetReference());
 	else if (Action == EPlanetAction::Space || (Ship && !Ship->IsRoadCraft() && Ship->Kind != EPlanetCraftKind::Boat))
@@ -2050,6 +2202,7 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 		Status += StripText;
 	}
 	else StripText.Reset();
+	if (Gear && Action == EPlanetAction::None) Status += Gear->GetStatus();
 	AirGauge.Step(float(Breath), bUnderwater || Breath < 0.999, 0.25f, Dt);
 	if (Action != EPlanetAction::Space) SuitThrust = 0.f;
 	ThrustGauge.Step(SuitThrust, SuitThrust > 0.02f, 0.f, Dt);
@@ -2080,6 +2233,7 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 	else if (Action == EPlanetAction::Driving) Hint = { FString(), EAct::Use, TEXT("descendre") };
 	else if (Action == EPlanetAction::Ragdoll) Hint = { FString(), EAct::Ragdoll, TEXT("se relever") };
 	else if (Action == EPlanetAction::Climb) Hint = { FString(), EAct::Crouch, TEXT("lâcher") };
+	else if (const TOptional<FPlanetHud::FHint> Held = Gear && !bOrbit && Action == EPlanetAction::None && !NearestVehicle() ? Gear->GetHint() : TOptional<FPlanetHud::FHint>()) Hint = Held.GetValue();
 	else if (!bOrbit && NearestVehicle()) Hint = { FString(), EAct::Use, TEXT("monter") };
 	else if (Action == EPlanetAction::Space)
 	{
@@ -2105,6 +2259,7 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 		const TArray<float> Controls = Ship->GetControls();
 		Now.Power = FMath::Max(FMath::Abs(Controls[4]), FMath::Abs(Controls[5]));
 		if (bCosmic && Space) Now.Height = Space->GetBodyName(Space->GetReference());
+		else if (const double Sunk = Planet->WaterLevelAt(Here) / 100.0 - Altitude; Sunk > 1.0) Now.Height = FString::Printf(TEXT("-%s"), *PlanetCockpit::Distance(Sunk));
 		else Now.Height = PlanetCockpit::Distance(Altitude - FMath::Max(Planet->GroundAt(Here), Planet->WaterLevelAt(Here)) / 100.0);
 		Now.Climb = bCosmic ? PlanetCockpit::Distance(Altitude) : PlanetHudModel::Climb(FVector::DotProduct(Going, Planet->UpAt(Here)));
 		if (Space)
@@ -2136,7 +2291,7 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 	const bool bRoad = Action == EPlanetAction::Driving && (!Ship || Ship->IsRoadCraft());
 	Hud.ShowHelp(Action == EPlanetAction::Driving ? (bRoad ? EPlace::Road : Ship->Kind == EPlanetCraftKind::Boat ? EPlace::Boat : Ship->Kind == EPlanetCraftKind::Plane ? EPlace::Plane : Ship->Kind != EPlanetCraftKind::Hybrid ? EPlace::Air : Ship->IsSixAxis() ? EPlace::Ship : EPlace::Vtol)
 		: Action == EPlanetAction::Space ? EPlace::Space
-		: bUnderwater || Breath < 1.0 || bSwimNow ? EPlace::Water : EPlace::Foot, Menu.IsOpen() ? 0.f : Dt);
+		: bUnderwater || Breath < 1.0 || bSwimNow ? EPlace::Water : EPlace::Foot, Menu.IsOpen() || Map.IsOpen() ? 0.f : Dt);
 
 	FString Info;
 	if (CVarInfo.GetValueOnGameThread() && Sky)

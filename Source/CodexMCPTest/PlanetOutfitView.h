@@ -37,6 +37,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet|Outfit")
 	FString GetOutfitName() const;
 
+	/** The visible body, once it is there. */
+	const USkeletalMeshComponent* GetBody() const { return Body.Get(); }
+
 	/** From the sewn edge to the free edge of each loose cloth, cm (measurements). */
 	UFUNCTION(BlueprintPure, Category = "Planet|Outfit")
 	TArray<FVector> GetHangs() const;

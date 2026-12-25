@@ -48,13 +48,19 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet|Test")
 	FVector2D GetRates() const { return FVector2D(GroundRate, SurfRate); }
 
+	/** The shore the surf stands on, planet space, and the way out to sea. False: none near. */
+	bool GetShore(FVector& OutDir, FVector& OutSea) const { OutDir = Shore; OutSea = Sea; return bShore; }
+
 	/** Rocks watched, and frames in which spray left one of them (tests in the running game). */
 	UFUNCTION(BlueprintPure, Category = "Planet|Test")
 	FIntPoint GetBreakers() const { return FIntPoint(Breakers.Num(), Struck); }
 
+	/** One more cloud of the same kind for whoever owns it: silent until Set gives it a rate. */
+	static class UNiagaraComponent* MakeCloud(AActor& Owner);
+	static void Set(class UNiagaraComponent* Cloud, const PlanetDrift::FLook& Look, const FVector& Wind);
+
 private:
 	class UNiagaraComponent* Make();
-	static void Set(class UNiagaraComponent* Cloud, const PlanetDrift::FLook& Look, const FVector& Wind);
 
 	UPROPERTY()
 	TObjectPtr<class UNiagaraSystem> System;

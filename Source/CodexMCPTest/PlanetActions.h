@@ -12,7 +12,11 @@ namespace PlanetActions
 	{
 		Jump, Crouch, Run, Use, Mode, Course, View, Ragdoll, Outfit, Orbit, NewPlanet, Home, Info, Help, Menu, Rate, Sync, RollLeft, RollRight,
 		/** Buttons of the cockpit of the ship. */
-		Lights, Holo, Range, Count
+		Lights, Holo, Range,
+		/** On foot: what one holds (PlanetGear). Lights is the torch there, Mode the fire. */
+		Gear,
+		/** The map of the world, on foot or aboard. */
+		Map, Count
 	};
 
 	/** Air: helicopter and submarine. */
@@ -27,6 +31,8 @@ namespace PlanetActions
 	CODEXMCPTEST_API FKey DefaultStick(EAct Act);
 	CODEXMCPTEST_API FKey StickKey(EAct Act);
 	/** The pad has fewer buttons than there are actions: some only count aboard the ship, others only out of it. */
+	/** The torch: the key of the lights, and a pad button that only turns the ship elsewhere. */
+	bool LampPressed(const APlayerController* PC);
 	CODEXMCPTEST_API bool Applies(EAct Act, bool bShip);
 	bool Pressed(const APlayerController* PC, EAct Act, bool bShip = false);
 

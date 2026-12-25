@@ -12,6 +12,7 @@
 #include "PlanetVehicleFx.h"
 #include "GameFramework/WorldSettings.h"
 #include "PlanetWaves.h"
+#include "PlanetCurl.h"
 #include "Components/DecalComponent.h"
 #include "PlanetCharacterComponent.h"
 #include "PlanetCraft.h"
@@ -1413,14 +1414,14 @@ TArray<APawn*> AProceduralPlanet::GetVehiclePawns() const
 	return Out;
 }
 
-double AProceduralPlanet::ShoreLift(const FVector& Dir, double Time) const
+bool AProceduralPlanet::SeaCorners(const FVector& Dir, const FProcMeshVertex* (&Corner)[3], double (&Share)[3], float& Period) const
 {
 	// Invert FaceDir. Use the same triangle, quantized depths and bed slopes as the rendered ocean.
 	uint8 Face = 0;
 	for (uint8 F = 1; F < 6; ++F)
 		if ((Dir | FaceN[F]) > (Dir | FaceN[Face])) Face = F;
 	const double Axis = Dir | FaceN[Face];
-	if (Axis <= 0.0) return 0.0;
+	if (Axis <= 0.0) return false;
 	const double U = 0.5 + 2.0 / UE_DOUBLE_PI * FMath::Atan2(Dir | FaceU[Face], Axis);
 	const double V = 0.5 + 2.0 / UE_DOUBLE_PI * FMath::Atan2(Dir | FaceV[Face], Axis);
 	for (int32 Level = FinestLevel; Level >= RootLevel; --Level)
@@ -1431,28 +1432,67 @@ double AProceduralPlanet::ShoreLift(const FVector& Dir, double Time) const
 		const FChunk* Chunk = Chunks.Find(FPlanetKey{ Face, uint8(Level), X, Y });
 		if (!Chunk || !Chunk->bVisible) continue;
 		UProceduralMeshComponent* Mesh = Chunk->Mesh.Get();
-		if (!Mesh || Chunk->RollerHs <= 0.f) return 0.0;
+		if (!Mesh || Chunk->RollerHs <= 0.f) return false;
 		const FProcMeshSection* Section = Mesh->GetProcMeshSection(1);
 		constexpr int32 N = WaterQuads + 1;
-		if (!Section || Section->ProcVertexBuffer.Num() < N * N) return 0.0;
+		if (!Section || Section->ProcVertexBuffer.Num() < N * N) return false;
 		const double S = FMath::Clamp(U * Count - X, 0.0, 1.0) * WaterQuads;
 		const double T = FMath::Clamp(V * Count - Y, 0.0, 1.0) * WaterQuads;
 		const int32 I = FMath::Min(int32(S), WaterQuads - 1);
 		const int32 J = FMath::Min(int32(T), WaterQuads - 1);
 		const int32 A = J * N + I;
 		const double Fx = S - I, Fy = T - J;
-		auto Lift = [&](int32 Index)
-		{
-			const FProcMeshVertex& P = Section->ProcVertexBuffer[Index];
-			const double Slope = FVector(P.UV0.X, P.UV0.Y, P.UV1.X).Size();
-			return PlanetSurf::Height(P.Color.R * (1500.0 / 255.0),
-				FMath::Clamp(Slope, 0.4 * P.UV2.Y, 2.5 * P.UV2.Y), P.UV2.X, Chunk->RollerPeriod, Time) * P.UV3.X;
-		};
-		if (Fx + Fy <= 1.0)
-			return (1.0 - Fx - Fy) * Lift(A) + Fx * Lift(A + 1) + Fy * Lift(A + N);
-		return (Fx + Fy - 1.0) * Lift(A + N + 1) + (1.0 - Fy) * Lift(A + 1) + (1.0 - Fx) * Lift(A + N);
+		const bool bNear = Fx + Fy <= 1.0;
+		const FProcMeshVertex* All = Section->ProcVertexBuffer.GetData();
+		Corner[0] = All + (bNear ? A : A + N + 1), Corner[1] = All + A + 1, Corner[2] = All + A + N;
+		Share[0] = bNear ? 1.0 - Fx - Fy : Fx + Fy - 1.0, Share[1] = bNear ? Fx : 1.0 - Fy, Share[2] = bNear ? Fy : 1.0 - Fx;
+		Period = Chunk->RollerPeriod;
+		return true;
 	}
-	return 0.0;
+	return false;
+}
+
+double AProceduralPlanet::ShoreLift(const FVector& Dir, double Time) const
+{
+	const FProcMeshVertex* Corner[3];
+	double Share[3], Sum = 0.0;
+	float Period = 0.f;
+	double Near = 0.0, Own = 0.0;
+	if (NearSurf.IsValid() && NearSurf->LiftAt(Dir, Shape.Radius, Time, Near, Own) && Own >= 1.0) return Near;
+	if (!SeaCorners(Dir, Corner, Share, Period)) return Own * Near;
+	for (int32 i = 0; i < 3; ++i)
+	{
+		const FProcMeshVertex& P = *Corner[i];
+		const double Slope = FVector(P.UV0.X, P.UV0.Y, P.UV1.X).Size();
+		Sum += Share[i] * PlanetSurf::Height(P.Color.R * (1500.0 / 255.0), FMath::Clamp(Slope, 0.4 * P.UV2.Y, 2.5 * P.UV2.Y), P.UV2.X, Period, Time) * P.UV3.X;
+	}
+	return FMath::Lerp(Sum, Near, Own);
+}
+
+bool AProceduralPlanet::SurfAt(const FVector& Dir, FPlanetSurfPoint& Out) const
+{
+	const FProcMeshVertex* Corner[3];
+	double Share[3];
+	float Period = 0.f;
+	if (!SeaCorners(Dir, Corner, Share, Period)) return false;
+	Out = FPlanetSurfPoint();
+	Out.Slope = Out.Mean = 0.0;
+	Out.Period = Period;
+	for (int32 i = 0; i < 3; ++i)
+	{
+		const FProcMeshVertex& P = *Corner[i];
+		const double S = Share[i];
+		Out.Depth += S * P.Color.R * (1500.0 / 255.0);
+		Out.Slope += S * FMath::Clamp(FVector(P.UV0.X, P.UV0.Y, P.UV1.X).Size(), 0.4 * P.UV2.Y, 2.5 * P.UV2.Y);
+		Out.Hs += S * P.UV2.X;
+		Out.Mean += S * P.UV2.Y;
+		Out.Fall += S * FVector(P.UV0.X, P.UV0.Y, P.UV1.X);
+		Out.Apart += S * FMath::Clamp(P.UV3.X, 0.0, 1.0);
+		Out.Turbid += S * P.Color.G / 255.0;
+		Out.Mud += S * P.Color.B / 255.0;
+		Out.Exposure += S * P.Color.A / 255.0;
+	}
+	return Out.Slope >= 2.0e-3;
 }
 
 float AProceduralPlanet::SeaHeightAt(const FVector& World) const

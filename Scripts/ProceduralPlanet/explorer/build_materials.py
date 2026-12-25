@@ -209,6 +209,7 @@ float3 bedSlope = float3(UV0.x, UV0.y, UV1.x);
 float bedTan = clamp(length(bedSlope), 0.4 * SurfSlope, 2.5 * SurfSlope);
 float3 bedDown = -normalize(bedSlope + 0.000001) * bedTan;
 float surfFoam = 0;
+float3 seaTilt = tilt;
 float swell = height;   // the open sea alone: the rollers have a foam of their own
 if (bedTan > 0.002 && SurfHs > 0.0)
 {
@@ -219,6 +220,14 @@ if (bedTan > 0.002 && SurfHs > 0.0)
     height += h0;
     // The surface falls away from the shore as the water deepens: its gradient is (dh/dd) times the downhill slope.
     tilt += bedDown * ((h1 - h0) / 4.0) * saturate(1.0 - dist / 9000.0);
+}
+@STRIP@Near.Read(Strip, StripSampler, P, Curl, CurlSea, t, 0.0);
+float stripShare = Near.Share, stripFoam = Near.Foam;
+if (stripShare > 0.0)
+{
+    float here = Near.Lift;
+    Near.Read(Strip, StripSampler, P + CurlSea.xyz * 25.0, Curl, CurlSea, t, 0.0);
+    tilt = lerp(tilt, seaTilt + CurlSea.xyz * ((Near.Lift - here) / 25.0) * saturate(1.0 - dist / 9000.0), stripShare);
 }
 #undef KEPT
 #undef SEEN
@@ -272,7 +281,7 @@ float stretch = lerp(lerp(lerp(H3(sc), H3(sc + float3(1,0,0)), sf.x), lerp(H3(sc
 float surf = sin(depth * 160.0 - t * 1.8 + stretch * 14.0 + breakup * 1.5) * saturate(1.0 - (dist - 3000.0) / 9000.0);
 float foam = LACE(saturate((0.03 - depth) * 45.0) * saturate(surf * 0.45 + 0.35));
 // Then the broken rollers.
-surfFoam *= single * smoothstep(0.30, 0.62, stretch);
+surfFoam = lerp(surfFoam * single, stripFoam, stripShare) * smoothstep(0.30, 0.62, stretch);
 foam = max(foam, LACE(surfFoam * saturate(0.75 + breakup * 0.6)) * saturate(surfFoam * 3.0));
 // What the broken rollers leave behind: a thin lace drifting over the shallows, crest or not.
 float wash = saturate(1.0 - surfDepth / max(SurfHs * 1.6, 1.0)) * smoothstep(0.0, 12.0, surfDepth) * smoothstep(0.35, 0.75, stretch);
@@ -375,9 +384,6 @@ struct FSurf
         float hM = min(dM >= 15.0 ? hsM : shoaled, 0.78 * dM) * 100.0 * group;
         float phase = 2.0 * omega * sqrt(depthCm / 981.0) / max(tanB, 0.001) + omega * time;
         float prof = sin(phase + skew * sin(phase));
-        // Breaking: where the wave the shoaling asks for is taller than the water allows; foam rides the crest.
-        float broken = saturate((shoaled / max(0.78 * dM, 0.001) - 0.9) * 4.0);
-        foam = broken * saturate(prof * 1.6) * (1.0 - smoothstep(3.3, 4.5, xi)) * roll * fade;
         return 0.5 * hM * fade * roll * prof;
     }
 };
@@ -385,7 +391,9 @@ FSurf Surf;
 height *= (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(saturate(Depth) * 1500.0 / 400.0);
 float3 bedSlope = float3(UV0.x, UV0.y, UV1.x);
 float surfFoam;
-height += Surf.Height(saturate(Depth) * 1500.0, clamp(length(bedSlope), 0.4 * SurfSlope, 2.5 * SurfSlope), SurfHs, SurfPeriod, t, surfFoam) * saturate(Apart);
+float roller = Surf.Height(saturate(Depth) * 1500.0, clamp(length(bedSlope), 0.4 * SurfSlope, 2.5 * SurfSlope), SurfHs, SurfPeriod, t, surfFoam) * saturate(Apart);
+@STRIP@Near.Read(Strip, StripSampler, P, Curl, CurlSea, t, 1.0);
+height += lerp(roller, Near.Lift, Near.Share);
 return up * height;
 '''
 # Slope each ripple octave adds (standard deviation).
@@ -428,109 +436,202 @@ def solids(material, world, eye, up, planet, busy):
 SHADOW_SPREAD = 0.5
 OCEAN = OCEAN.replace('@BEND@', BEND).replace('@RMS@', str(RIPPLE_RMS))
 SWELL = SWELL.replace('@BEND@', BEND)
+# As in PlanetCurl.h: rows and steps of the strip, cm between them, cm of it on the land side.
+ROWS, STEPS, ROW_GAP, STEP_GAP, LANDWARD = 81, 84, 160.0, 100.0, 2000.0
+STRIP = r'''// Near the player a strip of shore has rollers of its own (UPlanetCurl::Finish, picture RT_PlanetSurf): phase, half height, skew and share of
+// the sea in its first half; crests with a skin and broken water in the second. CurlSea: the way out to sea, and the period.
+struct FStrip
+{
+    float Share, Foam, Lift;
+    void Read(Texture2D Tex, SamplerState Samp, float3 p, float4 curl, float4 sea, float time, float room)
+    {
+        Share = Foam = Lift = 0;
+        float3 off = p - curl.xyz;
+        if (curl.w <= 0.0 || dot(off, off) >= curl.w * curl.w) return;
+        float2 uv = float2(((dot(off, sea.xyz) + @LAND@) / @STEP@ + 0.5) / @STEPS@, ((dot(off, cross(normalize(curl.xyz), sea.xyz)) / @GAP@ + (@ROWS@ - 1.0) / 2.0) + 0.5) / (2.0 * @ROWS@));
+        if (uv.x <= 0.0 || uv.x >= 1.0 || uv.y <= 0.0 || uv.y >= 0.5) return;
+        uv.y = clamp(uv.y, 0.25 / @ROWS@, 0.5 - 0.25 / @ROWS@);
+        float4 a = Tex.SampleLevel(Samp, uv, 0), b = Tex.SampleLevel(Samp, uv + float2(0.0, 0.5), 0);
+        float omega = 6.28318530718 / max(sea.w, 0.5);
+        float phase = a.x + omega * time, prof = sin(phase + a.z * sin(phase));
+        // Room for the skins (PlanetCurl::Room): around a crest the sea lowers itself to its trough, the skin draws what stands there.
+        float crest = 1.0;
+        for (int c = 0; c < 6; ++c) crest = 1.57079632679 - a.z * sin(crest);
+        float past = phase - crest;
+        past -= 6.28318530718 * floor(past / 6.28318530718 + 0.5);
+        float low = b.x * (past < -2.0 * crest ? 0.0 : 1.0 - smoothstep(0.12 * 6.28318530718, 0.24 * 6.28318530718, past));
+        Share = a.w;
+        Foam = b.y * saturate(prof * 1.2) * 0.85;
+        Lift = (0.8 + 0.2 * sin(omega * time / 6.0)) * a.y * lerp(prof, -1.0, low * room);
+    }
+};
+FStrip Near;
+'''
+for mark, value in (('@ROWS@', float(ROWS)), ('@STEPS@', float(STEPS)), ('@GAP@', ROW_GAP), ('@STEP@', STEP_GAP), ('@LAND@', LANDWARD)):
+    STRIP = STRIP.replace(mark, str(value))
+OCEAN, SWELL = OCEAN.replace('@STRIP@', STRIP), SWELL.replace('@STRIP@', STRIP)
+strip_path = FOLDER + '/RT_PlanetSurf'
+strip = unreal.load_asset(strip_path) if unreal.EditorAssetLibrary.does_asset_exist(strip_path) else unreal.AssetToolsHelpers.get_asset_tools().create_asset(
+    'RT_PlanetSurf', FOLDER, unreal.TextureRenderTarget2D, unreal.TextureRenderTargetFactoryNew())
+for key, value in (('render_target_format', unreal.TextureRenderTargetFormat.RTF_RGBA32F), ('size_x', STEPS), ('size_y', 2 * ROWS),
+                   ('address_x', unreal.TextureAddress.TA_CLAMP), ('address_y', unreal.TextureAddress.TA_CLAMP), ('filter', unreal.TextureFilter.TF_BILINEAR),
+                   ('clear_color', unreal.LinearColor(0, 0, 0, 0))):
+    strip.set_editor_property(key, value)
+assert unreal.EditorAssetLibrary.save_loaded_asset(strip, False), 'strip not saved'
+mpc = unreal.load_asset(FOLDER + '/MPC_PlanetWind')
+vectors = list(mpc.get_editor_property('vector_parameters'))
+known = [str(p.get_editor_property('parameter_name')) for p in vectors]
+for name in ('Curl', 'CurlSea'):
+    if name not in known:
+        added = unreal.CollectionVectorParameter()
+        added.set_editor_property('parameter_name', name)
+        added.set_editor_property('default_value', unreal.LinearColor(0, 0, 0, 0))
+        vectors.append(added)
+mpc.set_editor_property('vector_parameters', vectors)
+assert unreal.EditorAssetLibrary.save_loaded_asset(mpc, False), 'collection not saved'
 
-ocean = new_material('M_PlanetOcean')
-ocean.set_editor_property('two_sided', True)   # the surface is also seen from below
-position, _ = planet_space(ocean)
-vertex = node(ocean, unreal.MaterialExpressionVertexColor, -1250, 200)
-camera = node(ocean, unreal.MaterialExpressionSubtract, -1000, 350)
-world = node(ocean, unreal.MaterialExpressionWorldPosition, -1250, 400)
-eye = node(ocean, unreal.MaterialExpressionCameraPositionWS, -1250, 520)
-MEL.connect_material_expressions(world, '', camera, 'A')
-MEL.connect_material_expressions(eye, '', camera, 'B')
-time = node(ocean, unreal.MaterialExpressionTime, -1000, 500)
-# See-through water: the seabed shows, tinted by absorption and scattering along the path.
-ocean.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_SINGLE_LAYER_WATER)
-walker = node(ocean, unreal.MaterialExpressionCollectionParameter, -1000, 650,
-              collection=unreal.load_asset(FOLDER + '/MPC_PlanetWind'), parameter_name='Walker')
-sunlight = node(ocean, unreal.MaterialExpressionSkyAtmosphereLightIlluminance, -1000, 800)
-sun_dir = node(ocean, unreal.MaterialExpressionSkyAtmosphereLightDirection, -1000, 760)
-skylight = node(ocean, unreal.MaterialExpressionSkyAtmosphereDistantLightScatteredLuminance, -1000, 850)
-side = node(ocean, unreal.MaterialExpressionTwoSidedSign, -1000, 900)
-world_up = node(ocean, unreal.MaterialExpressionVertexNormalWS, -1000, 960)
-spread = node(ocean, unreal.MaterialExpressionScalarParameter, -1000, 1020, parameter_name='ShadowSpread',
-              default_value=SHADOW_SPREAD)
-shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart', 'Bed', 'PlanetRadius',
-                               'SunLight', 'SunDir', 'SkyLight', 'Side', 'WorldUp', 'Spread', 'Rings', 'RingFoam', 'Solids', 'SolidFoam'],
-                [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
-                 ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
-                 ('Scattering', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
-                 ('Absorption', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
-                 ('Coverage', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
-                 ('Glow', unreal.CustomMaterialOutputType.CMOT_FLOAT3)], -600, 0)
-for pin, source in (('SunLight', sunlight), ('SunDir', sun_dir), ('SkyLight', skylight), ('Side', side), ('WorldUp', world_up), ('Spread', spread)):
-    assert MEL.connect_material_expressions(source, '', shader, pin), pin
-ring_slope, ring_shader = rings(ocean, world, eye, world_up)
-assert MEL.connect_material_expressions(ring_slope, '', shader, 'Rings')
-assert MEL.connect_material_expressions(ring_shader, 'Foam', shader, 'RingFoam')
-# How much the water moves there: the swell let in, the rollers of the coast.
-busy = custom(ocean, 'return saturate(0.2 + 0.5 * Exposure + SurfHs / 90.0);', ['Exposure', 'SurfHs'], [], -1250, 2560)
-solid_slope, solid_shader = solids(ocean, world, eye, world_up, position, busy)
-assert MEL.connect_material_expressions(solid_slope, '', shader, 'Solids')
-assert MEL.connect_material_expressions(solid_shader, 'Foam', shader, 'SolidFoam')
-assert MEL.connect_material_property(shader, 'Glow', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
-MEL.connect_material_property(shader, 'Coverage', unreal.MaterialProperty.MP_OPACITY)
-MEL.connect_material_expressions(world, '', shader, 'World')
-MEL.connect_material_expressions(walker, '', shader, 'Walker')
-water = node(ocean, unreal.MaterialExpressionSingleLayerWaterMaterialOutput, -100, 100)
-assert MEL.connect_material_expressions(shader, 'Scattering', water, 'ScatteringCoefficients')
-assert MEL.connect_material_expressions(shader, 'Absorption', water, 'AbsorptionCoefficients')
-MEL.connect_material_expressions(position, '', shader, 'P')
-MEL.connect_material_expressions(vertex, 'R', shader, 'Depth')
-MEL.connect_material_expressions(vertex, 'G', shader, 'Turbid')
-MEL.connect_material_expressions(vertex, 'B', shader, 'Mud')
-MEL.connect_material_expressions(vertex, 'A', shader, 'Exposure')
-uv0 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1250, 700, coordinate_index=0)
-uv1 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1250, 800, coordinate_index=1)
-# Height of the rollers and mean slope of the bed ride with the vertices, or the foam breaks at the edge of a square (T248).
-uv2 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1450, 900, coordinate_index=2)
-surf_hs = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 900, r=True, g=False, b=False, a=False)
-surf_slope = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 1100, r=False, g=True, b=False, a=False)
-for mask in (surf_hs, surf_slope):
-    assert MEL.connect_material_expressions(uv2, '', mask, '')
-surf_period = node(ocean, unreal.MaterialExpressionScalarParameter, -1250, 1000, parameter_name='SurfPeriod', default_value=5.0,
-                   use_custom_primitive_data=True, primitive_data_index=8)
-apart = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 1200, r=True, g=False, b=False, a=False)
-bed = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 1300, r=False, g=True, b=False, a=False)
-uv3 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1450, 1200, coordinate_index=3)
-for mask in (apart, bed):
-    assert MEL.connect_material_expressions(uv3, '', mask, '')
-assert MEL.connect_material_expressions(bed, '', shader, 'Bed')
-assert MEL.connect_material_expressions(vertex, 'A', busy, 'Exposure') and MEL.connect_material_expressions(surf_hs, '', busy, 'SurfHs')
-assert MEL.connect_material_expressions(apart, '', shader, 'Apart')
-for target in (shader,):
-    MEL.connect_material_expressions(uv0, '', target, 'UV0')
-    MEL.connect_material_expressions(uv1, '', target, 'UV1')
-    MEL.connect_material_expressions(surf_hs, '', target, 'SurfHs')
-    MEL.connect_material_expressions(surf_period, '', target, 'SurfPeriod')
-    MEL.connect_material_expressions(surf_slope, '', target, 'SurfSlope')
-MEL.connect_material_expressions(camera, '', shader, 'Camera')
-MEL.connect_material_expressions(time, '', shader, 'Time')
-MEL.connect_material_property(shader, '', unreal.MaterialProperty.MP_BASE_COLOR)
-MEL.connect_material_property(shader, 'Roughness', unreal.MaterialProperty.MP_ROUGHNESS)
-to_world_normal(ocean, shader, 'NormalOut', -200, 250)
-swell = custom(ocean, SWELL, ['P', 'Depth', 'Time', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart'], [], -600, 500)
-assert MEL.connect_material_expressions(apart, '', swell, 'Apart')
-MEL.connect_material_expressions(position, '', swell, 'P')
-MEL.connect_material_expressions(vertex, 'R', swell, 'Depth')
-MEL.connect_material_expressions(vertex, 'A', swell, 'Exposure')
-MEL.connect_material_expressions(uv0, '', swell, 'UV0')
-MEL.connect_material_expressions(uv1, '', swell, 'UV1')
-MEL.connect_material_expressions(surf_hs, '', swell, 'SurfHs')
-MEL.connect_material_expressions(surf_period, '', swell, 'SurfPeriod')
-MEL.connect_material_expressions(surf_slope, '', swell, 'SurfSlope')
-MEL.connect_material_expressions(time, '', swell, 'Time')
-offset = node(ocean, unreal.MaterialExpressionTransform, -200, 500,
-              transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL,
-              transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
-MEL.connect_material_expressions(swell, '', offset, '')
-# The position holds the lift the vertices got: the edge of the water is where the mesh meets the sand. Never read the lift through
-# a vertex interpolator: the depth pass and the colour pass then place the vertices differently and the sea vanishes in patches (T251).
-sea_radius = node(ocean, unreal.MaterialExpressionScalarParameter, -1250, 1400, parameter_name='PlanetRadius', default_value=10000000.0,
-                  use_custom_primitive_data=True, primitive_data_index=3)
-assert MEL.connect_material_expressions(sea_radius, '', shader, 'PlanetRadius')
-MEL.connect_material_property(offset, '', unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET)
-MEL.recompile_material(ocean)
+
+def near_strip(material, shader, y):
+    picture = node(material, unreal.MaterialExpressionTextureObjectParameter, -800, y, parameter_name='Strip', texture=strip,
+                   sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+    assert MEL.connect_material_expressions(picture, '', shader, 'Strip')
+    for k, name in enumerate(('Curl', 'CurlSea')):
+        source = node(material, unreal.MaterialExpressionCollectionParameter, -800, y + 80 * (k + 1), collection=mpc, parameter_name=name)
+        assert MEL.connect_material_expressions(source, '', shader, name), name
+
+
+# The skins of the breaking crests (PlanetCurl.h) are the same water: their mesh carries the shape, so its normal replaces that of the
+# rollers, and says how white each point is.
+SKIN = OCEAN
+for old, new in (('NormalOut = normalize(up - slope);', 'NormalOut = normalize(N - (slope - N * dot(slope, N)));'),
+                 ('    tilt += bedDown * ((h1 - h0) / 4.0) * saturate(1.0 - dist / 9000.0);\n', ''),
+                 (' + CurlSea.xyz * ((Near.Lift - here) / 25.0) * saturate(1.0 - dist / 9000.0)', ''),
+                 ('foam = max(foam, LACE(SolidFoam * 0.9) * saturate(SolidFoam * 3.0));',
+                  'foam = max(foam, LACE(SolidFoam * 0.9) * saturate(SolidFoam * 3.0));\nfoam = max(foam, LACE(White * 1.15) * saturate(White * 2.5));\n'
+                  '// Froth is a heap of bubbles: lumps of a hand and of a fist, darker in between.\n'
+                  'float heap = saturate(White * 1.5 - 0.4) * saturate(1.0 - dist / 6000.0);\n'
+                  'float3 rough = Ripple.Slope(P / 46.0 + t * 0.5) * 0.55 + Ripple.Slope(P / 17.0 - t * 0.8) * 0.45;\n'
+                  'NormalOut = normalize(NormalOut - (rough - NormalOut * dot(rough, NormalOut)) * heap);'),
+                 ('return float3(0.75, 0.78, 0.80);', 'return float3(0.75, 0.78, 0.80) * lerp(1.0, lerp(0.62, 1.05, smoothstep(0.15, 0.8, web)), saturate(White));')):
+    assert SKIN.count(old) == 1, old
+    SKIN = SKIN.replace(old, new)
+
+
+def sea(name, skin):
+    ocean = new_material(name)
+    ocean.set_editor_property('two_sided', True)   # the surface is also seen from below
+    position, normal = planet_space(ocean)
+    vertex = node(ocean, unreal.MaterialExpressionVertexColor, -1250, 200)
+    camera = node(ocean, unreal.MaterialExpressionSubtract, -1000, 350)
+    world = node(ocean, unreal.MaterialExpressionWorldPosition, -1250, 400)
+    eye = node(ocean, unreal.MaterialExpressionCameraPositionWS, -1250, 520)
+    MEL.connect_material_expressions(world, '', camera, 'A')
+    MEL.connect_material_expressions(eye, '', camera, 'B')
+    time = node(ocean, unreal.MaterialExpressionTime, -1000, 500)
+    # See-through water: the seabed shows, tinted by absorption and scattering along the path.
+    ocean.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_SINGLE_LAYER_WATER)
+    walker = node(ocean, unreal.MaterialExpressionCollectionParameter, -1000, 650,
+                  collection=unreal.load_asset(FOLDER + '/MPC_PlanetWind'), parameter_name='Walker')
+    sunlight = node(ocean, unreal.MaterialExpressionSkyAtmosphereLightIlluminance, -1000, 800)
+    sun_dir = node(ocean, unreal.MaterialExpressionSkyAtmosphereLightDirection, -1000, 760)
+    skylight = node(ocean, unreal.MaterialExpressionSkyAtmosphereDistantLightScatteredLuminance, -1000, 850)
+    side = node(ocean, unreal.MaterialExpressionTwoSidedSign, -1000, 900)
+    world_up = node(ocean, unreal.MaterialExpressionVertexNormalWS, -1000, 960)
+    spread = node(ocean, unreal.MaterialExpressionScalarParameter, -1000, 1020, parameter_name='ShadowSpread',
+                  default_value=SHADOW_SPREAD)
+    shader = custom(ocean, SKIN if skin else OCEAN, (['N', 'White'] if skin else []) + ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart', 'Bed', 'PlanetRadius',
+                                   'SunLight', 'SunDir', 'SkyLight', 'Side', 'WorldUp', 'Spread', 'Rings', 'RingFoam', 'Solids', 'SolidFoam', 'Strip', 'Curl', 'CurlSea'],
+                    [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
+                     ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
+                     ('Scattering', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
+                     ('Absorption', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
+                     ('Coverage', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
+                     ('Glow', unreal.CustomMaterialOutputType.CMOT_FLOAT3)], -600, 0)
+    for pin, source in (('SunLight', sunlight), ('SunDir', sun_dir), ('SkyLight', skylight), ('Side', side), ('WorldUp', world_up), ('Spread', spread)):
+        assert MEL.connect_material_expressions(source, '', shader, pin), pin
+    ring_slope, ring_shader = rings(ocean, world, eye, world_up)
+    assert MEL.connect_material_expressions(ring_slope, '', shader, 'Rings')
+    assert MEL.connect_material_expressions(ring_shader, 'Foam', shader, 'RingFoam')
+    # How much the water moves there: the swell let in, the rollers of the coast.
+    busy = custom(ocean, 'return saturate(0.2 + 0.5 * Exposure + SurfHs / 90.0);', ['Exposure', 'SurfHs'], [], -1250, 2560)
+    solid_slope, solid_shader = solids(ocean, world, eye, world_up, position, busy)
+    assert MEL.connect_material_expressions(solid_slope, '', shader, 'Solids')
+    assert MEL.connect_material_expressions(solid_shader, 'Foam', shader, 'SolidFoam')
+    assert MEL.connect_material_property(shader, 'Glow', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    MEL.connect_material_property(shader, 'Coverage', unreal.MaterialProperty.MP_OPACITY)
+    MEL.connect_material_expressions(world, '', shader, 'World')
+    MEL.connect_material_expressions(walker, '', shader, 'Walker')
+    water = node(ocean, unreal.MaterialExpressionSingleLayerWaterMaterialOutput, -100, 100)
+    assert MEL.connect_material_expressions(shader, 'Scattering', water, 'ScatteringCoefficients')
+    assert MEL.connect_material_expressions(shader, 'Absorption', water, 'AbsorptionCoefficients')
+    MEL.connect_material_expressions(position, '', shader, 'P')
+    MEL.connect_material_expressions(vertex, 'R', shader, 'Depth')
+    MEL.connect_material_expressions(vertex, 'G', shader, 'Turbid')
+    MEL.connect_material_expressions(vertex, 'B', shader, 'Mud')
+    MEL.connect_material_expressions(vertex, 'A', shader, 'Exposure')
+    uv0 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1250, 700, coordinate_index=0)
+    uv1 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1250, 800, coordinate_index=1)
+    # Height of the rollers and mean slope of the bed ride with the vertices, or the foam breaks at the edge of a square (T248).
+    uv2 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1450, 900, coordinate_index=2)
+    surf_hs = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 900, r=True, g=False, b=False, a=False)
+    surf_slope = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 1100, r=False, g=True, b=False, a=False)
+    for mask in (surf_hs, surf_slope):
+        assert MEL.connect_material_expressions(uv2, '', mask, '')
+    surf_period = node(ocean, unreal.MaterialExpressionScalarParameter, -1250, 1000, parameter_name='SurfPeriod', default_value=5.0,
+                       use_custom_primitive_data=True, primitive_data_index=8)
+    apart = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 1200, r=True, g=False, b=False, a=False)
+    bed = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 1300, r=False, g=True, b=False, a=False)
+    uv3 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1450, 1200, coordinate_index=3)
+    for mask in (apart, bed):
+        assert MEL.connect_material_expressions(uv3, '', mask, '')
+    assert MEL.connect_material_expressions(bed, '', shader, 'Bed')
+    assert MEL.connect_material_expressions(vertex, 'A', busy, 'Exposure') and MEL.connect_material_expressions(surf_hs, '', busy, 'SurfHs')
+    assert MEL.connect_material_expressions(apart, '', shader, 'Apart')
+    for target in (shader,):
+        MEL.connect_material_expressions(uv0, '', target, 'UV0')
+        MEL.connect_material_expressions(uv1, '', target, 'UV1')
+        MEL.connect_material_expressions(surf_hs, '', target, 'SurfHs')
+        MEL.connect_material_expressions(surf_period, '', target, 'SurfPeriod')
+        MEL.connect_material_expressions(surf_slope, '', target, 'SurfSlope')
+    MEL.connect_material_expressions(camera, '', shader, 'Camera')
+    MEL.connect_material_expressions(time, '', shader, 'Time')
+    MEL.connect_material_property(shader, '', unreal.MaterialProperty.MP_BASE_COLOR)
+    MEL.connect_material_property(shader, 'Roughness', unreal.MaterialProperty.MP_ROUGHNESS)
+    to_world_normal(ocean, shader, 'NormalOut', -200, 250)
+    near_strip(ocean, shader, 2700)
+    if not skin:
+        swell = custom(ocean, SWELL, ['P', 'Depth', 'Time', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart', 'Strip', 'Curl', 'CurlSea'], [], -600, 500)
+        near_strip(ocean, swell, 620)
+        assert MEL.connect_material_expressions(apart, '', swell, 'Apart')
+        MEL.connect_material_expressions(position, '', swell, 'P')
+        MEL.connect_material_expressions(vertex, 'R', swell, 'Depth')
+        MEL.connect_material_expressions(vertex, 'A', swell, 'Exposure')
+        MEL.connect_material_expressions(uv0, '', swell, 'UV0')
+        MEL.connect_material_expressions(uv1, '', swell, 'UV1')
+        MEL.connect_material_expressions(surf_hs, '', swell, 'SurfHs')
+        MEL.connect_material_expressions(surf_period, '', swell, 'SurfPeriod')
+        MEL.connect_material_expressions(surf_slope, '', swell, 'SurfSlope')
+        MEL.connect_material_expressions(time, '', swell, 'Time')
+        offset = node(ocean, unreal.MaterialExpressionTransform, -200, 500,
+                      transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL,
+                      transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
+        MEL.connect_material_expressions(swell, '', offset, '')
+    # The position holds the lift the vertices got: the edge of the water is where the mesh meets the sand. Never read the lift through
+    # a vertex interpolator: the depth pass and the colour pass then place the vertices differently and the sea vanishes in patches (T251).
+    sea_radius = node(ocean, unreal.MaterialExpressionScalarParameter, -1250, 1400, parameter_name='PlanetRadius', default_value=10000000.0,
+                      use_custom_primitive_data=True, primitive_data_index=3)
+    assert MEL.connect_material_expressions(sea_radius, '', shader, 'PlanetRadius')
+    if not skin:
+        MEL.connect_material_property(offset, '', unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET)
+    if skin:
+        white = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 860, r=False, g=True, b=False, a=False)
+        assert MEL.connect_material_expressions(uv1, '', white, '') and MEL.connect_material_expressions(white, '', shader, 'White')
+        assert MEL.connect_material_expressions(normal, '', shader, 'N')
+    MEL.recompile_material(ocean)
+    return ocean
+
+
+ocean, curl_skin = sea('M_PlanetOcean', False), sea('M_PlanetCurl', True)
 
 # ---------------------------------------------------------------- rivers, lakes and waterfalls (R88)
 # The surfaces laid by FPlanetHydrology::Sheets: vertex colour R white water, G turbidity, B brown;
@@ -712,7 +813,7 @@ MEL.connect_material_property(shape, 'Opacity', unreal.MaterialProperty.MP_OPACI
 MEL.connect_material_property(shape, 'NormalOut', unreal.MaterialProperty.MP_NORMAL)
 MEL.recompile_material(mark)
 
-for material in (terrain, ocean, river, mark):
+for material in (terrain, ocean, curl_skin, river, mark):
     unreal.EditorAssetLibrary.save_loaded_asset(material)
     stats = MEL.get_statistics(material)
     print(material.get_name(), 'ps instructions', stats.num_pixel_shader_instructions, 'samplers', stats.num_samplers)

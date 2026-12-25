@@ -1,8 +1,10 @@
 #include "PlanetFaunaView.h"
 #include "PlanetFauna.h"
 #include "PlanetFaunaModel.h"
+#include "PlanetGear.h"
 #include "PlanetShape.h"
 #include "PlanetHydrology.h"
+#include "ProceduralPlanet.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 
@@ -55,6 +57,100 @@ FVector UPlanetFaunaComponent::NearestAnimal(FVector World, const FString& Name)
 		}
 	}
 	return Best;
+}
+
+UPlanetFaunaComponent::FQuarry UPlanetFaunaComponent::Shoot(const FVector& A, const FVector& B)
+{
+	FQuarry Out;
+	double Best = TNumericLimits<double>::Max();
+	FIntPoint Who(0, INDEX_NONE);
+	FTransform Body;
+	for (const TPair<int32, FBody>& Pair : Bodies)
+	{
+		const FSpecies& S = GetSpecies(Pair.Key);
+		if (!Pair.Value.Skin || S.SizeCm < 12.0) continue;
+		// Half the height of the body and half its depth; a wingspan is mostly wings.
+		const double Half = S.SizeCm * (S.Medium == EHabitat::Air ? 0.12 : 0.24);
+		for (int32 i = 0; i < Pair.Value.Who.Num() && i < Pair.Value.Skin->GetInstanceCount(); ++i)
+		{
+			if (Pair.Value.Who[i].Y == INDEX_NONE) continue;
+			FTransform T;
+			Pair.Value.Skin->GetInstanceTransform(i, T, true);
+			const FVector Middle = T.GetLocation() + T.GetUnitAxis(EAxis::Z) * (S.Medium == EHabitat::Land ? S.SizeCm * 0.38 : 0.0);
+			const FVector Along = T.GetUnitAxis(EAxis::X) * (S.SizeCm * 0.25);
+			FVector OnPath, OnBody;
+			FMath::SegmentDistToSegmentSafe(A, B, Middle - Along, Middle + Along, OnPath, OnBody);
+			if (FVector::Dist(OnPath, OnBody) > Half || FVector::DistSquared(OnPath, A) > Best) continue;
+			Best = FVector::DistSquared(OnPath, A);
+			Out.Species = Pair.Key;
+			Out.Place = OnPath;
+			Who = Pair.Value.Who[i];
+			Body = T;
+		}
+	}
+	if (Out.Species == INDEX_NONE) return Out;
+	const FIntVector Key(Out.Species, Who.X, Who.Y);
+	Startle(Out.Place, 6000.0);
+	if (++Struck.FindOrAdd(Key) < PlanetGear::Arrows(GetSpecies(Out.Species).SizeCm)) return Out;
+	Struck.Remove(Key);
+	Missing.Add(Key);
+	Out.bDown = true;
+	FDown& D = Down.AddDefaulted_GetRef();
+	const FTransform Local = Body.GetRelativeTransform(GetAttachParent() ? GetAttachParent()->GetComponentTransform() : FTransform::Identity);
+	D.Species = Out.Species;
+	D.Seed = Who.X;
+	D.Member = Who.Y;
+	D.Facing = Local.GetRotation();
+	D.Place = Local.GetLocation();
+	D.Since = Clock;
+	const AProceduralPlanet* Planet = Cast<AProceduralPlanet>(GetOwner());
+	D.Ground = Planet ? Planet->GetShape().Radius + FMath::Max(Planet->GroundAt(Body.GetLocation()), Planet->WaterLevelAt(Body.GetLocation())) : D.Place.Size();
+	return Out;
+}
+
+double UPlanetFaunaComponent::Sight(const FVector& A, const FVector& B, double Else) const
+{
+	double Best = Else;
+	for (const TPair<int32, FBody>& Pair : Bodies)
+	{
+		const FSpecies& S = GetSpecies(Pair.Key);
+		if (!Pair.Value.Skin || S.SizeCm < 12.0) continue;
+		for (int32 i = 0; i < Pair.Value.Who.Num() && i < Pair.Value.Skin->GetInstanceCount(); ++i)
+		{
+			if (Pair.Value.Who[i].Y == INDEX_NONE) continue;
+			FTransform T;
+			Pair.Value.Skin->GetInstanceTransform(i, T, true);
+			const FVector Middle = T.GetLocation() + T.GetUnitAxis(EAxis::Z) * (S.Medium == EHabitat::Land ? S.SizeCm * 0.38 : 0.0);
+			const FVector There = FMath::ClosestPointOnSegment(Middle, A, B);
+			if (FVector::Dist(There, Middle) < S.SizeCm * 0.5 + 30.0) Best = FMath::Min(Best, FVector::Dist(There, A));
+		}
+	}
+	return Best;
+}
+
+void UPlanetFaunaComponent::Startle(const FVector& World, double Within)
+{
+	const FVector Local = GetAttachParent() ? GetAttachParent()->GetComponentTransform().InverseTransformPositionNoScale(World) : World;
+	for (const FGroup& G : Groups)
+	{
+		// The homes are directions: compared at the height of what frightens them.
+		if (FVector::Dist(G.Home * Local.Size(), Local) > Within + GroupReach(GetSpecies(G.Species))) continue;
+		Frights.FindOrAdd(G.Seed).Until = Clock + 12.0;
+	}
+}
+
+int32 UPlanetFaunaComponent::Gather(const FVector& World, double Reach, bool bLookOnly)
+{
+	const FVector Local = GetAttachParent() ? GetAttachParent()->GetComponentTransform().InverseTransformPositionNoScale(World) : World;
+	for (int32 i = 0; i < Down.Num(); ++i)
+	{
+		const FDown& D = Down[i];
+		if (Clock - D.Since < 1.0 || FVector::Dist(D.Place.GetSafeNormal() * D.Ground, Local) > Reach + GetSpecies(D.Species).SizeCm * 0.5) continue;
+		const int32 Species = D.Species;
+		if (!bLookOnly) Down.RemoveAt(i);
+		return Species;
+	}
+	return INDEX_NONE;
 }
 
 UPlanetFaunaComponent::FBody& UPlanetFaunaComponent::BodyFor(int32 Species)
@@ -185,10 +281,14 @@ void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& Loc
 	{
 		Pair.Value.Pending.Reset();
 		Pair.Value.Beats.Reset();
+		Pair.Value.Who.Reset();
 	}
 
 	// A few ground heights each frame: animals follow the relief without sampling it for all of them at once.
 	int32 Budget = 96;
+	const double Passed = FMath::Clamp(TimeSeconds - Clock, 0.0, 0.2);
+	Clock = TimeSeconds;
+	Down.RemoveAll([&](const FDown& D) { return TimeSeconds - D.Since > 240.0; });
 	AnimalCount = 0;
 	for (FGroup& G : Groups)
 	{
@@ -197,12 +297,21 @@ void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& Loc
 		const bool bWalks = S.Medium == EHabitat::Land;
 		if (S.Band == EBand::Swarm && S.Medium == EHabitat::Air && !IsAwake(S, SunHeight)) continue;
 		const bool bAsOne = TravelsAsOne(S.Band);
+		// Frightened, they go the same way much faster, then settle down.
+		double Now = TimeSeconds;
+		if (FFright* Fright = Frights.Find(G.Seed))
+		{
+			const double Hurry = FMath::Clamp(S.FleeSpeedCms / FMath::Max(1.0, S.CruiseSpeedCms) - 1.0, 0.0, 12.0);
+			Fright->Ahead += Hurry * FMath::SmoothStep(0.0, 3.0, Fright->Until - TimeSeconds) * Passed;
+			Now += Fright->Ahead;
+		}
 		// Too far to be seen: one animal keeps the group's place, the others wait.
 		const double Seen = FMath::Clamp(S.SizeCm * 400.0, 3000.0, Range) + GroupReach(S) + 6000.0;
 		const int32 Shown = FVector::Dist(G.Home * LocalView.Size(), LocalView) > Seen ? 1 : G.Ground.Num();
 		for (int32 m = 0; m < Shown; ++m)
 		{
-			const FVector Off = MemberOffset(S, G.Seed, m, TimeSeconds), Next = MemberOffset(S, G.Seed, m, TimeSeconds + 0.2);
+			if (Missing.Num() > 0 && Missing.Contains(FIntVector(G.Species, G.Seed, m))) continue;
+			const FVector Off = MemberOffset(S, G.Seed, m, Now), Next = MemberOffset(S, G.Seed, m, Now + 0.2);
 			auto Place = [&](const FVector& O) { return (G.Home + (G.Along * O.X + G.Across * O.Y) / Shape.Radius).GetSafeNormal(); };
 			FVector Dir = Place(Off);
 			FVector Ahead = Place(Next);
@@ -257,10 +366,23 @@ void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& Loc
 			const FQuat Facing = FacingAlong(Dir, Ahead, G.Along, Climb);
 			Body.Pending.Add(FTransform(Facing, Position, FVector(S.SizeCm / 100.0)));
 			Body.Beats.Add(G.Spread[m]);
+			Body.Who.Emplace(G.Seed, m);
 			++AnimalCount;
 		}
 	}
 	GroundCursor = (GroundCursor + 1) % 7;
+	for (const FDown& D : Down)
+	{
+		// Onto its side; what flew or leapt falls to the ground first.
+		const double T = TimeSeconds - D.Since, High = D.Place.Size();
+		const double Height = FMath::Max(D.Ground, High - 490.0 * T * T);
+		const FQuat Lying = D.Facing * FQuat(FVector::ForwardVector, FMath::SmoothStep(0.0, 0.55, T) * UE_DOUBLE_HALF_PI * 0.94);
+		FBody& Body = BodyFor(D.Species);
+		const double Size = GetSpecies(D.Species).SizeCm;
+		Body.Pending.Add(FTransform(Lying, D.Place.GetSafeNormal() * (Height + Size * 0.09 * FMath::Min(1.0, T / 0.55)) - Origin, FVector(Size / 100.0)));
+		Body.Beats.Add(-1.f);   // still
+		Body.Who.Emplace(0, INDEX_NONE);
+	}
 
 	for (TPair<int32, FBody>& Pair : Bodies)
 	{
@@ -286,7 +408,7 @@ void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& Loc
 		{
 			if (Body.Told[i] == Body.Beats[i]) continue;
 			Body.Told[i] = Body.Beats[i];
-			const float Data[4] = { Body.Beats[i], Pace * (0.9f + 0.2f * Body.Beats[i]), Glide, S.Medium == EHabitat::Sea ? 0.f : 1.f };
+			const float Data[4] = { FMath::Max(0.f, Body.Beats[i]), Body.Beats[i] < 0.f ? 0.f : Pace * (0.9f + 0.2f * Body.Beats[i]), Glide, S.Medium == EHabitat::Sea ? 0.f : 1.f };
 			C->SetCustomData(i, MakeArrayView(Data), false);
 		}
 		Want.Reserve(C->GetInstanceCount());

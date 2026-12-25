@@ -5,6 +5,13 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Ajouté
+- Une carte du monde (touche M, RB à pied) : de la planète entière au détail d'une rivière, avec les lieux et les engins ; un clic pose un repère qui se voit dans le paysage.
+- Hache, arc et canne à pêche (touche B, croix droite) : couper un arbre et le débiter, chasser, pêcher le poisson du lieu.
+- Feu de camp avec le bois coupé (F, X) : il éclaire, fume, sèche ceux qui s'en approchent, et la pluie l'éteint. Lampe torche (L, LB).
+- Vue du pilote dans tous les engins construits pour le jeu et dans le buggy (V) : instruments qui disent vrai, mains sur les commandes.
+- Les nuages moyens et les cirrus ont du volume ; on les traverse en vol.
+- Au bord des plages, les vagues se dressent, jettent leur lèvre en avant et s'écroulent en écume.
+- Le vaisseau entre dans la mer, navigue dessous, flotte et en ressort.
 - Pour monter dans un engin, le personnage marche jusqu'à la portière, enjambe et s'assoit ; il en redescend de la même façon.
 - Deux nages : la brasse, tranquille, et le crawl quand on nage vite. Bras et jambes suivent un geste continu.
 - L'eau écume autour des rochers et des coques, et leur renvoie des vaguelettes.

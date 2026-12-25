@@ -364,6 +364,17 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet|World")
 	float GetLongestRecenterMs() const { return LongestRecenterMs; }
 
+	TSharedPtr<PlanetSites::FAtlas> GetAtlas() const { return Atlas; }
+
+	/** One blow of the axe (R146) at what stands or lies within reach ahead: a tree gives way after PlanetGear::Blows, what lies is cut into logs. */
+	struct FChop
+	{
+		bool bHit = false, bFell = false;
+		int32 Logs = 0, Left = 0;
+		FVector Place = FVector::ZeroVector;
+	};
+	FChop ChopAt(APawn& Who, const FVector& Ahead, bool bLookOnly = false);
+
 	/** Actors resting or flying on the planet: they are carried along when it turns. */
 	UFUNCTION(BlueprintCallable, Category = "Planet|World")
 	void AddRider(AActor* Actor);
@@ -371,6 +382,10 @@ public:
 
 	/** The weather where the player is, as everything exposed to it feels it; negative forced values are off. */
 	PlanetWetness::FExposure Air;
+	/** The fires burning now: planet space, and how high in W, 0..1. */
+	TArray<FVector4> Hearths;
+	/** What they add to the air there, 0..1: all of it at a metre and a half, nothing from four. */
+	double WarmthAt(const FVector& World) const;
 	float ForcedWater = -1.f;
 	float ForcedSnow = -1.f;
 
@@ -401,6 +416,12 @@ public:
 	/** Wave height above sea level over a world position, right now. */
 	UFUNCTION(BlueprintPure, Category = "Planet|World")
 	float SeaHeightAt(const FVector& World) const;
+
+	/** The rollers near the player, when a strip of shore has its own (PlanetCurl). */
+	TWeakObjectPtr<const class UPlanetCurl> NearSurf;
+
+	/** The state of the sea on a shore as its mesh draws it, for a planet direction. False: no roller there. */
+	bool SurfAt(const FVector& Dir, struct FPlanetSurfPoint& Out) const;
 
 	/** Sea current at a world position, world space, cm/s. */
 	UFUNCTION(BlueprintPure, Category = "Planet|World")
@@ -530,6 +551,8 @@ public:
 
 private:
 	double ShoreLift(const FVector& Dir, double Time) const;
+	/** The vertices of the sea around a place: three of them and their shares. */
+	bool SeaCorners(const FVector& Dir, const struct FProcMeshVertex* (&Corner)[3], double (&Share)[3], float& Period) const;
 	struct FChunk
 	{
 		TFuture<TSharedPtr<FPlanetChunkData>> Pending;
@@ -565,6 +588,9 @@ private:
 	struct FFelled
 	{
 		int32 World = 0;
+		/** Blows since it lies there, and cut up: only the stump is left (R146). */
+		int32 Chopped = 0;
+		bool bCut = false;
 		TWeakObjectPtr<UStaticMesh> Mesh;
 		TWeakObjectPtr<UMaterialInterface> Material;
 		FTransform Stood;
@@ -607,6 +633,8 @@ private:
 	/** Dead wood ahead of a vehicle: what is left of its speed, m/s. */
 	double TouchDeadWood(APawn& Vehicle, const FVector& Lowest, const FVector& Heading, double Speed, double Look);
 	void BurstWood(UHierarchicalInstancedStaticMeshComponent& C, int32 Index, const FTransform& World, double Thickness, const FVector& Velocity);
+	/** Lengths of trunk laid along Way, thrown a little. */
+	void ScatterWood(const FVector& Middle, const FVector& Way, double Length, double Wide, const FVector& Velocity, int32 Seed);
 	int32 WreckCount = 0;
 	float WoodMs = 0.f;
 	/** Trunks and crowns against the vehicles (PlanetFelling.cpp). */

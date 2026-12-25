@@ -115,6 +115,9 @@ public:
 	/** Opens for someone who gets in or out, closes by itself. */
 	void OpenDoor() { DoorTime = 1.1; }
 	bool IsInside() const { return bInside; }
+	/** Its instruments, there once it has been seen from inside; null for the ship. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Test")
+	class UPlanetDashView* GetDash() const { return Dash; }
 	/** Buttons and hologram of the ship, there once it has been seen from inside; null for the others. */
 	UFUNCTION(BlueprintPure, Category = "Planet")
 	class UPlanetCockpitView* GetCockpit() const { return Cockpit; }
@@ -125,6 +128,9 @@ public:
 
 	/** Distance from the pivot down to the lowest point of the mesh, cm. */
 	double GetKeel() const { return Keel; }
+	/** Share of the ship under water, 0..1. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Test")
+	float GetWet() const { return float(Wet); }
 
 	UPROPERTY(BlueprintReadOnly, Category = "Planet")
 	EPlanetCraftKind Kind = EPlanetCraftKind::Boat;
@@ -201,6 +207,14 @@ private:
 	FVector2D MouseStick = FVector2D::ZeroVector;
 	PlanetHandling::FBurn Burning;
 	bool bBoosting = false, bAloft = false;
+	/** The ship in the water (R142): share of the hull under it, and what it stirs up. */
+	void Bubble(float Dt);
+	double Wet = 0.0, WetBefore = 0.0, SplashFor = 0.0, SplashHard = 0.0;
+	bool bLitBelow = false;
+	UPROPERTY(Transient)
+	TObjectPtr<class UNiagaraComponent> Foam;
+	UPROPERTY(Transient)
+	TObjectPtr<class UNiagaraComponent> Splash;
 	UPROPERTY()
 	TArray<TObjectPtr<UStaticMeshComponent>> Jets;
 	UPROPERTY()
@@ -215,6 +229,11 @@ private:
 	FRotator Head = FRotator(-16.0, 0.0, 0.0);
 	UPROPERTY(Transient)
 	TObjectPtr<class UPlanetCockpitView> Cockpit;
+	UPROPERTY(Transient)
+	TObjectPtr<class UPlanetDashView> Dash;
+	/** What the instruments read. */
+	void TickDash(float Dt);
+	double DashHeight = 0.0, DashClimb = 0.0;
 	float Arm = 600.f;
 	/** How far the camera would trail if the picture had no edges. */
 	FVector Lag = FVector::ZeroVector;

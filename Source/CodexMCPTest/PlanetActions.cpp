@@ -32,7 +32,9 @@ namespace
 			{ EKeys::X, EKeys::Gamepad_RightShoulder },
 			{ EKeys::L, EKeys::Gamepad_DPad_Down },
 			{ EKeys::J, EKeys::Gamepad_RightThumbstick },
-			{ EKeys::K, EKeys::Gamepad_Special_Left } };
+			{ EKeys::K, EKeys::Gamepad_Special_Left },
+			{ EKeys::B, EKeys::Gamepad_DPad_Right },
+			{ EKeys::M, EKeys::Gamepad_RightShoulder } };
 		static_assert(UE_ARRAY_COUNT(Table) == int32(PlanetActions::EAct::Count), "one line per action");
 		return Table[int32(Act)];
 	}
@@ -88,8 +90,9 @@ bool PlanetActions::Applies(EAct Act, bool bShip)
 {
 	switch (Act)
 	{
-	case EAct::Lights: case EAct::Holo: case EAct::Range: return bShip;
-	case EAct::Outfit: case EAct::Ragdoll: case EAct::Orbit: return !bShip;
+	case EAct::Lights: case EAct::Holo: case EAct::Range: case EAct::Course:
+	case EAct::RollLeft: case EAct::RollRight: return bShip;
+	case EAct::Outfit: case EAct::Ragdoll: case EAct::Orbit: case EAct::Gear: case EAct::Map: return !bShip;
 	default: return true;
 	}
 }
@@ -104,6 +107,11 @@ bool PlanetActions::Pressed(const APlayerController* PC, EAct Act, bool bShip)
 		if (Wanted.IsValid() && PC->WasInputKeyJustPressed(Wanted)) return true;
 	}
 	return false;
+}
+
+bool PlanetActions::LampPressed(const APlayerController* PC)
+{
+	return Pressed(PC, EAct::Lights) || PC->WasInputKeyJustPressed(Key(EAct::RollLeft, true));
 }
 
 void PlanetActions::Watch(const APlayerController* PC)
@@ -147,8 +155,9 @@ FString PlanetActions::HelpText(EPlace Place)
 	struct FLine { EAct Act; const TCHAR* What; };
 	static const TArray<FLine> Places[] = {
 		{ { EAct::Run, TEXT("courir") }, { EAct::Jump, TEXT("sauter, grimper") }, { EAct::Crouch, TEXT("s’accroupir, glisser en courant") },
-			{ EAct::Use, TEXT("monter dans un véhicule") }, { EAct::Ragdoll, TEXT("se laisser tomber") }, { EAct::Outfit, TEXT("changer de tenue") },
-			{ EAct::Orbit, TEXT("vue d’orbite") }, { EAct::NewPlanet, TEXT("nouvelle planète") }, { EAct::Home, TEXT("retour au départ") } },
+			{ EAct::Use, TEXT("monter dans un véhicule, ramasser") }, { EAct::Gear, TEXT("hache, arc, canne à pêche, mains libres") }, { EAct::Mode, TEXT("feu de camp") },
+			{ EAct::Lights, TEXT("lampe torche") }, { EAct::Ragdoll, TEXT("se laisser tomber") }, { EAct::Outfit, TEXT("changer de tenue") },
+			{ EAct::Map, TEXT("carte") }, { EAct::Orbit, TEXT("vue d’orbite") }, { EAct::NewPlanet, TEXT("nouvelle planète") }, { EAct::Home, TEXT("retour au départ") } },
 		{ { EAct::Run, TEXT("nager vite") }, { EAct::Jump, TEXT("remonter") }, { EAct::Crouch, TEXT("plonger") }, { EAct::Use, TEXT("monter à bord") } },
 		{ { EAct::Jump, TEXT("frein à main") }, { EAct::Run, TEXT("accélérer plus") }, { EAct::Mode, TEXT("phares") }, { EAct::View, TEXT("vue du conducteur") }, { EAct::Use, TEXT("descendre") } },
 		{ { EAct::Jump, TEXT("monter") }, { EAct::Crouch, TEXT("descendre") }, { EAct::Run, TEXT("pleine puissance") },
@@ -202,7 +211,7 @@ FString PlanetActions::HelpText(EPlace Place)
 	{
 		// Said above, better than by a button.
 		if (bPad && bAboard && Place != EPlace::Road && (Line.Act == EAct::Jump || Line.Act == EAct::Crouch)) continue;
-		const FString Button = Label(bPad && bAboard && !bShip && Line.Act == EAct::Run ? EAct::RollRight : Line.Act);
+		const FString Button = Label(bPad && bAboard && !bShip && Line.Act == EAct::Run ? EAct::RollRight : bPad && Place == EPlace::Foot && Line.Act == EAct::Lights ? EAct::RollLeft : Line.Act);
 		if (!Button.IsEmpty()) Lines.Add(Button + TEXT("  ") + Line.What);
 	}
 	for (const FLine& Line : { FLine{ EAct::Info, TEXT("informations") }, FLine{ EAct::Rate, TEXT("afficher ou masquer les FPS") }, FLine{ EAct::Sync, TEXT("synchronisation verticale") }, FLine{ EAct::Menu, TEXT("menu et réglages") }, FLine{ EAct::Help, TEXT("afficher ou masquer cette aide") } })

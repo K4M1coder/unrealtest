@@ -3,6 +3,7 @@
 #include "PlanetCharacterComponent.h"
 #include "PlanetCraft.h"
 #include "PlanetDetail.h"
+#include "PlanetGear.h"
 #include "PlanetHydrology.h"
 #include "PlanetRandom.h"
 #include "PlanetVehicleFx.h"
@@ -142,21 +143,26 @@ void AProceduralPlanet::BurstWood(UHierarchicalInstancedStaticMeshComponent& C, 
 	LastBreak = Place;
 
 	// Lengths of trunk laid along what was there.
+	const FVector Size = Box.GetSize() * World.GetScale3D();
+	const int32 Axis = Size.X >= Size.Y && Size.X >= Size.Z ? 0 : Size.Y >= Size.Z ? 1 : 2;
+	FVector Way = FVector::ZeroVector;
+	Way[Axis] = 1.0;
+	ScatterWood(World.TransformPosition(Box.GetCenter()), World.GetRotation().RotateVector(Way), Size[Axis], Thickness * 100.0, Velocity, PlanetRandom::Numbered(Index, int32(Size[Axis])));
+}
+
+void AProceduralPlanet::ScatterWood(const FVector& Middle, const FVector& Way, double Length, double Wide, const FVector& Velocity, int32 Number)
+{
 	UStaticMesh* Piece = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/MWBroadleafForest/Meshes/Debris/SM_BF_DebrisTrunk_A.SM_BF_DebrisTrunk_A"));
 	if (!Piece) return;
-	auto Longest = [](const FVector& Size) { return Size.X >= Size.Y && Size.X >= Size.Z ? 0 : Size.Y >= Size.Z ? 1 : 2; };
-	const FVector Size = Box.GetSize() * World.GetScale3D(), Cut = Piece->GetBoundingBox().GetSize();
-	const int32 Axis = Longest(Size), Grain = Longest(Cut);
-	FVector Way = FVector::ZeroVector, Fibre = FVector::ZeroVector;
-	Way[Axis] = 1.0;
+	const FVector Up = UpAt(Middle), Cut = Piece->GetBoundingBox().GetSize();
+	const int32 Grain = Cut.X >= Cut.Y && Cut.X >= Cut.Z ? 0 : Cut.Y >= Cut.Z ? 1 : 2;
+	FVector Fibre = FVector::ZeroVector;
 	Fibre[Grain] = 1.0;
-	Way = World.GetRotation().RotateVector(Way);
-	const int32 Count = FMath::Clamp(FMath::RoundToInt32(Size[Axis] / 130.0), 2, 6);
-	const double Long = FMath::Clamp(Size[Axis] / Count * 0.85, 40.0, 180.0), Wide = Thickness * 100.0;
+	const int32 Count = FMath::Clamp(FMath::RoundToInt32(Length / 130.0), 2, 6);
+	const double Long = FMath::Clamp(Length / Count * 0.85, 40.0, 180.0);
 	FVector PieceScale(Wide / FMath::Max(1.0, FMath::Min3(Cut.X, Cut.Y, Cut.Z)));
 	PieceScale[Grain] = Long / FMath::Max(1.0, Cut[Grain]);
-	FRandomStream Rng(PlanetRandom::Numbered(Index, int32(Size[Axis])));
-	const FVector Middle = World.TransformPosition(Box.GetCenter());
+	FRandomStream Rng(Number);
 	for (int32 k = 0; k < Count; ++k)
 	{
 		AActor* Shard = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity);
@@ -175,7 +181,7 @@ void AProceduralPlanet::BurstWood(UHierarchicalInstancedStaticMeshComponent& C, 
 		Look->SetRelativeLocation(-Upright.RotateVector(Piece->GetBoundingBox().GetCenter() * PieceScale));
 		Look->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Look->RegisterComponent();
-		FVector At = Middle + Way * ((k + 0.5) / Count - 0.5) * Size[Axis];
+		FVector At = Middle + Way * ((k + 0.5) / Count - 0.5) * Length;
 		// Clear of the ground: a body born under it falls for ever.
 		At += Up * FMath::Max(0.0, GroundAt(At) + Wide * 0.6 - AltitudeAt(At));
 		const FVector Out = Rng.GetUnitVector();
@@ -214,6 +220,7 @@ void AProceduralPlanet::ShowFelled(FFelled& Tree, bool bShow)
 	UStaticMeshComponent* Lying = Add(Mesh);
 	if (Tree.Material.IsValid()) Lying->SetMaterial(0, Tree.Material.Get());
 	Lying->SetRelativeTransform(Tree.Stood);
+	Lying->SetVisibility(!Tree.bCut);
 	Lying->RegisterComponent();
 	Tree.Lying = Lying;
 	if (UStaticMesh* Cut = StumpOf(Mesh->GetName()))
@@ -257,6 +264,131 @@ void AProceduralPlanet::Fell(UHierarchicalInstancedStaticMeshComponent& C, int32
 	C.UpdateInstanceTransform(Index, Buried(Local, Up), false, true, true);
 	ShowFelled(Tree, true);
 	++FelledCount;
+}
+
+double AProceduralPlanet::WarmthAt(const FVector& World) const
+{
+	double Out = 0.0;
+	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(World);
+	for (const FVector4& Fire : Hearths) Out = FMath::Max(Out, Fire.W * (1.0 - FMath::SmoothStep(150.0, 400.0, FVector::Dist(FVector(Fire), Local))));
+	return Out;
+}
+
+AProceduralPlanet::FChop AProceduralPlanet::ChopAt(APawn& Who, const FVector& Ahead, bool bLookOnly)
+{
+	using namespace PlanetWood;
+	constexpr double Reach = 135.0;   // from the middle of the body to the bark
+	const FVector World = Who.GetActorLocation(), Up = UpAt(World), Way = FVector::VectorPlaneProject(Ahead, Up).GetSafeNormal();
+	const FTransform Home = GetActorTransform();
+	FChop Out;
+	double Best = Reach;
+	// How far the surface of a thing is, or nothing when it is not in front.
+	auto Counts = [&](const FVector& Near, double Half)
+	{
+		const FVector Flat = FVector::VectorPlaneProject(Near - World, Up);
+		const double Away = Flat.Size() - Half;
+		if (Away >= Best || (Flat.Size() > 40.0 && FVector::DotProduct(Flat.GetSafeNormal(), Way) < 0.6)) return false;
+		Best = Away;
+		return true;
+	};
+
+	FStandingTree Tree;
+	ForTrees(World, 300.0, [&](const FStandingTree& T)
+	{
+		if (T.Shape.Height > 1.5 && FMath::Abs(FVector::DotProduct(T.Foot - World, Up)) < 260.0 && Counts(T.Foot, Trunk(T.Shape, 1.0) * 50.0)) Tree = T;
+	});
+
+	// Those already down: along their trunk, up to where the crown starts to thin out.
+	int32 Lying = INDEX_NONE;
+	FVector LyingAt = FVector::ZeroVector;
+	for (int32 i = 0; i < Felled.Num(); ++i)
+	{
+		const FFelled& F = Felled[i];
+		if (F.World != WorldNumber || F.bCut || !F.Lying.IsValid() || F.Fall.Angle < F.End - 0.05) continue;
+		const FTransform T = F.Lying->GetComponentTransform();
+		const FVector Foot = T.GetLocation(), Tip = Foot + T.GetUnitAxis(EAxis::Z) * (F.Height * 70.0);
+		const FVector Near = FMath::ClosestPointOnSegment(World - Up * 60.0, Foot, Tip);
+		if (FMath::Abs(FVector::DotProduct(Near - World, Up)) < 220.0 && Counts(Near, F.Height)) Lying = i, LyingAt = Near;
+	}
+
+	// Dead wood the forest was made with.
+	UHierarchicalInstancedStaticMeshComponent* Dead = nullptr;
+	int32 DeadIndex = INDEX_NONE;
+	FTransform DeadPlace;
+	FVector DeadAt = FVector::ZeroVector;
+	const FVector Local = Home.InverseTransformPositionNoScale(World);
+	for (const TPair<FPlanetKey, FCell>& Pair : Cells)
+	{
+		const FCell& Cell = Pair.Value;
+		if (!Cell.bBuilt || Cell.bFar || FVector::Dist(Cell.Center, Local) > Shape.Radius * UE_DOUBLE_HALF_PI / double(1 << Pair.Key.Level) + 3000.0) continue;
+		for (int32 i = 0; i < Cell.Components.Num() && i < Cell.Kinds.Num(); ++i)
+		{
+			UHierarchicalInstancedStaticMeshComponent* C = Cell.Components[i].Get();
+			if (!C || Cell.Kinds[i] != 2 || !C->GetStaticMesh() || !IsDeadWood(C->GetStaticMesh()->GetName())) continue;
+			const FBox Box = C->GetStaticMesh()->GetBoundingBox();
+			for (int32 Index = 0; Index < C->PerInstanceSMData.Num(); ++Index)
+			{
+				FTransform T;
+				C->GetInstanceTransform(Index, T, true);
+				if (T.GetScale3D().Z < 0.01 || FVector::Dist(T.GetLocation(), World) > Box.GetSize().Size() * T.GetScale3D().Z + 300.0) continue;
+				const FVector Near = T.TransformPosition(Box.GetClosestPointTo(T.InverseTransformPosition(World - Up * 60.0)));
+				if (FMath::Abs(FVector::DotProduct(Near - World, Up)) < 220.0 && Counts(Near, 0.0)) Dead = C, DeadIndex = Index, DeadPlace = T, DeadAt = Near;
+			}
+		}
+	}
+
+	if (Dead)
+	{
+		const FVector Size = Dead->GetStaticMesh()->GetBoundingBox().GetSize() * DeadPlace.GetScale3D() / 100.0;
+		const double Thickness = DeadThickness(Size), Whole = BreakEnergy(Thickness);
+		const FVector Foot = Home.InverseTransformPositionNoScale(DeadPlace.GetLocation());
+		// Rotten: half the blows.
+		const double Each = Whole / FMath::Max(2, PlanetGear::Blows(Thickness) / 2);
+		Out.bHit = true;
+		Out.Place = DeadAt;
+		Out.Left = FMath::Max(0, FMath::CeilToInt32((Whole - SpentOn(Foot)) / Each - 0.01));
+		if (bLookOnly) return Out;
+		Hurt(Foot, Each);
+		if (--Out.Left > 0) return Out;
+		Out.Logs = PlanetGear::Logs(Size.GetMax());
+		BurstWood(*Dead, DeadIndex, DeadPlace, Thickness, Way * 60.0);
+		return Out;
+	}
+	if (Lying != INDEX_NONE)
+	{
+		FFelled& F = Felled[Lying];
+		Out.bHit = true;
+		Out.Place = LyingAt;
+		const int32 Need = FMath::Max(2, PlanetGear::Blows(F.Height / 50.0) / 2);
+		Out.Left = Need - F.Chopped;
+		if (bLookOnly) return Out;
+		--Out.Left;
+		if (++F.Chopped < Need) return Out;
+		F.bCut = true;
+		Out.Logs = PlanetGear::Logs(F.Height);
+		const FTransform T = F.Lying->GetComponentTransform();
+		const FVector Along = T.GetUnitAxis(EAxis::Z);
+		ScatterWood(T.GetLocation() + Along * (F.Height * 30.0), Along, F.Height * 60.0, F.Height * 2.0 * 0.8, Up * 40.0, PlanetRandom::Numbered(Lying, int32(F.Height * 10.0)));
+		F.Lying->SetVisibility(false);
+		return Out;
+	}
+	if (Tree.Component)
+	{
+		const double Thickness = Trunk(Tree.Shape, 1.0), Whole = BreakEnergy(Thickness), Each = Whole / PlanetGear::Blows(Thickness);
+		const FVector Foot = Home.InverseTransformPositionNoScale(Tree.Foot);
+		Out.bHit = true;
+		Out.Place = Tree.Foot + Up * FMath::Clamp(FVector::DotProduct(World - Tree.Foot, Up), 30.0, 220.0)
+			+ FVector::VectorPlaneProject(World - Tree.Foot, Up).GetSafeNormal() * (Thickness * 50.0);
+		Out.Left = FMath::Max(0, FMath::CeilToInt32((Whole - SpentOn(Foot)) / Each - 0.01));
+		if (bLookOnly) return Out;
+		Hurt(Foot, Each);
+		if (--Out.Left > 0) return Out;
+		Out.bFell = true;
+		// Away from who cuts it, by its own weight: nothing leans on it.
+		Fell(*Tree.Component, Tree.Index, Tree.Local, Tree.Shape.Height, Way * 100.0, Who, 1.0, -1.0e4);
+		Felled.Last().Pusher = nullptr;
+	}
+	return Out;
 }
 
 void AProceduralPlanet::ForTrees(const FVector& World, double Reach, TFunctionRef<void(const FStandingTree&)> Visit, int32 Kind) const

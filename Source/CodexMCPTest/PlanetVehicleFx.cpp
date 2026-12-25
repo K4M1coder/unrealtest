@@ -203,11 +203,14 @@ void UPlanetVehicleFx::Gather(TArray<FSource>& Sources)
 		const double Surface = Ground < Planet->WaterLevelAt(Pawn->GetActorLocation()) ? Planet->SeaHeightAt(Pawn->GetActorLocation()) : Ground;
 		Drive.ClearanceCm = Planet->AltitudeAt(Pawn->GetActorLocation()) - Craft->GetKeel() - Surface;
 		if (Craft->Kind == EPlanetCraftKind::Submarine) Drive.ClearanceCm = Surface - Planet->AltitudeAt(Pawn->GetActorLocation());   // its depth
+		// Down there its engines stir bubbles, not the surface.
+		const bool bSunk = Craft->GetWet() > 0.9f;
+		if (bSunk) Drive.ClearanceCm = 1.0e6;
 		Drive.bTouching = Drive.ClearanceCm < (Drive.Vehicle == EVehicle::Car ? 15.0 : Drive.Vehicle == EVehicle::Boat ? 90.0 : Drive.Vehicle == EVehicle::Plane ? 150.0 : 600.0);
 		Drive.Ground = Under(Pawn->GetActorLocation());
 		TArray<APlanetCraft::FJet> Jets;
 		// No air, nothing to condense.
-		if (Drive.bDriven && !Craft->IsCosmic() && Planet->AltitudeAt(Pawn->GetActorLocation()) - Planet->SpaceBase() < PlanetMoves::SpaceAltitude && Shape.AirShare > 0.05) Craft->GetJets(Jets);
+		if (Drive.bDriven && !bSunk && !Craft->IsCosmic() && Planet->AltitudeAt(Pawn->GetActorLocation()) - Planet->SpaceBase() < PlanetMoves::SpaceAltitude && Shape.AirShare > 0.05) Craft->GetJets(Jets);
 		for (const APlanetCraft::FJet& Jet : Jets) Drive.Thrust = FMath::Max(Drive.Thrust, Jet.Power);
 		FEmission E = Emission(Drive);
 		if (Craft->Kind == EPlanetCraftKind::Bicycle || Craft->Kind == EPlanetCraftKind::Submarine) E.Exhaust = 0.f;

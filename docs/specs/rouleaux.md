@@ -1,6 +1,6 @@
 # Spec : rouleaux de bord de mer
 
-Demandes : R80 · Critères : A5, G7 · Tâches : T176
+Demandes : R80, R143 · Critères : A5, G7 · Tâches : T176, T293
 
 ## But
 Au bord de l'eau, des vagues se lèvent, déferlent et meurent sur le rivage ; leur taille et leur forme disent le relief
@@ -25,6 +25,24 @@ du fond et la grandeur du plan d'eau.
 - **Embruns** : un voile arraché aux crêtes, transparent et inégal, jamais des boules.
 - La même fonction donne la surface au shader, à la nage, aux bateaux et au sable mouillé (spec `niveaux-de-detail`).
 
+## La lame en relief (T293)
+Une hauteur au-dessus du fond peut se dresser, jamais se replier. Autour du point de rivage le plus proche (60 m), chaque crête reçoit donc sa
+propre peau (`PlanetCurl`) :
+- **Bande de rivage** : 81 lignes de 84 points (1,6 m × 1 m), du sable vers le large. Profondeur et hauteur au large sont lues dans les sommets mêmes de l'océan
+  (`AProceduralPlanet::SurfAt`), quelques lignes par image.
+- **Position des crêtes** (`Travel`) : le temps que met la vague à parcourir la bande, depuis le bord de l'eau, lissé d'une ligne à l'autre. La formule de
+  `PlanetSurf`, qui suit la pente locale, serrait puis effaçait les crêtes dès que le fond était irrégulier. Ces rouleaux la remplacent dans la bande, en fondu
+  entre 43 et 59 m ; le large et les côtes lointaines gardent l'ancienne. Une mare derrière le sable n'en a pas.
+- **Un seul calcul** : l'image `RT_PlanetSurf` donne la bande au shader de l'océan, `UPlanetCurl::LiftAt` la donne à `SeaHeightAt` (nage, bateaux, embruns).
+- **Âge** (`Age`) : 0 quand la vague dépasse 0,78 × la profondeur, 1 quand la lèvre touche l'eau. Elle tombe à la vitesse d'une pierre (`√(2H/g)`, étiré de
+  moitié) pendant que la vague avance à `√(g·d)`. L'âge varie le long de la crête : la vague se ferme par morceaux.
+- **Section** (`Section`) : le front se raidit, la lèvre part à l'horizontale et tombe en parabole au-dessus d'un creux, puis tout devient un rouleau d'écume.
+  Portée de la lèvre : 0,45 hauteur sur une plage plate, 1,25 sur un fond raide (`Throw`).
+- **L'océan fait place** : autour de la crête il s'abaisse à son creux (`Room`, `FStrip` dans `build_materials.py`) ; la peau dessine ce qui s'y dresse, à la hauteur
+  qui porte le nageur et les bateaux. Seule la lèvre, devant la crête, ne porte rien.
+- Mer de moins de 25 cm au large, eau douce, vague gonflante : pas de peau, l'ancien rouleau.
+- Matière : `M_PlanetCurl`, le shader même de l'océan, dont la peau porte les données de sommet ; seules la normale et l'écume viennent du maillage. Réglage d'essai : `planet.Curls` (0 ou 1).
+
 ## Critères d'acceptation
 - Étant donné un lac de 200 m, alors aucun rouleau ; étant donné une côte face au large, alors des rouleaux d'au moins
   50 cm par vent établi.
@@ -33,14 +51,12 @@ du fond et la grandeur du plan d'eau.
 - Étant donné le personnage dans le déferlement, alors la surface vue et la surface qui le porte coïncident à 20 cm près.
 
 ## Tests
-Automatiques, d'abord : hauteur et période selon le fetch, type de déferlement selon `ξ`, limite par la profondeur
+`CodexMCPTest.Waves.CurlSection` et `CurlPlace` ; images et coût : `sh Scripts/agent/curl_look.sh`. Automatiques, d'abord : hauteur et période selon le fetch, type de déferlement selon `ξ`, limite par la profondeur
 (fonctions pures dans `PlanetWaves`). En jeu : plage plate, côte raide, lac, rivière, vus de la rive et de 30 m.
 
 ## Ce qu'il faut ajouter
 - Par sommet d'eau : direction et distance du rivage, pente du fond, fetch (le canal alpha de la couleur est libre ;
   le reste demande des coordonnées de texture). La profondeur y est déjà, bornée à 15 m.
-- Une géométrie plus fine au bord : 2,4 m par sommet ne dessine pas un rouleau de 1 m. Bande de rivage propre, ou un ou
-  deux niveaux de plus pour les tuiles d'eau côtières, à mesurer.
 
 ## Dépendances
 - **T178** : la planète de 100 km est en service ; régler l'habillage à cette taille.

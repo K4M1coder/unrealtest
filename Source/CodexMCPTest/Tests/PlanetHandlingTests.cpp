@@ -281,4 +281,37 @@ bool FPlanetHandlingPartsTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetHandlingWaterTest, "CodexMCPTest.Handling.Water", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetHandlingWaterTest::RunTest(const FString&)
+{
+	using namespace PlanetHandling;
+	auto Run = [](bool bBoost, double Wet, double Dt)
+	{
+		FVector Way = FVector::ZeroVector;
+		for (double T = 0.0; T < 12.0; T += Dt) Way = Soaked(Thrust(Way, FVector(1.0, 0.0, 0.0), bBoost, 1.0, Dt), Wet, Dt);
+		return Way.X;
+	};
+	const double Under = Run(false, 1.0, 1.0 / 60.0), Fast = Run(true, 1.0, 1.0 / 60.0);
+	TestTrue(FString::Printf(TEXT("about 30 knots under water: %.0f cm/s"), Under), Under > 1300.0 && Under < 1700.0);
+	TestTrue(FString::Printf(TEXT("about 40 with the afterburner: %.0f"), Fast), Fast > 1900.0 && Fast < 2400.0);
+	TestTrue(TEXT("no drag of water in the air"), Run(false, 0.0, 1.0 / 60.0) > 3300.0);
+	TestTrue(TEXT("the same at another frame rate"), FMath::Abs(Run(false, 1.0, 1.0 / 20.0) - Under) < 80.0);
+	// Straight into the sea at 200 m/s.
+	double Speed = 20000.0, Way = 0.0;
+	for (int32 i = 0; i < 60; ++i) { Speed = Soaked(FVector(Speed, 0.0, 0.0), 1.0, 1.0 / 60.0).X; Way += Speed / 60.0; }
+	TestTrue(FString::Printf(TEXT("stopped within a few lengths, never thrown back: %.0f cm/s after %.0f m"), Speed, Way / 100.0), Speed > 0.0 && Speed < 2000.0 && Way < 6000.0);
+
+	auto Settle = [](double Depth, double Lift)
+	{
+		double Up = 0.0;
+		for (int32 i = 0; i < 60 * 20; ++i) { Up = Float(Up, Lift, Depth, 1.0 / 60.0); Depth -= Up / 60.0; }
+		return Depth;
+	};
+	TestTrue(TEXT("let go at the surface it floats at its draft"), FMath::Abs(Settle(300.0, 0.0) - FloatDraft) < 5.0 && FMath::Abs(Settle(20.0, 0.0) - FloatDraft) < 5.0);
+	TestEqual(TEXT("deep down it holds its depth"), Settle(4000.0, 0.0), 4000.0);
+	TestTrue(TEXT("its hull has a limit"), Settle(Deepest + 2000.0, -1.0) < Deepest + 50.0);
+	TestTrue(TEXT("in the air the water has no say"), Float(-300.0, 0.0, -10.0, 1.0 / 60.0) == -300.0 && Soak(-5.0) == 0.0 && Soak(HullHeight * 2.0) == 1.0);
+	return true;
+}
+
 #endif

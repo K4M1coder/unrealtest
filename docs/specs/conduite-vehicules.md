@@ -45,6 +45,17 @@ Lois pures : `PlanetHandling::Vtol`, `Thrust`, `Spin`, `MouseStick` ; essais `Ha
 - Clic droit tenu : la souris regarde autour sans piloter. Le mode est affiché devant l'altitude, l'aide a sa page par mode.
 - Limites : pas de portance ni de décrochage (l'ordinateur de vol tient le vaisseau) ; pas d'inversion de l'axe vertical.
 
+## Le vaisseau dans l'eau (R142, T291)
+
+- Les deux façons de voler traversent la surface : le plancher du vol est le fond, plus la mer. Aucun mode à choisir, aucune coupure.
+- **Traînée** : 7,5e-4 v² par cm (coque de 30 t, 15 m² de front, Cx 0,3), selon la part de la coque immergée. Trente nœuds environ à plein régime,
+  quarante avec la postcombustion. Une arrivée rapide se freine en quelques longueurs, calcul exact quelle que soit la durée de l'image.
+- **Flottaison** : commandes lâchées près de la surface, il se pose à 1,1 m de tirant d'eau et suit la houle. Plus bas, il tient sa profondeur.
+- **Limite** : 300 m, écrite à l'écran ; au-delà il remonte.
+- Gerbe au passage selon la vitesse, bulles aux tuyères, flammes raccourcies, phares allumés d'eux-mêmes sous l'eau et éteints dehors s'ils ne l'étaient pas.
+- Quitté sous l'eau, il y reste, comme le sous-marin ; quitté en surface, il flotte.
+- Essai `CodexMCPTest.Handling.Water` ; film et mesures : `sh Scripts/agent/ship_sea_look.sh`.
+
 ## Monter et descendre (R145, T060)
 
 La touche d'action envoie le personnage à pied jusqu'à la place du pilote, en contournant l'engin (`PlanetRider::Route`) ; la portière s'ouvre à son approche.

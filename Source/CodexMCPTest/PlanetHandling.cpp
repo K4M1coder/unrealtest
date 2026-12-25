@@ -139,6 +139,27 @@ FVector PlanetHandling::Thrust(const FVector& Now, const FVector& Asked, bool bB
 	return Out;
 }
 
+FVector PlanetHandling::Soaked(const FVector& Now, double Soak, double Dt)
+{
+	// Exact for a drag that grows as the square of the speed, whatever the length of the frame.
+	return Now / (1.0 + 7.5e-4 * FMath::Clamp(Soak, 0.0, 1.0) * Now.Size() * Dt);
+}
+
+double PlanetHandling::Soak(double Depth)
+{
+	return FMath::Clamp(Depth / HullHeight, 0.0, 1.0);
+}
+
+double PlanetHandling::Float(double Up, double Lift, double Depth, double Dt)
+{
+	if (Depth <= 0.0) return Up;
+	double Out = Up;
+	// The hull weighs less than the water it takes the place of; tanks make up for it once it is under.
+	if (FMath::Abs(Lift) < 0.05 && Depth < HullHeight * 1.2) Out = Toward(Up, FMath::Clamp((Depth - FloatDraft) * 1.6, -250.0, 250.0), 2.5, Dt);
+	if (Depth > Deepest) Out = FMath::Max(Out, FMath::Min((Depth - Deepest) * 0.5, 400.0));
+	return Out;
+}
+
 FVector PlanetHandling::Spin(const FVector& Now, const FVector& Asked, double Dt)
 {
 	static const FVector Top(FMath::DegreesToRadians(50.0), FMath::DegreesToRadians(65.0), FMath::DegreesToRadians(120.0));

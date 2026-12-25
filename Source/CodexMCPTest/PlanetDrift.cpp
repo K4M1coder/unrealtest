@@ -124,9 +124,13 @@ UPlanetDrift::UPlanetDrift()
 	System = Find.Object;
 }
 
-UNiagaraComponent* UPlanetDrift::Make()
+UNiagaraComponent* UPlanetDrift::Make() { return MakeCloud(*GetOwner()); }
+
+UNiagaraComponent* UPlanetDrift::MakeCloud(AActor& Owner)
 {
-	UNiagaraComponent* Cloud = NewObject<UNiagaraComponent>(GetOwner());
+	UNiagaraSystem* System = GetDefault<UPlanetDrift>()->System;
+	if (!System) return nullptr;
+	UNiagaraComponent* Cloud = NewObject<UNiagaraComponent>(&Owner);
 	Cloud->SetAsset(System);
 	Cloud->SetUsingAbsoluteLocation(true);
 	Cloud->SetUsingAbsoluteRotation(true);
@@ -135,6 +139,7 @@ UNiagaraComponent* UPlanetDrift::Make()
 	Cloud->RegisterComponent();
 	Cloud->SetSystemFixedBounds(FBox(FVector(-9000.0, -9000.0, -1500.0), FVector(9000.0, 9000.0, 2500.0)));
 	Cloud->Activate(true);
+	Cloud->SetVariableFloat(TEXT("User.Rate"), 0.f);
 	return Cloud;
 }
 

@@ -51,6 +51,14 @@ void UPlanetExposure::TickComponent(float Dt, ELevelTick TickType, FActorCompone
 	}
 	PlanetWetness::FExposure Sky = Planet->Air;
 	Sky.Shelter = Roofed;
+	if (const double Warm = Planet->WarmthAt(Middle); Warm > 0.0)
+	{
+		// By a fire one dries as in a hot dry wind, and the snow melts off.
+		Sky.TemperatureC += 45.0 * Warm;
+		Sky.Sun = FMath::Max(Sky.Sun, float(Warm));
+		Sky.WindCmS += float(300.0 * Warm);
+		Sky.Baseline *= float(1.0 - Warm);
+	}
 	State = PlanetWetness::StepBody(State, Matter, Sky, float(Immersed), float(Half * 2.0), Dt);
 
 	const float Water = Planet->ForcedWater >= 0.f ? Planet->ForcedWater : State.Top.Water;

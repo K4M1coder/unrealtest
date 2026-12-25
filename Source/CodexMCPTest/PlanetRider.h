@@ -12,6 +12,11 @@ namespace PlanetRider
 		FVector Hands[2];     // wrists
 		FVector Feet[2];      // ankles
 		double Lean = 0.0;    // of the chest, degrees ahead
+		/** What each hand closes on: the way of the thumb along it, the way of the fingers before they close, and how much they do. */
+		FVector Shaft[2] = { FVector::UpVector, FVector::UpVector }, Fingers[2] = { FVector::ForwardVector, FVector::ForwardVector };
+		double Grip[2] = { 0.0, 0.0 };
+		/** Puts a hand around Centre: the wrist goes where that takes it. */
+		void Take(int32 Hand, const FVector& Centre, const FVector& Along, const FVector& Ahead);
 	};
 
 	/** Seat: where the pelvis rests. Turn: angle of the cranks of the bicycle, rad. FootDown 1: stopped on two wheels, the left foot on the ground. */
@@ -30,6 +35,8 @@ namespace PlanetRider
 		FVector Seat = FVector::ZeroVector;               // where the pelvis rests, whatever the clip below
 		FVector Right = FVector::RightVector;             // axis of the lean
 		double Lean = 0.0;
+		FVector Shaft[2], Fingers[2];                     // as in FHold
+		double Grip[2] = { 0.0, 0.0 };
 	};
 	/** ToMesh: from the machine to the mesh. */
 	CODEXMCPTEST_API FPose Pose(const FHold& Hold, const FVector& Seat, const FTransform& ToMesh, double Weight);

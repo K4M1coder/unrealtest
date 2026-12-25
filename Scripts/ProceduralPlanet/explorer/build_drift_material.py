@@ -39,7 +39,7 @@ for (int i = 0; i < 4; ++i)
     f = f * f * (3.0 - 2.0 * f);
     float4 h = frac(sin(float4(dot(c, float2(127.1, 311.7)), dot(c + float2(1, 0), float2(127.1, 311.7)), dot(c + float2(0, 1), float2(127.1, 311.7)), dot(c + 1.0, float2(127.1, 311.7)))) * 43758.5453);
     n += a * lerp(lerp(h.x, h.y, f.x), lerp(h.z, h.w, f.x), f.y);
-    q = q * 2.13 + 11.3;
+    q = float2(0.8 * q.x - 0.6 * q.y, 0.6 * q.x + 0.8 * q.y) * 2.13 + 11.3;   // each layer turned: aligned, they drew a grid
     a *= 0.5;
 }
 return saturate(1.0 - r) * smoothstep(0.38, 0.85, n + 0.3 * (1.0 - r)) * lerp(0.35, 1.0, frac(Seed * 7.3));
