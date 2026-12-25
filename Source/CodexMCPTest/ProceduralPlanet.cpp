@@ -436,6 +436,7 @@ namespace
 		// A far cell holds the trees again, at a share of their density.
 		const bool bFar = FarShare > 0.0 && Key.Level == TierLevel[FarTreeTier] + Shift;
 		Data->bFar = bFar;
+		Data->bDeep = !bFar && PlanetDetail::IsDeepInWoods(Shape, Middle, KeySize(Key, Shape.Radius) * 0.5 + 2000.0);
 		const bool bBarren = Shape.IsDry();
 		auto Here = [&Key, Shift, bFar, bBarren](const FPlanetSpecies& S)
 		{
@@ -1327,6 +1328,7 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 	FVector View;
 	if (!GetViewLocation(View)) return;
 	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(View);
+	if (GetWorld()->IsGameWorld()) DressWoods(View);
 	const bool bUnder = IsUnderSea(View);
 	if (bUnder != bEyeUnderSea)
 	{
@@ -2204,11 +2206,43 @@ UMaterialInterface* AProceduralPlanet::BarrenRock()
 	return BareRock;
 }
 
+void AProceduralPlanet::DressWoods(const FVector& View)
+{
+	bUnderCrowns = PlanetQuality::IsUnderCrowns(bUnderCrowns, AltitudeAt(View) - FMath::Max(GroundAt(View), WaterLevelAt(View)));
+	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(View);
+	// The nearest square first; each plant whose look changes is sent to the card again, so one square a frame.
+	FCell* Next = nullptr;
+	double Nearest = UE_BIG_NUMBER;
+	for (TPair<FPlanetKey, FCell>& Pair : Cells)
+	{
+		FCell& Cell = Pair.Value;
+		if (!Cell.bBuilt || !Cell.bDeep || Cell.bWhole == bUnderCrowns) continue;
+		const double Far = FVector::DistSquared(Cell.Center, Local);
+		if (Far >= Nearest) continue;
+		Nearest = Far;
+		Next = &Cell;
+	}
+	if (!Next) return;
+	Next->bWhole = bUnderCrowns;
+	for (const TWeakObjectPtr<UHierarchicalInstancedStaticMeshComponent>& Part : Next->Components)
+	{
+		UHierarchicalInstancedStaticMeshComponent* C = Part.Get();
+		if (!C || !C->GetStaticMesh()) continue;
+		const FString Name = C->GetStaticMesh()->GetName();
+		const float Reach = PlanetQuality::WholeLeaves(Next->bWhole, Name.Contains(TEXT("Pine")) || Name.Contains(TEXT("Spruce")));
+		if (C->NanitePixelProgrammableDistance == Reach) continue;
+		C->NanitePixelProgrammableDistance = Reach;
+		C->MarkRenderStateDirty();
+	}
+}
+
 void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 {
 	TRACE_CPUPROFILER_EVENT_SCOPE(Planet.UploadCell);
 	Cell.Center = Data.Center;
 	Cell.bFar = Data.bFar;
+	Cell.bDeep = Data.bDeep;
+	Cell.bWhole = Data.bDeep && bUnderCrowns;
 	for (int32 k = 0; k < Data.Instances.Num() && k < Species.Num(); ++k)
 	{
 		if (Data.Instances[k].Num() == 0) continue;
@@ -2238,10 +2272,7 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 			C->bAffectDistanceFieldLighting = false;
 		}
 
-		if (Sp.Mesh->GetName().Contains(TEXT("Pine")) || Sp.Mesh->GetName().Contains(TEXT("Spruce")))
-		{
-			C->NanitePixelProgrammableDistance = PlanetQuality::WholeNeedles();
-		}
+		C->NanitePixelProgrammableDistance = PlanetQuality::WholeLeaves(Cell.bWhole, Sp.Mesh->GetName().Contains(TEXT("Pine")) || Sp.Mesh->GetName().Contains(TEXT("Spruce")));
 		// Wind sways only the near plants: still ones keep their cached virtual shadow.
 		C->SetWorldPositionOffsetDisableDistance(int32(PlanetQuality::WindReach(Sp.Tier == TreeTier)));
 		// The sway must not redraw the cached shadow maps every frame: the shadows of the foliage hold still.

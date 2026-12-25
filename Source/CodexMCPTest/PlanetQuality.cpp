@@ -72,9 +72,17 @@ bool PlanetQuality::HasVSync()
 }
 
 bool PlanetQuality::HairCards() { return Chosen == ELevel::Fluid; }
-float PlanetQuality::WholeNeedles() { return Chosen == ELevel::Fluid ? 4000.f : 0.f; }
+static TAutoConsoleVariable<int32> CVarWholeLeaves(TEXT("planet.WholeLeaves"), 1, TEXT("0: every leaf keeps its outline however far. Read when a square of plants is laid."));
+
+float PlanetQuality::WholeLeaves(bool bDeepInWoods, bool bNeedles)
+{
+	if (CVarWholeLeaves.GetValueOnGameThread() == 0 || Chosen == ELevel::Best) return 0.f;
+	return bDeepInWoods ? 3000.f : bNeedles && Chosen == ELevel::Fluid ? 4000.f : 0.f;
+}
 // 35 cm of sway at 150 m is two or three pixels: further trees may stand still unseen (T240).
 static TAutoConsoleVariable<float> TreeWind(TEXT("planet.TreeWind"), 15000.f, TEXT("How far the trees sway, cm. Read when a square of plants is laid."));
+
+bool PlanetQuality::IsUnderCrowns(bool bWas, double Height) { return Height < (bWas ? 1200.0 : 700.0); }
 
 float PlanetQuality::WindReach(bool bTree)
 {

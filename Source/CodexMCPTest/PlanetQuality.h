@@ -26,8 +26,11 @@ namespace PlanetQuality
 	/** Cards instead of strands for the hair: 3 ms, the single dearest thing in the picture. */
 	CODEXMCPTEST_API bool HairCards();
 
-	/** Beyond this the needles of the conifers are drawn as whole cards (cm), 0 never. On broad leaves it shows, even at 120 m. */
-	CODEXMCPTEST_API float WholeNeedles();
+	/** Beyond this the cards of the leaves are drawn whole (cm), 0 never: the holes cut in them are the dearest thing of a wood (2.6 ms).
+	 *  It shows on a lone tree against the sky, even at 120 m, not deep in the woods; on needles, less. */
+	CODEXMCPTEST_API float WholeLeaves(bool bDeepInWoods, bool bNeedles);
+	/** Seen from above the crowns the whole cards hang like rags: the eye must be under them (cm over the ground). Two bounds, or a jump would swap the wood. */
+	CODEXMCPTEST_API bool IsUnderCrowns(bool bWas, double Height);
 	/** Plants sway up to this distance (cm); still ones keep their cached shadow. */
 	CODEXMCPTEST_API float WindReach(bool bTree);
 }

@@ -3,6 +3,8 @@
 #include "CoreMinimal.h"
 
 /** Pure level-of-detail rules (docs/specs/niveaux-de-detail.md). Units: cm, s, radians. */
+struct FPlanetShape;
+
 namespace PlanetDetail
 {
 	/**
@@ -65,6 +67,8 @@ namespace PlanetDetail
 	 */
 	float FarTreeDensity(float Density, double Share);
 	bool LeftToFarTrees(float Thin, double Share);
+	/** Woods all around this place, as far as Reach (cm): its trees hide one another, none stands out against the sky. */
+	CODEXMCPTEST_API bool IsDeepInWoods(const FPlanetShape& Shape, const FVector& Dir, double Reach);
 
 	/** Lowers the detail factor when frames are too slow, raises it back slowly. */
 	struct FGovernor

@@ -4866,6 +4866,22 @@
    "note": "",
    "updated": "2026-12-25",
    "rev": "6dc157f2aaa4ffd6ff481473123beff9f0b30df8"
+  },
+  {
+   "id": "T307",
+   "milestone": "M6",
+   "title": "Forêt : feuilles pleines au loin, seulement au cœur des bois, pour tenir 60 images par seconde en « Équilibré »",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "E2",
+    "B3",
+    "A7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
   }
  ],
  "criteria": [

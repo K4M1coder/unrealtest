@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**236 / 306 tâches vérifiées.**
+**236 / 307 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -14,7 +14,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M3 | Véhicules, orbite et EVA | 13 / 15 |
 | M4 | Richesse des environnements | 77 / 83 |
 | M5 | Rendu photoréaliste | 13 / 18 |
-| M6 | Performance et finition | 12 / 18 |
+| M6 | Performance et finition | 12 / 19 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 | M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 2 / 17 |
@@ -264,6 +264,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T201 · Vol rapide : nuages qui sautent, avion qui recule, planete qui tremble, carres de terrain qui clignotent (message 103) — E16
 - [x] T211 · Compteur d'images par seconde a l'ecran, touche F7 et reglage du menu (message 105) — E17
 - [x] T212 · Synchronisation verticale reglable (F6 et menu) ; trouver ce qui bride a 60 images/s meme sans elle (message 106) — E18
+- [~] T307 · Forêt : feuilles pleines au loin, seulement au cœur des bois, pour tenir 60 images par seconde en « Équilibré » — E2, B3, A7 **[claude]**
 
 ## M7 — Monde vivant : eau, traces, végétation réactive, destruction
 

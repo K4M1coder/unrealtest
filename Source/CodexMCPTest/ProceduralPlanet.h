@@ -124,6 +124,8 @@ struct FPlanetScatterData
 	TArray<TArray<FTransform>> Instances;
 	/** A big cell of the far trees (seen from afar or from a plane). */
 	bool bFar = false;
+	/** Woods all around: see PlanetQuality::WholeLeaves. */
+	bool bDeep = false;
 };
 
 /**
@@ -584,6 +586,8 @@ private:
 		bool bPartly = false;   // some of its components are done, not all
 		/** Far trees: counted apart from the plant budget. */
 		bool bFar = false;
+		/** Woods all around, and how its leaves are drawn now (PlanetQuality::WholeLeaves). */
+		bool bDeep = false, bWhole = false;
 		/** Per component: 0 plants a vehicle crushes, 1 trees (PlanetWood), 2 dead wood (it bursts; in a far cell, what is left alone), 3 rocks it may break. */
 		TArray<uint8> Kinds;
 	};
@@ -761,6 +765,9 @@ private:
 	void Request(const FPlanetKey& Key);
 	void Upload(const FPlanetKey& Key, FChunk& Chunk, const TSharedPtr<FPlanetChunkData>& Data);
 	void UpdateScatter(const FVector& LocalView);
+	/** Leaves whole in the depths of the woods while the eye is under the crowns, cut out again as it rises: a few plants a frame. */
+	void DressWoods(const FVector& View);
+	bool bUnderCrowns = true;
 	void UploadCell(FCell& Cell, const FPlanetScatterData& Data);
 	UPROPERTY(Transient)
 	TObjectPtr<class UMaterialInstanceDynamic> BareRock;

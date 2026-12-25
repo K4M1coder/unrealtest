@@ -3,7 +3,7 @@
 ## Reprendre ici
 
 État au 2026-12-25 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
-L0 à L4 atteints (L4 : 108 sur 108 le 25 au soir). **Lot en cours : L5** (finition, 109 critères à 3), puis L6 (mondes déclinés).
+L0 à L4 atteints (L4 : 108 sur 108 le 25 au soir). **Lot en cours : L5** (finition, 109 critères à 3), puis L6 (mondes déclinés). T307 (forêts plus fluides) faite. Suite : E2 (encore 0,3 à 2,8 ms à gagner), critères F, version 0.3.0.
 
 ### Relais du 24 décembre
 
@@ -84,6 +84,11 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - (Réglé le 19/12 : voiture de sport validée par le titulaire, T180 close ; TerrainDesigner déclaré 5.9.)
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
+
+### 2026-12-25 (soir) — L5 commence : forêts plus fluides (T307)
+
+- Forêt tropicale 19,7 → 17,0 ms, montagne 17,6 → 17,1 ms, image inchangée vue d'en haut (`docs/preuves/T307.md`). 60 images par seconde pas encore tenues en forêt.
+- README remis à jour (état, touches et manette).
 
 ### 2026-12-25 — Animaux en groupe, orages, parachute (T300 à T306, T281)
 

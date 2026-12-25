@@ -1,6 +1,8 @@
 // Acceptance tests of docs/specs/niveaux-de-detail.md
 #include "Misc/AutomationTest.h"
 #include "PlanetDetail.h"
+#include "PlanetShape.h"
+#include "PlanetQuality.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -282,6 +284,35 @@ bool FPlanetGovernorBudgetsTest::RunTest(const FString&)
 	for (int32 i = 0; i < 400; ++i) Calm.Update(8.0, 0.025, 1000, 100, 2000.0);
 	TestEqual(TEXT("calm factor"), Calm.Factor, 1.0);
 	TestEqual(TEXT("calm crowd"), Calm.Crowd, 1.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetDeepWoodsTest, "CodexMCPTest.Detail.DeepWoods", DetailTestFlags)
+bool FPlanetDeepWoodsTest::RunTest(const FString&)
+{
+	// T307: leaves lose their outline only where trees hide one another.
+	FPlanetShape Shape;
+	Shape.Init(1337, 1.0e7, 150000.0, 300000.0);
+	FRandomStream Rng(307);
+	FVector Wood = FVector::ZeroVector;
+	int32 Woods = 0, Deep = 0;
+	for (int32 i = 0; i < 6000; ++i)
+	{
+		const FVector Dir = Rng.VRand();
+		if (!PlanetDetail::IsDeepInWoods(Shape, Dir, 0.0)) continue;
+		++Woods;
+		if (!PlanetDetail::IsDeepInWoods(Shape, Dir, 10000.0)) continue;
+		++Deep;
+		Wood = Dir;
+	}
+	TestTrue(FString::Printf(TEXT("most of the woods are deep: %d of %d"), Deep, Woods), Woods > 50 && Deep > Woods / 2);
+	TestFalse(TEXT("not in the savanna"), PlanetDetail::IsDeepInWoods(Shape, Shape.FindBiomeDirection(EPlanetBiome::Savanna), 0.0));
+	TestFalse(TEXT("no wood goes round the planet"), PlanetDetail::IsDeepInWoods(Shape, Wood, 5.0e6));
+	TestTrue(TEXT("walking is under the crowns, flying is not"), PlanetQuality::IsUnderCrowns(false, 200.0) && !PlanetQuality::IsUnderCrowns(true, 4500.0));
+	TestTrue(TEXT("between the two, as before"), PlanetQuality::IsUnderCrowns(true, 1000.0) && !PlanetQuality::IsUnderCrowns(false, 1000.0));
+	const PlanetQuality::ELevel Before = PlanetQuality::Current();
+	TestEqual(TEXT("a lone broad-leaved tree keeps its leaves"), PlanetQuality::WholeLeaves(false, false), 0.f);
+	TestTrue(TEXT("deep woods do not, unless the best picture is asked for"), Before == PlanetQuality::ELevel::Best || PlanetQuality::WholeLeaves(true, false) > 0.f);
 	return true;
 }
 

@@ -1,4 +1,5 @@
 #include "PlanetDetail.h"
+#include "PlanetShape.h"
 
 bool PlanetDetail::IsBelowHorizon(const FVector& PatchDir, double PatchHalfAngle, const FVector& ViewerDir,
 	double ViewerHeight, double MaxRelief, double Radius)
@@ -34,6 +35,22 @@ int32 PlanetDetail::FinestLevel(double Radius, double MaxSpacing, int32 RootLeve
 int32 PlanetDetail::ScatterShift(double Radius)
 {
 	return FMath::Max(0, FMath::RoundToInt32(FMath::Log2(Radius / 300000.0)));
+}
+
+bool PlanetDetail::IsDeepInWoods(const FPlanetShape& Shape, const FVector& Dir, double Reach)
+{
+	FVector X, Y;
+	Dir.FindBestAxisVectors(X, Y);
+	for (int32 i = 0; i < 9; ++i)
+	{
+		const double Turn = i * UE_DOUBLE_TWO_PI / 8.0;
+		const FVector At = i == 8 ? Dir : (Dir + (X * FMath::Cos(Turn) + Y * FMath::Sin(Turn)) * (Reach / Shape.Radius)).GetSafeNormal();
+		const double H = Shape.Height(At);
+		if (H < 40.0 || H < Shape.WaterLevel(At) + 40.0) return false;
+		const EPlanetBiome Biome = Shape.Biome(At, H, Shape.Weights(At, H, 1.0));
+		if (Biome != EPlanetBiome::Forest && Biome != EPlanetBiome::TropicalForest && Biome != EPlanetBiome::MountainForest) return false;
+	}
+	return true;
 }
 
 float PlanetDetail::FarTreeDensity(float Density, double Share)

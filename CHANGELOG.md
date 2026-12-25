@@ -48,6 +48,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   virages ; les jambes ne pendent plus à la verticale sous le corps.
 
 ### Changé
+- Forêts denses plus fluides : jusqu'à 2,7 ms de moins par image sous les arbres.
 - La caméra passe sans coupure d'une vue à l'autre : véhicules, chute, orbite, atterrissage.
 - Prairie, forêt, sable, roche et neige ont des matières tirées de photographies.
 - L'aide des touches s'efface d'elle-même, revient dans chaque situation nouvelle et attend la fermeture du menu ; H la garde ou la retire.

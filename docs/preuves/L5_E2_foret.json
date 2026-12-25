@@ -1,0 +1,314 @@
+{
+ "radius_cm": 10000000.0,
+ "rows": {
+  "base": [
+   20.28,
+   22.6
+  ],
+  "r.Nanite.MaxPixelsPerEdge=1.5": [
+   19.8,
+   23.0
+  ],
+  "r.HairStrands.Simulation=0": [
+   19.38,
+   21.6
+  ],
+  "r.Shadow.Virtual.ResolutionLodBiasDirectional=1.5": [
+   19.86,
+   22.4
+  ],
+  "leaves whole beyond 0 cm": [
+   20.44,
+   23.9
+  ],
+  "leaves whole beyond 12000 cm": [
+   20.25,
+   23.2
+  ],
+  "leaves whole beyond 6000 cm": [
+   19.74,
+   22.1
+  ],
+  "leaves whole beyond 3000 cm": [
+   17.79,
+   20.3
+  ],
+  "hide SM_Aspen_A (248, 27 parts)": [
+   20.73,
+   32.0
+  ],
+  "hide SM_BF_CoverBranches_A (56, 4 parts)": [
+   20.47,
+   24.0
+  ],
+  "hide SM_BF_CoverBranches_B (65, 4 parts)": [
+   20.4,
+   22.9
+  ],
+  "hide SM_BF_CoverBranches_C (56, 4 parts)": [
+   20.36,
+   23.7
+  ],
+  "hide SM_BF_CoverLeaves_A (262, 7 parts)": [
+   20.23,
+   23.2
+  ],
+  "hide SM_BF_CoverLeaves_C (264, 7 parts)": [
+   20.31,
+   22.3
+  ],
+  "hide SM_BF_CoverLeaves_E (248, 7 parts)": [
+   20.3,
+   24.0
+  ],
+  "hide SM_BF_CoverTwig_A (73, 7 parts)": [
+   20.35,
+   27.4
+  ],
+  "hide SM_BF_CoverTwig_B (82, 7 parts)": [
+   20.21,
+   23.6
+  ],
+  "hide SM_BF_CoverTwig_C (81, 7 parts)": [
+   20.26,
+   22.2
+  ],
+  "hide SM_BF_CoverTwig_D (87, 7 parts)": [
+   20.64,
+   23.3
+  ],
+  "hide SM_BF_CoverTwig_E (70, 7 parts)": [
+   20.19,
+   22.3
+  ],
+  "hide SM_BF_DebrisFallenTree_A (98, 25 parts)": [
+   20.33,
+   23.4
+  ],
+  "hide SM_BF_DebrisFallenTree_B (116, 23 parts)": [
+   20.35,
+   22.7
+  ],
+  "hide SM_BF_DebrisStump_A (10, 3 parts)": [
+   20.3,
+   22.3
+  ],
+  "hide SM_BF_DebrisStump_B (8, 4 parts)": [
+   20.4,
+   23.0
+  ],
+  "hide SM_BF_DebrisTrunk_A (171, 27 parts)": [
+   20.28,
+   24.1
+  ],
+  "hide SM_BF_PlantsGrassA1 (35496, 29 parts)": [
+   20.03,
+   22.6
+  ],
+  "hide SM_BF_PlantsGrassB1 (2102, 14 parts)": [
+   20.16,
+   22.1
+  ],
+  "hide SM_BF_PlantsGroundA1 (1444, 14 parts)": [
+   20.44,
+   23.2
+  ],
+  "hide SM_BF_PlantsGroundB1 (1463, 14 parts)": [
+   20.3,
+   33.7
+  ],
+  "hide SM_BF_RockLarge_A (57, 20 parts)": [
+   20.38,
+   23.3
+  ],
+  "hide SM_BF_TreeBeechMedium_A (4710, 62 parts)": [
+   20.32,
+   22.7
+  ],
+  "hide SM_BF_TreeBeechMedium_B (4812, 63 parts)": [
+   20.45,
+   22.5
+  ],
+  "hide SM_BF_TreeBeechSapling_A (95, 4 parts)": [
+   20.46,
+   22.7
+  ],
+  "hide SM_BF_TreeOakLarge_A (22, 10 parts)": [
+   20.33,
+   24.4
+  ],
+  "hide SM_BF_TreeOakMedium_A (4853, 63 parts)": [
+   19.9,
+   22.9
+  ],
+  "hide SM_BF_TreeOakMedium_B (1838, 31 parts)": [
+   20.58,
+   23.2
+  ],
+  "hide SM_Bilberry_A (257, 4 parts)": [
+   20.39,
+   22.9
+  ],
+  "hide SM_Birch_A (53, 11 parts)": [
+   20.34,
+   23.2
+  ],
+  "hide SM_Branches_A (55, 4 parts)": [
+   20.27,
+   23.0
+  ],
+  "hide SM_Fern_A (1040, 12 parts)": [
+   20.16,
+   22.8
+  ],
+  "hide SM_Fern_B (887, 8 parts)": [
+   20.05,
+   22.5
+  ],
+  "hide SM_Fern_C (558, 4 parts)": [
+   20.25,
+   22.6
+  ],
+  "hide SM_Grass_B (645, 7 parts)": [
+   20.35,
+   23.3
+  ],
+  "hide SM_Lingonberry_A (327, 4 parts)": [
+   20.29,
+   24.0
+  ],
+  "hide SM_Log_A (20, 6 parts)": [
+   20.4,
+   22.5
+  ],
+  "hide SM_Log_B (10, 3 parts)": [
+   20.37,
+   23.6
+  ],
+  "hide SM_Pine_A (580, 30 parts)": [
+   20.36,
+   22.8
+  ],
+  "hide SM_Pine_B (1596, 29 parts)": [
+   20.15,
+   23.7
+  ],
+  "hide SM_Pine_C (643, 30 parts)": [
+   20.3,
+   23.4
+  ],
+  "hide SM_Pine_D (1559, 29 parts)": [
+   20.37,
+   25.7
+  ],
+  "hide SM_Poplar_tree_02 (25, 11 parts)": [
+   20.36,
+   22.6
+  ],
+  "hide SM_Rock_A (4, 2 parts)": [
+   20.46,
+   25.0
+  ],
+  "hide SM_Rock_B (5, 2 parts)": [
+   20.45,
+   23.2
+  ],
+  "hide SM_Rock_C (5, 2 parts)": [
+   20.45,
+   23.3
+  ],
+  "hide SM_Rock_F (319, 30 parts)": [
+   20.38,
+   23.0
+  ],
+  "hide SM_Rock_I (406, 43 parts)": [
+   20.56,
+   23.3
+  ],
+  "hide SM_Rowan_A (303, 27 parts)": [
+   20.51,
+   23.7
+  ],
+  "hide SM_Spruce_A (23, 8 parts)": [
+   20.58,
+   23.1
+  ],
+  "hide SM_Spruce_B (1548, 30 parts)": [
+   20.0,
+   21.8
+  ],
+  "hide SM_Spruce_C (1598, 30 parts)": [
+   20.39,
+   22.5
+  ],
+  "hide SM_Stump_A (8, 3 parts)": [
+   20.49,
+   23.7
+  ],
+  "hide SM_Stump_B (10, 3 parts)": [
+   20.5,
+   24.2
+  ],
+  "hide SM_flower_bouncing_bet_01 (27, 7 parts)": [
+   20.61,
+   23.7
+  ],
+  "hide SM_flower_common_Saint_John_s_wort_01 (36, 7 parts)": [
+   20.47,
+   22.9
+  ],
+  "hide SM_maple_bush_01 (28, 4 parts)": [
+   20.81,
+   23.3
+  ],
+  "hide SM_maple_bush_03 (18, 4 parts)": [
+   20.36,
+   23.3
+  ],
+  "hide SM_mushroom_01 (42, 7 parts)": [
+   20.37,
+   23.5
+  ],
+  "hide SM_mushroom_02 (48, 7 parts)": [
+   20.31,
+   22.3
+  ],
+  "hide S_Rock_01 (2, 1 parts)": [
+   20.41,
+   23.0
+  ],
+  "hide S_Rock_02 (6, 2 parts)": [
+   20.31,
+   23.5
+  ],
+  "hide S_Rock_04 (6, 2 parts)": [
+   20.32,
+   23.0
+  ],
+  "hide S_Rock_05 (129, 24 parts)": [
+   20.41,
+   22.9
+  ],
+  "hide S_Rock_06 (6, 2 parts)": [
+   20.35,
+   23.4
+  ],
+  "wind to 1 cm": [
+   18.05,
+   21.5
+  ],
+  "wind to 1200 cm": [
+   19.13,
+   22.2
+  ],
+  "wind to 2500 cm": [
+   19.34,
+   22.1
+  ],
+  "base again": [
+   19.39,
+   21.8
+  ]
+ },
+ "plants": 52047
+}
