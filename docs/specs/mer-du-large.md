@@ -8,6 +8,8 @@ elle-même se soulève et entre dans les terres.
 
 ## Bord de plage (T314)
 - Les crêtes vont toujours vers la rive. L'eau qui redescend est une nappe mince qui glisse sur le sable, sans crête ni rouleau.
+- Hauteur de la montée (Hunt) : pente × √(hauteur × longueur d'onde), au plus 0,7 fois la hauteur des vagues. Un tiers de la période pour monter, le reste pour redescendre.
+- L'écume est blanche au front de la nappe qui monte, un filet troué quand elle redescend ; elle se déplace avec l'eau. Le sable quitté brille.
 
 ## Houle du large (T315)
 - Trois houles longues (97, 150 et 230 m) s'ajoutent à la table. Leur part suit l'exposition : nulle jusqu'à 500 m de la côte, entière à 6 km, plus forte sur les abysses.
@@ -27,7 +29,14 @@ elle-même se soulève et entre dans les terres.
 ## Tsunami et raz de marée (T316)
 - **Tsunami** : un séisme sous une fosse. Au large, moins d'un mètre ; il avance à √(g·d). Sur la côte l'eau se retire d'abord, puis monte de plusieurs mètres et entre dans les terres
   jusqu'à l'altitude atteinte. Plusieurs vagues, la première rarement la plus haute.
-- **Raz de marée** (surcote) : une tempête forte soulève l'eau de quelques décimètres à deux mètres le long de la côte, lentement.
+- Un engin sans pilote flotte aussi : il monte, tangue et roule avec l'eau. À l'ancre dans les courants ordinaires, emporté par un tsunami, reposé quand l'eau part.
+- Une voiture se soulève dans 50 cm d'eau, suit le courant (rivière, mer ou crue), se remplit en deux minutes et coule (`PlanetSurge::Lift`).
+- Une seule fonction pour l'image, la nage et les bateaux (`PlanetSurge::Level`) : temps écoulé depuis le passage du premier anneau, parti de la fosse à 12 à 25 m/s.
+  Retrait jusqu'à 45 % de la hauteur en 40 s ; grande vague à 70 s, dressée en 3 s ; deux autres à 200 et 330 s (70 % et 35 %) ; fin à 460 s.
+- Elle perd 4 m par kilomètre dans les terres, et arrive d'autant plus tard que le sol est haut. Au large, 10 à 20 % de sa hauteur.
+- Tirage par tranche de 40 min : une chance sur cinq environ ; 6 sur 10 font moins de 1,5 m, 3 sur 10 jusqu'à 4,5 m, 1 sur 10 jusqu'à 10 m. `planet.Tsunami 6` en appelle un.
+- On l'entend gronder une vingtaine de secondes avant. Le sol découvert ou inondé reste mouillé, puis sèche en quelques minutes.
+- **Raz de marée** (surcote) : une tempête forte soulève l'eau jusqu'à 1,2 m le long de la côte, lentement ; rien au large.
 - Rares : en moyenne un tsunami pour plusieurs heures de jeu ; beaucoup n'atteignent pas la côte où l'on se trouve.
 - L'eau qui envahit est brune, chargée d'écume ; elle porte le joueur et ce qui flotte, puis se retire.
 
@@ -39,4 +48,4 @@ elle-même se soulève et entre dans les terres.
 - Étant donné un bateau, un nageur ou un sous-marin, alors il suit la surface vue à 20 cm près.
 
 ## Hors périmètre
-Dégâts aux arbres et aux sites, houle qui tourne autour des îles.
+Dégâts aux arbres et aux sites, véhicules à roues emportés, crêtes de terrain qui protègent une cuvette (l'eau y entre selon la distance à la mer), houle qui tourne autour des îles.

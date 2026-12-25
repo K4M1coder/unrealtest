@@ -6,12 +6,16 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 
 ### Ajouté
 - Au large, la mer est bien plus grosse, surtout en tempête ; près des fosses et des courants contraires, des vagues géantes se lèvent et déferlent.
-- Bateau, sous-marin et nageur montent et descendent avec les vagues.
+- Très rarement, un tsunami : la mer se retire, revient en mur, inonde les terres basses, puis repart. Les tempêtes font monter l'eau le long des côtes.
+- Sur les plages, l'eau monte en nappe après chaque vague puis glisse en arrière.
+- Bateau, sous-marin et nageur montent et descendent avec les vagues, même les engins laissés sans pilote.
+- L’eau profonde emporte les voitures : elles flottent un moment, dérivent, puis coulent.
 - Le bateau et le sous-marin laissent un vrai sillage : écume qui se troue, eau laiteuse, vagues en V.
 - On grimpe prise après prise : chaque main et chaque pied va chercher la roche.
 - Franchir murets, blocs et rochers en sautant devant : main sur l’arête, corps hissé ou jeté par-dessus, sans perdre l’élan en course.
 
 ### Corrigé
+- Au bord du sable, l'écume ne part plus vers le large.
 - Plus aucun nuage plat : altocumulus et cirrus ont du volume à toute distance, en vol, à l’entrée dans l’air et vus de l’espace.
 - L’écume du large ne disparaît plus dans les creux de la houle.
 - Après un appui sur un mur, le personnage se retourne vraiment.

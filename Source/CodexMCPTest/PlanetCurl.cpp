@@ -424,7 +424,7 @@ void UPlanetCurl::Build(AProceduralPlanet& Planet, double Time)
 			};
 			const double Far = At * StepGap - Landward;
 			const FVector Here = Now.Dir * Shape.Radius + Place(Far, 0.0);
-			const double Sea = PlanetWaves::Height(Here, Time, Depth, Mid(At, [](const FSample& P) { return P.At.Exposure; }));
+			const double Sea = PlanetWaves::Height(Here, Time, Depth, Mid(At, [](const FSample& P) { return P.At.Exposure; })) + Tide;
 			FWave Wave;
 			// The mesh of the ocean clips the crests; the skin gives them back their height.
 			Wave.Crest = Rise * (1.0 + 0.08 * Whole);
@@ -558,7 +558,9 @@ void UPlanetCurl::Splash(AProceduralPlanet& Planet, double Time)
 void UPlanetCurl::Show(AProceduralPlanet& Planet, const FVector& Shore, const FVector& Sea, bool bOn)
 {
 	if (Mesh && Mesh->GetOwner() != &Planet) Mesh = nullptr;
-	if (!bOn || CVarCurls.GetValueOnGameThread() == 0) { Fold(); return; }
+	// The skins follow the sea a storm lifts; a tsunami sweeps them away.
+	Tide = Planet.SurgeAt(Planet.GetActorTransform().TransformPositionNoScale(Shore * Planet.GetShape().Radius));
+	if (!bOn || FMath::Abs(Tide) > 170.0 || CVarCurls.GetValueOnGameThread() == 0) { Fold(); return; }
 	const double Began = FPlatformTime::Seconds(), Time = GetWorld()->GetTimeSeconds();
 	if (!Mesh)
 	{

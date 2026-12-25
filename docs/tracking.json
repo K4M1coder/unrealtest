@@ -4993,8 +4993,8 @@
    "id": "T314",
    "milestone": "M2",
    "title": "Rouleaux de plage toujours vers la rive, retrait de l’eau en nappe mince sans rouleau",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "G7",
     "A5"
@@ -5008,23 +5008,24 @@
    "id": "T315",
    "milestone": "M2",
    "title": "Grandes vagues du large, rouleaux géants, vagues scélérates selon courants, relief et fosses",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "G29",
     "A5"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T315.md",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "0e39c0e1dcf66317f916fc995ed6d6725cfd1f9a"
   },
   {
    "id": "T316",
    "milestone": "M2",
    "title": "Tsunamis et raz de marée rares, inondation d’une partie des terres",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "G29"
    ],

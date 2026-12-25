@@ -1,5 +1,6 @@
 #include "Misc/AutomationTest.h"
 #include "PlanetWaves.h"
+#include "PlanetSurge.h"
 #include "PlanetShape.h"
 #include "PlanetDetail.h"
 #include "PlanetGiants.h"
@@ -332,6 +333,96 @@ bool FPlanetRideTest::RunTest(const FString&)
 	PlanetWaves::FRide Ride;
 	Ride.Step(0.0, 0.02);
 	TestTrue(TEXT("set down elsewhere, no jolt"), FMath::Abs(Ride.Step(900.0, 0.02)) < 1.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSurgeTest, "CodexMCPTest.Waves.Surge", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FPlanetSurgeTest::RunTest(const FString&)
+{
+	using namespace PlanetSurge;
+	FQuake Quake;
+	Quake.Source = FVector(1.0e7, 0.0, 0.0);
+	Quake.Height = 600.0;
+	const FVector Coast(1.0e7, 2.0e6, 0.0);
+	const double Reaches = FVector::Dist(Coast, Quake.Source) / Quake.Speed;
+	double Low = 0.0, High = 0.0, LowAt = 0.0, HighAt = 0.0, Inland = 0.0, Offshore = 0.0, Last = 0.0, LastLand = 0.0;
+	for (double T = 0.0; T < Over + 30.0; T += 0.5)
+	{
+		const double L = Level(Quake, Coast, Reaches + T, 0.0, 0.0, 1.0);
+		if (L < Low) Low = L, LowAt = T;
+		if (L > High) High = L, HighAt = T;
+		Inland = FMath::Max(Inland, Level(Quake, Coast, Reaches + T, -300.0, 0.0, 1.0, 200.0));
+		Offshore = FMath::Max(Offshore, Level(Quake, Coast, Reaches + T, 1.0e5, 1.0, 1.0));
+		Last = L;
+	}
+	AddInfo(FString::Printf(TEXT("at the coast %.0f cm at %.0f s, then %.0f cm at %.0f s; %.0f cm half a kilometre inland, %.0f cm offshore"), Low, LowAt, High, HighAt, Inland, Offshore));
+	TestTrue(TEXT("the sea draws back before it comes"), Low < -150.0 && LowAt < HighAt);
+	TestTrue(TEXT("it comes to its height"), High > 0.95 * Quake.Height && High < 1.45 * Quake.Height);
+	TestTrue(TEXT("it goes back to its level"), FMath::Abs(Last) < 1.0);
+	TestTrue(TEXT("it loses height inland"), Inland > 0.0 && Inland < High - 190.0);
+	TestTrue(TEXT("a ship at sea hardly feels it"), Offshore < 0.2 * High);
+	TestTrue(TEXT("nothing before the quake"), Level(Quake, Coast, Reaches - 1.0, 0.0, 0.0, 1.0) == 0.0);
+	TestTrue(TEXT("in, then out"), Flow(Quake, Coast, Reaches + Arrival + 1.5, 0.0, 0.0) > 300.0 && Flow(Quake, Coast, Reaches + 130.0, 0.0, 0.0) < -20.0);
+	TestTrue(TEXT("a storm lifts the coast, not the open sea"), Level(FQuake(), Coast, 0.0, 0.0, 0.0, 1.75) > 80.0 && Level(FQuake(), Coast, 0.0, 1.0e5, 1.0, 1.75) < 1.0
+		&& Level(FQuake(), Coast, 0.0, 0.0, 0.0, 1.0) == 0.0);
+
+	TestTrue(TEXT("a puddle leaves a car on its wheels, half a metre takes it, and it sinks once full"), Lift(20.0, 0.0) < 0.5 && Lift(50.0, 0.0) > 1.0 && Lift(200.0, 200.0) < 0.9);
+
+	double Mountains = 0, Deep = 0;
+	PlanetDetail::ReliefFromRadius(1.0e7, Mountains, Deep);
+	FPlanetShape Shape;
+	Shape.Init(1337, 1.0e7, Mountains, Deep);
+	const FVector Home = FVector(0.3, -0.5, 0.8).GetSafeNormal();
+	int32 Many = 0, Large = 0;
+	constexpr int32 Hours = 400;
+	for (int32 i = 1; i <= Hours; ++i)
+	{
+		const FQuake E = EventFor(Shape, Home, i), Same = EventFor(Shape, Home, i);
+		TestTrue(TEXT("the same seed, the same sea"), E.Height == Same.Height && E.Start == Same.Start);
+		if (!E.IsSet()) continue;
+		++Many;
+		Large += E.Height >= 450.0;
+		TestTrue(TEXT("born in deep water, in its own hour"), Shape.Height(E.Source.GetSafeNormal()) < -0.5 * Shape.OceanDepth && E.Start >= i * Slot && E.Start < (i + 1) * Slot);
+	}
+	AddInfo(FString::Printf(TEXT("%d tsunamis in %d slots of %.0f min, %d of them large"), Many, Hours, Slot / 60.0, Large));
+	TestTrue(TEXT("rare, the large ones rarer"), Many < 0.32 * Hours && Large < 0.3 * Many + 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetShorewardTest, "CodexMCPTest.Waves.Shoreward", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FPlanetShorewardTest::RunTest(const FString&)
+{
+	// R153: every crest goes to the shore, and the water that slides back carries none.
+	for (const double Slope : { 0.02, 0.06, 0.15 })
+		for (const double Period : { 4.0, 7.0 })
+			for (double Depth = 20.0; Depth < 900.0; Depth *= 1.3)
+			{
+				// Following one phase, half a second later it stands in shallower water.
+				const double Was = PlanetSurf::Phase(Depth, Slope, Period, 10.0);
+				TestTrue(TEXT("a crest goes to shallower water"), PlanetSurf::Phase(Depth, Slope, Period, 10.5) > Was && PlanetSurf::Phase(Depth * 0.98, Slope, Period, 10.0) < Was);
+			}
+	int32 Crests = 0, Up = 0, Down = 0;
+	double Most = 0.0, Least = 0.0, Before = 0.0;
+	const FVector At(1.0e7, 0.0, 0.0);
+	for (double T = 0.0; T < 60.0; T += 0.05)
+	{
+		const double Sheet = PlanetSurge::Swash(At, 0.0, 90.0, 0.07, 6.0, T);
+		Most = FMath::Max(Most, Sheet), Least = FMath::Min(Least, Sheet);
+		(Sheet > Before ? Up : Down) += 1;
+		Before = Sheet;
+		// Out from the sand the sheet only thins out: one level, no crest of its own.
+		double Last = 1.0e9;
+		for (double D = -40.0; D <= 130.0; D += 5.0)
+		{
+			const double H = PlanetSurge::Swash(At, D, 90.0, 0.07, 6.0, T);
+			Crests += H > Last + 1.0e-6;
+			Last = H;
+		}
+	}
+	AddInfo(FString::Printf(TEXT("the sheet climbs %.0f cm; %.0f %% of the time it goes up"), Most, 100.0 * Up / (Up + Down)));
+	TestTrue(TEXT("a sheet of some decimetres, never below the sea"), Most > 15.0 && Most < 80.0 && Least >= 0.0);
+	TestTrue(TEXT("fast up, slow down"), Up < 0.45 * (Up + Down));
+	TestTrue(TEXT("no roller in the water that goes back"), Crests == 0);
 	return true;
 }
 

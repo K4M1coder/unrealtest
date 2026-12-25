@@ -3,7 +3,7 @@
 ## Reprendre ici
 
 État au 2026-12-25 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
-L0 à L4 atteints (L4 : 108 sur 108 le 25 au soir). **Lot en cours : L5** (finition, 109 critères à 3), puis L6 (mondes déclinés). T307 (forêts plus fluides) faite. **Priorité du titulaire : T314 et T316** (bord de plage, tsunamis ; T315, mer du large et vagues géantes, faite ; plan dans `docs/specs/mer-du-large.md`), T313 (nuages) faite. Suite : E2 (encore 0,3 à 0,9 ms à gagner), déplacements à pied faits (T309 ; escalade par prises T310), véhicules et nage revus (T311). Sillages faits (T312). Suite : plongée (C9), critères F.
+L0 à L4 atteints (L4 : 108 sur 108 le 25 au soir). **Lot en cours : L5** (finition, 109 critères à 3), puis L6 (mondes déclinés). T307 (forêts plus fluides) faite. Priorités du titulaire faites : nuages (T313), bord de plage (T314), mer du large et vagues géantes (T315), tsunamis et raz de marée (T316), voir `docs/specs/mer-du-large.md`. Engins vides et voitures portés par l'eau, emportés par la crue (`docs/preuves/T316.md`) ; reste à juger à l'oreille le grondement. Suite : E2 (encore 0,3 à 0,9 ms à gagner), déplacements à pied faits (T309 ; escalade par prises T310), véhicules et nage revus (T311). Sillages faits (T312). Suite : plongée (C9), critères F.
 
 ### Relais du 24 décembre
 
@@ -93,6 +93,8 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - Déplacements à pied refilmés (T309) : franchissement animé de tout obstacle, rétablissement au sommet d'un mur, traces de la couleur du sable.
 - Escalade prise après prise et demi-tour après un appui sur un mur (T310) ; banc des dix engins et nage revus (T311), plongée comprise (C9). Sillages dessinés par l'eau (T312).
 - Mer du large (T315) : houles de 97 à 230 m, vagues scélérates qui déferlent près des fosses et des courants contraires, corps flottants portés par la montée de l'eau.
+- Bord de plage (T314) : nappe qui monte et se retire sur le sable, écume qui n'avance plus vers le large. Tsunamis et surcotes (T316) : retrait, mur, crue brune, trois vagues,
+  13,6 ms par image au plus fort. 216 essais.
 - Demandes 148 et 149 (D205, D206) : mer du large et tsunamis (T314 à T316), nuages plats interdits (T313, faite : `docs/preuves/T313.md`).
 - Sillage dessiné dans l'eau (T312) ; écume du large rétablie (profondeur du fond non transmise loin des côtes).
 - README remis à jour (état, touches et manette).

@@ -251,6 +251,11 @@ private:
 	double UpsetYaw = 0.0, UpsetRoll = 0.0;
 	FVector Upset(const FVector& Up) const { return Up * UpsetYaw - GetActorForwardVector() * UpsetRoll; }
 	void TickWreck(float Dt);
+	/** Nobody aboard: on the water it goes with the swell; a flood lifts and carries off whatever stands on the shore. */
+	void TickMoored(float Dt);
+	/** Left at the surface or on the ground, not under water. */
+	bool bMoored = false;
+	double MooredUp = 0.0;
 
 	bool bDriven = false;
 	bool bFlying = false;

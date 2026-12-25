@@ -236,7 +236,10 @@ float amps[4] = { 38.0, 22.0, 12.0, 7.0 };
 float openness = saturate(Exposure);
 float swellScale = 0.35 + 0.65 * saturate(1.3 * openness);
 float longShare = saturate(2.0 * openness - 1.0);
-float depth = saturate(Depth);
+// The level of the sea itself: tsunami, storm, and the sheet that runs up the sand (PlanetSurge).
+@EDGE@FEdge Edge;
+Edge.Read(P, Bed, saturate(Depth), longShare, UV1.y, SurgeAt, SurgeWhen, t);
+float depth = saturate(Depth + (Edge.Level - max(Bed, 0.0)) / 1500.0);
 float gain = SeaState * (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(depth * 1500.0 / 400.0);
 float height = 0;
 float3 tilt = 0;
@@ -316,6 +319,18 @@ if (stripShare > 0.0)
 }
 #undef KEPT
 #undef SEEN
+if (SurgeAt.w > 0.0)
+{
+    // The wall of a tsunami catches the light: its slope along the way it goes.
+    FEdge Ahead;
+    float3 away = P - SurgeAt.xyz;
+    away = normalize(away - up * dot(away, up));
+    Ahead.Read(P + away * 100.0, Bed, saturate(Depth), longShare, UV1.y, SurgeAt, SurgeWhen, t);
+    tilt += away * (Ahead.Level - Edge.Level) / 100.0;
+}
+Edge.Run(P, Bed, depth * 1500.0, SurfHs, SurfSlope, SurfPeriod, t);
+// The froth travels with the sheet: up the sand, then back.
+float3 carried = -bedDown / max(length(bedDown), 0.0001) * min(Edge.Sheet / max(SurfSlope, 0.04), 350.0);
 tilt += Rings + Solids;
 NormalOut = normalize(NormalOut - (tilt - up * dot(tilt, up)));
 
@@ -338,7 +353,7 @@ for (int o = 0; o < 4; ++o)
 {
     float drift = (frac(cycle + (o < 2 ? 0.0 : 0.5)) - 0.5) * 8.0;
     float fine = o % 2;
-    float3 q = (P - current * drift) / (fine ? 47.0 : 190.0) + t * float3(0.04, -0.03, 0.02) * (fine + 1.0) + (o < 2 ? 0.0 : 7.3);
+    float3 q = (P - current * drift - carried) / (fine ? 47.0 : 190.0) + t * float3(0.04, -0.03, 0.02) * (fine + 1.0) + (o < 2 ? 0.0 : 7.3);
     float3 c = floor(q), f = frac(q);
     f = f * f * (3.0 - 2.0 * f);
     #define H3(v) (float(Ripple.Hash(asuint(int3(v))).x >> 8u) / 16777215.0)
@@ -361,10 +376,10 @@ sf = sf * sf * (3.0 - 2.0 * sf);
 float stretch = lerp(lerp(lerp(H3(sc), H3(sc + float3(1,0,0)), sf.x), lerp(H3(sc + float3(0,1,0)), H3(sc + float3(1,1,0)), sf.x), sf.y),
                      lerp(lerp(H3(sc + float3(0,0,1)), H3(sc + float3(1,0,1)), sf.x), lerp(H3(sc + float3(0,1,1)), H3(sc + float3(1,1,1)), sf.x), sf.y), sf.z);
 #undef H3
-// The last hand of water before the sand comes and goes, never at once along the coast. A plane wave set it off: it drew the teeth
-// of a comb, 3 m apart (T251). It follows the depth of each triangle: from afar it would draw the mesh.
-float surf = sin(depth * 160.0 - t * 1.8 + stretch * 14.0 + breakup * 1.5) * saturate(1.0 - (dist - 3000.0) / 9000.0);
-float foam = LACE(saturate((0.03 - depth) * 45.0) * saturate(surf * 0.45 + 0.35));
+// The last hand of water before the sand: white while it rushes up, a thin lace while it slides back. No crest there: the one that was
+// drawn ran out to sea (T314).
+float lip = 1.0 - smoothstep(5.0, 26.0, length(P) - PlanetRadius - Bed);
+float foam = LACE(saturate((0.03 - depth) * 45.0) * lerp(0.28, lerp(0.46, 0.88, lip), Edge.Rush) * saturate(0.55 + 0.9 * stretch));
 // Then the broken rollers.
 surfFoam = lerp(surfFoam * single, stripFoam, stripShare) * smoothstep(0.30, 0.62, stretch);
 foam = max(foam, LACE(surfFoam * saturate(0.75 + breakup * 0.6)) * saturate(surfFoam * 3.0));
@@ -400,7 +415,7 @@ float torn = 0.5 + (web - 0.5) / sqrt(blend * blend + (1.0 - blend) * (1.0 - ble
 float churned = smoothstep(1.0 - WakeFoam, 1.35 - WakeFoam, torn) * saturate(WakeFoam * 3.0) * 0.92;
 foam = max(foam, lerp(churned, WakeFoam * WakeFoam * 0.8, saturate((dist - 4000.0) / 9000.0)));
 foam = max(foam, froth * saturate(1.0 - dist / 40000.0));
-float white = max(longCaps * 0.85, Giant.Foam);
+float white = max(max(longCaps * 0.85, Giant.Foam), max(Edge.Wall, 0.26 * Edge.Flood * saturate(1.0 - depth)));
 foam = max(foam, lerp(smoothstep(1.0 - white, 1.45 - white, torn) * saturate(white * 3.0) * 0.92, white * white * 0.8, saturate((dist - 8000.0) / 20000.0)) * saturate(1.0 - dist / 300000.0));
 foam = max(foam, RingFoam * saturate(0.55 + breakup));
 // Streaks of foam where the current runs fast.
@@ -418,6 +433,9 @@ float murk = saturate(saturate((0.12 - depth) * 9.0) * 0.55 + speed * saturate(1
 // Per centimetre. Red dies first, so depth alone turns clear water from turquoise to deep blue.
 Absorption = float3(0.0045, 0.0009, 0.0006) * (1.0 + murk * 0.6);
 Scattering = lerp(float3(0.00006, 0.00016, 0.00020), float3(0.0042, 0.0050, 0.0036), murk);
+// A flood carries the sand and the earth it tore away.
+Turbid = max(Turbid, 0.92 * Edge.Flood * saturate(1.4 - depth));
+Mud = max(Mud, Edge.Flood);
 // The body of water itself: green in lakes and bogs, brown in rivers (same table as FPlanetShape::WaterVisibility).
 Absorption = lerp(Absorption, lerp(float3(0.009, 0.0045, 0.012), float3(0.006, 0.009, 0.016), Mud), Turbid);
 Scattering = lerp(Scattering, lerp(float3(0.002, 0.006, 0.002), float3(0.006, 0.0045, 0.002), Mud), Turbid);
@@ -456,6 +474,10 @@ float height = 0;
 float openness = saturate(Exposure);
 float swellScale = 0.35 + 0.65 * saturate(1.3 * openness);
 float longShare = saturate(2.0 * openness - 1.0);
+@EDGE@FEdge Edge;
+Edge.Read(P, Bed, saturate(Depth), longShare, UV1.y, SurgeAt, SurgeWhen, t);
+float depth = saturate(Depth + (Edge.Level - max(Bed, 0.0)) / 1500.0);
+Edge.Run(P, Bed, depth * 1500.0, SurfHs, SurfSlope, SurfPeriod, t);
 @BEND@for (int i = 0; i < 4; ++i)
 {
     float k = 6.28318530718 / lengths[i];
@@ -486,9 +508,9 @@ struct FSurf
     }
 };
 FSurf Surf;
-height *= SeaState * (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(saturate(Depth) * 1500.0 / 400.0);
+height *= SeaState * (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(depth * 1500.0 / 400.0);
 @LONG@FLong Long;
-float deepShare = saturate(Depth) * saturate(Depth);
+float deepShare = depth * depth;
 Long.Read(Q, t, longShare * SeaState * SeaState * (1.0 + 0.3 * (0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17))) * deepShare, dist);
 FGiant Giant;
 Giant.Read(P, GiantAt, GiantWay, GiantLook, 1.0, saturate(4.0 * longShare) * deepShare);
@@ -497,9 +519,9 @@ height += Long.High + Giant.High;
 #undef SEEN
 float3 bedSlope = float3(UV0.x, UV0.y, UV1.x);
 float surfFoam;
-float roller = Surf.Height(saturate(Depth) * 1500.0, clamp(length(bedSlope), 0.4 * SurfSlope, 2.5 * SurfSlope), SurfHs, SurfPeriod, t, surfFoam) * saturate(Apart);
+float roller = Surf.Height(depth * 1500.0, clamp(length(bedSlope), 0.4 * SurfSlope, 2.5 * SurfSlope), SurfHs, SurfPeriod, t, surfFoam) * saturate(Apart);
 @STRIP@Near.Read(Strip, StripSampler, P, Curl, CurlSea, t, 1.0);
-height += lerp(roller, Near.Lift, Near.Share);
+height += lerp(roller, Near.Lift, Near.Share) + Edge.Level + Edge.Sheet;
 return up * height;
 '''
 # Slope each ripple octave adds (standard deviation).
@@ -593,7 +615,49 @@ struct FGiant
     }
 };
 '''
-OCEAN, SWELL = OCEAN.replace('@LONG@', LONG), SWELL.replace('@LONG@', LONG)
+# The level of the sea: the same as PlanetSurge.cpp.
+EDGE = r'''struct FEdge
+{
+    float Level, Sheet, Rush, Wall, Flood;
+    float Bump(float t, float from, float up, float to, float down) { return smoothstep(from, from + up, t) * (1.0 - smoothstep(to, to + down, t)); }
+    float Rings(float t)
+    {
+        if (t <= 0.0 || t >= 460.0) return 0.0;
+        return -0.45 * Bump(t, 0.0, 40.0, 70.0, 3.0) + Bump(t, 70.0, 3.0, 105.0, 70.0) - 0.22 * Bump(t, 140.0, 40.0, 195.0, 25.0)
+            + 0.7 * Bump(t, 200.0, 14.0, 235.0, 70.0) - 0.12 * Bump(t, 280.0, 30.0, 320.0, 20.0) + 0.35 * Bump(t, 330.0, 25.0, 375.0, 85.0);
+    }
+    // No front is a straight line: seconds it comes early or late.
+    float Ragged(float3 p) { return 1.1 * sin(dot(p, float3(0.00037, -0.00052, 0.00029))) + 0.6 * sin(dot(p, float3(-0.0011, 0.0009, 0.0013))) + 0.25 * sin(dot(p, float3(0.0031, 0.0027, -0.0024))); }
+    // at: where the bed moved and how high the wave is; when: its hour, its speed, the rise of a storm along the coasts.
+    void Read(float3 p, float bed, float depth, float open, float sill, float4 at, float4 when, float time)
+    {
+        Sheet = Rush = Wall = Flood = 0;
+        Level = when.z * (1.0 - open);
+        if (at.w > 0.0)
+        {
+            float far = length(p - at.xyz), since = time - when.x - far / when.y - max(bed, 0.0) / 60.0 + Ragged(p);
+            float high = at.w / sqrt(0.5 + far / 4.0e6) * (1.0 - 0.7 * depth) * (1.0 - 0.6 * open), rings = Rings(since);
+            Level += high * rings;
+            Wall = saturate(high / 150.0) * max(max(Bump(since, 69.2, 0.5, 70.3, 0.7), 0.52 * Bump(since, 69.6, 0.8, 74.0, 25.0)), max(0.8 * Bump(since, 71.9, 0.8, 73.6, 2.5), 0.5 * Bump(since, 204.0, 5.0, 212.0, 14.0))) * saturate(1.3 - depth);
+            Flood = saturate(high / 200.0) * smoothstep(66.0, 74.0, since) * (1.0 - smoothstep(400.0, 460.0, since)) * (1.0 - open);
+        }
+        // What it loses on the way inland.
+        Level = Level > 0.0 ? max(Level - sill, 0.0) : Level * saturate(1.0 - sill / 300.0);
+    }
+    void Run(float3 p, float bed, float depthCm, float hs, float slope, float period, float time)
+    {
+        if (hs < 10.0 || depthCm > 120.0) return;
+        float t0 = max(period, 0.5), up = min(clamp(slope, 0.02, 0.25) * sqrt(hs * 156.0 * t0 * t0), 0.7 * hs);
+        float bays = sin(dot(p, float3(0.0021, 0.0013, -0.0028))) + 0.6 * sin(dot(p, float3(-0.0009, 0.0041, 0.0017)));
+        float x = frac(time / t0 + 0.06 * bays);
+        float run = x < 0.34 ? 0.5 - 0.5 * cos(3.14159265 * x / 0.34) : 0.5 + 0.5 * cos(3.14159265 * (x - 0.34) / 0.66);
+        float share = 1.0 - smoothstep(20.0, 120.0, depthCm);
+        Sheet = up * run * (0.8 + 0.2 * sin(6.28318531 * time / (6.0 * t0))) * (0.8 + 0.12 * bays) * share;
+        Rush = share * (x < 0.34 ? smoothstep(0.0, 0.08, x) : 1.0 - smoothstep(0.34, 0.62, x));
+    }
+};
+'''
+OCEAN, SWELL = OCEAN.replace('@LONG@', LONG).replace('@EDGE@', EDGE), SWELL.replace('@LONG@', LONG).replace('@EDGE@', EDGE)
 OCEAN = OCEAN.replace('@BEND@', BEND).replace('@RMS@', str(RIPPLE_RMS))
 SWELL = SWELL.replace('@BEND@', BEND)
 # As in PlanetCurl.h: rows and steps of the strip, cm between them, cm of it on the land side.
@@ -641,7 +705,7 @@ assert unreal.EditorAssetLibrary.save_loaded_asset(strip, False), 'strip not sav
 mpc = unreal.load_asset(FOLDER + '/MPC_PlanetWind')
 vectors = list(mpc.get_editor_property('vector_parameters'))
 known = [str(p.get_editor_property('parameter_name')) for p in vectors]
-for name in ('Curl', 'CurlSea', 'GiantAt', 'GiantWay', 'GiantLook'):
+for name in ('Curl', 'CurlSea', 'GiantAt', 'GiantWay', 'GiantLook', 'SurgeAt', 'SurgeWhen', 'SeaWet'):
     if name not in known:
         added = unreal.CollectionVectorParameter()
         added.set_editor_property('parameter_name', name)
@@ -662,18 +726,19 @@ def near_strip(material, shader, y):
     picture = node(material, unreal.MaterialExpressionTextureObjectParameter, -800, y, parameter_name='Strip', texture=strip,
                    sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
     assert MEL.connect_material_expressions(picture, '', shader, 'Strip')
-    for k, name in enumerate(('Curl', 'CurlSea', 'SeaState', 'GiantAt', 'GiantWay', 'GiantLook')):
+    for k, name in enumerate(('Curl', 'CurlSea', 'SeaState', 'GiantAt', 'GiantWay', 'GiantLook', 'SurgeAt', 'SurgeWhen')):
         source = node(material, unreal.MaterialExpressionCollectionParameter, -800, y + 80 * (k + 1), collection=mpc, parameter_name=name)
         assert MEL.connect_material_expressions(source, '', shader, name), name
 
 
 # The skins of the breaking crests (PlanetCurl.h) are the same water: their mesh carries the shape, so its normal replaces that of the
 # rollers, and says how white each point is.
-SKIN = OCEAN
+# The second coordinate of the skin holds its froth, not what a flood loses inland.
+SKIN = OCEAN.replace('longShare, UV1.y, SurgeAt', 'longShare, 0.0, SurgeAt')
 for old, new in (('NormalOut = normalize(up - slope);', 'NormalOut = normalize(N - (slope - N * dot(slope, N)));'),
                  ('    tilt += bedDown * ((h1 - h0) / 4.0) * saturate(1.0 - dist / 9000.0);\n', ''),
                  ('tilt += Long.Tilt + Giant.Tilt;', 'tilt += Long.Tilt * saturate(1.0 - GiantLook.w * 2.0);'),
-                 ('float white = max(longCaps * 0.85, Giant.Foam);', 'float white = longCaps * 0.85 * saturate(1.0 - GiantLook.w * 2.0);'),
+                 ('float white = max(max(longCaps * 0.85, Giant.Foam), max(Edge.Wall, 0.26 * Edge.Flood * saturate(1.0 - depth)));', 'float white = max(longCaps * 0.85 * saturate(1.0 - GiantLook.w * 2.0), Edge.Wall);'),
                  (' + CurlSea.xyz * ((Near.Lift - here) / 25.0) * saturate(1.0 - dist / 9000.0)', ''),
                  ('foam = max(foam, LACE(SolidFoam * 0.9) * saturate(SolidFoam * 3.0));',
                   'foam = max(foam, LACE(SolidFoam * 0.9) * saturate(SolidFoam * 3.0));\nfoam = max(foam, LACE(White * 1.15) * saturate(White * 2.5));\n'
@@ -709,7 +774,7 @@ def sea(name, skin):
     spread = node(ocean, unreal.MaterialExpressionScalarParameter, -1000, 1020, parameter_name='ShadowSpread',
                   default_value=SHADOW_SPREAD)
     shader = custom(ocean, SKIN if skin else OCEAN, (['N', 'White'] if skin else []) + ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart', 'Bed', 'PlanetRadius',
-                                   'SunLight', 'SunDir', 'SkyLight', 'Side', 'WorldUp', 'Spread', 'Rings', 'RingFoam', 'WakeFoam', 'Solids', 'SolidFoam', 'Strip', 'Curl', 'CurlSea', 'SeaState', 'GiantAt', 'GiantWay', 'GiantLook'],
+                                   'SunLight', 'SunDir', 'SkyLight', 'Side', 'WorldUp', 'Spread', 'Rings', 'RingFoam', 'WakeFoam', 'Solids', 'SolidFoam', 'Strip', 'Curl', 'CurlSea', 'SeaState', 'GiantAt', 'GiantWay', 'GiantLook', 'SurgeAt', 'SurgeWhen'],
                     [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                      ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
                      ('Scattering', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
@@ -770,8 +835,9 @@ def sea(name, skin):
     to_world_normal(ocean, shader, 'NormalOut', -200, 250)
     near_strip(ocean, shader, 2700)
     if not skin:
-        swell = custom(ocean, SWELL, ['P', 'Depth', 'Time', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart', 'Strip', 'Curl', 'CurlSea', 'SeaState', 'GiantAt', 'GiantWay', 'GiantLook', 'Camera'], [], -600, 500)
+        swell = custom(ocean, SWELL, ['P', 'Depth', 'Time', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart', 'Strip', 'Curl', 'CurlSea', 'SeaState', 'GiantAt', 'GiantWay', 'GiantLook', 'SurgeAt', 'SurgeWhen', 'Bed', 'Camera'], [], -600, 500)
         near_strip(ocean, swell, 620)
+        assert MEL.connect_material_expressions(bed, '', swell, 'Bed')
         assert MEL.connect_material_expressions(camera, '', swell, 'Camera')
         assert MEL.connect_material_expressions(apart, '', swell, 'Apart')
         MEL.connect_material_expressions(position, '', swell, 'P')

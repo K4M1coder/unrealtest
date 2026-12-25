@@ -25,6 +25,14 @@ def weathering():
     if added:
         mpc.set_editor_property('scalar_parameters', scalars)
         assert unreal.EditorAssetLibrary.save_loaded_asset(mpc, False), 'collection not saved'
+    vectors = list(mpc.get_editor_property('vector_parameters'))
+    if 'SeaWet' not in [str(p.get_editor_property('parameter_name')) for p in vectors]:
+        # What a tsunami has wetted (AProceduralPlanet::UpdateSurge).
+        p = unreal.CollectionVectorParameter()
+        p.set_editor_property('parameter_name', 'SeaWet')
+        p.set_editor_property('default_value', unreal.LinearColor(0, 0, 0, 0))
+        mpc.set_editor_property('vector_parameters', vectors + [p])
+        assert unreal.EditorAssetLibrary.save_loaded_asset(mpc, False), 'collection not saved'
     return mpc
 
 
@@ -413,22 +421,24 @@ ground *= float3(TintRG, TintB.x);
 float damp = lerp(TintB.y, min(TintB.y, 0.4), saturate(steep) * smoothstep(15000.0, 40000.0, dist));
 float water = Forced >= 0.0 ? saturate(Forced) : saturate(damp + Soak);
 water = lerp(water, 0.1, sunk);
+// What a tsunami laid bare or flooded stays wet for some minutes (AProceduralPlanet::UpdateSurge): height it reached, and how wet still.
+float drained = SeaWet.y * (1.0 - smoothstep(SeaWet.x - 60.0, SeaWet.x + 20.0, altitude + 50.0 * (macro - 0.5)));
+water = max(water, 0.92 * drained);
 float parched = (1.0 - smoothstep(0.02, 0.1, water)) * (1.0 - snowAmount) * (1.0 - wood);
 ground = lerp(ground, dot(ground, float3(0.3, 0.59, 0.11)) * float3(1.35, 1.2, 0.98), parched * 0.7);
 // Snow holds its water without darkening like earth, and has no pools: they drew grey stains on it (T253).
 ground *= 1.0 - saturate((water - 0.2) / 0.65) * 0.55 * (1.0 - 0.85 * snowAmount);
-// Swash extends the ocean roller phase up the dry beach. The damp bank remains after the film drains.
-float film = 0.0;
+// The ocean draws the sheet that runs up the beach (PlanetSurge::Swash); the sand it has just left shines.
+float film = 0.6 * drained * sandAmount * (1.0 - rockAmount);
 if (altitude > -40.0 && altitude < 110.0 && sandAmount > 0.0 && Forced < 0.0 && SurfHs > 0.0)
 {
     float omega = 6.28318530718 / max(SurfPeriod, 0.5);
     float phase = omega * Time;
     float group = 0.8 + 0.2 * sin(phase / 6.0);
-    float crest = 0.5 + 0.5 * sin(phase - 0.016 * max(altitude, 0.0));
-    float reach = min(90.0, SurfHs * 0.85) * group * (0.18 + 0.82 * crest);
+    float reach = min(90.0, SurfHs * 0.85) * group;
     float edge = altitude + 6.0 * (sand.r - 0.5);
-    film = (1.0 - smoothstep(reach - 6.0, reach + 6.0, edge))
-         * sandAmount * (1.0 - rockAmount) * (1.0 - sunk);
+    film = max(film, (1.0 - smoothstep(reach - 6.0, reach + 6.0, edge))
+         * sandAmount * (1.0 - rockAmount) * (1.0 - sunk));
     ground *= 1.0 - 0.22 * film;
 }
 float level = dot(n, normalize(P));
@@ -560,7 +570,7 @@ MEL.connect_material_expressions(local_texture, '', texture_position, 'A')
 MEL.connect_material_expressions(texture_offset, '', texture_position, 'B')
 
 names = ['P', 'PT', 'N', 'Weights', 'Snow', 'Camera', 'PlanetRadius', 'TintRG', 'TintB', 'Soak', 'SnowCover', 'Forced', 'Relief',
-         'Time', 'SurfHs', 'SurfPeriod', 'RockSize', 'SandSize', 'Barren', 'Fire'] + list(TEXTURES)
+         'Time', 'SurfHs', 'SurfPeriod', 'RockSize', 'SandSize', 'Barren', 'Fire', 'SeaWet'] + list(TEXTURES)
 shader = custom(terrain, TERRAIN, names,
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
@@ -583,7 +593,7 @@ for index, pin in ((7, 'SurfHs'), (8, 'SurfPeriod')):
                   parameter_name=pin, default_value=0.0, use_custom_primitive_data=True, primitive_data_index=index)
     assert MEL.connect_material_expressions(scalar, '', shader, pin), pin
 for index, (pin, parameter) in enumerate((('Soak', 'GroundSoak'), ('SnowCover', 'SnowCover'), ('Forced', 'WaterForced'),
-                                          ('Relief', 'GroundRelief'))):
+                                          ('Relief', 'GroundRelief'), ('SeaWet', 'SeaWet'))):
     value = node(terrain, unreal.MaterialExpressionCollectionParameter, -1250, 1000 + index * 90,
                  collection=weathering(), parameter_name=parameter)
     assert MEL.connect_material_expressions(value, '', shader, pin), pin

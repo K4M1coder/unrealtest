@@ -97,6 +97,8 @@ struct FPlanetChunkData
 	/** Tallest rollers (cm) on the shores of this square, 0: none, and their period (s). */
 	float SurfHs = 0.f;
 	float SurfPeriod = 5.f;
+	/** Low land above the sea: the water only shows in a flood. */
+	bool bLow = false;
 	/** Where the land vertices stood in the parent square (PlanetDetail::ParentShape): the start of the morph. */
 	TArray<FVector> LandFrom;
 };
@@ -438,7 +440,15 @@ public:
 
 	/** Water surface under World, cm above sea level: that of a course or a lake, else the sea's (0). */
 	UFUNCTION(BlueprintPure, Category = "Planet|World")
-	float WaterLevelAt(const FVector& World) const { return float(Shape.WaterLevel(DirectionAt(World))); }
+	float WaterLevelAt(const FVector& World) const { const float Own = float(Shape.WaterLevel(DirectionAt(World))), Sea = SurgeAt(World); return Own > 1.f ? FMath::Max(Own, Sea) : Sea; }
+
+	/** How far a tsunami or a storm lifts the sea there, cm; it draws back before it comes (PlanetSurge). */
+	UFUNCTION(BlueprintPure, Category = "Planet|World")
+	float SurgeAt(const FVector& World) const;
+
+	/** Roar of a tsunami coming to a place, 0 to 1. */
+	UFUNCTION(BlueprintPure, Category = "Planet|World")
+	float SurgeRoar(const FVector& World) const;
 
 	/** Air temperature at the water or ground surface under a world position, degrees C. */
 	UFUNCTION(BlueprintPure, Category = "Planet|World")
@@ -561,7 +571,8 @@ public:
 #endif
 
 private:
-	double ShoreLift(const FVector& Dir, double Time) const;
+	/** Level: how far the sea itself is lifted there (SurgeAt). */
+	double ShoreLift(const FVector& Dir, double Time, double Level) const;
 	/** The vertices of the sea around a place: three of them and their shares. */
 	bool SeaCorners(const FVector& Dir, const struct FProcMeshVertex* (&Corner)[3], double (&Share)[3], float& Period) const;
 	struct FChunk
@@ -572,6 +583,8 @@ private:
 		bool bVisible = false;
 		float RollerHs = 0.f;
 		float RollerPeriod = 0.f;
+		/** Low land: its sheet of sea only shows in a flood. */
+		bool bLow = false;
 		uint64 LastUsed = 0;
 		/** Kept for squares without collision: they morph from their parent's shape each time they appear. */
 		TSharedPtr<FPlanetChunkData> Data;
@@ -682,6 +695,7 @@ private:
 		FTransform Local;
 		TWeakObjectPtr<APawn> Actor;
 		int32 World = 0;
+		float Soaked = 0.f;   // seconds it has been in the water
 	};
 	/** A craft parked on a body one has left (planet space of that body). */
 	struct FLeftBehind
@@ -726,6 +740,12 @@ private:
 	bool bInitialised = false;
 	/** The sea skirts are hidden while the eye is under water. */
 	bool bEyeUnderSea = false;
+	/** The tsunamis of this world and the storms on its coasts. */
+	void UpdateSurge(const FVector& Local);
+	bool bFlood = false, bSurgeTold = false;
+	int64 SurgeSlot = -1;
+	/** What a tsunami has wetted: up to that height, cm, and how wet still, 0 to 1. */
+	FVector2D SeaWet = FVector2D::ZeroVector;
 
 	/** Surfaces of the courses and lakes (R88): laid once for the whole planet, whatever the terrain detail. */
 	TArray<TWeakObjectPtr<UProceduralMeshComponent>> WaterSheets;
@@ -800,6 +820,8 @@ private:
 	static void CarryArms(AActor* Actor, TFunctionRef<FVector(const FVector&)> Carry, const FQuat& Turn);
 	double RebaseLimit() const;
 	void UpdateVehicles(const FVector& PlayerLocation);
+	/** Water deep enough lifts the cars and takes them along: rivers, lakes, the sea, a flood (R155). */
+	void FloatCars(float Dt);
 	APawn* SpawnCar(FParkedCar& Car);
 
 	FPlanetTrails Trails;

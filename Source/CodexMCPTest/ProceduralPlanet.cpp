@@ -12,6 +12,9 @@
 #include "PlanetVehicleFx.h"
 #include "GameFramework/WorldSettings.h"
 #include "PlanetWaves.h"
+#include "PlanetSurge.h"
+#include "Kismet/KismetMaterialLibrary.h"
+#include "Materials/MaterialParameterCollection.h"
 #include "PlanetCurl.h"
 #include "Components/DecalComponent.h"
 #include "PlanetCharacterComponent.h"
@@ -358,11 +361,13 @@ namespace
 		Data->LandFrom = PlanetDetail::ParentShape(Data->Land.Vertices, LandQuads);
 		if (Atlas) OpenCaves(Data->Land, Data->LandFrom, Shape, Key, Data->Center, Size * 0.04 + 200.0, *Atlas);
 
-		if (MinHeight < 60.0)
+		// Low land by the sea keeps a sheet of water too, shown when a flood comes (PlanetSurge).
+		Data->bLow = MinHeight >= 60.0;
+		if (MinHeight < 60.0 || (MinHeight < PlanetSurge::Highest && Size / WaterQuads < 3000.0 && !Shape.IsDry() && PlanetSurge::Sill(Shape, KeyDir(Key, 0.5, 0.5)) < PlanetSurge::Highest))
 		{
 			// The waves of the shores, the same on both sides of an edge between two squares.
 			TOptional<PlanetRollers::FField> Rollers;
-			if (Heights.ContainsByPredicate([](double H) { return H > -SurfDepth && H < 0.0; }))
+			if (Heights.ContainsByPredicate([](double H) { return H > -SurfDepth && H < 150.0; }))
 			{
 				Rollers.Emplace(Shape, Key);
 				Data->SurfPeriod = float(PlanetRollers::Period(Shape));
@@ -396,7 +401,7 @@ namespace
 					// The slope of the bed (uphill, planet space) carries the rollers: their crests run along the isobaths.
 					// Everywhere: the slope is interpolated across the shoreline and must stay smooth there.
 					const FVector G = Gradient((j + 1) * N + i + 1);
-					Tint = FLinearColor(float(G.X), float(G.Y), float(G.Z), 0.f);
+					Tint = FLinearColor(float(G.X), float(G.Y), float(G.Z), Ground > 0.0 ? float(PlanetSurge::Sill(Shape, Dir)) : 0.f);
 					const double Depth = FMath::Clamp(-Ground / 1500.0, 0.0, 1.0);
 					const FVector2f Look = Shape.WaterLook(Dir);
 					// The alpha carries how open the sea is here: the swell grows with it (spec houle).
@@ -950,6 +955,7 @@ void AProceduralPlanet::PostEditChangeProperty(FPropertyChangedEvent& Event)
 void AProceduralPlanet::BeginPlay()
 {
 	Super::BeginPlay();
+	PlanetSurge::Set(PlanetSurge::FQuake());
 	// The planet turns under the player, so the world height of a place means nothing: long trips and jumps
 	// carry it kilometres down, where the engine would destroy the character (10 km by default).
 	GetWorld()->GetWorldSettings()->bEnableWorldBoundsChecks = false;
@@ -1331,6 +1337,7 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 		if (const APlayerController* PC = GetWorld()->GetFirstPlayerController())
 		{
 			if (const APawn* Pawn = PC->GetPawn()) UpdateVehicles(Pawn->GetActorLocation());
+			FloatCars(DeltaSeconds);
 		}
 	}
 
@@ -1338,6 +1345,7 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 	if (!GetViewLocation(View)) return;
 	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(View);
 	if (GetWorld()->IsGameWorld()) DressWoods(View);
+	if (GetWorld()->IsGameWorld()) UpdateSurge(Local);
 	const bool bUnder = IsUnderSea(View);
 	if (bUnder != bEyeUnderSea)
 	{
@@ -1345,7 +1353,7 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 		for (auto& Pair : Chunks)
 		{
 			UProceduralMeshComponent* Mesh = Pair.Value.Mesh.Get();
-			if (Mesh && Mesh->GetNumSections() > 2) Mesh->SetMeshSectionVisible(2, !bUnder);
+			if (Mesh && Mesh->GetNumSections() > 2) Mesh->SetMeshSectionVisible(2, !bUnder && (bFlood || !Pair.Value.bLow));
 		}
 	}
 	// Where the viewer will be in two seconds; fast, more squares are built at once.
@@ -1468,21 +1476,25 @@ bool AProceduralPlanet::SeaCorners(const FVector& Dir, const FProcMeshVertex* (&
 	return false;
 }
 
-double AProceduralPlanet::ShoreLift(const FVector& Dir, double Time) const
+double AProceduralPlanet::ShoreLift(const FVector& Dir, double Time, double Level) const
 {
 	const FProcMeshVertex* Corner[3];
 	double Share[3], Sum = 0.0;
 	float Period = 0.f;
-	double Near = 0.0, Own = 0.0;
-	if (NearSurf.IsValid() && NearSurf->LiftAt(Dir, Shape.Radius, Time, Near, Own) && Own >= 1.0) return Near;
+	double Near = 0.0, Own = 0.0, Sheet = 0.0;
+	if (NearSurf.IsValid()) NearSurf->LiftAt(Dir, Shape.Radius, Time, Near, Own);
 	if (!SeaCorners(Dir, Corner, Share, Period)) return Own * Near;
+	const FVector Local = Dir * Shape.Radius;
 	for (int32 i = 0; i < 3; ++i)
 	{
 		const FProcMeshVertex& P = *Corner[i];
 		const double Slope = FVector(P.UV0.X, P.UV0.Y, P.UV1.X).Size();
-		Sum += Share[i] * PlanetSurf::Height(P.Color.R * (1500.0 / 255.0), FMath::Clamp(Slope, 0.4 * P.UV2.Y, 2.5 * P.UV2.Y), P.UV2.X, Period, Time) * P.UV3.X;
+		const double Deep = FMath::Clamp(P.Color.R * (1500.0 / 255.0) + Level - FMath::Max(P.UV3.Y, 0.0), 0.0, 1500.0);
+		// The sheet that runs up the sand, whatever draws the rollers.
+		Sheet += Share[i] * PlanetSurge::Swash(Local, Deep, P.UV2.X, P.UV2.Y, Period, Time);
+		Sum += Share[i] * PlanetSurf::Height(Deep, FMath::Clamp(Slope, 0.4 * P.UV2.Y, 2.5 * P.UV2.Y), P.UV2.X, Period, Time) * P.UV3.X;
 	}
-	return FMath::Lerp(Sum, Near, Own);
+	return FMath::Lerp(Sum, Near, Own) + Sheet;
 }
 
 bool AProceduralPlanet::SurfAt(const FVector& Dir, FPlanetSurfPoint& Out) const
@@ -1516,14 +1528,101 @@ float AProceduralPlanet::SeaHeightAt(const FVector& World) const
 	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(World);
 	// A course or a lake lies flat at its own level; the swell belongs to the sea.
 	const double Level = Shape.WaterLevel(Local.GetSafeNormal());
-	if (Level > 1.0) return float(Level);
+	const double Surge = SurgeAt(World);
+	if (Level > 1.0 && Level >= Surge) return float(Level);
 	const FVector Dir = Local.GetSafeNormal();
 	const double Time = GetWorld()->GetTimeSeconds();
-	const double Depth = -Shape.Height(Dir);
-	const double Swell = PlanetWaves::Height(Local, Time, Depth, Shape.Exposure(Dir));
-	if (Depth <= 0.0 || Depth >= PlanetSurf::FadeDepth) return float(Swell);
+	const double Depth = Surge - Shape.Height(Dir);
+	const double Swell = Surge + PlanetWaves::Height(Local, Time, Depth, Shape.Exposure(Dir));
+	if (Depth <= -200.0 || Depth >= PlanetSurf::FadeDepth) return float(Swell);
 	// Keep the water above the bed even where the coarse mesh straddles the shore.
-	return float(FMath::Max(-0.78 * Depth, Swell + ShoreLift(Dir, Time)));
+	return float(FMath::Max(Surge - 0.78 * FMath::Max(Depth, 0.0), Swell + ShoreLift(Dir, Time, Surge)));
+}
+
+float AProceduralPlanet::SurgeAt(const FVector& World) const
+{
+	const PlanetSurge::FQuake& Event = PlanetSurge::Get();
+	if (Shape.IsDry() || (!Event.IsSet() && PlanetSurge::StormRise(PlanetWaves::SeaState()) <= 0.0)) return 0.f;
+	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(World), Dir = Local.GetSafeNormal();
+	const double Ground = Shape.Height(Dir);
+	return float(PlanetSurge::Level(Event, Dir * Shape.Radius, GetWorld()->GetTimeSeconds(), -Ground, PlanetWaves::LongShare(Shape.Exposure(Dir, Ground)),
+		PlanetWaves::SeaState(), Ground > 0.0 ? PlanetSurge::Sill(Shape, Dir) : 0.0));
+}
+
+float AProceduralPlanet::SurgeRoar(const FVector& World) const
+{
+	const PlanetSurge::FQuake& Event = PlanetSurge::Get();
+	if (!Event.IsSet() || !GetWorld()) return 0.f;
+	const double T = PlanetSurge::Since(Event, DirectionAt(World) * Shape.Radius, GetWorld()->GetTimeSeconds());
+	return float(FMath::Clamp(Event.Height / 400.0, 0.0, 1.0) * FMath::SmoothStep(PlanetSurge::Arrival - 25.0, PlanetSurge::Arrival + 2.0, T)
+		* (1.0 - 0.6 * FMath::SmoothStep(PlanetSurge::Arrival + 20.0, PlanetSurge::Arrival + 60.0, T)) * (1.0 - FMath::SmoothStep(300.0, PlanetSurge::Over, T)));
+}
+
+static TAutoConsoleVariable<float> CVarTsunami(TEXT("planet.Tsunami"), 0.f, TEXT("Calls a tsunami of that height in metres, from the nearest deep sea; it reaches the player in some ten seconds."));
+
+void AProceduralPlanet::UpdateSurge(const FVector& Local)
+{
+	const double Time = GetWorld()->GetTimeSeconds();
+	const FVector Dir = Local.GetSafeNormal(), Here = Dir * Shape.Radius;
+	if (Shape.IsDry()) PlanetSurge::Set(PlanetSurge::FQuake());
+	else
+	{
+		const PlanetSurge::FQuake& Event = PlanetSurge::Get();
+		const bool bOver = !Event.IsSet() || PlanetSurge::Since(Event, Here, Time) > PlanetSurge::Over + 60.0;
+		if (Event.IsSet() && bOver) PlanetSurge::Set(PlanetSurge::FQuake());
+		const int64 SlotNow = FMath::FloorToInt64(Time / PlanetSurge::Slot);
+		if (const double Called = CVarTsunami.GetValueOnGameThread(); Called > 0.0)
+		{
+			CVarTsunami->Set(0.f, ECVF_SetByConsole);
+			PlanetSurge::FQuake New;
+			FVector From;
+			if (PlanetSurge::FindSource(Shape, Dir, 5.0e5, 6.0e6, From))
+			{
+				New.Source = From * Shape.Radius;
+				New.Height = 100.0 * FMath::Min(Called, 10.0);
+				New.Start = Time + 10.0 - FVector::Dist(New.Source, Here) / New.Speed;
+				PlanetSurge::Set(New);
+			}
+		}
+		else if (SlotNow != SurgeSlot && bOver && FMath::Abs(Local.Size() - Shape.Radius) < 2.0e6)
+		{
+			SurgeSlot = SlotNow;
+			PlanetSurge::Set(PlanetSurge::EventFor(Shape, Dir, SlotNow));
+		}
+	}
+	const PlanetSurge::FQuake& Event = PlanetSurge::Get();
+	const double Storm = Shape.IsDry() ? 0.0 : PlanetSurge::StormRise(PlanetWaves::SeaState());
+	// The rings are told from the shake to the last of them, whether the player is by the sea or not.
+	const bool bActive = Event.IsSet() && Time > Event.Start;
+	const bool bWet = bActive || Storm > 30.0;
+	if (bWet != bFlood)
+	{
+		bFlood = bWet;
+		for (auto& Pair : Chunks)
+		{
+			UProceduralMeshComponent* Mesh = Pair.Value.Mesh.Get();
+			if (!Mesh || !Pair.Value.bLow || Mesh->GetNumSections() < 3) continue;
+			Mesh->SetMeshSectionVisible(1, bFlood);
+			Mesh->SetMeshSectionVisible(2, bFlood && !bEyeUnderSea);
+		}
+	}
+	if (bActive)
+	{
+		const double Ground = Shape.Height(Dir), Since = PlanetSurge::Since(Event, Here, Time);
+		if (Since > 0.0 && SeaWet.Y <= 0.0) SeaWet.X = 0.0;
+		// As high as it comes on the coast nearby, kept as the mark of the highest wave.
+		SeaWet.X = FMath::Max(SeaWet.X, PlanetSurge::Level(Event, Here, Time, 0.0, 0.0, 1.0, Ground > 0.0 ? PlanetSurge::Sill(Shape, Dir) : 0.0));
+		SeaWet.Y = FMath::Max(SeaWet.Y, FMath::Clamp(Since / 20.0, 0.0, 1.0));
+	}
+	else SeaWet.Y = FMath::Max(0.0, SeaWet.Y - GetWorld()->GetDeltaSeconds() / 400.0);   // it dries in some minutes
+	const bool bTell = bActive || Storm > 0.0 || SeaWet.Y > 0.0;
+	if (!bTell && !bSurgeTold) return;
+	bSurgeTold = bTell;
+	UMaterialParameterCollection* Set = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/MPC_PlanetWind.MPC_PlanetWind"));
+	if (!Set) return;
+	UKismetMaterialLibrary::SetVectorParameterValue(this, Set, TEXT("SurgeAt"), FLinearColor(float(Event.Source.X), float(Event.Source.Y), float(Event.Source.Z), bActive ? float(Event.Height) : 0.f));
+	UKismetMaterialLibrary::SetVectorParameterValue(this, Set, TEXT("SurgeWhen"), FLinearColor(float(Event.Start), float(FMath::Max(Event.Speed, 1.0)), float(Storm), 0.f));
+	UKismetMaterialLibrary::SetVectorParameterValue(this, Set, TEXT("SeaWet"), FLinearColor(float(SeaWet.X), float(SeaWet.Y), 0.f, 0.f));
 }
 
 FVector AProceduralPlanet::CurrentAt(const FVector& World) const
@@ -1538,7 +1637,16 @@ FVector AProceduralPlanet::CurrentAt(const FVector& World) const
 	// The gyres belong to the sea: they die out in tinted water, as in the ocean material, and a channel has its own way.
 	const FVector Dir = Local.GetSafeNormal();
 	const double Open = 1.0 - FMath::Min(1.0, 6.0 * Shape.WaterLook(Dir).X);
-	return Here.TransformVectorNoScale(PlanetWaves::Current(Local) * (Open * (1.0 - Shape.River(Dir))) + Shape.Stream(Dir));
+	FVector Flood = FVector::ZeroVector;
+	if (const PlanetSurge::FQuake& Event = PlanetSurge::Get(); Event.IsSet())
+	{
+		// The water of a tsunami runs in, then drags out.
+		const double Ground = Shape.Height(Dir);
+		const FVector Way = Local - Event.Source;
+		Flood = (Way - Dir * (Way | Dir)).GetSafeNormal() * PlanetSurge::Flow(Event, Dir * Shape.Radius, GetWorld()->GetTimeSeconds(), -Ground,
+			PlanetWaves::LongShare(Shape.Exposure(Dir, Ground)), Ground > 0.0 ? PlanetSurge::Sill(Shape, Dir) : 0.0);
+	}
+	return Here.TransformVectorNoScale(PlanetWaves::Current(Local) * (Open * (1.0 - Shape.River(Dir))) + Shape.Stream(Dir) + Flood);
 }
 
 bool AProceduralPlanet::FindSeat(const APawn* Vehicle, FVector& Seat) const
@@ -1752,6 +1860,39 @@ void AProceduralPlanet::UpdateVehicles(const FVector& PlayerLocation)
 				Pawn->SetActorLocation(Pawn->GetActorLocation() + UpAt(Pawn->GetActorLocation()) * (Under + 120.0), false, nullptr, ETeleportType::TeleportPhysics);
 			}
 		}
+	}
+}
+
+void AProceduralPlanet::FloatCars(float Dt)
+{
+	for (FParkedCar& Car : Cars)
+	{
+		APawn* Pawn = Car.Actor.Get();
+		UPrimitiveComponent* Body = Pawn ? Cast<UPrimitiveComponent>(Pawn->GetRootComponent()) : nullptr;
+		if (!Body || !Body->IsSimulatingPhysics()) continue;
+		const FVector At = Pawn->GetActorLocation(), Up = UpAt(At);
+		const double Altitude = AltitudeAt(At);
+		// Dry, or in a cave under the water table.
+		if (WaterLevelAt(At) + 400.0 < Altitude || Altitude < GroundAt(At) - 150.0) { Car.Soaked = FMath::Max(0.f, Car.Soaked - Dt); continue; }
+		const FVector Ahead = Pawn->GetActorForwardVector(), Side = Pawn->GetActorRightVector(), Flow = CurrentAt(At);
+		const double Mass = Body->GetMass();
+		double Wet = 0.0;
+		for (const FVector2D& Corner : { FVector2D(140, 70), FVector2D(140, -70), FVector2D(-140, 70), FVector2D(-140, -70) })
+		{
+			// The floor, a hand over the ground.
+			const FVector Point = At + Ahead * Corner.X + Side * Corner.Y + Pawn->GetActorUpVector() * 25.0;
+			const double Depth = SeaHeightAt(Point) - AltitudeAt(Point);
+			if (Depth <= 0.0) continue;
+			const double Share = FMath::Min(1.0, Depth / 80.0);
+			Wet += 0.25 * Share;
+			const FVector Slip = Flow - Body->GetPhysicsLinearVelocityAtPoint(Point);
+			const double Rise = Slip | Up;
+			// Water pushes a flank harder than it holds a hull back; it brakes the bobbing most.
+			Body->AddForceAtLocation(Mass * 0.25 * (Up * (980.0 * PlanetSurge::Lift(Depth, Car.Soaked) + 2.5 * Share * Rise)
+				+ ((Slip - Up * Rise) * (1.4 * Share)).GetClampedToMaxSize(1200.0)), Point);
+		}
+		if (Wet > 0.05) Body->WakeAllRigidBodies();
+		Car.Soaked = Wet > 0.3 ? Car.Soaked + Dt : FMath::Max(0.f, Car.Soaked - Dt);
 	}
 }
 
@@ -1991,7 +2132,9 @@ void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const TShar
 		Mesh->CreateMeshSection_LinearColor(2, Skirt.Vertices, Skirt.Triangles, Skirt.Normals,
 			Skirt.TintRG, Skirt.TintB, Skirt.Surf, Skirt.Crest, Skirt.Colors, TArray<FProcMeshTangent>(), false, false);
 		Mesh->SetMaterial(2, OceanMaterial);
-		Mesh->SetMeshSectionVisible(2, !bEyeUnderSea);
+		Chunk.bLow = Data.bLow;
+		Mesh->SetMeshSectionVisible(1, bFlood || !Chunk.bLow);
+		Mesh->SetMeshSectionVisible(2, !bEyeUnderSea && (bFlood || !Chunk.bLow));
 	}
 	Chunk.Mesh = Mesh;
 	Chunk.bBuilt = true;

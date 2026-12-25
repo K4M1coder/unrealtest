@@ -139,8 +139,7 @@ TOptional<FPlanetHud::FHint> UPlanetGearComponent::GetHint() const
 
 double UPlanetGearComponent::WaterAt(const FVector& At) const
 {
-	const double Level = World->WaterLevelAt(At);
-	return Level < 1.0 ? World->SeaHeightAt(At) : Level;
+	return World->SeaHeightAt(At);
 }
 
 FVector UPlanetGearComponent::AtHeight(const FVector& At, double Height) const
@@ -488,7 +487,7 @@ void UPlanetGearComponent::UseRod(AProceduralPlanet& Planet, const APlayerContro
 			Tell(TEXT("il n’y a pas assez d’eau ici"));
 			break;
 		}
-		bFresh = Planet.WaterLevelAt(At) > 1.0;
+		bFresh = Planet.GetShape().WaterLevel(Planet.DirectionAt(At)) > 1.0;
 		const int32 Draw = PlanetRandom::Numbered(Planet.GetShape().Seed, Throws * 7 + int32(GetWorld()->GetTimeSeconds()));
 		Line.Afloat(FVector::Dist2D(Here, At) / 100.0, Draw);
 		// One of those that live there, small enough for a rod.

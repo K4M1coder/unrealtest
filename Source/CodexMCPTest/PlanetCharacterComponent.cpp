@@ -24,6 +24,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "HAL/IConsoleManager.h"
 #include "PlanetWaves.h"
+#include "PlanetSurge.h"
 #include "PlanetStorm.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Materials/MaterialParameterCollection.h"
@@ -1924,7 +1925,14 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 		Around.Damp = float(Planet->Sites->GetAround().Damp);
 		Around.Stream = float(Planet->Sites->GetAround().Stream);
 	}
-	Ambience->SetLevels(PlanetAmbience::Levels(Around));
+	PlanetAmbience::FLevels Heard = PlanetAmbience::Levels(Around);
+	if (const float Roar = Planet->SurgeRoar(Eye) * Around.Outside; Roar > 0.f)
+	{
+		// A tsunami is heard before it is seen: a long low thunder.
+		Heard.Surf = FMath::Max(Heard.Surf, Roar);
+		Heard.Deep = FMath::Max(Heard.Deep, 0.8f * Roar);
+	}
+	Ambience->SetLevels(Heard);
 
 	PlanetWeather::FState Weather = PlanetWeather::At(Shape.Seed, GetWorld()->GetTimeSeconds(), Below,
 		Shape.Climate(Below, Around.GroundHeight), Around.Biome);
@@ -1963,7 +1971,11 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	UPlanetReentry::Watch(GetOwner(), Planet);
 	if (bEyeUnder && WaterView)
 	{
-		const PlanetWater::FWater Water = FPlanetShape::WaterCoefficients(Shape.WaterLook(Below));
+		// A flood is brown from within too.
+		const float Mud = float(PlanetSurge::Mud(PlanetSurge::Get(), Below * Shape.Radius, GetWorld()->GetTimeSeconds(), -Around.GroundHeight, PlanetWaves::LongShare(Shape.Exposure(Below, Around.GroundHeight))));
+		PlanetWater::FWater Water = FPlanetShape::WaterCoefficients(Shape.WaterLook(Below));
+		Water.Absorption = FMath::Lerp(Water.Absorption, decltype(Water.Absorption)(0.0018f, 0.0022f, 0.0036f), Mud);
+		Water.Scattering = FMath::Lerp(Water.Scattering, decltype(Water.Scattering)(0.0050f, 0.0041f, 0.0028f), Mud);
 		WaterView->SetVectorParameterValue(TEXT("Absorption"), FLinearColor(Water.Absorption));
 		WaterView->SetVectorParameterValue(TEXT("Scattering"), FLinearColor(Water.Scattering));
 		WaterView->SetVectorParameterValue(TEXT("Up"), FLinearColor(FVector3f(Planet->UpAt(Eye))));

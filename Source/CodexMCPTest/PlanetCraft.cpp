@@ -462,6 +462,7 @@ void APlanetCraft::Park()
 	if ((Kind == EPlanetCraftKind::Submarine || Kind == EPlanetCraftKind::Hybrid) && Ground < Level && Planet->AltitudeAt(GetActorLocation()) < Level - (Kind == EPlanetCraftKind::Hybrid ? PlanetHandling::HullHeight - Keel : PlanetFleet::Afloat))
 	{
 		// Left under water, it stays where it is.
+		bMoored = false;
 		bFlying = false;
 		Speed = Bank = Climb = Yawing = 0.0;
 		SetActorLocation(GetActorLocation(), false, nullptr, ETeleportType::TeleportPhysics);
@@ -487,11 +488,54 @@ void APlanetCraft::Park()
 	Motion = PlanetHandling::FMotion();
 	Rates = FVector::ZeroVector;
 	bAloft = false;
+	bMoored = true;
+	MooredUp = 0.0;
+	Ride = PlanetWaves::FRide();
+}
+
+void APlanetCraft::TickMoored(float Dt)
+{
+	if (!bMoored || bWrecked || !Planet || bCosmic || Body->IsSimulatingPhysics()) return;
+	const FVector At = GetActorLocation();
+	const APlayerCameraManager* Eye = GetWorld()->GetFirstPlayerController() ? GetWorld()->GetFirstPlayerController()->PlayerCameraManager : nullptr;
+	if (!Eye || FVector::DistSquared(Eye->GetCameraLocation(), At) > FMath::Square(60000.0)) return;
+	const double Ground = Planet->GroundAt(At), Level = Planet->WaterLevelAt(At), Surge = Planet->SurgeAt(At);
+	const bool bHull = Kind == EPlanetCraftKind::Boat || Kind == EPlanetCraftKind::Submarine || Kind == EPlanetCraftKind::Hybrid;
+	// How deep it sits: as in Park, and half a metre of water under the floor for what was never meant to float.
+	const double Draft = Kind == EPlanetCraftKind::Boat ? 30.0 : Kind == EPlanetCraftKind::Submarine ? PlanetFleet::Afloat
+		: Kind == EPlanetCraftKind::Hybrid ? PlanetHandling::FloatDraft - Keel : 60.0 - Keel;
+	const double Stands = Ground + Keel + (Keel > 0.0 ? 5.0 : 0.0);
+	const double Altitude = Planet->AltitudeAt(At);
+	const bool bWater = Level > Ground + 30.0 && (bHull || FMath::Abs(Surge) > 50.0);
+	const double Sea = bWater ? Planet->SeaHeightAt(At) : Ground;
+	const bool bFloats = bWater && Sea - Draft > Stands;
+	// On dry ground nothing to do, unless the water has just left it in the air.
+	if (!bFloats && Altitude < Stands + 2.0) { MooredUp = 0.0; Ride = PlanetWaves::FRide(); return; }
+	const double Rest = bFloats ? Sea - Draft : Stands;
+	MooredUp = bFloats ? FMath::FInterpTo(MooredUp, (Rest - Altitude) * 3.0 + Ride.Step(Sea, Dt), Dt, 6.0) : FMath::Max(MooredUp - 980.0 * Dt, -600.0);
+	const FVector Up = Planet->UpAt(At);
+	FVector To = At + Up * FMath::Max(MooredUp * Dt, Stands - Altitude);
+	FVector Ahead = FVector::VectorPlaneProject(GetActorForwardVector(), Up).GetSafeNormal();
+	if (Ahead.IsNearlyZero()) return;
+	FQuat Stance = GetActorQuat();
+	if (bFloats)
+	{
+		// At anchor in the currents of every day; no anchor holds in a tsunami.
+		if (FMath::Abs(Surge) > 50.0) To += FVector::VectorPlaneProject(Planet->CurrentAt(At), Up).GetClampedToMaxSize(900.0) * (0.8 * Dt);
+		const FVector Side = FVector::CrossProduct(Up, Ahead);
+		const double Fore = (Planet->SeaHeightAt(At + Ahead * 220.0) - Planet->SeaHeightAt(At - Ahead * 220.0)) / 440.0;
+		const double Beam = (Planet->SeaHeightAt(At + Side * 110.0) - Planet->SeaHeightAt(At - Side * 110.0)) / 220.0;
+		const FQuat Lean = FRotationMatrix::MakeFromXZ(Ahead + Up * FMath::Clamp(Fore, -0.35, 0.35), Up - Side * FMath::Clamp(Beam, -0.35, 0.35)).ToQuat();
+		Stance = FMath::QInterpTo(Stance, Lean, Dt, 3.f);
+	}
+	SetActorLocationAndRotation(To, Stance, false, nullptr, ETeleportType::TeleportPhysics);
 }
 
 void APlanetCraft::SetDriven(bool bNewDriven)
 {
 	if (!bNewDriven) LeaveCosmic();
+	// Parked again, or left hanging in space: only Park moors it.
+	bMoored = false;
 	if (bNewDriven && bWrecked)
 	{
 		// Put right by whoever climbs back in.
@@ -622,6 +666,7 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	UpsetYaw *= Fade;
 	UpsetRoll *= Fade;
 	APlayerController* PC = Cast<APlayerController>(GetController());
+	if (!bDriven) TickMoored(Dt);
 	if (!bDriven || !PC || !Planet || !Body->IsSimulatingPhysics()) return;
 	Blow += PlanetWood::Jolt(Ordered / 100.0, Body->GetPhysicsLinearVelocity().Size() / 100.0, Dt);
 	ON_SCOPE_EXIT { Ordered = bCosmic ? 0.0 : Body->GetPhysicsLinearVelocity().Size(); };

@@ -130,6 +130,8 @@ private:
 	bool bUsed[Slots] = {};
 	FVector4 State = FVector4(0.0, 0.0, 0.0, 0.0);
 	FVector LipAt = FVector::ZeroVector;
+	/** How far a storm lifts the sea there, cm. */
+	double Tide = 0.0;
 	/** The drops thrown where a lip lands: one cloud, on the crest that breaks over the longest stretch. */
 	UPROPERTY(Transient)
 	TObjectPtr<class UNiagaraComponent> Spray;

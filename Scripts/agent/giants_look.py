@@ -1,6 +1,7 @@
 """The open sea and its rogue waves (R154): the swell by three heights of eye in ordinary weather then in a storm, then a giant called with
 planet.Giant, filmed from the side, from the front and by a drifting body; at last the cost of an image.
-Run: sh Scripts/agent/giants_look.sh -> pictures in Saved/Screenshots, Saved/giants_10000000.json. PARTS (calm,storm,giant,cost), HEIGHT (m)."""
+Run: sh Scripts/agent/giants_look.sh -> pictures in Saved/Screenshots, Saved/giants_10000000.json. PARTS (calm,storm,giant,cost), HEIGHT (m),
+VIEWS (side,front,body, or a craft: BOAT,SUBMARINE,HYBRID; CREW=0 leaves it empty)."""
 import math, os, statistics, sys
 import unreal
 sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
@@ -65,8 +66,19 @@ def scenario():
         giants = pawn.get_component_by_class(unreal.PlanetGiants)
         run('planet.Weather %s' % os.environ.get('WEATHER', '0'))
         for view in os.environ.get('VIEWS', 'side,front,body').split(','):
-            if view == 'body':
-                pc.set_view_target_with_blend(pawn, 0.0); yield 1.0
+            craft = {v.get_editor_property('kind').name: v for v in planet.get_vehicle_pawns() if v and isinstance(v, unreal.PlanetCraft)}.get(view)
+            if craft:
+                # Afloat, engine idle: does the hull stay with the water?
+                comp.exit_vehicle(); yield 4.0
+                here = pawn.get_actor_location()
+                level = here.z - planet.altitude_at(here) + planet.sea_height_at(here)
+                craft.set_actor_location(unreal.Vector(here.x + 900.0, here.y, level + 60.0), False, True)
+                craft.park(); yield 1.0
+                if os.environ.get('CREW', '1') == '1':
+                    comp.enter_vehicle(craft)
+                yield 8.0
+            if view == 'body' or craft:
+                pc.set_view_target_with_blend(craft or pawn, 0.0); yield 1.0
             run('planet.Giant %s' % os.environ.get('HEIGHT', '15'))
             left, next_shot, k, track = 26.0, 6.0, 0, []
             began = unreal.GameplayStatics.get_time_seconds(w)
@@ -80,11 +92,14 @@ def scenario():
                         look(foot + side * 9000.0 + way * 4500.0 + unreal.Vector(0, 0, 900.0), foot + side * 1500.0 + unreal.Vector(0, 0, 500.0))
                     elif view == 'front':
                         look(foot + way * 11000.0 + side * 2500.0 + unreal.Vector(0, 0, 700.0), foot + unreal.Vector(0, 0, 500.0))
+                    elif craft:
+                        here = craft.get_actor_location()
+                        look(here + side * 1800.0 + way * 1500.0 + unreal.Vector(0, 0, 500.0), here)
                     else:
                         here = pawn.get_actor_location()
                         level = here.z - planet.altitude_at(here) + planet.sea_height_at(here)
                         look(unreal.Vector(here.x, here.y, level + 180.0), crest)
-                    here = pawn.get_actor_location()
+                    here = (craft or pawn).get_actor_location()
                     track.append([round(since, 2), round(state.x), round(state.y, 2), round(state.w, 2), round(planet.sea_height_at(here)), round(planet.altitude_at(here))])
                 left -= unreal.GameplayStatics.get_world_delta_seconds(w)
                 if since > next_shot and k < 9:
