@@ -4,13 +4,13 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**246 / 322 tâches vérifiées.**
+**247 / 322 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 32 / 40 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
-| M2 | Déplacements (Apex, escalade, plongée) | 32 / 53 |
+| M2 | Déplacements (Apex, escalade, plongée) | 33 / 53 |
 | M3 | Véhicules, orbite et EVA | 13 / 15 |
 | M4 | Richesse des environnements | 77 / 83 |
 | M5 | Rendu photoréaliste | 13 / 18 |
@@ -126,8 +126,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T314 · Rouleaux de plage toujours vers la rive, retrait de l’eau en nappe mince sans rouleau — G7, A5
 - [x] T315 · Grandes vagues du large, rouleaux géants, vagues scélérates selon courants, relief et fosses — G29, A5
 - [x] T316 · Tsunamis et raz de marée rares, inondation d’une partie des terres — G29 (après T315)
-- [~] T317 · Neige et eau stables sur le personnage, les engins, les plantes et les rochers en mouvement — G18, G17 **[claude]**
-- [ ] T318 · Transitions : filmer et chiffrer ce qui apparaît d'un coup (sol, plantes, forêts lointaines, couleurs de biome, eau) à pied, en vol et en descente d'orbite — B10, A7
+- [x] T317 · Neige et eau stables sur le personnage, les engins, les plantes et les rochers en mouvement — G18, G17
+- [~] T318 · Transitions : filmer et chiffrer ce qui apparaît d'un coup (sol, plantes, forêts lointaines, couleurs de biome, eau) à pied, en vol et en descente d'orbite — B10, A7 **[claude]**
 - [ ] T319 · Transitions : finesse du sol en fondu continu selon la distance, sans palier de temps ni couture — B10, A7, E16 (après T318)
 - [ ] T320 · Transitions : plantes, forêts lointaines et biomes en fondu tramé, bandes larges et seuils d'aller et de retour écartés — B10, B9, A7 (après T318)
 - [ ] T321 · Transitions : préparer d'avance selon la vitesse et la direction, détail allégé en mouvement rapide, chargements jamais visibles — B10, E4, E3 (après T318)

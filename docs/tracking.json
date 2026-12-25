@@ -5042,23 +5042,24 @@
    "id": "T317",
    "milestone": "M2",
    "title": "Neige et eau stables sur le personnage, les engins, les plantes et les rochers en mouvement",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "G18",
     "G17"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T317.md : 8 engins, personnage, buggy en route, arbres au recentrage, rennes et mammouths filmés ; roues corrigées ; 217 essais ; 19,4 ms avec neige, 20,3 sans. Non vu : moto, vélo, hélices en route",
    "note": "",
-   "updated": "2026-12-26"
+   "updated": "2026-12-26",
+   "rev": "52837db0e407ebbfc4ac198523ad5b7b1482787e"
   },
   {
    "id": "T318",
    "milestone": "M2",
    "title": "Transitions : filmer et chiffrer ce qui apparaît d'un coup (sol, plantes, forêts lointaines, couleurs de biome, eau) à pied, en vol et en descente d'orbite",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "B10",
     "A7"
