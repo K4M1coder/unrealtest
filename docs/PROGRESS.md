@@ -25,9 +25,11 @@ T284 et T285 faites : manette Xbox et joysticks (`docs/preuves/T284.md`), à ess
 Windows du 25 à 8 h 28 avec tout cela (180 essais, deux scénarios réussis). T267 (sols des lunes et des volcans, pierres, matière des engins,
 `docs/preuves/T267.md`) vue en jeu, pas encore dans un paquet. La signature refonctionne.
 **Revue du titulaire du 25 à 9 h 45** (D185 à D198, T286 à T299, T060, T151) : caméras (T286), tenue spatiale (T289), nage (T288, T151)
-et montée à bord (T060) faites ; eau contre les solides (T292) presque : gerbes, coût et bande mouillée restent. **Relais du 25 à 13 h** : faits et vus en jeu, objets en main (T295 à T299), carte (T294),
+et montée à bord (T060) faites ; eau contre les solides (T292) faite. **Relais du 25 à 13 h** : faits et vus en jeu, objets en main (T295 à T299), carte (T294),
 vaisseau dans l'eau (T291), cabines (T290), nuages en volume (T287), rouleaux en relief (T293) ; 195 essais réussis, pas encore dans un paquet.
-**Suite** : fin de T292, revoir la montée dans le buggy (T060), la forêt (E2, 21 ms), puis un paquet Windows.
+**Demandes du 25 à 14 h** (D199 à D203) : pluie et neige qui disparaissent en se déplaçant (T302, d'abord : `Scripts/agent/rain_look.sh`), animaux simulés par Mass (T300, T301),
+rafales, orages et foudre (T303, T304, T281), feuilles (T305), parachute (T306). **Suite** aussi : forêt en « Équilibré » (18,5 à 19,4 ms ; « Fluide » tient
+16,5 ms). Les ombres par champ de distance n'y sont pour rien : 19,3 ms en demi-définition, 19,4 ms sans, 19,4 ms avec. Puis un paquet Windows.
 Cargo : l'import marche éditeur ouvert ; collision à ajouter, kits hors du dépôt (`docs/preuves/T283.md`). A1 redescendu à 2.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin. Une DEMANDE d'un autre agent passe avant
 notre créneau suivant (R119) : prendre les créneaux avec `Scripts/agent/slot.py`.

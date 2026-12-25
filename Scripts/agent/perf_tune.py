@@ -28,7 +28,7 @@ def scenario():
     run('planet.Weather %s' % os.environ.get('WEATHER', '0'))   # left free, a shower in the middle passes for the cost of a setting
     for sun in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.DirectionalLight):
         sun.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=-55.0, yaw=40.0), False)
-    yield 25.0
+    yield float(os.environ.get('WAIT', '25'))   # the governor of the plants needs a minute to settle
     rows = C.results['rows'] = {}
 
     def median():

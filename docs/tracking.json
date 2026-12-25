@@ -4743,6 +4743,119 @@
    "note": "",
    "updated": "2026-12-25",
    "rev": "5ec78114c4a07446face23ad59c8f3d69972518d"
+  },
+  {
+   "id": "T300",
+   "milestone": "M4",
+   "title": "Animaux simulés par Mass : conduites par espèce, voisins, joueur et prédateurs, calcul selon la distance",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G27",
+    "G13",
+    "G14",
+    "G12"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T301",
+   "milestone": "M4",
+   "title": "Tailles de groupe de l'individu à plusieurs centaines, jeunes et adultes, allures et poses (paître, se coucher, guetter)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G27",
+    "G13"
+   ],
+   "depends": [
+    "T300"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T302",
+   "milestone": "M4",
+   "title": "Pluie et neige visibles en se déplaçant : traits dans le sens du mouvement, couches lointaines",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G28",
+    "G10"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T303",
+   "milestone": "M4",
+   "title": "Rafales et tempêtes : vent variable selon la météo, arbres, mer, pluie couchée",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G28",
+    "B5"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T304",
+   "milestone": "M4",
+   "title": "Orage : éclairs, tonnerre retardé, foudre qui frappe le sol et les arbres, au plus trois éclairs par seconde",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G28",
+    "G25"
+   ],
+   "depends": [
+    "T303"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T305",
+   "milestone": "M4",
+   "title": "Feuilles qui tombent et volent dans les rafales",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G28",
+    "B8"
+   ],
+   "depends": [
+    "T303"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T306",
+   "milestone": "M4",
+   "title": "Parachute : ouverture et rangement à volonté, même en pleine chute, freinage, pilotage, vent, atterrissage",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C19",
+    "C12"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
   }
  ],
  "criteria": [
@@ -4997,6 +5110,12 @@
    "text": "Feu de camp allumé avec du bois ramassé, et lampe torche à la main ; lumière, chaleur et effet de la pluie crédibles",
    "score": 2,
    "proof": "docs/preuves/T298.md ; chaleur pas filmée"
+  },
+  {
+   "id": "C19",
+   "text": "Parachute déployé et rangé à volonté, même en pleine chute : ouverture, freinage, pilotage, vent, atterrissage et voile crédibles",
+   "score": 0,
+   "proof": ""
   },
   {
    "id": "D1",
@@ -5391,6 +5510,18 @@
   {
    "id": "G26",
    "text": "Biomes déclinés par type de monde (lunes, autres planètes du système, autres systèmes et galaxies) : relief, sol, ciel, nuages, faune et flore propres à chacun, au-delà du modèle terrestre",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G27",
+   "text": "Groupes d’animaux vivants : chaque espèce a sa conduite (paître, se reposer, voyager, guetter, fuir, chasser), de l’individu seul à plusieurs centaines, à coût borné",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "G28",
+   "text": "Vent en rafales, orages et tempêtes : éclairs, tonnerre, foudre qui frappe le sol, pluie et neige visibles aussi en se déplaçant, feuilles arrachées par le vent",
    "score": 0,
    "proof": ""
   },

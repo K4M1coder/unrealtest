@@ -14,7 +14,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 - Le vaisseau entre dans la mer, navigue dessous, flotte et en ressort.
 - Pour monter dans un engin, le personnage marche jusqu'à la portière, enjambe et s'assoit ; il en redescend de la même façon.
 - Deux nages : la brasse, tranquille, et le crawl quand on nage vite. Bras et jambes suivent un geste continu.
-- L'eau écume autour des rochers et des coques, et leur renvoie des vaguelettes.
+- L'eau écume autour des rochers et des coques, y jette des gerbes, leur renvoie des vaguelettes et mouille la pierre jusqu'à la hauteur des vagues.
 - La combinaison spatiale se choisit parmi les tenues.
 - Lunes au sol gris et criblé, mondes volcaniques couverts de scories, pierres au relief de vraie roche.
 - Engins et cabine en cuir grainé, métal brossé, plastique et vernis, avec une fine poussière.
@@ -69,6 +69,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   les jetons GitLab sont reconnus ; `finish` ne lance la vérification qu’une fois.
 
 ### Corrigé
+- Le jeu ne se ferme plus parfois en arrivant sur une plage (vague de numéro négatif dans les premières secondes).
 - Une manette posée sur son stick ne fait plus basculer le regard ni piquer le vaisseau.
 - Les grands troupeaux ne ralentissent plus l'image.
 - Les flocons ne laissent plus de traînée.

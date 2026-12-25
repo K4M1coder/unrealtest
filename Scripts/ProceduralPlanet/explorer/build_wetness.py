@@ -13,12 +13,20 @@ TAG = 'PlanetWetness'
 PLACE_SLOT = 8
 
 SNOW = open('h:/ue5.8/CodexMCPTest/Scripts/ProceduralPlanet/explorer/snow.hlsl', encoding='utf-8').read()
-WATER = SNOW + 'float water = Forced >= 0.0 ? saturate(Forced) : saturate(Place + Soak);\n'
+WATER = SNOW + 'float water = Forced >= 0.0 ? saturate(Forced) : saturate(Place + Soak);\n' + '''
+// What the sea wets at its edge (T292): SeaLine holds its height in the world, half the curve of the planet, the reach of the crests, on or off.
+float3 seaAt = LWCToFloat(GetWorldPosition(Parameters));
+float3 seaRel = GetTranslatedWorldPosition(Parameters) - ResolvedView.TranslatedWorldCameraOrigin;
+float seaOver = seaAt.z + dot(seaRel.xy, seaRel.xy) * SeaLine.y - SeaLine.x;
+float seaTop = max(SeaLine.z, 1.0) * (0.7 + 0.6 * SnowLaw.Value(seaAt / 38.0));
+float sea = SeaLine.w * (1.0 - smoothstep(0.6, 1.0, seaOver / seaTop)) * smoothstep(-25.0, 0.0, seaOver);
+water = max(water, 0.95 * sea);
+'''
 
 COLOUR = WATER + """
 float3 colour = Original.rgb;
 float parched = 1.0 - smoothstep(0.02, 0.1, water);
-if (Place > 1.5) return Original.rgb;   // under the sea (ProceduralPlanet.cpp): neither wet nor snowed on
+if (Place > 1.5) return Original.rgb * (1.0 - 0.4 * sea);   // under the sea (ProceduralPlanet.cpp): neither wet nor snowed on
 colour = lerp(colour, dot(colour, float3(0.3, 0.59, 0.11)) * float3(1.7, 1.3, 0.65), parched * 0.8);
 colour *= 1.0 - saturate((water - 0.2) / 0.65) * 0.4;
 // Snow rests on what faces the sky; blades and leaf cards keep a dusting.
@@ -30,7 +38,7 @@ return lerp(colour, float3(0.74, 0.76, 0.80), cover);
 """
 
 ROUGHNESS = WATER + """
-if (Place > 1.5) return Original;
+if (Place > 1.5) return lerp(Original, min(Original, 0.35), sea);
 float rough = lerp(Original, min(Original, 0.42), smoothstep(0.4, 0.85, water));
 float depth;
 return lerp(rough, 0.6, SnowLaw.Mask(SnowCover, Normal.z, 0.0, LWCToFloat(GetWorldPosition(Parameters)), depth));
@@ -71,7 +79,23 @@ def weathered(material, code, kind, source, output, row):
     assert MEL.connect_material_expressions(source, output, result, 'Original'), material.get_name()
     for name, expression in wired.items():
         assert MEL.connect_material_expressions(expression, '', result, name), (material.get_name(), name)
+    sea_line(material, result, row)
     return result
+
+
+def sea_line(material, result, row):
+    """One more pin, for the nodes laid before T292 as for the new ones."""
+    pins = list(result.get_editor_property('inputs'))
+    if 'SeaLine' in [str(p.get_editor_property('input_name')) for p in pins]:
+        return
+    pin = unreal.CustomInput()
+    pin.set_editor_property('input_name', 'SeaLine')
+    result.set_editor_property('inputs', pins + [pin])
+    line = node(material, unreal.MaterialExpressionCollectionParameter, 900, 2150 + row * 800,
+                collection=unreal.load_asset(FOLDER + '/MPC_PlanetWind'), parameter_name='SeaLine')
+    assert MEL.connect_material_expressions(line, '', result, 'SeaLine'), material.get_name()
+    wired = MEL.get_inputs_for_material_expression(material, result)
+    assert len(wired) == len(pins) + 1 and all(wired), (material.get_name(), 'a pin came loose')
 
 
 def ours(expression):
@@ -97,6 +121,7 @@ def direct(material):
         output = str(MEL.get_material_property_input_node_output_name(material, pin)) if source else ''
         if ours(source):
             source.set_editor_property('code', code)
+            sea_line(material, source, row)
             continue
         if not source:
             if fallback is None:
@@ -115,6 +140,7 @@ def layered(material):
             if expression.get_outer() == material and ours(expression):
                 is_colour = 'colour' in expression.get_editor_property('code')
                 expression.set_editor_property('code', COLOUR if is_colour else ROUGHNESS)
+                sea_line(material, expression, 0)
         return
     output = str(MEL.get_material_property_input_node_output_name(material, pin))
     split = node(material, unreal.MaterialExpressionBreakMaterialAttributes, 1100, 1400)
@@ -134,7 +160,19 @@ def layered(material):
 
 def main():
     assert not unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_game_world(), 'stop play first'
+    mpc = unreal.load_asset(FOLDER + '/MPC_PlanetWind')
+    vectors = list(mpc.get_editor_property('vector_parameters'))
+    if 'SeaLine' not in [str(p.get_editor_property('parameter_name')) for p in vectors]:
+        line = unreal.CollectionVectorParameter()
+        line.set_editor_property('parameter_name', 'SeaLine')
+        line.set_editor_property('default_value', unreal.LinearColor(0, 0, 1, 0))
+        mpc.set_editor_property('vector_parameters', vectors + [line])
+        assert unreal.EditorAssetLibrary.save_loaded_asset(mpc, False), 'collection not saved'
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
+    if not any(isinstance(a, unreal.ProceduralPlanet) for a in actors):
+        # From the command line no map is open.
+        assert unreal.EditorLoadingAndSavingUtils.load_map('/Game/ProceduralPlanet/PlanetExplorer'), 'map'
+        actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
     planet = next(a for a in actors if isinstance(a, unreal.ProceduralPlanet))
     masters = set()
     for species in planet.get_editor_property('species'):

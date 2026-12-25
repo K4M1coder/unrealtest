@@ -1,5 +1,6 @@
 """Build the planet terrain, ocean, river and mark materials."""
 from pathlib import Path
+import os
 import runpy
 import unreal
 
@@ -419,8 +420,13 @@ return out_ * ((0.4 + 1.1 * busy) * k * cos(d * k - Time * 6.5) * exp(-d / 75.0)
 
 def solids(material, world, eye, up, planet, busy):
     """The water around what stands in it: its slope in the space of the mesh, and the node whose Foam output to read."""
-    near = node(material, unreal.MaterialExpressionDistanceToNearestSurface, -1250, 2300)
-    slant = node(material, unreal.MaterialExpressionDistanceFieldGradient, -1250, 2380)
+    if os.environ.get('NO_SOLIDS'):
+        # Only to measure what the distance field costs: never saved in the repository.
+        near = node(material, unreal.MaterialExpressionConstant, -1250, 2300, r=1.0e4)
+        slant = node(material, unreal.MaterialExpressionConstant3Vector, -1250, 2380)
+    else:
+        near = node(material, unreal.MaterialExpressionDistanceToNearestSurface, -1250, 2300)
+        slant = node(material, unreal.MaterialExpressionDistanceFieldGradient, -1250, 2380)
     clock = node(material, unreal.MaterialExpressionTime, -1250, 2460)
     shader = custom(material, SOLID, ['World', 'Eye', 'Up', 'P', 'Near', 'Slant', 'Time', 'Busy'], [('Foam', unreal.CustomMaterialOutputType.CMOT_FLOAT1)], -1000, 2300)
     for pin, source in (('World', world), ('Eye', eye), ('Up', up), ('P', planet), ('Near', near), ('Slant', slant), ('Time', clock), ('Busy', busy)):

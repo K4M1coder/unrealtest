@@ -73,6 +73,17 @@ def scenario():
             find = lambda: planet.surface_point(d, 0)
             reach = max(260.0, size * 2.2)
             yield from film(name, find, [(V(reach, reach * 0.3, 0), reach * 0.55)])
+        if os.environ.get('COST') and found:
+            # A view full of shallow water: compare with the materials built with NO_SOLIDS=1.
+            d, size = found[0][2], found[0][3]
+            at = planet.surface_point(d, 0)
+            look(at, at + V(size * 3.0, size * 1.2, size * 1.6))
+            yield 6.0
+            for _ in range(3):
+                began = unreal.GameplayStatics.get_real_time_seconds(w)
+                for _ in range(300): yield 0.0
+                rows.append({'ms': round((unreal.GameplayStatics.get_real_time_seconds(w) - began) / 0.3, 2)})
+            continue
         drift = pawn.get_component_by_class(unreal.PlanetDrift)
         if drift and found:
             # The spray is thrown when the water climbs: watched for a while, a picture at each burst.

@@ -192,4 +192,6 @@ la position devra être découpée avant que les deux plus fines octaves restent
   et de quelques dizaines quand la vague monte, et vaguelettes qui repartent de lui.
 - `UPlanetDrift::Break` suit les cinq rochers les plus présents à l'image ; la vitesse de montée de l'eau (`PlanetDrift::Force`, de 18 à 80 cm/s)
   donne la force de la gerbe, une par vague au plus.
+- Ligne mouillée : `SeaLine` (hauteur de la mer dans le monde, courbure, portée) assombrit et lustre roches, bois et plantes du bord.
+- Coût du champ de distance dans l'eau : non mesurable (moins de 0,3 ms).
 - Limite : un objet absent du champ de distance (végétation, personnage) n'a pas de liseré ; le sillage et les ondes s'en chargent (`PlanetRipples`).

@@ -212,3 +212,8 @@ cela demande une relecture (T139).
 | D196 | 142 | ajout | Une canne à pêche, un arc et une hache, pour pêcher, chasser et couper du bois | R146 | C17, T295, T296, T297 |
 | D197 | 142 | ajout | Pouvoir faire du feu et sortir une lampe torche | R147 | C18, T298, T299 |
 | D198 | 143 | méthode | Utiliser l’étude « Échelle cosmique » comme référence quand elle peut servir | R131 | G21, G25, T276, T277, T279 |
+| D199 | 144 | correction | Mouvements des troupeaux pas réalistes : chaque espèce se comporte autrement ; outils de foule et de grands groupes d’Unreal ; groupes de l’individu à plusieurs centaines, économes en ressources | R148 | G27, T300, T301 |
+| D200 | 145 | correction | En se déplaçant, on ne voit parfois plus la pluie ni la neige | R149 | G28, T302 |
+| D201 | 145 | ajout | Plus de rafales de vent, des éclairs et des tempêtes, avec la foudre qui peut tomber au sol | R150 | G28, T303, T304, T281 |
+| D202 | 145 | ajout | Des feuilles qui tombent, « etc. » : ce que le vent emporte | R151 | G28, B8, T305 |
+| D203 | 146 | ajout | Un parachute que l’on déploie et range à volonté, même en pleine chute | R152 | C19, T306 |

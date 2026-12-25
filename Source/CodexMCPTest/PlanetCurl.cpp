@@ -1,4 +1,6 @@
 #include "PlanetCurl.h"
+#include "NiagaraComponent.h"
+#include "PlanetDrift.h"
 #include "PlanetHydrology.h"
 #include "PlanetWaves.h"
 #include "ProceduralPlanet.h"
@@ -33,7 +35,7 @@ double PlanetCurl::Share(double DepthCm, double HsCm, double Xi)
 {
 	const double Broken = BreakDepth(HsCm);
 	return FMath::SmoothStep(Small, Full, HsCm) * (1.0 - FMath::SmoothStep(1.25 * Broken, 1.5 * Broken, DepthCm))
-		* FMath::SmoothStep(12.0, 30.0, DepthCm) * (1.0 - FMath::SmoothStep(3.3, 4.5, Xi));
+		* FMath::SmoothStep(18.0, 50.0, DepthCm) * (1.0 - FMath::SmoothStep(3.3, 4.5, Xi));
 }
 
 double PlanetCurl::Age(double DepthCm, double Slope, double HsCm, double HeightCm)
@@ -48,6 +50,17 @@ double PlanetCurl::Throw(double Xi)
 	return FMath::Lerp(0.45, 1.25, FMath::SmoothStep(0.3, 0.8, Xi));
 }
 
+double PlanetCurl::Handed(double Skin)
+{
+	return FMath::SmoothStep(0.5, 1.0, Skin);
+}
+
+int32 PlanetCurl::Slot(double Number, int32 Slots)
+{
+	const int32 Rest = int32(FMath::Fmod(Number, double(Slots)));
+	return Rest < 0 ? Rest + Slots : Rest;
+}
+
 double PlanetCurl::Room(double Past, double Crest)
 {
 	if (Past < -2.0 * Crest) return 0.0;
@@ -57,12 +70,13 @@ double PlanetCurl::Room(double Past, double Crest)
 void PlanetCurl::Section(const FWave& Wave, TArrayView<FVector2D> Out, TArrayView<float> White)
 {
 	const double H = Wave.Crest - Wave.Trough, Low = Wave.Trough - 0.04 * H;
-	const double Steep = FMath::SmoothStep(-2.5, 0.0, Wave.Age);
+	const double Steep = Wave.Whole * FMath::SmoothStep(-2.5, 0.0, Wave.Age);
 	const double Flown = FMath::Clamp(Wave.Age, 0.0, 1.0);
-	const double Froth = FMath::SmoothStep(1.0, 1.9, Wave.Age);
-	const double Open = FMath::SmoothStep(0.0, 0.45, Flown);
+	// Where the skin gives way to the ocean, both the lip and the roll sink back into a plain wave.
+	const double Spent = FMath::SmoothStep(1.0, 1.9, Wave.Age), Froth = Wave.Whole * Spent;
+	const double Open = Wave.Whole * FMath::SmoothStep(0.0, 0.45, Flown) * (1.0 - Spent);
 	// The tip flies level from the crest and falls to the trough.
-	const FVector2D Tip(Wave.Throw * (1.0 + 0.18 * Wave.Rough) * H * Flown, Wave.Crest - H * Flown * Flown);
+	const FVector2D Tip(Wave.Throw * (1.0 + 0.35 * Wave.Rough) * H * Flown, Wave.Crest - H * Flown * Flown);
 	const double Width = FMath::Lerp(Wave.Front, 0.9 * H, Steep);
 	const double Foot = FMath::Max(Width, Tip.X + 0.3 * H);
 	const FVector2D Root(0.12 * Tip.X, Wave.Crest - 0.17 * H);
@@ -98,7 +112,7 @@ void PlanetCurl::Section(const FWave& Wave, TArrayView<FVector2D> Out, TArrayVie
 		// Landed: a roll of froth, blunt and uneven, pushed by the wave.
 		const double Turn = Way * UE_DOUBLE_HALF_PI;
 		const double Lump = 1.0 + 0.10 * FMath::Sin(9.0 * Way + 5.0 * Wave.Rough) * FMath::Sin(UE_DOUBLE_PI * Way);
-		const FVector2D Roll(FMath::Max((0.95 + 0.35 * Wave.Rough) * H, 20.0) * FMath::Sin(Turn) * Lump, Low + (Wave.Crest - Low) * FMath::Pow(FMath::Cos(Turn), 0.8) * Lump * (1.0 + 0.12 * Wave.Rough));
+		const FVector2D Roll(FMath::Max((0.95 + 0.45 * Wave.Rough) * H, 6.0) * FMath::Sin(Turn) * Lump, Low + (Wave.Crest - Low) * FMath::Pow(FMath::Cos(Turn), 0.8) * Lump * (1.0 + 0.12 * Wave.Rough));
 		Out[i] = FMath::Lerp(FMath::Lerp(Plain, Curl, Open), Roll, Froth);
 		const double Edge = i < Lip ? double(i + 1) / Lip : FMath::Max(0.0, 1.0 - (i - Lip) / 4.0);
 		const double Torn = Open * (0.25 + 0.75 * Flown) * Edge * Edge;
@@ -189,6 +203,7 @@ void UPlanetCurl::Fold()
 {
 	State = FVector4(0.0, 0.0, 0.0, 0.0);
 	LipAt = FVector::ZeroVector;
+	if (Spray) UPlanetDrift::Set(Spray, PlanetDrift::FLook(), FVector::ZeroVector);
 	if (!Mesh || !Now.bReady) return;
 	Tell(0.0);
 	for (int32 i = 0; i < Slots; ++i)
@@ -236,9 +251,11 @@ void UPlanetCurl::Finish(double Radius)
 			Of.Rise = float(50.0 * PlanetSurf::HeightAtDepth(HsM, D / 100.0) * FMath::SmoothStep(PlanetSurf::MinRoller, 1.4 * PlanetSurf::MinRoller, HsM));
 			Of.Broken = float(FMath::Clamp((HsM * FMath::Pow(15.0 / FMath::Max(D / 100.0, 0.05), 0.25) / FMath::Max(0.0078 * D, 0.001) - 0.9) * 4.0, 0.0, 1.0) * (1.0 - FMath::SmoothStep(3.3, 4.5, Xi)));
 			Of.Keep = Keep[i] * float(1.0 - FMath::SmoothStep(0.72 * Reach, 0.98 * Reach, FMath::Sqrt(Side * Side + Far * Far)));
-			Of.Skin = float(Share(D, Of.At.Hs, Xi) * FMath::SmoothStep(0.75, 1.0, double(Of.Keep)));
+			// A wave lower than a forearm has no lip nor roll to show: a straight bar of white was all one saw of it.
+			Of.Skin = float(Share(D, Of.At.Hs, Xi) * FMath::SmoothStep(0.75, 1.0, double(Of.Keep)) * FMath::SmoothStep(10.0, 22.0, double(Of.Rise)));
 			Picture[i] = FVector4f(Of.Phase, Of.Rise, Of.Skew, Of.Keep);
-			Picture[Rows * Steps + i] = FVector4f(Of.Skin, Of.Broken, 0.f, 0.f);
+			// The ocean only makes room once the skin has risen through it, still of the same shape (Handed).
+			Picture[Rows * Steps + i] = FVector4f(float(Handed(Of.Skin)), Of.Broken, 0.f, 0.f);
 		}
 	}
 	UTextureRenderTarget2D* Target = LoadObject<UTextureRenderTarget2D>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/RT_PlanetSurf.RT_PlanetSurf"));
@@ -339,13 +356,14 @@ void UPlanetCurl::Build(AProceduralPlanet& Planet, double Time)
 			const double A = (Row[s].Phase - Row[s].Crest) / UE_DOUBLE_TWO_PI + Shift, B = (Row[s + 1].Phase - Row[s + 1].Crest) / UE_DOUBLE_TWO_PI + Shift;
 			const double N = FMath::FloorToDouble(B);
 			if (B <= A || B - A > 0.8 || N <= A) continue;
-			FCrest& C = Crests[int32(FMath::Fmod(N, double(Slots))) * Rows + r];
+			FCrest& C = Crests[Slot(N, Slots) * Rows + r];
 			if (!C.bIs) C = FCrest{ s + (N - A) / (B - A), true };
 		}
 	}
 	State = FVector4(0.0, 0.0, 0.0, 0.0);
 	LipAt = FVector::ZeroVector;
 	double Highest = -1.0;
+	Landing = FLanding();
 	TArray<FVector> Places, Normals;
 	TArray<FVector2D> UV0, UV1, UV2, UV3;
 	TArray<FColor> Colors;
@@ -354,6 +372,7 @@ void UPlanetCurl::Build(AProceduralPlanet& Planet, double Time)
 	{
 		FCrest* Line = &Crests[Slot * Rows];
 		int32 First = -1;
+		FLanding Fell;
 		Places.SetNum(Rows * Points);
 		Colors.SetNum(Rows * Points);
 		UV0.SetNumZeroed(Rows * Points), UV1.SetNumZeroed(Rows * Points), UV2.SetNumZeroed(Rows * Points), UV3.SetNumZeroed(Rows * Points);
@@ -387,9 +406,9 @@ void UPlanetCurl::Build(AProceduralPlanet& Planet, double Time)
 			const double Hs = Mid(At, [](const FSample& P) { return P.At.Hs; }), K = Mid(At, [](const FSample& P) { return double(P.K); });
 			const double Rise = Group * Mid(At, [](const FSample& P) { return double(P.Rise); }), Peak = Mid(At, [](const FSample& P) { return double(P.Crest); });
 			const double Xi = PlanetSurf::Iribarren(Slope, Hs / 100.0, PlanetSurf::DeepLength(Now.Period));
-			const double Whole = Mid(At, [](const FSample& P) { return double(P.Skin); });
+			const double Skin = Mid(At, [](const FSample& P) { return double(P.Skin); }), Whole = Handed(Skin);
 			// The ocean draws the others whole.
-			if (Whole <= 0.0 || Rise < 1.0) { Skip(); continue; }
+			if (Skin <= 0.0 || Rise < 1.0) { Skip(); continue; }
 			const FVector Side = Now.Along * ((r - (Rows - 1) / 2) * RowGap);
 			auto Place = [&](double Out_, double Up)
 			{
@@ -401,21 +420,21 @@ void UPlanetCurl::Build(AProceduralPlanet& Planet, double Time)
 			const double Sea = PlanetWaves::Height(Here, Time, Depth, Mid(At, [](const FSample& P) { return P.At.Exposure; }));
 			FWave Wave;
 			// The mesh of the ocean clips the crests; the skin gives them back their height.
-			Wave.Crest = Rise * 1.08;
+			Wave.Crest = Rise * (1.0 + 0.08 * Whole);
 			Wave.Trough = -Rise;
 			Wave.Front = 2.0 * Peak / K;
-			Wave.Rough = 0.6 * CurlNoise(Here, 330.0) + 0.4 * CurlNoise(Here, 900.0);
+			Wave.Rough = 0.4 * CurlNoise(Here, 190.0) + 0.35 * CurlNoise(Here, 420.0) + 0.25 * CurlNoise(Here, 900.0);
 			// No wave breaks everywhere at once: the lip runs along the crest.
 			Wave.Age = Age(Depth, Slope, Hs * Group, 2.0 * Rise) + 1.3 * CurlNoise(Here, 1500.0) + 0.25 * Wave.Rough;
-			Wave.Age = FMath::Lerp(-3.0, Wave.Age, Whole);
+			Wave.Whole = Whole;
 			// Where the skin ends it goes under the sea, which is whole again there.
 			const auto Ended = [&](int32 To) { return To < 0 || To >= Rows || !Line[To].bIs || FMath::Abs(Line[To].Where - At) * StepGap > 700.0; };
-			const double Sunk = Ended(r - 1) || Ended(r + 1) ? 25.0 : 10.0 * (1.0 - FMath::SmoothStep(0.0, 0.3, Whole));
+			const double Sunk = Ended(r - 1) || Ended(r + 1) ? 25.0 : FMath::Max(12.0, 0.4 * Rise) * (1.0 - FMath::SmoothStep(0.0, 0.5, Skin));
 			Wave.Throw = Throw(Xi);
 			FVector2D Front[Lip + Face];
 			float Foam[Lip + Face];
 			Section(Wave, Front, Foam);
-			const double Froth = FMath::SmoothStep(0.8, 1.9, Wave.Age);
+			const double Froth = Whole * FMath::SmoothStep(0.8, 1.9, Wave.Age);
 			const double Length = UE_DOUBLE_TWO_PI / K;
 			// Each point is the water of its place, as a vertex of the ocean (M_PlanetCurl reads the same).
 			auto Water = [&](int32 i, double Where, float Foamy)
@@ -448,7 +467,7 @@ void UPlanetCurl::Build(AProceduralPlanet& Planet, double Time)
 				Out[Back + i] = Place(Far - Front[i].X, Sea + Front[i].Y - Sunk);
 				Water(Back + i, At - Front[i].X / StepGap, Foam[i]);
 			}
-			if (Wave.Age > 0.1 && Wave.Age < 1.0)
+			if (Whole > 0.5 && Wave.Age > 0.1 && Wave.Age < 1.0)
 			{
 				State.Y += 1.0;
 				if (2.0 * Rise * FMath::Sin(UE_DOUBLE_PI * Wave.Age) > Highest)
@@ -458,6 +477,13 @@ void UPlanetCurl::Build(AProceduralPlanet& Planet, double Time)
 				}
 			}
 			else if (Wave.Age >= 1.0) State.Z += 1.0;
+			if (Whole > 0.5 && Wave.Age > 0.85 && Wave.Age < 1.5 && Rise > 12.0)
+			{
+				if (Fell.Count++ == 0) Fell.First = r;
+				Fell.Last = r;
+				Fell.Sum += Out[Back + Lip - 1];
+				Fell.High = FMath::Max(Fell.High, 2.0 * Rise);
+			}
 			if (First < 0)
 			{
 				First = r;
@@ -471,6 +497,7 @@ void UPlanetCurl::Build(AProceduralPlanet& Planet, double Time)
 			continue;
 		}
 		State.X += 1.0;
+		if (Fell.Count > Landing.Count) Landing = Fell;
 		Normals.SetNum(Rows * Points);
 		for (int32 r = 0; r < Rows; ++r)
 		{
@@ -501,6 +528,27 @@ void UPlanetCurl::Build(AProceduralPlanet& Planet, double Time)
 	}
 }
 
+void UPlanetCurl::Splash(AProceduralPlanet& Planet, double Time)
+{
+	PlanetDrift::FLook Look;
+	if (Landing.Count > 1)
+	{
+		// A wave of a metre and a half throws its drops as high as itself.
+		Look = PlanetDrift::Burst(FMath::Clamp(Landing.High / 150.0, 0.15, 1.0), 100.0);
+		const double Wide = (Landing.Last - Landing.First + 1) * RowGap;
+		Look.Rate *= float(FMath::Min(Landing.Count * RowGap / 200.0, 12.0));
+		Look.Box = FVector(70.0, Wide, 10.0);
+		if (!Spray) Spray = UPlanetDrift::MakeCloud(*GetOwner());
+	}
+	if (!Spray) return;
+	if (Landing.Count > 1)
+	{
+		const FVector At = Mesh->GetComponentTransform().TransformPosition(Landing.Sum / Landing.Count) + Planet.UpAt(Mesh->GetComponentLocation()) * 15.0;
+		Spray->SetWorldLocationAndRotation(At, FRotator(0.0, Planet.GetActorQuat().RotateVector(Now.Sea).Rotation().Yaw, 0.0));
+	}
+	UPlanetDrift::Set(Spray, Look, PlanetWaves::Wind(Time));
+}
+
 void UPlanetCurl::Show(AProceduralPlanet& Planet, const FVector& Shore, const FVector& Sea, bool bOn)
 {
 	if (Mesh && Mesh->GetOwner() != &Planet) Mesh = nullptr;
@@ -518,7 +566,11 @@ void UPlanetCurl::Show(AProceduralPlanet& Planet, const FVector& Shore, const FV
 		Mesh->SetCustomPrimitiveDataFloat(3, float(Planet.GetShape().Radius));
 	}
 	Survey(Planet, Shore, Sea, Time);
-	if (Now.bReady) Build(Planet, Time);
+	if (Now.bReady)
+	{
+		Build(Planet, Time);
+		Splash(Planet, Time);
+	}
 	Planet.NearSurf = this;
 	State.W = (FPlatformTime::Seconds() - Began) * 1000.0;
 }

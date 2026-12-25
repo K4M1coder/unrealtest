@@ -55,6 +55,7 @@ namespace PlanetCurl
 		double Front = 500.0;                  // from the crest to the trough on the plain roller, cm
 		double Age = 0.0, Throw = 1.0;
 		double Rough = 0.0;                    // -1 to 1: no two stretches alike
+		double Whole = 1.0;                    // 0: a plain wave, as the ocean draws it
 	};
 	/** The front of the section: X to the shore from the crest, Y up, cm; how white each point is. */
 	CODEXMCPTEST_API void Section(const FWave& Wave, TArrayView<FVector2D> Out, TArrayView<float> White);
@@ -64,6 +65,11 @@ namespace PlanetCurl
 	CODEXMCPTEST_API void Travel(TConstArrayView<float> Depth, int32 Rows, int32 Steps, double StepCm, double Period, TArrayView<float> Phase, TArrayView<float> Keep);
 	/** How much the ocean lowers itself towards the trough under a skin, at a phase past the crest (radians, more is further out). */
 	CODEXMCPTEST_API double Room(double Past, double Crest);
+	/** From the ocean to the skin and back: below a half the skin only rises through the sea, a plain wave like it; then the sea lowers itself
+	 *  as the lip and the roll take shape. */
+	CODEXMCPTEST_API double Handed(double Skin);
+	/** Which of the skins draws the crest of this number, below zero in the first seconds of a game. */
+	CODEXMCPTEST_API int32 Slot(double Number, int32 Slots);
 }
 
 /** Skins of the crests on the nearest shore. */
@@ -122,6 +128,12 @@ private:
 	bool bUsed[Slots] = {};
 	FVector4 State = FVector4(0.0, 0.0, 0.0, 0.0);
 	FVector LipAt = FVector::ZeroVector;
+	/** The drops thrown where a lip lands: one cloud, on the crest that breaks over the longest stretch. */
+	UPROPERTY(Transient)
+	TObjectPtr<class UNiagaraComponent> Spray;
+	struct FLanding { FVector Sum = FVector::ZeroVector; int32 Count = 0, First = 0, Last = 0; double High = 0.0; };
+	FLanding Landing;
+	void Splash(class AProceduralPlanet& Planet, double Time);
 
 	void Survey(class AProceduralPlanet& Planet, const FVector& Shore, const FVector& Sea, double Time);
 	void Build(class AProceduralPlanet& Planet, double Time);

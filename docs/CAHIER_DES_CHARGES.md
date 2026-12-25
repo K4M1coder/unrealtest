@@ -140,6 +140,11 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R145 | Monter et descendre d’un véhicule se fait par des pas et des gestes calculés jusqu’à la portière ou au siège, sans glissement | D9 |
 | R146 | Hache, arc et canne à pêche se tiennent en main et servent à couper du bois, chasser et pêcher | C17 |
 | R147 | On peut allumer un feu et sortir une lampe torche | C18 |
+| R148 | Les animaux sont simulés avec l’outil de foule du moteur (Mass) : conduite propre à chaque espèce, réactions aux voisins, au joueur et aux prédateurs, groupes d’un à plusieurs centaines d’individus, calcul réduit avec la distance | G27 |
+| R149 | La pluie et la neige restent visibles à toute allure, à pied comme en véhicule | G28 |
+| R150 | Le vent a des rafales ; des orages et des tempêtes passent, avec éclairs, tonnerre retardé par la distance et foudre qui frappe le sol ; trois éclairs par seconde au plus | G28 |
+| R151 | Des feuilles tombent des arbres et le vent les emporte, plus nombreuses en rafale | G28, B8 |
+| R152 | Un parachute se déploie et se range à tout moment, même en pleine chute : freinage progressif, pilotage, effet du vent, atterrissage debout ; il ne sert à rien sans air | C19 |
 | R129 | Le vivant est présent et varié dans tous les biomes, sur terre, dans l'eau et dans l'air : chaque espèce vit selon sa nature (troupeau, banc, nuée, couple ou solitaire) et se déplace comme telle ; des insectes partout où le climat le permet | G12, G13, G14 |
 | R128 | Le bois ne frémit jamais comme une feuille : troncs, écorces et souches gardent leur forme sous le vent et la pluie ; un arbre debout se balance d'un bloc, un tronc couché ne bouge pas | A7, B4 |
 | R127 | Les flocons tombent lentement et suivent le vent sans filer ni laisser de traînée, quelle que soit la durée de la partie | A7, G10 |

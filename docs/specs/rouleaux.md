@@ -68,3 +68,8 @@ Simulation de fluide, ressac le long des parois, embruns en particules (à voir 
 
 ## Question au titulaire
 Le déferlement doit-il bousculer le nageur et les bateaux, ou rester un décor qui les soulève ?
+
+## Passage de relais (25 décembre)
+
+La nappe traverse d'abord la mer avec la même forme qu'elle, puis la mer se creuse pendant que la lèvre se forme (`Handed`). Sous 20 cm de
+hauteur il n'y a plus de nappe. Le numéro d'une vague peut être négatif au début d'une partie : `Slot` le ramène dans les six places.

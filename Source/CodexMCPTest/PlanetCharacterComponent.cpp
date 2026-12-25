@@ -1757,6 +1757,16 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	FVector Shore, Out;
 	const bool bShore = Drift->GetShore(Shore, Out);
 	Curl->Show(*Planet, Shore, Out, bShore);
+	{
+		// The band the sea keeps wet on what stands at its edge (build_wetness.py): height of the sea in the world under the eye, how fast the
+		// round of the planet drops away from there, and as high as the crests reach.
+		static const TCHAR* Path = TEXT("/Game/ProceduralPlanet/Explorer/MPC_PlanetWind.MPC_PlanetWind");
+		const double High = Planet->AltitudeAt(Eye);
+		const float Shown = Shape.IsDry() ? 0.f : float(1.0 - FMath::SmoothStep(20000.0, 60000.0, High));
+		if (UMaterialParameterCollection* Set = LoadObject<UMaterialParameterCollection>(nullptr, Path))
+			UKismetMaterialLibrary::SetVectorParameterValue(this, Set, TEXT("SeaLine"),
+				FLinearColor(float(Eye.Z - High), float(0.5 / Shape.Radius), float(30.0 + 30.0 * PlanetWaves::WindGain(GetWorld()->GetTimeSeconds())), Shown));
+	}
 
 	UpdateMotes(Eye, uint8(Around.Biome), Around.Medium == PlanetHair::EMedium::Air && Shape.HasAir(), Height, Sky->Shown().Rain, Sky->Shown().Snow,
 		bEyeUnder ? float(Planet->SeaHeightAt(Eye) - Planet->AltitudeAt(Eye)) : 0.f);

@@ -36,6 +36,15 @@ bool FPlanetCurlSectionTest::RunTest(const FString&)
 	for (const float W : White) bWhite &= W > 0.5f;
 	TestTrue(TEXT("then all is froth"), bWhite);
 
+	// Where the skin gives way to the ocean, in a hand of water: no roll nor lip left standing.
+	Wave.Whole = 0.0;
+	Cut(3.0);
+	bool bPlain = true;
+	for (int32 i = 1; i < Lip + Face; ++i) bPlain &= At[i].X >= At[i - 1].X && At[i].Y <= At[i - 1].Y && White[i] <= 0.f;
+	TestTrue(TEXT("a skin that ends is a plain wave"), bPlain);
+	TestEqual(TEXT("as long as that of the ocean"), At[Lip + Face - 1].X, Wave.Front, 1.0);
+	Wave.Whole = 1.0;
+
 	// No jump from one moment to the next.
 	double Most = 0.0;
 	TArray<FVector2D> Before;
@@ -97,6 +106,9 @@ bool FPlanetCurlPlaceTest::RunTest(const FString&)
 	const double Broken = BreakDepth(110.0);
 	TestTrue(TEXT("the same breaking as the rollers"), PlanetSurf::IsBreaking(1.1, Broken / 100.0 - 0.01) && !PlanetSurf::IsBreaking(1.1, Broken / 100.0 + 0.01));
 	TestEqual(TEXT("a lake has none"), Share(20.0, 16.0, 0.6), 0.0);
+	bool bSlots = true;
+	for (int32 N = -20; N < 20; ++N) bSlots &= Slot(N, 6) >= 0 && Slot(N, 6) < 6 && Slot(N + 6, 6) == Slot(N, 6) && Slot(N + 1, 6) != Slot(N, 6);
+	TestTrue(TEXT("the waves before the first have a skin of their own too"), bSlots);
 	TestEqual(TEXT("deep water neither"), Share(500.0, 110.0, 0.6), 0.0);
 	TestEqual(TEXT("a wave that only surges neither"), Share(100.0, 110.0, 5.0), 0.0);
 	TestTrue(TEXT("a breaking one does"), Share(0.9 * Broken, 110.0, 0.6) > 0.99);
