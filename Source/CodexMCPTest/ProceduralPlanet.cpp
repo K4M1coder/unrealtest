@@ -1010,6 +1010,7 @@ void AProceduralPlanet::SinkAtmosphereGround()
 		// The clouds stand on the atmosphere's ground, sunk under the sea bed: their altitudes are counted from it.
 		const double SunkKm = Fit.BottomKm - Deep.BottomKm;
 		const PlanetClouds::FStoreys Storeys = PlanetClouds::StoreysUnder(SpaceStart / 100000.0, CloudBaseKm, CloudTopKm);
+		LowClouds = Storeys.LowBase * 1.0e5;
 		if (GetWorld()->IsGameWorld())
 		{
 			if (!HighClouds)
@@ -1367,8 +1368,12 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 		TRACE_CPUPROFILER_EVENT_SCOPE(Planet.Fauna);
 		const APlayerController* Eyes = GetWorld()->GetFirstPlayerController();
 		const APawn* Body = Eyes ? Eyes->GetPawn() : nullptr;
+		// How loud one is: crouched, still, walking, running, at the wheel (PlanetHerd::FThreat).
+		const ACharacter* OnFoot = Cast<ACharacter>(Body);
+		const APlanetCraft* Ridden = Cast<APlanetCraft>(Body);
+		const double Noise = !Body ? 0.7 : Ridden && Ridden->Kind == EPlanetCraftKind::Bicycle ? 0.9 : !OnFoot ? (Fast > 100.0 ? 2.5 : 0.8) : OnFoot->bIsCrouched ? 0.4 : Fast < 60.0 ? 0.7 : Fast < 450.0 ? 1.0 : 1.6;
 		Fauna->Update(Shape, Local, Body ? GetActorTransform().InverseTransformPositionNoScale(Body->GetActorLocation()) : Local, GetWorld()->GetTimeSeconds(),
-			Systems ? FVector::DotProduct(Systems->GetSunDirection(), UpAt(View)) : 1.0);
+			Systems ? FVector::DotProduct(Systems->GetSunDirection(), UpAt(View)) : 1.0, Noise);
 	}
 	if (Sites)
 	{

@@ -173,11 +173,12 @@ FString PlanetActions::HelpText(EPlace Place)
 			{ EAct::Use, TEXT("descendre") } },
 		{ { EAct::Run, TEXT("accélérer plus") }, { EAct::Mode, TEXT("phares") }, { EAct::View, TEXT("vue du pilote") }, { EAct::Use, TEXT("descendre") } },
 		{ { EAct::Jump, TEXT("cabrer") }, { EAct::Crouch, TEXT("piquer") }, { EAct::Run, TEXT("pleine puissance") }, { EAct::Mode, TEXT("phares") },
-			{ EAct::View, TEXT("vue du pilote") }, { EAct::Use, TEXT("descendre") } } };
+			{ EAct::View, TEXT("vue du pilote") }, { EAct::Use, TEXT("descendre") } },
+		{ { EAct::Use, TEXT("ouvrir ou ranger le parachute") }, { EAct::Ragdoll, TEXT("se laisser tomber") } } };
 	static_assert(UE_ARRAY_COUNT(Places) == int32(EPlace::Count), "one help per place");
 	TArray<FString> Lines;
 	const bool bPad = Holding == EHand::Pad;
-	const bool bAboard = Place != EPlace::Foot && Place != EPlace::Water && Place != EPlace::Space;
+	const bool bAboard = Place != EPlace::Foot && Place != EPlace::Water && Place != EPlace::Space && Place != EPlace::Fall;
 	const bool bStick = Holding == EHand::Stick && bAboard;
 	const bool bShip = Place == EPlace::Vtol || Place == EPlace::Ship;
 	const bool bWheels = Place == EPlace::Road || Place == EPlace::Boat;
@@ -185,7 +186,7 @@ FString PlanetActions::HelpText(EPlace Place)
 	if (bPad)
 	{
 		Say(TEXT("Stick gauche"), bWheels ? TEXT("tourner") : Place == EPlace::Plane ? TEXT("virer ; vers soi, cabrer") : Place == EPlace::Air ? TEXT("avancer, reculer, tourner")
-			: bShip ? TEXT("avancer, reculer, glisser de côté") : TEXT("se déplacer"));
+			: bShip ? TEXT("avancer, reculer, glisser de côté") : Place == EPlace::Fall ? TEXT("virer ; vers soi, freiner ; en avant, piquer") : TEXT("se déplacer"));
 		if (bAboard) Say(TEXT("RT / LT"), bWheels ? TEXT("accélérer / freiner, reculer") : Place == EPlace::Plane ? TEXT("gaz / ralentir") : TEXT("monter / descendre"));
 	}
 	else if (bStick)

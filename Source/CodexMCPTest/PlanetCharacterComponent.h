@@ -11,6 +11,7 @@
 #include "PlanetRider.h"
 #include "PlanetRipples.h"
 #include "PlanetParting.h"
+#include "PlanetParachute.h"
 #include "PlanetSwim.h"
 #include "PlanetCharacterComponent.generated.h"
 
@@ -35,7 +36,9 @@ enum class EPlanetAction : uint8
 	Ragdoll,
 	Driving,
 	/** Weightless or falling from space in the suit. */
-	Space
+	Space,
+	/** Under the wing, open or opening (R152). */
+	Parachute
 };
 
 /**
@@ -95,6 +98,13 @@ public:
 	/** What the screen says of the ground ahead to take off or land; empty when it does not matter. */
 	UFUNCTION(BlueprintPure, Category = "Planet|Test")
 	FString GetStripText() const { return StripText; }
+
+	/** In the air: pulls the parachute out, or stows it. False: on the ground, too low, or no air to fill it. */
+	UFUNCTION(BlueprintCallable, Category = "Planet")
+	bool ToggleParachute();
+	/** How open it is 0..1, how fast one falls in m/s, weights felt in the harness. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Test")
+	FVector GetParachute() const { return FVector(Chute.Open, -Chute.Velocity.Z / 100.0, Chute.Load); }
 
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	bool StartSlide();
@@ -164,6 +174,9 @@ private:
 	UPROPERTY()
 	TObjectPtr<class UMaterialInstanceDynamic> MoteMaterial;
 	PlanetMotes::FSkyline Skyline;
+	FVector SkylineEye = FVector(1.0e30);
+	UPROPERTY()
+	TObjectPtr<class UPlanetFalling> Precipitation;
 	/** How far the wind has carried them so far, cm, and where each was last seen. */
 	FVector MotesCarried = FVector::ZeroVector;
 	TArray<FVector> MotesWere;
@@ -181,6 +194,10 @@ private:
 	void UpdateRipples();
 	/** The plants give way to the player and to the vehicles near them. */
 	void UpdateParting();
+	/** Carried by the body, as opposed to what only belongs to it and hangs in the world: rain, snow, clouds, a parachute (T302). */
+public:
+	static bool IsWorn(const class UPrimitiveComponent& Part, const class USceneComponent* Body);
+private:
 	/** A wall at the back can push the camera into the head: the body then leaves its own view, its shadow stays. */
 	void ClearView(const class APlayerController* PC);
 	TArray<TWeakObjectPtr<UPrimitiveComponent>> OutOfView;
@@ -219,6 +236,10 @@ private:
 	UPROPERTY()
 	TObjectPtr<class UMaterialParameterCollection> WindParameters;
 	double GustTravel = 0.0;
+	/** The wind of now, gusts and storm included, cm/s. */
+	FVector AirWind = FVector::ZeroVector;
+	UPROPERTY()
+	TObjectPtr<class UPlanetStorm> Storms;
 
 	UPROPERTY()
 	TObjectPtr<APawn> Vehicle;
@@ -287,6 +308,16 @@ private:
 	/** Turns the body as it swims, and brings it back upright once out of the water. */
 	void PoseSwimmer(float Dt);
 	void UpdateSpace(const FPlanetIntent& In, const APlayerController* PC, float Dt);
+	PlanetParachute::FState Chute;
+	UPROPERTY()
+	TObjectPtr<class UPlanetParachute> Wing;
+	FVector ChuteUp = FVector::UpVector;
+	/** Density of the air there over that of the ground of home, 0..1. */
+	double AirAt(const FVector& World) const;
+	double OverGround(const FVector& World) const;
+	void UpdateParachute(const FPlanetIntent& In, float Dt);
+	/** Lets go of the wing: bDown, it lies down beside; otherwise it is gone. */
+	void LeaveParachute(bool bDown);
 	bool TryWallBounce(const FPlanetIntent& In);
 	bool FindWall(FHitResult& Hit, double HeightOffset) const;
 	void UpdateClimb(const FPlanetIntent& In, float Dt);

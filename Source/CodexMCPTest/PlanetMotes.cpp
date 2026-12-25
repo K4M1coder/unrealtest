@@ -34,11 +34,19 @@ namespace PlanetMotes
 
 	void FSkyline::Refresh(const FVector& Eye, TFunctionRef<double(const FVector&)> Measure)
 	{
-		const FIntPoint Middle = Which(Eye);
+		Middle = Which(Eye);
 		int32 Left = Columns[Slot(Middle)].At == FIntPoint(MAX_int32, MAX_int32) ? Side * Side : PerFrame;
 		auto Take = [&](int32 Index, bool bOnlyNew)
 		{
-			const FIntPoint C = Middle + FIntPoint(Index / Side - Side / 2, Index % Side - Side / 2);
+			// The nearest first: at speed the far ones wait.
+			static const TArray<FIntPoint> Order = []
+			{
+				TArray<FIntPoint> All;
+				for (int32 i = 0; i < Side * Side; ++i) All.Emplace(i / Side - Side / 2, i % Side - Side / 2);
+				All.StableSort([](const FIntPoint& A, const FIntPoint& B) { return A.SizeSquared() < B.SizeSquared(); });
+				return All;
+			}();
+			const FIntPoint C = Middle + Order[Index];
 			FColumn& Here = Columns[Slot(C)];
 			if (bOnlyNew && Here.At == C) return;
 			Here.Top = Measure(FVector((C.X + 0.5) * Column, (C.Y + 0.5) * Column, Eye.Z));
@@ -48,6 +56,16 @@ namespace PlanetMotes
 		for (int32 i = 0; i < Side * Side && Left > 0; ++i) Take(i, true);
 		// The world turns under the player: no measure is kept for long.
 		for (; Left > 0 && Left <= PerFrame; Next = (Next + 1) % (Side * Side)) Take(Next, false);
+	}
+
+	void FSkyline::Tops(TArrayView<float> Out) const
+	{
+		for (int32 i = 0; i < Side * Side; ++i)
+		{
+			const FIntPoint C = Columns[i].At, Off = C - Middle;
+			const bool bKnown = C.X != MAX_int32 && Off.X >= -Side / 2 && Off.X < Side / 2 && Off.Y >= -Side / 2 && Off.Y < Side / 2;
+			Out[i] = bKnown ? float(Columns[i].Top) : 1.0e9f;
+		}
 	}
 
 	FVector Position(EKind Kind, int32 Index, double Time, const FVector& Eye, const FVector& Carried)

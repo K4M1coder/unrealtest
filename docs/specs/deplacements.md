@@ -30,3 +30,14 @@ Règles pures : `Tests/PlanetMovesTests.cpp`. Enchaînements : PIE avec entrées
 
 ## Hors périmètre
 Tyroliennes, tap-strafe, combat.
+
+## Parachute (R152, D203, T306)
+
+- La touche d'usage (E, Y à la manette) ouvre la voile en l'air et la range, autant de fois que l'on veut, même en pleine chute.
+  Près d'un engin sans voile ouverte, la même touche garde son sens : monter à bord.
+- Refusée au sol, à moins de 8 m de haut et là où l'air ne remplit pas une voile (moins de 4 % de la densité au sol).
+- Voile rectangulaire de 23 m² : 9,5 m/s en avant pour 4,8 m/s de descente, mains levées. Vers l'avant elle plonge, vers l'arrière elle freine ; gauche et
+  droite tournent et inclinent. Tirer les freins d'un coup près du sol arrête la descente un instant : c'est l'arrondi.
+- L'ouverture prend quelques secondes et tire au plus 4,5 fois le poids. Le vent porte la voile ; la gravité et l'air sont ceux du monde visité.
+- Au sol, la voile s'affaisse sous le vent, puis disparaît dans son sac. Toute autre action (se téléporter, monter à bord, perdre connaissance) la range.
+- Règles pures dans `PlanetParachute` (essai `Parachute`) ; film : `sh Scripts/agent/chute_look.sh`.

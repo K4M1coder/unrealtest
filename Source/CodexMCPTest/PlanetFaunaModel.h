@@ -19,6 +19,10 @@ namespace PlanetFaunaModel
 
 	/** Name of the species' mesh asset. */
 	CODEXMCPTEST_API FString AssetName(int32 Species);
+
+	/** How a four-legged body bows its head to the ground and sinks to lie; centimetres of a body 100 cm long, radians. All 0 for the others. */
+	struct FStance { float ShoulderX = 0.f, ShoulderZ = 0.f, Bow = 0.f, Sink = 0.f; };
+	CODEXMCPTEST_API FStance StanceOf(int32 Species);
 }
 
 /** Editor side: writes the bodies as assets, and draws them for a quick look. */

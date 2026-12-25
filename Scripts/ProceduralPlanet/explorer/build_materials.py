@@ -133,7 +133,7 @@ float footprint = 0.0;
 #define SEEN(len) saturate((16.0 - dist / (len)) / 12.0)
 float lost = 0;   // variance of the slopes no longer drawn
 @BEND@float dist = length(Camera);
-float breeze = 1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17);
+float breeze = (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * (0.5 + 0.5 * SeaState);
 // Rivers and lakes (tinted water) are more sheltered than the sea.
 float sheltered = lerp(1.0, 0.75, saturate(Turbid * 6.0));
 const float3x3 Turn = float3x3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
@@ -163,7 +163,7 @@ float openness = saturate(Exposure);
 float swellScale = 0.35 + 0.65 * openness;
 float longShare = saturate(2.0 * openness - 1.0);
 float depth = saturate(Depth);
-float gain = (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(depth * 1500.0 / 400.0);
+float gain = SeaState * (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(depth * 1500.0 / 400.0);
 float height = 0;
 float3 tilt = 0;
 for (int j = 0; j < 5; ++j)
@@ -304,7 +304,7 @@ bf = bf * bf * (3.0 - 2.0 * bf);
 float crestlet = lerp(lerp(lerp(H3(bc), H3(bc + float3(1,0,0)), bf.x), lerp(H3(bc + float3(0,1,0)), H3(bc + float3(1,1,0)), bf.x), bf.y),
                       lerp(lerp(H3(bc + float3(0,0,1)), H3(bc + float3(1,0,1)), bf.x), lerp(H3(bc + float3(0,1,1)), H3(bc + float3(1,1,1)), bf.x), bf.y), bf.z);
 #undef H3
-float farCaps = saturate((gust - 0.45) * 3.0) * saturate((crestlet - 0.72) * 8.0) * smoothstep(0.45, 0.8, openness);
+float farCaps = saturate((gust - 0.45 + 0.35 * (SeaState - 1.0)) * 3.0) * saturate((crestlet - 0.72) * 8.0) * smoothstep(0.45, 0.8, openness);
 float caps = lerp(saturate((swell - 42.0) / 22.0), farCaps, saturate((dist - 4000.0) / 6000.0));
 // Seen from the water a crest is froth, a web with holes, not a white roll; from afar the web is finer than a pixel.
 float froth = lerp(LACE(caps * saturate(0.7 + breakup * 0.8)) * saturate(caps * 2.0), caps * saturate(breakup * 1.6), saturate((dist - 2500.0) / 5000.0));
@@ -389,7 +389,7 @@ struct FSurf
     }
 };
 FSurf Surf;
-height *= (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(saturate(Depth) * 1500.0 / 400.0);
+height *= SeaState * (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(saturate(Depth) * 1500.0 / 400.0);
 float3 bedSlope = float3(UV0.x, UV0.y, UV1.x);
 float surfFoam;
 float roller = Surf.Height(saturate(Depth) * 1500.0, clamp(length(bedSlope), 0.4 * SurfSlope, 2.5 * SurfSlope), SurfHs, SurfPeriod, t, surfFoam) * saturate(Apart);
@@ -494,6 +494,13 @@ for name in ('Curl', 'CurlSea'):
         added.set_editor_property('default_value', unreal.LinearColor(0, 0, 0, 0))
         vectors.append(added)
 mpc.set_editor_property('vector_parameters', vectors)
+scalars = list(mpc.get_editor_property('scalar_parameters'))
+if 'SeaState' not in [str(p.get_editor_property('parameter_name')) for p in scalars]:
+    # How much the storm raises the swell (PlanetWaves::SeaState).
+    added = unreal.CollectionScalarParameter()
+    added.set_editor_property('parameter_name', 'SeaState')
+    added.set_editor_property('default_value', 1.0)
+    mpc.set_editor_property('scalar_parameters', scalars + [added])
 assert unreal.EditorAssetLibrary.save_loaded_asset(mpc, False), 'collection not saved'
 
 
@@ -501,7 +508,7 @@ def near_strip(material, shader, y):
     picture = node(material, unreal.MaterialExpressionTextureObjectParameter, -800, y, parameter_name='Strip', texture=strip,
                    sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
     assert MEL.connect_material_expressions(picture, '', shader, 'Strip')
-    for k, name in enumerate(('Curl', 'CurlSea')):
+    for k, name in enumerate(('Curl', 'CurlSea', 'SeaState')):
         source = node(material, unreal.MaterialExpressionCollectionParameter, -800, y + 80 * (k + 1), collection=mpc, parameter_name=name)
         assert MEL.connect_material_expressions(source, '', shader, name), name
 
@@ -546,7 +553,7 @@ def sea(name, skin):
     spread = node(ocean, unreal.MaterialExpressionScalarParameter, -1000, 1020, parameter_name='ShadowSpread',
                   default_value=SHADOW_SPREAD)
     shader = custom(ocean, SKIN if skin else OCEAN, (['N', 'White'] if skin else []) + ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart', 'Bed', 'PlanetRadius',
-                                   'SunLight', 'SunDir', 'SkyLight', 'Side', 'WorldUp', 'Spread', 'Rings', 'RingFoam', 'Solids', 'SolidFoam', 'Strip', 'Curl', 'CurlSea'],
+                                   'SunLight', 'SunDir', 'SkyLight', 'Side', 'WorldUp', 'Spread', 'Rings', 'RingFoam', 'Solids', 'SolidFoam', 'Strip', 'Curl', 'CurlSea', 'SeaState'],
                     [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                      ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
                      ('Scattering', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
@@ -606,7 +613,7 @@ def sea(name, skin):
     to_world_normal(ocean, shader, 'NormalOut', -200, 250)
     near_strip(ocean, shader, 2700)
     if not skin:
-        swell = custom(ocean, SWELL, ['P', 'Depth', 'Time', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart', 'Strip', 'Curl', 'CurlSea'], [], -600, 500)
+        swell = custom(ocean, SWELL, ['P', 'Depth', 'Time', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart', 'Strip', 'Curl', 'CurlSea', 'SeaState'], [], -600, 500)
         near_strip(ocean, swell, 620)
         assert MEL.connect_material_expressions(apart, '', swell, 'Apart')
         MEL.connect_material_expressions(position, '', swell, 'P')

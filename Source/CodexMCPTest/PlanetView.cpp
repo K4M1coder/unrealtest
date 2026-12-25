@@ -79,6 +79,9 @@ bool UPlanetSmoothView::ModifyCamera(float Dt, FMinimalViewInfo& View)
 	APawn* Now = PC ? PC->GetPawn() : nullptr;
 	if (!Now) return false;
 	const FVector Middle = Now->GetActorLocation();
+	OffNow = FMath::FInterpTo(OffNow, Off, Dt, 1.8f);
+	if (OffNow > 1.f) View.Location -= View.Rotation.Vector() * OffNow;
+	Off = 0.f;
 	const PlanetView::FEye Wish{ View.Location - Middle, View.Rotation.Quaternion(), View.FOV };
 	if (Now != Body && !Asked) Asked = ViewLength;
 	const bool bBroken = Dt > 0.f && PlanetView::IsJump(Wanted, Wish);

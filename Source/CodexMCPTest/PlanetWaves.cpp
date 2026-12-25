@@ -14,6 +14,10 @@ namespace
 	constexpr double BreezeSpeed = 130.0;
 }
 
+static double GSeaState = 1.0;
+void PlanetWaves::SetSeaState(double Gain) { GSeaState = FMath::Clamp(Gain, 0.5, 2.0); }
+double PlanetWaves::SeaState() { return GSeaState; }
+
 double PlanetWaves::WindGain(double Time)
 {
 	return 1.0 + 0.35 * FMath::Sin(Time * 0.061) + 0.15 * FMath::Sin(Time * 0.17);
@@ -68,7 +72,7 @@ double PlanetWaves::Height(const FVector& Local, double Time, double DepthCm, do
 	}
 	const double KL = 2.0 * UE_DOUBLE_PI / LongLength;
 	Sum += LongAmplitude * LongShare(Exposure) * FMath::Sin(FVector::DotProduct(Read, LongDirection) * KL + Time * FMath::Sqrt(980.0 * KL) + 4 * 1.7);
-	return Sum * WindGain(Time) * FMath::Clamp(DepthCm / ShoreFade, 0.0, 1.0);
+	return Sum * WindGain(Time) * GSeaState * FMath::Clamp(DepthCm / ShoreFade, 0.0, 1.0);
 }
 
 double PlanetSurf::FetchHeight(double FetchM, double WindMs)

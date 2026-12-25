@@ -12,17 +12,22 @@ KIND = unreal.CustomMaterialOutputType
 # Same formulas as PlanetFaunaModel::EMotion describes. Positions in centimetres of a body 100 cm long.
 MOVE = r'''
 float turn = 6.2831853;
-float a = turn * (Beat.x + frac(Now * Beat.y) + Tag.y);
-float3 p = At;
+// Pose: how much the limbs do (0 stands, 1 walks, 2 gallops), head to the ground, lying. Stance: shoulder x z, bow, sink of this body.
+float run = saturate(Pose.x - 1.0), gait = min(Pose.x, 1.0) * (1.0 + 0.55 * run), lie = Pose.z;
 float kind = floor(Tag.x + 0.5);
+// At a gallop the hind feet strike almost together, then the fore feet.
+float foot = kind < 0.5 && run > 0.0 ? lerp(Tag.y, (Root.x > 0.0 ? 0.45 : 0.0) + (abs(Tag.y - 0.125) < 0.2 ? 0.0 : 0.1), run) : Tag.y;
+float whole = turn * (Beat.x + frac(Now * Beat.y));
+float a = whole + turn * foot;
+float3 p = At;
 if (kind < 0.5)
 {
     // Leg: the knee folds while the foot comes forward, then the whole leg swings at the hip.
     float2 k = Joint * 100.0, h = Root * 100.0;
-    float bend = -0.85 * Share.y * max(0.0, cos(a));
+    float bend = -Share.y * (0.85 * gait * max(0.0, cos(a)) + 2.6 * lie);
     float2 d = p.xz - k;
     p.xz = k + float2(d.x * cos(bend) - d.y * sin(bend), d.x * sin(bend) + d.y * cos(bend));
-    float swing = 0.36 * Share.x * sin(a);
+    float swing = Share.x * (0.36 * gait * sin(a) + 1.3 * lie);
     d = p.xz - h;
     p.xz = h + float2(d.x * cos(swing) - d.y * sin(swing), d.x * sin(swing) + d.y * cos(swing));
 }
@@ -44,6 +49,18 @@ else
 {
     float wave = 100.0 * Share.x * sin(a + Share.y * turn * At.x / 100.0);
     if (kind < 2.5) p.y += wave; else p.z += wave;
+}
+if (Stance.w > 0.0)
+{
+    // The neck bends from the shoulder on, the fore legs keep out of it.
+    float leg = kind < 0.5 ? saturate(Share.x * 3.0) : 0.0;
+    float bow = -(Stance.z * Pose.y * (1.0 - lie) + 0.05 * gait * sin(whole * (run > 0.5 ? 1.0 : 2.0))) * smoothstep(-2.0, 13.0, At.x - Stance.x + 0.35 * (At.z - Stance.y)) * (1.0 - leg);
+    float2 d = p.xz - Stance.xy;
+    p.xz = Stance.xy + float2(d.x * cos(bow) - d.y * sin(bow), d.x * sin(bow) + d.y * cos(bow));
+    // A gallop rocks and lifts the whole body.
+    p.z += run * (2.6 * sin(whole + 1.2) + 0.07 * At.x * sin(whole)) * (1.0 - 0.75 * leg * saturate(1.0 - At.z / max(Stance.y, 1.0)));
+    p.z -= Stance.w * lie;
+    if (lie > 0.01 && leg > 0.0) p.z = max(p.z, 0.4);
 }
 return p - At;
 '''
@@ -113,7 +130,13 @@ def material():
     data = [node(unreal.MaterialExpressionPerInstanceCustomData, -1400, 600 + 100 * i, data_index=i, const_default_value=v) for i, v in enumerate((0.0, 1.0, 0.0))]
     beat = custom('return float3(A, B, C);', {'A': (data[0], ''), 'B': (data[1], ''), 'C': (data[2], '')}, KIND.CMOT_FLOAT3, -1100, 700)
     now = node(unreal.MaterialExpressionTime, -1200, 900)
-    move = custom(MOVE, {'At': (at, ''), 'Tag': (uv[1], ''), 'Root': (uv[2], ''), 'Joint': (uv[3], ''), 'Share': (uv[4], ''), 'Beat': (beat, ''), 'Now': (now, '')}, KIND.CMOT_FLOAT3, -700, 400)
+    body = [node(unreal.MaterialExpressionPerInstanceCustomData, -1400, 1300 + 100 * i, data_index=4 + i, const_default_value=v) for i, v in enumerate((1.0, 0.0, 0.0))]
+    pose = custom('return float3(A, B, C);', {'A': (body[0], ''), 'B': (body[1], ''), 'C': (body[2], '')}, KIND.CMOT_FLOAT3, -1100, 1350)
+    own = node(unreal.MaterialExpressionVectorParameter, -1400, 1700, parameter_name='Stance', default_value=unreal.LinearColor(0.0, 0.0, 0.0, 0.0))
+    stance = node(unreal.MaterialExpressionAppendVector, -1100, 1700)
+    MEL.connect_material_expressions(own, '', stance, 'A')
+    MEL.connect_material_expressions(own, 'A', stance, 'B')
+    move = custom(MOVE, {'At': (at, ''), 'Tag': (uv[1], ''), 'Root': (uv[2], ''), 'Joint': (uv[3], ''), 'Share': (uv[4], ''), 'Beat': (beat, ''), 'Now': (now, ''), 'Pose': (pose, ''), 'Stance': (stance, '')}, KIND.CMOT_FLOAT3, -700, 400)
     out = node(unreal.MaterialExpressionTransform, -400, 400, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_INSTANCE,
                transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
     MEL.connect_material_expressions(move, '', out, '')

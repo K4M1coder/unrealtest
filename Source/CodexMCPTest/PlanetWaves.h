@@ -18,7 +18,11 @@ namespace PlanetWaves
 	/** How hard the wind blows on the sea, about 1; gusts last tens of seconds. */
 	CODEXMCPTEST_API double WindGain(double Time);
 
-	/** The one wind of the planet (hair, vegetation), along the ground, cm/s. Same gusts as the sea. */
+	/** The storm raises the swell: 1 in ordinary weather. One value for the whole sea, the one the ocean shader reads as SeaState. */
+	CODEXMCPTEST_API void SetSeaState(double Gain);
+	CODEXMCPTEST_API double SeaState();
+
+	/** The breeze that raises the sea, along the ground, cm/s; what one feels on land has gusts and storms on top (PlanetStorm::Wind). */
 	CODEXMCPTEST_API FVector Wind(double Time);
 
 	/** Fastest sea current, cm/s. */

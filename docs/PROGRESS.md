@@ -27,8 +27,8 @@ Windows du 25 à 8 h 28 avec tout cela (180 essais, deux scénarios réussis). T
 **Revue du titulaire du 25 à 9 h 45** (D185 à D198, T286 à T299, T060, T151) : caméras (T286), tenue spatiale (T289), nage (T288, T151)
 et montée à bord (T060) faites ; eau contre les solides (T292) faite. **Relais du 25 à 13 h** : faits et vus en jeu, objets en main (T295 à T299), carte (T294),
 vaisseau dans l'eau (T291), cabines (T290), nuages en volume (T287), rouleaux en relief (T293) ; 195 essais réussis, pas encore dans un paquet.
-**Demandes du 25 à 14 h** (D199 à D203) : pluie et neige qui disparaissent en se déplaçant (T302, d'abord : `Scripts/agent/rain_look.sh`), animaux simulés par Mass (T300, T301),
-rafales, orages et foudre (T303, T304, T281), feuilles (T305), parachute (T306). **Suite** aussi : forêt en « Équilibré » (18,5 à 19,4 ms ; « Fluide » tient
+**Demandes du 25 à 14 h** (D199 à D204) faites : pluie et neige qui restent en se déplaçant (T302), animaux simulés par Mass (T300, T301),
+rafales, orages et foudre (T303, T304, T281), feuilles (T305), parachute (T306) ; pas encore dans un paquet. **Suite** : forêt en « Équilibré » (18,5 à 19,4 ms ; « Fluide » tient
 16,5 ms). Six réglages d'image essayés, aucun gain net : ombres par champ de distance coupées 19,4 ms (19,4 avec), en demi-définition 19,3 puis 21,0 ms, image à 60 %
 23,0 ms. La mesure répétée varie donc de 1,6 ms et la définition ne paie pas : chercher du côté du processeur avant de toucher à l'image. Puis un paquet Windows.
 Cargo : l'import marche éditeur ouvert ; collision à ajouter, kits hors du dépôt (`docs/preuves/T283.md`). A1 redescendu à 2.
@@ -83,6 +83,14 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - (Réglé le 19/12 : voiture de sport validée par le titulaire, T180 close ; TerrainDesigner déclaré 5.9.)
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
+
+### 2026-12-25 — Animaux en groupe, orages, parachute (T300 à T306, T281)
+
+- Chaque espèce a sa conduite, réglée sur des mesures publiées (`docs/specs/faune.md`) : voisins suivis, vagues d'alerte, distances de fuite, meutes qui encerclent. Calcul par Mass, 0,3 à 0,75 ms par pas en jeu.
+- Pluie et neige : deux causes de disparition. Dans un engin, elles n'étaient plus demandées ; caméra contre la tête, elles se masquaient avec le corps
+  car elles appartiennent au même acteur (`IsWorn`). Placées par la carte graphique.
+- Rafales, tempêtes, foudre et tonnerre, feuilles ; trois éclats par seconde au plus. Parachute ouvert et rangé à volonté.
+- Preuves `docs/preuves/T300.md`, `T302.md`, `T303.md`, `T306.md`.
 
 ### 2026-12-25 — Objets en main, carte, cabines, mer et nuages (T287, T290, T291, T293 à T299)
 

@@ -9,6 +9,7 @@
 #include "PlanetView.h"
 #include "PlanetAmbience.h"
 #include "PlanetMotes.h"
+#include "PlanetFalling.h"
 #include "PlanetSitesView.h"
 #include "PlanetCurl.h"
 #include "PlanetDash.h"
@@ -22,6 +23,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "HAL/IConsoleManager.h"
 #include "PlanetWaves.h"
+#include "PlanetStorm.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Materials/MaterialParameterCollection.h"
 #include "ProceduralPlanet.h"
@@ -69,7 +71,7 @@ ACharacter* UPlanetCharacterComponent::GetCharacter() const { return Cast<AChara
 APlayerController* UPlanetCharacterComponent::GetPlayer() const { return GetWorld()->GetFirstPlayerController(); }
 
 static TAutoConsoleVariable<int32> CVarInfo(TEXT("planet.Info"), 0, TEXT("1 shows the information panel (key I)."));
-static TAutoConsoleVariable<int32> CVarWeather(TEXT("planet.Weather"), -1, TEXT("-1 weather of the planet, 0 clear, 1 rain, 2 snow, 3 fog."));
+static TAutoConsoleVariable<int32> CVarWeather(TEXT("planet.Weather"), -1, TEXT("-1 weather of the planet, 0 clear, 1 rain, 2 snow, 3 fog, 4 storm, 5 snowstorm."));
 
 static TAutoConsoleVariable<int32> CVarCaustics(TEXT("planet.Caustics"), 1, TEXT("1: the waves gather the sun into a moving net on the sea bed and into shafts of light."));
 static TAutoConsoleVariable<int32> CVarMotes(TEXT("planet.Motes"), 1, TEXT("Airborne specks: pollen, leaves, snow."));
@@ -266,6 +268,7 @@ void UPlanetCharacterComponent::TeleportToDirection(FVector Direction)
 	if (!Character || !Planet || !Direction.Normalize()) return;
 	if (Action == EPlanetAction::Ragdoll) ToggleRagdoll();
 	if (Action == EPlanetAction::Slide) EndSlide();
+	LeaveParachute(false);
 	StopAction();
 	Action = EPlanetAction::None;
 
@@ -337,6 +340,7 @@ namespace
 void UPlanetCharacterComponent::ToggleRagdoll()
 {
 	if (Action == EPlanetAction::Driving) return;
+	LeaveParachute(true);
 	RestoreBody();
 	if (Action == EPlanetAction::Ragdoll)
 	{
@@ -810,6 +814,130 @@ void UPlanetCharacterComponent::UpdateBoarding(const FPlanetIntent& In, float Dt
 	Character->AddMovementInput(To, float(FMath::Clamp(Left / 90.0, 0.35, 1.0)), true);
 }
 
+double UPlanetCharacterComponent::AirAt(const FVector& World) const
+{
+	const FPlanetShape& Shape = Planet->GetShape();
+	return Shape.HasAir() ? FMath::Min(1.5, Shape.AirShare) * PlanetMoves::GravityShare(Planet->AltitudeAt(World) - Planet->SpaceBase()) : 0.0;
+}
+
+double UPlanetCharacterComponent::OverGround(const FVector& World) const
+{
+	return Planet->AltitudeAt(World) - GetCharacter()->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() - FMath::Max(double(Planet->FloorAt(World)), double(Planet->WaterLevelAt(World)));
+}
+
+bool UPlanetCharacterComponent::ToggleParachute()
+{
+	ACharacter* Character = GetCharacter();
+	if (!Character || !Planet) return false;
+	UCharacterMovementComponent* Move = Character->GetCharacterMovement();
+	if (Action == EPlanetAction::Parachute)
+	{
+		Chute.bOut = !Chute.bOut;
+		return true;
+	}
+	const FVector Location = Character->GetActorLocation();
+	const bool bFalls = (Action == EPlanetAction::None && Move->IsFalling()) || Action == EPlanetAction::Space;
+	if (!bFalls || !PlanetParachute::Fills(AirAt(Location)) || OverGround(Location) < PlanetParachute::Lowest) return false;
+	StopAction(0.4f);
+	Action = EPlanetAction::Parachute;
+	Boarding.Reset();
+	Chute = PlanetParachute::FState();
+	Chute.bOut = true;
+	Chute.Velocity = Move->Velocity;
+	// It opens the way one falls, or the way one looks.
+	const FVector Along = FVector::VectorPlaneProject(Move->Velocity, Planet->UpAt(Location));
+	Chute.Yaw = Along.Size() > 400.0 ? Along.Rotation().Yaw : Character->GetActorRotation().Yaw;
+	ChuteUp = Planet->UpAt(Location);
+	Move->GravityScale = 0.f;   // the wing and the fall are told by PlanetParachute
+	Move->SetMovementMode(MOVE_Falling);
+	return true;
+}
+
+void UPlanetCharacterComponent::LeaveParachute(bool bDown)
+{
+	ACharacter* Character = GetCharacter();
+	if (Wing) { if (bDown) Wing->Drop(Chute); else Wing->Hide(); }
+	Chute.Open = 0.0;
+	Chute.bOut = false;
+	if (Action != EPlanetAction::Parachute || !Character) return;
+	Action = EPlanetAction::None;
+	Character->GetCharacterMovement()->GravityScale = DefaultGravity;
+	Character->GetMesh()->SetRelativeLocationAndRotation(Character->GetBaseTranslationOffset(), Character->GetBaseRotationOffset());
+}
+
+void UPlanetCharacterComponent::UpdateParachute(const FPlanetIntent& In, float Dt)
+{
+	ACharacter* Character = GetCharacter();
+	UCharacterMovementComponent* Move = Character->GetCharacterMovement();
+	const FVector Location = Character->GetActorLocation(), Up = Planet->UpAt(Location);
+	if (Action == EPlanetAction::Parachute)
+	{
+		const double Falls = -FVector::DotProduct(Chute.Velocity, Up);
+		if (Move->IsMovingOnGround() || Move->IsSwimming() || Planet->IsUnderSea(Location - Up * 30.0))
+		{
+			// On its feet, a few steps of its own run left; a wing not yet open does not save anyone.
+			const FVector Run = FVector::VectorPlaneProject(Chute.Velocity, Up).GetClampedToMaxSize(550.0);
+			const bool bHard = Falls > 1700.0 && !Move->IsSwimming();
+			LeaveParachute(true);
+			Move->Velocity = Run;
+			FallSpeed = 0.0;
+			if (bHard) ToggleRagdoll();
+		}
+		else if (!Chute.bOut && Chute.Open <= 0.0)
+		{
+			const FVector Kept = Chute.Velocity;
+			LeaveParachute(false);
+			Move->SetMovementMode(MOVE_Falling);
+			Move->Velocity = Kept;
+		}
+		else
+		{
+			// Something in the way: a wall, a tree. What was lost on it is lost.
+			if (Move->Velocity.SizeSquared() < 0.7 * Chute.Velocity.SizeSquared()) Chute.Velocity = Move->Velocity;
+			PlanetParachute::FInput Air;
+			Air.Move = In.Move;
+			Air.Up = Up;
+			Air.Wind = WindHere();
+			Air.Air = AirAt(Location);
+			Air.Gravity = 981.0 * Planet->GetGravityShare();
+			const FVector Was = Chute.Velocity;
+			const double WasYaw = Chute.Yaw;
+			Chute = PlanetParachute::Step(Chute, Air, FMath::Min(double(Dt), 0.05));
+			Character->ConsumeMovementInputVector();
+			Move->BrakingDecelerationFalling = 0.f;
+			Move->Velocity = Chute.Velocity;
+			Character->SetActorRotation(FRotator(0.0, FMath::FixedTurn(Character->GetActorRotation().Yaw, Chute.Yaw, 260.0 * Dt), 0.0));
+			// The wing stands along the pull; the body swings under it, a little late.
+			const FVector Pull = (Chute.Velocity - Was) / FMath::Max(double(Dt), 1.0e-3) + Up * Air.Gravity;
+			const FVector Side = FVector::CrossProduct(Up, FRotator(0.0, Chute.Yaw, 0.0).Vector());
+			const FVector Wanted = (Pull.GetSafeNormal(UE_SMALL_NUMBER, Up) + Up * 0.8 + Side * FMath::Tan(FMath::DegreesToRadians(Chute.Bank)) * 1.6).GetSafeNormal();
+			ChuteUp = FMath::VInterpTo(ChuteUp, Wanted, Dt, 2.6).GetSafeNormal(UE_SMALL_NUMBER, Up);
+			const FQuat Swing = FQuat::Slerp(FQuat::Identity, FQuat::FindBetweenNormals(Up, ChuteUp), Chute.Open);
+			const FQuat Body = Character->GetActorQuat();
+			// Turned about its middle, so that the shoulders stay where the lines come together.
+			const FQuat Hung = Body.Inverse() * Swing * Body;
+			Character->GetMesh()->SetRelativeLocationAndRotation(Hung.RotateVector(Character->GetBaseTranslationOffset()), Hung * Character->GetBaseRotationOffset());
+			if (APlayerController* PC = Cast<APlayerController>(Character->GetController()))
+			{
+				// The view turns with the wing and stands back to show it whole, less so when the ground is near.
+				PC->SetControlRotation(PC->GetControlRotation() + FRotator(0.0, FMath::FindDeltaAngleDegrees(WasYaw, Chute.Yaw), 0.0));
+				if (UPlanetSmoothView* View = UPlanetSmoothView::Of(PC)) View->StandOff(float(850.0 * Chute.Open * FMath::SmoothStep(-200.0, 1500.0, OverGround(Location))));
+			}
+			if (Gear) Gear->Pose.Arms = PlanetGear::Blend(Gear->Pose.Arms, PlanetParachute::Hold(Chute), FMath::SmoothStep(0.05, 0.4, Chute.Open));
+		}
+	}
+	if (!Wing)
+	{
+		if (Action != EPlanetAction::Parachute) return;
+		Wing = NewObject<UPlanetParachute>(GetOwner());
+		Wing->RegisterComponent();
+	}
+	// Told after the capsule has moved this frame, or it would trail behind by a metre in a fall.
+	PlanetParachute::FState Shown = Chute;
+	if (Action != EPlanetAction::Parachute) Shown.Open = 0.0;
+	Wing->Show(*Planet, Shown, Location + Chute.Velocity * Dt * (Action == EPlanetAction::Parachute ? 1.0 : 0.0) + ChuteUp * 52.0, ChuteUp, Dt);
+}
+
 void UPlanetCharacterComponent::UpdateSpace(const FPlanetIntent& In, const APlayerController* PC, float Dt)
 {
 	ACharacter* Character = GetCharacter();
@@ -1002,6 +1130,7 @@ bool UPlanetCharacterComponent::EnterVehicle(APawn* Target)
 	APlayerController* PC = GetPlayer();
 	if (!Target || !PC || !Character || Action == EPlanetAction::Driving || Action == EPlanetAction::Ragdoll) return false;
 	if (Action == EPlanetAction::Slide) EndSlide();
+	LeaveParachute(false);
 	Boarding.Reset();
 	const FTransform Machine = Target->GetActorTransform();
 	FVector Doorway;
@@ -1513,12 +1642,15 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	}
 	else
 	{
-		if (bInteract && !(Gear && Gear->Gather())) Board(NearestVehicle());
+		// In the air the same button is the handle of the parachute, unless a machine is there to catch.
+		const bool bAloft = Action == EPlanetAction::Parachute || Action == EPlanetAction::Space || (Action == EPlanetAction::None && Character->GetCharacterMovement()->IsFalling());
+		if (bInteract && bAloft && (Action == EPlanetAction::Parachute || !NearestVehicle()) && ToggleParachute()) {}
+		else if (bInteract && !(Gear && Gear->Gather())) Board(NearestVehicle());
 		else if (Boarding.IsValid()) UpdateBoarding(In, DeltaTime);
 		if (PlanetActions::Pressed(PC, PlanetActions::EAct::Ragdoll)) ToggleRagdoll();
 
 		UCharacterMovementComponent* Move = Character->GetCharacterMovement();
-		if (Action != EPlanetAction::Driving && Action != EPlanetAction::Ragdoll)
+		if (Action != EPlanetAction::Driving && Action != EPlanetAction::Ragdoll && Action != EPlanetAction::Parachute)
 		{
 			// A hard landing knocks the character down.
 			const double Falling = Move->IsFalling() ? -Move->Velocity.Z : 0.0;
@@ -1557,6 +1689,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		Breath = PlanetMoves::Breathe(Breath, bUnderwater, DeltaTime);
 	}
 	UseGear(PC, In, DeltaTime);
+	UpdateParachute(In, DeltaTime);
 	PoseRider(DeltaTime);
 	PoseSwimmer(DeltaTime);
 	FVector Eye;
@@ -1653,7 +1786,7 @@ void UPlanetCharacterComponent::UpdateHair()
 
 FVector UPlanetCharacterComponent::WindHere() const
 {
-	return PlanetWaves::Wind(GetWorld()->GetTimeSeconds()) * (Planet && Planet->Sites ? Planet->Sites->GetAround().Outside : 1.0);
+	return AirWind * (Planet && Planet->Sites ? Planet->Sites->GetAround().Outside : 1.0);
 }
 
 PlanetHair::EMedium UPlanetCharacterComponent::Medium() const
@@ -1677,7 +1810,7 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	// The ears are where the camera is: under water as soon as it dips, whatever the body does.
 	Around.Medium = bEyeUnder ? PlanetHair::EMedium::Water
 		: Medium() == PlanetHair::EMedium::Water ? PlanetHair::EMedium::Air : Medium();
-	Around.WindSpeed = float(PlanetWaves::Wind(GetWorld()->GetTimeSeconds()).Size());
+	Around.WindSpeed = float(AirWind.Size());
 	Around.ListenerSpeed = PC->GetPawn() ? float(PC->GetPawn()->GetVelocity().Size()) : 0.f;
 	Around.Altitude = Planet->AltitudeAt(Eye);
 	Around.GroundHeight = Planet->GroundAt(Eye);
@@ -1702,6 +1835,8 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	case 1: Weather = { 1.f, 1.f, 0.f, 0.3f }; break;
 	case 2: Weather = { 1.f, 0.f, 1.f, 0.3f }; break;
 	case 3: Weather = { 0.8f, 0.f, 0.f, 1.f }; break;
+	case 4: Weather = { 1.f, 1.f, 0.f, 0.15f, 1.f }; break;
+	case 5: Weather = { 1.f, 0.f, 1.f, 0.4f, 1.f }; break;
 	}
 	if (!Sky)
 	{
@@ -1747,8 +1882,10 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 		Drift = NewObject<UPlanetDrift>(GetOwner());
 		Drift->RegisterComponent();
 	}
-	Drift->Show(*Planet, Eye, Around.Biome, Around.Medium == PlanetHair::EMedium::Air && Shape.HasAir() && DayIn > 0.95f,
-		PlanetWaves::Wind(GetWorld()->GetTimeSeconds()), Sky->Shown().Rain);
+	// The sky is that of the camera: at the wheel the rider hears a cabin, but it rains around the machine all the same.
+	const bool bOpenAir = !bEyeUnder && Shape.HasAir() && Action != EPlanetAction::Space;
+	Drift->Show(*Planet, Eye, Around.Biome, bOpenAir && DayIn > 0.95f,
+		AirWind, Sky->Shown().Rain);
 	if (!Curl)
 	{
 		Curl = NewObject<UPlanetCurl>(GetOwner());
@@ -1765,10 +1902,24 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 		const float Shown = Shape.IsDry() ? 0.f : float(1.0 - FMath::SmoothStep(20000.0, 60000.0, High));
 		if (UMaterialParameterCollection* Set = LoadObject<UMaterialParameterCollection>(nullptr, Path))
 			UKismetMaterialLibrary::SetVectorParameterValue(this, Set, TEXT("SeaLine"),
-				FLinearColor(float(Eye.Z - High), float(0.5 / Shape.Radius), float(30.0 + 30.0 * PlanetWaves::WindGain(GetWorld()->GetTimeSeconds())), Shown));
+				FLinearColor(float(Eye.Z - High), float(0.5 / Shape.Radius), float(30.0 + 30.0 * PlanetWaves::WindGain(GetWorld()->GetTimeSeconds()) * PlanetWaves::SeaState()), Shown));
 	}
 
-	UpdateMotes(Eye, uint8(Around.Biome), Around.Medium == PlanetHair::EMedium::Air && Shape.HasAir(), Height, Sky->Shown().Rain, Sky->Shown().Snow,
+	if (!Storms)
+	{
+		Storms = NewObject<UPlanetStorm>(GetOwner());
+		Storms->RegisterComponent();
+	}
+	// Snow falls from storms too, without lightning.
+	Storms->Show(*Planet, Eye, bOpenAir && Height < 200000.f ? Sky->Shown().Storm * float(FMath::SmoothStep(0.1f, 0.4f, Sky->Shown().Rain)) : 0.f, Around.Outside * DayIn,
+		float(FMath::SmoothStep(-0.05, 0.3, Sky->SunUp(Planet->UpAt(Eye)))) * (1.f - 0.5f * Sky->Shown().Cloud));
+	for (const UPlanetStorm::FThunder& T : Storms->Thunder)
+	{
+		const float Kept = FMath::Lerp(0.25f, 1.f, Around.Outside) * (Around.Medium == PlanetHair::EMedium::Water ? 0.2f : Around.Medium == PlanetHair::EMedium::Cabin ? 0.5f : 1.f);
+		Ambience->Clap(float(T.After), T.Near, Kept);
+	}
+	Storms->Thunder.Reset();
+	UpdateMotes(Eye, uint8(Around.Biome), bOpenAir, Height, Sky->Shown().Rain, Sky->Shown().Snow,
 		bEyeUnder ? float(Planet->SeaHeightAt(Eye) - Planet->AltitudeAt(Eye)) : 0.f);
 }
 
@@ -1874,63 +2025,89 @@ void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, boo
 		Motes->AddInstances(Hidden, false, true);
 	}
 
-	// Falling weather takes over from what usually drifts in this biome.
-	const EKind Here = Rain > 0.15f ? EKind::Rain : Snow > 0.15f ? EKind::Snow : KindFor(EPlanetBiome(Biome));
-	const EKind Kind = CVarMotes.GetValueOnGameThread() == 0 ? EKind::None : Depth > 0.f ? EKind::Marine : bInAir && HeightAboveGround < 3000.f ? Here : EKind::None;
-	Motes->SetVisibility(Kind != EKind::None);
-	if (Kind == EKind::None) return;
+	const bool bOpen = CVarMotes.GetValueOnGameThread() != 0 && bInAir && Depth <= 0.f;
+	const ACharacter* Character = GetCharacter();
+	const APawn* Mover = Action == EPlanetAction::Driving && Vehicle ? Vehicle.Get() : Cast<APawn>(GetOwner());
 
-	// Size of the unit plane (1 m) and colour of each kind.
-	const float Size = Kind == EKind::Leaves ? 0.045f : Kind == EKind::Snow ? 0.015f : Kind == EKind::Rain ? 0.008f : Kind == EKind::Marine ? 0.013f : 0.014f;
-	const FLinearColor Colour = Kind == EKind::Leaves ? FLinearColor(0.09f, 0.07f, 0.015f)
-		: Kind == EKind::Snow ? FLinearColor(0.85f, 0.87f, 0.9f)
-		: Kind == EKind::Rain ? FLinearColor(0.45f, 0.5f, 0.56f) : Kind == EKind::Marine ? FLinearColor(0.8f, 0.8f, 0.7f) : FLinearColor(0.75f, 0.65f, 0.25f);
-	MoteMaterial->SetVectorParameterValue(TEXT("Colour"), Colour);
-
-	const double Time = GetWorld()->GetTimeSeconds();
-	// The sea carries its specks far slower than the wind does.
-	MotesCarried += PlanetWaves::Wind(Time) * (WindDrag * (Kind == EKind::Marine ? 0.03 : 1.0) * GetWorld()->GetDeltaSeconds());
-	MotesWere.SetNumZeroed(Count);
-	const double Clear = Kind == EKind::Marine ? 60.0 : Clearance;
-	TArray<FTransform> Transforms;
-	Transforms.Reserve(Count);
 	// Nothing falls through a hill, a rock or a roof: each column of air has its lowest open sky.
-	if (Kind != EKind::Marine)
+	const EKind Drifting = KindFor(EPlanetBiome(Biome));
+	// Far above the ground there is no roof left to look for.
+	const bool bHigh = HeightAboveGround > 6000.f;
+	if (bOpen && !bHigh)
 	{
-		const bool bBuilt = Kind == EKind::Rain || Kind == EKind::Snow;   // leaves may drift under a tree
+		if (FVector::DistSquared(Eye, SkylineEye) > FMath::Square(3000.0)) Skyline.Forget();
+		SkylineEye = Eye;
 		FCollisionQueryParams Query(SCENE_QUERY_STAT(MoteRoof), false, GetOwner());
+		Query.AddIgnoredActor(Mover);   // the machine one drives does not leave its roof behind on the road
+		const bool bBuilt = Rain > 0.01f || Snow > 0.01f;
 		Skyline.Refresh(Eye, [&](const FVector& At)
 		{
 			double Top = At.Z + Planet->GroundAt(At) - Planet->AltitudeAt(At);
 			FHitResult Hit;
 			const FVector From(At.X, At.Y, FMath::Max(Top, At.Z) + 3000.0);
-			if (bBuilt && GetWorld()->LineTraceSingleByChannel(Hit, From, FVector(At.X, At.Y, At.Z - HalfHeight), ECC_Visibility, Query)) Top = FMath::Max(Top, Hit.ImpactPoint.Z);
+			if (bBuilt && GetWorld()->LineTraceSingleByChannel(Hit, From, FVector(At.X, At.Y, FMath::Max(Top, At.Z - 1500.0)), ECC_Visibility, Query)) Top = FMath::Max(Top, Hit.ImpactPoint.Z);
 			return Top;
 		});
 	}
-	const bool bFalling = Kind == EKind::Rain || Kind == EKind::Snow || Kind == EKind::Marine;
+
+	// Rain, snow and leaves: the graphics card's (T302).
+	if (!Precipitation)
+	{
+		Precipitation = NewObject<UPlanetFalling>(GetOwner());
+		Precipitation->RegisterComponent();
+	}
+	UPlanetFalling::FAir Air;
+	// As high as the clouds they fall from.
+	const float Under = 1.f - FMath::SmoothStep(70000.f, 110000.f, HeightAboveGround);
+	// In the snows a few flakes always hang in the air.
+	const float Flakes = FMath::Max(Snow, Drifting == EKind::Snow ? 0.06f : 0.f);
+	Air.Kind = !bOpen ? PlanetFalling::EKind::None : Rain >= Flakes ? PlanetFalling::EKind::Rain : PlanetFalling::EKind::Snow;
+	Air.Amount = FMath::Max(Rain, Flakes) * Under;
+	Air.Wind = AirWind;
+	Air.Leaves = bOpen ? PlanetFalling::LeavesIn(EPlanetBiome(Biome), Air.Wind.Size()) : 0.f;
+	Air.Eye = Eye;
+	Air.EyeSpeed = Mover ? Mover->GetVelocity() : FVector::ZeroVector;
+	Air.bHigh = bHigh;
+	if (Mover && Mover != Character)
+	{
+		FVector Middle, Half;
+		Mover->GetActorBounds(true, Middle, Half);
+		Air.Shelter = Middle;
+		Air.ShelterSize = float(FMath::Min(Half.GetMin() * 1.1, 400.0));
+	}
+	Precipitation->Show(Air, Skyline);
+
+	const EKind Kind = CVarMotes.GetValueOnGameThread() == 0 ? EKind::None : Depth > 0.f ? EKind::Marine
+		: bInAir && !bHigh && Rain < 0.15f && Drifting == EKind::Pollen ? EKind::Pollen : EKind::None;
+	Motes->SetVisibility(Kind != EKind::None);
+	if (Kind == EKind::None) return;
+
+	const float Size = Kind == EKind::Marine ? 0.013f : 0.014f;   // of the unit plane (1 m)
+	MoteMaterial->SetVectorParameterValue(TEXT("Colour"), Kind == EKind::Marine ? FLinearColor(0.8f, 0.8f, 0.7f) : FLinearColor(0.75f, 0.65f, 0.25f));
+
+	const double Time = GetWorld()->GetTimeSeconds();
+	// The sea carries its specks far slower than the wind does.
+	MotesCarried += AirWind * (WindDrag * (Kind == EKind::Marine ? 0.03 : 1.0) * GetWorld()->GetDeltaSeconds());
+	MotesWere.SetNumZeroed(Count);
+	const double Clear = Kind == EKind::Marine ? 60.0 : Clearance;
+	TArray<FTransform> Transforms;
+	Transforms.Reserve(Count);
 	for (int32 i = 0; i < Count; ++i)
 	{
 		const FVector Place = Position(Kind, i, Time, Eye, MotesCarried);
 		// One that leaves by a side of the box comes back by the other: hidden for that frame, or it draws a streak across the picture.
 		const bool bCameRound = FVector::DistSquared(Place, MotesWere[i]) > FMath::Square(200.0);
 		MotesWere[i] = Place;
-		if (bCameRound || (!bFalling && i >= Count / 2) || FVector::DistSquared(Place, Eye) < FMath::Square(Clear)
+		if (bCameRound || (Kind != EKind::Marine && i >= Count / 2) || FVector::DistSquared(Place, Eye) < FMath::Square(Clear)
 			|| (Kind == EKind::Marine ? Place.Z - Eye.Z > Depth - 20.0 : Place.Z < Skyline.Over(Place)))
 		{
 			Transforms.Emplace(FQuat::Identity, Place, FVector::ZeroVector);
 			continue;
 		}
 		const float Spin = float(Time) * (40.f + i % 90) + i * 37.f;
-		// Leaves are narrower than long; rain draws upright streaks, the others tumble.
-		const bool bStreak = Kind == EKind::Rain;
 		// Under water, many fine grains and a few flakes.
-		const float Own = Kind == EKind::Marine ? Size * (0.35f + 0.9f * FMath::Pow(float(i % 97) / 96.f, 4.f))
-			: Kind == EKind::Snow ? Size * (0.5f + 0.9f * FMath::Square(float(i % 97) / 96.f)) * (0.8f + float(FVector::Dist(Place, Eye)) / 350.f)   // far ones stand for several
-			: Size;
-		const FVector Scale(bStreak ? 0.45f : Own, Kind == EKind::Leaves ? Size * 0.55f : Own, Own);
-		const FRotator Turn = bStreak ? FRotator(90.f, i * 53.f, 0.f) : FRotator(Spin, i * 53.f, Spin * 0.6f);
-		Transforms.Emplace(Turn, Place, Scale);
+		const float Own = Kind == EKind::Marine ? Size * (0.35f + 0.9f * FMath::Pow(float(i % 97) / 96.f, 4.f)) : Size;
+		Transforms.Emplace(FRotator(Spin, i * 53.f, Spin * 0.6f), Place, FVector(Own));
 	}
 	// Not "mark the render state dirty": that makes the whole proxy anew, and now and then the engine then reads the
 	// instances while its own task is still writing them (assertion in InstanceDataSceneProxy.h, 2026-12-20).
@@ -1939,14 +2116,19 @@ void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, boo
 
 void UPlanetCharacterComponent::UpdateWind(float Dt)
 {
+	const float Storm = Sky ? Sky->Shown().Storm : 0.f;
+	AirWind = Planet && Planet->GetShape().HasAir() ? PlanetStorm::Wind(GetWorld()->GetTimeSeconds(), Storm) : FVector::ZeroVector;
+	// The sea takes minutes to rise and to lie down again.
+	PlanetWaves::SetSeaState(FMath::Lerp(PlanetWaves::SeaState(), 1.0 + 0.75 * Storm, FMath::Min(1.0, Dt / 60.0)));
 	if (!WindParameters)
 	{
 		WindParameters = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/MPC_PlanetWind.MPC_PlanetWind"));
 		if (!WindParameters) return;
 	}
-	const FVector Wind = PlanetWaves::Wind(GetWorld()->GetTimeSeconds());
+	const FVector Wind = AirWind;
+	const double Bent = PlanetStorm::Bend(Wind.Size());
 	// Integrated, so that gust fronts never jump when the strength changes.
-	GustTravel += Wind.Size() * 3.0 * Dt;
+	GustTravel += Bent * 390.0 * Dt;
 
 	const ACharacter* Character = GetCharacter();
 	const bool bDriving = Action == EPlanetAction::Driving && Vehicle;
@@ -1956,11 +2138,17 @@ void UPlanetCharacterComponent::UpdateWind(float Dt)
 	auto Scalar = [this](const TCHAR* Name, double Value) { UKismetMaterialLibrary::SetScalarParameterValue(this, WindParameters, Name, float(Value)); };
 	auto Vector = [this](const TCHAR* Name, const FVector& Value) { UKismetMaterialLibrary::SetVectorParameterValue(this, WindParameters, Name, FLinearColor(Value)); };
 	Scalar(TEXT("Enabled"), 1.0);
-	Scalar(TEXT("Strength"), Wind.Size() / 130.0);
+	Scalar(TEXT("Strength"), Bent);
+	Scalar(TEXT("SeaState"), PlanetWaves::SeaState());
 	Scalar(TEXT("Travel"), GustTravel);
 	Scalar(TEXT("Radius"), bDriving ? 320.0 : 90.0);
 	Vector(TEXT("Direction"), Wind.GetSafeNormal());
 	Vector(TEXT("Walker"), Walker);
+}
+
+bool UPlanetCharacterComponent::IsWorn(const UPrimitiveComponent& Part, const USceneComponent* Body)
+{
+	return !Part.IsUsingAbsoluteLocation() && Part.GetAttachmentRoot() == Body;
 }
 
 void UPlanetCharacterComponent::ClearView(const APlayerController* PC)
@@ -1983,7 +2171,7 @@ void UPlanetCharacterComponent::ClearView(const APlayerController* PC)
 			TInlineComponentArray<UPrimitiveComponent*> Parts(Actor);
 			for (UPrimitiveComponent* Part : Parts)
 			{
-				if (Part->bOwnerNoSee) continue;
+				if (Part->bOwnerNoSee || !IsWorn(*Part, Character->GetRootComponent())) continue;
 				Part->SetOwnerNoSee(true);
 				OutOfView.Add(Part);
 			}
@@ -2190,7 +2378,7 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 	if (Ship && Ship->Kind == EPlanetCraftKind::Hybrid && Under > PlanetHandling::Deepest * 0.93) Status += TEXT("   limite de la coque");
 	if (Ship && Ship->Kind == EPlanetCraftKind::Hybrid) Status = (Ship->IsSixAxis() ? TEXT("six axes   ") : TEXT("VTOL   ")) + Status;
 	if (bCosmic) Status += TEXT(" de ") + Planet->Systems->GetBodyName(Planet->Systems->GetReference());
-	else if (Action == EPlanetAction::Space || (Ship && !Ship->IsRoadCraft() && Ship->Kind != EPlanetCraftKind::Boat))
+	else if (Action == EPlanetAction::Space || Action == EPlanetAction::Parachute || (Ship && !Ship->IsRoadCraft() && Ship->Kind != EPlanetCraftKind::Boat))
 	{
 		const FString Climb = PlanetHudModel::Climb(FVector::DotProduct(Going, Planet->UpAt(Here)));
 		if (!Climb.IsEmpty()) Status += TEXT("   ") + Climb;
@@ -2301,6 +2489,7 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 	const bool bRoad = Action == EPlanetAction::Driving && (!Ship || Ship->IsRoadCraft());
 	Hud.ShowHelp(Action == EPlanetAction::Driving ? (bRoad ? EPlace::Road : Ship->Kind == EPlanetCraftKind::Boat ? EPlace::Boat : Ship->Kind == EPlanetCraftKind::Plane ? EPlace::Plane : Ship->Kind != EPlanetCraftKind::Hybrid ? EPlace::Air : Ship->IsSixAxis() ? EPlace::Ship : EPlace::Vtol)
 		: Action == EPlanetAction::Space ? EPlace::Space
+		: Action == EPlanetAction::Parachute || (Body && Body->GetCharacterMovement()->IsFalling() && FallSpeed > 1200.0) ? EPlace::Fall
 		: bUnderwater || Breath < 1.0 || bSwimNow ? EPlace::Water : EPlace::Foot, Menu.IsOpen() || Map.IsOpen() ? 0.f : Dt);
 
 	FString Info;

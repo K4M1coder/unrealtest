@@ -88,7 +88,7 @@ public:
 	/** What the ambient light is multiplied by when the sky was dimmed so (NightSky): the eye wants a dark sky, but the ground under
 	 *  the trees has no other light than the sky's (T264). */
 	static float AmbientGain(const FLinearColor& Kept) { return 1.f / FMath::Clamp(Kept.GetLuminance(), 0.1f, 1.f); }
-	float GetAmbientGain() const { return AmbientGain(Dimmed); }
+	float GetAmbientGain() const { return AmbientGain(NightPart); }
 	/** Darkest the meter goes by near the ground by day: Shade under bare trees, Snow where the ground is white. A tenth of snow already
 	 *  whitens half the ground. */
 	static float DarkestMeter(float Shade, float Snow, float Whiteness) { return FMath::Lerp(Shade, FMath::Max(Shade, Snow), FMath::SmoothStep(0.f, 0.12f, Whiteness)); }
@@ -152,6 +152,8 @@ private:
 	TObjectPtr<class UPostProcessComponent> Meter;
 	float White = 0.f;
 	float SnowSeen = 0.f;
+	/** The night's share of it, the only one the ambient light makes up for: under a storm the land darkens too. */
+	FLinearColor NightPart = FLinearColor::White;
 	/** What the sky was last multiplied by (NightSky): sent again only when it changes. */
 	FLinearColor Dimmed = FLinearColor::White;
 	float Close = 0.f;

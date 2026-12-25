@@ -120,6 +120,7 @@ namespace PlanetSkin
 		TFunction<float(const V3&)> Ridges;           // relief of the hard parts
 		TFunction<void(const V3&, const V3&, Rgb&)> Paint;
 		bool bStands = false;                         // soles cut flat by the ground
+		FVector4f Stance = FVector4f(0.f, 0.f, 0.f, 0.f);   // of a beast: shoulder, how far the neck bows, how far it sinks (PlanetFaunaModel::FStance)
 		float Thin = 0.004f;                          // half thickness of the sheets, at least
 
 		FVolume& Cone(V3 A, V3 B, float Ra, float Rb, Rgb C, float Melt = 0.03f, int32 Limb = NoLimb, float Flat = 1.f)

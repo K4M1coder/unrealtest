@@ -20,8 +20,21 @@ class CODEXMCPTEST_API UPlanetFaunaComponent : public USceneComponent
 public:
 	/** LocalView: the viewer in planet space. Call once per frame. */
 	/** LocalPawn: where the player is, for the big animals to go round them and the camera behind.
-	 *  SunHeight: sine of the sun's height over the viewer; insects of the day and of the night take turns. */
-	void Update(const FPlanetShape& Shape, const FVector& LocalView, const FVector& LocalPawn, double TimeSeconds, double SunHeight = 1.0);
+	 *  SunHeight: sine of the sun's height over the viewer; insects of the day and of the night take turns.
+	 *  Noise: 0.4 the player crouches, 1 walks, 1.6 runs, 2.5 drives an engine (PlanetHerd::FThreat). */
+	void Update(const FPlanetShape& Shape, const FVector& LocalView, const FVector& LocalPawn, double TimeSeconds, double SunHeight = 1.0, double Noise = 1.0);
+	virtual void BeginDestroy() override;
+	static void AddReferencedObjects(UObject* InThis, FReferenceCollector& Collector);
+
+	/** Each group alive around the player: species, how many, what it does, metres from the eye. For pictures and tests. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Test")
+	FString GetGroups() const;
+	/** Milliseconds of the last update: the step of the animals, then all of it. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Test")
+	FVector2D GetCost() const { return Cost; }
+	/** Makes the groups of a species do something for a while (0 feed, 1 rest, 2 travel, 3 watch, 4 flee). For pictures. */
+	UFUNCTION(BlueprintCallable, Category = "Planet|Test")
+	void Bid(const FString& Name, int32 Doing, float Seconds);
 
 	UFUNCTION(BlueprintPure, Category = "Planet|Fauna")
 	int32 GetAnimalCount() const { return AnimalCount; }
@@ -30,6 +43,9 @@ public:
 	 *  zero when none. For pictures and tests. */
 	UFUNCTION(BlueprintPure, Category = "Planet|Fauna")
 	FVector NearestAnimal(FVector World, const FString& Name) const;
+	/** Middle of the drawn animals of that name around World, and in W how far from it most of them are, cm. For pictures. */
+	UFUNCTION(BlueprintPure, Category = "Planet|Test")
+	FVector4 CrowdAround(FVector World, const FString& Name) const;
 
 	/** What an arrow going from A to B meets (R146), world. */
 	struct FQuarry
@@ -66,6 +82,8 @@ public:
 	/** Animals of one group, at most; each way of travelling has its own limit below this one (BandLimit). */
 	int32 MaxPerGroup = 300;
 	int32 MaxGroups = 60;
+	/** Animals alive at once in the groups that Mass moves; the nearest groups first. */
+	int32 MaxAlive = 4500;
 
 private:
 	struct FGroup
@@ -79,6 +97,11 @@ private:
 		TArray<float> Rise;                    // per member, how the ground climbs along its way
 		TArray<float> Spread;                  // per member, its place in the water or air column
 		TArray<int8> Side;                     // per member, the side it goes round the player by (Aside)
+		/** The group in Herds, and the ground under its land: heights at the corners of squares, looked at as the animals come to them. */
+		int32 Herd = INDEX_NONE;
+		TMap<FIntPoint, float> Relief;
+		float Square = 300.f;
+		double Under = 0.0;                    // ground under the middle of a group that flies or swims
 	};
 
 	/** The animals of one species, one instance each. */
@@ -87,7 +110,8 @@ private:
 		UInstancedStaticMeshComponent* Skin = nullptr;   // owned by the actor, like every component
 		TArray<FTransform> Pending;
 		TArray<FIntPoint> Who;                           // group and member of each one drawn
-		TArray<float> Beats, Told;                       // place in the stride: wanted now, last sent
+		struct FPose { float Phase = 0.f, Beat = -1.f, Gait = 1.f, Graze = 0.f, Lie = 0.f; };
+		TArray<FPose> Poses, Told;                       // place in the stride and stance: wanted now, last sent
 		int32 LastUsed = 0;
 	};
 
@@ -110,6 +134,13 @@ private:
 	struct FFright { double Until = 0.0, Ahead = 0.0; };
 	TMap<int32, FFright> Frights;
 	double Clock = 0.0;
+	/** Something loud a moment ago: planet space, how far it carries, until when. */
+	struct FAlarm { FVector Place; double Within = 0.0, Until = 0.0; };
+	TArray<FAlarm> Alarms;
+	TSharedPtr<class FPlanetHerds> Herds;
+	FVector2D Cost = FVector2D::ZeroVector;
+	/** Steps the groups of Herds and lays out their animals. */
+	void Live(const FPlanetShape& Shape, const FVector& LocalView, const FVector& LocalPawn, double Noise, double SunHeight);
 
 	TArray<FGroup> Groups;
 	TMap<int32, FBody> Bodies;

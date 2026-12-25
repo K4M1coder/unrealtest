@@ -44,6 +44,13 @@ namespace PlanetFaunaModel
 		void Beast(FBody& M, const FBeast& B)
 		{
 			M.bStands = true;
+			{
+				// The neck turns about the shoulder until the nose is a hand above the ground, or as far as a neck goes.
+				const V2 Shoulder(B.ChestX + B.Chest * 0.45f, B.Withers - B.Chest * 0.75f), To = B.Nose - Shoulder;
+				const float Reach = To.Size(), Low = (0.035f + B.Muzzle - Shoulder.Y) / Reach;
+				const float Bow = FMath::Atan2(To.Y, To.X) - FMath::Asin(FMath::Clamp(Low, -1.f, 1.f));
+				M.Stance = FVector4f(Shoulder.X * 100.f, Shoulder.Y * 100.f, FMath::Clamp(Bow, 0.f, 1.9f), 100.f * FMath::Max(0.f, B.Withers - 2.f * B.Chest - 0.02f));
+			}
 			const V3 Chest(B.ChestX, 0, B.Withers - B.Chest), Rump(B.RumpX, 0, B.Rump - B.Hips);
 			const V3 Waist = FMath::Lerp(Chest, Rump, 0.55f) - V3(0, 0, 0.012f);
 			M.Cone(Chest, Waist, B.Chest, B.Waist, B.Coat, 0.05f, NoLimb, B.Flat);
@@ -1493,6 +1500,12 @@ namespace PlanetFaunaModel
 	FString AssetName(int32 Species)
 	{
 		return FString(TEXT("SM_Fauna_")) + FString(PlanetFauna::GetSpecies(Species).Name).Replace(TEXT(" "), TEXT(""));
+	}
+
+	FStance StanceOf(int32 Species)
+	{
+		const FVector4f S = Model(Species).Stance;
+		return { S.X, S.Y, S.Z, S.W };
 	}
 
 	PlanetSkin::FMesh Build(int32 Species, float Cell)

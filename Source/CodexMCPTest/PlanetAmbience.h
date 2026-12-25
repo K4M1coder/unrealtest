@@ -44,6 +44,8 @@ namespace PlanetAmbience
 		FLevels Target;
 
 		void Generate(float* Out, int32 Samples);
+		/** Thunder After seconds from now. Near 1 right there, 0 out of earshot; Kept: what walls or water let through. */
+		void Clap(float After, float Near, float Kept = 1.f);
 
 	private:
 		FLevels Current;
@@ -60,6 +62,10 @@ namespace PlanetAmbience
 		// The drops of a cave: time since the last one, until the next, its pitch and loudness.
 		float DropAt = 10.f, DropRest = 1.f, DropPitch = 1200.f, DropLoud = 0.f;
 
+		struct FClap { float Wait = -1.f, Age = 0.f, Near = 0.f, Kept = 1.f, Roll = 0.f, Swell = 0.f, Low[2] = {}, Crack = 0.f; };
+		FClap Claps[5];
+		float Rumble(FClap& C);
+
 		float Bird();
 		float Drip(float Often);
 		float Cricket();
@@ -73,6 +79,7 @@ class CODEXMCPTEST_API UPlanetAmbience : public USynthComponent
 
 public:
 	void SetLevels(const PlanetAmbience::FLevels& Levels);
+	void Clap(float After, float Near, float Kept);
 
 protected:
 	virtual bool Init(int32& SampleRate) override;

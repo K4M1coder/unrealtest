@@ -217,3 +217,4 @@ cela demande une relecture (T139).
 | D201 | 145 | ajout | Plus de rafales de vent, des éclairs et des tempêtes, avec la foudre qui peut tomber au sol | R150 | G28, T303, T304, T281 |
 | D202 | 145 | ajout | Des feuilles qui tombent, « etc. » : ce que le vent emporte | R151 | G28, B8, T305 |
 | D203 | 146 | ajout | Un parachute que l’on déploie et range à volonté, même en pleine chute | R152 | C19, T306 |
+| D204 | 147 | méthode | Chercher sur internet comment se gèrent les groupes, nuées, troupeaux, hordes et bancs d’animaux, et s’en servir | R148 | G27, T300, `docs/specs/faune.md` |

@@ -41,6 +41,9 @@ public:
 	/** The next view is reached in this many seconds; 0: at once (a journey, looking through the pilot's eyes). */
 	void Ease(double Seconds);
 
+	/** This much further back than the usual view, cm: a parachute is seen whole. Comes and goes gently; asked at every frame. */
+	void StandOff(float Cm) { Off = Cm; }
+
 	/** The world was moved under the camera. */
 	void Carry(TFunctionRef<FVector(const FVector&)> Place, const FQuat& Turn);
 
@@ -55,5 +58,6 @@ private:
 	double Time = 0.0, Length = 0.0;
 	TOptional<double> Asked;
 	bool bKnown = false;
+	float Off = 0.f, OffNow = 0.f;
 	int32 Passages = 0;
 };

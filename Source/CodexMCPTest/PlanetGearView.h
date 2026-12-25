@@ -44,6 +44,8 @@ public:
 	/** Lights a fire ahead, or feeds the one that is there; false: no wood, or no place for it. */
 	UFUNCTION(BlueprintCallable, Category = "Planet|Gear")
 	bool Kindle();
+	/** A fire nobody made (lightning): burns that many seconds, less in the rain. */
+	void Ignite(const FVector& Place, double Seconds);
 	/** Takes up the game lying at one's feet. */
 	bool Gather();
 
@@ -137,6 +139,7 @@ private:
 
 	TArray<FShaft> Flying;
 	TArray<FFire> Fires;
+	FFire& SetAlight(AProceduralPlanet& Planet, const FVector& Foot, double Fuel);
 	UPROPERTY()
 	TMap<int32, TObjectPtr<UStaticMeshComponent>> Tools;
 	UPROPERTY()

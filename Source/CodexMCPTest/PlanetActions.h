@@ -20,7 +20,7 @@ namespace PlanetActions
 	};
 
 	/** Air: helicopter and submarine. */
-	enum class EPlace : uint8 { Foot, Water, Road, Air, Space, Vtol, Ship, Boat, Plane, Count };
+	enum class EPlace : uint8 { Foot, Water, Road, Air, Space, Vtol, Ship, Boat, Plane, Fall, Count };
 	enum class EHand : uint8 { Board, Pad, Stick };
 
 	/** Where the action sits by default: QWERTY place on the keyboard, button on the pad (invalid: none). */

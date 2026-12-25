@@ -156,13 +156,17 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, const
 	Current.Rain = FMath::Lerp(Current.Rain, Target.Rain, Blend);
 	Current.Snow = FMath::Lerp(Current.Snow, Target.Snow, Blend);
 	Current.Fog = FMath::Lerp(Current.Fog, Target.Fog, Blend);
+	Current.Storm = FMath::Lerp(Current.Storm, Target.Storm, Blend);
 
 	Ground = FMath::Lerp(Ground, bNearGround ? 1.f : 0.f, Blend);
 
 	if (!bSearched) FindSky();
 	const float Closed = FMath::SmoothStep(0.45f, 1.f, Current.Cloud) * Ground;
 	const float Night = Sun ? FMath::SmoothStep(0.0f, 0.18f, float(Sun->GetForwardVector().Z)) * Ground : 0.f;
-	if (const FLinearColor Dim = NightSky(CVarNightSky.GetValueOnGameThread(), Night); Vault && !Dim.Equals(Dimmed, 0.01f))
+	// Under a storm cloud the day turns grey and dark: ten kilometres of water stand between the land and the blue.
+	const float Gloom = Current.Storm * Closed;
+	NightPart = NightSky(CVarNightSky.GetValueOnGameThread(), Night);
+	if (const FLinearColor Dim = NightPart * FMath::Lerp(FLinearColor::White, FLinearColor(0.40f, 0.36f, 0.32f), Gloom * (1.f - Night)); Vault && !Dim.Equals(Dimmed, 0.01f))
 	{
 		Dimmed = Dim;
 		Vault->SetSkyLuminanceFactor(Dim);
@@ -178,7 +182,8 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, const
 	// The undergrowth lies below the limit that keeps the night dark: by day, let the eye open further.
 	Meter->Settings.AutoExposureMinBrightness = FMath::Lerp(FMath::Lerp(-2.f, CVarNightMeter.GetValueOnGameThread() + CVarNightCloud.GetValueOnGameThread() * Closed, Close), DarkestMeter(CVarShadeMeter.GetValueOnGameThread(),
 		CVarSnowShade.GetValueOnGameThread(), SnowSeen), Day);
-	Meter->Settings.AutoExposureBias = Grade->BlendWeight * Grade->Settings.AutoExposureBias + CVarSnowExposure.GetValueOnGameThread() * White * Day;
+	// The eye opens in the gloom, but not all the way: a storm must look dark.
+	Meter->Settings.AutoExposureBias = -0.8f * Gloom * Day + Grade->BlendWeight * Grade->Settings.AutoExposureBias + CVarSnowExposure.GetValueOnGameThread() * White * Day;
 	// Snow that fills the picture would close the meter down: there is a limit to what it goes by.
 	Meter->Settings.AutoExposureMaxBrightness = FMath::Lerp(2.5f, CVarSnowMeter.GetValueOnGameThread(), White * Day);
 	// Preserve the map's exposure in daylight, even under cloud cover.
@@ -205,13 +210,13 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, const
 					FCString::Atof(*Parts[2]), FCString::Atof(*Parts[3])));
 			}
 		}
-		Clouds->SetScalarParameterValue(TEXT("Cloud_GlobalCoverage"), FMath::Lerp(ClearCoverage, ClosedCoverage, Closed));
+		Clouds->SetScalarParameterValue(TEXT("Cloud_GlobalCoverage"), FMath::Lerp(ClearCoverage, ClosedCoverage, Closed) + 0.25f * Gloom);
 		Clouds->SetScalarParameterValue(TEXT("StormClouds"), Current.Rain * Ground);
 	}
 	Daylight = 1.f;
 	if (Sun)
 	{
-		Sun->SetIntensity(SunIntensity * SunShare * (1.f - Overcast * Closed));
+		Sun->SetIntensity(SunIntensity * SunShare * (1.f - Overcast * Closed) * (1.f - 0.6f * Gloom));
 		// Seen through the world a set sun still reddened the slopes that face it. The sky goes on being lit by it.
 		const float Direct = SunShareAt(-float(Sun->GetForwardVector().Z), Stand.Height, Stand.Radius);
 		if (!FMath::IsNearlyEqual(Direct, Sun->DiffuseScale, 0.01f))
@@ -247,7 +252,7 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, const
 	Fog->SetVisibility(Density >= 0.002f);
 	Fog->SetFogDensity(Density);
 	// The engine's default is black, which leaves the fog all but invisible under this atmosphere.
-	Fog->SetFogInscatteringColor(FogColour * (Daylight * (1.f - 0.4f * Closed)));
+	Fog->SetFogInscatteringColor(FogColour * (Daylight * (1.f - 0.4f * Closed) * (1.f - 0.45f * Gloom)));
 	Fog->SetFogCutoffDistance(float(PlanetFog::Reach(Stand)));
 	Fog->SetWorldLocation(FVector(0.0, 0.0, FloorZ));
 	Fog->SetStartDistance(FogStart);

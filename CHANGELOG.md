@@ -5,6 +5,10 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Ajouté
+- Un parachute (E, Y à la manette) que l'on ouvre et range à volonté, même en pleine chute : voile qui se gonfle, plané, virages, arrondi avant le sol.
+- Le vent souffle en rafales ; des orages passent, avec éclairs, tonnerre en retard et foudre qui frappe les grands arbres. Trois éclats par seconde au plus ; `planet.Flashes 0` les supprime.
+- Des feuilles tombent sous les arbres et s'envolent dans les rafales.
+- Les animaux vivent en groupe, chaque espèce à sa façon : ils paissent, se couchent, marchent, guettent et fuient ; de l'individu seul à plusieurs centaines. L'alerte passe de l'un à l'autre comme une onde, les meutes encerclent leur proie.
 - Une carte du monde (touche M, RB à pied) : de la planète entière au détail d'une rivière, avec les lieux et les engins ; un clic pose un repère qui se voit dans le paysage.
 - Hache, arc et canne à pêche (touche B, croix droite) : couper un arbre et le débiter, chasser, pêcher le poisson du lieu.
 - Feu de camp avec le bois coupé (F, X) : il éclaire, fume, sèche ceux qui s'en approchent, et la pluie l'éteint. Lampe torche (L, LB).
@@ -69,6 +73,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   les jetons GitLab sont reconnus ; `finish` ne lance la vérification qu’une fois.
 
 ### Corrigé
+- La pluie et la neige restent visibles en courant, au volant et en vol.
 - Le jeu ne se ferme plus parfois en arrivant sur une plage (vague de numéro négatif dans les premières secondes).
 - Une manette posée sur son stick ne fait plus basculer le regard ni piquer le vaisseau.
 - Les grands troupeaux ne ralentissent plus l'image.

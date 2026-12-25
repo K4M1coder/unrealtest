@@ -20,7 +20,7 @@ namespace PlanetAmbience
 		const float Coast = 1.f - FMath::Clamp(Around.GroundHeight / 500.f, 0.f, 1.f);
 		const float Near = 1.f - FMath::Clamp(Around.Altitude / 3000.f, 0.f, 1.f);
 
-		Out.Wind = Air * FMath::Min(0.6f, 0.06f + 0.1f * Around.WindSpeed / 130.f + 0.4f * Rush);
+		Out.Wind = Air * FMath::Min(0.6f + 0.3f * FMath::SmoothStep(800.f, 2200.f, Around.WindSpeed), 0.06f + 0.1f * Around.WindSpeed / 130.f + 0.4f * Rush);
 		Out.Surf = 0.4f * Coast * Near;
 		Out.Brightness = FMath::Clamp(Around.WindSpeed / 400.f + Rush, 0.f, 1.f);
 		// Life by biome, within earshot of the ground; birds hush when the wind picks up.
@@ -109,6 +109,46 @@ namespace PlanetAmbience
 		return DropLoud * (Plink(DropAt, DropPitch) + 0.35f * Plink(DropAt - 0.11f, DropPitch * 0.98f) + 0.15f * Plink(DropAt - 0.24f, DropPitch * 0.96f));
 	}
 
+	void FDsp::Clap(float After, float Near, float Kept)
+	{
+		if (Near < 0.01f) return;
+		// The oldest gives way.
+		FClap* Free = &Claps[0];
+		for (FClap& C : Claps)
+		{
+			if (C.Near <= 0.f) { Free = &C; break; }
+			if (C.Age > Free->Age) Free = &C;
+		}
+		*Free = FClap();
+		Free->Wait = After;
+		Free->Near = Near;
+		Free->Kept = Kept;
+	}
+
+	float FDsp::Rumble(FClap& C)
+	{
+		const float Step = 1.f / SampleRate;
+		if (C.Wait > 0.f) { C.Wait -= Step; return 0.f; }
+		C.Age += Step;
+		// From far off it is longer and softer: each part of the channel is heard at its own time.
+		const float Long = FMath::Lerp(3.4f, 1.9f, C.Near), Rise = FMath::Lerp(0.5f, 0.008f, FMath::Min(1.f, 2.f * C.Near));
+		const float Fade = FMath::Exp(-C.Age / Long);
+		if (Fade < 0.01f) { C.Near = 0.f; return 0.f; }
+		const float White = Random() * 2.f - 1.f;
+		// It rolls: a new swell a few times a second, reached smoothly.
+		C.Roll -= Step;
+		if (C.Roll < 0.f) { C.Roll = 0.12f + 0.4f * Random(); C.Swell = 0.25f + 1.1f * Random(); }
+		C.Crack += (C.Swell - C.Crack) * Step * 9.f;
+		const float Cutoff = 70.f + 260.f * C.Near + 2600.f * C.Near * C.Near * FMath::Exp(-C.Age / 0.18f), A = FMath::Exp(-2.f * PI * Cutoff / SampleRate);
+		C.Low[0] = White + A * (C.Low[0] - White);
+		C.Low[1] = C.Low[0] + A * (C.Low[1] - C.Low[0]);
+		const float Even = FMath::Sqrt(FMath::Cube(1.f + A) / ((1.f - A) * (1.f + A * A)));
+		const float Body = C.Low[1] * Even * FMath::Min(1.f, C.Age / Rise) * Fade * (0.35f + C.Crack);
+		// Right there, it tears before it rolls.
+		const float Tear = C.Near * C.Near * White * 1.6f * FMath::Exp(-C.Age / 0.07f);
+		return C.Kept * (Body * (0.25f + 2.2f * C.Near) + Tear);
+	}
+
 	float FDsp::Cricket()
 	{
 		// Bursts of 0.4 s every 0.7 s, pulsing 30 times a second.
@@ -146,7 +186,9 @@ namespace PlanetAmbience
 			const float Swell = 0.5f + 0.25f * float(FMath::Sin(Time * 2.0 * PI / 7.0) + FMath::Sin(Time * 2.0 * PI / 11.0));
 			Time += 1.0 / SampleRate;
 
-			const float Mix = Current.Wind * Layer(0, 250.f + 900.f * Current.Brightness)
+			float Sky = 0.f;
+			for (FClap& C : Claps) if (C.Near > 0.f) Sky += Rumble(C);
+			const float Mix = Sky + Current.Wind * Layer(0, 250.f + 900.f * Current.Brightness)
 				+ Current.Surf * (0.2f + 1.3f * Swell * Swell) * Layer(1, 500.f + 1200.f * Swell)
 				+ Current.Deep * Layer(2, 110.f)
 				+ Current.Birds * 0.6f * Bird()
@@ -161,6 +203,11 @@ namespace PlanetAmbience
 void UPlanetAmbience::SetLevels(const PlanetAmbience::FLevels& Levels)
 {
 	SynthCommand([this, Levels]() { Dsp.Target = Levels; });
+}
+
+void UPlanetAmbience::Clap(float After, float Near, float Kept)
+{
+	SynthCommand([this, After, Near, Kept]() { Dsp.Clap(After, Near, Kept); });
 }
 
 bool UPlanetAmbience::Init(int32& SampleRate)

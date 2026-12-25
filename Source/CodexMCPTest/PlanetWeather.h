@@ -15,6 +15,7 @@ namespace PlanetWeather
 		float Rain = 0.f;    // 0..1
 		float Snow = 0.f;    // 0..1
 		float Fog = 0.f;     // 0..1
+		float Storm = 0.f;   // 0..1: squalls, and lightning when it rains (PlanetStorm)
 	};
 
 	/** Seconds for a front to move by one of its own widths. */

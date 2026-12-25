@@ -24,14 +24,18 @@ namespace PlanetMotes
 	 */
 	struct FSkyline
 	{
-		static constexpr double Column = 150.0;
-		static constexpr int32 Side = 12;      // more than the box, so that no two columns in sight share a place
-		static constexpr int32 PerFrame = 16;
+		static constexpr double Column = 200.0;
+		static constexpr int32 Side = 32;      // more than the box of the far drops (PlanetFalling), so that no two columns in sight share a place
+		static constexpr int32 PerFrame = 64;
 
 		/** World height of the lowest open sky over this place. */
 		CODEXMCPTEST_API double Over(const FVector& Place) const;
 		/** Measures the columns around the eye that are new, then the oldest, PerFrame at most (all of them the first time). */
 		CODEXMCPTEST_API void Refresh(const FVector& Eye, TFunctionRef<double(const FVector&)> Measure);
+		/** Height of every column around the eye of the last Refresh, by its slot, for the graphics card; one not measured yet is closed. */
+		CODEXMCPTEST_API void Tops(TArrayView<float> Out) const;
+		/** The viewer is somewhere else altogether: everything is to be looked at again. */
+		void Forget() { *this = FSkyline(); }
 
 	private:
 		struct FColumn { FIntPoint At = FIntPoint(MAX_int32, MAX_int32); double Top = 0.0; };
@@ -39,6 +43,7 @@ namespace PlanetMotes
 		static int32 Slot(const FIntPoint& C) { return ((C.X % Side + Side) % Side) * Side + (C.Y % Side + Side) % Side; }
 		FColumn Columns[Side * Side];
 		int32 Next = 0;
+		FIntPoint Middle = FIntPoint(MAX_int32, MAX_int32);
 	};
 
 	/** Share of the wind that carries a mote along. */

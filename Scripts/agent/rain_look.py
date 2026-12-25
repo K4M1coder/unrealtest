@@ -1,5 +1,5 @@
-"""G28: does the rain and the snow stay in sight while one moves? Standing, running, driving a car, flying low; each time pictures, how many
-drops are drawn and why the others are not. The sun is held still. ONLY=stand,run,drive,fly and SKY=1,2 (1 rain, 2 snow) keep some.
+"""G28: does the rain and the snow stay in sight while one moves? Standing, running, driving a car, flying low; each time pictures, the share
+of drops asked for and the streak each draws. The sun is held still. ONLY=stand,run,drive,fly and SKY=1,2 (1 rain, 2 snow) keep some.
 Run: sh Scripts/agent/rain_look.sh; pictures in Saved/Screenshots, figures in Saved/rain_<r>.json."""
 import os, sys
 import unreal
@@ -23,22 +23,13 @@ def scenario():
     only = [k for k in os.environ.get('ONLY', '').split(',') if k]
     skies = [int(k) for k in os.environ.get('SKY', '1,2').split(',')]
     places = {1: os.environ.get('RAIN_AT', 'Grassland'), 2: 'Snow'}
-    motes = lambda: next((c for c in pawn.get_components_by_class(unreal.InstancedStaticMeshComponent) if c.get_instance_count() == 1800), None)
 
     def note(name):
-        eye = pc.get_editor_property('player_camera_manager').get_camera_location()
-        m = motes()
-        row = {'when': name, 'speed_ms': round(pc.get_controlled_pawn().get_velocity().length() / 100.0, 1)}
-        if m:
-            shown = 0
-            near = 0
-            for i in range(1800):
-                t = m.get_instance_transform(i, True)
-                if t.scale3d.x > 0.0:
-                    shown += 1
-                    near += (t.translation - eye).length() < 500.0
-            row.update(visible=m.is_visible(), shown=shown, within_5m=near)
-        rows.append(row)
+        at = pc.get_controlled_pawn().get_actor_location()
+        falling = pawn.get_component_by_class(unreal.PlanetFalling)
+        shown = falling.get_shown() if falling else V2(0, 0)
+        rows.append({'when': name, 'speed_ms': round(pc.get_controlled_pawn().get_velocity().length() / 100.0, 1), 'over_m': round((planet.altitude_at(at) - planet.ground_at(at)) / 100.0),
+                     'amount': round(shown.x, 2), 'streak_cm': round(shown.y)})
         C.save()
 
     def film(name, count=3):
@@ -57,20 +48,30 @@ def scenario():
         if not only or 'stand' in only:
             yield from film(kind + ' stand')
         if not only or 'run' in only:
-            press(1.0, 0.0, False, True)
+            C.walking[0] = pawn
+            pawn.character_movement.set_editor_property('max_walk_speed', 700.0)
             yield 3.0
             yield from film(kind + ' run')
-            press()
+            C.walking[0] = None
             yield 1.0
         if not only or 'drive' in only:
+            planet.move_cars(planet.direction_at(pawn.get_actor_location() + V3(1500, 0, 0)))
+            yield 8.0
+            # Made anew beside the player: the old ones are gone.
             cars = [v for v in planet.get_vehicle_pawns() if v and not isinstance(v, unreal.PlanetCraft)]
+            unreal.log('RAIN cars: %d' % len(cars))
             cars.sort(key=lambda v: (v.get_actor_location() - pawn.get_actor_location()).length())
             if cars and comp.enter_vehicle(cars[0]):
                 yield 4.0
-                press(1.0)
-                yield 6.0
+                # The wheels of the car model take their throttle straight.
+                wheels = cars[0].get_component_by_class(unreal.ChaosWheeledVehicleMovementComponent)
+                for _ in range(60):
+                    wheels.set_handbrake_input(False)
+                    wheels.set_throttle_input(0.7)
+                    yield 0.1
                 yield from film(kind + ' drive')
-                press()
+                wheels.set_throttle_input(0.0)
+                wheels.set_brake_input(1.0)
                 yield 1.0
                 comp.exit_vehicle()
                 yield 3.0
@@ -79,7 +80,7 @@ def scenario():
             if craft and comp.enter_vehicle(craft):
                 yield 4.0
                 press(0.0, 0.0, True)
-                yield 2.0
+                yield 3.0
                 press(1.0)
                 yield 3.0
                 yield from film(kind + ' fly')

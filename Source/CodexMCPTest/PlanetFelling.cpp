@@ -391,6 +391,26 @@ AProceduralPlanet::FChop AProceduralPlanet::ChopAt(APawn& Who, const FVector& Ah
 	return Out;
 }
 
+bool AProceduralPlanet::StruckTree(const FVector& Place, double Within, APawn& Who, FVector& OutFoot, FVector& OutTip)
+{
+	const FVector Up = UpAt(Place);
+	FStandingTree Best;
+	double Tall = 4.0;
+	ForTrees(Place, Within, [&](const FStandingTree& T)
+	{
+		if (T.Shape.Height > Tall && FVector::VectorPlaneProject(T.Foot - Place, Up).SizeSquared() < Within * Within) Tall = T.Shape.Height, Best = T;
+	});
+	if (!Best.Component) return false;
+	OutFoot = Best.Foot;
+	OutTip = Best.Foot + Up * (Tall * 95.0);
+	FVector Side, Other;
+	Up.FindBestAxisVectors(Side, Other);
+	const double Way = FMath::Frac(OutFoot.X * 0.013) * 2.0 * UE_DOUBLE_PI;
+	Fell(*Best.Component, Best.Index, Best.Local, Tall, (Side * FMath::Cos(Way) + Other * FMath::Sin(Way)) * 100.0, Who, 1.0, -1.0e4);
+	Felled.Last().Pusher = nullptr;
+	return true;
+}
+
 void AProceduralPlanet::ForTrees(const FVector& World, double Reach, TFunctionRef<void(const FStandingTree&)> Visit, int32 Kind) const
 {
 	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(World), Up = UpAt(World);

@@ -374,6 +374,11 @@ public:
 		FVector Place = FVector::ZeroVector;
 	};
 	FChop ChopAt(APawn& Who, const FVector& Ahead, bool bLookOnly = false);
+	/** Lightning falls there: the tallest tree within reach takes it and comes down. Its foot and its tip as it stood. */
+	bool StruckTree(const FVector& Place, double Within, APawn& Who, FVector& OutFoot, FVector& OutTip);
+	/** Height of the bottom of the clouds above the sea, cm. */
+	double CloudFloor() const { return LowClouds; }
+	double LowClouds = 60000.0;
 
 	/** Actors resting or flying on the planet: they are carried along when it turns. */
 	UFUNCTION(BlueprintCallable, Category = "Planet|World")

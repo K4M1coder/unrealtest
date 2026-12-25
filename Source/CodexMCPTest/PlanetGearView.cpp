@@ -580,11 +580,26 @@ bool UPlanetGearComponent::Kindle()
 		for (USceneComponent* C : TArray<USceneComponent*>{ Old.Hearth.Get(), Old.Flame.Get(), Old.Light.Get(), Old.Smoke.Get() }) if (C) C->DestroyComponent();
 		Fires.RemoveAt(0);
 	}
+	SetAlight(*Planet, AtHeight(At, Ground), FireLogs * LogBurns);
+	return true;
+}
+
+void UPlanetGearComponent::Ignite(const FVector& Place, double Seconds)
+{
+	AProceduralPlanet* Planet = World.Get();
+	// Those of the player are not put out for it.
+	if (!Planet || !Planet->GetShape().HasAir() || Fires.Num() >= MostFires || Planet->FloorAt(Place) < WaterAt(Place) + 3.0) return;
+	FFire& Fire = SetAlight(*Planet, Place, Seconds);
+	if (Fire.Hearth.IsValid()) Fire.Hearth->SetVisibility(false);
+}
+
+UPlanetGearComponent::FFire& UPlanetGearComponent::SetAlight(AProceduralPlanet& Around, const FVector& Foot, double Fuel)
+{
+	AProceduralPlanet* Planet = &Around;
 	const FTransform Home = Planet->GetActorTransform();
 	FFire& Fire = Fires.AddDefaulted_GetRef();
-	const FVector Foot = AtHeight(At, Ground);
 	Fire.Place = Home.InverseTransformPositionNoScale(Foot);
-	Fire.Fuel = FireLogs * LogBurns;
+	Fire.Fuel = Fuel;
 	const FQuat Upright = FQuat::FindBetweenNormals(FVector::UpVector, Fire.Place.GetSafeNormal());
 	UStaticMeshComponent* Hearth = Make(TEXT("SM_GearCampfire"), Planet);
 	Hearth->SetRelativeLocationAndRotation(Fire.Place, Upright);
@@ -612,7 +627,7 @@ bool UPlanetGearComponent::Kindle()
 	Light->RegisterComponent();
 	Fire.Light = Light;
 	Fire.Smoke = UPlanetDrift::MakeCloud(*Planet);
-	return true;
+	return Fire;
 }
 
 void UPlanetGearComponent::TendFires(AProceduralPlanet& Planet, float Rain, double Dt)
