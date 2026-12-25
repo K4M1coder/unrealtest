@@ -9,6 +9,8 @@ public class CodexMCPTest : ModuleRules
 
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "ApplicationCore", "Json", "ProceduralMeshComponent", "EnhancedInput", "Niagara", "ChaosVehicles", "HairStrandsCore", "AudioMixer", "PCG", "MeshDescription", "StaticMeshDescription", "ImageCore", "RenderCore", "RHI" });
 		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "GeometryCollectionEngine", "Chaos" });
+		if (Target.Platform == UnrealTargetPlatform.Win64)
+			PublicSystemLibraries.Add("winmm.lib");   // joysticks (PlanetSticks)
 		if (Target.bBuildEditor)
 			PrivateDependencyModuleNames.AddRange(new string[] { "FractureEngine", "DataflowCore", "AssetRegistry" });
 	}

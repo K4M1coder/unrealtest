@@ -21,7 +21,7 @@ T261 (couleur de l'herbe, `docs/preuves/T261.md`), T262 (sous-bois enneigé, cie
 soufflée, fumée) : dans le paquet du 24 à 23 h 19 (168 essais, deux scénarios réussis, 0 erreur). **Suite** : les autres critères de L5. A2 à 3.
 T264 (nuit) et T265 (animaux qui contournent le joueur) faites le 25, pas encore dans un paquet : celui de 23 h 19 a des forêts trop sombres à midi.
 **Relais du 25 à 3 h 40** : T266, T268 à T273, T278, T280 et T283 vus en jeu (`docs/preuves/`). T274 corrigée (908 animaux : environ 1,5 ms par image).
-**En cours : T284 et T285**, manette Xbox et joysticks (`docs/specs/manette-joystick.md`). Ensuite : nouveau paquet Windows, puis T267 (seconde vague de textures), puis le reste de L5. Le code du 25 n'est dans aucun paquet.
+T284 et T285 faites : manette Xbox et joysticks (`docs/preuves/T284.md`), à essayer en main par le titulaire. Ensuite : nouveau paquet Windows, puis T267 (seconde vague de textures), puis le reste de L5. Le code du 25 n'est dans aucun paquet.
 Cargo : l'import marche éditeur ouvert ; collision à ajouter, kits hors du dépôt (`docs/preuves/T283.md`). A1 redescendu à 2.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin. Une DEMANDE d'un autre agent passe avant
 notre créneau suivant (R119) : prendre les créneaux avec `Scripts/agent/slot.py`.
@@ -74,6 +74,12 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - (Réglé le 19/12 : voiture de sport validée par le titulaire, T180 close ; TerrainDesigner déclaré 5.9.)
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
+
+### 2026-12-25 — Manette Xbox et joysticks (T284, T285)
+
+- Préréglage par engin, boutons de la cabine compris ; joysticks, manettes des gaz, palonniers et volants lus par `PlanetSticks`, réglables dans le menu.
+- Axe de manette resté poussé sans bouger : ignoré (la manette de ce PC le faisait).
+- Relevé des tâches anciennes (agent Sonnet) : huit étaient faites et prouvées, closes après examen des images.
 
 ### 2026-12-25 — Coût des animaux (T274)
 

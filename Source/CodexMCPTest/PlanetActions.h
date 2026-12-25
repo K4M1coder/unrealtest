@@ -10,21 +10,32 @@ namespace PlanetActions
 {
 	enum class EAct : uint8
 	{
-		Jump, Crouch, Run, Use, Mode, Course, View, Ragdoll, Outfit, Orbit, NewPlanet, Home, Info, Help, Menu, Rate, Sync, RollLeft, RollRight, Count
+		Jump, Crouch, Run, Use, Mode, Course, View, Ragdoll, Outfit, Orbit, NewPlanet, Home, Info, Help, Menu, Rate, Sync, RollLeft, RollRight,
+		/** Buttons of the cockpit of the ship. */
+		Lights, Holo, Range, Count
 	};
 
-	enum class EPlace : uint8 { Foot, Water, Road, Air, Space, Vtol, Ship };
+	/** Air: helicopter and submarine. */
+	enum class EPlace : uint8 { Foot, Water, Road, Air, Space, Vtol, Ship, Boat, Plane, Count };
+	enum class EHand : uint8 { Board, Pad, Stick };
 
 	/** Where the action sits by default: QWERTY place on the keyboard, button on the pad (invalid: none). */
 	CODEXMCPTEST_API FKey Default(EAct Act, bool bPad);
 	/** The same after the player's bindings and the keyboard's layout. */
 	CODEXMCPTEST_API FKey Key(EAct Act, bool bPad);
-	bool Pressed(const APlayerController* PC, EAct Act);
+	/** Its button on the first joystick (PlanetSticks). */
+	CODEXMCPTEST_API FKey DefaultStick(EAct Act);
+	CODEXMCPTEST_API FKey StickKey(EAct Act);
+	/** The pad has fewer buttons than there are actions: some only count aboard the ship, others only out of it. */
+	CODEXMCPTEST_API bool Applies(EAct Act, bool bShip);
+	bool Pressed(const APlayerController* PC, EAct Act, bool bShip = false);
 
 	/** Watches which device was touched last: the help and the prompts name its buttons. */
 	void Watch(const APlayerController* PC);
 	CODEXMCPTEST_API void UsePad(bool bPad);
 	CODEXMCPTEST_API bool UsesPad();
+	CODEXMCPTEST_API void Use(EHand Hand);
+	CODEXMCPTEST_API EHand InHand();
 
 	/** "E", "Espace", "A", "Croix droite"... for the device in hand; empty when it has no button for that. */
 	CODEXMCPTEST_API FString Label(EAct Act);

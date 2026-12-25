@@ -17,6 +17,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "PlanetCockpitView.h"
 #include "PlanetKeys.h"
+#include "PlanetSticks.h"
 
 APlanetCraft::APlanetCraft()
 {
@@ -529,7 +530,7 @@ void APlanetCraft::Tick(float DeltaSeconds)
 		Boom->TargetOffset = Framed(Lag, Boom->GetComponentQuat(), Arm);
 	}
 
-	FPlanetIntent In = UPlanetInput::Read(PC);
+	FPlanetIntent In = UPlanetInput::Read(PC, GetWay());
 	In.bModePressed |= bModeAsked;
 	bModeAsked = false;
 	if (In.bModePressed && Kind != EPlanetCraftKind::Hybrid) SetLights(!bLights);
@@ -537,7 +538,7 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	auto Ease = [Dt](double& Value, double To, float Rate) { Value = FMath::FInterpTo(Value, To, Dt, Rate); };
 	// On course the ship works its own controls: up at full power out of the air, then as TickCosmic says.
 	const bool bByItself = Course != INDEX_NONE && !bCosmic;
-	if (!bCosmic) Ease(Controls.Throttle, In.Move.X, 6.f);
+	if (!bCosmic) Ease(Controls.Throttle, In.Lever.Get(In.Move.X), 6.f);
 	Ease(Controls.Lift, bByItself ? 1.0 : In.Lift, 5.f);
 	if (Kind != EPlanetCraftKind::Plane && Kind != EPlanetCraftKind::Hybrid)
 	{
@@ -601,6 +602,7 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	{
 		// Whatever its way and its stance, the other mode takes over from there.
 		bFlying = !bFlying;
+		PlanetSticks::RestLever();   // half way it held the height, now it would push
 		Rates = FVector::ZeroVector;
 		const FVector Side = FVector::CrossProduct(Up, Heading);
 		Speed = FVector::DotProduct(Velocity, Heading);
@@ -752,6 +754,19 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	TickCamera(PC, NewHeading, Dt, false, Kind == EPlanetCraftKind::Hybrid);
 }
 
+EPlanetWay APlanetCraft::GetWay() const
+{
+	switch (Kind)
+	{
+	case EPlanetCraftKind::Boat: return EPlanetWay::Boat;
+	case EPlanetCraftKind::Plane: return EPlanetWay::Plane;
+	case EPlanetCraftKind::Hybrid: return IsSixAxis() ? EPlanetWay::Ship : EPlanetWay::Vtol;
+	case EPlanetCraftKind::Helicopter:
+	case EPlanetCraftKind::Submarine: return EPlanetWay::Hover;
+	default: return EPlanetWay::Road;
+	}
+}
+
 FVector APlanetCraft::ShipTurn(const FPlanetIntent& In, APlayerController* PC, float Dt)
 {
 	float MouseX = 0.f, MouseY = 0.f;
@@ -882,6 +897,7 @@ void APlanetCraft::SetCourse(int32 Target)
 {
 	Course = Kind == EPlanetCraftKind::Hybrid && Planet && Planet->Systems && Target >= 0 && Target < Planet->Systems->GetBodyCount()
 		&& (bCosmic || Target != Planet->Systems->GetReference()) ? Target : INDEX_NONE;
+	PlanetSticks::RestLever();   // a lever left forward would take the controls back at once
 }
 
 void APlanetCraft::LeaveCosmic()
@@ -1047,7 +1063,7 @@ void APlanetCraft::TickCamera(APlayerController* PC, const FVector& Heading, flo
 void APlanetCraft::TickPlane(const FPlanetIntent& In, APlayerController* PC, float Dt)
 {
 	const double Cruise = PlanetMoves::CruiseScale(Planet->Radius);
-	const double Throttle = In.Move.X, Steer = In.Move.Y, Stick = In.Lift;
+	const double Steer = In.Move.Y, Stick = In.Lift;
 	const FVector Location = GetActorLocation();
 	const FVector Up = Planet->UpAt(Location);
 	const double Altitude = Planet->AltitudeAt(Location);
@@ -1074,6 +1090,8 @@ void APlanetCraft::TickPlane(const FPlanetIntent& In, APlayerController* PC, flo
 	// The engine pushes up to the top speed of the moment, never past it; above it (after a burst or a dive,
 	// or with the afterburner off) the air brakes the plane back down.
 	const double Cap = In.bBoost ? Afterburner : Normal;
+	// A lever holds the speed it is set to; keys and triggers ask for more or less.
+	const double Throttle = In.Lever.IsSet() && In.Move.X == 0.0 ? FMath::Clamp((In.Lever.GetValue() * Cap - Speed) / 300.0, -1.0, 1.0) : In.Move.X;
 	const double Push = Throttle * (In.bBoost ? 2400.0 : 900.0) * Force * Dt;
 	if (Push < 0.0 || Speed < Cap) Speed = FMath::Min(Speed + Push, FMath::Max(Speed, Cap));
 	if (Speed > Cap) Speed = FMath::Max(Cap, Speed - 1800.0 * Cruise * Dt);
@@ -1100,7 +1118,7 @@ void APlanetCraft::TickPlane(const FPlanetIntent& In, APlayerController* PC, flo
 			SetActorLocation(Location - Up * (Clearance - 10.0), false, nullptr, ETeleportType::TeleportPhysics);
 		}
 		Body->SetPhysicsLinearVelocity(Heading * Speed + Up * Vertical);
-		const double Turn = FMath::DegreesToRadians(Steer * 35.0) * FMath::Clamp(Speed / 600.0, 0.0, 1.0) * FMath::Min(1.0, 900.0 / FMath::Max(Speed, 1.0));
+		const double Turn = FMath::DegreesToRadians(FMath::Clamp(Steer + In.Rudder, -1.0, 1.0) * 35.0) * FMath::Clamp(Speed / 600.0, 0.0, 1.0) * FMath::Min(1.0, 900.0 / FMath::Max(Speed, 1.0));
 		const FVector NewHeading = Heading.RotateAngleAxis(FMath::RadiansToDegrees(Turn) * Dt, Up);
 		FQuat Delta = FRotationMatrix::MakeFromZX(Up, Heading).ToQuat() * GetActorQuat().Inverse();
 		Delta.EnforceShortestArcWith(FQuat::Identity);

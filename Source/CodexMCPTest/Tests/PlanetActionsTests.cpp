@@ -16,7 +16,7 @@ bool FPlanetActionsTest::RunTest(const FString&)
 	PlanetKeys::Force(1);
 
 	UsePad(false);
-	for (const EPlace Place : { EPlace::Foot, EPlace::Water, EPlace::Road, EPlace::Air, EPlace::Space, EPlace::Vtol, EPlace::Ship })
+	for (const EPlace Place : { EPlace::Foot, EPlace::Water, EPlace::Road, EPlace::Air, EPlace::Space, EPlace::Vtol, EPlace::Ship, EPlace::Boat, EPlace::Plane })
 	{
 		PlanetKeys::Force(2);
 		TestTrue(TEXT("QWERTY movement"), HelpText(Place).StartsWith(TEXT("W A S D")));
@@ -47,17 +47,32 @@ bool FPlanetActionsTest::RunTest(const FString&)
 	TestEqual(TEXT("pad buttons move too"), Label(EAct::Use), FString(TEXT("X")));
 	TestTrue(TEXT("and are kept"), PlanetKeys::SaveBindings().Contains(TEXT("Gamepad_FaceButton_Top=Gamepad_FaceButton_Left")));
 
-	// No two actions share a button by default.
 	PlanetKeys::ClearBindings();
-	for (const bool bPad : { false, true })
+	TestTrue(TEXT("a car: the triggers"), HelpText(EPlace::Road).Contains(TEXT("RT / LT  accélérer")));
+	TestTrue(TEXT("a plane: the stick and full power under the index"), HelpText(EPlace::Plane).Contains(TEXT("cabrer")) && HelpText(EPlace::Plane).Contains(TEXT("RB  pleine puissance")));
+	TestTrue(TEXT("in the ship that button rolls"), HelpText(EPlace::Ship).Contains(TEXT("RB  roulis à droite")) && !HelpText(EPlace::Ship).Contains(TEXT("RB  postcombustion")));
+	TestTrue(TEXT("the cockpit's buttons are told"), HelpText(EPlace::Ship).Contains(TEXT("Croix bas  phares")));
+	Use(EHand::Stick);
+	TestEqual(TEXT("joystick in hand, its button"), Label(EAct::Use), FString(TEXT("Bouton 7")));
+	TestEqual(TEXT("what it has no button for stays on the keyboard"), Label(EAct::Outfit), FString(TEXT("T")));
+	TestTrue(TEXT("its help"), HelpText(EPlace::Plane).StartsWith(TEXT("Joystick  virer")));
+	TestFalse(TEXT("on foot it does not move the player"), HelpText(EPlace::Foot).Contains(TEXT("Joystick")));
+
+	// No two actions share a button by default, out of the ship or aboard.
+	for (const EHand Hand : { EHand::Board, EHand::Pad, EHand::Stick })
 	{
-		TSet<FKey> Seen;
-		for (int32 i = 0; i < int32(EAct::Count); ++i)
+		for (const bool bShip : { false, true })
 		{
-			const FKey K = Default(EAct(i), bPad);
-			if (!K.IsValid()) continue;
-			TestFalse(TEXT("one button, one action: ") + K.ToString(), Seen.Contains(K));
-			Seen.Add(K);
+			TSet<FKey> Seen;
+			for (int32 i = 0; i < int32(EAct::Count); ++i)
+			{
+				const EAct Act = EAct(i);
+				if (Hand == EHand::Pad && !Applies(Act, bShip)) continue;
+				const FKey K = Hand == EHand::Stick ? DefaultStick(Act) : Default(Act, Hand == EHand::Pad);
+				if (!K.IsValid()) continue;
+				TestFalse(TEXT("one button, one action: ") + K.ToString(), Seen.Contains(K));
+				Seen.Add(K);
+			}
 		}
 	}
 	UsePad(false);

@@ -57,7 +57,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T168 · Rattacher localement les branches à la racine publique (R74) — F3, F10
 - [x] T182 · Usine (securite, haute) : inventory.git laisse la configuration d'un depot non fiable lancer une commande par telechargement a la demande (protocol.ext.allow, promisor) ; poser GIT_ALLOW_PROTOCOL='' et GIT_NO_LAZY_FETCH=1, essai d'abord ; fera tomber l'exception d'inventory.py, a redemander au titulaire — F5
 - [x] T185 · Lots et jalons : niveau a atteindre par critere avant de passer a la fonction suivante, docs/LOTS.md, docs/lots.json, Scripts/agent/lots.py (R94) — F1, F6
-- [ ] T186 · Assistant IA d'Unreal 5.9 : consignes (docs/ASSISTANT_UNREAL.md), modele selon la tache, 61 plugins 5.9 actives (outils IA, MetaHuman, PCG, UAF, Nanite, Niagara, Mass, graphes) (R95) — E7, F9
+- [~] T186 · Assistant IA d'Unreal 5.9 : consignes (docs/ASSISTANT_UNREAL.md), modele selon la tache, 61 plugins 5.9 actives (outils IA, MetaHuman, PCG, UAF, Nanite, Niagara, Mass, graphes) (R95) — E7, F9 **[claude]**
 - [ ] T187 · Protocoles Unreal 5.9 : scripts agent en -AgentMode avec bornes, result.json et ue_log_digest (test.sh, scenario.sh, perf_*.sh, verify.sh), editeur des agents sur le port MCP 8010, procedures en Skills/<nom>/SKILL.md (R97) — F2, F8, F12
 - [x] T229 · R107 : supprimer la planète de 3 km et tout vérifier aux tailles réelles (climat du départ, rivières, chutes, grottes) — G20, B1
 - [x] T230 · R108, R109 : documentation dans le même commit que le code, contrôlée ; specs et règles à jour à chaque demande — F1
@@ -114,7 +114,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 ## M3 — Véhicules, orbite et EVA
 
 - [x] T019 · Voitures Chaos : textures, collisions, montée et descente, conduite — D1, D5 (après T010)
-- [ ] T020 · Maillages bateau, avion et hybride (collisions simples) — D2, D3, D4 — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
+- [~] T020 · Maillages bateau, avion et hybride (collisions simples) — D2, D3, D4 **[claude]** — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
 - [x] T021 · Vérifier bateau, avion, hybride en jeu — D2, D3, D4, D5 (après T020, T010)
 - [x] T022 · Sortie d’atmosphère et retour au sol sans chargement — D7, A4 (après T021)
 - [x] T023 · EVA : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage — C10 (après T022)
@@ -129,13 +129,13 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
 ## M4 — Richesse des environnements
 
-- [ ] T024 · Sol détaillé : cailloux, branches, troncs, souches, fleurs — B4 (après T009)
+- [~] T024 · Sol détaillé : cailloux, branches, troncs, souches, fleurs — B4 (après T009) **[claude]**
 - [x] T025 · Vent sur la végétation — B5 (après T009)
 - [x] T026 · Végétation et relief lointains (imposteurs ou HLOD maison) — B9 (après T009)
 - [x] T027 · Fonds marins peuplés — B6 (après T016)
 - [x] T028 · Points d’intérêt PCG : camp, quai, piste, ruines — B7, E7 (après T009)
 - [ ] T029 · Sons par biome et effets Niagara (pollen, feuilles, embruns, poussière, propulseurs) — B8, E7 (après T009)
-- [ ] T030 · Personnage MetaHuman (Kellan) — E7 (après T010)
+- [~] T030 · Personnage MetaHuman (Kellan) — E7 (après T010) **[claude]**
 - [x] T047 · `PlanetDetail` : horizon, paliers et délestage (tests d’abord) — E4, E8
 - [!] T048 · Brancher horizon, budgets et cache sur le monde ; compteurs à l’écran — E2, E8 (après T047) — Budgets faits (E8 a 1, c7ed707) ; reste le blocage du regulateur et les compteurs, repris dans la tache de suite
 - [ ] T049 · Paliers P4-P5 : sol à 30 cm près du joueur, galets, coquillages — B4, B10 (après T047)
@@ -192,29 +192,29 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [~] T266 · Sols et roches en photographies de matieres reelles a leur taille (bibliotheques CC0, Megascans locaux), relief compris : prairie, foret, sable, roche, neige — A1, A9 **[claude]**
 - [ ] T267 · Seconde vague de textures : lunes, volcans, ecorces, rochers poses, vehicules et engins — A1, A9
 - [~] T268 · Repere autour de l'astre vise, avec son nom — E19 **[claude]**
-- [ ] T269 · Vue cockpit du vaisseau : camera du pilote, interieur modelise, bascule de vue — D16
-- [ ] T270 · Instruments du cockpit en hologramme 3D — E20
-- [ ] T271 · Commandes physiques du cockpit : manche, gaz, palonnier et boutons qui bougent et agissent — D16
+- [~] T269 · Vue cockpit du vaisseau : camera du pilote, interieur modelise, bascule de vue — D16 **[claude]**
+- [~] T270 · Instruments du cockpit en hologramme 3D — E20 **[claude]**
+- [~] T271 · Commandes physiques du cockpit : manche, gaz, palonnier et boutons qui bougent et agissent — D16 **[claude]**
 - [~] T272 · Flocons de neige : derive du vent cumulee, sans trainee — A7, G10 **[claude]**
 - [~] T273 · Le bois ne fremit pas comme une feuille : troncs couches immobiles, ecorces sans ondulation — A7, B4 **[claude]**
-- [ ] T274 · Faune plus variee : troupeaux, bancs, nuees et insectes selon l'espece, dans tous les biomes — G12, G13, G14
-- [ ] T275 · Registre des decisions et mesure des impacts entre systemes (impact.py) — F2
-- [ ] T284 · Manette Xbox : prereglage complet par situation, boutons de la cabine compris — E6, E14
-- [ ] T285 · Joysticks, manettes des gaz, palonniers et volants : reconnus au branchement, prereglage de vol, axes et boutons reassignables — E14
+- [~] T274 · Faune plus variee : troupeaux, bancs, nuees et insectes selon l'espece, dans tous les biomes — G12, G13, G14 **[claude]**
+- [~] T275 · Registre des decisions et mesure des impacts entre systemes (impact.py) — F2 **[claude]**
+- [~] T284 · Manette Xbox : prereglage complet par situation, boutons de la cabine compris — E6, E14 **[claude]**
+- [~] T285 · Joysticks, manettes des gaz, palonniers et volants : reconnus au branchement, prereglage de vol, axes et boutons reassignables — E14 **[claude]**
 
 ## M5 — Rendu photoréaliste
 
 - [x] T031 · Référence visuelle : éclairage, exposition, étalonnage type caméra réelle — A2, A3 (après T009)
 - [x] T032 · Matériaux haute qualité : relief (displacement Nanite ou POM), mouillé, transitions — A1 (après T031)
-- [ ] T033 · Eau : réflexions, réfraction, rivage — A5 (après T031)
+- [~] T033 · Eau : réflexions, réfraction, rivage — A5 (après T031) **[claude]**
 - [x] T034 · Rendu sous-marin — A6 (après T016)
 - [x] T035 · Chasse aux défauts : LOD, apparitions, objets flottants, scintillement — A7 (après T009)
 - [x] T046 · Neige trop brûlée et nuages granuleux — A2, A3, A4
-- [ ] T050 · Vagues partagées mer/sable et sable mouillé, grain dans le matériau — A5, A8 (après T049)
+- [~] T050 · Vagues partagées mer/sable et sable mouillé, grain dans le matériau — A5, A8 (après T049) **[claude]**
 - [ ] T051 · Champ de vent unique : herbe, arbres, rafales sur les pentes — B5, B10 (après T049)
-- [ ] T071 · Revoir l’ombrage de l’eau (Single Layer Water, profondeur, écume de rivage) — A5
+- [~] T071 · Revoir l’ombrage de l’eau (Single Layer Water, profondeur, écume de rivage) — A5 **[claude]**
 - [x] T072 · Sous l’eau : brouillard, teinte, collision de caméra — A5
-- [ ] T073 · Orbite : planète lisible et atmosphère en EVA — A5
+- [~] T073 · Orbite : planète lisible et atmosphère en EVA — A5 **[claude]**
 - [x] T078 · Eau transparente à turbidité variable — G8
 - [ ] T123 · Prises de vue rejouables (Sequencer, Movie Render Queue) pour le contrôle visuel — F12, A7
 - [x] T154 · Caustiques près de la surface (terme dans le matériau du terrain, mesuré) — A6, A8 (après T034)
@@ -325,11 +325,11 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T208 · Faune et flore xenotypes : formes, couleurs, comportements et chaines alimentaires selon le monde ; aucune vie la ou elle n'est pas credible — G26 (après T203)
 - [ ] T209 · Joueur, vehicules et interactions dans les mondes declines : gravite, air, tenue, conduite, nage dans d'autres liquides, destruction, sons — G26 (après T203)
 - [ ] T210 · Verification des mondes declines : chaque type vu en jeu a pied, en vehicule et depuis l'orbite, images par seconde mesurees, variete entre graines — G26 (après T204, T205, T206, T207, T208, T209)
-- [ ] T276 · Étude Échelle cosmique : confronter au jeu, décider des tailles et des distances, reprendre les lois utiles — G21, G25
-- [ ] T277 · Étude Échelle cosmique : essais qui valident ou réfutent ses lois, et calculs plus rapides ou plus précis, sous Unreal 5.9 — G21, G25
+- [~] T276 · Étude Échelle cosmique : confronter au jeu, décider des tailles et des distances, reprendre les lois utiles — G21, G25 **[claude]**
+- [~] T277 · Étude Échelle cosmique : essais qui valident ou réfutent ses lois, et calculs plus rapides ou plus précis, sous Unreal 5.9 — G21, G25 **[claude]**
 - [~] T278 · Étoiles : masses de Kroupa et éclat par morceaux — G21 **[claude]**
 - [ ] T279 · Exposition selon la distance à l'étoile de chaque monde — G21
 - [~] T280 · Empreinte du générateur : essai qui signale tout changement du relief ou du ciel — G25 **[claude]**
 - [!] T281 · Limiteur d'éclairs : foudre, explosions, plasma — G25 — Aucun éclair ni flash dans le jeu : la règle (3 par seconde au plus) s'appliquera à l'orage quand il existera
 - [~] T282 · Relief et cratères mesurés contre les lois publiées — G21 **[claude]**
-- [ ] T283 · Cargo by KitBash : lire la licence, choisir les modèles utiles (cockpit, épaves, abris), essayer un import dans Unreal 5.9 et mesurer son coût — G21, D16
+- [~] T283 · Cargo by KitBash : lire la licence, choisir les modèles utiles (cockpit, épaves, abris), essayer un import dans Unreal 5.9 et mesurer son coût — G21, D16 **[claude]**

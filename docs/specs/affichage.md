@@ -16,7 +16,7 @@ Le joueur lit d'un coup d'œil ce qui compte à cet instant, et rien d'autre. L'
 - Les deux jauges restent 1,5 s après usage puis s'effacent.
 - **En bas au centre** : une seule action, la touche dans un cadre puis le verbe.
 - **Aide, en haut à droite** : 14 s la première fois dans une situation (à pied, eau, route, air, espace), 6 s la deuxième, puis plus jamais
-  seule. La manette compte à part du clavier. Le temps ne s'écoule pas pendant que le menu est ouvert. H (croix haut) la garde ou la retire.
+  seule. Manette, joystick et clavier comptent à part. Le temps ne s'écoule pas pendant que le menu est ouvert. H (croix haut) la garde ou la retire.
 - Touches et boutons suivent l'appareil utilisé en dernier et les réglages du joueur. « Stick gauche » est le mouvement, « Clic stick
   gauche » l'appui.
 - Contour sombre sur le grand chiffre, ombre franche sur les petits textes : un contour y boucherait les points et les accents.

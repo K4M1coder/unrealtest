@@ -19,6 +19,8 @@ Les pièces lisent les commandes réellement appliquées (`FControls`), jamais l
 
 Contre les arbres et les obstacles solides : `contact-vegetation.md`.
 
+Ce que chaque stick, gâchette et axe demande à chaque engin : `manette-joystick.md`.
+
 Touche **Mode** (F, X à la manette) : vaisseau, passe du VTOL aux six axes et retour ; tous les autres, projecteur.
 
 ## Vaisseau : VTOL et six axes (R117, T244)

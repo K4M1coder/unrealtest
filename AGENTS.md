@@ -53,7 +53,7 @@ Planète procédurale réaliste, état de l'art (Nanite, Lumen, Niagara, PCG, Me
 Exploration à pied et en véhicules terrestre, marin, volant et hybride. Personnage : marcher, courir,
 grimper, sauter, nager, s'accroupir, glisser en courant, animations et transitions procédurales, ragdoll.
 HUD minimaliste. **Un seul système de déplacement** (CharacterMovementComponent + `SandboxCharacter_CMC`).
-Sous-agents à petit modèle (ex. Haiku) autorisés pour les petites tâches répétitives.
+Sous-agents : modèle Sonnet (5.6 si possible) pour les sous-tâches ; les gros morceaux restent à l'agent principal (R136).
 
 ## Outils (Unreal 5.9 : lire `docs/UE59_PRATIQUES.md`)
 

@@ -254,6 +254,8 @@ private:
 	void TakeCourse(APlayerController* PC, bool bAlongNose = false);
 	/** Buttons of the ship, seen from inside; true: the pilot asked to get out. */
 	bool UseCockpit(APlayerController* PC, const FPlanetIntent& In);
+	/** Gives a joystick to a Chaos car, which only knows its own Enhanced Input actions. */
+	void SteerCar(APlayerController* PC);
 	void UpdateHud(APlayerController* PC);
 	PlanetReadout::FRate FrameRate;
 	void OpenMenu(APlayerController* PC);

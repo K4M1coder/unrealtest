@@ -206,11 +206,12 @@ void FPlanetHud::Update(const FString& Number, const FString& Unit, const FStrin
 void FPlanetHud::ShowHelp(PlanetActions::EPlace Place, float Dt)
 {
 	if (!HelpText.IsValid()) return;
-	Help.Step(uint64(Place) * 2 + (PlanetActions::UsesPad() ? 1 : 0), Dt);
+	const uint64 Hand = uint64(PlanetActions::InHand());
+	Help.Step(uint64(Place) * 4 + Hand, Dt);
 	HelpText->SetVisibility(Help.Opacity > 0.f ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
 	HelpText->SetRenderOpacity(Help.Opacity);
 	// Written again only when the place, the device or the keys change.
-	const uint64 Key = PlanetKeys::LayoutId() * 31 + uint64(Place) * 2 + (PlanetActions::UsesPad() ? 1 : 0);
+	const uint64 Key = PlanetKeys::LayoutId() * 31 + uint64(Place) * 4 + Hand;
 	if (Shown.IsSet() && Shown.GetValue() == Key) return;
 	Shown = Key;
 	HelpText->SetText(FText::FromString(PlanetActions::HelpText(Place)));

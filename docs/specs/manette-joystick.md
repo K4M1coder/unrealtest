@@ -54,6 +54,8 @@ Boutons du premier appareil, qui est toujours le stick principal : 1 pleine puis
 - La manette des gaz ne compte qu'une fois bougée après l'embarquement, un changement de mode ou un cap : laissée en avant, elle ferait partir le
   vaisseau ou lui reprendrait le cap.
 - Un bouton déjà enfoncé au branchement, ou au retour dans la fenêtre, ne déclenche rien : les interrupteurs restent enfoncés.
+- Un axe de manette à moitié poussé et parfaitement immobile (manette posée sur son stick, stick usé) est ignoré, au lancement ou après cinq secondes ;
+  il compte de nouveau dès qu'il bouge (`FPadRest`). Un stick tenu à fond n'est pas concerné.
 - Menu ouvert ou fenêtre à l'arrière-plan, le joystick ne pilote rien.
 
 ### Réglages (F10)

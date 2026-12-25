@@ -197,3 +197,4 @@ cela demande une relecture (T139).
 | D181 | 135, 136 | méthode | L'étude « Échelle cosmique » a son propre dépôt sur le compte GitHub du titulaire. D'abord demandé public, puis : le laisser privé, y brancher le dossier local et récupérer ce qui y manquait | R133 | T276, K13 |
 | D182 | 137, 138 | outils | Brancher Cargo by KitBash (serveur MCP `cargo`, extension dans Unreal 5.9 installée par le titulaire) | R134 | T283, K17 |
 | D183 | 139 | ajout | Ajouter les commandes à la manette et au joystick ; préréglage pour la manette Xbox | R135 | E6, E14, T284, T285 |
+| D184 | 140, 141 | règle | Confier les sous-tâches à des agents Sonnet 5.6 ; l'agent principal fait lui-même les gros morceaux | R136 | AGENTS.md |

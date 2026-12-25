@@ -13,6 +13,7 @@ class USpotLightComponent;
 class USpringArmComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
+enum class EPlanetWay : uint8;
 
 UENUM(BlueprintType)
 enum class EPlanetCraftKind : uint8
@@ -134,6 +135,8 @@ public:
 	/** Travelling between worlds: the ship stays where it is in the engine's world and the planets slide past it. */
 	UFUNCTION(BlueprintPure, Category = "Planet")
 	bool IsCosmic() const { return bCosmic; }
+	/** How it is steered now: which preset the devices follow. */
+	EPlanetWay GetWay() const;
 	bool IsRoadCraft() const { return Kind == EPlanetCraftKind::Bicycle || Kind == EPlanetCraftKind::Motorbike || Kind == EPlanetCraftKind::Car; }
 	void SetCosmicVelocity(const FVector& World);
 	/** Back to the hover flight where it is: the vertical of the body of reference becomes that of the world again. */

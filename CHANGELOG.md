@@ -5,6 +5,9 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Ajouté
+- Manette Xbox réglée selon l'engin : gâchettes pour accélérer et freiner, stick pour virer et cabrer en avion, boutons de la cabine sur la croix.
+- Joysticks, manettes des gaz, palonniers et volants, reconnus au branchement ; axes et boutons réglables dans le menu.
+- Le menu se parcourt à la manette.
 - Vue du pilote dans le vaisseau : tableau de bord, manche, manette des gaz, palonnier et six boutons qui bougent vraiment et que la main va presser.
 - Dans la cabine, un hologramme en volume montre le relief autour du vaisseau, sa hauteur et sa route, puis les mondes voisins une fois dans l'espace.
 - Vingt-six espèces de plus : troupeaux, bancs, nuées, vols en V et essaims d'insectes, dans tous les biomes.
@@ -52,6 +55,8 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   les jetons GitLab sont reconnus ; `finish` ne lance la vérification qu’une fois.
 
 ### Corrigé
+- Une manette posée sur son stick ne fait plus basculer le regard ni piquer le vaisseau.
+- Les grands troupeaux ne ralentissent plus l'image.
 - Les flocons ne laissent plus de traînée.
 - Un tronc couché ne tremble plus sous la pluie comme s'il était sous l'eau.
 - La nuit sous l'averse, l'herbe mouillée ne paraît plus givrée.

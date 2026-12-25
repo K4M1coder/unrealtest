@@ -5,4 +5,4 @@
 - Graine : champ numérique prérempli, bouton « au hasard ». Une saisie non numérique ou vide garde la graine.
 - Contrôles : rappel des touches ; disposition du clavier au choix (système, AZERTY, QWERTY), mémorisée.
 - « Jouer » : même graine, le menu se ferme ; autre graine, la planète est reconstruite et le joueur replacé.
-- Hors périmètre : réassignation touche par touche, sensibilité de la souris.
+- Chaque action se réattribue au clavier, à la manette et au joystick, avec la sensibilité des regards (`manette-joystick.md`).

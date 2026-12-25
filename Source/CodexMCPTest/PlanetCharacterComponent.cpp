@@ -25,6 +25,7 @@
 #include "PlanetCraft.h"
 #include "PlanetKeys.h"
 #include "PlanetActions.h"
+#include "PlanetSticks.h"
 #include "PlanetQuality.h"
 #include "Misc/App.h"
 #include "Misc/ConfigCacheIni.h"
@@ -868,6 +869,7 @@ bool UPlanetCharacterComponent::EnterVehicle(APawn* Target)
 		PC->SetViewTargetWithBlend(Target, 0.5f, VTBlend_EaseInOut, 2.f);
 	}
 	if (APlanetCraft* Craft = Cast<APlanetCraft>(Target)) Craft->SetDriven(true);
+	PlanetSticks::RestLever();
 
 	// Chaos vehicles read Enhanced Input: give them their mapping contexts.
 	if (const ULocalPlayer* Player = PC->GetLocalPlayer())
@@ -1016,16 +1018,13 @@ void UPlanetCharacterComponent::AdaptInputToKeyboard(APlayerController* PC)
 		LocalInput.Empty();
 		KeyboardLayout = PlanetKeys::LayoutId();
 	}
-	const bool bPlain = PlanetKeys::Localize(EKeys::W) == EKeys::W && PlanetKeys::Localize(EKeys::A) == EKeys::A
-		&& PlanetKeys::SaveBindings().IsEmpty() && PlanetKeys::LookScale(false) == 1.f && PlanetKeys::LookScale(true) == 1.f;
 	TArray<UInputMappingContext*> Sources = { FootInput.Get() };
 	for (const TObjectPtr<UInputMappingContext>& Context : Planet->VehicleInput) Sources.Add(Context.Get());
 	for (UInputMappingContext* Source : Sources)
 	{
 		if (!Source || !Input->HasMappingContext(Source, Priority)) continue;
 		// Even on the default layout the sandbox Use key must not also start the
-		// sample Smart Object interaction when the player enters a vehicle.
-		if (bPlain && Source != FootInput.Get()) continue;
+		// sample Smart Object interaction when the player enters a vehicle, nor the pad's Menu button work a car.
 		TObjectPtr<UInputMappingContext>& Local = LocalInput.FindOrAdd(Source);
 		if (!Local)
 		{
@@ -1056,6 +1055,20 @@ void UPlanetCharacterComponent::AdaptInputToKeyboard(APlayerController* PC)
 					Mapping.Modifiers.Add(Scalar);
 				}
 			}
+			if (Source != FootInput.Get())
+			{
+				// The sample car puts its camera and its reset on the two middle buttons, which open the menu here.
+				const TArray<FEnhancedActionKeyMapping> Mappings = Source->GetMappings();
+				for (const FEnhancedActionKeyMapping& Mapping : Mappings)
+				{
+					if (!Mapping.Action || (Mapping.Key != EKeys::Gamepad_Special_Left && Mapping.Key != EKeys::Gamepad_Special_Right)) continue;
+					Local->UnmapKey(Mapping.Action, PlanetKeys::Localize(Mapping.Key));
+					const bool bView = Mapping.Action->GetFName() == TEXT("IA_ToggleCamera");
+					FEnhancedActionKeyMapping& Moved = Local->MapKey(Mapping.Action, bView ? PlanetActions::Key(PlanetActions::EAct::View, true) : PlanetKeys::Localize(EKeys::Gamepad_Special_Left));
+					Moved.Triggers = Mapping.Triggers;
+					Moved.Modifiers = Mapping.Modifiers;
+				}
+			}
 			if (Source == FootInput.Get())
 			{
 				const TArray<FEnhancedActionKeyMapping> Mappings = Local->GetMappings();
@@ -1071,6 +1084,31 @@ void UPlanetCharacterComponent::AdaptInputToKeyboard(APlayerController* PC)
 		}
 		Input->RemoveMappingContext(Source);
 		Input->AddMappingContext(Local, Priority);
+	}
+}
+
+void UPlanetCharacterComponent::SteerCar(APlayerController* PC)
+{
+	const ULocalPlayer* Player = PC->GetLocalPlayer();
+	UEnhancedInputLocalPlayerSubsystem* Input = Player ? Player->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>() : nullptr;
+	if (!Input) return;
+	// The keyboard and the pad go through the car's own mapping; only the joystick is added here.
+	FPlanetIntent Asked;
+	PlanetPiloting::AddHands(Asked, PlanetPiloting::HandsOf(PC), EPlanetWay::Road);
+	const bool bHandbrake = PC->IsInputKeyDown(PlanetActions::StickKey(PlanetActions::EAct::Jump));
+	const bool bLights = PC->WasInputKeyJustPressed(PlanetActions::StickKey(PlanetActions::EAct::Mode));
+	const TPair<const TCHAR*, double> Wanted[] = { { TEXT("IA_Throttle"), FMath::Max(0.0, Asked.Move.X) }, { TEXT("IA_Brake"), FMath::Max(0.0, -Asked.Move.X) },
+		{ TEXT("IA_Steering"), Asked.Move.Y }, { TEXT("IA_Handbrake"), bHandbrake ? 1.0 : 0.0 }, { TEXT("IA_Headlights"), bLights ? 1.0 : 0.0 } };
+	for (const auto& [Name, Value] : Wanted)
+	{
+		if (Value == 0.0) continue;
+		const UInputAction* Found = nullptr;
+		for (const TObjectPtr<UInputMappingContext>& Context : Planet->VehicleInput)
+		{
+			if (!Context) continue;
+			for (const FEnhancedActionKeyMapping& Mapping : Context->GetMappings()) if (Mapping.Action && Mapping.Action->GetFName() == Name) Found = Mapping.Action;
+		}
+		if (Found) Input->InjectInputForAction(Found, FInputActionValue(Found->ValueType, FVector(Value, 0.0, 0.0)), {}, {});
 	}
 }
 
@@ -1159,6 +1197,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	if (!bMenuConsidered)
 	{
 		bMenuConsidered = true;
+		PlanetSticks::Start();
 		int32 Layout = 0;
 		GConfig->GetInt(TEXT("Planet"), TEXT("Keyboard"), Layout, GGameUserSettingsIni);
 		PlanetKeys::Force(FApp::IsUnattended() ? 0 : Layout);
@@ -1198,7 +1237,10 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		Outfit->Air.Flow = Around == PlanetHair::EMedium::Air ? WindHere() : FVector::ZeroVector;
 	}
 	PlanetActions::Watch(PC);
-	const FPlanetIntent In = UPlanetInput::Read(PC);
+	const APlanetCraft* Steered = Action == EPlanetAction::Driving ? Cast<APlanetCraft>(Vehicle) : nullptr;
+	const FPlanetIntent In = UPlanetInput::Read(PC, Steered ? Steered->GetWay() : Action == EPlanetAction::Driving ? EPlanetWay::Road : EPlanetWay::Foot);
+	const bool bShip = Steered && Steered->Kind == EPlanetCraftKind::Hybrid;
+	if (Action == EPlanetAction::Driving && !Steered) SteerCar(PC);
 	const bool bInteract = In.bInteractPressed;
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Home)) Respawn();
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::NewPlanet))
@@ -1206,9 +1248,14 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		NewPlanet(FMath::RandRange(1, 999999));
 	}
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Menu)) OpenMenu(PC);
-	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Orbit)) SetOrbitView(!bOrbit);
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Orbit, bShip)) SetOrbitView(!bOrbit);
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Course)) TakeCourse(PC);
 	const bool bAskedOut = UseCockpit(PC, In);
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Lights, bShip))
+	{
+		// From inside, by the button: it shows.
+		if (APlanetCraft* Craft = Cast<APlanetCraft>(Vehicle); Craft && !(Craft->IsInside() && Craft->GetCockpit())) Craft->SetLights(!Craft->HasLights());
+	}
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::View))
 	{
 		if (APlanetCraft* Craft = Cast<APlanetCraft>(Vehicle)) Craft->SetInside(!Craft->IsInside());
@@ -1216,7 +1263,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Help)) Hud.ToggleHelp();
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Rate)) FPlanetMenu::ShowRate(!FPlanetMenu::ShowsRate());
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Sync)) FPlanetMenu::ToggleVSync();
-	if (Outfit && PlanetActions::Pressed(PC, PlanetActions::EAct::Outfit)) Outfit->Next();
+	if (Outfit && PlanetActions::Pressed(PC, PlanetActions::EAct::Outfit, bShip)) Outfit->Next();
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Info)) CVarInfo->Set(CVarInfo.GetValueOnGameThread() ? 0 : 1, ECVF_SetByConsole);
 
 	if (Action == EPlanetAction::Driving)
@@ -1793,6 +1840,9 @@ bool UPlanetCharacterComponent::UseCockpit(APlayerController* PC, const FPlanetI
 	// A key does what its button does: the button shows it.
 	if (In.bModePressed) Cockpit->Press(int32(EButton::Flight));
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Course)) Cockpit->Press(int32(EButton::Course));
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Lights, true)) PushButton(int32(EButton::Lights));
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Holo, true)) PushButton(int32(EButton::Holo));
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Range, true)) PushButton(int32(EButton::Range));
 	const int32 Aim = Cockpit->GetAimed();
 	if (Aim == INDEX_NONE || Menu.IsOpen() || !PC->WasInputKeyJustPressed(EKeys::LeftMouseButton)) return false;
 	return PushButton(Aim);
@@ -1945,7 +1995,7 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 	const ACharacter* Body = Cast<ACharacter>(GetOwner());
 	const bool bSwimNow = Body && Body->GetCharacterMovement()->IsSwimming();
 	const bool bRoad = Action == EPlanetAction::Driving && (!Ship || Ship->IsRoadCraft());
-	Hud.ShowHelp(Action == EPlanetAction::Driving ? (bRoad ? EPlace::Road : Ship->Kind != EPlanetCraftKind::Hybrid ? EPlace::Air : Ship->IsSixAxis() ? EPlace::Ship : EPlace::Vtol)
+	Hud.ShowHelp(Action == EPlanetAction::Driving ? (bRoad ? EPlace::Road : Ship->Kind == EPlanetCraftKind::Boat ? EPlace::Boat : Ship->Kind == EPlanetCraftKind::Plane ? EPlace::Plane : Ship->Kind != EPlanetCraftKind::Hybrid ? EPlace::Air : Ship->IsSixAxis() ? EPlace::Ship : EPlace::Vtol)
 		: Action == EPlanetAction::Space ? EPlace::Space
 		: bUnderwater || Breath < 1.0 || bSwimNow ? EPlace::Water : EPlace::Foot, Menu.IsOpen() ? 0.f : Dt);
 
