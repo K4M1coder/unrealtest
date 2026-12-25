@@ -2,8 +2,8 @@
 
 ## Reprendre ici
 
-État au 2026-12-24 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
-L0 à L4 atteints. **Lot en cours : L5** (finition, 98 critères à 3), puis L6 (mondes déclinés).
+État au 2026-12-25 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
+L0 à L4 atteints (L4 : 108 sur 108 le 25 au soir). **Lot en cours : L5** (finition, 109 critères à 3), puis L6 (mondes déclinés).
 
 ### Relais du 24 décembre
 

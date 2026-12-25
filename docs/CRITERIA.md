@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**117 / 132 critères acquis.**
+**120 / 132 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -63,7 +63,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | C16 | Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant | 2 | docs/preuves/T288.md : membres calculés à chaque image, brasse et crawl, essai sans saccade ; à confirmer en main par le titulaire |
 | C17 | Outils en main : hache pour couper le bois, arc pour chasser, canne à pêche ; prise, geste et effet crédibles sur l’arbre, l’animal et le poisson | 2 | docs/preuves/T295.md à T297.md ; chasse jusqu'au ramassage à vérifier |
 | C18 | Feu de camp allumé avec du bois ramassé, et lampe torche à la main ; lumière, chaleur et effet de la pluie crédibles | 2 | docs/preuves/T298.md ; chaleur pas filmée |
-| C19 | Parachute déployé et rangé à volonté, même en pleine chute : ouverture, freinage, pilotage, vent, atterrissage et voile crédibles | 0 |  |
+| C19 | Parachute déployé et rangé à volonté, même en pleine chute : ouverture, freinage, pilotage, vent, atterrissage et voile crédibles | 2 | docs/preuves/T306.md |
 
 ## D. Véhicules et échelle planétaire
 
@@ -171,8 +171,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G24 | Échauffement à l’entrée atmosphérique selon vitesse et densité de l’air, avec traînée de feu (testé et vu en jeu) | 2 | chute en PIE (captures) ; traits provisoires sans particules ni son, avion non essayé |
 | G25 | Plusieurs étoiles et leur galaxie, tirées de la graine, et voyage entre étoiles | 2 | L3_espace.md : 1412 etoiles, saut et sortie a pied vus au lot L3 ; essais Galaxy verts ce jour (e113d2f) |
 | G26 | Biomes déclinés par type de monde (lunes, autres planètes du système, autres systèmes et galaxies) : relief, sol, ciel, nuages, faune et flore propres à chacun, au-delà du modèle terrestre | 0 |  |
-| G27 | Groupes d’animaux vivants : chaque espèce a sa conduite (paître, se reposer, voyager, guetter, fuir, chasser), de l’individu seul à plusieurs centaines, à coût borné | 0 |  |
-| G28 | Vent en rafales, orages et tempêtes : éclairs, tonnerre, foudre qui frappe le sol, pluie et neige visibles aussi en se déplaçant, feuilles arrachées par le vent | 0 |  |
+| G27 | Groupes d’animaux vivants : chaque espèce a sa conduite (paître, se reposer, voyager, guetter, fuir, chasser), de l’individu seul à plusieurs centaines, à coût borné | 2 | docs/preuves/T300.md |
+| G28 | Vent en rafales, orages et tempêtes : éclairs, tonnerre, foudre qui frappe le sol, pluie et neige visibles aussi en se déplaçant, feuilles arrachées par le vent | 2 | docs/preuves/T302.md, T303.md, T305.md |
 
 ## Historique
 
@@ -188,4 +188,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-21 | 108 | 121 |
 | 2026-12-22 | 108 | 121 |
 | 2026-12-24 | 109 | 121 |
-| 2026-12-25 | 117 | 132 |
+| 2026-12-25 | 120 | 132 |

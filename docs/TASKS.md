@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**228 / 306 tâches vérifiées.**
+**236 / 306 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,12 +12,12 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
 | M2 | Déplacements (Apex, escalade, plongée) | 24 / 39 |
 | M3 | Véhicules, orbite et EVA | 13 / 15 |
-| M4 | Richesse des environnements | 70 / 83 |
+| M4 | Richesse des environnements | 77 / 83 |
 | M5 | Rendu photoréaliste | 13 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
-| M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 1 / 17 |
+| M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 2 / 17 |
 
 ## M0 — Socle technique et suivi
 
@@ -215,13 +215,13 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T292 · Eau contre les objets solides : écume et vagues qui se brisent autour des rochers, coques, pieux et corps ; ruissellement et ligne mouillée — G2, G1
 - [x] T293 · Rouleaux de bord de plage en vrai volume : lèvre qui déferle, tube, gerbe, retrait — A5, G7
 - [x] T294 · Carte du monde en jeu : relief, position, points d’intérêt découverts, repère vers une destination ; vue de la planète et du système — E21, B7
-- [ ] T300 · Animaux simulés par Mass : conduites par espèce, voisins, joueur et prédateurs, calcul selon la distance — G27, G13, G14, G12
-- [ ] T301 · Tailles de groupe de l'individu à plusieurs centaines, jeunes et adultes, allures et poses (paître, se coucher, guetter) — G27, G13 (après T300)
-- [~] T302 · Pluie et neige visibles en se déplaçant : traits dans le sens du mouvement, couches lointaines — G28, G10 **[claude]**
-- [ ] T303 · Rafales et tempêtes : vent variable selon la météo, arbres, mer, pluie couchée — G28, B5
-- [ ] T304 · Orage : éclairs, tonnerre retardé, foudre qui frappe le sol et les arbres, au plus trois éclairs par seconde — G28, G25 (après T303)
-- [ ] T305 · Feuilles qui tombent et volent dans les rafales — G28, B8 (après T303)
-- [ ] T306 · Parachute : ouverture et rangement à volonté, même en pleine chute, freinage, pilotage, vent, atterrissage — C19, C12
+- [x] T300 · Animaux simulés par Mass : conduites par espèce, voisins, joueur et prédateurs, calcul selon la distance — G27, G13, G14, G12
+- [x] T301 · Tailles de groupe de l'individu à plusieurs centaines, jeunes et adultes, allures et poses (paître, se coucher, guetter) — G27, G13 (après T300)
+- [x] T302 · Pluie et neige visibles en se déplaçant : traits dans le sens du mouvement, couches lointaines — G28, G10
+- [x] T303 · Rafales et tempêtes : vent variable selon la météo, arbres, mer, pluie couchée — G28, B5
+- [x] T304 · Orage : éclairs, tonnerre retardé, foudre qui frappe le sol et les arbres, au plus trois éclairs par seconde — G28, G25 (après T303)
+- [x] T305 · Feuilles qui tombent et volent dans les rafales — G28, B8 (après T303)
+- [x] T306 · Parachute : ouverture et rangement à volonté, même en pleine chute, freinage, pilotage, vent, atterrissage — C19, C12
 
 ## M5 — Rendu photoréaliste
 
@@ -351,6 +351,6 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [~] T278 · Étoiles : masses de Kroupa et éclat par morceaux — G21 **[claude]**
 - [ ] T279 · Exposition selon la distance à l'étoile de chaque monde — G21
 - [~] T280 · Empreinte du générateur : essai qui signale tout changement du relief ou du ciel — G25 **[claude]**
-- [!] T281 · Limiteur d'éclairs : foudre, explosions, plasma — G25 — Aucun éclair ni flash dans le jeu : la règle (3 par seconde au plus) s'appliquera à l'orage quand il existera
+- [x] T281 · Limiteur d'éclairs : foudre, explosions, plasma — G25
 - [~] T282 · Relief et cratères mesurés contre les lois publiées — G21 **[claude]**
 - [x] T283 · Cargo by KitBash : lire la licence, choisir les modèles utiles (cockpit, épaves, abris), essayer un import dans Unreal 5.9 et mesurer son coût — G21, D16

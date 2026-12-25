@@ -4458,15 +4458,16 @@
    "id": "T281",
    "milestone": "M9",
    "title": "Limiteur d'éclairs : foudre, explosions, plasma",
-   "status": "blocked",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "G25"
    ],
    "depends": [],
-   "proof": "",
-   "note": "Aucun éclair ni flash dans le jeu : la règle (3 par seconde au plus) s'appliquera à l'orage quand il existera",
-   "updated": "2026-12-25"
+   "proof": "docs/preuves/T303.md : FLimiter, trois éclats par seconde au plus, essai Lightning",
+   "note": "",
+   "updated": "2026-12-25",
+   "rev": "6dc157f2aaa4ffd6ff481473123beff9f0b30df8"
   },
   {
    "id": "T282",
@@ -4750,8 +4751,8 @@
    "id": "T300",
    "milestone": "M4",
    "title": "Animaux simulés par Mass : conduites par espèce, voisins, joueur et prédateurs, calcul selon la distance",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "G27",
     "G13",
@@ -4759,16 +4760,17 @@
     "G12"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T300.md : 207 essais, films rennes, gazelles, tisserins ; 0,3 à 0,75 ms par pas",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "6dc157f2aaa4ffd6ff481473123beff9f0b30df8"
   },
   {
    "id": "T301",
    "milestone": "M4",
    "title": "Tailles de groupe de l'individu à plusieurs centaines, jeunes et adultes, allures et poses (paître, se coucher, guetter)",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "G27",
     "G13"
@@ -4776,46 +4778,49 @@
    "depends": [
     "T300"
    ],
-   "proof": "",
+   "proof": "docs/preuves/T300.md : groupes de 1 à plusieurs centaines, essai HerdSizes, films",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "6dc157f2aaa4ffd6ff481473123beff9f0b30df8"
   },
   {
    "id": "T302",
    "milestone": "M4",
    "title": "Pluie et neige visibles en se déplaçant : traits dans le sens du mouvement, couches lointaines",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "G28",
     "G10"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T302.md : huit cas filmés, essais RainStaysInSight et RainStaysWhenTheBodyHides",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "6dc157f2aaa4ffd6ff481473123beff9f0b30df8"
   },
   {
    "id": "T303",
    "milestone": "M4",
    "title": "Rafales et tempêtes : vent variable selon la météo, arbres, mer, pluie couchée",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "G28",
     "B5"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T303.md : essais Gusts et StormWeather, film",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "6dc157f2aaa4ffd6ff481473123beff9f0b30df8"
   },
   {
    "id": "T304",
    "milestone": "M4",
    "title": "Orage : éclairs, tonnerre retardé, foudre qui frappe le sol et les arbres, au plus trois éclairs par seconde",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "G28",
     "G25"
@@ -4823,16 +4828,17 @@
    "depends": [
     "T303"
    ],
-   "proof": "",
+   "proof": "docs/preuves/T303.md : essai Lightning, film, deux arbres frappés",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "6dc157f2aaa4ffd6ff481473123beff9f0b30df8"
   },
   {
    "id": "T305",
    "milestone": "M4",
    "title": "Feuilles qui tombent et volent dans les rafales",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "G28",
     "B8"
@@ -4840,24 +4846,26 @@
    "depends": [
     "T303"
    ],
-   "proof": "",
+   "proof": "docs/preuves/T305.md : film en forêt",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "6dc157f2aaa4ffd6ff481473123beff9f0b30df8"
   },
   {
    "id": "T306",
    "milestone": "M4",
    "title": "Parachute : ouverture et rangement à volonté, même en pleine chute, freinage, pilotage, vent, atterrissage",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "C19",
     "C12"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T306.md : saut de 750 m filmé, essai Parachute",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "6dc157f2aaa4ffd6ff481473123beff9f0b30df8"
   }
  ],
  "criteria": [
@@ -5116,8 +5124,8 @@
   {
    "id": "C19",
    "text": "Parachute déployé et rangé à volonté, même en pleine chute : ouverture, freinage, pilotage, vent, atterrissage et voile crédibles",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "docs/preuves/T306.md"
   },
   {
    "id": "D1",
@@ -5518,14 +5526,14 @@
   {
    "id": "G27",
    "text": "Groupes d’animaux vivants : chaque espèce a sa conduite (paître, se reposer, voyager, guetter, fuir, chasser), de l’individu seul à plusieurs centaines, à coût borné",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "docs/preuves/T300.md"
   },
   {
    "id": "G28",
    "text": "Vent en rafales, orages et tempêtes : éclairs, tonnerre, foudre qui frappe le sol, pluie et neige visibles aussi en se déplaçant, feuilles arrachées par le vent",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "docs/preuves/T302.md, T303.md, T305.md"
   },
   {
    "id": "F13",
@@ -5707,7 +5715,7 @@
   },
   {
    "date": "2026-12-25",
-   "got": 117,
+   "got": 120,
    "total": 132
   }
  ]
