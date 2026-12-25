@@ -5052,6 +5052,94 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-26"
+  },
+  {
+   "id": "T318",
+   "milestone": "M2",
+   "title": "Transitions : filmer et chiffrer ce qui apparaît d'un coup (sol, plantes, forêts lointaines, couleurs de biome, eau) à pied, en vol et en descente d'orbite",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B10",
+    "A7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "T319",
+   "milestone": "M2",
+   "title": "Transitions : finesse du sol en fondu continu selon la distance, sans palier de temps ni couture",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B10",
+    "A7",
+    "E16"
+   ],
+   "depends": [
+    "T318"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "T320",
+   "milestone": "M2",
+   "title": "Transitions : plantes, forêts lointaines et biomes en fondu tramé, bandes larges et seuils d'aller et de retour écartés",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B10",
+    "B9",
+    "A7"
+   ],
+   "depends": [
+    "T318"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "T321",
+   "milestone": "M2",
+   "title": "Transitions : préparer d'avance selon la vitesse et la direction, détail allégé en mouvement rapide, chargements jamais visibles",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B10",
+    "E4",
+    "E3"
+   ],
+   "depends": [
+    "T318"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "T322",
+   "milestone": "M2",
+   "title": "Constructions : étudier maisons, villages, villes et mégapoles tirés de la graine, sur le système de transitions sans couture",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "B7",
+    "B10"
+   ],
+   "depends": [
+    "T319",
+    "T320",
+    "T321"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-26"
   }
  ],
  "criteria": [
@@ -5094,8 +5182,8 @@
   {
    "id": "A7",
    "text": "Aucun défaut flagrant : fissures de LOD, apparition brutale, flottement d'objets, scintillement",
-   "score": 2,
-   "proof": "L4_monde.md (vu en jeu le 2026-12-20)"
+   "score": 1,
+   "proof": "Avis du titulaire du 26/12/2026 (D208) : apparitions et chargements visibles ; T318 à T321"
   },
   {
    "id": "A8",
@@ -5166,8 +5254,8 @@
   {
    "id": "B10",
    "text": "Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers",
-   "score": 2,
-   "proof": "docs/preuves/T224_final.json et .jpg, T224_wind.jpg, B5 et R99. PID 5156 sortie 0, 22 044 m puis 0,90 m a pied, 677 echantillons, niveaux 11 a 4 puis 11 sans palier saute, 58 114 instances. Observation par sondage sur un trajet."
+   "score": 1,
+   "proof": "Avis du titulaire du 26/12/2026 (D208) : transitions bien trop nettes, chargements visibles ; T318 à T321"
   },
   {
    "id": "B11",
@@ -5908,6 +5996,11 @@
   {
    "date": "2026-12-25",
    "got": 121,
+   "total": 133
+  },
+  {
+   "date": "2026-12-26",
+   "got": 119,
    "total": 133
   }
  ]

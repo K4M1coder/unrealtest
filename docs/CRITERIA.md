@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**121 / 133 critères acquis.**
+**119 / 133 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -17,7 +17,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | A4 | Ciel physique, nuages volumétriques, perspective atmosphérique cohérents du sol à l'orbite | 3 | docs/preuves/T313.md : plus aucun nuage plat, volumes de 3 m a 297 km, 0,3 a 0,5 ms ; T242, T247, T287 |
 | A5 | Eau crédible vue de dessus (vagues, profondeur, écume) | 2 | T241 (docs/preuves/T241.md) : ocean sans tache ni ligne droite ; T246 (docs/preuves/T246.md) : marais et chenaux vus d'avion ; reste : dents au bord des chenaux, autre planete |
 | A6 | Rendu sous-marin (teinte, atténuation, lumière, particules) | 3 | docs/preuves/T154.md et T254.md : absorption, caustiques, rayons, fenêtre de Snell, débris, filmés sans saut ; nuages absents du disque de ciel |
-| A7 | Aucun défaut flagrant : fissures de LOD, apparition brutale, flottement d'objets, scintillement | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
+| A7 | Aucun défaut flagrant : fissures de LOD, apparition brutale, flottement d'objets, scintillement | 1 | Avis du titulaire du 26/12/2026 (D208) : apparitions et chargements visibles ; T318 à T321 |
 | A8 | Grain de sable et sable mouillé par les vagues crédibles à 1 m (matériau) | 2 | 4c5f7e7 et 7c2d276, matériau régénéré, shore_look.sh sortie 0, quatre vues à 115 cm sur la planète de 100 km, grain et film de ressac visibles. docs/preuves/T222_rivage.jpg |
 | A9 | Assets au standard visé (photoréaliste, PBR, LOD ou Nanite) ; aucun placeholder sans remplaçant prévu | 2 | docs/preuves/L4_faune_et_fonds.md et L2_A9_inventaire.md mis a jour : plus aucun asset provisoire visible en jeu |
 
@@ -34,7 +34,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | B7 | Points d'intérêt générés (PCG) : camp, quai, piste, ruines | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
 | B8 | Ambiance vivante : sons par biome, effets Niagara (feuilles, pollen, embruns, poussière) | 2 | L4_B8_nuees.md : desert, glacier, volcan et rivage vus en jeu (e113d2f) |
 | B9 | Végétation et terrain lointains visibles (pas de « calvitie » au-delà de 700 m) | 2 | docs/preuves/L4_B9_lointain.jpg : arbres lointains en voxels Nanite, vus en jeu 2026-12-20 |
-| B10 | Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers | 2 | docs/preuves/T224_final.json et .jpg, T224_wind.jpg, B5 et R99. PID 5156 sortie 0, 22 044 m puis 0,90 m a pied, 677 echantillons, niveaux 11 a 4 puis 11 sans palier saute, 58 114 instances. Observation par sondage sur un trajet. |
+| B10 | Continuité de l’orbite au brin d’herbe courbé par le vent, sans saut visible entre paliers | 1 | Avis du titulaire du 26/12/2026 (D208) : transitions bien trop nettes, chargements visibles ; T318 à T321 |
 | B11 | Rivières et cascades | 2 | T238, T239 (docs/preuves/T238.md) : vallees, rives, lacs, courant vers l'aval mesure ; reste : 9 cours sur 22 finissent en lac, autre planete |
 | B12 | Grottes explorables | 2 | T255 à T258 : trois plans, cascade, humidité, ni pluie ni brouillard, 10 ms par image ; reste : embranchements, sons jamais écoutés |
 | B13 | Déserts et falaises marqués, identifiables comme des lieux distincts | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
@@ -190,3 +190,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-22 | 108 | 121 |
 | 2026-12-24 | 109 | 121 |
 | 2026-12-25 | 121 | 133 |
+| 2026-12-26 | 119 | 133 |

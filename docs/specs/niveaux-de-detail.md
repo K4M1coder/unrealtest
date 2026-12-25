@@ -10,6 +10,29 @@ et se débarrasser du reste avant que la mémoire ou les images par seconde n'en
 Inspiration demandée : un plugin de scènes de système solaire. Il n'est pas dans le projet et n'a pas été
 identifié (le plus proche trouvé : WorldScape) ; cette spec suit les techniques courantes de terrain planétaire.
 
+## Transitions sans couture (R158, T318 à T321, à faire)
+
+Constat du titulaire (D208) : transitions trop nettes, chargements visibles. État du code : un carré de sol change de finesse en 0,45 s à partir d'un instant,
+pas selon la distance ; les plantes s'arrêtent à une distance de coupe ; les tuiles attendent leur tour sans tenir compte du temps qui reste avant de les voir.
+
+Pistes de l'étude « Échelle cosmique » (document technique), à mesurer avant d'adopter :
+
+| Piste | Section | Emploi ici |
+|---|---|---|
+| Fondu géométrique ou tramé entre parent et enfant, bords contraints | 5.3 n° 13 | Sol : finesse fonction continue de la distance, calculée par la carte graphique |
+| Opacité continue par taille à l'écran sur une demi-décade ; seuils d'aller et de retour écartés de 0,1 décade | 13.2, 19.6 | Plantes, forêts lointaines, rochers, sites |
+| Destruction seulement après la fin du fondu (0,3 s au moins) | 19.6 | Tuiles et blocs de forêt |
+| Préparer la couche suivante selon la vitesse de rapprochement | 5.3 n° 14, 11.4 | File des tuiles triée par temps avant d'être vues |
+| Moins de détail sur ce qui défile vite | 11.3 | Vol rapide et descente : gain de temps par image |
+| Vitesse bridée quand la file est trop longue, plutôt que des trous | 11.4, 12.4 | Vaisseau près d'une planète |
+| Réserves d'objets préparées d'avance | 16.5, 16.7 | Supprimer les à-coups de création |
+
+**Prévu pour les constructions** (R159, T322) : le système ne doit rien supposer de propre au sol ou aux plantes. Un même mécanisme (graine, taille à l'écran,
+fondu, préparation d'avance) reçoit tout contenu qui se décrit à plusieurs échelles : une ville est une lueur et une trame depuis l'orbite, des îlots en vol,
+des bâtiments puis des façades au sol. Le terrain s'aplanit et les plantes s'écartent sous elles à toutes les échelles à la fois.
+
+Ordre : mesurer d'abord (T318), puis sol, plantes et biomes, enfin préparation d'avance. L'étude n'a rien mesuré dans Unreal : ses chiffres sont des points de départ.
+
 ## Règles
 
 ### Paliers (distance au regard)
