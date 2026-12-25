@@ -173,7 +173,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G26 | Biomes déclinés par type de monde (lunes, autres planètes du système, autres systèmes et galaxies) : relief, sol, ciel, nuages, faune et flore propres à chacun, au-delà du modèle terrestre | 0 |  |
 | G27 | Groupes d’animaux vivants : chaque espèce a sa conduite (paître, se reposer, voyager, guetter, fuir, chasser), de l’individu seul à plusieurs centaines, à coût borné | 2 | docs/preuves/T300.md |
 | G28 | Vent en rafales, orages et tempêtes : éclairs, tonnerre, foudre qui frappe le sol, pluie et neige visibles aussi en se déplaçant, feuilles arrachées par le vent | 2 | docs/preuves/T302.md, T303.md, T305.md |
-| G29 | Mer du large : grandes vagues, rouleaux géants, vagues scélérates selon courants et fonds, tsunamis et raz de marée rares qui peuvent inonder la côte | 2 | docs/preuves/T315.md |
+| G29 | Mer du large : grandes vagues, rouleaux géants, vagues scélérates selon courants et fonds, tsunamis et raz de marée rares qui peuvent inonder la côte | 3 | docs/preuves/T315.md, docs/preuves/T316.md : grosse mer, géantes, tsunami, tout ce qui flotte suit l'eau ; son non jugé à l'oreille |
 
 ## Historique
 

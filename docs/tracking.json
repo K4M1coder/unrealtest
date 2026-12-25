@@ -4993,16 +4993,17 @@
    "id": "T314",
    "milestone": "M2",
    "title": "Rouleaux de plage toujours vers la rive, retrait de l’eau en nappe mince sans rouleau",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "G7",
     "A5"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T314.md : nappe de 43 cm filmée, écume vers la rive, 216 essais",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "e314c25618c28e65bc86aa6c90229b022acd3e3b"
   },
   {
    "id": "T315",
@@ -5024,7 +5025,7 @@
    "id": "T316",
    "milestone": "M2",
    "title": "Tsunamis et raz de marée rares, inondation d’une partie des terres",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "G29"
@@ -5032,9 +5033,10 @@
    "depends": [
     "T315"
    ],
-   "proof": "",
+   "proof": "docs/preuves/T316.md : tsunami filmé, voitures et engins vides emportés, 14,6 ms à l'arrivée, 216 essais",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "e314c25618c28e65bc86aa6c90229b022acd3e3b"
   }
  ],
  "criteria": [
@@ -5707,8 +5709,8 @@
   {
    "id": "G29",
    "text": "Mer du large : grandes vagues, rouleaux géants, vagues scélérates selon courants et fonds, tsunamis et raz de marée rares qui peuvent inonder la côte",
-   "score": 2,
-   "proof": "docs/preuves/T315.md"
+   "score": 3,
+   "proof": "docs/preuves/T315.md, docs/preuves/T316.md : grosse mer, géantes, tsunami, tout ce qui flotte suit l'eau ; son non jugé à l'oreille"
   },
   {
    "id": "F13",
