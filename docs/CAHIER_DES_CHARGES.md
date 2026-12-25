@@ -149,6 +149,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R154 | Les vagues du large sont beaucoup plus grandes que celles des côtes et peuvent déferler en rouleaux géants ; des vagues scélérates naissent là où les courants, le relief du fond et les fosses abyssales s’y prêtent | G29, A5 |
 | R155 | Rarement, des conditions précises déclenchent un raz de marée ou un tsunami ; certains atteignent la côte et inondent une partie des terres | G29 |
 | R156 | Toute couche de nuages est un volume, à toute distance et de toute altitude, vol et entrée atmosphérique compris ; aucune nappe plate | A4 |
+| R157 | Neige et eau posées sur un corps, un engin, une plante ou un rocher y restent attachées : elles ne glissent, ne clignotent ni ne sautent quand il bouge ou que la caméra bouge | G17, G18 |
 | R129 | Le vivant est présent et varié dans tous les biomes, sur terre, dans l'eau et dans l'air : chaque espèce vit selon sa nature (troupeau, banc, nuée, couple ou solitaire) et se déplace comme telle ; des insectes partout où le climat le permet | G12, G13, G14 |
 | R128 | Le bois ne frémit jamais comme une feuille : troncs, écorces et souches gardent leur forme sous le vent et la pluie ; un arbre debout se balance d'un bloc, un tronc couché ne bouge pas | A7, B4 |
 | R127 | Les flocons tombent lentement et suivent le vent sans filer ni laisser de traînée, quelle que soit la durée de la partie | A7, G10 |

@@ -489,6 +489,7 @@ void APlanetCraft::Park()
 	Rates = FVector::ZeroVector;
 	bAloft = false;
 	bMoored = true;
+	MooredAt = Planet->GetActorTransform().InverseTransformPositionNoScale(Location);
 	MooredUp = 0.0;
 	Ride = PlanetWaves::FRide();
 }
@@ -497,6 +498,7 @@ void APlanetCraft::TickMoored(float Dt)
 {
 	if (!bMoored || bWrecked || !Planet || bCosmic || Body->IsSimulatingPhysics()) return;
 	const FVector At = GetActorLocation();
+	if (FVector::DistSquared(MooredAt, Planet->GetActorTransform().InverseTransformPositionNoScale(At)) > FMath::Square(100.0)) { bMoored = false; return; }
 	const APlayerCameraManager* Eye = GetWorld()->GetFirstPlayerController() ? GetWorld()->GetFirstPlayerController()->PlayerCameraManager : nullptr;
 	if (!Eye || FVector::DistSquared(Eye->GetCameraLocation(), At) > FMath::Square(60000.0)) return;
 	const double Ground = Planet->GroundAt(At), Level = Planet->WaterLevelAt(At), Surge = Planet->SurgeAt(At);
@@ -529,6 +531,7 @@ void APlanetCraft::TickMoored(float Dt)
 		Stance = FMath::QInterpTo(Stance, Lean, Dt, 3.f);
 	}
 	SetActorLocationAndRotation(To, Stance, false, nullptr, ETeleportType::TeleportPhysics);
+	MooredAt = Planet->GetActorTransform().InverseTransformPositionNoScale(To);
 }
 
 void APlanetCraft::SetDriven(bool bNewDriven)

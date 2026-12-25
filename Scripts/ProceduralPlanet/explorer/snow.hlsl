@@ -29,6 +29,16 @@ struct FSnowLaw
     {
         return max(smoothstep(0.1, 0.9, up), up > -0.2 ? 0.35 * smoothstep(0.85, 1.0, cover) : 0.0);
     }
+    // The same for what moves (bodies, plants). p sticks to the surface; pixel is the size of a pixel there, cm: patches smaller than that
+    // turn into their mean, they flickered as soon as the eye moved (D207).
+    float MaskAt(float cover, float up, float3 p, float pixel, out float depth)
+    {
+        float lean = Lean(cover, up);
+        depth = 30.0 * cover * cover * cover * lean;
+        float small = lerp(3.5, 20.0, smoothstep(0.1, 0.5, cover));
+        float gone = smoothstep(0.25, 1.0, pixel / small);
+        return saturate((cover * lean - lerp(Noise(p, cover), 0.5, gone) * 0.9) / lerp(0.1, 0.9, gone) + 0.5 * gone);
+    }
     // 1 where snow lies. depth is its thickness in cm.
     float Mask(float cover, float up, float shelter, float3 p, out float depth)
     {

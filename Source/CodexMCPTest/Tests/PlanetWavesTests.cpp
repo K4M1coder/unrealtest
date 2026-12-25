@@ -280,7 +280,7 @@ bool FPlanetGiantsTest::RunTest(const FString&)
 	FPlan Plan;
 	Plan.Dir = FVector(0.3, 0.5, 0.8).GetSafeNormal(), Plan.Way = WayAt(Plan.Dir);
 	Plan.Peak = 100.0, Plan.Height = 1500.0, Plan.Length = 16500.0, Plan.Half = 18000.0, Plan.bRolls = true;
-	TestEqual(TEXT("nothing before its time"), At(Plan, 1.0e7, 100.0 - Reach).Amp, 0.0);
+	TestEqual(TEXT("nothing before its time"), At(Plan, 1.0e7, 100.0 - PlanetGiants::Reach).Amp, 0.0);
 	const FWave Top = At(Plan, 1.0e7, 100.0), Later = At(Plan, 1.0e7, 101.0);
 	double High = -1.0e9, Low = 1.0e9, Last = 0.0;
 	for (double X = -20000.0; X <= 20000.0; X += 50.0)
@@ -293,7 +293,7 @@ bool FPlanetGiantsTest::RunTest(const FString&)
 	TestTrue(TEXT("crest to hollow, the height announced"), FMath::Abs(High - Low - 1500.0) < 30.0);
 	TestTrue(TEXT("it runs along its way, at the speed of its length"), FMath::Abs(((Later.At - Top.At) | Top.Way) / Speed(Plan.Length) - 1.0) < 0.02);
 	double Before = 0.0;
-	for (double T = 100.0 - Reach; T <= 100.0; T += 0.25)
+	for (double T = 100.0 - PlanetGiants::Reach; T <= 100.0; T += 0.25)
 	{
 		const double Amp = At(Plan, 1.0e7, T).Amp;
 		if (!TestTrue(TEXT("it rises without a jump"), Amp >= Before - 1.0e-6 && Amp - Before < 60.0)) break;

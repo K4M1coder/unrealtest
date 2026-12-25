@@ -28,6 +28,12 @@ public:
 private:
 	/** Puts the film on every mesh of the actor and of what is attached to it, or takes it off. */
 	void Cover(bool bOn);
+	/** Tells a mesh, once, where up is for its owner and how high it sits on it: water and snow stay on the part whatever the owner does (D207). */
+	void Frame(class UMeshComponent& Mesh, const TArray<AActor*>& Parts);
+	TSet<TWeakObjectPtr<class UMeshComponent>> Framed;
+	TArray<TWeakObjectPtr<class UMeshComponent>> Sewn;   // hats, packs, capes: the snow is in their material
+	double Lowest = 0.0;   // of the owner, in its own axes, cm
+	bool bLowest = false;
 
 	PlanetWetness::FBody State;
 	PlanetWetness::EMatter Matter = PlanetWetness::EMatter::Hard;

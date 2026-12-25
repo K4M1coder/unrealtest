@@ -5037,6 +5037,21 @@
    "note": "",
    "updated": "2026-12-25",
    "rev": "e314c25618c28e65bc86aa6c90229b022acd3e3b"
+  },
+  {
+   "id": "T317",
+   "milestone": "M2",
+   "title": "Neige et eau stables sur le personnage, les engins, les plantes et les rochers en mouvement",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "G18",
+    "G17"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-26"
   }
  ],
  "criteria": [

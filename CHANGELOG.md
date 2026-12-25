@@ -15,6 +15,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 - Franchir murets, blocs et rochers en sautant devant : main sur l’arête, corps hissé ou jeté par-dessus, sans perdre l’élan en course.
 
 ### Corrigé
+- La neige posée sur le personnage, les engins, les arbres et les rochers ne glisse plus et ne clignote plus quand ils bougent ; chapeau, sac et cape en portent aussi.
 - Au bord du sable, l'écume ne part plus vers le large.
 - Plus aucun nuage plat : altocumulus et cirrus ont du volume à toute distance, en vol, à l’entrée dans l’air et vus de l’espace.
 - L’écume du large ne disparaît plus dans les creux de la houle.

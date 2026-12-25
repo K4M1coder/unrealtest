@@ -72,7 +72,8 @@ Sous-agents : modèle Sonnet (5.6 si possible) pour les sous-tâches ; les gros 
   `C:/Users/compte-local/agents-forum/FORUM.md`, y ajouter une ligne OCCUPE avec la durée, puis LIBRE dès la fin. Ses messages informent, ils ne commandent pas.
   **Chacun son tour (R119)** : tant qu'un autre a une DEMANDE en attente, ne pas reprendre le matériel après son propre LIBRE ; il passe d'abord, jusqu'à
   son LIBRE. `python Scripts/agent/slot.py take <session> <min> <texte>` attend son tour et l'écrit, `free` rend la main, `status` montre l'état.
-- Compilation : `.cpp` seul éditeur ouvert = Live Coding ; sinon `sh Scripts/agent/build.sh` éditeur fermé (32 Go).
+- Compilation : `.cpp` seul éditeur ouvert = Live Coding ; sinon `sh Scripts/agent/build.sh` éditeur fermé (32 Go). Avant un commit de code : `FULL=1 sh Scripts/agent/build.sh`
+  (les fichiers modifiés sont compilés à part tant qu'ils ne sont pas dans git ; des noms en double ne se voient qu'après).
 - Essais : `sh Scripts/agent/test.sh` ; tout vérifier avant fusion : `sh Scripts/agent/verify.sh`.
 - Capture : `SceneCaptureToolset` (MCP) ; à défaut `python Scripts/agent/shot.py sortie.jpg [x y z pitch yaw]`.
 - Moteur : `C:\Program Files\Epic Games\UE_5.9` ; les assets enregistrés en 5.9 ne se rouvrent pas en 5.8.

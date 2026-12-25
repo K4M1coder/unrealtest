@@ -4,15 +4,15 @@
 
 namespace
 {
-	PlanetSurge::FQuake Now;
+	PlanetSurge::FQuake SurgeOfTheMoment;
 	double Bump(double T, double From, double Up, double To, double Down)
 	{
 		return FMath::SmoothStep(From, From + Up, T) * (1.0 - FMath::SmoothStep(To, To + Down, T));
 	}
 }
 
-void PlanetSurge::Set(const FQuake& Event) { Now = Event; }
-const PlanetSurge::FQuake& PlanetSurge::Get() { return Now; }
+void PlanetSurge::Set(const FQuake& Event) { SurgeOfTheMoment = Event; }
+const PlanetSurge::FQuake& PlanetSurge::Get() { return SurgeOfTheMoment; }
 
 double PlanetSurge::Rings(double T)
 {

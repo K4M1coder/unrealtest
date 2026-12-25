@@ -256,6 +256,8 @@ private:
 	/** Left at the surface or on the ground, not under water. */
 	bool bMoored = false;
 	double MooredUp = 0.0;
+	/** Where the water left it, planet space: moved from there by anything else, it stays as it was put. */
+	FVector MooredAt = FVector::ZeroVector;
 
 	bool bDriven = false;
 	bool bFlying = false;

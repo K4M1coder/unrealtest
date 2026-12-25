@@ -95,6 +95,7 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - Mer du large (T315) : houles de 97 à 230 m, vagues scélérates qui déferlent près des fosses et des courants contraires, corps flottants portés par la montée de l'eau.
 - Bord de plage (T314) : nappe qui monte et se retire sur le sable, écume qui n'avance plus vers le large. Tsunamis et surcotes (T316) : retrait, mur, crue brune, trois vagues,
   13,6 ms par image au plus fort. 216 essais.
+- Demande 150 (D207) : neige stable sur ce qui bouge (T317, `docs/preuves/T317.md`).
 - Demandes 148 et 149 (D205, D206) : mer du large et tsunamis (T314 à T316), nuages plats interdits (T313, faite : `docs/preuves/T313.md`).
 - Sillage dessiné dans l'eau (T312) ; écume du large rétablie (profondeur du fond non transmise loin des côtes).
 - README remis à jour (état, touches et manette).

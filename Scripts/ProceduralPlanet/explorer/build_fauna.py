@@ -82,7 +82,7 @@ Rough = lerp(0.92, 0.22, Gloss) + keep * 0.1 * (n - 0.5);
 float wet = Soak * Air;
 c *= lerp(1.0, 0.55, wet * (1.0 - Gloss));
 Rough = lerp(Rough, 0.28, wet * 0.8);
-float snow = Air * Snow * smoothstep(0.45, 0.85, Facing.z + 0.35 * (n - 0.5)) * (Gloss > 0.95 ? 0.0 : 0.85);
+float snow = Air * Snow * smoothstep(0.45, 0.85, Facing.z + 0.35 * keep * (n - 0.5)) * (Gloss > 0.95 ? 0.0 : 0.85);
 c = lerp(c, 0.8, snow);
 Rough = lerp(Rough, 0.85, snow);
 // The lantern of the deep: the only fully glossy, bright patch.

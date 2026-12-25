@@ -18,9 +18,11 @@ WATER = SNOW + 'float water = Forced >= 0.0 ? saturate(Forced) : saturate(Place 
 float3 seaAt = LWCToFloat(GetWorldPosition(Parameters));
 float3 seaRel = GetTranslatedWorldPosition(Parameters) - ResolvedView.TranslatedWorldCameraOrigin;
 float seaOver = seaAt.z + dot(seaRel.xy, seaRel.xy) * SeaLine.y - SeaLine.x;
-float seaTop = max(SeaLine.z, 1.0) * (0.7 + 0.6 * SnowLaw.Value(seaAt / 38.0));
+float seaTop = max(SeaLine.z, 1.0) * (0.7 + 0.6 * SnowLaw.Value(At / 38.0));
 float sea = SeaLine.w * (1.0 - smoothstep(0.6, 1.0, seaOver / seaTop)) * smoothstep(-25.0, 0.0, seaOver);
 water = max(water, 0.95 * sea);
+// Patterns stick to the plant or the rock (At, its own axes, wind left out): in those of the world they jumped each time the world is laid again under the player (D207).
+float pixel = GetScreenPosition(Parameters).w * 2.0 * ResolvedView.ClipToView[1][1] * ResolvedView.ViewSizeAndInvSize.w;
 '''
 
 COLOUR = WATER + """
@@ -31,7 +33,7 @@ colour = lerp(colour, dot(colour, float3(0.3, 0.59, 0.11)) * float3(1.7, 1.3, 0.
 colour *= 1.0 - saturate((water - 0.2) / 0.65) * 0.4;
 // Snow rests on what faces the sky; blades and leaf cards keep a dusting.
 float depth;
-float cover = SnowLaw.Mask(SnowCover, Normal.z, 0.0, LWCToFloat(GetWorldPosition(Parameters)), depth);
+float cover = SnowLaw.MaskAt(SnowCover, Normal.z, At, pixel, depth);
 // Blades, leaf cards and thin branches catch a share on every face.
 cover = max(cover, SnowCover * 0.35 * saturate(1.0 - abs(Normal.z)) * smoothstep(0.1, 0.6, SnowCover));
 return lerp(colour, float3(0.74, 0.76, 0.80), cover);
@@ -41,7 +43,7 @@ ROUGHNESS = WATER + """
 if (Place > 1.5) return lerp(Original, min(Original, 0.35), sea);
 float rough = lerp(Original, min(Original, 0.42), smoothstep(0.4, 0.85, water));
 float depth;
-return lerp(rough, 0.6, SnowLaw.Mask(SnowCover, Normal.z, 0.0, LWCToFloat(GetWorldPosition(Parameters)), depth));
+return lerp(rough, 0.6, SnowLaw.MaskAt(SnowCover, Normal.z, At, pixel, depth));
 """
 
 
@@ -84,16 +86,21 @@ def weathered(material, code, kind, source, output, row):
 
 
 def sea_line(material, result, row):
-    """One more pin, for the nodes laid before T292 as for the new ones."""
+    late_pin(material, result, 'SeaLine', lambda: node(material, unreal.MaterialExpressionCollectionParameter, 900, 2150 + row * 800,
+                                                       collection=unreal.load_asset(FOLDER + '/MPC_PlanetWind'), parameter_name='SeaLine'))
+    late_pin(material, result, 'At', lambda: node(material, unreal.MaterialExpressionLocalPosition, 900, 2250 + row * 800,
+                                                  included_offsets=unreal.PositionIncludedOffsets.EXCLUDE_OFFSETS))
+
+
+def late_pin(material, result, name, source):
+    """One more pin, for the nodes laid before it was needed as for the new ones."""
     pins = list(result.get_editor_property('inputs'))
-    if 'SeaLine' in [str(p.get_editor_property('input_name')) for p in pins]:
+    if name in [str(p.get_editor_property('input_name')) for p in pins]:
         return
     pin = unreal.CustomInput()
-    pin.set_editor_property('input_name', 'SeaLine')
+    pin.set_editor_property('input_name', name)
     result.set_editor_property('inputs', pins + [pin])
-    line = node(material, unreal.MaterialExpressionCollectionParameter, 900, 2150 + row * 800,
-                collection=unreal.load_asset(FOLDER + '/MPC_PlanetWind'), parameter_name='SeaLine')
-    assert MEL.connect_material_expressions(line, '', result, 'SeaLine'), material.get_name()
+    assert MEL.connect_material_expressions(source(), '', result, name), (material.get_name(), name)
     wired = MEL.get_inputs_for_material_expression(material, result)
     assert len(wired) == len(pins) + 1 and all(wired), (material.get_name(), 'a pin came loose')
 
