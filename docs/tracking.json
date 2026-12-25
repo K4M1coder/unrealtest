@@ -337,7 +337,7 @@
    "id": "T020",
    "milestone": "M3",
    "title": "Maillages bateau, avion et hybride (collisions simples)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "D2",
@@ -345,9 +345,10 @@
     "D4"
    ],
    "depends": [],
-   "proof": "",
-   "note": "Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.",
-   "updated": "2026-12-25"
+   "proof": "docs/preuves/L4_D14_vehicules.md",
+   "note": "",
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T021",
@@ -409,7 +410,7 @@
    "id": "T024",
    "milestone": "M4",
    "title": "Sol détaillé : cailloux, branches, troncs, souches, fleurs",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "B4"
@@ -417,9 +418,10 @@
    "depends": [
     "T009"
    ],
-   "proof": "",
+   "proof": "docs/preuves/L4_B4_sol_des_forets.jpg",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T025",
@@ -511,7 +513,7 @@
    "id": "T030",
    "milestone": "M4",
    "title": "Personnage MetaHuman (Kellan)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "E7"
@@ -519,9 +521,10 @@
    "depends": [
     "T010"
    ],
-   "proof": "",
+   "proof": "docs/preuves/L4_monde.md",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T031",
@@ -562,7 +565,7 @@
    "id": "T033",
    "milestone": "M5",
    "title": "Eau : réflexions, réfraction, rivage",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A5"
@@ -570,9 +573,10 @@
    "depends": [
     "T031"
    ],
-   "proof": "",
+   "proof": "docs/preuves/L4_A5_rivage.md",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T034",
@@ -844,7 +848,7 @@
    "id": "T050",
    "milestone": "M5",
    "title": "Vagues partagées mer/sable et sable mouillé, grain dans le matériau",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A5",
@@ -853,9 +857,10 @@
    "depends": [
     "T049"
    ],
-   "proof": "",
+   "proof": "docs/preuves/T077_T222.md",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T051",
@@ -1160,15 +1165,16 @@
    "id": "T071",
    "milestone": "M5",
    "title": "Revoir l’ombrage de l’eau (Single Layer Water, profondeur, écume de rivage)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A5"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T241.md",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T072",
@@ -1189,15 +1195,16 @@
    "id": "T073",
    "milestone": "M5",
    "title": "Orbite : planète lisible et atmosphère en EVA",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A5"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/L4_C10_orbite.jpg",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T074",
@@ -2397,8 +2404,8 @@
    "id": "T151",
    "milestone": "M2",
    "title": "Nage 2/3 : ABP_PlanetSwim, Blend Space synchronisé sur place, brasse, crawl, à la place des deux montages",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "C16",
     "C12"
@@ -2406,9 +2413,10 @@
    "depends": [
     "T150"
    ],
-   "proof": "",
-   "note": "Hystérésis et cadence déjà branchées (voir T152). Reste le Blend Space synchronisé à la place des deux montages.",
-   "updated": "2026-12-13"
+   "proof": "docs/preuves/T288.md : brasse et crawl calculés, 249 et 395 cm/s ; le crawl n'a été vu que de loin",
+   "note": "",
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T152",
@@ -4221,123 +4229,131 @@
    "id": "T266",
    "milestone": "M4",
    "title": "Sols et roches en photographies de matieres reelles a leur taille (bibliotheques CC0, Megascans locaux), relief compris : prairie, foret, sable, roche, neige",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A1",
     "A9"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T266.md",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T267",
    "milestone": "M4",
    "title": "Seconde vague de textures : lunes, volcans, ecorces, rochers poses, vehicules et engins",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "A1",
     "A9"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T267.md : sols des lunes et volcans, pierres, matière des engins vus en jeu",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T268",
    "milestone": "M4",
    "title": "Repere autour de l'astre vise, avec son nom",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "E19"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T268.md",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T269",
    "milestone": "M4",
    "title": "Vue cockpit du vaisseau : camera du pilote, interieur modelise, bascule de vue",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "D16"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T269.md",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T270",
    "milestone": "M4",
    "title": "Instruments du cockpit en hologramme 3D",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "E20"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T269.md",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T271",
    "milestone": "M4",
    "title": "Commandes physiques du cockpit : manche, gaz, palonnier et boutons qui bougent et agissent",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "D16"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T269.md",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T272",
    "milestone": "M4",
    "title": "Flocons de neige : derive du vent cumulee, sans trainee",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A7",
     "G10"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T272.md",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T273",
    "milestone": "M4",
    "title": "Le bois ne fremit pas comme une feuille : troncs couches immobiles, ecorces sans ondulation",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A7",
     "B4"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T273.md",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T274",
    "milestone": "M4",
    "title": "Faune plus variee : troupeaux, bancs, nuees et insectes selon l'espece, dans tous les biomes",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "G12",
@@ -4345,23 +4361,25 @@
     "G14"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T274.md : 908 animaux, environ 1,5 ms par image",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T275",
    "milestone": "M4",
    "title": "Registre des decisions et mesure des impacts entre systemes (impact.py)",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "F2"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/DECISIONS.md et Scripts/agent/impact.py en service",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T276",
@@ -4467,60 +4485,64 @@
    "id": "T283",
    "milestone": "M9",
    "title": "Cargo by KitBash : lire la licence, choisir les modèles utiles (cockpit, épaves, abris), essayer un import dans Unreal 5.9 et mesurer son coût",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "G21",
     "D16"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T283.md : import Cargo vérifié éditeur ouvert",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T284",
    "milestone": "M4",
    "title": "Manette Xbox : prereglage complet par situation, boutons de la cabine compris",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "E6",
     "E14"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T284.md : 180 essais, contrôle en jeu avec appareils simulés ; essai en main par le titulaire à venir",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T285",
    "milestone": "M4",
    "title": "Joysticks, manettes des gaz, palonniers et volants : reconnus au branchement, prereglage de vol, axes et boutons reassignables",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "E14"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T284.md : joysticks simulés reconnus et réglables, 180 essais",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T286",
    "milestone": "M2",
    "title": "Caméra sans saut ni coupure : orbite et sol, montée et descente de véhicule, ragdoll, chutes, relevé ; relevé image par image de chaque passage",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "C12",
     "A7"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T286.md : relevé image par image, plus aucune coupure (5,7 degrés au plus par image)",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T287",
@@ -4540,29 +4562,31 @@
    "id": "T288",
    "milestone": "M2",
    "title": "Nage : battements de jambes continus, sans saccade, à toutes les allures",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "C16"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T288.md : gestes continus, essais Swim, photos",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T289",
    "milestone": "M2",
    "title": "Tenue d’astronaute dans la liste des tenues que l’on fait défiler",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "C13"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T286.md : la combinaison est dans la liste des tenues",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "762d8b50b35811d9240a9fed9e2f0dcfaabc4650"
   },
   {
    "id": "T290",

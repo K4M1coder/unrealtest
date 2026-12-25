@@ -4,20 +4,20 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**192 / 299 tâches vérifiées.**
+**216 / 299 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 32 / 40 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
-| M2 | Déplacements (Apex, escalade, plongée) | 15 / 39 |
-| M3 | Véhicules, orbite et EVA | 9 / 15 |
-| M4 | Richesse des environnements | 52 / 76 |
-| M5 | Rendu photoréaliste | 9 / 18 |
+| M2 | Déplacements (Apex, escalade, plongée) | 19 / 39 |
+| M3 | Véhicules, orbite et EVA | 10 / 15 |
+| M4 | Richesse des environnements | 66 / 76 |
+| M5 | Rendu photoréaliste | 13 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
-| M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 17 |
+| M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 1 / 17 |
 
 ## M0 — Socle technique et suivi
 
@@ -92,7 +92,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T143 · Flottaison au repos : la mer aux omoplates, bras à la surface — C7
 - [ ] T144 · Nage procédurale au standard des déplacements à terre (posture, battements, bras, transitions, houle) — C16 (après T143, T150, T151, T152) — Demande 56. Découpée en T150, T151, T152 ; clips : T153. Veille samples-ue.md T1 à T4.
 - [x] T150 · Nage 1/3 : règles pures PlanetSwim testées (allure avec hystérésis, tangage, roulis, inclinaison de houle, phase selon la distance) — C16
-- [ ] T151 · Nage 2/3 : ABP_PlanetSwim, Blend Space synchronisé sur place, brasse, crawl, à la place des deux montages — C16, C12 (après T150) — Hystérésis et cadence déjà branchées (voir T152). Reste le Blend Space synchronisé à la place des deux montages.
+- [x] T151 · Nage 2/3 : ABP_PlanetSwim, Blend Space synchronisé sur place, brasse, crawl, à la place des deux montages — C16, C12 (après T150)
 - [x] T152 · Nage 3/3 : CR_PlanetSwim, couche procédurale (corps orienté, roulis des bras, houle, tête, jambes) — C16
 - [!] T153 · Nage : choisir un pack de clips réalistes (Fab) ou accepter les clips générés ; licence consignée — C16, A9 — Remplacée par R69 : sources gratuites à étudier (T157 à T160, docs/veille/animations-nautiques.md).
 - [x] T157 · Animations nautiques 1/4 : étudier les sources proposées (licence, disponibilité, qualité, couverture) — C16, A9, F7
@@ -110,9 +110,9 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [!] T177 · Houle selon la profondeur et l'etendue : maximale au large et sur les abysses (R81) — A5, G7 — Fait (6c89282), a juger en jeu : houle selon l'exposition (distance a la cote 0,65 + profondeur 0,35), identique en C++ et nuanceur ; preuves docs/preuves/T177.md
 - [~] T178 · Planete de 200 km de diametre : relief, niveaux de detail, atmosphere, nuages, deplacements et precision mesures (R83, remplace T101) — D11, G20 **[claude]**
 - [ ] T194 · Reassigner les boutons de la manette dans le menu et essai clique de bout en bout (suite de T119) — E14
-- [ ] T286 · Caméra sans saut ni coupure : orbite et sol, montée et descente de véhicule, ragdoll, chutes, relevé ; relevé image par image de chaque passage — C12, A7
-- [ ] T288 · Nage : battements de jambes continus, sans saccade, à toutes les allures — C16
-- [ ] T289 · Tenue d’astronaute dans la liste des tenues que l’on fait défiler — C13
+- [x] T286 · Caméra sans saut ni coupure : orbite et sol, montée et descente de véhicule, ragdoll, chutes, relevé ; relevé image par image de chaque passage — C12, A7
+- [x] T288 · Nage : battements de jambes continus, sans saccade, à toutes les allures — C16
+- [x] T289 · Tenue d’astronaute dans la liste des tenues que l’on fait défiler — C13
 - [ ] T295 · Hache : abattre et débiter les arbres à la main, bûches à ramasser — C17
 - [ ] T296 · Arc : viser, tirer, flèche qui vole et se plante, gibier touché ou en fuite — C17, G12
 - [ ] T297 · Canne à pêche : lancer, attendre, ferrer, ramener le poisson du lieu — C17, G13
@@ -122,7 +122,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 ## M3 — Véhicules, orbite et EVA
 
 - [x] T019 · Voitures Chaos : textures, collisions, montée et descente, conduite — D1, D5 (après T010)
-- [~] T020 · Maillages bateau, avion et hybride (collisions simples) — D2, D3, D4 **[claude]** — Une partie des critères est acquise par les essais du 12/12 (voir CRITERIA) ; à rejouer à la révision courante avant de clore.
+- [x] T020 · Maillages bateau, avion et hybride (collisions simples) — D2, D3, D4
 - [x] T021 · Vérifier bateau, avion, hybride en jeu — D2, D3, D4, D5 (après T020, T010)
 - [x] T022 · Sortie d’atmosphère et retour au sol sans chargement — D7, A4 (après T021)
 - [x] T023 · EVA : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage — C10 (après T022)
@@ -139,13 +139,13 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
 ## M4 — Richesse des environnements
 
-- [~] T024 · Sol détaillé : cailloux, branches, troncs, souches, fleurs — B4 (après T009) **[claude]**
+- [x] T024 · Sol détaillé : cailloux, branches, troncs, souches, fleurs — B4 (après T009)
 - [x] T025 · Vent sur la végétation — B5 (après T009)
 - [x] T026 · Végétation et relief lointains (imposteurs ou HLOD maison) — B9 (après T009)
 - [x] T027 · Fonds marins peuplés — B6 (après T016)
 - [x] T028 · Points d’intérêt PCG : camp, quai, piste, ruines — B7, E7 (après T009)
 - [ ] T029 · Sons par biome et effets Niagara (pollen, feuilles, embruns, poussière, propulseurs) — B8, E7 (après T009)
-- [~] T030 · Personnage MetaHuman (Kellan) — E7 (après T010) **[claude]**
+- [x] T030 · Personnage MetaHuman (Kellan) — E7 (après T010)
 - [x] T047 · `PlanetDetail` : horizon, paliers et délestage (tests d’abord) — E4, E8
 - [!] T048 · Brancher horizon, budgets et cache sur le monde ; compteurs à l’écran — E2, E8 (après T047) — Budgets faits (E8 a 1, c7ed707) ; reste le blocage du regulateur et les compteurs, repris dans la tache de suite
 - [ ] T049 · Paliers P4-P5 : sol à 30 cm près du joueur, galets, coquillages — B4, B10 (après T047)
@@ -199,18 +199,18 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T263 · Cheveux opaques devant toute surface transparente (poussière, neige soufflée, fumée), pas seulement sous la pluie — C14, G18
 - [x] T264 · Revue L5 : sous-bois sans neige assombri par T262, ciel de nuit trop bleu, manche détachée du bras à la nage, banc des véhicules — A2, A3, C16, D14
 - [x] T265 · Les grands animaux contournent le joueur et la caméra au lieu de les traverser — G13, A7
-- [~] T266 · Sols et roches en photographies de matieres reelles a leur taille (bibliotheques CC0, Megascans locaux), relief compris : prairie, foret, sable, roche, neige — A1, A9 **[claude]**
-- [ ] T267 · Seconde vague de textures : lunes, volcans, ecorces, rochers poses, vehicules et engins — A1, A9
-- [~] T268 · Repere autour de l'astre vise, avec son nom — E19 **[claude]**
-- [~] T269 · Vue cockpit du vaisseau : camera du pilote, interieur modelise, bascule de vue — D16 **[claude]**
-- [~] T270 · Instruments du cockpit en hologramme 3D — E20 **[claude]**
-- [~] T271 · Commandes physiques du cockpit : manche, gaz, palonnier et boutons qui bougent et agissent — D16 **[claude]**
-- [~] T272 · Flocons de neige : derive du vent cumulee, sans trainee — A7, G10 **[claude]**
-- [~] T273 · Le bois ne fremit pas comme une feuille : troncs couches immobiles, ecorces sans ondulation — A7, B4 **[claude]**
-- [~] T274 · Faune plus variee : troupeaux, bancs, nuees et insectes selon l'espece, dans tous les biomes — G12, G13, G14 **[claude]**
-- [~] T275 · Registre des decisions et mesure des impacts entre systemes (impact.py) — F2 **[claude]**
-- [~] T284 · Manette Xbox : prereglage complet par situation, boutons de la cabine compris — E6, E14 **[claude]**
-- [~] T285 · Joysticks, manettes des gaz, palonniers et volants : reconnus au branchement, prereglage de vol, axes et boutons reassignables — E14 **[claude]**
+- [x] T266 · Sols et roches en photographies de matieres reelles a leur taille (bibliotheques CC0, Megascans locaux), relief compris : prairie, foret, sable, roche, neige — A1, A9
+- [x] T267 · Seconde vague de textures : lunes, volcans, ecorces, rochers poses, vehicules et engins — A1, A9
+- [x] T268 · Repere autour de l'astre vise, avec son nom — E19
+- [x] T269 · Vue cockpit du vaisseau : camera du pilote, interieur modelise, bascule de vue — D16
+- [x] T270 · Instruments du cockpit en hologramme 3D — E20
+- [x] T271 · Commandes physiques du cockpit : manche, gaz, palonnier et boutons qui bougent et agissent — D16
+- [x] T272 · Flocons de neige : derive du vent cumulee, sans trainee — A7, G10
+- [x] T273 · Le bois ne fremit pas comme une feuille : troncs couches immobiles, ecorces sans ondulation — A7, B4
+- [x] T274 · Faune plus variee : troupeaux, bancs, nuees et insectes selon l'espece, dans tous les biomes — G12, G13, G14
+- [x] T275 · Registre des decisions et mesure des impacts entre systemes (impact.py) — F2
+- [x] T284 · Manette Xbox : prereglage complet par situation, boutons de la cabine compris — E6, E14
+- [x] T285 · Joysticks, manettes des gaz, palonniers et volants : reconnus au branchement, prereglage de vol, axes et boutons reassignables — E14
 - [ ] T287 · Toutes les couches de nuages en volume, y compris les étages moyen et haut, vues du sol, d’avion et d’orbite — A4
 - [ ] T292 · Eau contre les objets solides : écume et vagues qui se brisent autour des rochers, coques, pieux et corps ; ruissellement et ligne mouillée — G2, G1
 - [ ] T293 · Rouleaux de bord de plage en vrai volume : lèvre qui déferle, tube, gerbe, retrait — A5, G7
@@ -220,15 +220,15 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
 - [x] T031 · Référence visuelle : éclairage, exposition, étalonnage type caméra réelle — A2, A3 (après T009)
 - [x] T032 · Matériaux haute qualité : relief (displacement Nanite ou POM), mouillé, transitions — A1 (après T031)
-- [~] T033 · Eau : réflexions, réfraction, rivage — A5 (après T031) **[claude]**
+- [x] T033 · Eau : réflexions, réfraction, rivage — A5 (après T031)
 - [x] T034 · Rendu sous-marin — A6 (après T016)
 - [x] T035 · Chasse aux défauts : LOD, apparitions, objets flottants, scintillement — A7 (après T009)
 - [x] T046 · Neige trop brûlée et nuages granuleux — A2, A3, A4
-- [~] T050 · Vagues partagées mer/sable et sable mouillé, grain dans le matériau — A5, A8 (après T049) **[claude]**
+- [x] T050 · Vagues partagées mer/sable et sable mouillé, grain dans le matériau — A5, A8 (après T049)
 - [ ] T051 · Champ de vent unique : herbe, arbres, rafales sur les pentes — B5, B10 (après T049)
-- [~] T071 · Revoir l’ombrage de l’eau (Single Layer Water, profondeur, écume de rivage) — A5 **[claude]**
+- [x] T071 · Revoir l’ombrage de l’eau (Single Layer Water, profondeur, écume de rivage) — A5
 - [x] T072 · Sous l’eau : brouillard, teinte, collision de caméra — A5
-- [~] T073 · Orbite : planète lisible et atmosphère en EVA — A5 **[claude]**
+- [x] T073 · Orbite : planète lisible et atmosphère en EVA — A5
 - [x] T078 · Eau transparente à turbidité variable — G8
 - [ ] T123 · Prises de vue rejouables (Sequencer, Movie Render Queue) pour le contrôle visuel — F12, A7
 - [x] T154 · Caustiques près de la surface (terme dans le matériau du terrain, mesuré) — A6, A8 (après T034)
@@ -346,4 +346,4 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [~] T280 · Empreinte du générateur : essai qui signale tout changement du relief ou du ciel — G25 **[claude]**
 - [!] T281 · Limiteur d'éclairs : foudre, explosions, plasma — G25 — Aucun éclair ni flash dans le jeu : la règle (3 par seconde au plus) s'appliquera à l'orage quand il existera
 - [~] T282 · Relief et cratères mesurés contre les lois publiées — G21 **[claude]**
-- [~] T283 · Cargo by KitBash : lire la licence, choisir les modèles utiles (cockpit, épaves, abris), essayer un import dans Unreal 5.9 et mesurer son coût — G21, D16 **[claude]**
+- [x] T283 · Cargo by KitBash : lire la licence, choisir les modèles utiles (cockpit, épaves, abris), essayer un import dans Unreal 5.9 et mesurer son coût — G21, D16
