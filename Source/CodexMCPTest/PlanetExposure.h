@@ -32,6 +32,15 @@ private:
 	void Frame(class UMeshComponent& Mesh, const TArray<AActor*>& Parts);
 	TSet<TWeakObjectPtr<class UMeshComponent>> Framed;
 	TArray<TWeakObjectPtr<class UMeshComponent>> Sewn;   // hats, packs, capes: the snow is in their material
+	/** What turns all the way round: wheels, cranks, propellers. */
+	bool Spins(const class UMeshComponent& Mesh) const;
+	struct FSpinning
+	{
+		TWeakObjectPtr<class USceneComponent> Part;
+		FQuat Last = FQuat::Identity;
+	};
+	TArray<FSpinning> Spinning;
+	float Spun = 0.f;   // share of their snow the wheels have thrown
 	double Lowest = 0.0;   // of the owner, in its own axes, cm
 	bool bLowest = false;
 

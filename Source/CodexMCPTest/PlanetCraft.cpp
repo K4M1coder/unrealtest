@@ -79,6 +79,8 @@ void APlanetCraft::Setup(AProceduralPlanet* InPlanet, EPlanetCraftKind InKind, U
 			Mesh2->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			Mesh2->SetupAttachment(Parts.IsValidIndex(Part.On) ? Parts[Part.On].Get() : Body.Get());
 			Mesh2->SetRelativeLocation(PlanetFleet::From(*Machine, i));
+			// Wheels, cranks and propellers throw their snow off (UPlanetExposure).
+			if (Part.By == PlanetFleet::EMove::Road || Part.By == PlanetFleet::EMove::Crank || Part.By == PlanetFleet::EMove::Engine) Mesh2->ComponentTags.Add(TEXT("PlanetSpins"));
 			Mesh2->RegisterComponent();
 			Parts.Add(Mesh2);
 			PartAngles.Add(0.0);

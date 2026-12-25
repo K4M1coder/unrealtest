@@ -13,13 +13,18 @@ CODE = SNOW + """
 float3 scale = GetPrimitiveData(Parameters).NonUniformScale.xyz;
 float3 at = Rest * scale;
 float up = dot(normalize(RestNormal / max(scale, 0.001)), Frame.xyz);
+// What spins (wheels, propellers) carries its snow on top while it stands and throws it off as it turns: kept on the wheel, half a white tyre
+// went round and round (D207).
+bool spins = Spins > 0.5;
+if (spins) up = normalize(Normal).z;
+float3 mark = spins ? float3(0.0, 0.0, 0.0) : at;
 // Below the line the body waded to, its own water and snow; above, what the sky left.
-float low = LineCm > 0.0 ? 1.0 - smoothstep(-1.5, 1.5, dot(at, Frame.xyz) + Frame.w - LineCm) : 0.0;
+float low = LineCm > 0.0 ? 1.0 - smoothstep(-1.5, 1.5, dot(mark, Frame.xyz) + Frame.w - LineCm) : 0.0;
 float water = max(Water, low * LineWater);
 float wet = saturate((water - 0.2) / 0.6);
 float depth;
 float pixel = GetScreenPosition(Parameters).w * 2.0 * ResolvedView.ClipToView[1][1] * ResolvedView.ViewSizeAndInvSize.w;
-float cover = SnowLaw.MaskAt(lerp(Snow, LineSnow, low), up, at * Grain, pixel * Grain, depth);
+float cover = SnowLaw.MaskAt(lerp(Snow, LineSnow, low) * (spins ? 1.0 - saturate(Spun) : 1.0), up, at * Grain, pixel * Grain, depth);
 // Seen edge on, the film mirrored the white sky of a rainy day: a drawn outline round the jaw and the sleeves (T259).
 float film = wet * 0.38 * smoothstep(0.05, 0.55, dot(normalize(Normal), Eye));
 // Skin is warm and keeps no snow; the top of the head is under the hair and takes no film at all.
@@ -69,7 +74,9 @@ def main():
                  default_value=unreal.LinearColor(0.0, 0.0, 1.0, 0.0), use_custom_primitive_data=True, primitive_data_index=12)
     sources['Frame'] = node(material, unreal.MaterialExpressionAppendVector, -900, 0)
     assert MEL.connect_material_expressions(frame, '', sources['Frame'], 'A') and MEL.connect_material_expressions(frame, 'A', sources['Frame'], 'B')
-    for row, name in enumerate(('Water', 'Snow', 'LineCm', 'LineWater', 'LineSnow', 'SeaZ', 'Skin', 'Grain')):
+    sources['Spins'] = node(material, unreal.MaterialExpressionScalarParameter, -900, 320, parameter_name='Spins', default_value=0.0,
+                            use_custom_primitive_data=True, primitive_data_index=4)
+    for row, name in enumerate(('Water', 'Snow', 'LineCm', 'LineWater', 'LineSnow', 'SeaZ', 'Skin', 'Grain', 'Spun')):
         sources[name] = node(material, unreal.MaterialExpressionScalarParameter, -700, 60 + row * 100,
                              parameter_name=name, default_value=-1.0e9 if name == 'SeaZ' else 1.0 if name == 'Grain' else 0.0)
     custom = node(material, unreal.MaterialExpressionCustom, -300, 0, code=CODE,

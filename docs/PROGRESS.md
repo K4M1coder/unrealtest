@@ -2,8 +2,8 @@
 
 ## Reprendre ici
 
-État au 2026-12-25 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
-L0 à L4 atteints (L4 : 108 sur 108 le 25 au soir). **Lot en cours : L5** (finition, 109 critères à 3), puis L6 (mondes déclinés). T307 (forêts plus fluides) faite. Priorités du titulaire faites : nuages (T313), bord de plage (T314), mer du large et vagues géantes (T315), tsunamis et raz de marée (T316), voir `docs/specs/mer-du-large.md`. Engins vides et voitures portés par l'eau, emportés par la crue (`docs/preuves/T316.md`) ; reste à juger à l'oreille le grondement. Suite : E2 (encore 0,3 à 0,9 ms à gagner), déplacements à pied faits (T309 ; escalade par prises T310), véhicules et nage revus (T311). Sillages faits (T312). Suite : plongée (C9), critères F.
+État au 2026-12-26 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
+L0 à L4 atteints (L4 : 108 sur 108 le 25 au soir). **Lot en cours : L5** (finition, 109 critères à 3), puis L6 (mondes déclinés). T307 (forêts plus fluides) faite. Priorités du titulaire faites : nuages (T313), bord de plage (T314), mer du large et vagues géantes (T315), tsunamis et raz de marée (T316), voir `docs/specs/mer-du-large.md`. Engins vides et voitures portés par l'eau, emportés par la crue (`docs/preuves/T316.md`) ; reste à juger à l'oreille le grondement. Suite : E2 (encore 0,3 à 0,9 ms à gagner), déplacements à pied faits (T309 ; escalade par prises T310), véhicules et nage revus (T311). Sillages faits (T312). T317 (neige stable partout, roues comprises) faite. Suite : transitions sans couture, en commençant par la mesure (T318), puis C9 et critères F.
 
 ### Relais du 24 décembre
 
@@ -84,6 +84,11 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - (Réglé le 19/12 : voiture de sport validée par le titulaire, T180 close ; TerrainDesigner déclaré 5.9.)
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
+
+### 2026-12-26 — Neige : contrôle partout (T317)
+
+- Buggy en route, arbres et sol pendant un recentrage, rennes et mammouths filmés : la neige tient. Défaut trouvé sur les roues, corrigé : elles la jettent en un tour.
+- Les pneus des voitures d'Epic sont des pièces statiques accrochées aux os `VisWheel_*` ou `Phys_Wheel_*`, pas des sommets du corps.
 
 ### 2026-12-25 (soir) — L5 commence : forêts plus fluides (T307)
 

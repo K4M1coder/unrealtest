@@ -70,6 +70,13 @@ namespace PlanetWetness
 		return After;
 	}
 
+	float Thrown(float Before, double TurnedRad, float Falling, double Dt)
+	{
+		constexpr double Still = 0.02;   // the tremor of a parked suspension
+		if (FMath::Abs(TurnedRad) > Still) return FMath::Min(1.f, Before + float(FMath::Abs(TurnedRad) / (2.0 * UE_DOUBLE_PI)));
+		return FMath::Max(0.f, Before - float(FMath::Clamp(Falling, 0.f, 1.f) * Dt / 120.0));
+	}
+
 	FBody StepBody(const FBody& Before, EMatter Matter, const FExposure& Exposure, float ImmersedCm, float HeightCm,
 		double Dt)
 	{

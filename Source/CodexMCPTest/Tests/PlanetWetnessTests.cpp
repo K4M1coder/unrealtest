@@ -168,6 +168,23 @@ bool FPlanetWetnessSupplyTest::RunTest(const FString&)
 	return true;
 }
 
+// A tyre half white went round and round (D207): what spins throws its snow, and takes some again only at rest under new snow.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetWetnessWheelsTest, "CodexMCPTest.Wetness.WheelsThrowTheirSnow",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetWetnessWheelsTest::RunTest(const FString&)
+{
+	float Bare = 0.f;
+	for (int32 i = 0; i < 600; ++i) Bare = Thrown(Bare, 0.001, 0.f, 0.1);
+	TestTrue(TEXT("parked, a wheel keeps its snow"), Bare == 0.f);
+	for (int32 i = 0; i < 10; ++i) Bare = Thrown(Bare, 0.7, 1.f, 0.1);
+	TestTrue(TEXT("a turn later it is bare, even under falling snow"), Bare == 1.f);
+	for (int32 i = 0; i < 600; ++i) Bare = Thrown(Bare, 0.0, 0.f, 0.1);
+	TestTrue(TEXT("it stays bare under a clear sky"), Bare == 1.f);
+	for (int32 i = 0; i < 1300; ++i) Bare = Thrown(Bare, 0.0, 1.f, 0.1);
+	TestTrue(TEXT("two minutes of snow cover it again"), Bare == 0.f);
+	return true;
+}
+
 // Hair is composed before whatever is drawn after the depth of field: a film left there covers it with the head beneath (T259).
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetWetnessFilmUnderHairTest, "CodexMCPTest.Wetness.FilmStaysUnderHair",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

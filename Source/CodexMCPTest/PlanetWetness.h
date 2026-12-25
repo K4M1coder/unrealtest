@@ -50,6 +50,8 @@ namespace PlanetWetness
 	/** ImmersedCm is how deep the feet are under water; HeightCm the height of the body. */
 	CODEXMCPTEST_API FBody StepBody(const FBody& Before, EMatter Matter, const FExposure& Exposure, float ImmersedCm,
 		float HeightCm, double Dt);
+	/** How much of its snow a wheel or a propeller has thrown off, 0 to 1: gone within a turn, back only as new snow falls (0..1) on it at rest. */
+	CODEXMCPTEST_API float Thrown(float Before, double TurnedRad, float Falling, double Dt);
 	/** Water the ground of a place holds in fair weather: parched in deserts, waterlogged in marshes. */
 	CODEXMCPTEST_API float GroundBaseline(const FPlanetClimate& Climate, EPlanetBiome Biome);
 	/** The same at a given height above sea level: banks and shores stay wet. */

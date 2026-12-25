@@ -4,6 +4,7 @@
 #include "ProceduralMeshComponent.h"
 #include "ProceduralPlanet.h"
 
+#include "ChaosWheeledVehicleMovementComponent.h"
 #include "Components/MeshComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -88,6 +89,17 @@ void UPlanetExposure::TickComponent(float Dt, ELevelTick TickType, FActorCompone
 		Cloth->SetCustomPrimitiveDataFloat(10, Snow);
 	}
 	if (!bShows || !Film) return;
+	double Turned = 0.0;
+	const FQuat Hull = GetOwner()->GetActorQuat();
+	for (FSpinning& Each : Spinning)
+	{
+		const USceneComponent* Part = Each.Part.Get();
+		if (!Part) continue;
+		const FQuat Now = Hull.Inverse() * Part->GetComponentQuat();
+		if (!Each.Last.IsIdentity()) Turned = FMath::Max(Turned, Now.AngularDistance(Each.Last));
+		Each.Last = Now;
+	}
+	Spun = FMath::Max(Snow, SnowBelow) > 0.02f ? PlanetWetness::Thrown(Spun, Turned, Sky.Snow * (1.f - Sky.Shelter), Dt) : 0.f;
 	for (UMaterialInstanceDynamic* Each : { Film.Get(), SkinFilm.Get() })
 	{
 		Each->SetScalarParameterValue(TEXT("Water"), Water);
@@ -96,14 +108,27 @@ void UPlanetExposure::TickComponent(float Dt, ELevelTick TickType, FActorCompone
 		Each->SetScalarParameterValue(TEXT("LineWater"), Below);
 		Each->SetScalarParameterValue(TEXT("LineSnow"), SnowBelow);
 		Each->SetScalarParameterValue(TEXT("SeaZ"), SeaZ);
+		Each->SetScalarParameterValue(TEXT("Spun"), Spun);
 	}
+}
+
+bool UPlanetExposure::Spins(const UMeshComponent& Mesh) const
+{
+	if (Mesh.ComponentHasTag(TEXT("PlanetSpins"))) return true;
+	// The tyres of Epic's cars are parts of their own, hung on the bones of the wheels.
+	if (!GetOwner()->FindComponentByClass<UChaosWheeledVehicleMovementComponent>()) return false;
+	for (const USceneComponent* Each = &Mesh; Each; Each = Each->GetAttachParent())
+	{
+		if (Each->GetAttachSocketName().ToString().Contains(TEXT("Wheel"))) return true;   // Phys_Wheel_FL, VisWheel_FL
+	}
+	return false;
 }
 
 void UPlanetExposure::Frame(UMeshComponent& Mesh, const TArray<AActor*>& Parts)
 {
 	if (Framed.Contains(&Mesh)) return;
 	Framed.Add(&Mesh);
-	constexpr int32 Slot = 12;   // read by build_overlay.py
+	constexpr int32 Slot = 12, SpinSlot = 4;   // read by build_overlay.py
 	if (Mesh.IsA<USkeletalMeshComponent>())
 	{
 		// Bodies and cars are modelled standing on their origin; their bones move, the pose they were made in does not.
@@ -140,6 +165,11 @@ void UPlanetExposure::Frame(UMeshComponent& Mesh, const TArray<AActor*>& Parts)
 	const FTransform In = Mesh.GetComponentTransform().GetRelativeTransform(Owner);
 	const FVector Up = In.GetRotation().UnrotateVector(FVector::UpVector);
 	Mesh.SetCustomPrimitiveDataVector4(Slot, FVector4(Up, In.GetTranslation().Z - Lowest));
+	if (Spins(Mesh))
+	{
+		Mesh.SetCustomPrimitiveDataFloat(SpinSlot, 1.f);
+		Spinning.Add({ &Mesh });
+	}
 }
 
 void UPlanetExposure::Cover(bool bOn)

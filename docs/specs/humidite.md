@@ -35,7 +35,7 @@ Une surface porte une quantité d’eau (0 à 1) et une couche de neige (0 à 1)
   le tissu s’imbibe vite ; le dur (roche, carrosserie) ruisselle et sèche vite.
 - Le sol a un fond propre au lieu (désert desséché, marais détrempé, berge humide). Les objets reviennent à sec.
 - Sur une personne ou un animal, l’eau où il patauge mouille jusqu’à la ligne d’eau seulement.
-- **Neige et eau tiennent à la surface** (R157, T317) : le motif se lit sur le corps au repos, dans les axes de son porteur, jamais dans ceux du monde. Contrôle : `snow_hold.sh`.
+- **Neige et eau tiennent à la surface** (R157, T317) : le motif se lit sur le corps au repos, dans les axes de son porteur, jamais dans ceux du monde. Ce qui tourne (roues, manivelles, hélices) la porte sur le dessus à l'arrêt, la jette en un tour et n'en reprend qu'arrêté sous la neige (`Thrown`, testé). Contrôle : `snow_hold.sh`.
 - **Le film ne se voit jamais à travers les cheveux** (R123, T259, testé) : il est dessiné avant eux, et ils restent aussi opaques qu'au sec.
   Rien de transparent derrière la tête (poussière, neige soufflée, fumée) ne les efface non plus (T263, testé) : trois réglages de `Config/DefaultEngine.ini`.
   Vu par la tranche, il s'efface : pas de liseré blanc autour du visage ni des manches.
