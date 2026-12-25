@@ -16,6 +16,35 @@ namespace
 	}
 }
 
+// An animal whose way crosses the player goes round them, without a jump and without turning on the spot.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetFaunaAsideTest, "CodexMCPTest.Fauna.GoesRoundThePlayer", FaunaTestFlags)
+bool FPlanetFaunaAsideTest::RunTest(const FString&)
+{
+	const double Room = 700.0;
+	for (double Y0 = -2500.0; Y0 <= 2500.0; Y0 += 62.5)
+	{
+		int8 Side = 0;
+		double Nearest = 1.0e9, Steepest = 0.0, Last = Y0;
+		for (double X = -4000.0; X <= 4000.0; X += 10.0)
+		{
+			// Its own way wavers across the player: the side it chose holds.
+			const double Y = Y0 + 60.0 * FMath::Sin(X * 0.004);
+			const double Now = Aside(X, Y, Room, Side);
+			Nearest = FMath::Min(Nearest, FMath::Sqrt(X * X + Now * Now));
+			if (X > -4000.0) Steepest = FMath::Max(Steepest, FMath::Abs(Now - Last) / 10.0);
+			Last = Now;
+		}
+		if (!TestTrue(FString::Printf(TEXT("way at %.0f: nearest %.0f"), Y0, Nearest), Nearest > Room - 1.0)) return false;
+		if (!TestTrue(FString::Printf(TEXT("way at %.0f: steepest %.2f"), Y0, Steepest), Steepest < 1.2)) return false;
+		if (!TestTrue(TEXT("back on its way after"), Side == 0)) return false;
+	}
+	int8 One = 0, Two = 0;
+	TestTrue(TEXT("two side by side stay side by side"), Aside(0.0, 200.0, Room, Two) - Aside(0.0, 50.0, Room, One) > 90.0);
+	int8 None = 0;
+	TestEqual(TEXT("nobody in the way"), Aside(0.0, 50.0, 0.0, None), 50.0);
+	return true;
+}
+
 // Every emerged biome has at least one land walker and one flier, from insects to mastodons.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetFaunaBiomeCoverageTest, "CodexMCPTest.Fauna.BiomeCoverage", FaunaTestFlags)
 bool FPlanetFaunaBiomeCoverageTest::RunTest(const FString&)

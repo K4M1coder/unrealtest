@@ -182,3 +182,11 @@ cela demande une relecture (T139).
 | D166 | 124 | précision | Dans les grottes, un peu d'humidité est bienvenue selon la distance à la surface, ce qu'il y a dessus et la météo ; jamais de pluie directe, sauf rivière ou cascade souterraine | R121 | B12, B8, T256, T257 |
 | D167 | 125 | question | Faut-il un système d'environnement souterrain, ou une autre technique ? | R122 | B12, B8, T256 |
 | D168 | 126 | correction | Sous la pluie, les cheveux sont trop transparents : on voit la tête à travers | R123 | C14, G18, T259 |
+| D169 | 127 | correction | Les textures ne sont pas photoréalistes : il faudra en changer beaucoup | R124 | A1, A9, T266, T267 |
+| D170 | 127 | question | Comment est la vue cockpit du vaisseau ? (réponse : elle n'existe pas, seule la caméra extérieure est faite) | R126 | D16, T269 |
+| D171 | 127 | ajout | En plus du texte à l'écran, un pointeur ou un rond autour de l'étoile, de la planète ou de la galaxie visée | R125 | E19, T268 |
+| D172 | 127 | ajout | En vue cockpit : interface complète projetée en hologramme 3D, commandes complètes, boutons et manettes physiques | R126 | D16, E20, T269, T270, T271 |
+| D173 | 128 | précision | Chercher des matières réalistes du côté de Megascans (Quixel) | R124 | A1, A9, T266 |
+| D174 | 128 | correction | La traînée de chute des flocons de neige est bizarre | R127 | A7, G10, T272 |
+| D175 | 129 | précision | Chercher aussi sur internet, ou fabriquer, des textures et matières ultra réalistes et très détaillées | R124 | A1, A9, T266, T267 |
+| D176 | 130 | correction | Sous la pluie, un tronc posé dans la plaine ondule et se déforme comme s'il était sous l'eau | R128 | A7, B4, T273 |

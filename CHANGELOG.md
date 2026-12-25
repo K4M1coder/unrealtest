@@ -46,6 +46,9 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   les jetons GitLab sont reconnus ; `finish` ne lance la vérification qu’une fois.
 
 ### Corrigé
+- La nuit est sombre et bleutée, avec des ombres de lune ; le sous-bois reste lisible, les cheveux ne blanchissent plus et les pentes ne rougissent plus.
+- Les forêts sans neige ne sont plus assombries à midi.
+- Les grands animaux contournent le joueur et la caméra au lieu de les traverser.
 - Les cheveux ne disparaissent plus devant la pluie, la poussière, la neige soufflée ou la fumée, et le visage n’a plus de liseré blanc.
 - À midi, les forêts enneigées ne sont plus délavées, et le ciel de jour a un bleu plus naturel.
 - Sous la pluie, le ciel est clair et couvert et les arbres s’estompent au loin ; ils ne s’y découpent plus en blanc.

@@ -132,6 +132,21 @@ namespace PlanetFauna
 		return FVector(FMath::Cos(Angle) * Radius, FMath::Sin(Angle) * Radius, Bob);
 	}
 
+	double Aside(double X, double Y, double Room, int8& Side)
+	{
+		const double Share = Room > 1.0 ? 1.0 - FMath::SmoothStep(Room, 3.0 * Room, FMath::Abs(X)) : 0.0;
+		if (Share <= 0.0)
+		{
+			Side = 0;
+			return Y;
+		}
+		if (Side == 0) Side = Y < 0.0 ? -1 : 1;
+		const double Away = Side * Y;
+		if (Away >= 3.0 * Room) return Y;
+		const double Round = Room + FMath::Max(0.0, Away) * (2.0 / 3.0);
+		return Side * FMath::Lerp(Away, Round, Share);
+	}
+
 	FQuat FacingAlong(const FVector& Dir, const FVector& Ahead, const FVector& Fallback, double Rise)
 	{
 		FVector Forward = (Ahead - Dir) - Dir * FVector::DotProduct(Ahead - Dir, Dir);

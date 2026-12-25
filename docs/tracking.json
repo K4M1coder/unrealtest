@@ -4182,14 +4182,162 @@
    "note": "",
    "updated": "2026-12-24",
    "rev": "86eff999abe04042239d1b542ff6dd72ffd9bc85"
+  },
+  {
+   "id": "T264",
+   "milestone": "M4",
+   "title": "Revue L5 : sous-bois sans neige assombri par T262, ciel de nuit trop bleu, manche détachée du bras à la nage, banc des véhicules",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "A2",
+    "A3",
+    "C16",
+    "D14"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-24"
+  },
+  {
+   "id": "T265",
+   "milestone": "M4",
+   "title": "Les grands animaux contournent le joueur et la caméra au lieu de les traverser",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "G13",
+    "A7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T266",
+   "milestone": "M4",
+   "title": "Sols et roches en photographies de matieres reelles a leur taille (bibliotheques CC0, Megascans locaux), relief compris : prairie, foret, sable, roche, neige",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A1",
+    "A9"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T267",
+   "milestone": "M4",
+   "title": "Seconde vague de textures : lunes, volcans, ecorces, rochers poses, vehicules et engins",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A1",
+    "A9"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T268",
+   "milestone": "M4",
+   "title": "Repere autour de l'astre vise, avec son nom",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E19"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T269",
+   "milestone": "M4",
+   "title": "Vue cockpit du vaisseau : camera du pilote, interieur modelise, bascule de vue",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D16"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T270",
+   "milestone": "M4",
+   "title": "Instruments du cockpit en hologramme 3D",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E20"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T271",
+   "milestone": "M4",
+   "title": "Commandes physiques du cockpit : manche, gaz, palonnier et boutons qui bougent et agissent",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D16"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T272",
+   "milestone": "M4",
+   "title": "Flocons de neige : derive du vent cumulee, sans trainee",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A7",
+    "G10"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T273",
+   "milestone": "M4",
+   "title": "Le bois ne fremit pas comme une feuille : troncs couches immobiles, ecorces sans ondulation",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A7",
+    "B4"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
   }
  ],
  "criteria": [
   {
    "id": "A1",
    "text": "Matériaux PBR sans répétition visible à 2 m comme à 200 m (triplanaire multi-échelle, normales)",
-   "score": 3,
-   "proof": "docs/preuves/T252.md et T253.md : prairie, forêt, désert, roche, neige et glacier à 1,7, 15 et 120 m, sans répétition visible ; volcans et lunes non revus"
+   "score": 2,
+   "proof": "Avis du titulaire du 25/12/2026 (D169) : textures pas photorealistes ; T266 et T267"
   },
   {
    "id": "A2",
@@ -4910,6 +5058,24 @@
    "text": "Chaque agent travaille sur sa branche dans son git worktree ; l’usine rebase, fusionne, tient le changelog (Keep a Changelog) et la version sémantique, le tout contrôlé sur un projet d’essai",
    "score": 0,
    "proof": ""
+  },
+  {
+   "id": "D16",
+   "text": "Vue cockpit du vaisseau : intérieur modélisé, commandes complètes, manche, manette des gaz et boutons physiques qui bougent et agissent",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "E19",
+   "text": "L’astre visé (étoile, planète, lune, galaxie) est entouré d’un repère qui le suit, avec son nom",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "E20",
+   "text": "Interface du cockpit projetée en hologramme 3D dans la cabine, lisible de jour comme de nuit",
+   "score": 0,
+   "proof": ""
   }
  ],
  "history": [
@@ -4962,6 +5128,11 @@
    "date": "2026-12-24",
    "got": 109,
    "total": 121
+  },
+  {
+   "date": "2026-12-25",
+   "got": 109,
+   "total": 124
   }
  ]
 }

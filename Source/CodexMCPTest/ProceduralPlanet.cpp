@@ -1357,7 +1357,9 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 	if (Fauna && !Shape.IsDry())
 	{
 		TRACE_CPUPROFILER_EVENT_SCOPE(Planet.Fauna);
-		Fauna->Update(Shape, Local, GetWorld()->GetTimeSeconds());
+		const APlayerController* Eyes = GetWorld()->GetFirstPlayerController();
+		const APawn* Body = Eyes ? Eyes->GetPawn() : nullptr;
+		Fauna->Update(Shape, Local, Body ? GetActorTransform().InverseTransformPositionNoScale(Body->GetActorLocation()) : Local, GetWorld()->GetTimeSeconds());
 	}
 	if (Sites)
 	{

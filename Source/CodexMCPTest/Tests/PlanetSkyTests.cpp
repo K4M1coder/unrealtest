@@ -54,7 +54,17 @@ bool FPlanetFogTest::RunTest(const FString&)
 			Last = Next;
 		}
 	}
+	TestEqual(TEXT("the moon rises from nothing"), UPlanetSky::MoonShare(0.f), 0.f);
+	TestEqual(TEXT("and shines whole ten degrees up"), UPlanetSky::MoonShare(0.18f), 1.f);
+	TestEqual(TEXT("a sun on the horizon still lights the ground"), UPlanetSky::SunShareAt(0.f, 200.0, 1.0e7), 1.f);
+	TestEqual(TEXT("a set sun does not"), UPlanetSky::SunShareAt(-0.05f, 200.0, 1.0e7), 0.f);
+	TestEqual(TEXT("from 5 km up it is still in sight"), UPlanetSky::SunShareAt(-0.05f, 5.0e5, 1.0e7), 1.f);
+	TestEqual(TEXT("by day the ambient light is the sky's"), UPlanetSky::AmbientGain(UPlanetSky::NightSky(0.22f, 0.f)), 1.f, 0.001f);
+	TestEqual(TEXT("at night it does not lose what the sky lost"), UPlanetSky::AmbientGain(UPlanetSky::NightSky(0.22f, 1.f)) * UPlanetSky::NightSky(0.22f, 1.f).GetLuminance(), 1.f, 0.001f);
+	TestTrue(TEXT("by day the sky keeps all its light"), UPlanetSky::NightSky(0.3f, 0.f).Equals(FLinearColor::White));
+	TestTrue(TEXT("at night it loses most of it, the blue first"), UPlanetSky::NightSky(0.3f, 1.f).B < UPlanetSky::NightSky(0.3f, 1.f).R && UPlanetSky::NightSky(0.3f, 1.f).R < 0.5f);
 	TestEqual(TEXT("no snow: the eye opens to the undergrowth"), UPlanetSky::DarkestMeter(-3.5f, -1.f, 0.f), -3.5f);
+	TestEqual(TEXT("a wood without a flake is not taken for a snowy one"), UPlanetSky::DarkestMeter(-3.5f, -1.f, UPlanetSky::SnowShown(0.22f)), -3.5f);
 	TestEqual(TEXT("snow on the ground lights the undergrowth"), UPlanetSky::DarkestMeter(-3.5f, -1.f, 0.6f), -1.f);
 	TestEqual(TEXT("snow never opens the eye further"), UPlanetSky::DarkestMeter(-0.5f, -1.f, 1.f), -0.5f);
 	TestEqual(TEXT("whole near the ground"), PlanetFog::Share({ 200.0, 200.0 }), 1.0);

@@ -2,6 +2,7 @@
 #include "PlanetFauna.h"
 #include "PlanetFaunaModel.h"
 #include "PlanetShape.h"
+#include "PlanetHydrology.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 
@@ -142,6 +143,7 @@ void UPlanetFaunaComponent::Refresh(const FPlanetShape& Shape, const FVector& Lo
 			const int32 Count = ShownCount(GetSpecies(Species), MaxPerGroup);
 			G.Ground.Init(Shape.Height(G.Home), Count);
 			G.Rise.Init(0.f, Count);
+			G.Side.Init(0, Count);
 			G.Spread.SetNum(Count);
 			for (float& U : G.Spread) U = Rng.FRand();
 			// A group already there keeps its footing: from the height of its centre every animal would hop at each refresh.
@@ -150,14 +152,20 @@ void UPlanetFaunaComponent::Refresh(const FPlanetShape& Shape, const FVector& Lo
 			{
 				G.Ground = Was->Ground;
 				G.Rise = Was->Rise;
+				G.Side = Was->Side;
 			}
 		}
 	}
 	Groups = MoveTemp(Next);
 }
 
-void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& LocalView, double TimeSeconds)
+void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& LocalView, const FVector& LocalPawn, double TimeSeconds)
 {
+	// Who the big ones go round: the player and the camera together. A camera left far away counts alone.
+	const double Apart = FVector::Dist(LocalView, LocalPawn);
+	const bool bTogether = Apart < 5000.0;
+	const FVector Someone = bTogether ? (LocalView + LocalPawn) * 0.5 : LocalView;
+	const double Reach = (bTogether ? Apart * 0.5 : 0.0) + 150.0;
 	const double Above = LocalView.Size() - Shape.Radius - Shape.Height(LocalView.GetSafeNormal());
 	if (Above > 300000.0)
 	{
@@ -198,8 +206,24 @@ void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& Loc
 				const FVector Off = Centre + MemberOffset(S, G.Seed, m, T);
 				return (G.Home + (G.Along * Off.X + G.Across * Off.Y) / Shape.Radius).GetSafeNormal();
 			};
-			const FVector Dir = Place(TimeSeconds);
-			const FVector Ahead = Place(TimeSeconds + 0.2);
+			FVector Dir = Place(TimeSeconds);
+			FVector Ahead = Place(TimeSeconds + 0.2);
+			if (S.SizeCm >= 80.0)
+			{
+				const FVector Forward = (Ahead - Dir).GetSafeNormal(FPlanetHydrology::Tiny), Right = FVector::CrossProduct(Dir, Forward);
+				// Passing well above or below, there is nobody to go round.
+				const double Level = CarryHeight(S, G.Ground[m], G.Water, G.Spread[m]) + Shape.Radius;
+				const double Room = (Reach + S.SizeCm * 0.6) * (1.0 - FMath::SmoothStep(500.0 + S.SizeCm, 1500.0 + S.SizeCm, FMath::Abs(Someone.Size() - Level)));
+				auto Round = [&](const FVector& At, int8& Side)
+				{
+					const FVector From = At * Level - Someone;
+					const double Y = FVector::DotProduct(From, Right);
+					return (At + Right * ((Aside(FVector::DotProduct(From, Forward), Y, Room, Side) - Y) / Shape.Radius)).GetSafeNormal();
+				};
+				Dir = Round(Dir, G.Side[m]);
+				int8 Later = G.Side[m];
+				Ahead = Round(Ahead, Later);
+			}
 			if (Budget > 0 && (m + GroundCursor) % 7 == 0)
 			{
 				--Budget;

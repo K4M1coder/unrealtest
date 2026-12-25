@@ -19,6 +19,9 @@ météo, sans vent ; ruisseau et cascade dans certaines), dans le paquet aussi, 
 T259 (cheveux opaques sous la pluie, `docs/preuves/T259.md`) et T260 (brume de pluie sur tout le ciel) : dans le paquet du 24 à 21 h 21 (168 essais, deux scénarios réussis, 0 erreur).
 T261 (couleur de l'herbe, `docs/preuves/T261.md`), T262 (sous-bois enneigé, ciel de jour) et T263 (cheveux devant poussière, neige
 soufflée, fumée) : dans le paquet du 24 à 23 h 19 (168 essais, deux scénarios réussis, 0 erreur). **Suite** : les autres critères de L5. A2 à 3.
+T264 (nuit) et T265 (animaux qui contournent le joueur) faites le 25, pas encore dans un paquet : celui de 23 h 19 a des forêts trop sombres à midi.
+**Demandes du 25 (D169 à D176), à faire dans cet ordre** : T272 (flocons, cause trouvée : vent multiplié par le temps total), T273 (tronc qui ondule), T268 (repère de l'astre
+visé), T266 (textures CC0 de Poly Haven et ambientCG), T269 à T271 (cockpit, hologramme, commandes physiques), T267 (seconde vague). A1 redescendu à 2.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin. Une DEMANDE d'un autre agent passe avant
 notre créneau suivant (R119) : prendre les créneaux avec `Scripts/agent/slot.py`.
 

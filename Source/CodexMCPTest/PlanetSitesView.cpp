@@ -11,6 +11,7 @@
 #include "Engine/StaticMesh.h"
 #include "Async/Async.h"
 #include "Components/SkyLightComponent.h"
+#include "Components/DirectionalLightComponent.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/SkyLight.h"
 #include "EngineUtils.h"
@@ -359,22 +360,25 @@ void UPlanetSitesComponent::DimSky(const FVector& LocalView)
 		// The window takes over as the sky light goes out.
 		if (URectLightComponent* Day = S.Mouth.Get()) Day->SetIntensity(CVarCaveDay.GetValueOnGameThread() * Outside * float(1.0 - Left));
 	}
-	if (Left == Daylight) return;
+	const float Gain = World && World->SkyView.IsValid() ? World->SkyView->GetAmbientGain() : 1.f;
+	if (Left == Daylight && Gain == Ambient) return;
 	if (!Sky.IsValid())
 	{
 		for (TActorIterator<ASkyLight> It(GetWorld()); It && !Sky.IsValid(); ++It) Sky = It->GetLightComponent();
 		if (!Sky.IsValid()) return;
 		SkyIntensity = Sky->Intensity;
-		// The glow of the night casts no shadow: it would shine through the rock too.
+		// The light across from the sun casts shadows at night only (PlanetSky): by day it would shine through the rock.
 		for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It)
 		{
-			if (It->GetLightComponent()->CastShadows) continue;
+			const UDirectionalLightComponent* Light = Cast<UDirectionalLightComponent>(It->GetLightComponent());
+			if (!Light || (Light->IsUsedAsAtmosphereSunLight() && Light->GetAtmosphereSunLightIndex() == 0)) continue;
 			NightFill = It->GetLightComponent();
 			NightIntensity = NightFill->Intensity;
 		}
 	}
 	Daylight = Left;
-	Sky->SetIntensity(SkyIntensity * float(Left));
+	Ambient = Gain;
+	Sky->SetIntensity(SkyIntensity * Gain * float(Left));
 	if (NightFill.IsValid()) NightFill->SetIntensity(NightIntensity * float(Left));
 }
 

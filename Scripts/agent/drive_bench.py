@@ -38,6 +38,9 @@ def scenario():
     run = lambda text: unreal.SystemLibrary.execute_console_command(w, text)
     yield 15.0
     run('planet.Weather 0')
+    run('planet.Sun 0')
+    # The figures are those of the machines: no tree on their way (damage_look.py is for those).
+    planet.set_editor_property('vehicle_damage', False)
     only = [k for k in os.environ.get('ONLY', '').split(',') if k]
     rows = C.results.setdefault('bench', [])
     hands = {'x': 0.0, 'y': 0.0, 'jump': False}

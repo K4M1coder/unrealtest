@@ -122,6 +122,11 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R112 | Tout arbre réagit au vent et peut être abattu, quelle que soit son espèce | B5, D15 |
 | R113 | L'océan vu en altitude ne montre ni tache, ni motif répété, ni jonction | A5 |
 | R114 | Le ciel a plusieurs couches de nuages, bas, moyens et hauts, selon la météo | A4 |
+| R128 | Le bois ne frémit jamais comme une feuille : troncs, écorces et souches gardent leur forme sous le vent et la pluie ; un arbre debout se balance d'un bloc, un tronc couché ne bouge pas | A7, B4 |
+| R127 | Les flocons tombent lentement et suivent le vent sans filer ni laisser de traînée, quelle que soit la durée de la partie | A7, G10 |
+| R126 | Le vaisseau se pilote depuis une vue cockpit : intérieur modélisé, instruments de vol, de navigation et de propulsion projetés en hologramme 3D dans la cabine (pas à plat sur l'écran), manche, manette des gaz, palonnier et boutons physiques qui bougent avec les commandes et agissent quand on les actionne | D16, E20 |
+| R125 | L'astre visé (étoile, planète, lune, galaxie) est entouré à l'écran, avec son nom à côté du cercle | E19 |
+| R124 | Les matières sont photoréalistes et très détaillées : photographies de matières réelles à leur taille réelle, relief compris. Sources : Megascans déjà sur la machine (non diffusables seuls), bibliothèques CC0 d'internet, ou fabrication ; source et licence de chacune dans `docs/ASSETS.md` | A1, A9 |
 | R123 | Mouillés, les cheveux restent aussi opaques qu'au sec : le film d'eau ou de neige posé sur la peau et les vêtements ne se voit jamais à travers eux, et rien de transparent derrière la tête (poussière, neige soufflée, fumée) ne les efface | C14, G18 |
 | R122 | Une seule description du milieu souterrain (jour, épaisseur de roche, humidité, température, vent), lue par tous les systèmes ; pas de simulation de volumes. Spec : `docs/specs/sous-terre.md` | B12, B8 |
 | R121 | L'humidité d'une grotte vient de l'épaisseur de roche au-dessus, de ce que porte la surface (terrain sec ou humide, rivière, lac, neige) et de la météo récente, avec retard : roche luisante, suintements, gouttes isolées. L'eau qui coule ne s'y trouve que par une rivière ou une cascade souterraine | B12, B8 |

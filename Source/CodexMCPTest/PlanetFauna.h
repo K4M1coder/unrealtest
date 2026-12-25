@@ -67,6 +67,12 @@ namespace PlanetFauna
 	 */
 	CODEXMCPTEST_API FVector MemberOffset(const FSpecies& Species, int32 GroupSeed, int32 Member, double TimeSeconds);
 
+	/** How far to the side an animal walks to go round someone in its way: X and Y are where it would be, along and across its way,
+	 *  seen from them; the result replaces Y. It never comes nearer than Room, starts to turn three times as far, and those who
+	 *  follow each other keep their order. Side: 1 or -1 from the moment it starts to turn, 0 before: kept by the caller, so that
+	 *  it does not change its mind on the way (T265). */
+	CODEXMCPTEST_API double Aside(double X, double Y, double Room, int8& Side);
+
 	/** Turns a body (nose along X, back along Z) from the direction Dir it is at towards Ahead, where it will be a moment
 	 *  later, both seen from the centre of the planet. Fallback: the way it looks when it does not move at all.
 	 *  Rise: how much the ground climbs along the way (0.3: three metres in ten), for those who stand on it. */

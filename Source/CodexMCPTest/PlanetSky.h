@@ -72,6 +72,23 @@ public:
 	float WhiteGround = 0.f;
 	/** Snow in the ground material where the viewer stands, 0 to 1: a snowy wood is no snowy country, yet it is no dark undergrowth (T262). */
 	float SnowInGround = 0.f;
+	/** How white that ground looks: it stays bare below a third of snow (FPlanetShape::GroundLook), and a wood without a flake holds 0.2. */
+	static float SnowShown(float Weight) { return FMath::SmoothStep(0.35f, 0.65f, Weight); }
+	/** Direct light of the moon, 0 to 1, by the sine of its height: it comes up from nothing, so that its shadows start with it (T264).
+	 *  Under the horizon the map uses it as a weak light from below, which goes out on its way there. */
+	static float MoonShare(float SinUp) { return FMath::SmoothStep(0.f, 0.17f, FMath::Abs(SinUp)); }
+	/** Direct light of the sun, 0 to 1: gone two degrees under the horizon of an eye Height cm over a world of this Radius. */
+	static float SunShareAt(float SinUp, double Height, double Radius)
+	{
+		const float Dip = float(FMath::Sqrt(2.0 * FMath::Max(0.0, Height) / FMath::Max(1.0, Radius)));
+		return FMath::SmoothStep(-0.035f, -0.01f, SinUp + FMath::Min(1.f, Dip));
+	}
+	/** Share of the sky's light kept at night: lit by the moon it is the blue of day, which the eye does not see in the dark (T264). */
+	static FLinearColor NightSky(float Kept, float Night) { return FMath::Lerp(FLinearColor::White, FLinearColor(Kept, Kept * 0.85f, Kept * 0.65f), FMath::Clamp(Night, 0.f, 1.f)); }
+	/** What the ambient light is multiplied by when the sky was dimmed so (NightSky): the eye wants a dark sky, but the ground under
+	 *  the trees has no other light than the sky's (T264). */
+	static float AmbientGain(const FLinearColor& Kept) { return 1.f / FMath::Clamp(Kept.GetLuminance(), 0.1f, 1.f); }
+	float GetAmbientGain() const { return AmbientGain(Dimmed); }
 	/** Darkest the meter goes by near the ground by day: Shade under bare trees, Snow where the ground is white. A tenth of snow already
 	 *  whitens half the ground. */
 	static float DarkestMeter(float Shade, float Snow, float Whiteness) { return FMath::Lerp(Shade, FMath::Max(Shade, Snow), FMath::SmoothStep(0.f, 0.12f, Whiteness)); }
@@ -113,6 +130,13 @@ private:
 	UPROPERTY()
 	TObjectPtr<class UDirectionalLightComponent> Sun;
 
+	/** Shines across from the sun: the full moon of every night. */
+	UPROPERTY()
+	TObjectPtr<class UDirectionalLightComponent> Moon;
+
+	UPROPERTY()
+	TObjectPtr<class USkyAtmosphereComponent> Vault;
+
 	UPROPERTY()
 	TObjectPtr<class UExponentialHeightFogComponent> Fog;
 
@@ -128,6 +152,8 @@ private:
 	TObjectPtr<class UPostProcessComponent> Meter;
 	float White = 0.f;
 	float SnowSeen = 0.f;
+	/** What the sky was last multiplied by (NightSky): sent again only when it changes. */
+	FLinearColor Dimmed = FLinearColor::White;
 	float Close = 0.f;
 
 	UPROPERTY()

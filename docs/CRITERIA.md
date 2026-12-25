@@ -5,13 +5,13 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**109 / 121 critères acquis.**
+**109 / 124 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
-| A1 | Matériaux PBR sans répétition visible à 2 m comme à 200 m (triplanaire multi-échelle, normales) | 3 | docs/preuves/T252.md et T253.md : prairie, forêt, désert, roche, neige et glacier à 1,7, 15 et 120 m, sans répétition visible ; volcans et lunes non revus |
+| A1 | Matériaux PBR sans répétition visible à 2 m comme à 200 m (triplanaire multi-échelle, normales) | 2 | Avis du titulaire du 25/12/2026 (D169) : textures pas photorealistes ; T266 et T267 |
 | A2 | Lumen (GI et reflets) et ombres virtuelles actifs, aucune zone noire ou brûlée | 3 | docs/preuves/T046.md : huit milieux, deux soleils, deux directions ; noir au plus 3 % (contre-jour), brûlé au plus 0,1 % ; Lumen et ombres virtuelles actifs |
 | A3 | Exposition et étalonnage « caméra réelle » (contraste local, flou de mouvement, vignettage discret) | 2 | 9eea633, camera_look.sh sortie 0 sur rayon 100 km. Sol, ciel, retour et rotation 55 deg/s. Volume actif EV -2 à 2,5, vignette 0,3, flou 0,2 qualité 3, contraste local 0,8/0,65. docs/preuves/T220_camera.jpg et .json |
 | A4 | Ciel physique, nuages volumétriques, perspective atmosphérique cohérents du sol à l'orbite | 3 | docs/preuves/T242.md, T247.md : trois etages de nuages selon la meteo, ombre au sol (0,06 ms), montee sans cassure de 3 m a 40 km, neuf types de mondes verifies |
@@ -81,6 +81,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | D13 | Origine flottante : aucun tremblement ni dérive mesurable loin de l’origine, physique stable après un saut | 2 | 8cce3ef : position a 1 m de l'origine au depart, quart de tour et antipode, ecart-type 0 cm ; marche p99 31-42 ms, max 62 ms ; a-coup de teleport 420 ms non isole |
 | D14 | Chaque véhicule a sa conduite propre, ses modes de fonctionnement et ses pièces mobiles ; maniabilité, déplacement et comportement mesurés engin par engin | 2 | L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0) |
 | D15 | Contact avec les arbres pour tous les véhicules : les cimes freinent et déséquilibrent selon l’épaisseur et le nombre, les petits troncs sont abattus, un tronc trop gros ou un bois trop dense écrase le véhicule ; décollage et atterrissage demandent une bande dégagée assez longue | 2 | docs/preuves/T240.md : tout arbre finit par tomber, bois mort destructible, dans le paquet du 24 a 23 h 19 ; T218 arbre abattu en voiture |
+| D16 | Vue cockpit du vaisseau : intérieur modélisé, commandes complètes, manche, manette des gaz et boutons physiques qui bougent et agissent | 0 |  |
 
 ## E. Interface, performance, qualité
 
@@ -104,6 +105,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E16 | Vol rapide sans défaut d’affichage : pas de carré de terrain qui clignote, d’avion qui recule, d’horizon qui tremble ni de nuages qui sautent | 2 | Films de 600 images a 517 m/s relies au journal des carres (flight_film.sh, flight_film_read.py) : allers-retours de carres visibles 70 -> 9, blocs de foret surgissant a 500 m 32 -> 2, forets qui vont et viennent 91 -> 9 ; nuages, avion et camera sans saut au recentrage (< 6 cm) ; temps reel identique a l'avant (25 ms mediane). docs/preuves/L4_E16_vol.jpg, commits 27b507c 602e141 |
 | E17 | Images par seconde affichées à l’écran, masquables et réaffichables par une touche et dans le menu, choix conservé ; avec elles la qualité graphique, la synchro et le scénario ou relevé en cours | 2 | En jeu (ui_look) : ligne du haut '60 FPS 16.6 ms max 18 ms' puis 'Equilibre . synchro activee . releve ui_look' ; F7 et planet.Fps 0 masquent, menu avec bouton ; tests PlanetReadout (FramesPerSecond, Mode). docs/preuves/L4_E17_fps.jpg |
 | E18 | Synchronisation verticale réglable ; désactivée, les images par seconde dépassent la fréquence de l’écran quand la machine le peut | 2 | docs/PERF.md et preuves/T212_20568.json : D3D12 4 tampons, fenetre 1080p au premier plan, ciel a 30 %, ecran 60 Hz. Synchro 60,00-60,14 FPS, sans synchro 76,02-80,21. Sortie 0. Comparaison 3 et 4 tampons 32648/31940. |
+| E19 | L’astre visé (étoile, planète, lune, galaxie) est entouré d’un repère qui le suit, avec son nom | 0 |  |
+| E20 | Interface du cockpit projetée en hologramme 3D dans la cabine, lisible de jour comme de nuit | 0 |  |
 
 ## F. Ingénierie
 
@@ -177,3 +180,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-21 | 108 | 121 |
 | 2026-12-22 | 108 | 121 |
 | 2026-12-24 | 109 | 121 |
+| 2026-12-25 | 109 | 124 |

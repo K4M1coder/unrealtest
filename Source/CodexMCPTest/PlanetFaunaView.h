@@ -19,7 +19,8 @@ class CODEXMCPTEST_API UPlanetFaunaComponent : public USceneComponent
 
 public:
 	/** LocalView: the viewer in planet space. Call once per frame. */
-	void Update(const FPlanetShape& Shape, const FVector& LocalView, double TimeSeconds);
+	/** LocalPawn: where the player is, for the big animals to go round them and the camera behind. */
+	void Update(const FPlanetShape& Shape, const FVector& LocalView, const FVector& LocalPawn, double TimeSeconds);
 
 	UFUNCTION(BlueprintPure, Category = "Planet|Fauna")
 	int32 GetAnimalCount() const { return AnimalCount; }
@@ -57,6 +58,7 @@ private:
 		TArray<double> Ground;                 // per member, refreshed a few at a time
 		TArray<float> Rise;                    // per member, how the ground climbs along its way
 		TArray<float> Spread;                  // per member, its place in the water or air column
+		TArray<int8> Side;                     // per member, the side it goes round the player by (Aside)
 	};
 
 	/** The animals of one species, one instance each. */

@@ -94,5 +94,6 @@ private:
 	TWeakObjectPtr<class ULightComponent> NightFill;
 	float NightIntensity = 0.f;
 	double Daylight = 1.0;
+	float Ambient = 1.f;   // gain of the sky light at night (UPlanetSky::GetAmbientGain)
 	PlanetUnderground::FAround Around;
 };

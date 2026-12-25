@@ -94,7 +94,8 @@ absente d'un endroit n'est pas lue.
 - La neige vieille porte des crêtes orientées par le vent, par endroits ; elle ne fait ni flaque ni terre sombre.
 - Sur un sol blanc, l'exposition s'ouvre de 0,4 cran et la mesure est limitée à 0,9 : une image pleine de neige reste blanche.
 - De jour, à moins de 200 m du sol, la mesure peut descendre à -3,5 : aucun sous-bois noir (T046) ; à -1 seulement dès qu'un dixième de neige tient au sol, qui
-  éclaire le sous-bois par-dessous (T262). Ailleurs elle s'arrête à -2, pour la nuit et l'espace.
+  éclaire le sous-bois par-dessous (T262) ; la neige ne compte qu'au-delà d'un tiers du sol. La nuit, près du sol, elle va aussi à -3,5, et ce que le ciel
+  perd en lumière (`planet.NightSky`) est rendu à l'ambiance, seule lumière sous les arbres (T264). Ailleurs elle s'arrête à -2, pour la nuit et l'espace.
 
 ## Tests
 Horizon, délestage et choix du palier : fonctions pures (`PlanetDetail`), tests d'abord. Vent, vagues, grain :
