@@ -4888,22 +4888,23 @@
    "id": "T308",
    "milestone": "M6",
    "title": "Feuilles pleines aussi près des lisières quand le joueur est dans le bois",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "E2",
     "B3"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T308.md : temperee 20,0 -> 17,6 ms, montagne 17,7 -> 16,5 ms, vues d'avion identiques, 208 essais",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "0f7a94445894dd0f7edaf4a9d720afa824da9542"
   },
   {
    "id": "T309",
    "milestone": "M2",
    "title": "Franchissement animé de tout obstacle, rétablissement au sommet, traces de la couleur du sol",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "C2",
@@ -4913,9 +4914,10 @@
     "C7"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T309.md : muret, bloc, mur de 7 m et rochers franchis en film a pas fixe ; 209 essais",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "0f7a94445894dd0f7edaf4a9d720afa824da9542"
   }
  ],
  "criteria": [
@@ -5072,20 +5074,20 @@
   {
    "id": "C2",
    "text": "Marcher, courir, sprinter, s'accroupir, sauter avec animations fluides (motion matching)",
-   "score": 2,
-   "proof": "PIE scripté : course, sprint, accroupi, saut (captures) ; fluidité non jugée en mouvement"
+   "score": 3,
+   "proof": "docs/preuves/T309.md : filme a pas fixe sur la planete de 100 km, vitesses relevees ; reste l'avis du titulaire en main"
   },
   {
    "id": "C3",
    "text": "Glissade Apex : élan conservé, accélération en descente, direction contrôlable",
-   "score": 2,
-   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : glissade 801 puis 641 cm/s ; regle testee (Moves.Slide)"
+   "score": 3,
+   "proof": "docs/preuves/T309.md : filme a pas fixe sur la planete de 100 km, vitesses relevees ; reste l'avis du titulaire en main"
   },
   {
    "id": "C4",
    "text": "Saut glissé et enchaînements conservant l'élan (slide-hop), contrôle aérien",
-   "score": 2,
-   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : saut glisse a 736 cm/s"
+   "score": 3,
+   "proof": "docs/preuves/T309.md : filme a pas fixe sur la planete de 100 km, vitesses relevees ; reste l'avis du titulaire en main"
   },
   {
    "id": "C5",
@@ -5096,14 +5098,14 @@
   {
    "id": "C6",
    "text": "Franchissement et rétablissement automatiques (mantle, vault)",
-   "score": 2,
-   "proof": "PIE : rebord de 2 m gravi ; mur de 1 m passé, animation de saut d'obstacle non vérifiée"
+   "score": 3,
+   "proof": "docs/preuves/T309.md : filme a pas fixe sur la planete de 100 km, vitesses relevees ; reste l'avis du titulaire en main"
   },
   {
    "id": "C7",
    "text": "Escalade de parois avec animation dédiée",
    "score": 2,
-   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : 5,6 m gagnes jusqu'en haut du mur, animation vue sur capture"
+   "proof": "docs/preuves/T309.md : 5,3 m gravis puis retablissement debout ; reste : les mains ne cherchent pas les prises"
   },
   {
    "id": "C8",

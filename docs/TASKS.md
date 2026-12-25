@@ -4,17 +4,17 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**237 / 309 tâches vérifiées.**
+**239 / 309 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 32 / 40 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
-| M2 | Déplacements (Apex, escalade, plongée) | 24 / 40 |
+| M2 | Déplacements (Apex, escalade, plongée) | 25 / 40 |
 | M3 | Véhicules, orbite et EVA | 13 / 15 |
 | M4 | Richesse des environnements | 77 / 83 |
 | M5 | Rendu photoréaliste | 13 / 18 |
-| M6 | Performance et finition | 13 / 20 |
+| M6 | Performance et finition | 14 / 20 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
 | M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 2 / 17 |
@@ -118,7 +118,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T297 · Canne à pêche : lancer, attendre, ferrer, ramener le poisson du lieu — C17, G13
 - [x] T298 · Feu de camp : bois ramassé, allumage, flammes, fumée, lumière, chaleur, pluie qui éteint — C18
 - [x] T299 · Lampe torche à la main, touche et manette, utile de nuit et en grotte — C18
-- [~] T309 · Franchissement animé de tout obstacle, rétablissement au sommet, traces de la couleur du sol — C2, C3, C4, C6, C7 **[claude]**
+- [x] T309 · Franchissement animé de tout obstacle, rétablissement au sommet, traces de la couleur du sol — C2, C3, C4, C6, C7
 
 ## M3 — Véhicules, orbite et EVA
 
@@ -266,7 +266,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T211 · Compteur d'images par seconde a l'ecran, touche F7 et reglage du menu (message 105) — E17
 - [x] T212 · Synchronisation verticale reglable (F6 et menu) ; trouver ce qui bride a 60 images/s meme sans elle (message 106) — E18
 - [x] T307 · Forêt : feuilles pleines au loin, seulement au cœur des bois, pour tenir 60 images par seconde en « Équilibré » — E2, B3, A7
-- [~] T308 · Feuilles pleines aussi près des lisières quand le joueur est dans le bois — E2, B3 **[claude]**
+- [x] T308 · Feuilles pleines aussi près des lisières quand le joueur est dans le bois — E2, B3
 
 ## M7 — Monde vivant : eau, traces, végétation réactive, destruction
 

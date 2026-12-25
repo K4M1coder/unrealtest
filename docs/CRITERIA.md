@@ -46,12 +46,12 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
 | C1 | Un seul système de déplacement (CharacterMovement + `SandboxCharacter_CMC`) | 2 | 2026-12-13 : le jeu n'utilise que CharacterMovement ; les extensions Mover, ChaosMover et MoverExamples restent activées (9 assets les référencent, voir audit S-003) |
-| C2 | Marcher, courir, sprinter, s'accroupir, sauter avec animations fluides (motion matching) | 2 | PIE scripté : course, sprint, accroupi, saut (captures) ; fluidité non jugée en mouvement |
-| C3 | Glissade Apex : élan conservé, accélération en descente, direction contrôlable | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : glissade 801 puis 641 cm/s ; regle testee (Moves.Slide) |
-| C4 | Saut glissé et enchaînements conservant l'élan (slide-hop), contrôle aérien | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : saut glisse a 736 cm/s |
+| C2 | Marcher, courir, sprinter, s'accroupir, sauter avec animations fluides (motion matching) | 3 | docs/preuves/T309.md : filme a pas fixe sur la planete de 100 km, vitesses relevees ; reste l'avis du titulaire en main |
+| C3 | Glissade Apex : élan conservé, accélération en descente, direction contrôlable | 3 | docs/preuves/T309.md : filme a pas fixe sur la planete de 100 km, vitesses relevees ; reste l'avis du titulaire en main |
+| C4 | Saut glissé et enchaînements conservant l'élan (slide-hop), contrôle aérien | 3 | docs/preuves/T309.md : filme a pas fixe sur la planete de 100 km, vitesses relevees ; reste l'avis du titulaire en main |
 | C5 | Rebond mural (wall bounce) | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : rebond mural 650 cm/s a l'oppose, vz 426 |
-| C6 | Franchissement et rétablissement automatiques (mantle, vault) | 2 | PIE : rebord de 2 m gravi ; mur de 1 m passé, animation de saut d'obstacle non vérifiée |
-| C7 | Escalade de parois avec animation dédiée | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : 5,6 m gagnes jusqu'en haut du mur, animation vue sur capture |
+| C6 | Franchissement et rétablissement automatiques (mantle, vault) | 3 | docs/preuves/T309.md : filme a pas fixe sur la planete de 100 km, vitesses relevees ; reste l'avis du titulaire en main |
+| C7 | Escalade de parois avec animation dédiée | 2 | docs/preuves/T309.md : 5,3 m gravis puis retablissement debout ; reste : les mains ne cherchent pas les prises |
 | C8 | Nage en surface avec animation | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : nage en surface 251 cm/s |
 | C9 | Nage sous-marine : plonger, remonter, direction 3D, animation, souffle | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : plongee a -7,2 m, souffle 0,92, remontee ; rendu sous l'eau defectueux (A6) |
 | C10 | EVA en orbite : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
