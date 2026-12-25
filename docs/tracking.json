@@ -4923,16 +4923,40 @@
    "id": "T310",
    "milestone": "M2",
    "title": "Grimper prise après prise, et se retourner après l'appui sur un mur",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "C5",
     "C7"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T310.md",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "380ce0cd9205b42ddb20adbc90cb86bdb3cd83b8"
+  },
+  {
+   "id": "T311",
+   "milestone": "M2",
+   "title": "Véhicules et nage revus sur la version courante",
+   "status": "done",
+   "agent": "claude",
+   "criteria": [
+    "C8",
+    "C16",
+    "D1",
+    "D3",
+    "D4",
+    "D5",
+    "D8",
+    "D10",
+    "D14"
+   ],
+   "depends": [],
+   "proof": "docs/preuves/T311.md",
+   "note": "",
+   "updated": "2026-12-25",
+   "rev": "380ce0cd9205b42ddb20adbc90cb86bdb3cd83b8"
   }
  ],
  "criteria": [
@@ -5107,8 +5131,8 @@
   {
    "id": "C5",
    "text": "Rebond mural (wall bounce)",
-   "score": 2,
-   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : rebond mural 650 cm/s a l'oppose, vz 426"
+   "score": 3,
+   "proof": "docs/preuves/T310.md : filme sur mur lisse et dalle de falaise, angles releves ; reste l'avis du titulaire en main"
   },
   {
    "id": "C6",
@@ -5119,14 +5143,14 @@
   {
    "id": "C7",
    "text": "Escalade de parois avec animation dédiée",
-   "score": 2,
-   "proof": "docs/preuves/T309.md : 5,3 m gravis puis retablissement debout ; reste : les mains ne cherchent pas les prises"
+   "score": 3,
+   "proof": "docs/preuves/T310.md : filme sur mur lisse et dalle de falaise, angles releves ; reste l'avis du titulaire en main"
   },
   {
    "id": "C8",
    "text": "Nage en surface avec animation",
-   "score": 2,
-   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : nage en surface 251 cm/s"
+   "score": 3,
+   "proof": "docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main"
   },
   {
    "id": "C9",
@@ -5173,8 +5197,8 @@
   {
    "id": "C16",
    "text": "Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant",
-   "score": 2,
-   "proof": "docs/preuves/T288.md : membres calculés à chaque image, brasse et crawl, essai sans saccade ; à confirmer en main par le titulaire"
+   "score": 3,
+   "proof": "docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main"
   },
   {
    "id": "C17",
@@ -5197,8 +5221,8 @@
   {
    "id": "D1",
    "text": "Véhicule terrestre pilotable (Chaos)",
-   "score": 2,
-   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : tout-terrain 1879 cm/s"
+   "score": 3,
+   "proof": "docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main"
   },
   {
    "id": "D2",
@@ -5209,20 +5233,20 @@
   {
    "id": "D3",
    "text": "Véhicule volant",
-   "score": 2,
-   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : avion en vol a 245 m (modele provisoire)"
+   "score": 3,
+   "proof": "docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main"
   },
   {
    "id": "D4",
    "text": "Véhicule hybride (sustentation et vol)",
-   "score": 2,
-   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : hybride 3222 cm/s puis vol (modele provisoire)"
+   "score": 3,
+   "proof": "docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main"
   },
   {
    "id": "D5",
    "text": "Monter et descendre de chaque véhicule sans blocage",
-   "score": 2,
-   "proof": "playtest PIE 2026-12-12 : montée et descente des cinq véhicules"
+   "score": 3,
+   "proof": "docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main"
   },
   {
    "id": "D6",
@@ -5239,8 +5263,8 @@
   {
    "id": "D8",
    "text": "Dérapage contrôlable au frein à main sur les véhicules terrestres",
-   "score": 2,
-   "proof": "playtest PIE 2026-12-12 : même virage, dérive 6 degrés sans frein à main, 35 avec"
+   "score": 3,
+   "proof": "docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main"
   },
   {
    "id": "D9",
@@ -5251,8 +5275,8 @@
   {
    "id": "D10",
    "text": "Vélo, moto, voiture, course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin, avec intérieur",
-   "score": 2,
-   "proof": "L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0)"
+   "score": 3,
+   "proof": "docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main"
   },
   {
    "id": "E1",
@@ -5629,8 +5653,8 @@
   {
    "id": "D14",
    "text": "Chaque véhicule a sa conduite propre, ses modes de fonctionnement et ses pièces mobiles ; maniabilité, déplacement et comportement mesurés engin par engin",
-   "score": 2,
-   "proof": "L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0)"
+   "score": 3,
+   "proof": "docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main"
   },
   {
    "id": "D15",

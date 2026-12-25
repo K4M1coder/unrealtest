@@ -49,10 +49,10 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | C2 | Marcher, courir, sprinter, s'accroupir, sauter avec animations fluides (motion matching) | 3 | docs/preuves/T309.md : filme a pas fixe sur la planete de 100 km, vitesses relevees ; reste l'avis du titulaire en main |
 | C3 | Glissade Apex : élan conservé, accélération en descente, direction contrôlable | 3 | docs/preuves/T309.md : filme a pas fixe sur la planete de 100 km, vitesses relevees ; reste l'avis du titulaire en main |
 | C4 | Saut glissé et enchaînements conservant l'élan (slide-hop), contrôle aérien | 3 | docs/preuves/T309.md : filme a pas fixe sur la planete de 100 km, vitesses relevees ; reste l'avis du titulaire en main |
-| C5 | Rebond mural (wall bounce) | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : rebond mural 650 cm/s a l'oppose, vz 426 |
+| C5 | Rebond mural (wall bounce) | 3 | docs/preuves/T310.md : filme sur mur lisse et dalle de falaise, angles releves ; reste l'avis du titulaire en main |
 | C6 | Franchissement et rétablissement automatiques (mantle, vault) | 3 | docs/preuves/T309.md : filme a pas fixe sur la planete de 100 km, vitesses relevees ; reste l'avis du titulaire en main |
-| C7 | Escalade de parois avec animation dédiée | 2 | docs/preuves/T309.md : 5,3 m gravis puis retablissement debout ; reste : les mains ne cherchent pas les prises |
-| C8 | Nage en surface avec animation | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : nage en surface 251 cm/s |
+| C7 | Escalade de parois avec animation dédiée | 3 | docs/preuves/T310.md : filme sur mur lisse et dalle de falaise, angles releves ; reste l'avis du titulaire en main |
+| C8 | Nage en surface avec animation | 3 | docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main |
 | C9 | Nage sous-marine : plonger, remonter, direction 3D, animation, souffle | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : plongee a -7,2 m, souffle 0,92, remontee ; rendu sous l'eau defectueux (A6) |
 | C10 | EVA en orbite : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
 | C11 | Ragdoll et relevé | 2 | L4_C11_chute.md : a plat, en pente et pendant un voyage (e113d2f) |
@@ -60,7 +60,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | C13 | Tenues et accessoires visibles sur le personnage (plusieurs au choix) | 2 | docs/preuves/L4_C13_tenues.jpg et .json, vu en jeu 2026-12-20 |
 | C14 | Cheveux longs simulés : inertie, collisions, vent | 2 | PIE : coupe longue simulée (captures repos, course, arrêt), vent commun, collisions avec le corps ; 75 000 mèches |
 | C15 | Vêtements qui réagissent au vent et au mouvement | 2 | docs/preuves/L4_C13_tenues.json : cape a 6,6 degres a l'arret, 85,5 en course ; vu en jeu 2026-12-20 |
-| C16 | Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant | 2 | docs/preuves/T288.md : membres calculés à chaque image, brasse et crawl, essai sans saccade ; à confirmer en main par le titulaire |
+| C16 | Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant | 3 | docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main |
 | C17 | Outils en main : hache pour couper le bois, arc pour chasser, canne à pêche ; prise, geste et effet crédibles sur l’arbre, l’animal et le poisson | 2 | docs/preuves/T295.md à T297.md ; chasse jusqu'au ramassage à vérifier |
 | C18 | Feu de camp allumé avec du bois ramassé, et lampe torche à la main ; lumière, chaleur et effet de la pluie crédibles | 2 | docs/preuves/T298.md ; chaleur pas filmée |
 | C19 | Parachute déployé et rangé à volonté, même en pleine chute : ouverture, freinage, pilotage, vent, atterrissage et voile crédibles | 2 | docs/preuves/T306.md |
@@ -69,20 +69,20 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
-| D1 | Véhicule terrestre pilotable (Chaos) | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : tout-terrain 1879 cm/s |
+| D1 | Véhicule terrestre pilotable (Chaos) | 3 | docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main |
 | D2 | Véhicule marin | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : bateau 2568 cm/s cap au large (modele provisoire) |
-| D3 | Véhicule volant | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : avion en vol a 245 m (modele provisoire) |
-| D4 | Véhicule hybride (sustentation et vol) | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : hybride 3222 cm/s puis vol (modele provisoire) |
-| D5 | Monter et descendre de chaque véhicule sans blocage | 2 | playtest PIE 2026-12-12 : montée et descente des cinq véhicules |
+| D3 | Véhicule volant | 3 | docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main |
+| D4 | Véhicule hybride (sustentation et vol) | 3 | docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main |
+| D5 | Monter et descendre de chaque véhicule sans blocage | 3 | docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main |
 | D6 | Tour complet de la planète sans perte de gravité ni chute sous le sol | 2 | 8cce3ef docs/preuves/T184.md : vol jeu autonome 100 km, 169 km a 520 m/s, hauteur sol min 884 m, aucune perte de gravite ni chute, 178 recentrages, trame max 53,7 ms |
 | D7 | Passage continu sol → orbite → sol, sans chargement | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
-| D8 | Dérapage contrôlable au frein à main sur les véhicules terrestres | 2 | playtest PIE 2026-12-12 : même virage, dérive 6 degrés sans frein à main, 35 avec |
+| D8 | Dérapage contrôlable au frein à main sur les véhicules terrestres | 3 | docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main |
 | D9 | Personnage assis et visible dans chaque véhicule, entrée et sortie animées | 2 | docs/preuves/T060.md : dix engins montés à pied sauf bateau et sous-marin ; carrosseries d'Epic traversées |
-| D10 | Vélo, moto, voiture, course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin, avec intérieur | 2 | L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0) |
+| D10 | Vélo, moto, voiture, course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin, avec intérieur | 3 | docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main |
 | D11 | Corps à 1 % de leur taille réelle et distances réduites, valeurs vérifiées par des tests et vues en jeu | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
 | D12 | Niveaux de détail en puissances de dix : chaque échelle calculée vite, identique d’un lancement à l’autre (mesuré) | 2 | L3_D12_echelles.md, vu en jeu au lot L3 ; essais Scales verts ce jour (e113d2f) |
 | D13 | Origine flottante : aucun tremblement ni dérive mesurable loin de l’origine, physique stable après un saut | 2 | 8cce3ef : position a 1 m de l'origine au depart, quart de tour et antipode, ecart-type 0 cm ; marche p99 31-42 ms, max 62 ms ; a-coup de teleport 420 ms non isole |
-| D14 | Chaque véhicule a sa conduite propre, ses modes de fonctionnement et ses pièces mobiles ; maniabilité, déplacement et comportement mesurés engin par engin | 2 | L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0) |
+| D14 | Chaque véhicule a sa conduite propre, ses modes de fonctionnement et ses pièces mobiles ; maniabilité, déplacement et comportement mesurés engin par engin | 3 | docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main |
 | D15 | Contact avec les arbres pour tous les véhicules : les cimes freinent et déséquilibrent selon l’épaisseur et le nombre, les petits troncs sont abattus, un tronc trop gros ou un bois trop dense écrase le véhicule ; décollage et atterrissage demandent une bande dégagée assez longue | 2 | docs/preuves/T240.md : tout arbre finit par tomber, bois mort destructible, dans le paquet du 24 a 23 h 19 ; T218 arbre abattu en voiture |
 | D16 | Vue cockpit du vaisseau : intérieur modélisé, commandes complètes, manche, manette des gaz et boutons physiques qui bougent et agissent | 2 | docs/preuves/T269.md |
 | D17 | Vue du pilote dans tous les véhicules : intérieur modélisé, instruments lisibles, mains sur les commandes | 2 | docs/preuves/T290.md ; voiture de sport sans habitacle, nuit pas vérifiée |
