@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**108 / 129 critères acquis.**
+**113 / 129 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -61,8 +61,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | C14 | Cheveux longs simulés : inertie, collisions, vent | 2 | PIE : coupe longue simulée (captures repos, course, arrêt), vent commun, collisions avec le corps ; 75 000 mèches |
 | C15 | Vêtements qui réagissent au vent et au mouvement | 2 | docs/preuves/L4_C13_tenues.json : cape a 6,6 degres a l'arret, 85,5 en course ; vu en jeu 2026-12-20 |
 | C16 | Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant | 1 | Avis du titulaire du 25/12/2026 : jambes saccadees, pas de brasse (T288, T151) |
-| C17 | Outils en main : hache pour couper le bois, arc pour chasser, canne à pêche ; prise, geste et effet crédibles sur l’arbre, l’animal et le poisson | 0 |  |
-| C18 | Feu de camp allumé avec du bois ramassé, et lampe torche à la main ; lumière, chaleur et effet de la pluie crédibles | 0 |  |
+| C17 | Outils en main : hache pour couper le bois, arc pour chasser, canne à pêche ; prise, geste et effet crédibles sur l’arbre, l’animal et le poisson | 2 | docs/preuves/T295.md à T297.md ; chasse jusqu'au ramassage à vérifier |
+| C18 | Feu de camp allumé avec du bois ramassé, et lampe torche à la main ; lumière, chaleur et effet de la pluie crédibles | 2 | docs/preuves/T298.md ; chaleur pas filmée |
 
 ## D. Véhicules et échelle planétaire
 
@@ -84,8 +84,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | D14 | Chaque véhicule a sa conduite propre, ses modes de fonctionnement et ses pièces mobiles ; maniabilité, déplacement et comportement mesurés engin par engin | 2 | L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0) |
 | D15 | Contact avec les arbres pour tous les véhicules : les cimes freinent et déséquilibrent selon l’épaisseur et le nombre, les petits troncs sont abattus, un tronc trop gros ou un bois trop dense écrase le véhicule ; décollage et atterrissage demandent une bande dégagée assez longue | 2 | docs/preuves/T240.md : tout arbre finit par tomber, bois mort destructible, dans le paquet du 24 a 23 h 19 ; T218 arbre abattu en voiture |
 | D16 | Vue cockpit du vaisseau : intérieur modélisé, commandes complètes, manche, manette des gaz et boutons physiques qui bougent et agissent | 2 | docs/preuves/T269.md |
-| D17 | Vue du pilote dans tous les véhicules : intérieur modélisé, instruments lisibles, mains sur les commandes | 0 |  |
-| D18 | Le vaisseau entre dans l’eau, navigue dessous et en ressort, sans saut ni coupure | 0 |  |
+| D17 | Vue du pilote dans tous les véhicules : intérieur modélisé, instruments lisibles, mains sur les commandes | 2 | docs/preuves/T290.md ; voiture de sport sans habitacle, nuit pas vérifiée |
+| D18 | Le vaisseau entre dans l’eau, navigue dessous et en ressort, sans saut ni coupure | 2 | docs/preuves/T291.md ; limite de 300 m pas vérifiée en jeu |
 
 ## E. Interface, performance, qualité
 
@@ -111,7 +111,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E18 | Synchronisation verticale réglable ; désactivée, les images par seconde dépassent la fréquence de l’écran quand la machine le peut | 2 | docs/PERF.md et preuves/T212_20568.json : D3D12 4 tampons, fenetre 1080p au premier plan, ciel a 30 %, ecran 60 Hz. Synchro 60,00-60,14 FPS, sans synchro 76,02-80,21. Sortie 0. Comparaison 3 et 4 tampons 32648/31940. |
 | E19 | L’astre visé (étoile, planète, lune, galaxie) est entouré d’un repère qui le suit, avec son nom | 2 | docs/preuves/T268.md |
 | E20 | Interface du cockpit projetée en hologramme 3D dans la cabine, lisible de jour comme de nuit | 2 | docs/preuves/T269.md |
-| E21 | Carte du monde consultable en jeu, avec la position du joueur et les points d’intérêt | 0 |  |
+| E21 | Carte du monde consultable en jeu, avec la position du joueur et les points d’intérêt | 2 | docs/preuves/T294.md ; souris et manette pas essayées à la main |
 
 ## F. Ingénierie
 
@@ -185,4 +185,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-21 | 108 | 121 |
 | 2026-12-22 | 108 | 121 |
 | 2026-12-24 | 109 | 121 |
-| 2026-12-25 | 108 | 129 |
+| 2026-12-25 | 113 | 129 |

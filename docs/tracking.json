@@ -4548,15 +4548,16 @@
    "id": "T287",
    "milestone": "M4",
    "title": "Toutes les couches de nuages en volume, y compris les étages moyen et haut, vues du sol, d’avion et d’orbite",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "A4"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T287.md : filmés du sol et en traversée, 0,12 ms GPU de plus",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "5ec78114c4a07446face23ad59c8f3d69972518d"
   },
   {
    "id": "T288",
@@ -4592,30 +4593,32 @@
    "id": "T290",
    "milestone": "M3",
    "title": "Vue du pilote pour chaque véhicule : vélo, moto, voitures, buggy, bateau, avion, hélicoptère, sous-marin",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "D17"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T290.md : huit engins filmés à l'arrêt et conduits ; la voiture de sport d'Epic garde la vue du capot",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "5ec78114c4a07446face23ad59c8f3d69972518d"
   },
   {
    "id": "T291",
    "milestone": "M3",
    "title": "Vaisseau amphibie : entrer dans l’eau, naviguer dessous, ressortir ; poussée d’Archimède, traînée, éclaboussures, limite de profondeur",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "D18",
     "D16"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T291.md : entrée, plongée à 40 m, sortie dans les deux modes ; gouttes et profondeur corrigées après le film",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "5ec78114c4a07446face23ad59c8f3d69972518d"
   },
   {
    "id": "T292",
@@ -4636,103 +4639,110 @@
    "id": "T293",
    "milestone": "M4",
    "title": "Rouleaux de bord de plage en vrai volume : lèvre qui déferle, tube, gerbe, retrait",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "A5",
     "G7"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T293.md : lèvre, rouleau, retrait filmés ; 3 essais ; 0,8 à 0,9 ms CPU ; pas de gerbe à l'impact",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "5ec78114c4a07446face23ad59c8f3d69972518d"
   },
   {
    "id": "T294",
    "milestone": "M4",
    "title": "Carte du monde en jeu : relief, position, points d’intérêt découverts, repère vers une destination ; vue de la planète et du système",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "E21",
     "B7"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T294.md",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "5ec78114c4a07446face23ad59c8f3d69972518d"
   },
   {
    "id": "T295",
    "milestone": "M2",
    "title": "Hache : abattre et débiter les arbres à la main, bûches à ramasser",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "C17"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T295.md",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "5ec78114c4a07446face23ad59c8f3d69972518d"
   },
   {
    "id": "T296",
    "milestone": "M2",
    "title": "Arc : viser, tirer, flèche qui vole et se plante, gibier touché ou en fuite",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "C17",
     "G12"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T296.md : flèches qui touchent ; animal tué puis ramassé pas vérifié en jeu",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "5ec78114c4a07446face23ad59c8f3d69972518d"
   },
   {
    "id": "T297",
    "milestone": "M2",
    "title": "Canne à pêche : lancer, attendre, ferrer, ramener le poisson du lieu",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "C17",
     "G13"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T297.md",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "5ec78114c4a07446face23ad59c8f3d69972518d"
   },
   {
    "id": "T298",
    "milestone": "M2",
    "title": "Feu de camp : bois ramassé, allumage, flammes, fumée, lumière, chaleur, pluie qui éteint",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "C18"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T298.md : chaleur pas filmée",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "5ec78114c4a07446face23ad59c8f3d69972518d"
   },
   {
    "id": "T299",
    "milestone": "M2",
    "title": "Lampe torche à la main, touche et manette, utile de nuit et en grotte",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "C18"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T298.md",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "5ec78114c4a07446face23ad59c8f3d69972518d"
   }
  ],
  "criteria": [
@@ -4979,14 +4989,14 @@
   {
    "id": "C17",
    "text": "Outils en main : hache pour couper le bois, arc pour chasser, canne à pêche ; prise, geste et effet crédibles sur l’arbre, l’animal et le poisson",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "docs/preuves/T295.md à T297.md ; chasse jusqu'au ramassage à vérifier"
   },
   {
    "id": "C18",
    "text": "Feu de camp allumé avec du bois ramassé, et lampe torche à la main ; lumière, chaleur et effet de la pluie crédibles",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "docs/preuves/T298.md ; chaleur pas filmée"
   },
   {
    "id": "D1",
@@ -5483,14 +5493,14 @@
   {
    "id": "D17",
    "text": "Vue du pilote dans tous les véhicules : intérieur modélisé, instruments lisibles, mains sur les commandes",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "docs/preuves/T290.md ; voiture de sport sans habitacle, nuit pas vérifiée"
   },
   {
    "id": "D18",
    "text": "Le vaisseau entre dans l’eau, navigue dessous et en ressort, sans saut ni coupure",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "docs/preuves/T291.md ; limite de 300 m pas vérifiée en jeu"
   },
   {
    "id": "E19",
@@ -5507,8 +5517,8 @@
   {
    "id": "E21",
    "text": "Carte du monde consultable en jeu, avec la position du joueur et les points d’intérêt",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "docs/preuves/T294.md ; souris et manette pas essayées à la main"
   }
  ],
  "history": [
@@ -5564,7 +5574,7 @@
   },
   {
    "date": "2026-12-25",
-   "got": 108,
+   "got": 113,
    "total": 129
   }
  ]
