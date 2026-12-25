@@ -4332,6 +4332,36 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-25"
+  },
+  {
+   "id": "T274",
+   "milestone": "M4",
+   "title": "Faune plus variee : troupeaux, bancs, nuees et insectes selon l'espece, dans tous les biomes",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G12",
+    "G13",
+    "G14"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T275",
+   "milestone": "M4",
+   "title": "Registre des decisions et mesure des impacts entre systemes (impact.py)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F2"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
   }
  ],
  "criteria": [

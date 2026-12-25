@@ -27,6 +27,9 @@ Avant de coder : lire `docs/INGENIERIE.md` (spec, domaine, test, branches, versi
   `tasks.py commits` refuse un commit de code, de réglage ou de contenu sans fichier de `docs/`.
 - **Chaque demande du titulaire met à jour les specs et les règles** (R109), sans attendre qu'il le redise : demande au
   registre, exigence au cahier, spec, et ce fichier si la demande change une règle.
+- **Décisions et impacts** (R130) : un choix qui engage la suite a sa ligne dans `docs/DECISIONS.md`. Avant de déposer un changement du jeu,
+  `python Scripts/agent/impact.py` donne les systèmes touchés, ceux en aval et les relevés à faire ; comparer avant et après (images, essais, ms par image) et
+  écrire dans la preuve ce qui a été mesuré et ce qui ne l'a pas été. Une régression se corrige à sa cause, sans exception locale qui casserait la génération.
 - Après chaque étape significative : entrée datée au journal, **Reprendre ici** réécrit, `tasks.py check`.
 - Les sous-agents ne modifient pas ces fichiers : l'agent principal consigne leur résultat.
 - Cadre indépendant du fournisseur (Anthropic, OpenAI, Google, Qwen ou autre) et de l'outil : tout passe par

@@ -190,3 +190,5 @@ cela demande une relecture (T139).
 | D174 | 128 | correction | La traînée de chute des flocons de neige est bizarre | R127 | A7, G10, T272 |
 | D175 | 129 | précision | Chercher aussi sur internet, ou fabriquer, des textures et matières ultra réalistes et très détaillées | R124 | A1, A9, T266, T267 |
 | D176 | 130 | correction | Sous la pluie, un tronc posé dans la plaine ondule et se déforme comme s'il était sous l'eau | R128 | A7, B4, T273 |
+| D177 | 131 | ajout | Plus de variété dans la faune : troupeaux terrestres, bancs marins, nuées aériennes selon les espèces, insectes ; le vivant existe dans tous les biomes | R129 | G12, G13, G14, T274 |
+| D178 | 132 | méthode | Toute demande va dans la liste des choses à faire ; documentation à jour avec le code ; registre des décisions et des changements ; tout impact d'un système sur un autre est mesuré et corrigé sans nuire à la cohérence de la génération | R130 | F2, T275, DECISIONS.md |

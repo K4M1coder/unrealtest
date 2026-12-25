@@ -122,6 +122,8 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R112 | Tout arbre réagit au vent et peut être abattu, quelle que soit son espèce | B5, D15 |
 | R113 | L'océan vu en altitude ne montre ni tache, ni motif répété, ni jonction | A5 |
 | R114 | Le ciel a plusieurs couches de nuages, bas, moyens et hauts, selon la météo | A4 |
+| R130 | Chaque demande a sa tâche. Les décisions sont tenues dans `docs/DECISIONS.md`, les changements dans `CHANGELOG.md`. Avant de déposer, les systèmes touchés et ceux qu'ils alimentent (`impact.py`) sont vérifiés, avant et après, et toute régression est corrigée à sa cause, dans la règle commune et non par une exception locale | F2 |
+| R129 | Le vivant est présent et varié dans tous les biomes, sur terre, dans l'eau et dans l'air : chaque espèce vit selon sa nature (troupeau, banc, nuée, couple ou solitaire) et se déplace comme telle ; des insectes partout où le climat le permet | G12, G13, G14 |
 | R128 | Le bois ne frémit jamais comme une feuille : troncs, écorces et souches gardent leur forme sous le vent et la pluie ; un arbre debout se balance d'un bloc, un tronc couché ne bouge pas | A7, B4 |
 | R127 | Les flocons tombent lentement et suivent le vent sans filer ni laisser de traînée, quelle que soit la durée de la partie | A7, G10 |
 | R126 | Le vaisseau se pilote depuis une vue cockpit : intérieur modélisé, instruments de vol, de navigation et de propulsion projetés en hologramme 3D dans la cabine (pas à plat sur l'écran), manche, manette des gaz, palonnier et boutons physiques qui bougent avec les commandes et agissent quand on les actionne | D16, E20 |
