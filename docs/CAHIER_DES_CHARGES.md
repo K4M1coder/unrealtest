@@ -123,12 +123,23 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R113 | L'océan vu en altitude ne montre ni tache, ni motif répété, ni jonction | A5 |
 | R114 | Le ciel a plusieurs couches de nuages, bas, moyens et hauts, selon la météo | A4 |
 | R130 | Chaque demande a sa tâche. Les décisions sont tenues dans `docs/DECISIONS.md`, les changements dans `CHANGELOG.md`. Avant de déposer, les systèmes touchés et ceux qu'ils alimentent (`impact.py`) sont vérifiés, avant et après, et toute régression est corrigée à sa cause, dans la règle commune et non par une exception locale | F2 |
-| R131 | L’étude `docs/Echelle_cosmique_UE5_v23` sert de référence théorique pour les grandes échelles. Une valeur n’entre dans le jeu qu’après mesure ; les écarts sont tenus dans `docs/specs/echelle-cosmique.md`. | G21, G25 |
+| R131 | L’étude `docs/Echelle_cosmique_UE5_v23` sert de référence théorique pour les grandes échelles. Une valeur n’entre dans le jeu qu’après mesure ; les écarts sont tenus dans `docs/specs/echelle-cosmique.md`. Avant de fixer une taille, une distance, une épaisseur ou une durée, regarder ce qu'elle en dit. | G21, G25 |
 | R132 | Chaque section de l'étude reçoit un verdict écrit (reprise, à tester, réfutée, écartée) avec sa raison. Une théorie calculable a un essai qui la valide ou la réfute, sous Unreal 5.9 ; un calcul repris est comparé à l'actuel en temps, en précision et en rendu | G21, G25 |
 | R133 | L’étude « Échelle cosmique » vit dans son propre dépôt Git, privé. Le dépôt du jeu l’ignore : aucun de ses fichiers n’y est ajouté. Elle ne devient publique que sur demande du titulaire | G21, G25 |
 | R134 | Cargo by KitBash est une source de modèles et de matières. Avant tout import : licence lue et notée dans `docs/ASSETS.md`, usage local tant que la redistribution n’est pas permise ; un modèle importé suit les règles du projet (échelle réelle, collision, coût mesuré) | G21, D16 |
 | R135 | Tout se joue à la manette, préréglée pour la manette Xbox dans chaque situation (à pied, nage, voiture, avion, vaisseau, orbite, menu) ; les joysticks, manettes des gaz, palonniers et volants sont reconnus au branchement, avec un préréglage de vol, et chaque axe et bouton se réassigne dans le menu | E6, E14 |
 | R136 | Les sous-tâches vont à des agents Sonnet (5.6 si possible) ; l'agent principal garde les gros morceaux : code, vérifications en jeu, décisions | AGENTS.md |
+| R137 | Aucun passage d’un état à l’autre ne fait sauter ni couper la caméra : orbite, sol, véhicules, ragdoll, chutes. Le saut se mesure image par image | C12, A7 |
+| R138 | Chaque couche de nuages a un volume, du sol comme en vol ; aucune nappe plate visible | A4 |
+| R139 | La nage a un crawl et une brasse, choisis selon l’allure, avec des jambes au mouvement continu | C16 |
+| R140 | Toutes les tenues, celle d’astronaute comprise, défilent avec la même touche | C13 |
+| R141 | Chaque véhicule a une vue du pilote avec un intérieur modélisé et des commandes qui bougent | D17 |
+| R142 | Le vaisseau passe de l’air à l’eau et de l’eau à l’air en pilotage continu | D18 |
+| R143 | L’eau répond aux objets solides (écume, vagues brisées, ruissellement) et les rouleaux de plage ont un vrai volume | G2, A5, G7 |
+| R144 | Une carte consultable en jeu montre la position et les points d’intérêt | E21, B7 |
+| R145 | Monter et descendre d’un véhicule se fait par des pas et des gestes calculés jusqu’à la portière ou au siège, sans glissement | D9 |
+| R146 | Hache, arc et canne à pêche se tiennent en main et servent à couper du bois, chasser et pêcher | C17 |
+| R147 | On peut allumer un feu et sortir une lampe torche | C18 |
 | R129 | Le vivant est présent et varié dans tous les biomes, sur terre, dans l'eau et dans l'air : chaque espèce vit selon sa nature (troupeau, banc, nuée, couple ou solitaire) et se déplace comme telle ; des insectes partout où le climat le permet | G12, G13, G14 |
 | R128 | Le bois ne frémit jamais comme une feuille : troncs, écorces et souches gardent leur forme sous le vent et la pluie ; un arbre debout se balance d'un bloc, un tronc couché ne bouge pas | A7, B4 |
 | R127 | Les flocons tombent lentement et suivent le vent sans filer ni laisser de traînée, quelle que soit la durée de la partie | A7, G10 |

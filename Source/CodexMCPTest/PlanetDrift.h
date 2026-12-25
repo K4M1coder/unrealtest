@@ -25,6 +25,11 @@ namespace PlanetDrift
 	/** What the breaking waves throw up; calm water throws nothing. */
 	CODEXMCPTEST_API FLook Surf(double Wind);
 
+	/** A wave against a rock (T292). Force 0 to 1: how fast the water climbs there, cm/s; below a slow swell it only wets the stone. */
+	CODEXMCPTEST_API double Force(double Climb);
+	/** The spray it throws up; Size: radius of the rock, cm. */
+	CODEXMCPTEST_API FLook Burst(double Force, double Size);
+
 	/** The nearest stretch of sea shore around Eye: where it is and the way out to sea. False: none within Reach, cm. */
 	CODEXMCPTEST_API bool FindSurf(const FPlanetShape& Shape, const FVector& Dir, double Reach, FVector& OutDir, FVector& OutSea);
 }
@@ -43,6 +48,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet|Test")
 	FVector2D GetRates() const { return FVector2D(GroundRate, SurfRate); }
 
+	/** Rocks watched, and frames in which spray left one of them (tests in the running game). */
+	UFUNCTION(BlueprintPure, Category = "Planet|Test")
+	FIntPoint GetBreakers() const { return FIntPoint(Breakers.Num(), Struck); }
+
 private:
 	class UNiagaraComponent* Make();
 	static void Set(class UNiagaraComponent* Cloud, const PlanetDrift::FLook& Look, const FVector& Wind);
@@ -54,8 +63,23 @@ private:
 	UPROPERTY()
 	TObjectPtr<class UNiagaraComponent> SurfCloud;
 	float GroundRate = 0.f, SurfRate = 0.f;
+	int32 Struck = 0;
 	/** The shore found last, planet space, and when. */
 	FVector Shore = FVector::ZeroVector, Sea = FVector::ZeroVector;
 	bool bShore = false;
 	double Looked = -10.0;
+
+	/** The rocks the sea breaks on, the nearest ones. */
+	struct FBreaker
+	{
+		FVector Place = FVector::ZeroVector;   // planet space, on the water
+		double Size = 0.0, Level = 0.0, Struck = -10.0, Force = 0.0;
+		bool bKnown = false;
+	};
+	static constexpr int32 MostBreakers = 5;
+	TArray<FBreaker> Breakers;
+	UPROPERTY()
+	TArray<TObjectPtr<class UNiagaraComponent>> Bursts;
+	void Break(class AProceduralPlanet& Planet, const FVector& Eye, const FVector& Wind, bool bNear, bool bSearch, float Dt);
+	double Last = -1.0;
 };

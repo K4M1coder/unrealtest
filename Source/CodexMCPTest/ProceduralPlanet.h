@@ -472,6 +472,9 @@ public:
 	/** Standing trees around a place: their foot (world); as scale, height, crown radius and height the crown starts at, m. */
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	TArray<FTransform> GetTreesNear(FVector World, float Within) const;
+	/** Rocks that stand out of the sea around a place: where the mean water meets them (world); as scale, their radius, cm. */
+	UFUNCTION(BlueprintCallable, Category = "Planet")
+	TArray<FTransform> GetRocksInSea(FVector World, float Within) const;
 	/** Ground free ahead of a craft for it to take off or land: X clear length, Y needed, m; X -1: nothing in the way. */
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	FVector2D GetStrip(const APlanetCraft* Craft) const;
@@ -728,6 +731,10 @@ private:
 	void UploadCell(FCell& Cell, const FPlanetScatterData& Data);
 	UPROPERTY(Transient)
 	TObjectPtr<class UMaterialInstanceDynamic> BareRock;
+	/** The ground of the world one is on: its own pictures where nothing grows (T267). */
+	UMaterialInterface* GroundMaterial();
+	UPROPERTY(Transient)
+	TMap<FName, TObjectPtr<UMaterialInterface>> BareGrounds;
 	/** What the stones are made of on the worlds where nothing grows; null elsewhere. */
 	UMaterialInterface* BarrenRock();
 	TSharedPtr<PlanetSites::FAtlas> Atlas;

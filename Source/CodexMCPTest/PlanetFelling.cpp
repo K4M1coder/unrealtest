@@ -296,6 +296,21 @@ void AProceduralPlanet::ForTrees(const FVector& World, double Reach, TFunctionRe
 	}
 }
 
+TArray<FTransform> AProceduralPlanet::GetRocksInSea(FVector World, float Within) const
+{
+	TArray<FTransform> Out;
+	ForTrees(World, Within, [&](const FStandingTree& Rock)
+	{
+		const double Foot = AltitudeAt(Rock.Foot), Wide = Rock.Shape.Crown * 100.0 / 0.8;
+		// Cheap first: its foot under the sea, its top out of it.
+		if (Foot > 0.0 || Foot + Rock.Shape.Height * 100.0 < 10.0 || Wide < 40.0 || FVector::Dist(Rock.Foot, World) > Within) return;
+		const FVector Dir = DirectionAt(Rock.Foot);
+		if (Shape.WaterLevel(Dir) > 1.0 || Shape.Height(Dir) > -8.0) return;
+		Out.Emplace(FQuat::Identity, SurfacePoint(Dir, 0.f), FVector(Wide));
+	}, 3);
+	return Out;
+}
+
 TArray<FTransform> AProceduralPlanet::GetTreesNear(FVector World, float Within) const
 {
 	TArray<FTransform> Out;

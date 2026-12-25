@@ -25,6 +25,8 @@ public:
 	/** The next outfit, after the last the first again. */
 	UFUNCTION(BlueprintCallable, Category = "Planet|Outfit")
 	void Next();
+	/** The space suit is worn: asked for, or for want of air. */
+	bool IsSuit() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Planet|Outfit")
 	void Wear(int32 Outfit);

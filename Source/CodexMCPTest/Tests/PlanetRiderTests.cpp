@@ -60,4 +60,57 @@ bool FPlanetRiderBendTest::RunTest(const FString&)
 	return true;
 }
 
+// In and out of every machine: no jump, one foot on the ground at a time, the leg long enough (T060).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetRiderStepTest, "CodexMCPTest.Rider.Step",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetRiderStepTest::RunTest(const FString&)
+{
+	using namespace PlanetRider;
+	for (const EPlanetCraftKind Kind : { EPlanetCraftKind::Boat, EPlanetCraftKind::Plane, EPlanetCraftKind::Hybrid, EPlanetCraftKind::Bicycle,
+		EPlanetCraftKind::Motorbike, EPlanetCraftKind::Car, EPlanetCraftKind::Helicopter })
+	{
+		const FVector Seat = PlanetFleet::Fit(Kind)->Seat;
+		const FWayIn Way = WayIn(Kind);
+		const FStance Sat = Seated(Hold(Kind, Seat, 0.0), Seat), Stand = Upright(FVector(Seat.X - 12.0, -Way.Aside, 93.0), 93.0);
+		const FStance First = PlanetRider::Step(Stand, Sat, Way, 0.0), Last = PlanetRider::Step(Stand, Sat, Way, 1.0);
+		const FString Name = FString::Printf(TEXT("machine %d"), int32(Kind));
+		TestTrue(Name + TEXT(" starts standing"), First.Pelvis.Equals(Stand.Pelvis, 0.01) && First.Feet[0].Equals(Stand.Feet[0], 0.01) && First.Hands[1].Equals(Stand.Hands[1], 0.01));
+		TestTrue(Name + TEXT(" ends seated"), Last.Pelvis.Equals(Sat.Pelvis, 0.01) && Last.Feet[1].Equals(Sat.Feet[1], 0.01) && Last.Hands[0].Equals(Sat.Hands[0], 0.01) && FMath::IsNearlyEqual(Last.Lean, Sat.Lean, 0.01));
+		const int32 Count = FMath::RoundToInt32(Way.Length * 60.0);
+		double Fastest = 0.0, Airborne = 0.0;
+		FStance Was = First;
+		for (int32 i = 1; i <= Count; ++i)
+		{
+			const FStance Now = PlanetRider::Step(Stand, Sat, Way, double(i) / Count);
+			double Moves[2];
+			for (int32 k = 0; k < 2; ++k)
+			{
+				Moves[k] = FVector::Dist(Now.Feet[k], Was.Feet[k]);
+				Fastest = FMath::Max(Fastest, FMath::Max(Moves[k], FVector::Dist(Now.Hands[k], Was.Hands[k])));
+			}
+			Fastest = FMath::Max(Fastest, FVector::Dist(Now.Pelvis, Was.Pelvis));
+			if (Moves[0] > 0.8 && Moves[1] > 0.8) Airborne += 1.0 / 60.0;
+			Was = Now;
+		}
+		TestTrue(FString::Printf(TEXT("%s: no more than %.1f cm a frame"), *Name, Fastest), Fastest < 15.0);
+		TestTrue(FString::Printf(TEXT("%s: %.2f s without a foot down"), *Name, Airborne), Airborne < 0.12);
+	}
+
+	// Round the car to its door on the left.
+	const FBox2D Body(FVector2D(-250.0, -126.0), FVector2D(250.0, 126.0));
+	const FVector2D Door(-34.0, -128.0);
+	TestTrue(TEXT("same side: straight"), Route(FVector2D(100.0, -300.0), Door, Body).Equals(Door, 0.01));
+	FVector2D At(20.0, 300.0);
+	double Walked = 0.0;
+	for (int32 i = 0; i < 400 && FVector2D::Distance(At, Door) > 5.0; ++i)
+	{
+		const FVector2D To = Route(At, Door, Body);
+		At += (To - At).GetSafeNormal() * 4.0;
+		Walked += 4.0;
+		TestTrue(TEXT("never through it"), !(At.X > -235.0 && At.X < 235.0 && At.Y > -111.0 && At.Y < 111.0));
+	}
+	TestTrue(FString::Printf(TEXT("from the other side: there after %.0f cm"), Walked), FVector2D::Distance(At, Door) <= 5.0 && Walked < 1100.0);
+	return true;
+}
+
 #endif

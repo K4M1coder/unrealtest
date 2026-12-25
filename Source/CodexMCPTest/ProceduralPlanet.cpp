@@ -46,6 +46,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Camera/PlayerCameraManager.h"
+#include "PlanetView.h"
 #include "PlanetSystemView.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInterface.h"
@@ -1170,6 +1171,10 @@ void AProceduralPlanet::Recenter(const FVector& Pivot)
 		};
 		Camera->SetCameraCachePOV(Moved(Camera->GetCameraCacheView()));
 		Camera->SetLastFrameCameraCachePOV(Moved(Camera->GetLastFrameCameraCacheView()));
+		if (UPlanetSmoothView* Eased = Cast<UPlanetSmoothView>(Camera->FindCameraModifierByClass(UPlanetSmoothView::StaticClass())))
+		{
+			Eased->Carry([&](const FVector& P) { return bRides ? Carry(P) : P + Shift; }, bRides ? Turn : FQuat::Identity);
+		}
 	}
 
 	if (SkyView.IsValid()) SkyView->CarryClouds(FTransform(Turn, Pivot + Shift - Turn.RotateVector(Pivot)));
@@ -1911,7 +1916,7 @@ void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const TShar
 
 	Mesh->CreateMeshSection_LinearColor(0, Data.Land.Vertices, Data.Land.Triangles, Data.Land.Normals,
 		TArray<FVector2D>(), Data.Land.TintRG, Data.Land.TintB, TArray<FVector2D>(), Data.Land.Colors, TArray<FProcMeshTangent>(), bCollide, false);
-	Mesh->SetMaterial(0, TerrainMaterial);
+	Mesh->SetMaterial(0, GroundMaterial());
 	if (Data.Water.Vertices.Num() > 0)
 	{
 		// The slope of the bed rides in two texture coordinates, the size of the rollers in a third; their period with the square.
@@ -2123,6 +2128,19 @@ void AProceduralPlanet::UpdateScatter(const FVector& LocalView)
 	{
 		if (!SetCellSolid(Cells[Item.Value], Item.Key < 1.0e9, Deadline)) break;
 	}
+}
+
+UMaterialInterface* AProceduralPlanet::GroundMaterial()
+{
+	// A world without life has its own dust, its own rock, and lava only if it is a burning one (T267).
+	using PlanetSystem::EKind;
+	if (!Shape.IsDry()) return TerrainMaterial;
+	const EKind Nature = Shape.Nature;
+	const TCHAR* Name = Nature == EKind::Volcanic ? TEXT("MI_Terrain_Volcano")
+		: Nature == EKind::Desert || Nature == EKind::Ice || Nature == EKind::Dense ? TEXT("MI_Terrain_Dry") : TEXT("MI_Terrain_Moon");
+	TObjectPtr<UMaterialInterface>& Ground = BareGrounds.FindOrAdd(Name);
+	if (!Ground) Ground = LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/ProceduralPlanet/Explorer/%s.%s"), Name, Name));
+	return Ground ? Ground.Get() : TerrainMaterial.Get();
 }
 
 UMaterialInterface* AProceduralPlanet::BarrenRock()

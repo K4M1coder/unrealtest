@@ -91,7 +91,7 @@ bool FPlanetSwimPoseProxy::Evaluate(FPoseContext& Output)
 		Ride(Output);
 		return true;
 	}
-	if (State.Gait < 0.01 && FMath::Abs(State.LookYaw) + FMath::Abs(State.LookPitch) + FMath::Abs(State.LegSwing) < 0.1)
+	if (State.Wet < 0.01 && State.Gait < 0.01 && FMath::Abs(State.LookYaw) + FMath::Abs(State.LookPitch) + FMath::Abs(State.LegSwing) < 0.1)
 	{
 		return true;
 	}
@@ -118,6 +118,42 @@ bool FPlanetSwimPoseProxy::Evaluate(FPoseContext& Output)
 	PlanetSwim::FBody Body;
 	Body.Axis = (Where(Neck) - Where(Pelvis)).GetSafeNormal();
 	Body.Right = Where(Shoulders[1]) - Where(Shoulders[0]);
+	double Rise = 0.0;
+	if (State.Wet >= 0.01)
+	{
+		// The limbs are computed each frame, at the point of the stroke where the swimmer is; the clip below only lays the body.
+		const PlanetSwim::FLimbs Limbs = PlanetSwim::Limbs(State);
+		const FVector Right = FVector::VectorPlaneProject(Body.Right, Body.Axis).GetSafeNormal(), Belly = FVector::CrossProduct(Right, Body.Axis);
+		Rise = Limbs.Rise * State.Wet;
+		auto Aim = [&](const FString& Upper, const FString& Lower, const FString& End, const FString& Follower, int32 Side, const FVector& First, const FVector& Second, double Toes)
+		{
+			const TCHAR* Suffix = Side == 0 ? TEXT("_l") : TEXT("_r");
+			const FCompactPoseBoneIndex A = Find(*(Upper + Suffix)), B = Find(*(Lower + Suffix)), C = Find(*(End + Suffix)), Ik = Find(*(Follower + Suffix));
+			if (!A.IsValid() || !B.IsValid() || !C.IsValid()) return;
+			FTransform TA = Posed.GetComponentSpaceTransform(A), TB = Posed.GetComponentSpaceTransform(B), TC = Posed.GetComponentSpaceTransform(C);
+			const FVector Outwards = Side == 0 ? -Right : Right;
+			auto Way = [&](const FVector& D) { return Outwards * D.X + Body.Axis * D.Y + Belly * D.Z; };
+			const FVector OldA = TB.GetLocation() - TA.GetLocation(), OldB = TC.GetLocation() - TB.GetLocation();
+			const FQuat TurnA = FQuat::Slerp(FQuat::Identity, FQuat::FindBetweenVectors(OldA, Way(First)), State.Wet);
+			const FQuat TurnB = FQuat::Slerp(FQuat::Identity, FQuat::FindBetweenVectors(TurnA.RotateVector(OldB), Way(Second)), State.Wet) * TurnA;
+			TA.SetRotation((TurnA * TA.GetRotation()).GetNormalized());
+			TB.SetRotation((TurnB * TB.GetRotation()).GetNormalized());
+			TB.SetLocation(TA.GetLocation() + TurnA.RotateVector(OldA));
+			TC.SetRotation((FQuat(Right, FMath::DegreesToRadians(Toes * State.Wet)) * TurnB * TC.GetRotation()).GetNormalized());
+			TC.SetLocation(TB.GetLocation() + TurnB.RotateVector(OldB));
+			TArray<FBoneTransform> Out = { FBoneTransform(A, TA), FBoneTransform(B, TB), FBoneTransform(C, TC) };
+			Out.Sort(FCompareBoneTransformIndex());
+			Posed.SafeSetCSBoneTransforms(Out);
+			if (Ik.IsValid()) Posed.SafeSetCSBoneTransforms({ FBoneTransform(Ik, TC) });
+		};
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			Aim(TEXT("upperarm"), TEXT("lowerarm"), TEXT("hand"), TEXT("ik_hand"), Side, Limbs.Upper[Side], Limbs.Fore[Side], 0.0);
+			Aim(TEXT("thigh"), TEXT("calf"), TEXT("foot"), TEXT("ik_foot"), Side, Limbs.Thigh[Side], Limbs.Shin[Side], Limbs.Toes[Side]);
+		}
+		FCSPose<FCompactPose>::ConvertComponentPosesToLocalPosesSafe(Posed, Output.Pose);
+		Posed.InitPose(Output.Pose);
+	}
 	// The arms are read from the pose itself, so the roll keeps time with whatever clip plays.
 	double Reach[2];
 	for (int32 i = 0; i < 2; ++i)
@@ -140,7 +176,7 @@ bool FPlanetSwimPoseProxy::Evaluate(FPoseContext& Output)
 	Turn(TEXT("pelvis"), Layer.Hips);
 	for (const TCHAR* Spine : { TEXT("spine_01"), TEXT("spine_02"), TEXT("spine_03"), TEXT("spine_04"), TEXT("spine_05") })
 	{
-		Turn(Spine, Layer.Spine);
+		Turn(Spine, FQuat(FVector::VectorPlaneProject(Body.Right, Body.Axis).GetSafeNormal(), FMath::DegreesToRadians(-Rise / PlanetSwim::SpineBones)) * Layer.Spine);
 	}
 	Turn(TEXT("neck_01"), Layer.Head);
 	Turn(TEXT("head"), Layer.Head);

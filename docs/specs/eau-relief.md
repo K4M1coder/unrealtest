@@ -185,3 +185,11 @@ En jeu, avant (7dcb776) et après, mêmes points de vue, jeu en pause ; ajouter 
 ## Hors périmètre
 Houle (T177), rouleaux (T176), restes de T172. Aux grandes coordonnées (T178), `P` en simple précision a un pas de 1 cm :
 la position devra être découpée avant que les deux plus fines octaves restent propres.
+
+## L'eau contre les solides (T292)
+
+- La matière de l'océan et des rivières lit `DistanceToNearestSurface` et son gradient : écume en dentelle près du solide, large de 8 cm par calme
+  et de quelques dizaines quand la vague monte, et vaguelettes qui repartent de lui.
+- `UPlanetDrift::Break` suit les cinq rochers les plus présents à l'image ; la vitesse de montée de l'eau (`PlanetDrift::Force`, de 18 à 80 cm/s)
+  donne la force de la gerbe, une par vague au plus.
+- Limite : un objet absent du champ de distance (végétation, personnage) n'a pas de liseré ; le sillage et les ondes s'en chargent (`PlanetRipples`).

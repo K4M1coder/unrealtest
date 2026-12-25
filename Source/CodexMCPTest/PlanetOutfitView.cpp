@@ -29,9 +29,14 @@ FString UPlanetOutfitComponent::GetOutfitName() const
 	return PlanetOutfit::All().IsValidIndex(Worn) ? PlanetOutfit::All()[Worn].Name : TEXT("");
 }
 
+bool UPlanetOutfitComponent::IsSuit() const
+{
+	return bSuited || Worn == PlanetOutfit::Suit();
+}
+
 void UPlanetOutfitComponent::Next()
 {
-	CVarOutfit->Set((FMath::Max(CVarOutfit.GetValueOnGameThread(), 0) + 1) % PlanetOutfit::Suit(), ECVF_SetByConsole);
+	CVarOutfit->Set((FMath::Max(CVarOutfit.GetValueOnGameThread(), 0) + 1) % PlanetOutfit::All().Num(), ECVF_SetByConsole);
 }
 
 TArray<FVector> UPlanetOutfitComponent::GetHangs() const

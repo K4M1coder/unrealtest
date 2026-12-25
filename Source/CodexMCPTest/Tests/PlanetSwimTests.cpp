@@ -88,16 +88,16 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSwimPhaseTest, "CodexMCPTest.Swim.Stroke
 bool FPlanetSwimPhaseTest::RunTest(const FString&)
 {
 	using namespace PlanetSwim;
-	// 220 cm at 220 cm/s is one cycle: a quarter second is a quarter of it.
+	// A stroke length in one second is one cycle: a quarter second is a quarter of it. Faster, the longer crawl begins.
 	TestTrue(TEXT("follows the distance"),
-		FMath::IsNearlyEqual(Step(FState(), Moving(220.0), 0.25).Phase, 0.25, 0.001));
+		FMath::IsNearlyEqual(Step(FState(), Moving(BreastLength), 0.25).Phase, 0.25, 0.01));
 	TestTrue(TEXT("twice as fast, twice as often"),
-		FMath::IsNearlyEqual(Step(FState(), Moving(440.0), 0.25).Phase, 0.5, 0.001));
+		FMath::IsNearlyEqual(Step(FState(), Moving(2.0 * BreastLength), 0.25).Phase, 0.5, 0.02));
 	TestTrue(TEXT("treading still beats"),
 		FMath::IsNearlyEqual(Step(FState(), Moving(0.0), 0.5).Phase, 0.25, 0.001));
 	FState Late;
 	Late.Phase = 0.9;
-	TestTrue(TEXT("wraps round"), FMath::IsNearlyEqual(Step(Late, Moving(220.0), 0.25).Phase, 0.15, 0.001));
+	TestTrue(TEXT("wraps round"), FMath::IsNearlyEqual(Step(Late, Moving(BreastLength), 0.25).Phase, 0.15, 0.01));
 	return true;
 }
 
@@ -250,6 +250,65 @@ bool FPlanetSwimViewTest::RunTest(const FString&)
 
 	GEngine->DestroyWorldContext(World);
 	World->DestroyWorld(false);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSwimLimbsTest, "CodexMCPTest.Swim.LimbsWithoutJerk", SwimTestFlags)
+bool FPlanetSwimLimbsTest::RunTest(const FString&)
+{
+	using namespace PlanetSwim;
+	auto At = [](double Gait, double Crawl, double Phase) { FState S; S.Gait = Gait; S.Crawl = Crawl; S.Phase = FMath::Frac(Phase); return Limbs(S); };
+	auto Degrees = [](const FVector& A, const FVector& B) { return FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(A, B), -1.0, 1.0))); };
+	// At 60 images a second and the pace of each stroke: how far a limb turns in one image, and how much that changes from one to the next.
+	struct FPace { const TCHAR* Name; double Gait, Crawl, Rate; };
+	for (const FPace& Pace : { FPace{ TEXT("treading"), 0.0, 0.0, 0.5 }, FPace{ TEXT("breaststroke"), 1.0, 0.0, 260.0 / BreastLength }, FPace{ TEXT("crawl"), 2.0, 1.0, 420.0 / CrawlLength } })
+	{
+		const double Step = Pace.Rate / 60.0;
+		double Most = 0.0, Jerk = 0.0;
+		bool bUnit = true;
+		for (double P = 0.0; P < 1.0; P += Step)
+		{
+			const FLimbs A = At(Pace.Gait, Pace.Crawl, P), B = At(Pace.Gait, Pace.Crawl, P + Step), C = At(Pace.Gait, Pace.Crawl, P + 2.0 * Step);
+			for (int32 Side = 0; Side < 2; ++Side)
+			{
+				for (auto Limb : { &FLimbs::Upper, &FLimbs::Fore, &FLimbs::Thigh, &FLimbs::Shin })
+				{
+					const double One = Degrees((A.*Limb)[Side], (B.*Limb)[Side]), Two = Degrees((B.*Limb)[Side], (C.*Limb)[Side]);
+					Most = FMath::Max(Most, One);
+					Jerk = FMath::Max(Jerk, FMath::Abs(Two - One));
+					bUnit &= FMath::IsNearlyEqual((A.*Limb)[Side].Size(), 1.0, 1.e-6);
+				}
+			}
+		}
+		TestTrue(FString::Printf(TEXT("%s: directions"), Pace.Name), bUnit);
+		TestTrue(FString::Printf(TEXT("%s: at most %.1f degrees an image, changing by %.1f"), Pace.Name, Most, Jerk), Most < 25.0 && Jerk < 6.0);
+	}
+
+	const FLimbs Glide = At(1.0, 0.0, 0.1);
+	TestTrue(TEXT("breaststroke glides stretched out, legs together"), Glide.Upper[0].Y > 0.95 && Glide.Shin[0].Y < -0.95 && Glide.Shin[0].X < 0.1);
+	const FLimbs Drawn = At(1.0, 0.0, 0.70);
+	TestTrue(TEXT("draws its heels up while the hands go ahead"), Drawn.Shin[0].Z < -0.6 && Drawn.Upper[0].Y > 0.8 && Drawn.Toes[0] < 0.0);
+	bool bEven = true;
+	for (double P = 0.0; P < 1.0; P += 0.05) bEven &= At(1.0, 0.0, P).Shin[0].Equals(At(1.0, 0.0, P).Shin[1]) && At(1.0, 0.0, P).Upper[0].Equals(At(1.0, 0.0, P).Upper[1]);
+	TestTrue(TEXT("both sides together"), bEven);
+	const FLimbs Kick = At(2.0, 1.0, 1.0 / 12.0);
+	TestTrue(TEXT("the crawl kicks one leg after the other"), Kick.Thigh[0].Z > 0.15 && Kick.Thigh[1].Z < -0.1);
+	bool bKnee = true;
+	for (double P = 0.0; P < 1.0; P += 0.01)
+	{
+		const FLimbs L = At(2.0, 1.0, P);
+		bKnee &= L.Shin[0].Z <= L.Thigh[0].Z + 1.e-6;
+	}
+	TestTrue(TEXT("a knee never bends the wrong way"), bKnee);
+
+	TestTrue(TEXT("breaststroke at ease"), Hold(FState(), Moving(260.0), 4.0).Crawl < 0.01);
+	TestTrue(TEXT("crawl to go fast"), Hold(FState(), Moving(420.0), 4.0).Crawl > 0.95);
+	FInput Deep = Moving(420.0);
+	Deep.bHeadUnder = true;
+	TestTrue(TEXT("never under water"), Hold(FState(), Deep, 4.0).Crawl < 0.01);
+	FInput Ashore;
+	Ashore.bInWater = false;
+	TestTrue(TEXT("ashore the limbs are given back"), Hold(Hold(FState(), Moving(260.0), 2.0), Ashore, 2.0).Wet < 0.01);
 	return true;
 }
 

@@ -4,15 +4,15 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**192 / 285 tâches vérifiées.**
+**192 / 299 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 32 / 40 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
-| M2 | Déplacements (Apex, escalade, plongée) | 15 / 31 |
-| M3 | Véhicules, orbite et EVA | 9 / 13 |
-| M4 | Richesse des environnements | 52 / 72 |
+| M2 | Déplacements (Apex, escalade, plongée) | 15 / 39 |
+| M3 | Véhicules, orbite et EVA | 9 / 15 |
+| M4 | Richesse des environnements | 52 / 76 |
 | M5 | Rendu photoréaliste | 9 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
@@ -110,6 +110,14 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [!] T177 · Houle selon la profondeur et l'etendue : maximale au large et sur les abysses (R81) — A5, G7 — Fait (6c89282), a juger en jeu : houle selon l'exposition (distance a la cote 0,65 + profondeur 0,35), identique en C++ et nuanceur ; preuves docs/preuves/T177.md
 - [~] T178 · Planete de 200 km de diametre : relief, niveaux de detail, atmosphere, nuages, deplacements et precision mesures (R83, remplace T101) — D11, G20 **[claude]**
 - [ ] T194 · Reassigner les boutons de la manette dans le menu et essai clique de bout en bout (suite de T119) — E14
+- [ ] T286 · Caméra sans saut ni coupure : orbite et sol, montée et descente de véhicule, ragdoll, chutes, relevé ; relevé image par image de chaque passage — C12, A7
+- [ ] T288 · Nage : battements de jambes continus, sans saccade, à toutes les allures — C16
+- [ ] T289 · Tenue d’astronaute dans la liste des tenues que l’on fait défiler — C13
+- [ ] T295 · Hache : abattre et débiter les arbres à la main, bûches à ramasser — C17
+- [ ] T296 · Arc : viser, tirer, flèche qui vole et se plante, gibier touché ou en fuite — C17, G12
+- [ ] T297 · Canne à pêche : lancer, attendre, ferrer, ramener le poisson du lieu — C17, G13
+- [ ] T298 · Feu de camp : bois ramassé, allumage, flammes, fumée, lumière, chaleur, pluie qui éteint — C18
+- [ ] T299 · Lampe torche à la main, touche et manette, utile de nuit et en grotte — C18
 
 ## M3 — Véhicules, orbite et EVA
 
@@ -126,6 +134,8 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [!] T181 · Entree atmospherique : calcul juste, effet epousant la forme de l'objet dans le sens du deplacement (R91) — D7 — Corrige (eda5b4a, docs/preuves/T181.md), a juger en jeu par le titulaire
 - [x] T195 · Sol-orbite plus fluide : montee plus rapide sous le debut de l'espace, images longues (984 ms) a supprimer, rentree de l'hybride (suite de T022) — D7, C12
 - [x] T199 · Véhicules : conduite propre, modes et pièces mobiles de chaque engin, banc d'essai en jeu — D14, D9, D10
+- [ ] T290 · Vue du pilote pour chaque véhicule : vélo, moto, voitures, buggy, bateau, avion, hélicoptère, sous-marin — D17
+- [ ] T291 · Vaisseau amphibie : entrer dans l’eau, naviguer dessous, ressortir ; poussée d’Archimède, traînée, éclaboussures, limite de profondeur — D18, D16
 
 ## M4 — Richesse des environnements
 
@@ -201,6 +211,10 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [~] T275 · Registre des decisions et mesure des impacts entre systemes (impact.py) — F2 **[claude]**
 - [~] T284 · Manette Xbox : prereglage complet par situation, boutons de la cabine compris — E6, E14 **[claude]**
 - [~] T285 · Joysticks, manettes des gaz, palonniers et volants : reconnus au branchement, prereglage de vol, axes et boutons reassignables — E14 **[claude]**
+- [ ] T287 · Toutes les couches de nuages en volume, y compris les étages moyen et haut, vues du sol, d’avion et d’orbite — A4
+- [ ] T292 · Eau contre les objets solides : écume et vagues qui se brisent autour des rochers, coques, pieux et corps ; ruissellement et ligne mouillée — G2, G1
+- [ ] T293 · Rouleaux de bord de plage en vrai volume : lèvre qui déferle, tube, gerbe, retrait — A5, G7
+- [ ] T294 · Carte du monde en jeu : relief, position, points d’intérêt découverts, repère vers une destination ; vue de la planète et du système — E21, B7
 
 ## M5 — Rendu photoréaliste
 

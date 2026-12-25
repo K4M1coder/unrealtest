@@ -45,6 +45,30 @@ Lois pures : `PlanetHandling::Vtol`, `Thrust`, `Spin`, `MouseStick` ; essais `Ha
 - Clic droit tenu : la souris regarde autour sans piloter. Le mode est affiché devant l'altitude, l'aide a sa page par mode.
 - Limites : pas de portance ni de décrochage (l'ordinateur de vol tient le vaisseau) ; pas d'inversion de l'axe vertical.
 
+## Monter et descendre (R145, T060)
+
+La touche d'action envoie le personnage à pied jusqu'à la place du pilote, en contournant l'engin (`PlanetRider::Route`) ; la portière s'ouvre à son approche.
+Un geste du joueur sur les commandes annule la marche. Bloqué, ou après 7 s, il monte d'où il est.
+
+| Engin | Passage |
+|---|---|
+| Vélo, moto | par la gauche ; mains au guidon, la jambe droite passe par-dessus la selle |
+| Voiture, hélicoptère, avion | une main sur le montant, la tête baissée, un pied puis l'autre |
+| Bateau, vaisseau | par-dessus le bord |
+
+Un pied reste au sol pendant que l'autre bouge. Descendre est le même chemin à l'envers. En vol, en marche, à flot ou sans sol à côté, il n'y a pas
+de marche possible : le corps est porté d'un point à l'autre, comme avant (`FGlide`).
+
+## Passages de vue (C12, T286)
+
+Tout changement de vue passe par un seul endroit, `UPlanetSmoothView`, dernier modificateur de la caméra du joueur. Il repère un changement de corps suivi
+ou un saut de la vue, et mène l'œil de l'ancienne place à la nouvelle, mesurées depuis le corps : la vitesse de l'engin ne compte pas.
+
+- Durées : 0,5 s d'ordinaire, 0,6 s pour se relever, 2,2 s vers ou depuis l'orbite. Entrer dans la cabine ou en sortir est une coupe franche : un trajet traverserait la coque.
+- Une image longue n'avance le passage que de 1/40 s.
+- Quand le monde tourne sous le joueur (`Recenter`), la mémoire de la vue tourne avec lui.
+- Contrôle : `sh Scripts/agent/view_look.sh` relève l'œil image par image pour chaque passage.
+
 ## Caméra (R116, T243)
 
 La caméra traîne derrière l'engin selon sa vitesse. Ce retard est borné en douceur : une longueur de bras vers l'arrière, 25 % vers l'avant,

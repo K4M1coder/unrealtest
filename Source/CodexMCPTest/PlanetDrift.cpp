@@ -59,6 +59,28 @@ PlanetDrift::FLook PlanetDrift::Surf(double Wind)
 	return L;
 }
 
+double PlanetDrift::Force(double Climb)
+{
+	return FMath::SmoothStep(18.0, 80.0, Climb);
+}
+
+PlanetDrift::FLook PlanetDrift::Burst(double Force, double Size)
+{
+	FLook L;
+	if (Force <= 0.0) return L;
+	const double Broad = FMath::Clamp(Size, 40.0, 400.0);
+	L.Rate = float((90.0 + 260.0 * Force) * FMath::Sqrt(Broad / 100.0));
+	L.Color = FLinearColor(0.95f, 0.98f, 1.0f, 0.30f);
+	// Thrown to 40 cm by a weak one, 2 m by a strong one.
+	L.Rise = FVector(0.0, 0.0, FMath::Sqrt(2.0 * 900.0 * (40.0 + 170.0 * Force)));
+	L.Fall = FVector(0.0, 0.0, -900.0);
+	L.Box = FVector(Broad * 0.5, Broad * 1.5, 12.0);
+	L.Small = 10.f;
+	L.Large = float(35.0 + 45.0 * Force);
+	L.Life = 1.f;
+	return L;
+}
+
 bool PlanetDrift::FindSurf(const FPlanetShape& Shape, const FVector& Dir, double Reach, FVector& OutDir, FVector& OutSea)
 {
 	if (Shape.IsDry()) return false;
@@ -138,7 +160,10 @@ void UPlanetDrift::Show(AProceduralPlanet& Planet, const FVector& Eye, EPlanetBi
 	const FVector Dir = Planet.DirectionAt(Eye);
 	const double Over = Planet.AltitudeAt(Eye) - FMath::Max(0.f, Planet.GroundAt(Eye));
 	const bool bNear = bInAir && Over < 4000.0 && CVarDrift.GetValueOnGameThread() > 0.f;
-	if (Now - Looked > 1.0)
+	const bool bSearch = Now - Looked > 1.0;
+	Break(Planet, Eye, Wind, bNear, bSearch, float(Last < 0.0 ? 0.0 : Now - Last));
+	Last = Now;
+	if (bSearch)
 	{
 		Looked = Now;
 		bShore = bNear && PlanetDrift::FindSurf(Shape, Dir, 13000.0, Shore, Sea);
@@ -171,4 +196,60 @@ void UPlanetDrift::Show(AProceduralPlanet& Planet, const FVector& Eye, EPlanetBi
 		Set(SurfCloud, High, Wind);
 	}
 	else if (SurfCloud) Set(SurfCloud, High, Wind);
+}
+
+void UPlanetDrift::Break(AProceduralPlanet& Planet, const FVector& Eye, const FVector& Wind, bool bNear, bool bSearch, float Dt)
+{
+	const FTransform& Home = Planet.GetActorTransform();
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (bSearch)
+	{
+		TArray<FBreaker> Found;
+		if (bNear)
+		{
+			for (const FTransform& Rock : Planet.GetRocksInSea(Eye, 5500.0))
+			{
+				FBreaker& B = Found.AddDefaulted_GetRef();
+				B.Place = Home.InverseTransformPositionNoScale(Rock.GetLocation());
+				B.Size = Rock.GetScale3D().X;
+				if (const FBreaker* Was = Breakers.FindByPredicate([&B](const FBreaker& O) { return FVector::DistSquared(O.Place, B.Place) < 400.0; })) B = *Was;
+			}
+		}
+		const FVector Here = Home.InverseTransformPositionNoScale(Eye);
+		// The big ones and the near ones.
+		Found.Sort([&Here](const FBreaker& A, const FBreaker& B) { return FVector::Dist(A.Place, Here) / FMath::Sqrt(A.Size) < FVector::Dist(B.Place, Here) / FMath::Sqrt(B.Size); });
+		if (Found.Num() > MostBreakers) Found.SetNum(MostBreakers);
+		Breakers = MoveTemp(Found);
+	}
+	for (int32 i = 0; i < MostBreakers; ++i)
+	{
+		FBreaker* B = Breakers.IsValidIndex(i) ? &Breakers[i] : nullptr;
+		if (B && Dt > 0.f)
+		{
+			const double Level = Planet.SeaHeightAt(Home.TransformPositionNoScale(B->Place));
+			const double Force = B->bKnown ? PlanetDrift::Force((Level - B->Level) / Dt) : 0.0;
+			B->Level = Level;
+			B->bKnown = true;
+			// One burst a wave.
+			if (Force > 0.05 && Now - B->Struck > 1.4)
+			{
+				B->Struck = Now;
+				B->Force = Force;
+			}
+			else if (Now - B->Struck < 0.2) B->Force = FMath::Max(B->Force, Force);
+		}
+		const bool bUp = B && Now - B->Struck < 0.22;
+		if (!bUp && !Bursts.IsValidIndex(i)) continue;
+		while (!Bursts.IsValidIndex(i)) Bursts.Add(Make());
+		PlanetDrift::FLook Look = bUp ? PlanetDrift::Burst(B->Force, B->Size) : PlanetDrift::FLook();
+		Look.Rate *= CVarDrift.GetValueOnGameThread();
+		if (bUp)
+		{
+			const FVector Out = bShore ? Planet.GetActorQuat().RotateVector(Sea) : -Wind.GetSafeNormal();
+			const FVector At = Home.TransformPositionNoScale(B->Place) + Planet.UpAt(Eye) * B->Level + Out * (B->Size * 0.6);
+			Bursts[i]->SetWorldLocationAndRotation(At, FRotator(0.0, Out.Rotation().Yaw, 0.0));
+			++Struck;
+		}
+		Set(Bursts[i], Look, Wind);
+	}
 }

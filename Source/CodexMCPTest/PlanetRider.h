@@ -45,4 +45,32 @@ namespace PlanetRider
 		double Share() const;
 		FTransform At(const FTransform& Goal) const;
 	};
+
+	/** A whole body, in the space of the machine: 0 is the left side. */
+	struct FStance
+	{
+		FVector Pelvis = FVector::ZeroVector;
+		FVector Feet[2], Hands[2];
+		double Lean = 0.0;
+	};
+	/** How one gets into a machine (T060). */
+	struct FWayIn
+	{
+		/** From the middle of the machine to who stands beside it, cm. */
+		double Aside = 130.0;
+		/** What the hips pass over, cm, and how far the head ducks under the roof, degrees. */
+		double Over = 4.0, Duck = 26.0;
+		double Length = 1.5;
+		/** A leg goes over the saddle. */
+		bool bAstride = false;
+	};
+	CODEXMCPTEST_API FWayIn WayIn(EPlanetCraftKind Kind);
+	/** On foot, upright, the soles Under the hips. */
+	CODEXMCPTEST_API FStance Upright(const FVector& Pelvis, double Under);
+	CODEXMCPTEST_API FStance Seated(const FHold& Hold, const FVector& Seat);
+	/** The body between the ground (0) and the seat (1): one foot, then the other, a hand on the machine. Getting out is the same way back. */
+	CODEXMCPTEST_API FStance Step(const FStance& Stand, const FStance& Sat, const FWayIn& Way, double Share);
+	CODEXMCPTEST_API FPose Pose(const FStance& Stance, const FTransform& ToMesh, double Weight);
+	/** Where to walk next to reach To without going through Body; flat, in the space of the machine. */
+	CODEXMCPTEST_API FVector2D Route(const FVector2D& From, const FVector2D& To, const FBox2D& Body);
 }

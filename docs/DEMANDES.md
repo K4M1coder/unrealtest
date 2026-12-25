@@ -198,3 +198,17 @@ cela demande une relecture (T139).
 | D182 | 137, 138 | outils | Brancher Cargo by KitBash (serveur MCP `cargo`, extension dans Unreal 5.9 installée par le titulaire) | R134 | T283, K17 |
 | D183 | 139 | ajout | Ajouter les commandes à la manette et au joystick ; préréglage pour la manette Xbox | R135 | E6, E14, T284, T285 |
 | D184 | 140, 141 | règle | Confier les sous-tâches à des agents Sonnet 5.6 ; l'agent principal fait lui-même les gros morceaux | R136 | AGENTS.md |
+| D185 | 142 | correction | Des sauts de caméra restent entre l’orbite et le sol, avec les véhicules, le ragdoll, les chutes | R137 | C12, A7, T286 |
+| D186 | 142 | correction | Certaines couches de nuages ne sont pas en 3D | R138 | A4, T287 |
+| D187 | 142 | correction | Nage : les mouvements des jambes sont saccadés | R139 | C16, T288 |
+| D188 | 142 | ajout | Nage : ajouter la brasse, en plus du crawl | R139 | C16, T151 |
+| D189 | 142 | correction | La tenue d’astronaute doit défiler avec les autres tenues | R140 | C13, T289 |
+| D190 | 142 | ajout | Une vue cockpit pour les véhicules qui n’en ont pas | R141 | D17, T290 |
+| D191 | 142 | ajout | Le vaisseau spatial doit pouvoir entrer dans l’eau | R142 | D18, T291 |
+| D192 | 142 | correction | L’eau interagit trop peu avec les objets solides | R143 | G2, T292 |
+| D193 | 142 | correction | Les rouleaux du bord de plage doivent être en 3D | R143 | A5, G7, T293 |
+| D194 | 142 | ajout | Ajouter des cartes avec des points d’intérêt | R144 | E21, B7, T294 |
+| D195 | 142 | correction | Entrer et sortir d’un véhicule : le personnage marche et s’anime de façon procédurale au lieu de glisser | R145 | D9, T060 |
+| D196 | 142 | ajout | Une canne à pêche, un arc et une hache, pour pêcher, chasser et couper du bois | R146 | C17, T295, T296, T297 |
+| D197 | 142 | ajout | Pouvoir faire du feu et sortir une lampe torche | R147 | C18, T298, T299 |
+| D198 | 143 | méthode | Utiliser l’étude « Échelle cosmique » comme référence quand elle peut servir | R131 | G21, G25, T276, T277, T279 |

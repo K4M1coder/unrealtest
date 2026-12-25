@@ -15,6 +15,9 @@ bool FPlanetDriftTest::RunTest(const FString&)
 	TestEqual(TEXT("grass holds the ground"), Ground(EPlanetBiome::Grassland, 270.0, 0.0).Rate, 0.f);
 	TestTrue(TEXT("more wind, more spray"), Surf(250.0).Rate > Surf(120.0).Rate && Surf(40.0).Rate == 0.f);
 
+	TestTrue(TEXT("a slow swell throws nothing on the rocks"), Burst(Force(10.0), 150.0).Rate == 0.f);
+	TestTrue(TEXT("a steep one does, higher the harder"), Burst(Force(40.0), 150.0).Rate > 0.f && Burst(Force(80.0), 150.0).Rise.Z > Burst(Force(40.0), 150.0).Rise.Z);
+
 	FPlanetShape Shape;
 	Shape.Init(1337, 1.0e7, 60000.0, 30000.0);
 	FRandomStream Rng(11);

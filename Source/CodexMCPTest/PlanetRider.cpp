@@ -144,3 +144,146 @@ FTransform PlanetRider::FGlide::At(const FTransform& Goal) const
 	Out.SetRotation(FQuat::Slerp(From.GetRotation(), Goal.GetRotation(), FMath::Min(1.0, T * 1.4)));
 	return Out;
 }
+
+PlanetRider::FWayIn PlanetRider::WayIn(EPlanetCraftKind Kind)
+{
+	FWayIn Out;
+	switch (Kind)
+	{
+	case EPlanetCraftKind::Bicycle: Out = { 42.0, 6.0, 6.0, 1.1, true }; break;
+	case EPlanetCraftKind::Motorbike: Out = { 50.0, 8.0, 8.0, 1.2, true }; break;
+	case EPlanetCraftKind::Car: Out = { 128.0, 4.0, 30.0, 1.5, false }; break;
+	case EPlanetCraftKind::Helicopter: Out = { 130.0, 12.0, 26.0, 1.7, false }; break;
+	case EPlanetCraftKind::Plane: Out = { 108.0, 14.0, 26.0, 1.7, false }; break;
+	case EPlanetCraftKind::Boat: Out = { 140.0, 45.0, 10.0, 1.8, false }; break;
+	case EPlanetCraftKind::Hybrid: Out = { 112.0, 45.0, 14.0, 1.8, false }; break;
+	case EPlanetCraftKind::Submarine: Out = { 130.0, 170.0, 10.0, 2.0, false }; break;
+	}
+	return Out;
+}
+
+PlanetRider::FStance PlanetRider::Upright(const FVector& Pelvis, double Under)
+{
+	FStance Out;
+	Out.Pelvis = Pelvis;
+	for (int32 i = 0; i < 2; ++i)
+	{
+		const double Side = i == 0 ? -1.0 : 1.0;
+		Out.Feet[i] = Pelvis + FVector(-3.0, 11.0 * Side, 9.0 - Under);   // ankles
+		Out.Hands[i] = Pelvis + FVector(4.0, 27.0 * Side, -6.0);
+	}
+	return Out;
+}
+
+PlanetRider::FStance PlanetRider::Seated(const FHold& Hold, const FVector& Seat)
+{
+	FStance Out;
+	Out.Pelvis = Seat;
+	Out.Lean = Hold.Lean;
+	for (int32 i = 0; i < 2; ++i)
+	{
+		Out.Feet[i] = Hold.Feet[i];
+		Out.Hands[i] = Hold.Hands[i];
+	}
+	return Out;
+}
+
+PlanetRider::FStance PlanetRider::Step(const FStance& Stand, const FStance& Sat, const FWayIn& Way, double Share)
+{
+	auto Part = [Share](double From, double To) { return FMath::SmoothStep(From, To, Share); };
+	auto Arch = [](double W) { return FMath::Sin(UE_DOUBLE_PI * W); };
+	FStance Out;
+	// Standing on the left of it, looking ahead: the right foot is the near one.
+	const double Side = Stand.Pelvis.Y <= Sat.Pelvis.Y ? -1.0 : 1.0;
+	const int32 Near = Side < 0.0 ? 1 : 0, Far = 1 - Near;
+
+	const double Hips = Way.bAstride ? Part(0.1, 0.7) : Part(0.15, 0.85);
+	Out.Pelvis = FMath::Lerp(Stand.Pelvis, Sat.Pelvis, Hips) + FVector(0.0, 0.0, Way.Over * Arch(Hips));
+	Out.Lean = FMath::Lerp(Stand.Lean, Sat.Lean, Hips) + Way.Duck * Arch(Part(0.05, 0.95));
+
+	const double First = Part(0.0, 0.55), Second = Part(0.5, 1.0);
+	Out.Feet[Near] = FMath::Lerp(Stand.Feet[Near], Sat.Feet[Near], First);
+	Out.Feet[Far] = FMath::Lerp(Stand.Feet[Far], Sat.Feet[Far], Second);
+	if (Way.bAstride)
+	{
+		// Behind the saddle and over it.
+		const FVector Top(Sat.Pelvis.X - 55.0, Sat.Pelvis.Y, Sat.Pelvis.Z + 10.0);
+		const FVector Half = (Stand.Feet[Near] + Sat.Feet[Near]) * 0.5;
+		Out.Feet[Near] += (Top - Half) * FMath::Square(Arch(First));
+		Out.Feet[Far].Z += 6.0 * Arch(Second);
+	}
+	else
+	{
+		Out.Feet[Near].Z += (14.0 + Way.Over) * Arch(First);
+		Out.Feet[Far].Z += (14.0 + Way.Over) * Arch(Second);
+	}
+
+	if (Way.bAstride)
+	{
+		for (int32 i = 0; i < 2; ++i) Out.Hands[i] = FMath::Lerp(Stand.Hands[i], Sat.Hands[i], Part(0.0, 0.35));
+	}
+	else
+	{
+		// The near hand holds the frame of the door until the body is in.
+		const FVector Frame(Sat.Pelvis.X + 34.0, FMath::Lerp(Stand.Pelvis.Y, Sat.Pelvis.Y, 0.45), Sat.Pelvis.Z + 52.0);
+		Out.Hands[Near] = FMath::Lerp(FMath::Lerp(Stand.Hands[Near], Frame, Part(0.0, 0.25)), Sat.Hands[Near], Part(0.6, 1.0));
+		Out.Hands[Far] = FMath::Lerp(Stand.Hands[Far] + (Out.Pelvis - Stand.Pelvis), Sat.Hands[Far], Part(0.45, 0.95));
+	}
+	return Out;
+}
+
+PlanetRider::FPose PlanetRider::Pose(const FStance& Stance, const FTransform& ToMesh, double Weight)
+{
+	FHold Hold;
+	Hold.Lean = Stance.Lean;
+	for (int32 i = 0; i < 2; ++i)
+	{
+		Hold.Hands[i] = Stance.Hands[i];
+		Hold.Feet[i] = Stance.Feet[i];
+	}
+	return Pose(Hold, Stance.Pelvis, ToMesh, Weight);
+}
+
+FVector2D PlanetRider::Route(const FVector2D& From, const FVector2D& To, const FBox2D& Body)
+{
+	auto Crosses = [&Body](const FVector2D& A, const FVector2D& B)
+	{
+		// Slabs, inside by more than a corner is cut: walking along a side is free.
+		double In = 0.0, Out = 1.0;
+		for (int32 Axis = 0; Axis < 2; ++Axis)
+		{
+			const double Low = Body.Min[Axis] + 13.0, High = Body.Max[Axis] - 13.0, Way = B[Axis] - A[Axis];
+			if (FMath::Abs(Way) < 1.0e-6)
+			{
+				if (A[Axis] <= Low || A[Axis] >= High) return false;
+				continue;
+			}
+			const double T0 = (Low - A[Axis]) / Way, T1 = (High - A[Axis]) / Way;
+			In = FMath::Max(In, FMath::Min(T0, T1));
+			Out = FMath::Min(Out, FMath::Max(T0, T1));
+		}
+		return In < Out;
+	};
+	if (!Crosses(From, To)) return To;
+	const FVector2D Corners[4] = { Body.Min, FVector2D(Body.Max.X, Body.Min.Y), Body.Max, FVector2D(Body.Min.X, Body.Max.Y) };
+	// Round one end or the other, by one corner or two.
+	FVector2D Best = To;
+	double Shortest = TNumericLimits<double>::Max();
+	for (int32 i = 0; i < 4; ++i)
+	{
+		if (Crosses(From, Corners[i])) continue;
+		const double Reach = FVector2D::Distance(From, Corners[i]);
+		for (const int32 Next : { i, (i + 1) % 4, (i + 3) % 4 })
+		{
+			if (Crosses(Corners[Next], To)) continue;
+			const double Long = Reach + FVector2D::Distance(Corners[i], Corners[Next]) + FVector2D::Distance(Corners[Next], To);
+			// Already at this corner: on to the next.
+			if (Long < Shortest)
+			{
+				Shortest = Long;
+				Best = Reach < 12.0 ? (Next == i ? To : Corners[Next]) : Corners[i];
+			}
+		}
+	}
+	return Best;
+}

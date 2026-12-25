@@ -75,6 +75,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	bool EnterVehicle(APawn* Vehicle);
 
+	/** Walks to the door first, then gets in (T060); at once when there is no ground to walk on. */
+	UFUNCTION(BlueprintCallable, Category = "Planet")
+	void Board(APawn* Vehicle);
+
+	UFUNCTION(BlueprintPure, Category = "Planet|Test")
+	bool IsBoarding() const { return Boarding.IsValid() || StepTime < StepLength; }
+
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	void ExitVehicle();
 
@@ -169,6 +176,19 @@ private:
 	/** Hands and feet on the controls of the machine, and the way in and out of it. */
 	void PoseRider(float Dt);
 	PlanetRider::FGlide Glide;
+	/** On the way to its door, on foot. */
+	TWeakObjectPtr<APawn> Boarding;
+	double BoardTime = 0.0, BoardStuck = 0.0;
+	void UpdateBoarding(const FPlanetIntent& In, float Dt);
+	/** Getting in or out: the ground end of the passage, told from the machine. */
+	TWeakObjectPtr<APawn> StepAt;
+	PlanetRider::FStance StepStand;
+	PlanetRider::FWayIn StepWay;
+	double StepTime = 0.0, StepLength = 0.0;
+	bool bStepOut = false;
+	/** Where to stand to get in, in the world; false: no seat, or no ground there. */
+	bool Doorstep(const APawn* Target, PlanetRider::FWayIn& Way, FVector& Place) const;
+	PlanetRider::FHold HoldOn(const APawn* Machine, const FVector& Seat) const;
 	/** What the body collided with before it left a seat: restored once it is clear of the machine. */
 	TOptional<ECollisionEnabled::Type> BodyCollision;
 	void RestoreBody();

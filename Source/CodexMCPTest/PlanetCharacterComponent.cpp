@@ -6,6 +6,7 @@
 #include "PlanetHair.h"
 #include "PlanetPoseTrace.h"
 #include "PlanetOutfitView.h"
+#include "PlanetView.h"
 #include "PlanetAmbience.h"
 #include "PlanetMotes.h"
 #include "PlanetSitesView.h"
@@ -267,7 +268,7 @@ void UPlanetCharacterComponent::RestoreBody()
 
 namespace
 {
-	/** Holds the view where it is for a moment, so moving the character does not move it (C12). */
+	/** A camera of its own where the view is now, for a body that rolls (C12). */
 	ACameraActor* HoldView(APlayerController* PC)
 	{
 		APlayerCameraManager* Manager = PC ? PC->PlayerCameraManager.Get() : nullptr;
@@ -278,7 +279,6 @@ namespace
 		if (!Still) return nullptr;
 		Still->GetCameraComponent()->SetFieldOfView(Manager->GetFOVAngle());
 		Still->GetCameraComponent()->SetConstraintAspectRatio(false);
-		Still->SetLifeSpan(2.f);
 		PC->SetViewTarget(Still);
 		return Still;
 	}
@@ -306,7 +306,6 @@ void UPlanetCharacterComponent::ToggleRagdoll()
 		FallView = bOrbit ? nullptr : HoldView(Cast<APlayerController>(GetCharacter()->GetController()));
 		if (FallView)
 		{
-			FallView->SetLifeSpan(0.f);
 			FallEye = FallView->GetActorLocation() - GetCharacter()->GetActorLocation();
 		}
 	}
@@ -385,8 +384,12 @@ void UPlanetCharacterComponent::StandUp()
 	Mesh->InitAnim(true);
 	if (Hair.IsValid()) Hair->ResetSimulation();
 	if (!FallView) return;
-	FallView->SetLifeSpan(2.f);
-	if (APlayerController* PC = Cast<APlayerController>(Character->GetController())) PC->SetViewTargetWithBlend(Character, 0.5f, VTBlend_EaseInOut, 2.f);
+	if (APlayerController* PC = Cast<APlayerController>(Character->GetController()))
+	{
+		if (UPlanetSmoothView* View = UPlanetSmoothView::Of(PC)) View->Ease(0.6);
+		PC->SetViewTarget(Character);
+	}
+	FallView->Destroy();
 	FallView = nullptr;
 }
 
@@ -576,10 +579,12 @@ void UPlanetCharacterComponent::PoseSwimmer(float Dt)
 	if (Action != EPlanetAction::Swim)
 	{
 		if (!bTilted || Action == EPlanetAction::Ragdoll) return;
-		Stroke = PlanetSwim::Step(Stroke, PlanetSwim::FInput(), Dt);
+		PlanetSwim::FInput Dry;
+		Dry.bInWater = false;
+		Stroke = PlanetSwim::Step(Stroke, Dry, Dt);
 		bTilted = FMath::Abs(Stroke.Pitch) + FMath::Abs(Stroke.Roll) + FMath::Abs(Stroke.SurfacePitch)
 			+ FMath::Abs(Stroke.SurfaceRoll) + FMath::Abs(Stroke.LookYaw) + FMath::Abs(Stroke.LookPitch)
-			+ FMath::Abs(Stroke.LegSwing) + Stroke.Gait * PlanetSwim::MaxStrokeRoll > 0.5;
+			+ FMath::Abs(Stroke.LegSwing) + Stroke.Gait * PlanetSwim::MaxStrokeRoll + Stroke.Wet * 30.0 > 0.5;
 		if (!bTilted) Stroke = PlanetSwim::FState();
 	}
 	else
@@ -599,6 +604,7 @@ void UPlanetCharacterComponent::PoseRider(float Dt)
 	USkeletalMeshComponent* Mesh = Character->GetMesh();
 	const bool bRiding = Action == EPlanetAction::Driving && Vehicle;
 	if (Action == EPlanetAction::Ragdoll) Glide.Time = Glide.Length;
+	if (Action == EPlanetAction::Ragdoll || !StepAt.IsValid() || bStepOut == bRiding) StepTime = StepLength;
 	if (!Glide.IsActive()) RestoreBody();
 	if (Glide.IsActive())
 	{
@@ -606,6 +612,24 @@ void UPlanetCharacterComponent::PoseRider(float Dt)
 		const FTransform Base(Character->GetBaseRotationOffset(), Character->GetBaseTranslationOffset(), Mesh->GetRelativeScale3D());
 		const FTransform Now = Glide.IsActive() ? Glide.At(Base) : Base;
 		Mesh->SetRelativeLocationAndRotation(Now.GetLocation(), Now.GetRotation());
+	}
+	FVector Doorway;
+	if (StepTime < StepLength && Planet->FindSeat(StepAt.Get(), Doorway))
+	{
+		StepTime = FMath::Min(StepLength, StepTime + Dt);
+		const double Share = bStepOut ? 1.0 - StepTime / StepLength : StepTime / StepLength;
+		const UAnimInstance* Playing = Mesh->GetAnimInstance();
+		if (!bStepOut && Share > 0.4 && Playing && Planet->SitAnimation && !(ActionMontage && Playing->Montage_IsPlaying(ActionMontage))) PlayAction(Planet->SitAnimation, 1.f, 0.4f);
+		const PlanetRider::FStance Body = PlanetRider::Step(StepStand, PlanetRider::Seated(HoldOn(StepAt.Get(), Doorway), Doorway), StepWay, Share);
+		RiderWeight = bStepOut ? 1.0 : FMath::Min(1.0, StepTime / 0.15);
+		RiderPose = PlanetRider::Pose(Body, StepAt->GetActorTransform().GetRelativeTransform(Mesh->GetComponentTransform()), FMath::SmoothStep(0.0, 1.0, RiderWeight));
+		if (bStepOut)
+		{
+			// Both feet on the ground first.
+			Character->ConsumeMovementInputVector();
+			Character->GetCharacterMovement()->StopMovementImmediately();
+		}
+		return;
 	}
 	// The hands leave the controls before the body does, and find them once it is seated.
 	const double Wanted = bRiding && (!Glide.IsActive() || Glide.Share() > 0.45) ? 1.0 : 0.0;
@@ -624,7 +648,13 @@ void UPlanetCharacterComponent::PoseRider(float Dt)
 	// A landing or a step up that was still playing takes the slot back: sit down again.
 	const UAnimInstance* Anim = Mesh->GetAnimInstance();
 	if (Anim && Planet->SitAnimation && !(ActionMontage && Anim->Montage_IsPlaying(ActionMontage))) PlayAction(Planet->SitAnimation, 1.f, 0.3f);
-	const APlanetCraft* Craft = Cast<APlanetCraft>(Vehicle);
+	const FTransform ToMesh = Vehicle->GetActorTransform().GetRelativeTransform(Mesh->GetComponentTransform());
+	RiderPose = PlanetRider::Pose(HoldOn(Vehicle, Seat), Seat, ToMesh, FMath::SmoothStep(0.0, 1.0, RiderWeight));
+}
+
+PlanetRider::FHold UPlanetCharacterComponent::HoldOn(const APawn* Machine, const FVector& Seat) const
+{
+	const APlanetCraft* Craft = Cast<APlanetCraft>(Machine);
 	PlanetRider::FHold Hold = Craft ? PlanetRider::Hold(Craft->Kind, Seat, Craft->GetPartAngle(2), Craft->GetFootDown()) : PlanetRider::InCar(Seat);
 	// The hands go where the handlebar, the wheel or the stick takes them.
 	for (int32 i = 0; Craft && i < 2; ++i)
@@ -639,8 +669,84 @@ void UPlanetCharacterComponent::PoseRider(float Dt)
 			Hold.Lean += 24.0 * Share;
 		}
 	}
-	const FTransform ToMesh = Vehicle->GetActorTransform().GetRelativeTransform(Mesh->GetComponentTransform());
-	RiderPose = PlanetRider::Pose(Hold, Seat, ToMesh, FMath::SmoothStep(0.0, 1.0, RiderWeight));
+	return Hold;
+}
+
+bool UPlanetCharacterComponent::Doorstep(const APawn* Target, PlanetRider::FWayIn& Way, FVector& Place) const
+{
+	FVector Seat;
+	if (!Target || !Planet->FindSeat(Target, Seat)) return false;
+	const APlanetCraft* Craft = Cast<APlanetCraft>(Target);
+	Way = Craft ? PlanetRider::WayIn(Craft->Kind) : PlanetRider::FWayIn();
+	// Epic's cars: clear of their wheels.
+	if (!Craft) Way.Aside = FMath::Clamp(Target->CalculateComponentsBoundingBoxInLocalSpace(false).Max.Y + 42.0, 130.0, 200.0);
+	// Seats in the middle are reached from the left, like a horse.
+	const double Side = Seat.Y > 1.0 ? 1.0 : -1.0;
+	Place = Target->GetActorTransform().TransformPosition(FVector(Seat.X - (Way.bAstride ? 0.0 : 12.0), Side * Way.Aside, Seat.Z));
+	const double Ground = Planet->FloorAt(Place);
+	const FVector Up = Planet->UpAt(Place);
+	const double Half = GetCharacter()->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	const double Drop = Planet->AltitudeAt(Place) - Ground;
+	Place += Up * (Half + 2.0 - Drop);
+	// Afloat, aloft or on a steep bank there is no step to take.
+	return Ground > -40.0 && Drop > -120.0 && Drop < 320.0;
+}
+
+void UPlanetCharacterComponent::Board(APawn* Target)
+{
+	ACharacter* Character = GetCharacter();
+	PlanetRider::FWayIn Way;
+	FVector Place;
+	if (!Target) return;
+	const UCharacterMovementComponent* Move = Character->GetCharacterMovement();
+	const bool bWalks = Action == EPlanetAction::None && Move->IsMovingOnGround() && Target->GetVelocity().Size() < 100.0 && Doorstep(Target, Way, Place);
+	if (!bWalks)
+	{
+		EnterVehicle(Target);
+		return;
+	}
+	Character->UnCrouch();
+	Boarding = Target;
+	BoardTime = BoardStuck = 0.0;
+}
+
+void UPlanetCharacterComponent::UpdateBoarding(const FPlanetIntent& In, float Dt)
+{
+	APawn* Target = Boarding.Get();
+	ACharacter* Character = GetCharacter();
+	PlanetRider::FWayIn Way;
+	FVector Place;
+	BoardTime += Dt;
+	// The player takes over: the walk is called off.
+	if (!Target || Action != EPlanetAction::None || (BoardTime > 0.25 && (In.Move.Size() > 0.5 || In.bJumpPressed)) || !Doorstep(Target, Way, Place))
+	{
+		Boarding.Reset();
+		return;
+	}
+	const FTransform Machine = Target->GetActorTransform();
+	const FVector Here = Character->GetActorLocation();
+	const FVector Me = Machine.InverseTransformPosition(Here), Door = Machine.InverseTransformPosition(Place);
+	const double Left = FVector2D::Distance(FVector2D(Me), FVector2D(Door));
+	if (Left < 250.0)
+	{
+		if (APlanetCraft* Craft = Cast<APlanetCraft>(Target)) Craft->OpenDoor();
+	}
+	const FVector Up = Planet->UpAt(Here);
+	const double Speed = FVector::VectorPlaneProject(Character->GetVelocity(), Up).Size();
+	BoardStuck = Speed < 25.0 ? BoardStuck + Dt : 0.0;
+	if (Left < 22.0 || BoardTime > 7.0 || (BoardTime > 0.5 && BoardStuck > 0.6))
+	{
+		Boarding.Reset();
+		EnterVehicle(Target);
+		return;
+	}
+	// Along the machine, outside of its body; wings and rotors are over the head.
+	const FBox Bounds = Target->CalculateComponentsBoundingBoxInLocalSpace(false);
+	const double Wide = FMath::Abs(Door.Y) - 2.0;
+	const FVector2D Next = PlanetRider::Route(FVector2D(Me), FVector2D(Door), FBox2D(FVector2D(Bounds.Min.X - 45.0, -Wide), FVector2D(Bounds.Max.X + 45.0, Wide)));
+	const FVector To = FVector::VectorPlaneProject(Machine.TransformVectorNoScale(FVector(Next.X - Me.X, Next.Y - Me.Y, 0.0)), Up).GetSafeNormal();
+	Character->ConsumeMovementInputVector();
+	Character->AddMovementInput(To, float(FMath::Clamp(Left / 90.0, 0.35, 1.0)), true);
 }
 
 void UPlanetCharacterComponent::UpdateSpace(const FPlanetIntent& In, const APlayerController* PC, float Dt)
@@ -835,9 +941,29 @@ bool UPlanetCharacterComponent::EnterVehicle(APawn* Target)
 	APlayerController* PC = GetPlayer();
 	if (!Target || !PC || !Character || Action == EPlanetAction::Driving || Action == EPlanetAction::Ragdoll) return false;
 	if (Action == EPlanetAction::Slide) EndSlide();
+	Boarding.Reset();
+	const FTransform Machine = Target->GetActorTransform();
+	FVector Doorway;
+	// From the ground beside it, step by step; from anywhere else the body is carried over.
+	const bool bSteps = Action == EPlanetAction::None && Character->GetCharacterMovement()->IsMovingOnGround()
+		&& Target->GetVelocity().Size() < 100.0 && Doorstep(Target, StepWay, Doorway) && FVector::Dist(Doorway, Character->GetActorLocation()) < 260.0;
+	if (bSteps)
+	{
+		const USkeletalMeshComponent* Body = Character->GetMesh();
+		auto Told = [&](const TCHAR* Bone) { return Machine.InverseTransformPosition(Body->GetBoneLocation(FName(Bone))); };
+		StepStand.Pelvis = Told(TEXT("pelvis"));
+		StepStand.Feet[0] = Told(TEXT("foot_l"));
+		StepStand.Feet[1] = Told(TEXT("foot_r"));
+		StepStand.Hands[0] = Told(TEXT("hand_l"));
+		StepStand.Hands[1] = Told(TEXT("hand_r"));
+		StepStand.Lean = 0.0;
+	}
+	StepAt = bSteps ? Target : nullptr;
+	StepTime = 0.0;
+	StepLength = bSteps ? StepWay.Length : 0.0;
+	bStepOut = false;
 	StopAction(0.1f);
 	SetOrbitView(false);
-	ACameraActor* Still = HoldView(PC);
 
 	Action = EPlanetAction::Driving;
 	Vehicle = Target;
@@ -858,16 +984,12 @@ bool UPlanetCharacterComponent::EnterVehicle(APawn* Target)
 		// The body crosses from where it stood to the seat; only its capsule is there already. PoseRider sits it down once it is over the seat.
 		Glide.Start(Stood.GetRelativeTransform(Character->GetActorTransform()),
 			FTransform(Character->GetBaseRotationOffset(), Character->GetBaseTranslationOffset(), Character->GetMesh()->GetRelativeScale3D()));
+		if (bSteps) Glide.Length = StepLength;
 	}
 	Character->AttachToActor(Target, FAttachmentTransformRules::KeepWorldTransform);
 	Planet->SetVehicleActive(Target, true);
-	// Possessing cuts the view: blend from where the view was held instead (C12).
+	// The view passes over to it by itself (UPlanetSmoothView).
 	PC->Possess(Target);
-	if (Still)
-	{
-		PC->SetViewTarget(Still);
-		PC->SetViewTargetWithBlend(Target, 0.5f, VTBlend_EaseInOut, 2.f);
-	}
 	if (APlanetCraft* Craft = Cast<APlanetCraft>(Target)) Craft->SetDriven(true);
 	PlanetSticks::RestLever();
 
@@ -921,15 +1043,23 @@ void UPlanetCharacterComponent::ExitVehicle()
 		Location = Planet->GetActorLocation() + Planet->UpAt(Location) * (Planet->Radius + Altitude);
 	}
 
+	// Stopped on the ground: out by the door, one foot after the other.
+	FVector Doorway;
+	const bool bSteps = Left && StepTime >= StepLength && !Left->GetVelocity().ContainsNaN() && Left->GetVelocity().Size() < 150.0 && Doorstep(Left, StepWay, Doorway);
+	if (bSteps) Location = Doorway;
 	const FTransform Sat = Character->GetMesh()->GetComponentTransform();
 	StopAction(0.4f);
 	Character->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
-	Character->SetActorLocationAndRotation(Location, FRotator(0.0, PC->GetControlRotation().Yaw, 0.0), false, nullptr, ETeleportType::TeleportPhysics);
+	Character->SetActorLocationAndRotation(Location, FRotator(0.0, bSteps ? Left->GetActorRotation().Yaw : PC->GetControlRotation().Yaw, 0.0), false, nullptr, ETeleportType::TeleportPhysics);
 	if (FVector::DistSquared(Sat.GetLocation(), Location) < FMath::Square(1200.0))
 	{
 		Glide.Start(Sat.GetRelativeTransform(Character->GetActorTransform()),
 			FTransform(Character->GetBaseRotationOffset(), Character->GetBaseTranslationOffset(), Character->GetMesh()->GetRelativeScale3D()));
 	}
+	StepAt = bSteps ? Left : nullptr;
+	StepTime = 0.0;
+	StepLength = bSteps ? StepWay.Length : 0.0;
+	bStepOut = true;
 	Character->SetActorHiddenInGame(false);
 	// The body is still crossing the cabin: its solid limbs would throw the car away at 900 km/h.
 	if (!BodyCollision) BodyCollision = Character->GetMesh()->GetCollisionEnabled();
@@ -937,15 +1067,16 @@ void UPlanetCharacterComponent::ExitVehicle()
 	Character->SetActorEnableCollision(true);
 	Character->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
 	FallSpeed = 0.0;
-	AActor* Before = PC->GetViewTarget();
 	PC->Possess(Character);
-	if (Before && Before != Character)
-	{
-		PC->SetViewTarget(Before);
-		PC->SetViewTargetWithBlend(Character, 0.5f, VTBlend_EaseInOut, 2.f);
-	}
 
 	if (APlanetCraft* Craft = Cast<APlanetCraft>(Left)) Craft->SetDriven(false);
+	if (bSteps)
+	{
+		// Told once the machine has settled where it stays.
+		Glide.Length = StepLength;
+		const double Half = Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+		StepStand = PlanetRider::Upright(Left->GetActorTransform().InverseTransformPosition(Location + Planet->UpAt(Location) * 4.0), Half + 6.0);
+	}
 	Planet->SetVehicleActive(Left, false);
 	Vehicle = nullptr;
 	Action = EPlanetAction::None;
@@ -973,6 +1104,7 @@ void UPlanetCharacterComponent::SetOrbitView(bool bNewOrbit)
 		GetCharacter()->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 		CallEvent(TEXT("SetupCamera"));
 	}
+	if (UPlanetSmoothView* View = UPlanetSmoothView::Of(PC)) View->Ease(2.2);   // thousands of kilometres
 	PC->SetViewTarget(GetOwner());
 }
 
@@ -1212,6 +1344,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		}
 	}
 	AdaptInputToKeyboard(PC);
+	UPlanetSmoothView::Of(PC);   // there from the start: it carries over the first change of view as well
 	LeaveMarks();
 	UpdateHair();
 	UpdateWind(DeltaTime);
@@ -1231,7 +1364,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		const APlanetCraft* Boarded = Action == EPlanetAction::Driving ? Cast<APlanetCraft>(Vehicle) : nullptr;
 		Outfit->bEyes = Boarded && Boarded->IsInside();
 		Outfit->bBareHead = Action == EPlanetAction::Driving && Vehicle && !Boarded;   // the sports car and the buggy are low
-		const bool bLoose = !Outfit->bSuited && !Outfit->bEyes;
+		const bool bLoose = !Outfit->IsSuit() && !Outfit->bEyes;
 		if (Hair.IsValid() && Hair->IsVisible() != bLoose) Hair->SetVisibility(bLoose);
 		Outfit->Air.Density = Around == PlanetHair::EMedium::Vacuum ? 0.0 : Around == PlanetHair::EMedium::Water ? 30.0 : 1.0;
 		Outfit->Air.Flow = Around == PlanetHair::EMedium::Air ? WindHere() : FVector::ZeroVector;
@@ -1258,7 +1391,12 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	}
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::View))
 	{
-		if (APlanetCraft* Craft = Cast<APlanetCraft>(Vehicle)) Craft->SetInside(!Craft->IsInside());
+		if (APlanetCraft* Craft = Cast<APlanetCraft>(Vehicle))
+		{
+			// A plain cut: going there would take the eye through the hull.
+			if (UPlanetSmoothView* View = UPlanetSmoothView::Of(PC)) View->Ease(0.0);
+			Craft->SetInside(!Craft->IsInside());
+		}
 	}
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Help)) Hud.ToggleHelp();
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Rate)) FPlanetMenu::ShowRate(!FPlanetMenu::ShowsRate());
@@ -1277,7 +1415,8 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	}
 	else
 	{
-		if (bInteract) EnterVehicle(NearestVehicle());
+		if (bInteract) Board(NearestVehicle());
+		else if (Boarding.IsValid()) UpdateBoarding(In, DeltaTime);
 		if (PlanetActions::Pressed(PC, PlanetActions::EAct::Ragdoll)) ToggleRagdoll();
 
 		UCharacterMovementComponent* Move = Character->GetCharacterMovement();

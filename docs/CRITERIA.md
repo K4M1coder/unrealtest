@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**112 / 124 critères acquis.**
+**108 / 129 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -56,11 +56,13 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | C9 | Nage sous-marine : plonger, remonter, direction 3D, animation, souffle | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : plongee a -7,2 m, souffle 0,92, remontee ; rendu sous l'eau defectueux (A6) |
 | C10 | EVA en orbite : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
 | C11 | Ragdoll et relevé | 2 | L4_C11_chute.md : a plat, en pente et pendant un voyage (e113d2f) |
-| C12 | Transitions sans à-coups entre tous les états | 2 | fd6095f, transitions_look.sh sorties 0 (39832, 44764). pics caméra hors déplacement en cm sur les deux essais : escalade 17,34, EVA 1,22, retour 17,16, nage 18,66. Entrée eau, plongée, remontée vérifiées. T018 et paquet transitions PASS pour les autres états (limite 60). docs/preuves/T223_entry.json et T223_transitions.json |
+| C12 | Transitions sans à-coups entre tous les états | 1 | Avis du titulaire du 25/12/2026 : sauts de camera entre orbite et sol, vehicules, ragdoll, chutes (T286) |
 | C13 | Tenues et accessoires visibles sur le personnage (plusieurs au choix) | 2 | docs/preuves/L4_C13_tenues.jpg et .json, vu en jeu 2026-12-20 |
 | C14 | Cheveux longs simulés : inertie, collisions, vent | 2 | PIE : coupe longue simulée (captures repos, course, arrêt), vent commun, collisions avec le corps ; 75 000 mèches |
 | C15 | Vêtements qui réagissent au vent et au mouvement | 2 | docs/preuves/L4_C13_tenues.json : cape a 6,6 degres a l'arret, 85,5 en course ; vu en jeu 2026-12-20 |
-| C16 | Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant | 2 | docs/preuves/L4_C16_nage.jpg et .json : 0, 2,5 et 4 m/s, vu en jeu 2026-12-20 |
+| C16 | Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant | 1 | Avis du titulaire du 25/12/2026 : jambes saccadees, pas de brasse (T288, T151) |
+| C17 | Outils en main : hache pour couper le bois, arc pour chasser, canne à pêche ; prise, geste et effet crédibles sur l’arbre, l’animal et le poisson | 0 |  |
+| C18 | Feu de camp allumé avec du bois ramassé, et lampe torche à la main ; lumière, chaleur et effet de la pluie crédibles | 0 |  |
 
 ## D. Véhicules et échelle planétaire
 
@@ -74,7 +76,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | D6 | Tour complet de la planète sans perte de gravité ni chute sous le sol | 2 | 8cce3ef docs/preuves/T184.md : vol jeu autonome 100 km, 169 km a 520 m/s, hauteur sol min 884 m, aucune perte de gravite ni chute, 178 recentrages, trame max 53,7 ms |
 | D7 | Passage continu sol → orbite → sol, sans chargement | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
 | D8 | Dérapage contrôlable au frein à main sur les véhicules terrestres | 2 | playtest PIE 2026-12-12 : même virage, dérive 6 degrés sans frein à main, 35 avec |
-| D9 | Personnage assis et visible dans chaque véhicule, entrée et sortie animées | 2 | L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0) |
+| D9 | Personnage assis et visible dans chaque véhicule, entrée et sortie animées | 1 | Avis du titulaire du 25/12/2026 : le personnage glisse dans et hors des vehicules (T060) |
 | D10 | Vélo, moto, voiture, course, buggy, hélicoptère, avion, vaisseau, bateau, sous-marin, avec intérieur | 2 | L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0) |
 | D11 | Corps à 1 % de leur taille réelle et distances réduites, valeurs vérifiées par des tests et vues en jeu | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
 | D12 | Niveaux de détail en puissances de dix : chaque échelle calculée vite, identique d’un lancement à l’autre (mesuré) | 2 | L3_D12_echelles.md, vu en jeu au lot L3 ; essais Scales verts ce jour (e113d2f) |
@@ -82,6 +84,8 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | D14 | Chaque véhicule a sa conduite propre, ses modes de fonctionnement et ses pièces mobiles ; maniabilité, déplacement et comportement mesurés engin par engin | 2 | L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0) |
 | D15 | Contact avec les arbres pour tous les véhicules : les cimes freinent et déséquilibrent selon l’épaisseur et le nombre, les petits troncs sont abattus, un tronc trop gros ou un bois trop dense écrase le véhicule ; décollage et atterrissage demandent une bande dégagée assez longue | 2 | docs/preuves/T240.md : tout arbre finit par tomber, bois mort destructible, dans le paquet du 24 a 23 h 19 ; T218 arbre abattu en voiture |
 | D16 | Vue cockpit du vaisseau : intérieur modélisé, commandes complètes, manche, manette des gaz et boutons physiques qui bougent et agissent | 2 | docs/preuves/T269.md |
+| D17 | Vue du pilote dans tous les véhicules : intérieur modélisé, instruments lisibles, mains sur les commandes | 0 |  |
+| D18 | Le vaisseau entre dans l’eau, navigue dessous et en ressort, sans saut ni coupure | 0 |  |
 
 ## E. Interface, performance, qualité
 
@@ -107,6 +111,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E18 | Synchronisation verticale réglable ; désactivée, les images par seconde dépassent la fréquence de l’écran quand la machine le peut | 2 | docs/PERF.md et preuves/T212_20568.json : D3D12 4 tampons, fenetre 1080p au premier plan, ciel a 30 %, ecran 60 Hz. Synchro 60,00-60,14 FPS, sans synchro 76,02-80,21. Sortie 0. Comparaison 3 et 4 tampons 32648/31940. |
 | E19 | L’astre visé (étoile, planète, lune, galaxie) est entouré d’un repère qui le suit, avec son nom | 2 | docs/preuves/T268.md |
 | E20 | Interface du cockpit projetée en hologramme 3D dans la cabine, lisible de jour comme de nuit | 2 | docs/preuves/T269.md |
+| E21 | Carte du monde consultable en jeu, avec la position du joueur et les points d’intérêt | 0 |  |
 
 ## F. Ingénierie
 
@@ -140,7 +145,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
 | G1 | Océan à vagues et écume, reflets et lumière changeante | 2 | PIE 2026-12-12 : houle géométrique, écume, reflets (captures sea_*) ; lumière du jour fixe |
-| G2 | Eau réactive au personnage, aux objets et au vent | 2 | docs/preuves/L4_C16_nage.jpg (ondes autour du nageur) ; ondes au passage des vehicules (4500877) |
+| G2 | Eau réactive au personnage, aux objets et au vent | 1 | Avis du titulaire du 25/12/2026 : interactions de l'eau avec les solides insuffisantes (T292) |
 | G3 | Traces persistantes dans la neige (personnage et véhicules) | 2 | PIE 2026-12-12 : empreintes posées par les pieds animés et ornières du buggy visibles sur neige (captures) ; 192 marques, les plus anciennes s'effacent |
 | G4 | Végétation qui s’écarte au passage du joueur et des véhicules | 2 | docs/preuves/T064.md : sillage souple pour le marcheur et la voiture, herbe et buissons ; reste les branches basses |
 | G5 | Plantes fauchées par les véhicules, arbres abîmés ou abattus | 2 | Jeu autonome 100 km de rayon, AIM=tree DRIVE_S=4 DAYLIGHT=1 sh Scripts/agent/damage_look.sh, sortie 0, 1026 plantes couchées et un arbre abattu. docs/preuves/T218_arbre.json et T218_1536.jpg, T218_1537.jpg |
@@ -180,4 +185,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-21 | 108 | 121 |
 | 2026-12-22 | 108 | 121 |
 | 2026-12-24 | 109 | 121 |
-| 2026-12-25 | 112 | 124 |
+| 2026-12-25 | 108 | 129 |

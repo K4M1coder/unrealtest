@@ -5,6 +5,12 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Ajouté
+- Pour monter dans un engin, le personnage marche jusqu'à la portière, enjambe et s'assoit ; il en redescend de la même façon.
+- Deux nages : la brasse, tranquille, et le crawl quand on nage vite. Bras et jambes suivent un geste continu.
+- L'eau écume autour des rochers et des coques, et leur renvoie des vaguelettes.
+- La combinaison spatiale se choisit parmi les tenues.
+- Lunes au sol gris et criblé, mondes volcaniques couverts de scories, pierres au relief de vraie roche.
+- Engins et cabine en cuir grainé, métal brossé, plastique et vernis, avec une fine poussière.
 - Manette Xbox réglée selon l'engin : gâchettes pour accélérer et freiner, stick pour virer et cabrer en avion, boutons de la cabine sur la croix.
 - Joysticks, manettes des gaz, palonniers et volants, reconnus au branchement ; axes et boutons réglables dans le menu.
 - Le menu se parcourt à la manette.
@@ -31,6 +37,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   virages ; les jambes ne pendent plus à la verticale sous le corps.
 
 ### Changé
+- La caméra passe sans coupure d'une vue à l'autre : véhicules, chute, orbite, atterrissage.
 - Prairie, forêt, sable, roche et neige ont des matières tirées de photographies.
 - L'aide des touches s'efface d'elle-même, revient dans chaque situation nouvelle et attend la fermeture du menu ; H la garde ou la retire.
 - Les animaux terrestres s'inclinent avec la pente.

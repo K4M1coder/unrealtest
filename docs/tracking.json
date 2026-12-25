@@ -4506,6 +4506,209 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-25"
+  },
+  {
+   "id": "T286",
+   "milestone": "M2",
+   "title": "Caméra sans saut ni coupure : orbite et sol, montée et descente de véhicule, ragdoll, chutes, relevé ; relevé image par image de chaque passage",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C12",
+    "A7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T287",
+   "milestone": "M4",
+   "title": "Toutes les couches de nuages en volume, y compris les étages moyen et haut, vues du sol, d’avion et d’orbite",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A4"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T288",
+   "milestone": "M2",
+   "title": "Nage : battements de jambes continus, sans saccade, à toutes les allures",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C16"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T289",
+   "milestone": "M2",
+   "title": "Tenue d’astronaute dans la liste des tenues que l’on fait défiler",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C13"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T290",
+   "milestone": "M3",
+   "title": "Vue du pilote pour chaque véhicule : vélo, moto, voitures, buggy, bateau, avion, hélicoptère, sous-marin",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D17"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T291",
+   "milestone": "M3",
+   "title": "Vaisseau amphibie : entrer dans l’eau, naviguer dessous, ressortir ; poussée d’Archimède, traînée, éclaboussures, limite de profondeur",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "D18",
+    "D16"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T292",
+   "milestone": "M4",
+   "title": "Eau contre les objets solides : écume et vagues qui se brisent autour des rochers, coques, pieux et corps ; ruissellement et ligne mouillée",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G2",
+    "G1"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T293",
+   "milestone": "M4",
+   "title": "Rouleaux de bord de plage en vrai volume : lèvre qui déferle, tube, gerbe, retrait",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "A5",
+    "G7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T294",
+   "milestone": "M4",
+   "title": "Carte du monde en jeu : relief, position, points d’intérêt découverts, repère vers une destination ; vue de la planète et du système",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E21",
+    "B7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T295",
+   "milestone": "M2",
+   "title": "Hache : abattre et débiter les arbres à la main, bûches à ramasser",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C17"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T296",
+   "milestone": "M2",
+   "title": "Arc : viser, tirer, flèche qui vole et se plante, gibier touché ou en fuite",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C17",
+    "G12"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T297",
+   "milestone": "M2",
+   "title": "Canne à pêche : lancer, attendre, ferrer, ramener le poisson du lieu",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C17",
+    "G13"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T298",
+   "milestone": "M2",
+   "title": "Feu de camp : bois ramassé, allumage, flammes, fumée, lumière, chaleur, pluie qui éteint",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C18"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T299",
+   "milestone": "M2",
+   "title": "Lampe torche à la main, touche et manette, utile de nuit et en grotte",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "C18"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
   }
  ],
  "criteria": [
@@ -4722,8 +4925,8 @@
   {
    "id": "C12",
    "text": "Transitions sans à-coups entre tous les états",
-   "score": 2,
-   "proof": "fd6095f, transitions_look.sh sorties 0 (39832, 44764). pics caméra hors déplacement en cm sur les deux essais : escalade 17,34, EVA 1,22, retour 17,16, nage 18,66. Entrée eau, plongée, remontée vérifiées. T018 et paquet transitions PASS pour les autres états (limite 60). docs/preuves/T223_entry.json et T223_transitions.json"
+   "score": 1,
+   "proof": "Avis du titulaire du 25/12/2026 : sauts de camera entre orbite et sol, vehicules, ragdoll, chutes (T286)"
   },
   {
    "id": "C13",
@@ -4746,8 +4949,20 @@
   {
    "id": "C16",
    "text": "Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant",
-   "score": 2,
-   "proof": "docs/preuves/L4_C16_nage.jpg et .json : 0, 2,5 et 4 m/s, vu en jeu 2026-12-20"
+   "score": 1,
+   "proof": "Avis du titulaire du 25/12/2026 : jambes saccadees, pas de brasse (T288, T151)"
+  },
+  {
+   "id": "C17",
+   "text": "Outils en main : hache pour couper le bois, arc pour chasser, canne à pêche ; prise, geste et effet crédibles sur l’arbre, l’animal et le poisson",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "C18",
+   "text": "Feu de camp allumé avec du bois ramassé, et lampe torche à la main ; lumière, chaleur et effet de la pluie crédibles",
+   "score": 0,
+   "proof": ""
   },
   {
    "id": "D1",
@@ -4800,8 +5015,8 @@
   {
    "id": "D9",
    "text": "Personnage assis et visible dans chaque véhicule, entrée et sortie animées",
-   "score": 2,
-   "proof": "L4_D14_vehicules.md : banc en jeu, 10 engins sur 10, deux passages (79494c0)"
+   "score": 1,
+   "proof": "Avis du titulaire du 25/12/2026 : le personnage glisse dans et hors des vehicules (T060)"
   },
   {
    "id": "D10",
@@ -4944,8 +5159,8 @@
   {
    "id": "G2",
    "text": "Eau réactive au personnage, aux objets et au vent",
-   "score": 2,
-   "proof": "docs/preuves/L4_C16_nage.jpg (ondes autour du nageur) ; ondes au passage des vehicules (4500877)"
+   "score": 1,
+   "proof": "Avis du titulaire du 25/12/2026 : interactions de l'eau avec les solides insuffisantes (T292)"
   },
   {
    "id": "G3",
@@ -5242,6 +5457,18 @@
    "proof": "docs/preuves/T269.md"
   },
   {
+   "id": "D17",
+   "text": "Vue du pilote dans tous les véhicules : intérieur modélisé, instruments lisibles, mains sur les commandes",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "D18",
+   "text": "Le vaisseau entre dans l’eau, navigue dessous et en ressort, sans saut ni coupure",
+   "score": 0,
+   "proof": ""
+  },
+  {
    "id": "E19",
    "text": "L’astre visé (étoile, planète, lune, galaxie) est entouré d’un repère qui le suit, avec son nom",
    "score": 2,
@@ -5252,6 +5479,12 @@
    "text": "Interface du cockpit projetée en hologramme 3D dans la cabine, lisible de jour comme de nuit",
    "score": 2,
    "proof": "docs/preuves/T269.md"
+  },
+  {
+   "id": "E21",
+   "text": "Carte du monde consultable en jeu, avec la position du joueur et les points d’intérêt",
+   "score": 0,
+   "proof": ""
   }
  ],
  "history": [
@@ -5307,8 +5540,8 @@
   },
   {
    "date": "2026-12-25",
-   "got": 112,
-   "total": 124
+   "got": 108,
+   "total": 129
   }
  ]
 }

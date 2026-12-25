@@ -21,7 +21,12 @@ T261 (couleur de l'herbe, `docs/preuves/T261.md`), T262 (sous-bois enneigé, cie
 soufflée, fumée) : dans le paquet du 24 à 23 h 19 (168 essais, deux scénarios réussis, 0 erreur). **Suite** : les autres critères de L5. A2 à 3.
 T264 (nuit) et T265 (animaux qui contournent le joueur) faites le 25, pas encore dans un paquet : celui de 23 h 19 a des forêts trop sombres à midi.
 **Relais du 25 à 3 h 40** : T266, T268 à T273, T278, T280 et T283 vus en jeu (`docs/preuves/`). T274 corrigée (908 animaux : environ 1,5 ms par image).
-T284 et T285 faites : manette Xbox et joysticks (`docs/preuves/T284.md`), à essayer en main par le titulaire. Ensuite : nouveau paquet Windows, puis T267 (seconde vague de textures), puis le reste de L5. Le code du 25 n'est dans aucun paquet.
+T284 et T285 faites : manette Xbox et joysticks (`docs/preuves/T284.md`), à essayer en main par le titulaire. Paquet
+Windows du 25 à 8 h 28 avec tout cela (180 essais, deux scénarios réussis). T267 (sols des lunes et des volcans, pierres, matière des engins,
+`docs/preuves/T267.md`) vue en jeu, pas encore dans un paquet. La signature refonctionne.
+**Revue du titulaire du 25 à 9 h 45** (D185 à D198, T286 à T299, T060, T151) : caméras (T286), tenue spatiale (T289), nage (T288, T151)
+et montée à bord (T060) faites ; eau contre les solides (T292) presque : gerbes, coût et bande mouillée restent. **Suite** : objets en main
+(`PlanetGear`, T295 à T299), carte (T294), vaisseau dans l'eau (T291), cabines (T290), nuages (T287), rouleaux (T293), puis la forêt (E2).
 Cargo : l'import marche éditeur ouvert ; collision à ajouter, kits hors du dépôt (`docs/preuves/T283.md`). A1 redescendu à 2.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin. Une DEMANDE d'un autre agent passe avant
 notre créneau suivant (R119) : prendre les créneaux avec `Scripts/agent/slot.py`.
@@ -74,6 +79,12 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - (Réglé le 19/12 : voiture de sport validée par le titulaire, T180 close ; TerrainDesigner déclaré 5.9.)
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
+
+### 2026-12-25 — Mondes sans vie, pierres et engins (T267)
+
+- Lunes en régolithe, mondes volcaniques en scories, roche nue ; plus de fausse lave sur les mondes sans air. Pierres posées avec le relief de la roche.
+- Engins et cabine : vernis, métal brossé, plastique et cuir calculés. Premier essai de poussière refusé : ses taches passaient pour un reflet de nuages.
+- 180 essais réussis. Preuve et limites : `docs/preuves/T267.md`.
 
 ### 2026-12-25 — Manette Xbox et joysticks (T284, T285)
 

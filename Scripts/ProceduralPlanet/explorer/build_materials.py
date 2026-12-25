@@ -222,7 +222,7 @@ if (bedTan > 0.002 && SurfHs > 0.0)
 }
 #undef KEPT
 #undef SEEN
-tilt += Rings;
+tilt += Rings + Solids;
 NormalOut = normalize(NormalOut - (tilt - up * dot(tilt, up)));
 
 // Sea current (same table as PlanetWaves::Current).
@@ -298,6 +298,7 @@ float farCaps = saturate((gust - 0.45) * 3.0) * saturate((crestlet - 0.72) * 8.0
 float caps = lerp(saturate((swell - 42.0) / 22.0), farCaps, saturate((dist - 4000.0) / 6000.0));
 // Seen from the water a crest is froth, a web with holes, not a white roll; from afar the web is finer than a pixel.
 float froth = lerp(LACE(caps * saturate(0.7 + breakup * 0.8)) * saturate(caps * 2.0), caps * saturate(breakup * 1.6), saturate((dist - 2500.0) / 5000.0));
+foam = max(foam, LACE(SolidFoam * 0.9) * saturate(SolidFoam * 3.0));
 #undef LACE
 foam = max(foam, froth * saturate(1.0 - dist / 40000.0));
 foam = max(foam, RingFoam * saturate(0.55 + breakup));
@@ -389,6 +390,40 @@ return up * height;
 '''
 # Slope each ripple octave adds (standard deviation).
 RIPPLE_RMS = 0.07
+# Whatever stands in the water (T292): rocks, trunks, hulls. The scene knows how far the nearest solid is; the ground is not among them,
+# it has the surf. The water climbs and falls back along it: a collar of foam that breathes, wavelets sent back.
+SOLID = r'''
+Foam = 0;
+float away = length(World - Eye), busy = Busy.x;
+if (away > 6000.0 || Near.x > 260.0) return 0;
+float d = max(Near.x, 0.0);
+float fade = saturate(2.0 - away / 3000.0);
+float surge = 0.5 + 0.5 * sin(Time * 1.6 + dot(P, float3(0.0031, -0.0043, 0.0037)));
+float width = 8.0 + busy * (14.0 + 50.0 * surge);
+float edge = saturate(1.0 - d / width);
+Foam = edge * saturate(0.35 + busy) * fade;
+float3 out_ = Slant - Up * dot(Slant, Up);
+out_ /= max(length(out_), 0.001);
+float k = 6.2831853 / 34.0;
+return out_ * ((0.4 + 1.1 * busy) * k * cos(d * k - Time * 6.5) * exp(-d / 75.0) * fade);
+'''
+
+
+def solids(material, world, eye, up, planet, busy):
+    """The water around what stands in it: its slope in the space of the mesh, and the node whose Foam output to read."""
+    near = node(material, unreal.MaterialExpressionDistanceToNearestSurface, -1250, 2300)
+    slant = node(material, unreal.MaterialExpressionDistanceFieldGradient, -1250, 2380)
+    clock = node(material, unreal.MaterialExpressionTime, -1250, 2460)
+    shader = custom(material, SOLID, ['World', 'Eye', 'Up', 'P', 'Near', 'Slant', 'Time', 'Busy'], [('Foam', unreal.CustomMaterialOutputType.CMOT_FLOAT1)], -1000, 2300)
+    for pin, source in (('World', world), ('Eye', eye), ('Up', up), ('P', planet), ('Near', near), ('Slant', slant), ('Time', clock), ('Busy', busy)):
+        assert MEL.connect_material_expressions(source, '', shader, pin), pin
+    turn = node(material, unreal.MaterialExpressionTransform, -800, 2300,
+                transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD,
+                transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_LOCAL)
+    assert MEL.connect_material_expressions(shader, '', turn, '')
+    return turn, shader
+
+
 # Share of the sunlight scattered by the water that shadows do not take away (T174).
 SHADOW_SPREAD = 0.5
 OCEAN = OCEAN.replace('@BEND@', BEND).replace('@RMS@', str(RIPPLE_RMS))
@@ -416,7 +451,7 @@ world_up = node(ocean, unreal.MaterialExpressionVertexNormalWS, -1000, 960)
 spread = node(ocean, unreal.MaterialExpressionScalarParameter, -1000, 1020, parameter_name='ShadowSpread',
               default_value=SHADOW_SPREAD)
 shader = custom(ocean, OCEAN, ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart', 'Bed', 'PlanetRadius',
-                               'SunLight', 'SunDir', 'SkyLight', 'Side', 'WorldUp', 'Spread', 'Rings', 'RingFoam'],
+                               'SunLight', 'SunDir', 'SkyLight', 'Side', 'WorldUp', 'Spread', 'Rings', 'RingFoam', 'Solids', 'SolidFoam'],
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
                  ('Scattering', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
@@ -428,6 +463,11 @@ for pin, source in (('SunLight', sunlight), ('SunDir', sun_dir), ('SkyLight', sk
 ring_slope, ring_shader = rings(ocean, world, eye, world_up)
 assert MEL.connect_material_expressions(ring_slope, '', shader, 'Rings')
 assert MEL.connect_material_expressions(ring_shader, 'Foam', shader, 'RingFoam')
+# How much the water moves there: the swell let in, the rollers of the coast.
+busy = custom(ocean, 'return saturate(0.2 + 0.5 * Exposure + SurfHs / 90.0);', ['Exposure', 'SurfHs'], [], -1250, 2560)
+solid_slope, solid_shader = solids(ocean, world, eye, world_up, position, busy)
+assert MEL.connect_material_expressions(solid_slope, '', shader, 'Solids')
+assert MEL.connect_material_expressions(solid_shader, 'Foam', shader, 'SolidFoam')
 assert MEL.connect_material_property(shader, 'Glow', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
 MEL.connect_material_property(shader, 'Coverage', unreal.MaterialProperty.MP_OPACITY)
 MEL.connect_material_expressions(world, '', shader, 'World')
@@ -456,6 +496,7 @@ uv3 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1450, 1200, coord
 for mask in (apart, bed):
     assert MEL.connect_material_expressions(uv3, '', mask, '')
 assert MEL.connect_material_expressions(bed, '', shader, 'Bed')
+assert MEL.connect_material_expressions(vertex, 'A', busy, 'Exposure') and MEL.connect_material_expressions(surf_hs, '', busy, 'SurfHs')
 assert MEL.connect_material_expressions(apart, '', shader, 'Apart')
 for target in (shader,):
     MEL.connect_material_expressions(uv0, '', target, 'UV0')
@@ -569,12 +610,13 @@ for (int c = 0; c < 2; ++c)
     Noise.Slope(carried / 31.0 + 5.1, b);
     froth += (a * 1.3 + b * 0.7) * weight;
 }
-slope += Rings;
+slope += Rings + Solids;
 slope -= face * dot(slope, face);
 NormalOut = normalize(face - slope);
 // Still water wears no foam; white water is almost covered.
 float foam = saturate(White * 1.15 - 0.35 + froth * 1.3 * White) * saturate(White * 3.0);
 foam = max(foam, RingFoam * saturate(0.6 + froth));
+foam = max(foam, SolidFoam * saturate(0.4 + froth) * saturate(0.25 + speed / 80.0));
 // A few flecks of froth ride the calm reaches and tell which way they run.
 foam = max(foam, 0.22 * saturate((froth - 0.46) * 2.5) * saturate(speed / 60.0));
 Roughness = lerp(pow(pow(0.07, 4.0) + lost, 0.25), 0.65, foam);
@@ -618,6 +660,11 @@ sources = {
 ring_slope, ring_shader = rings(river, world, eye, sources['WorldUp'][0])
 sources['Rings'] = (ring_slope, '')
 sources['RingFoam'] = (ring_shader, 'Foam')
+busy = custom(river, 'return saturate(0.15 + White);', ['White'], [], -1250, 2560)
+assert MEL.connect_material_expressions(vertex, 'R', busy, 'White')
+solid_slope, solid_shader = solids(river, world, eye, sources['WorldUp'][0], position, busy)
+sources['Solids'] = (solid_slope, '')
+sources['SolidFoam'] = (solid_shader, 'Foam')
 shader = custom(river, RIVER, list(sources),
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
