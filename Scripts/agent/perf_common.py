@@ -16,7 +16,18 @@ def hide_body(pawn, hidden=True):
     pawn.mesh.set_hidden_in_game(hidden, True)
 
 
+known = [None]
+
+
 def world():
+    # Looking through every object takes 16 ms: a script that wakes at each frame was measuring itself.
+    if known[0] and unreal.SystemLibrary.is_valid(known[0]) and unreal.GameplayStatics.get_player_controller(known[0], 0):
+        return known[0]
+    known[0] = search()
+    return known[0]
+
+
+def search():
     for w in unreal.ObjectIterator(unreal.World):
         if unreal.GameplayStatics.get_player_controller(w, 0):
             return w
