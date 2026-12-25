@@ -41,6 +41,18 @@ def scenario():
             run('planet.CloudsMiddle %g' % middle); run('planet.CloudsHigh %g' % high)
             yield view(3.0, 28.0, 0.0, 3.0); yield shot()
         run('planet.CloudsMiddle -1'); run('planet.CloudsHigh -1')
+    if wanted('through'):
+        run('planet.CloudsMiddle 0.6')
+        for up_m, pitch in ((1380.0, 12.0), (1500.0, 0.0), (1560.0, 5.0), (1720.0, -14.0), (2600.0, -30.0), (6500.0, -45.0)):
+            yield view(up_m, pitch, 40.0); yield shot()
+        run('planet.CloudsMiddle -1')
+    if wanted('shade'):
+        # The shadow of the middle storey on the ground: by the sheets, by the volumes, by both, by none.
+        run('planet.CloudsMiddle 0.6'); run('planet.CloudsHigh 0')
+        for volume, shadow in ((0, 0), (0, 1), (1, 0), (1, 1)):
+            run('planet.CloudsVolume %d' % volume); run('planet.CloudsShadow %d' % shadow)
+            yield view(1200.0, -40.0, 40.0, 7.0); yield shot()
+        run('planet.CloudsVolume 1'); run('planet.CloudsMiddle -1'); run('planet.CloudsHigh -1')
     if wanted('air'):
         for up_m, pitch in ((1420.0, 5.0), (1500.0, 0.0), (1650.0, -12.0), (1900.0, -15.0)):
             yield view(up_m, pitch, 0.0); yield shot()
@@ -84,7 +96,8 @@ def scenario():
         yield view(3.0, 28.0, 0.0, 8.0)
         # In turn, so that nothing else drifts between them; read in the profiler's own table.
         folder = os.path.join(unreal.Paths.project_saved_dir(), 'Profiling', 'CSV', '*.csv')
-        states = {'all': ('planet.CloudsMiddle 0.6', 'planet.CloudsHigh 0.6', 'r.VolumetricCloud.SampleMinCount 32'),
+        states = {'flat': ('planet.CloudsVolume 0', 'planet.CloudsMiddle 0.6', 'planet.CloudsHigh 0.6', 'r.VolumetricCloud.SampleMinCount 32'),
+                  'all': ('planet.CloudsVolume 1', 'planet.CloudsMiddle 0.6', 'planet.CloudsHigh 0.6', 'r.VolumetricCloud.SampleMinCount 32'),
                   'no_sheets': ('planet.CloudsMiddle 0', 'planet.CloudsHigh 0', 'r.VolumetricCloud.SampleMinCount 32'),
                   'few_samples': ('planet.CloudsMiddle 0.6', 'planet.CloudsHigh 0.6', 'r.VolumetricCloud.SampleMinCount 2')}
         before = set(glob.glob(folder))

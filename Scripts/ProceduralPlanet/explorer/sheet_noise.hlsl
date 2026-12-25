@@ -41,4 +41,20 @@ struct FSheetNoise
     {
         return q + float3(At(q / 3.0e5 + 5.3), At(q / 3.0e5 + 13.1), At(q / 3.0e5 + 29.7)) * 9.0e4;
     }
+    /** Cirrus: fibres combed by the wind along D, bent by slow eddies. An octave under Least, cm, is left out. */
+    float Fibres(float3 q, float presence, float Least)
+    {
+        const float3 D = normalize(float3(0.62, 0.35, 0.70));
+        float3 c = q + float3(At(q / 9.0e5 + 3.1), At(q / 9.0e5 + 11.7), At(q / 9.0e5 + 23.9)) * 2.4e5;
+        c -= D * dot(c, D) * 0.94;
+        float n = 0, amp = 0.9, cell = 1.1e5;
+        for (int i = 0; i < 6; ++i)
+        {
+            float keep = saturate((cell / Least - 1.5) / 3.0);
+            if (keep > 0.0) n += amp * keep * At(c / cell + i * 7.3);
+            amp *= 0.74; cell *= 0.47;
+        }
+        float body = presence * smoothstep(-0.3, 1.0, n + (presence - 0.5) * 0.4);
+        return body * body * 0.55;
+    }
 };

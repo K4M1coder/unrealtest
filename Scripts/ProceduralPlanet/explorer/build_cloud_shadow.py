@@ -19,7 +19,8 @@ float bodies[2];
     float cover = k ? CoverHigh : CoverMiddle;
     float3 q = Noise.Carried(up * (k ? RadiusHigh : RadiusMiddle), k, BakeTime);
     float presence = cover > 0.001 ? Noise.Presence(q, k, cover) : 0.0;
-    bodies[k] = 0.2 * presence * presence;   // cirrus: a veil, its fibres are lost in the width of the sun
+    // What a point of the map can hold: its fibres are lost in the width of the sun, not in the volume that reads them too.
+    bodies[k] = k && presence > 0.0 ? Noise.Fibres(q, presence, HalfAngle * RadiusHigh / 512.0) : 0.0;
     if (k == 0)
     {
         // The cells of the sheet, down to what a point of the map can hold.

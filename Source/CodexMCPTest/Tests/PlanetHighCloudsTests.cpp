@@ -14,6 +14,10 @@ bool FPlanetCloudStoreysTest::RunTest(const FString&)
 		const FStoreys S = StoreysUnder(Space, 0.6, 1.75);
 		TestTrue(FString::Printf(TEXT("space at %.1f km: three storeys one over the other, all under it"), Space),
 			S.LowBase > 0.0 && S.LowBase < S.LowTop && S.LowTop < S.Middle && S.Middle < S.High && S.High < Space);
+		const FLayer L = LayerFor(S);
+		TestTrue(TEXT("and in the layer of the engine none touches another"),
+			L.Low > 0.1 && L.Low < L.Middle.X && L.Middle.X + L.Middle.Y < L.High.X && L.High.X + L.High.Y < 1.0 && L.Middle.Y > 0.05 && L.High.Y > 0.03);
+		TestTrue(TEXT("whose top is still under space"), S.LowBase + L.Height < 1.02 * Space);
 	}
 	const FStoreys Home = StoreysUnder(1.9, 0.6, 1.75);
 	TestTrue(TEXT("a gap to fly in between two storeys"), Home.Middle - Home.LowTop > 0.1 && Home.High - Home.Middle > 0.2);

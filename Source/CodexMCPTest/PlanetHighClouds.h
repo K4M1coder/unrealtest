@@ -16,6 +16,19 @@ namespace PlanetClouds
 	/** All of them lie under the place where space begins, so that one flies through each on the way up. */
 	CODEXMCPTEST_API FStoreys StoreysUnder(double SpaceStartKm, double BaseKm, double TopKm);
 
+	/** The layer the engine draws holds the three: where each stands in it, 0 its bottom, 1 its top (T287). */
+	struct FLayer
+	{
+		/** Thickness of the whole, km, and share of it that is the low clouds'. */
+		double Height = 1.0, Low = 1.0;
+		/** Bottom and thickness, as shares of the layer. */
+		FVector2D Middle = FVector2D::ZeroVector, High = FVector2D::ZeroVector;
+	};
+	CODEXMCPTEST_API FLayer LayerFor(const FStoreys& Storeys);
+	/** Around the viewer the clouds above have a body, farther on they are sheets; from high up, sheets alone. cm, and share. */
+	constexpr double VolumeReach = 1.5e6;
+	CODEXMCPTEST_API double VolumeShare(double EyeKm, const FStoreys& Storeys);
+
 	/** Share of the sky each sheet covers, 0 to 1. */
 	struct FSheets
 	{
@@ -51,6 +64,9 @@ private:
 	/** Draws the sheets as seen from the ground around Zenith, when what was drawn no longer serves. */
 	void Chart(const FVector& Zenith, const PlanetClouds::FSheets& Cover);
 
+	/** Tells the engine's cloud layer where the clouds above are. */
+	void Fill(const FVector& Zenith, double EyeKm);
+
 	PlanetClouds::FStoreys Storeys;
 	PlanetClouds::FSheets Now;
 	double SeaRadius = 1.0e7;
@@ -68,4 +84,8 @@ private:
 	PlanetClouds::FSheets Charted;
 	double ChartedAt = -1.0e9;
 	TWeakObjectPtr<class UDirectionalLightComponent> Sun;
+	TWeakObjectPtr<class UVolumetricCloudComponent> Layer;
+	/** Height last asked of the layer, km. */
+	double LayerKm = 0.0;
+	float Volume = 0.f;
 };

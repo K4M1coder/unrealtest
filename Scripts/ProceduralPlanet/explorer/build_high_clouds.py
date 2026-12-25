@@ -20,6 +20,9 @@ float3 look = Camera / max(dist, 1.0);
 float footprint = max(length(ddx(at)), length(ddy(at)));
 #define KEEP(cell) saturate(((cell) / max(footprint, 1.0) - 1.5) / 3.0)
 
+// Around the viewer the same clouds have a body (cloud_volume.hlsl).
+float far = lerp(1.0, smoothstep(0.75, 1.0, length(up - Viewer) * SheetRadius / Reach), Volume);
+if (far <= 0.0) return 0;
 float cover = lerp(CoverHere, CoverUsual, smoothstep(2.5e6, 6.0e6, length(up - Viewer) * SheetRadius));
 // Systems some forty kilometres wide, seen from space, broken into fields of a few kilometres, seen from the ground.
 float3 q = Noise.Carried(at, High, Time);
@@ -29,20 +32,7 @@ if (presence <= 0.001) return 0;
 float body = 0, shade = 0;
 if (High > 0.5)
 {
-    // Cirrus: fibres combed by the wind along D, bent by slow eddies.
-    const float3 D = normalize(float3(0.62, 0.35, 0.70));
-    float3 bend = float3(Noise.At(q / 9.0e5 + 3.1), Noise.At(q / 9.0e5 + 11.7), Noise.At(q / 9.0e5 + 23.9));
-    float3 c = q + bend * 2.4e5;
-    c -= D * dot(c, D) * 0.94;
-    float n = 0, amp = 0.9, cell = 1.1e5;
-    for (int i = 0; i < 6; ++i)
-    {
-        float keep = KEEP(cell);
-        if (keep > 0.0) n += amp * keep * Noise.At(c / cell + i * 7.3);
-        amp *= 0.74; cell *= 0.47;
-    }
-    body = presence * smoothstep(-0.3, 1.0, n + (presence - 0.5) * 0.4);
-    body *= body * 0.55;
+    body = Noise.Fibres(q, presence, max(footprint, 1.0));
 }
 else
 {
@@ -69,7 +59,7 @@ else
 float slant = max(abs(dot(look, WorldUp)), High > 0.5 ? 0.35 : 0.14);
 Alpha = 1.0 - exp(-body / slant);
 // Flying through: the sheet has a thickness, it does not cut the view like a pane of glass.
-Alpha *= smoothstep(6000.0, 60000.0, dist);
+Alpha *= smoothstep(6000.0, 60000.0, dist) * far;
 
 // Each light: what comes straight through the edges towards the eye, what the cloud scatters around.
 float3 sum = SkyLight * 1.1;
@@ -129,6 +119,7 @@ sources = {
     'SkyLight': node(material, unreal.MaterialExpressionSkyAtmosphereDistantLightScatteredLuminance, -1200, 1040),
     'High': scalar('High', 0.0, 1120), 'SheetRadius': scalar('SheetRadius', 1.015e7, 1200),
     'CoverHere': scalar('CoverHere', 0.4, 1280), 'CoverUsual': scalar('CoverUsual', 0.4, 1360), 'Viewer': viewer,
+    'Volume': scalar('Volume', 0.0, 1660), 'Reach': scalar('Reach', 1.5e6, 1740),
 }
 shader = custom(material, SHEET, list(sources), [('Alpha', unreal.CustomMaterialOutputType.CMOT_FLOAT1)], -600, 0)
 for pin, source in sources.items():

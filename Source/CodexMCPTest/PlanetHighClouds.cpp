@@ -1,6 +1,7 @@
 #include "PlanetHighClouds.h"
 
 #include "Components/DirectionalLightComponent.h"
+#include "Components/VolumetricCloudComponent.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "EngineUtils.h"
@@ -14,6 +15,8 @@ namespace
 	TAutoConsoleVariable<float> CVarHigh(TEXT("planet.CloudsHigh"), -1.f, TEXT("Share of the sky under the cirrus, 0 to 1; -1 follows the weather."));
 
 	TAutoConsoleVariable<int32> CVarShadow(TEXT("planet.CloudsShadow"), 1, TEXT("1: the middle and high clouds shade the ground."));
+
+	TAutoConsoleVariable<int32> CVarVolume(TEXT("planet.CloudsVolume"), 1, TEXT("1: around the viewer the middle and high clouds have a body; 0: flat sheets."));
 
 	/** Radius of the sphere in its own space, cm: the component is scaled to the planet. */
 	constexpr double MeshRadius = 1.0e5;
@@ -31,6 +34,26 @@ PlanetClouds::FStoreys PlanetClouds::StoreysUnder(double SpaceStartKm, double Ba
 	Out.LowTop = FMath::Min(TopKm, 0.7 * SpaceStartKm);
 	Out.LowBase = FMath::Min(BaseKm, 0.5 * Out.LowTop);
 	return Out;
+}
+
+PlanetClouds::FLayer PlanetClouds::LayerFor(const FStoreys& S)
+{
+	// A cell of the middle storey is a tenth as thick as the air under space is deep, the cirrus thinner; both around the height of
+	// their sheet, clear of the low clouds and of one another.
+	const double Room = S.Middle - S.LowTop, Gap = S.High - S.Middle;
+	const double MiddleBase = S.Middle - FMath::Min(0.4 * Room, 0.35), MiddleTop = S.Middle + FMath::Min(0.35 * Gap, 0.35);
+	const double Thin = FMath::Min(0.2 * Gap, 0.25), HighBase = S.High - Thin, HighTop = S.High + Thin;
+	FLayer Out;
+	Out.Height = HighTop + 0.02 * Gap - S.LowBase;
+	Out.Low = (S.LowTop - S.LowBase) / Out.Height;
+	Out.Middle = FVector2D(MiddleBase - S.LowBase, MiddleTop - MiddleBase) / Out.Height;
+	Out.High = FVector2D(HighBase - S.LowBase, HighTop - HighBase) / Out.Height;
+	return Out;
+}
+
+double PlanetClouds::VolumeShare(double EyeKm, const FStoreys& Storeys)
+{
+	return 1.0 - FMath::SmoothStep(1.6 * Storeys.High, 3.0 * Storeys.High, EyeKm);
 }
 
 PlanetClouds::FSheets PlanetClouds::SheetsFor(const PlanetWeather::FState& Weather)
@@ -87,7 +110,7 @@ void UPlanetHighClouds::Shade(float Share)
 
 void UPlanetHighClouds::Chart(const FVector& Zenith, const PlanetClouds::FSheets& Cover)
 {
-	if (!Shadow) return;
+	if (!Shadow && !Layer.IsValid()) return;
 	// The wind carries what was drawn; the weather and the way of the viewer do not wait.
 	const double Time = GetWorld()->GetTimeSeconds();
 	const double Half = 2.0e6 / SeaRadius;
@@ -105,8 +128,10 @@ void UPlanetHighClouds::Chart(const FVector& Zenith, const PlanetClouds::FSheets
 	Charted = Cover;
 	FVector East, North;
 	Anchor.FindBestAxisVectors(East, North);
-	for (UMaterialInstanceDynamic* Look : { Map.Get(), Shadow.Get() })
+	UMaterialInstanceDynamic* Body = Layer.IsValid() ? Cast<UMaterialInstanceDynamic>(Layer->GetMaterial()) : nullptr;
+	for (UMaterialInstanceDynamic* Look : { Map.Get(), Shadow.Get(), Body })
 	{
+		if (!Look) continue;
 		Look->SetVectorParameterValue(TEXT("Anchor"), FLinearColor(FVector3f(Anchor)));
 		Look->SetVectorParameterValue(TEXT("East"), FLinearColor(FVector3f(East)));
 		Look->SetVectorParameterValue(TEXT("North"), FLinearColor(FVector3f(North)));
@@ -118,6 +143,42 @@ void UPlanetHighClouds::Chart(const FVector& Zenith, const PlanetClouds::FSheets
 	Map->SetScalarParameterValue(TEXT("CoverMiddle"), Cover.Middle);
 	Map->SetScalarParameterValue(TEXT("CoverHigh"), Cover.High);
 	UKismetRenderingLibrary::DrawMaterialToRenderTarget(this, Drawn, Map);
+}
+
+void UPlanetHighClouds::Fill(const FVector& Zenith, double EyeKm)
+{
+	if (!Layer.IsValid())
+	{
+		for (TActorIterator<AVolumetricCloud> It(GetWorld()); It; ++It) Layer = It->FindComponentByClass<UVolumetricCloudComponent>();
+		ChartedAt = -1.0e9;
+	}
+	UMaterialInstanceDynamic* Body = Layer.IsValid() ? Cast<UMaterialInstanceDynamic>(Layer->GetMaterial()) : nullptr;
+	Volume = Body && bCast && CVarVolume.GetValueOnGameThread() != 0 ? float(PlanetClouds::VolumeShare(EyeKm, Storeys)) : 0.f;
+	for (UMaterialInstanceDynamic* Look : Looks)
+	{
+		Look->SetScalarParameterValue(TEXT("Volume"), Volume);
+		Look->SetScalarParameterValue(TEXT("Reach"), float(PlanetClouds::VolumeReach));
+	}
+	if (!Body) return;
+	const PlanetClouds::FLayer In = PlanetClouds::LayerFor(Storeys);
+	// Without them the layer is the low clouds' alone, as finely sampled as before.
+	const double Height = Volume > 0.f ? In.Height : Storeys.LowTop - Storeys.LowBase;
+	if (!FMath::IsNearlyEqual(Height, LayerKm))
+	{
+		LayerKm = Height;
+		Layer->SetLayerHeight(float(Height));
+		Body->SetScalarParameterValue(TEXT("LowStretch"), float(Height / (Storeys.LowTop - Storeys.LowBase)));
+		Body->SetVectorParameterValue(TEXT("Middle"), FLinearColor(float(In.Middle.X), float(In.Middle.Y), float(In.Middle.Y * In.Height * 1000.0)));
+		Body->SetVectorParameterValue(TEXT("High"), FLinearColor(float(In.High.X), float(In.High.Y), float(In.High.Y * In.Height * 1000.0)));
+		Body->SetScalarParameterValue(TEXT("Reach"), float(PlanetClouds::VolumeReach));
+	}
+	Body->SetScalarParameterValue(TEXT("Volume"), Volume);
+	if (Volume <= 0.f) return;
+	const FTransform& Planet = GetComponentTransform();
+	Body->SetDoubleVectorParameterValue(TEXT("Centre"), FVector4(Planet.GetLocation(), 0.0));
+	const TCHAR* Names[3] = { TEXT("AxisX"), TEXT("AxisY"), TEXT("AxisZ") };
+	for (int32 k = 0; k < 3; ++k) Body->SetVectorParameterValue(Names[k], FLinearColor(FVector3f(Planet.GetUnitAxis(EAxis::Type(k + 1)))));
+	Body->SetVectorParameterValue(TEXT("Viewer"), FLinearColor(FVector3f(Zenith)));
 }
 
 void UPlanetHighClouds::Lay()
@@ -182,6 +243,7 @@ void UPlanetHighClouds::Fit(double Radius, const PlanetClouds::FStoreys& InStore
 	Above = -1;
 	bCast = bShown;
 	ChartedAt = -1.0e9;
+	LayerKm = 0.0;
 	if (!bShown && Sun.IsValid()) Shade(0.f);
 	if (bShown && Sheets.Num() == 0) Lay();
 	for (int32 k = 0; k < Sheets.Num(); ++k)
@@ -218,7 +280,8 @@ void UPlanetHighClouds::Follow(const PlanetWeather::FState& Weather, const FVect
 	}
 	const float Share = bCast ? PlanetClouds::ShadowShare(Weather.Cloud, EyeKm) : 0.f;
 	Shade(Share);
-	if (Share > 0.f) Chart(Zenith, Cover);
+	Fill(Zenith, EyeKm);
+	if (Share > 0.f || Volume > 0.f) Chart(Zenith, Cover);
 	// Both have the same centre: the engine cannot tell which one is behind. Under all the other see-through things.
 	const int32 Over = EyeKm > 0.5 * (Storeys.Middle + Storeys.High);
 	if (Over != Above)
