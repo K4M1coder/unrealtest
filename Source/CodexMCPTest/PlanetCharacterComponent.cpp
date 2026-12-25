@@ -632,6 +632,7 @@ void UPlanetCharacterComponent::PoseSwimmer(float Dt)
 		// One frame behind the step below, which a lag like this does not show.
 		Layer->State = Action == EPlanetAction::Ragdoll ? PlanetSwim::FState() : Stroke;
 		Layer->Rider = RiderPose;
+		Layer->Upright = Upright;
 		if (Gear) Layer->Gear = Gear->Pose;
 	}
 	if (Action != EPlanetAction::Swim)
@@ -670,6 +671,16 @@ void UPlanetCharacterComponent::PoseRider(float Dt)
 		const FTransform Base(Character->GetBaseRotationOffset(), Character->GetBaseTranslationOffset(), Mesh->GetRelativeScale3D());
 		const FTransform Now = Glide.IsActive() ? Glide.At(Base) : Base;
 		Mesh->SetRelativeLocationAndRotation(Now.GetLocation(), Now.GetRotation());
+	}
+	if (Action == EPlanetAction::Climb || HoldWeight > 0.0)
+	{
+		const bool bClimbs = Action == EPlanetAction::Climb;
+		HoldWeight = Action == EPlanetAction::Ragdoll || bRiding ? 0.0 : FMath::FInterpConstantTo(HoldWeight, bClimbs ? 1.0 : 0.0, Dt, bClimbs ? 5.0 : 7.0);
+		if (bClimbs) Holds.Climb(*Character, WallNormal, Character->GetVelocity(), Dt, RiderPose);
+		else Holds.Leave();
+		RiderPose.Weight = FMath::SmoothStep(0.0, 1.0, HoldWeight);
+		RiderWeight = RiderGrip = 0.0;
+		return;
 	}
 	FVector Doorway;
 	if (StepTime < StepLength && Planet->FindSeat(StepAt.Get(), Doorway))
@@ -1014,8 +1025,42 @@ bool UPlanetCharacterComponent::TryWallBounce(const FPlanetIntent& In)
 	}
 	LastBounce = Now;
 	Move->Velocity = PlanetMoves::WallBounce(Move->Velocity, Hit.ImpactNormal);
-	Character->SetActorRotation(Move->Velocity.GetSafeNormal2D().Rotation());
+	BounceWay = Move->Velocity.GetSafeNormal2D();
 	return true;
+}
+
+void UPlanetCharacterComponent::TurnFromWall(float Dt)
+{
+	ACharacter* Character = GetCharacter();
+	UCharacterMovementComponent* Move = Character->GetCharacterMovement();
+	const FRotator Now = Character->GetActorRotation();
+	if (Action != EPlanetAction::None || !Move->IsFalling())
+	{
+		Upright = Action == EPlanetAction::None ? FMath::FInterpConstantTo(Upright, 0.0, double(Dt), 3.0) : 0.0;
+		if (!TurnedBy) return;
+		// Back to the view at the pace of a body, not in one frame.
+		const FRotator View(0.0, Character->GetControlRotation().Yaw, 0.0);
+		if (Action == EPlanetAction::None && TurnedBy->Key && FMath::Abs(FRotator::NormalizeAxis(View.Yaw - Now.Yaw)) > 5.0)
+		{
+			Move->bUseControllerDesiredRotation = Move->bOrientRotationToMovement = false;
+			Character->SetActorRotation(FMath::RInterpConstantTo(Now, View, Dt, 540.f));
+			return;
+		}
+		Move->bUseControllerDesiredRotation = TurnedBy->Key;
+		Move->bOrientRotationToMovement = TurnedBy->Value;
+		TurnedBy.Reset();
+		return;
+	}
+	if (!TurnedBy && GetWorld()->GetTimeSeconds() - LastBounce > 0.1)
+	{
+		Upright = 0.0;
+		return;
+	}
+	// The character turns to the view at every step: not until it has landed from the kick.
+	Upright = 1.0;
+	if (!TurnedBy) TurnedBy = { bool(Move->bUseControllerDesiredRotation), bool(Move->bOrientRotationToMovement) };
+	Move->bUseControllerDesiredRotation = Move->bOrientRotationToMovement = false;
+	Character->SetActorRotation(FMath::RInterpConstantTo(Now, BounceWay.Rotation(), Dt, 720.f));
 }
 
 bool UPlanetCharacterComponent::TryPass(const FPlanetIntent& In)
@@ -1125,12 +1170,12 @@ void UPlanetCharacterComponent::UpdateClimb(const FPlanetIntent& In, float Dt)
 	Character->ConsumeMovementInputVector();
 	Move->SetMovementMode(MOVE_Flying);
 	Move->BrakingDecelerationFlying = 0.f;
-	Move->Velocity = (Along * X + Right * Y).GetClampedToMaxSize(1.0) * 190.0 - WallNormal * FMath::Clamp(Gap * 6.0, -150.0, 250.0);
+	Move->Velocity = (Along * X + Right * Y).GetClampedToMaxSize(1.0) * FPlanetHolds::ClimbSpeed - WallNormal * FMath::Clamp(Gap * 6.0, -150.0, 250.0);
 	Character->SetActorRotation(FVector::VectorPlaneProject(-WallNormal, Up).Rotation());
 
 	if (UAnimInstance* Anim = Character->GetMesh()->GetAnimInstance())
 	{
-		if (ActionMontage) Anim->Montage_SetPlayRate(ActionMontage, (X != 0.0 || Y != 0.0) ? 1.f : 0.01f);
+		if (ActionMontage) Anim->Montage_SetPlayRate(ActionMontage, (X != 0.0 || Y != 0.0) ? 0.4f : 0.01f);
 	}
 	if (X < 0.0 && Move->CurrentFloor.bBlockingHit) Leave(FVector::ZeroVector);
 }
@@ -1704,6 +1749,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 				if (Action == EPlanetAction::None && In.bCrouchPressed) StartSlide();
 				if (Action == EPlanetAction::Slide) UpdateSlide(In, DeltaTime);
 				UpdateSwim(In, PC, DeltaTime);
+				TurnFromWall(DeltaTime);
 				if (!TryPass(In) && !TryWallBounce(In) && (Action == EPlanetAction::None || Action == EPlanetAction::Climb)) UpdateClimb(In, DeltaTime);
 			}
 		}

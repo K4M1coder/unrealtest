@@ -2,6 +2,7 @@
 #include "Misc/AutomationTest.h"
 #include "PlanetMoves.h"
 #include "PlanetPass.h"
+#include "PlanetHolds.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -40,6 +41,19 @@ bool FPlanetPassTest::RunTest(const FString&)
 	TestTrue(TEXT("nowhere to stand"), FPlanetPass::Choose(100.0, false, false, false) == EKind::None);
 	TestTrue(TEXT("a cliff is climbed"), FPlanetPass::Choose(400.0, false, false, true) == EKind::None);
 	TestTrue(TEXT("a runner sees it from further"), FPlanetPass::Reach(700.0) > FPlanetPass::Reach(0.0) + 200.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetHoldsTest, "CodexMCPTest.Moves.Holds", MoveTestFlags)
+bool FPlanetHoldsTest::RunTest(const FString&)
+{
+	TestEqual(TEXT("at rest nothing moves"), FPlanetHolds::Next({ 0.0, 0.0, 0.0, 0.0 }, 1), int32(INDEX_NONE));
+	TestEqual(TEXT("each pair in its turn"), FPlanetHolds::Next({ 15.0, 15.0, 15.0, 15.0 }, 1), 0);
+	TestEqual(TEXT("then the other"), FPlanetHolds::Next({ 15.0, 15.0, 15.0, 15.0 }, 0), 1);
+	TestEqual(TEXT("the stretched one first"), FPlanetHolds::Next({ 60.0, 10.0, 10.0, 10.0 }, 0), 0);
+	const FVector A(0, 0, 0), B(0, 0, 60), Out(1, 0, 0);
+	TestTrue(TEXT("leaves from one hold, ends on the other"), FPlanetHolds::Swing(A, B, Out, 0.0).Equals(A, 0.01) && FPlanetHolds::Swing(A, B, Out, 1.0).Equals(B, 0.01));
+	TestTrue(TEXT("off the rock on the way"), FPlanetHolds::Swing(A, B, Out, 0.5).X > 8.0);
 	return true;
 }
 

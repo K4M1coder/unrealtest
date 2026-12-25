@@ -9,6 +9,7 @@ void FPlanetSwimPoseProxy::PreUpdate(UAnimInstance* Instance, float DeltaSeconds
 	State = CastChecked<UPlanetSwimPose>(Instance)->State;
 	Rider = CastChecked<UPlanetSwimPose>(Instance)->Rider;
 	Gear = CastChecked<UPlanetSwimPose>(Instance)->Gear;
+	Upright = CastChecked<UPlanetSwimPose>(Instance)->Upright;
 }
 
 void FPlanetSwimPoseProxy::Ride(FPoseContext& Output) const
@@ -231,6 +232,11 @@ bool FPlanetSwimPoseProxy::Evaluate(FPoseContext& Output)
 {
 	// The blueprint graph first: it only hands over the pose of the character's own blueprint.
 	EvaluateAnimationNode(Output);
+	if (Upright > 0.01)
+	{
+		FTransform& Root = Output.Pose[FCompactPoseBoneIndex(0)];
+		Root.BlendWith(Output.Pose.GetRefPose(FCompactPoseBoneIndex(0)), float(Upright));
+	}
 	if (Rider.Weight > 0.01)
 	{
 		Ride(Output);

@@ -1,7 +1,8 @@
 """Every move on foot, filmed from the side on the planet of 100 km (C2 to C7): gaits, jump, slide, slide hop, low wall, ledge,
-climb, wall bounce. A picture each 0.12 s of the steps worth it, and speed, height, action at each.
+climb, wall bounce. A picture each 0.12 s of the steps worth it, and speed, height, action,
+heading of the capsule and of the hips at each.
 Run: sh Scripts/agent/moves_look.sh   -> Saved/moves_10000000.json, pictures in Saved/Screenshots."""
-import os, sys
+import math, os, sys
 import unreal
 sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
 import perf_common as C
@@ -57,10 +58,15 @@ def scenario():
     rows = C.results['rows'] = []
     base = [0.0]
 
+    def hips():
+        a, b = (pawn.mesh.get_socket_location('thigh_' + s) for s in 'lr')
+        return unreal.MathLibrary.normalize_axis(math.degrees(math.atan2(b.y - a.y, b.x - a.x)) - 90.0)
+
     def note(label):
         vel = pawn.get_velocity()
         rows.append([label, round((vel.x ** 2 + vel.y ** 2) ** 0.5), round(vel.z), round(planet.altitude_at(pawn.get_actor_location()) - base[0]),
-                     comp.get_editor_property('action').name, str(move.movement_mode).split('.')[-1].split(':')[0]])
+                     comp.get_editor_property('action').name, str(move.movement_mode).split('.')[-1].split(':')[0],
+                     round(pawn.get_actor_rotation().yaw), round(hips()), int(move.get_editor_property('use_controller_desired_rotation'))])
 
     def film(label, seconds, every=0.12):
         spent = 0.0
@@ -174,7 +180,33 @@ def scenario():
         pawn.jump()
         unreal.PlanetInput.simulate(V2(1, 0), True, False, False, False, False)
         push[0] = ahead; yield 0.5; push[0] = None
-        yield from film('climb', 6.0, 0.4)
+        yield from film('climb', 6.0, float(os.environ.get('EVERY', '0.4')))
+        yield from ready()
+        made.destroy_actor(); yield 1.5
+        yield from ready()
+    if 'cliff' in ONLY:
+        # The same climb on an uneven slab of the world's own cliffs, 7 m high.
+        made, ahead = wall(300.0, (1, 1, 7)); yield 0.2
+        part = made.get_component_by_class(unreal.StaticMeshComponent)
+        slab = unreal.load_asset(os.environ.get('SLAB', '/Game/Brushify/Materials/Landscape/ProceduralMeshes/Rocks/Slab_02/S_Cliff_Slab_02'))
+        box = slab.get_bounding_box()
+        size = 700.0 / (box.max.z - box.min.z)
+        part.set_static_mesh(slab)
+        made.set_actor_scale3d(V3(size, size, size))
+        middle, half = made.get_actor_bounds(False)
+        foot = pawn.get_actor_location() + ahead * (80.0 + abs(half.x * ahead.x) + abs(half.y * ahead.y)) + V3(0, 0, half.z - 120.0)
+        made.add_actor_world_offset(foot - middle, False, True)
+        C.results['slab_m'] = [round(half.x / 50, 1), round(half.y / 50, 1), round(half.z / 50, 1)]
+        yield 0.5
+        pawn.jump()
+        unreal.PlanetInput.simulate(V2(1, 0), True, False, False, False, False)
+        push[0] = ahead
+        for _ in range(240):
+            yield 0.0
+            if comp.get_editor_property('action').name == 'CLIMB':
+                break
+        push[0] = None
+        yield from film('cliff', 6.0, float(os.environ.get('EVERY', '0.4')))
         yield from ready()
         made.destroy_actor(); yield 1.5
         yield from ready()
@@ -188,7 +220,7 @@ def scenario():
             if (pawn.get_actor_location() - start).dot(ahead) > 120.0:
                 break
         unreal.PlanetInput.simulate(V2(1, 0), True, False, False, False, False)
-        yield from film('bounce', 0.84)
+        yield from film('bounce', 2.1)
         yield from ready()
         made.destroy_actor()
     C.save()

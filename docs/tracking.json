@@ -4918,6 +4918,21 @@
    "note": "",
    "updated": "2026-12-25",
    "rev": "0f7a94445894dd0f7edaf4a9d720afa824da9542"
+  },
+  {
+   "id": "T310",
+   "milestone": "M2",
+   "title": "Grimper prise après prise, et se retourner après l'appui sur un mur",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "C5",
+    "C7"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
   }
  ],
  "criteria": [

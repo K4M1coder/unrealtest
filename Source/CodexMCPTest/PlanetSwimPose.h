@@ -33,6 +33,7 @@ private:
 	PlanetSwim::FState State;
 	PlanetRider::FPose Rider;
 	PlanetGear::FPose Gear;
+	double Upright = 0.0;
 };
 
 /**
@@ -50,6 +51,8 @@ public:
 	PlanetSwim::FState State;
 	PlanetRider::FPose Rider;
 	PlanetGear::FPose Gear;
+	/** 1: the root back on the capsule. The character's blueprint lets the body trail behind it, a second late on a half turn in the air. */
+	double Upright = 0.0;
 
 protected:
 	virtual FAnimInstanceProxy* CreateAnimInstanceProxy() override { return new FPlanetSwimPoseProxy(this); }

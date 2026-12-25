@@ -12,6 +12,7 @@
 #include "PlanetRipples.h"
 #include "PlanetParting.h"
 #include "PlanetParachute.h"
+#include "PlanetHolds.h"
 #include "PlanetPass.h"
 #include "PlanetSwim.h"
 #include "PlanetCharacterComponent.generated.h"
@@ -296,8 +297,16 @@ private:
 	FVector StrokeHeading = FVector::ForwardVector;
 	bool bTilted = false;
 	double LastBounce = -10.0;
+	FVector BounceWay = FVector::ForwardVector;
+	/** How the character turned before the kick: to the view, to its way. */
+	TOptional<TPair<bool, bool>> TurnedBy;
+	void TurnFromWall(float Dt);
+	/** How much the body is kept on the capsule (UPlanetSwimPose::Upright). */
+	double Upright = 0.0;
 	double JumpHeld = 0.0;
 	FPlanetPass Pass;
+	FPlanetHolds Holds;
+	double HoldWeight = 0.0;
 	/** Starts getting over what is ahead, if it is of a size to be. */
 	bool TryPass(const FPlanetIntent& In);
 	float DefaultGravity = 1.f;

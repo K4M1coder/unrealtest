@@ -10,8 +10,10 @@ Se déplacer vite et sans rupture : courir, glisser, rebondir, grimper, nager, p
   corrige (60°/s) sans gagner de vitesse ; vitesse maximale 2200 cm/s ; fin sous 250 cm/s.
 - **Slide-hop** : sauter pendant la glissade conserve l'élan horizontal.
 - **Rebond mural** : en l'air, nouvel appui sur saut contre une paroi abordée à plus de 200 cm/s :
-  renvoi d'au moins 450 cm/s à l'opposé et de 520 cm/s vers le haut.
-- **Escalade** : saut maintenu contre une paroi de plus de 52° ; s'accroupir pour lâcher ; rétablissement au sommet.
+  renvoi d'au moins 450 cm/s à l'opposé et de 520 cm/s vers le haut. Le corps fait demi-tour en 0,25 s et garde ce cap jusqu'au sol,
+  puis revient vers la vue (540°/s).
+- **Escalade** : saut maintenu contre une paroi de plus de 52° ; s'accroupir pour lâcher ; rétablissement au sommet. 150 cm/s. Une main part avec le
+  pied opposé, vers la meilleure prise que des rayons trouvent ; les deux autres membres tiennent (`PlanetHolds`).
 - **Franchissement** (T309) : sauter devant un obstacle le franchit, quel qu'il soit (rocher, mur, tronc). De 50 à 130 cm et mince : haie, ou saut
   d'obstacle s'il n'y a pas de sol derrière. Épais : rétablissement jusqu'à 150 cm, traction jusqu'à 270 cm, s'il y a la place de tenir debout. Au-delà,
   escalade, qui se termine par la même traction ; saut tenu en l'air, une arête à portée se rattrape. En course, l'élan est gardé. La planète ne se
@@ -26,6 +28,8 @@ Se déplacer vite et sans rupture : courir, glisser, rebondir, grimper, nager, p
 - Étant donné une glissade en descente, quand le temps passe, alors la vitesse augmente.
 - Étant donné une glissade à plat avec une direction latérale, alors la vitesse est inchangée et le cap tourne.
 - Étant donné un muret de 1 m et du sol derrière, quand on saute devant, alors on passe par-dessus la main sur l'arête.
+- Étant donné une paroi irrégulière, quand on grimpe, alors chaque main et chaque pied touche la roche et n'y glisse pas.
+- Étant donné un appui sur un mur, alors les hanches sont à moins de 30° du nouveau cap jusqu'au sol.
 - Étant donné le haut d'un mur, quand on continue de grimper, alors on finit debout au sommet.
 - Étant donné un rebond, alors la vitesse s'éloigne de la paroi et monte.
 - Étant donné le joueur sans air, alors il remonte.
