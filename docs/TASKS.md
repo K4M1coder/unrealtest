@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**190 / 273 tâches vérifiées.**
+**192 / 273 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -12,7 +12,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
 | M2 | Déplacements (Apex, escalade, plongée) | 15 / 31 |
 | M3 | Véhicules, orbite et EVA | 9 / 13 |
-| M4 | Richesse des environnements | 50 / 68 |
+| M4 | Richesse des environnements | 52 / 68 |
 | M5 | Rendu photoréaliste | 9 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
@@ -187,16 +187,16 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T261 · Couleur de l'herbe au sol : verts naturels et variés, sans vert-jaune saturé ; bords de neige crédibles — A5, B2, B13
 - [x] T262 · Forêt de montagne enneigée à midi : ni neige brûlée ni ciel blanc ; nuages du désert sans trous noirs — A3, B2, B13
 - [x] T263 · Cheveux opaques devant toute surface transparente (poussière, neige soufflée, fumée), pas seulement sous la pluie — C14, G18
-- [~] T264 · Revue L5 : sous-bois sans neige assombri par T262, ciel de nuit trop bleu, manche détachée du bras à la nage, banc des véhicules — A2, A3, C16, D14 **[claude]**
-- [~] T265 · Les grands animaux contournent le joueur et la caméra au lieu de les traverser — G13, A7 **[claude]**
-- [ ] T266 · Sols et roches en photographies de matieres reelles a leur taille (bibliotheques CC0, Megascans locaux), relief compris : prairie, foret, sable, roche, neige — A1, A9
+- [x] T264 · Revue L5 : sous-bois sans neige assombri par T262, ciel de nuit trop bleu, manche détachée du bras à la nage, banc des véhicules — A2, A3, C16, D14
+- [x] T265 · Les grands animaux contournent le joueur et la caméra au lieu de les traverser — G13, A7
+- [~] T266 · Sols et roches en photographies de matieres reelles a leur taille (bibliotheques CC0, Megascans locaux), relief compris : prairie, foret, sable, roche, neige — A1, A9 **[claude]**
 - [ ] T267 · Seconde vague de textures : lunes, volcans, ecorces, rochers poses, vehicules et engins — A1, A9
-- [ ] T268 · Repere autour de l'astre vise, avec son nom — E19
+- [~] T268 · Repere autour de l'astre vise, avec son nom — E19 **[claude]**
 - [ ] T269 · Vue cockpit du vaisseau : camera du pilote, interieur modelise, bascule de vue — D16
 - [ ] T270 · Instruments du cockpit en hologramme 3D — E20
 - [ ] T271 · Commandes physiques du cockpit : manche, gaz, palonnier et boutons qui bougent et agissent — D16
-- [ ] T272 · Flocons de neige : derive du vent cumulee, sans trainee — A7, G10
-- [ ] T273 · Le bois ne fremit pas comme une feuille : troncs couches immobiles, ecorces sans ondulation — A7, B4
+- [~] T272 · Flocons de neige : derive du vent cumulee, sans trainee — A7, G10 **[claude]**
+- [~] T273 · Le bois ne fremit pas comme une feuille : troncs couches immobiles, ecorces sans ondulation — A7, B4 **[claude]**
 
 ## M5 — Rendu photoréaliste
 

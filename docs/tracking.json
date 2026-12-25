@@ -4187,7 +4187,7 @@
    "id": "T264",
    "milestone": "M4",
    "title": "Revue L5 : sous-bois sans neige assombri par T262, ciel de nuit trop bleu, manche détachée du bras à la nage, banc des véhicules",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A2",
@@ -4196,31 +4196,33 @@
     "D14"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T264.md : savane et foret a -10 et -35 degres, 169 essais sur 169",
    "note": "",
-   "updated": "2026-12-24"
+   "updated": "2026-12-25",
+   "rev": "59a4ece668b8b6d5ee36dabbab036f07fbd30f72"
   },
   {
    "id": "T265",
    "milestone": "M4",
    "title": "Les grands animaux contournent le joueur et la caméra au lieu de les traverser",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "G13",
     "A7"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T265.md : essai GoesRoundThePlayer et vues de savane, 169 essais sur 169",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "59a4ece668b8b6d5ee36dabbab036f07fbd30f72"
   },
   {
    "id": "T266",
    "milestone": "M4",
    "title": "Sols et roches en photographies de matieres reelles a leur taille (bibliotheques CC0, Megascans locaux), relief compris : prairie, foret, sable, roche, neige",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "A1",
     "A9"
@@ -4249,8 +4251,8 @@
    "id": "T268",
    "milestone": "M4",
    "title": "Repere autour de l'astre vise, avec son nom",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "E19"
    ],
@@ -4305,8 +4307,8 @@
    "id": "T272",
    "milestone": "M4",
    "title": "Flocons de neige : derive du vent cumulee, sans trainee",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "A7",
     "G10"
@@ -4320,8 +4322,8 @@
    "id": "T273",
    "milestone": "M4",
    "title": "Le bois ne fremit pas comme une feuille : troncs couches immobiles, ecorces sans ondulation",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "A7",
     "B4"
