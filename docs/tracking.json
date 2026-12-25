@@ -4871,7 +4871,7 @@
    "id": "T307",
    "milestone": "M6",
    "title": "Forêt : feuilles pleines au loin, seulement au cœur des bois, pour tenir 60 images par seconde en « Équilibré »",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "E2",
@@ -4879,9 +4879,10 @@
     "A7"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T307.md : tropicale 19,7 -> 17,0 ms, montagne 17,6 -> 17,1 ms, image identique a 45 et 90 m ; 208 essais",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "8dd79c017c1af53082e89ee27ce565062ed8c363"
   }
  ],
  "criteria": [

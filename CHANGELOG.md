@@ -4,6 +4,8 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 
 ## [Non publié]
 
+## [0.3.0] - 2026-12-25
+
 ### Ajouté
 - Un parachute (E, Y à la manette) que l'on ouvre et range à volonté, même en pleine chute : voile qui se gonfle, plané, virages, arrondi avant le sol.
 - Le vent souffle en rafales ; des orages passent, avec éclairs, tonnerre en retard et foudre qui frappe les grands arbres. Trois éclats par seconde au plus ; `planet.Flashes 0` les supprime.
@@ -46,6 +48,35 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 - Près du sol, l'avion indique la longueur de piste dégagée devant lui et celle qu'il lui faut.
 - Nage : les épaules et les hanches roulent avec les bras, la tête suit le regard et les jambes traînent dans les
   virages ; les jambes ne pendent plus à la verticale sous le corps.
+- Nage : plongée tête la première, inclinaison dans les virages et sur la houle, cadence selon la vitesse.
+- Menu de lancement : graine de la planète, rappel des touches, disposition du clavier ; F10 le rouvre.
+- Traînée de feu à l’entrée dans l’atmosphère, selon la vitesse et la densité de l’air ; la caméra ne perd plus
+  le personnage pendant une chute rapide.
+- Météo en jeu : ciel couvert, pluie, neige et brouillard selon le climat ; `planet.Weather` pour forcer un temps.
+- Quinze biomes avec climat, teinte de sol et végétation ; volcans, fosses marines, marais.
+- Scénarios clavier et souris rejouables à pas fixe.
+- Particules en suspension : pollen, feuilles, neige.
+- Sons par biome : oiseaux en forêt et en prairie (ils se taisent par grand vent), insectes en prairie et au désert.
+- Herbe rase par plaques : pas plus haute que la chaussure, avec transition vers les hautes herbes.
+- Les ombres du feuillage ne sont plus redessinées à chaque image (ombres : 2,19 à 1,63 ms).
+- Rivières : chenaux sinueux creusés dans les basses terres, à 2,5 m sous le niveau de la mer (nage,
+  courants et bateau comme en mer).
+- Ambiance sonore synthétisée, sans fichier audio : vent (renforcé par la vitesse), ressac près de l’eau,
+  grondement sous l’eau, silence dans le vide.
+- Variable de console `planet.HairSimulation` : 0 fige les cheveux (1,4 ms de moins par image).
+- Mer transparente (Single Layer Water) : fond visible, trouble près du rivage, dans les forts courants et
+  autour de ce qui la traverse.
+- Courants marins en tourbillons : écume emportée, dérive du bateau et du nageur.
+- Herbe au loin : cinquième strate de touffes larges jusqu’à 150 m (120 m quand le gouverneur réduit), puis
+  la couleur du terrain. Plus d’herbe sur les sols peints en neige.
+- Tapis d’herbe dense autour du joueur (quatrième strate, environ 8 touffes par m², 36 000 au point de départ).
+- Cheveux longs simulés (inertie, collisions avec le corps, vent, flottement sous l’eau).
+- Un seul vent pour la mer, les cheveux et la végétation : rafales en fronts, flexion selon la hauteur,
+  feuilles frémissantes, plantes écartées par le joueur et les véhicules (`build_wind.py`).
+- Profilage par Unreal Insights (`Scripts/agent/insights.ps1`) et CSV (`perf.py`).
+- Empreintes de pas et traces de pneus dans la neige et le sable (décalques, 192 au plus).
+- Conducteur assis et visible dans les voitures (pose générée) ; un pied dépasse sous le buggy.
+- Océan à houle géométrique, écume irrégulière et moutons par vent fort ; bateau et nageur suivent les vagues.
 
 ### Changé
 - Forêts denses plus fluides : jusqu'à 2,7 ms de moins par image sous les arbres.
@@ -112,50 +143,15 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 - Le matériau de l’océan ne compilait plus après redémarrage (nœuds de sortie en double) : la mer était grise
   et opaque. `start_editor.sh` signale désormais tout matériau du projet qui ne compile pas.
 - Sous l’eau, les jupes de mer ne forment plus de murs.
-
 - Texture du sol étirée : répétition ramenée à 1,5 m, la grande copie réservée au lointain ; la prairie n’est
   plus délavée par un reste de neige.
+- Neige constellée de taches sombres.
+- Rochers affichés avec le matériau gris par défaut en jeu.
+- Motif d’écume en damier près des rivages.
 
 ### Supprimé
 - Personnages Mover (et ragdoll Mover), leurs modes de déplacement, les niveaux RagdollLevel et NPCLevel, deux
   notifications d’animation et la zone zéro-G de démonstration, anciennes sauvegardes du prototype.
-
-### Ajouté
-- Nage : plongée tête la première, inclinaison dans les virages et sur la houle, cadence selon la vitesse.
-- Menu de lancement : graine de la planète, rappel des touches, disposition du clavier ; F10 le rouvre.
-- Traînée de feu à l’entrée dans l’atmosphère, selon la vitesse et la densité de l’air ; la caméra ne perd plus
-  le personnage pendant une chute rapide.
-- Météo en jeu : ciel couvert, pluie, neige et brouillard selon le climat ; `planet.Weather` pour forcer un temps.
-- Quinze biomes avec climat, teinte de sol et végétation ; volcans, fosses marines, marais.
-- Table de la faune (règles seules, rien de visible en jeu).
-- Scénarios clavier et souris rejouables à pas fixe.
-- Particules en suspension : pollen, feuilles, neige.
-- Sons par biome : oiseaux en forêt et en prairie (ils se taisent par grand vent), insectes en prairie et au désert.
-- Herbe rase par plaques : pas plus haute que la chaussure, avec transition vers les hautes herbes.
-- Les ombres du feuillage ne sont plus redessinées à chaque image (ombres : 2,19 à 1,63 ms).
-- Rivières : chenaux sinueux creusés dans les basses terres, à 2,5 m sous le niveau de la mer (nage,
-  courants et bateau comme en mer). Elles ne coulent pas depuis les hauteurs.
-- Ambiance sonore synthétisée, sans fichier audio : vent (renforcé par la vitesse), ressac près de l’eau,
-  grondement sous l’eau, silence dans le vide.
-- Variable de console `planet.HairSimulation` : 0 fige les cheveux (1,4 ms de moins par image).
-- Mer transparente (Single Layer Water) : fond visible, trouble près du rivage, dans les forts courants et
-  autour de ce qui la traverse.
-- Courants marins en tourbillons : écume emportée, dérive du bateau et du nageur.
-- Herbe au loin : cinquième strate de touffes larges jusqu’à 150 m (120 m quand le gouverneur réduit), puis
-  la couleur du terrain. Plus d’herbe sur les sols peints en neige.
-- Tapis d’herbe dense autour du joueur (quatrième strate, environ 8 touffes par m², 36 000 au point de départ).
-- Cheveux longs simulés (inertie, collisions avec le corps, vent, flottement sous l’eau).
-- Un seul vent pour la mer, les cheveux et la végétation : rafales en fronts, flexion selon la hauteur,
-  feuilles frémissantes, plantes écartées par le joueur et les véhicules (`build_wind.py`).
-- Profilage par Unreal Insights (`Scripts/agent/insights.ps1`) et CSV (`perf.py`).
-- Empreintes de pas et traces de pneus dans la neige et le sable (décalques, 192 au plus).
-- Conducteur assis et visible dans les voitures (pose générée) ; un pied dépasse sous le buggy.
-- Océan à houle géométrique, écume irrégulière et moutons par vent fort ; bateau et nageur suivent les vagues.
-
-### Corrigé
-- Neige constellée de taches sombres.
-- Rochers affichés avec le matériau gris par défaut en jeu.
-- Motif d’écume en damier près des rivages.
 
 ## [0.2.0] - 2026-12-12
 
