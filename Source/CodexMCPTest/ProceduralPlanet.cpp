@@ -386,7 +386,7 @@ namespace
 			}
 			// The sea is see-through: its skirts only cover the gap between two levels of detail (the sag of
 			// one quad) plus the swell, or they show as walls from below.
-			BuildGrid(Data->Water, WaterQuads, FMath::Square(Size / WaterQuads) / (8.0 * Shape.Radius) + PlanetWaves::MaxHeight, Size / WaterQuads, Data->Center,
+			BuildGrid(Data->Water, WaterQuads, FMath::Square(Size / WaterQuads) / (8.0 * Shape.Radius) + PlanetWaves::Gap(2.0 * Size / WaterQuads), Size / WaterQuads, Data->Center,
 				[&](int32 i, int32 j, FVector& P, FVector& Nm, FLinearColor& C, FLinearColor& Tint)
 				{
 					const FVector Dir = KeyDir(Key, double(i) / WaterQuads, double(j) / WaterQuads);
@@ -1985,6 +1985,8 @@ void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const TShar
 		Chunk.RollerPeriod = Data.SurfPeriod;
 		Mesh->SetCustomPrimitiveDataFloat(8, Data.SurfPeriod);
 		Mesh->SetMaterial(1, OceanMaterial);
+		// The swell lifts the vertices out of the bounds of a small square: it was gone from the bottom of the view on a high crest.
+		Mesh->SetBoundsScale(1.f + float(PlanetWaves::MaxHeight / FMath::Max(16.0 * FVector::Dist(Data.Water.Vertices[0], Data.Water.Vertices[1]), 1500.0)));
 		const FPlanetSection& Skirt = Data.WaterSkirt;
 		Mesh->CreateMeshSection_LinearColor(2, Skirt.Vertices, Skirt.Triangles, Skirt.Normals,
 			Skirt.TintRG, Skirt.TintB, Skirt.Surf, Skirt.Crest, Skirt.Colors, TArray<FProcMeshTangent>(), false, false);

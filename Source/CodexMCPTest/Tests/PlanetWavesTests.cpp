@@ -2,6 +2,7 @@
 #include "PlanetWaves.h"
 #include "PlanetShape.h"
 #include "PlanetDetail.h"
+#include "PlanetGiants.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -209,6 +210,128 @@ bool FPlanetSurfTest::RunTest(const FString&)
 	// Crests run to the shore: phase falls as the depth falls (it grows with depth) at a fixed time.
 	TestTrue(TEXT("phase grows with depth"), Phase(300.0, 0.05, 5.0, 0.0) > Phase(100.0, 0.05, 5.0, 0.0));
 	TestTrue(TEXT("and the crests move shoreward in time"), Phase(200.0, 0.05, 5.0, 1.0) > Phase(200.0, 0.05, 5.0, 0.0));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetOpenSeaTest, "CodexMCPTest.Waves.OpenSea",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetOpenSeaTest::RunTest(const FString&)
+{
+	using namespace PlanetWaves;
+	// JONSWAP over 300 km of water: about 3 m by a wind of 10 m/s, 7 m by one of 25.
+	const double Coast = Significant(0.45, 1.0), Open = Significant(1.0, 1.0), Storm = Significant(1.0, 1.75);
+	AddInfo(FString::Printf(TEXT("significant height: coast %.0f cm, open sea %.0f, storm %.0f"), Coast, Open, Storm));
+	TestTrue(TEXT("the open sea is more than twice as high as the coast"), Open > 2.0 * Coast);
+	TestTrue(TEXT("some 3 to 4 metres in ordinary weather"), Open > 300.0 && Open < 420.0);
+	TestTrue(TEXT("and 8 to 11 in the worst storm"), Storm > 800.0 && Storm < 1150.0);
+	// What floats sees the height that was announced, and never more than the bound even then.
+	double Sum = 0.0, Most = 0.0;
+	SetSeaState(2.0);
+	for (int32 i = 0; i < 6000; ++i) Most = FMath::Max(Most, FMath::Abs(Height(FVector(10000000.0, i * 3711.0, i * 1977.0), i * 0.37, 6000.0)));
+	SetSeaState(1.0);
+	for (int32 i = 0; i < 6000; ++i) Sum += FMath::Square(Height(FVector(10000000.0, i * 3711.0, i * 1977.0), i * 0.37, 6000.0));
+	TestTrue(TEXT("the sea that floats is the sea announced"), FMath::Abs(4.0 * FMath::Sqrt(Sum / 6000.0) / Open - 1.0) < 0.15);
+	TestTrue(TEXT("bounded in the worst storm"), Most <= MaxHeight && Most > 800.0);
+	// Between two squares the skirt hides the seam, without hanging as a wall under a fine mesh.
+	TestTrue(TEXT("a fine mesh needs little"), Gap(200.0) < 60.0 && Gap(200.0) > 3.0);
+	TestTrue(TEXT("a coarser one more, never beyond the waves"), Gap(1000.0) > Gap(200.0) && Gap(1.0e6) <= MaxHeight);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetGiantsTest, "CodexMCPTest.Waves.Giants",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetGiantsTest::RunTest(const FString&)
+{
+	using namespace PlanetGiants;
+	double Mountains = 0, Depth = 0;
+	PlanetDetail::ReliefFromRadius(1.0e7, Mountains, Depth);
+	FPlanetShape Shape;
+	Shape.Init(1337, 1.0e7, Mountains, Depth);
+	double Calm = 0.0, Dangerous = 0.0, AgainstMost = 0.0, ReliefMost = 0.0;
+	int32 CalmCount = 0, DangerousCount = 0, Near = 0;
+	int32 Came[2] = { 0, 0 }, Asked[2] = { 0, 0 };
+	for (int32 i = 0; i < 3000; ++i)
+	{
+		const double Z = 1.0 - 2.0 * (i + 0.5) / 3000.0, R = FMath::Sqrt(1.0 - Z * Z), A = i * 2.399963;
+		const FVector Dir(R * FMath::Cos(A), R * FMath::Sin(A), Z);
+		const FDanger D = DangerAt(Shape, Dir);
+		if (Shape.Height(Dir) > -200.0 && D.Sum() > 0.15) ++Near;
+		if (D.Open < 0.5) continue;
+		AgainstMost = FMath::Max(AgainstMost, D.Against), ReliefMost = FMath::Max(ReliefMost, D.Relief);
+		const bool bHot = D.Sum() > 0.45;
+		(bHot ? Dangerous : Calm) += D.Sum();
+		++(bHot ? DangerousCount : CalmCount);
+		const FPlan Plan = PlanFor(Shape, Dir, i, 1.0), Again = PlanFor(Shape, Dir, i, 1.0);
+		TestTrue(TEXT("the same seed, place and hour bring the same wave"), Plan.Height == Again.Height && Plan.Dir == Again.Dir);
+		++Asked[bHot];
+		if (!Plan.IsSet()) continue;
+		++Came[bHot];
+		TestTrue(TEXT("at least twice the sea around it"), Plan.Height >= 1.99 * FMath::Min(1300.0, PlanetWaves::Significant(Shape.Exposure(Plan.Dir), 1.0)));
+		TestTrue(TEXT("and near enough to be seen"), FVector::Dist(Plan.Dir, Dir) * Shape.Radius < 90000.0);
+	}
+	AddInfo(FString::Printf(TEXT("open sea: %d places calm (danger %.2f), %d dangerous (%.2f); waves %d of %d and %d of %d; current %.2f, relief %.2f"),
+		CalmCount, Calm / FMath::Max(1, CalmCount), DangerousCount, Dangerous / FMath::Max(1, DangerousCount), Came[0], Asked[0], Came[1], Asked[1], AgainstMost, ReliefMost));
+	TestEqual(TEXT("no danger by the shore"), Near, 0);
+	TestTrue(TEXT("currents and relief both make dangerous seas"), AgainstMost > 0.6 && ReliefMost > 0.6 && DangerousCount > 20);
+	TestTrue(TEXT("where giants come much more often"), Came[1] * FMath::Max(1, Asked[0]) > 3 * Came[0] * Asked[1]);
+	TestTrue(TEXT("and in a storm more still"), Chance(0.3, 1.75) > 2.0 * Chance(0.3, 1.0));
+
+	FPlan Plan;
+	Plan.Dir = FVector(0.3, 0.5, 0.8).GetSafeNormal(), Plan.Way = WayAt(Plan.Dir);
+	Plan.Peak = 100.0, Plan.Height = 1500.0, Plan.Length = 16500.0, Plan.Half = 18000.0, Plan.bRolls = true;
+	TestEqual(TEXT("nothing before its time"), At(Plan, 1.0e7, 100.0 - Reach).Amp, 0.0);
+	const FWave Top = At(Plan, 1.0e7, 100.0), Later = At(Plan, 1.0e7, 101.0);
+	double High = -1.0e9, Low = 1.0e9, Last = 0.0;
+	for (double X = -20000.0; X <= 20000.0; X += 50.0)
+	{
+		const double H = Lift(Top, Top.At + Top.Way * X);
+		High = FMath::Max(High, H), Low = FMath::Min(Low, H);
+		if (X > -20000.0 && !TestTrue(TEXT("no step in the surface"), FMath::Abs(H - Last) < 60.0)) break;
+		Last = H;
+	}
+	TestTrue(TEXT("crest to hollow, the height announced"), FMath::Abs(High - Low - 1500.0) < 30.0);
+	TestTrue(TEXT("it runs along its way, at the speed of its length"), FMath::Abs(((Later.At - Top.At) | Top.Way) / Speed(Plan.Length) - 1.0) < 0.02);
+	double Before = 0.0;
+	for (double T = 100.0 - Reach; T <= 100.0; T += 0.25)
+	{
+		const double Amp = At(Plan, 1.0e7, T).Amp;
+		if (!TestTrue(TEXT("it rises without a jump"), Amp >= Before - 1.0e-6 && Amp - Before < 60.0)) break;
+		Before = Amp;
+	}
+	TestTrue(TEXT("its lip leaves the crest before the top and has landed after"), At(Plan, 1.0e7, 96.0).Age < 0.0 && At(Plan, 1.0e7, 98.5).Age > 0.0 && At(Plan, 1.0e7, 98.5).Age < 1.0 && At(Plan, 1.0e7, 102.0).Age > 1.0);
+	PlanetWaves::SetGiant(Top);
+	const double With = PlanetWaves::Height(Top.At, 5.0, 6000.0), Without = PlanetWaves::Swell(Top.At, 5.0, 6000.0);
+	PlanetWaves::SetGiant(FWave());
+	TestTrue(TEXT("what floats is lifted by it"), FMath::Abs(With - Without - Top.Amp) < 1.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetRideTest, "CodexMCPTest.Waves.Ride", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+bool FPlanetRideTest::RunTest(const FString&)
+{
+	// A boat over a sea of ten metres from trough to crest every ten seconds: the spring alone, then with the rise of the water.
+	for (const double Dt : { 1.0 / 30.0, 1.0 / 90.0 })
+	{
+		double Worst[2] = { 0.0, 0.0 };
+		for (int32 With = 0; With < 2; ++With)
+		{
+			PlanetWaves::FRide Ride;
+			double At = 0.0, Speed = 0.0;
+			for (double T = 0.0; T < 40.0; T += Dt)
+			{
+				const double Sea = 500.0 * FMath::Sin(UE_DOUBLE_TWO_PI * T / 10.0);
+				const double Rise = Ride.Step(Sea, Dt);
+				Speed = FMath::FInterpTo(Speed, (Sea - At) * 3.0 + (With ? Rise : 0.0), Dt, 6.0);
+				At += Speed * Dt;
+				if (T > 10.0) Worst[With] = FMath::Max(Worst[With], FMath::Abs(Sea - At));
+			}
+		}
+		AddInfo(FString::Printf(TEXT("behind the water: %.0f cm with a spring, %.0f cm carried"), Worst[0], Worst[1]));
+		TestTrue(TEXT("carried, the hull stays with the water"), Worst[1] < 35.0 && Worst[1] < 0.35 * Worst[0]);
+	}
+	PlanetWaves::FRide Ride;
+	Ride.Step(0.0, 0.02);
+	TestTrue(TEXT("set down elsewhere, no jolt"), FMath::Abs(Ride.Step(900.0, 0.02)) < 1.0);
 	return true;
 }
 

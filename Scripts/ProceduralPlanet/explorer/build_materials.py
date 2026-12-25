@@ -228,30 +228,36 @@ slope -= up * dot(slope, up);
 NormalOut = normalize(up - slope);
 
 // The geometric swell (same table as PlanetWaves.cpp) tilts the normal too.
-float3 swellDirs[5] = { float3(0.82,0.33,0.47), float3(-0.41,0.79,0.45), float3(0.21,-0.55,0.81), float3(-0.76,-0.28,-0.59), float3(0.62,-0.35,0.70) };
-float lengths[5] = { 5200.0, 3100.0, 1900.0, 1100.0, 15000.0 };
-float amps[5] = { 38.0, 22.0, 12.0, 7.0, 24.0 };
+float3 swellDirs[4] = { float3(0.82,0.33,0.47), float3(-0.41,0.79,0.45), float3(0.21,-0.55,0.81), float3(-0.76,-0.28,-0.59) };
+float lengths[4] = { 5200.0, 3100.0, 1900.0, 1100.0 };
+float amps[4] = { 38.0, 22.0, 12.0, 7.0 };
 // How open the sea is here (vertex alpha, PlanetShape::Exposure): the short waves keep 0.35 of their height in sheltered
-// water, the long one only comes with the open sea (PlanetWaves::ExposureScale and LongShare).
+// water, the long ones only come with the open sea (PlanetWaves::ExposureScale and LongShare).
 float openness = saturate(Exposure);
-float swellScale = 0.35 + 0.65 * openness;
+float swellScale = 0.35 + 0.65 * saturate(1.3 * openness);
 float longShare = saturate(2.0 * openness - 1.0);
 float depth = saturate(Depth);
 float gain = SeaState * (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(depth * 1500.0 / 400.0);
 float height = 0;
 float3 tilt = 0;
-for (int j = 0; j < 5; ++j)
+for (int j = 0; j < 4; ++j)
 {
     float k = 6.28318530718 / lengths[j];
     float along = dot(Q, swellDirs[j]);
     float phase = along * k + t * sqrt(980.0 * k) + j * 1.7;
     float keep = KEPT(along, lengths[j]) * SEEN(lengths[j]);
-    float amp = amps[j] * (j < 4 ? swellScale : longShare);
+    float amp = amps[j] * swellScale;
     float steep = amp * gain * k;
     height += amp * gain * sin(phase);
     tilt += swellDirs[j] * (steep * cos(phase) * keep);
     lost += 0.5 * steep * steep * (1.0 - keep * keep);
 }
+@LONG@FLong Long;
+float longGain = longShare * SeaState * SeaState * (1.0 + 0.3 * (0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17))) * depth * depth;
+Long.Read(Q, t, longGain, dist);
+FGiant Giant;
+Giant.Read(P, GiantAt, GiantWay, GiantLook, 0.0, saturate(4.0 * longShare) * depth * depth);
+lost += Long.Lost;
 
 // Rollers on the shores (same function as PlanetSurf in PlanetWaves.cpp): crests parallel to the isobaths, running to the shore,
 // sized by the fetch (third texture coordinate), shaped by the slope of the bed and broken where the depth no longer holds them.
@@ -285,7 +291,11 @@ float bedTan = clamp(length(bedSlope), 0.4 * SurfSlope, 2.5 * SurfSlope);
 float3 bedDown = -normalize(bedSlope + 0.000001) * bedTan;
 float surfFoam = 0;
 float3 seaTilt = tilt;
-float swell = height;   // the open sea alone: the rollers have a foam of their own
+float swell = height;   // the short waves alone: the rollers and the giants have a foam of their own
+// The crests of the long waves break in a storm, and in streaks down the back.
+float longCaps = saturate((Long.High / max(210.0 * longGain, 1.0) - 0.45) * 2.2) * saturate((SeaState * SeaState - 1.15) * 0.8) * longShare;
+height += Long.High + Giant.High;
+tilt += Long.Tilt + Giant.Tilt;
 if (bedTan > 0.002 && SurfHs > 0.0)
 {
     float depthCm = depth * 1500.0, unused;
@@ -390,6 +400,8 @@ float torn = 0.5 + (web - 0.5) / sqrt(blend * blend + (1.0 - blend) * (1.0 - ble
 float churned = smoothstep(1.0 - WakeFoam, 1.35 - WakeFoam, torn) * saturate(WakeFoam * 3.0) * 0.92;
 foam = max(foam, lerp(churned, WakeFoam * WakeFoam * 0.8, saturate((dist - 4000.0) / 9000.0)));
 foam = max(foam, froth * saturate(1.0 - dist / 40000.0));
+float white = max(longCaps * 0.85, Giant.Foam);
+foam = max(foam, lerp(smoothstep(1.0 - white, 1.45 - white, torn) * saturate(white * 3.0) * 0.92, white * white * 0.8, saturate((dist - 8000.0) / 20000.0)) * saturate(1.0 - dist / 300000.0));
 foam = max(foam, RingFoam * saturate(0.55 + breakup));
 // Streaks of foam where the current runs fast.
 foam = max(foam, saturate((speed - 0.55) * 2.0) * saturate(breakup * 1.3 - 0.25) * saturate(1.0 - dist / 30000.0));
@@ -432,18 +444,22 @@ return float3(0.75, 0.78, 0.80);
 
 SWELL = r'''
 float3 up = normalize(P);
-float3 dirs[5] = { float3(0.82,0.33,0.47), float3(-0.41,0.79,0.45), float3(0.21,-0.55,0.81), float3(-0.76,-0.28,-0.59), float3(0.62,-0.35,0.70) };
-float lengths[5] = { 5200.0, 3100.0, 1900.0, 1100.0, 15000.0 };
-float amps[5] = { 38.0, 22.0, 12.0, 7.0, 24.0 };
+float3 dirs[4] = { float3(0.82,0.33,0.47), float3(-0.41,0.79,0.45), float3(0.21,-0.55,0.81), float3(-0.76,-0.28,-0.59) };
+float lengths[4] = { 5200.0, 3100.0, 1900.0, 1100.0 };
+float amps[4] = { 38.0, 22.0, 12.0, 7.0 };
+float dist = length(Camera);
+// A wave goes flat before the mesh becomes too coarse to carry it (a vertex every fortieth of the distance): else it is a noise of facets.
+#define KEPT(along, len) 1.0
+#define SEEN(len) saturate((16.0 - dist / (len)) / 12.0)
 float t = Time;
 float height = 0;
 float openness = saturate(Exposure);
-float swellScale = 0.35 + 0.65 * openness;
+float swellScale = 0.35 + 0.65 * saturate(1.3 * openness);
 float longShare = saturate(2.0 * openness - 1.0);
-@BEND@for (int i = 0; i < 5; ++i)
+@BEND@for (int i = 0; i < 4; ++i)
 {
     float k = 6.28318530718 / lengths[i];
-    height += amps[i] * (i < 4 ? swellScale : longShare) * sin(dot(Q, dirs[i]) * k + t * sqrt(980.0 * k) + i * 1.7);
+    height += amps[i] * swellScale * SEEN(lengths[i]) * sin(dot(Q, dirs[i]) * k + t * sqrt(980.0 * k) + i * 1.7);
 }
 
 // Rollers on the shores (same function as PlanetSurf in PlanetWaves.cpp): crests parallel to the isobaths, running to the shore,
@@ -471,6 +487,14 @@ struct FSurf
 };
 FSurf Surf;
 height *= SeaState * (1.0 + 0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17)) * saturate(saturate(Depth) * 1500.0 / 400.0);
+@LONG@FLong Long;
+float deepShare = saturate(Depth) * saturate(Depth);
+Long.Read(Q, t, longShare * SeaState * SeaState * (1.0 + 0.3 * (0.35 * sin(t * 0.061) + 0.15 * sin(t * 0.17))) * deepShare, dist);
+FGiant Giant;
+Giant.Read(P, GiantAt, GiantWay, GiantLook, 1.0, saturate(4.0 * longShare) * deepShare);
+height += Long.High + Giant.High;
+#undef KEPT
+#undef SEEN
 float3 bedSlope = float3(UV0.x, UV0.y, UV1.x);
 float surfFoam;
 float roller = Surf.Height(saturate(Depth) * 1500.0, clamp(length(bedSlope), 0.4 * SurfSlope, 2.5 * SurfSlope), SurfHs, SurfPeriod, t, surfFoam) * saturate(Apart);
@@ -521,6 +545,55 @@ def solids(material, world, eye, up, planet, busy):
 
 # Share of the sunlight scattered by the water that shadows do not take away (T174).
 SHADOW_SPREAD = 0.5
+# The long waves of the open sea and the rogue wave of the moment, the same as PlanetWaves::Swell and PlanetGiants::Lift.
+LONG = r'''struct FLong
+{
+    float High, Lost;
+    float3 Tilt;
+    void Read(float3 q, float time, float gain, float dist)
+    {
+        High = Lost = 0;
+        Tilt = 0;
+        if (gain <= 0.0) return;
+        const float3 ways[3] = { float3(0.62,-0.35,0.70), float3(0.50,-0.60,0.62), float3(0.80,0.05,0.60) };
+        const float longs[3] = { 15000.0, 23000.0, 9700.0 }, highs[3] = { 70.0, 95.0, 45.0 };
+        for (int j = 0; j < 3; ++j)
+        {
+            float k = 6.28318530718 / longs[j], a = highs[j] * gain, along = dot(q, ways[j]);
+            float phase = along * k + time * sqrt(980.0 * k) + 6.8 + j * 2.1, s = sin(phase), sharp = min(2.5 * a * k, 0.5);
+            float shown = SEEN(longs[j]), keep = KEPT(along, longs[j]) * shown;
+            High += a * (s + 0.5 * sharp * (2.0 * s * s - 1.0)) * shown;
+            Tilt += ways[j] * (a * k * cos(phase) * (1.0 + 2.0 * sharp * s) * keep);
+            Lost += 0.5 * a * a * k * k * (1.0 - keep * keep);
+        }
+    }
+};
+struct FGiant
+{
+    float High, Foam;
+    float3 Tilt;
+    // at: crest and height; way: where it goes and its length; look: half width, steepness of the face, foam, share of its skin.
+    void Read(float3 p, float4 at, float4 way, float4 look, float room, float share)
+    {
+        High = Foam = 0;
+        Tilt = 0;
+        if (at.w <= 0.0) return;
+        float3 off = p - at.xyz, side = cross(normalize(at.xyz), way.xyz);
+        float bell = 0.5 * way.w / 1.73205081, e = dot(off, side) / look.x;
+        float x = dot(off, way.xyz) + 0.12 * look.x * e * e;
+        if (abs(e) > 3.0 || abs(x) > 5.0 * bell) return;
+        float f = x > 0.0 ? look.y : 1.0, u = x * f / bell, a = at.w * share * exp(-e * e), g = exp(-0.5 * u * u);
+        High = a * (1.0 - u * u) * g;
+        Tilt = way.xyz * (a * (u * u * u - 3.0 * u) * g * f / bell) - side * (2.0 * e / look.x * High);
+        // Ahead of the crest the skin has its own froth.
+        Foam = look.z * share * exp(-1.5 * e * e) * smoothstep(-1.1, -0.1, u) * (1.0 - smoothstep(0.9, 1.7, u)) * (x > 0.0 ? 1.0 - look.w : 1.0);
+        // Room for the skin of the breaking crest (UPlanetGiants::Build).
+        float low = room * look.w * smoothstep(-0.24, -0.12, x / way.w) * (1.0 - smoothstep(1.7, 2.6, u)) * (1.0 - smoothstep(0.95, 1.08, abs(e)));
+        High = lerp(High, -0.5 * a, low);
+    }
+};
+'''
+OCEAN, SWELL = OCEAN.replace('@LONG@', LONG), SWELL.replace('@LONG@', LONG)
 OCEAN = OCEAN.replace('@BEND@', BEND).replace('@RMS@', str(RIPPLE_RMS))
 SWELL = SWELL.replace('@BEND@', BEND)
 # As in PlanetCurl.h: rows and steps of the strip, cm between them, cm of it on the land side.
@@ -568,7 +641,7 @@ assert unreal.EditorAssetLibrary.save_loaded_asset(strip, False), 'strip not sav
 mpc = unreal.load_asset(FOLDER + '/MPC_PlanetWind')
 vectors = list(mpc.get_editor_property('vector_parameters'))
 known = [str(p.get_editor_property('parameter_name')) for p in vectors]
-for name in ('Curl', 'CurlSea'):
+for name in ('Curl', 'CurlSea', 'GiantAt', 'GiantWay', 'GiantLook'):
     if name not in known:
         added = unreal.CollectionVectorParameter()
         added.set_editor_property('parameter_name', name)
@@ -589,7 +662,7 @@ def near_strip(material, shader, y):
     picture = node(material, unreal.MaterialExpressionTextureObjectParameter, -800, y, parameter_name='Strip', texture=strip,
                    sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
     assert MEL.connect_material_expressions(picture, '', shader, 'Strip')
-    for k, name in enumerate(('Curl', 'CurlSea', 'SeaState')):
+    for k, name in enumerate(('Curl', 'CurlSea', 'SeaState', 'GiantAt', 'GiantWay', 'GiantLook')):
         source = node(material, unreal.MaterialExpressionCollectionParameter, -800, y + 80 * (k + 1), collection=mpc, parameter_name=name)
         assert MEL.connect_material_expressions(source, '', shader, name), name
 
@@ -599,6 +672,8 @@ def near_strip(material, shader, y):
 SKIN = OCEAN
 for old, new in (('NormalOut = normalize(up - slope);', 'NormalOut = normalize(N - (slope - N * dot(slope, N)));'),
                  ('    tilt += bedDown * ((h1 - h0) / 4.0) * saturate(1.0 - dist / 9000.0);\n', ''),
+                 ('tilt += Long.Tilt + Giant.Tilt;', 'tilt += Long.Tilt * saturate(1.0 - GiantLook.w * 2.0);'),
+                 ('float white = max(longCaps * 0.85, Giant.Foam);', 'float white = longCaps * 0.85 * saturate(1.0 - GiantLook.w * 2.0);'),
                  (' + CurlSea.xyz * ((Near.Lift - here) / 25.0) * saturate(1.0 - dist / 9000.0)', ''),
                  ('foam = max(foam, LACE(SolidFoam * 0.9) * saturate(SolidFoam * 3.0));',
                   'foam = max(foam, LACE(SolidFoam * 0.9) * saturate(SolidFoam * 3.0));\nfoam = max(foam, LACE(White * 1.15) * saturate(White * 2.5));\n'
@@ -634,7 +709,7 @@ def sea(name, skin):
     spread = node(ocean, unreal.MaterialExpressionScalarParameter, -1000, 1020, parameter_name='ShadowSpread',
                   default_value=SHADOW_SPREAD)
     shader = custom(ocean, SKIN if skin else OCEAN, (['N', 'White'] if skin else []) + ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart', 'Bed', 'PlanetRadius',
-                                   'SunLight', 'SunDir', 'SkyLight', 'Side', 'WorldUp', 'Spread', 'Rings', 'RingFoam', 'WakeFoam', 'Solids', 'SolidFoam', 'Strip', 'Curl', 'CurlSea', 'SeaState'],
+                                   'SunLight', 'SunDir', 'SkyLight', 'Side', 'WorldUp', 'Spread', 'Rings', 'RingFoam', 'WakeFoam', 'Solids', 'SolidFoam', 'Strip', 'Curl', 'CurlSea', 'SeaState', 'GiantAt', 'GiantWay', 'GiantLook'],
                     [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                      ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
                      ('Scattering', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
@@ -695,8 +770,9 @@ def sea(name, skin):
     to_world_normal(ocean, shader, 'NormalOut', -200, 250)
     near_strip(ocean, shader, 2700)
     if not skin:
-        swell = custom(ocean, SWELL, ['P', 'Depth', 'Time', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart', 'Strip', 'Curl', 'CurlSea', 'SeaState'], [], -600, 500)
+        swell = custom(ocean, SWELL, ['P', 'Depth', 'Time', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart', 'Strip', 'Curl', 'CurlSea', 'SeaState', 'GiantAt', 'GiantWay', 'GiantLook', 'Camera'], [], -600, 500)
         near_strip(ocean, swell, 620)
+        assert MEL.connect_material_expressions(camera, '', swell, 'Camera')
         assert MEL.connect_material_expressions(apart, '', swell, 'Apart')
         MEL.connect_material_expressions(position, '', swell, 'P')
         MEL.connect_material_expressions(vertex, 'R', swell, 'Depth')

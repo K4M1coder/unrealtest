@@ -4978,15 +4978,16 @@
    "id": "T313",
    "milestone": "M2",
    "title": "Nuages : plus aucune nappe plate, tous les étages en volume du sol à l’orbite",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "A4"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T313.md : montee filmee de 4 m a 297 km, 0,3 a 0,5 ms, 211 essais ; non mesure : dessin de la grande carte, autres mondes",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "7d79f481cdfa29fc8d8084da5ee9d3750c0a6dd3"
   },
   {
    "id": "T314",
@@ -5007,8 +5008,8 @@
    "id": "T315",
    "milestone": "M2",
    "title": "Grandes vagues du large, rouleaux géants, vagues scélérates selon courants, relief et fosses",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "G29",
     "A5"
@@ -5705,8 +5706,8 @@
   {
    "id": "G29",
    "text": "Mer du large : grandes vagues, rouleaux géants, vagues scélérates selon courants et fonds, tsunamis et raz de marée rares qui peuvent inonder la côte",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "docs/preuves/T315.md"
   },
   {
    "id": "F13",
@@ -5888,7 +5889,7 @@
   },
   {
    "date": "2026-12-25",
-   "got": 120,
+   "got": 121,
    "total": 133
   }
  ]

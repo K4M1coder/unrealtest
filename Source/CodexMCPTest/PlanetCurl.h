@@ -68,6 +68,8 @@ namespace PlanetCurl
 	/** From the ocean to the skin and back: below a half the skin only rises through the sea, a plain wave like it; then the sea lowers itself
 	 *  as the lip and the roll take shape. */
 	CODEXMCPTEST_API double Handed(double Skin);
+	/** Normal of a point of the skin. Thin water lets the light through: under the lip it is not the black of a ceiling. */
+	CODEXMCPTEST_API FVector Facing(const FVector& Over, const FVector& Down, const FVector& Up);
 	/** Which of the skins draws the crest of this number, below zero in the first seconds of a game. */
 	CODEXMCPTEST_API int32 Slot(double Number, int32 Slots);
 }

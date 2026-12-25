@@ -15,6 +15,7 @@
 #include "PlanetHolds.h"
 #include "PlanetPass.h"
 #include "PlanetSwim.h"
+#include "PlanetWaves.h"
 #include "PlanetCharacterComponent.generated.h"
 
 class AProceduralPlanet;
@@ -171,6 +172,9 @@ private:
 	/** The breaking crests near the eye (PlanetCurl). */
 	UPROPERTY(Transient)
 	TObjectPtr<class UPlanetCurl> Curl;
+	/** The rogue waves of the open sea. */
+	UPROPERTY(Transient)
+	TObjectPtr<class UPlanetGiants> Giants;
 	/** Wheel and dials of an open car that came without. */
 	UPROPERTY(Transient)
 	TObjectPtr<class UPlanetDashView> CarDash;
@@ -264,6 +268,11 @@ private:
 	FVector OrbitDir = FVector(0.0, -0.9, 0.35);
 	double OrbitDistance = 0.0;
 	double FallSpeed = 0.0;
+	/** The swell under a swimmer. */
+	PlanetWaves::FRide Ride;
+	FVector LastCarried = FVector::ZeroVector;
+	/** Under water because the player wanted it. */
+	bool bWentDown = false;
 	float DefaultFriction = 8.f;
 	float DefaultBraking = 2000.f;
 	FVector WallNormal = FVector::ZeroVector;

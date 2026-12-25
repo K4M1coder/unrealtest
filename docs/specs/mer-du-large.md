@@ -19,9 +19,10 @@ elle-même se soulève et entre dans les terres.
 - Une vague scélérate a au moins deux fois la hauteur significative du lieu (définition usuelle).
 - **Danger** d'un lieu, de 0 à 1, fonction de la graine : part du large × (courant contraire à la houle + relief du fond + bord d'une fosse). Le courant contraire raccourcit et
   dresse les vagues ; un haut-fond ou le bord d'une fosse les fait converger.
-- Une seule à la fois autour du joueur. Elle se lève en une vingtaine de secondes, court avec la houle, puis retombe ; son heure et sa place viennent de la graine et du temps.
+- Une seule à la fois autour du joueur, à quelques centaines de mètres de lui. Elle se lève en une vingtaine de secondes, court avec la houle, puis retombe ; son heure et sa place viennent de la graine et du temps.
 - La plus raide déferle : la lèvre se jette en avant et tombe (même section que `PlanetCurl`), avec écume et embruns.
-- Ce qu'on voit porte ce qui flotte : nage, bateau et sous-marin suivent la même fonction.
+- Ce qu'on voit porte ce qui flotte : nage, bateau, vaisseau posé et sous-marin suivent la même fonction, et prennent la vitesse de montée de l'eau.
+- Hauteurs : au moins deux fois la hauteur significative du lieu ; `planet.Giant 18` en appelle une. Chaque tranche de 75 s en tire une au sort selon le danger.
 
 ## Tsunami et raz de marée (T316)
 - **Tsunami** : un séisme sous une fosse. Au large, moins d'un mètre ; il avance à √(g·d). Sur la côte l'eau se retire d'abord, puis monte de plusieurs mètres et entre dans les terres

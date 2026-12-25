@@ -2,18 +2,31 @@
 
 #include "CoreMinimal.h"
 
+namespace PlanetGiants { struct FWave; }
+
 /** The sea surface. M_PlanetOcean displaces its vertices with the same formula (build_materials.py). */
 namespace PlanetWaves
 {
-	/** Highest crest above sea level, cm (the four short waves and the long one, at the strongest gust). */
-	constexpr double MaxHeight = 160.0;
+	/** Highest crest above sea level, cm, in the worst storm; a rogue wave comes on top (PlanetGiants). */
+	constexpr double MaxHeight = 1500.0;
 
 	/** Share of the swell kept in sheltered water (exposure 0). */
 	constexpr double Calm = 0.35;
 	/** Scale of the four short waves at an exposure (0 to 1): Calm at the coast, 1 in the open sea. */
 	CODEXMCPTEST_API double ExposureScale(double Exposure);
-	/** Share of the long wave (150 m) at an exposure: none up to half, all above the abysses' threshold. */
+	/** Share of the three long waves (97 to 230 m) at an exposure: none up to half, all over the abysses far from any coast. */
 	CODEXMCPTEST_API double LongShare(double Exposure);
+	/** Height of the long waves for a state of the sea and a gust: they follow the storm as its square and hardly feel the gusts. */
+	CODEXMCPTEST_API double LongGain(double SeaState, double Gust);
+	/** Direction of the longest wave in the table; it runs the other way. */
+	CODEXMCPTEST_API FVector LongWay();
+	/** Significant height, cm, crest to trough: four times the spread of the surface, over deep water in a mean wind. */
+	CODEXMCPTEST_API double Significant(double Exposure, double SeaState);
+	/** How far the surface may stray, cm, from a mesh with a vertex every Spacing cm: what hides the seam between two squares. */
+	CODEXMCPTEST_API double Gap(double Spacing);
+
+	/** The rogue wave of the moment, the one the ocean shader draws. */
+	CODEXMCPTEST_API void SetGiant(const PlanetGiants::FWave& Wave);
 
 	/** How hard the wind blows on the sea, about 1; gusts last tens of seconds. */
 	CODEXMCPTEST_API double WindGain(double Time);
@@ -35,8 +48,20 @@ namespace PlanetWaves
 	 *  would draw a lattice seen from above. Same formula as the ocean shader. */
 	CODEXMCPTEST_API FVector Bent(const FVector& Local);
 
+	/** The same without the rogue wave. */
+	CODEXMCPTEST_API double Swell(const FVector& Local, double Time, double DepthCm, double Exposure = 1.0);
 	/** Wave height above sea level at a planet space position. Waves die out in shallow water. */
 	CODEXMCPTEST_API double Height(const FVector& Local, double Time, double DepthCm, double Exposure = 1.0);
+
+	/** How fast the water rises under a body that floats, cm/s: a spring alone stays metres behind a wave of the open sea. */
+	struct FRide
+	{
+		CODEXMCPTEST_API double Step(double Surface, double Dt);
+		double Rise = 0.0;
+	private:
+		double Last = 0.0;
+		bool bKnown = false;
+	};
 }
 
 /** Waves at the shore (spec rouleaux, T176): their size follows the stretch of water the wind blows over, their shape the slope of the bed. */

@@ -193,10 +193,12 @@ double FPlanetShape::CoastDistance(const FVector& Dir) const
 double FPlanetShape::Exposure(const FVector& Dir, double Ground) const
 {
 	if (Ground >= 0.0) return 0.0;   // lakes, rivers and marshes lie above the sea
-	constexpr double FullFetch = 40000.0;   // 400 m from the coast the sea is fully open
-	const double Fetch = Smooth(0.0, 1.0, CoastDistance(Dir) / FullFetch);
+	// 400 m from the coast the short waves have all their room, and there the long ones begin (PlanetWaves::LongShare): they are whole
+	// six kilometres out, over deep water.
+	constexpr double FullFetch = 40000.0, FarFetch = 600000.0;
+	const double Coast = CoastDistance(Dir);
 	const double Deep = FMath::Clamp(-Ground / FMath::Max(1.0, OceanDepth), 0.0, 1.0);
-	return FMath::Clamp(0.65 * Fetch + 0.35 * Deep, 0.0, 1.0);
+	return FMath::Clamp(0.5 * Smooth(0.0, 1.0, Coast / FullFetch) + 0.5 * Smooth(FullFetch, FarFetch, Coast) * (0.5 + 0.5 * Deep), 0.0, 1.0);
 }
 
 int32 FPlanetShape::ContinentOctaves() const

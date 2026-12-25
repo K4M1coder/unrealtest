@@ -692,6 +692,8 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	const double Clearance = Altitude - Keel - (bShip ? Ground : Surface);
 	const double Under = bShip && bOverWater ? Planet->SeaHeightAt(GetActorLocation()) - (Altitude - Keel) : 0.0;
 	if (bShip) Wet = FMath::FInterpConstantTo(Wet, PlanetHandling::Soak(Under), Dt, 4.f);
+	// What floats goes up and down with the water: its own moves are counted from the surface.
+	const double Rise = bOverWater ? Ride.Step(Planet->SeaHeightAt(GetActorLocation()), Dt) : (Ride = PlanetWaves::FRide()).Rise;
 
 	// Standing on its tail, a ship heads where its belly looks.
 	const double Upright = FVector::DotProduct(GetActorForwardVector(), Up);
@@ -752,8 +754,8 @@ void APlanetCraft::Tick(float DeltaSeconds)
 			const double Swell = Planet->SeaHeightAt(GetActorLocation());
 			Stream = Planet->CurrentAt(GetActorLocation());
 			// Planing it rides higher, and the bow follows the slope of the waves.
-			const double Ride = -30.0 + 12.0 * PlanetHandling::Planing(Motion.Ahead);
-			Vertical = FMath::FInterpTo(Vertical, (Ride + Swell - (Altitude - Keel)) * 3.0, Dt, 6.f);
+			const double Float = -30.0 + 12.0 * PlanetHandling::Planing(Motion.Ahead);
+			Vertical = FMath::FInterpTo(Vertical, (Float + Swell - (Altitude - Keel)) * 3.0 + Rise, Dt, 6.f);
 			const double Fore = Planet->SeaHeightAt(GetActorLocation() + Heading * 220.0) - Planet->SeaHeightAt(GetActorLocation() - Heading * 220.0);
 			Pitch = FMath::RadiansToDegrees(Motion.Pitch + FMath::Clamp(Fore / 440.0, -0.2, 0.2));
 			Roll = FMath::RadiansToDegrees(Motion.Roll);
@@ -780,7 +782,8 @@ void APlanetCraft::Tick(float DeltaSeconds)
 			const FVector Way = PlanetHandling::Soaked(FVector(Motion.Ahead, Motion.Aside, Motion.Up), Wet, Dt);
 			Motion.Ahead = Way.X;
 			Motion.Aside = Way.Y;
-			Motion.Up = PlanetHandling::Float(Way.Z, Lift, Under, Dt);
+			const double Lifted = Under < PlanetHandling::HullHeight * 1.2 ? Rise : 0.0;
+			Motion.Up = Under > 0.0 ? PlanetHandling::Float(Way.Z - Lifted, Lift, Under, Dt) + Lifted : Way.Z;
 		}
 		Vertical = Motion.Up;
 		Pitch = FMath::RadiansToDegrees(Motion.Pitch);
@@ -813,9 +816,11 @@ void APlanetCraft::Tick(float DeltaSeconds)
 		{
 			bOwnWay = true;
 			Motion.Ahead = Speed;
-			Motion.Up = Vertical;
+			// Down below the swell is no longer felt.
+			const double Lifted = Rise * FMath::Clamp(1.0 - (Depth - 200.0) / 600.0, 0.0, 1.0);
+			Motion.Up = Vertical - Lifted;
 			Motion = PlanetHandling::Dive(Motion, Tank, Throttle, Steer, Lift, bBoost, Depth, Altitude - Keel - Ground, Dt);
-			Vertical = Motion.Up;
+			Vertical = Motion.Up = Motion.Up + Lifted;
 			Stream = Planet->CurrentAt(GetActorLocation());
 			Pitch = FMath::RadiansToDegrees(Motion.Pitch);
 			Roll = FMath::RadiansToDegrees(Motion.Roll);

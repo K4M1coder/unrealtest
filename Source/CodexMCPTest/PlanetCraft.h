@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
 #include "PlanetHandling.h"
+#include "PlanetWaves.h"
 #include "PlanetCraft.generated.h"
 
 class AProceduralPlanet;
@@ -209,6 +210,8 @@ private:
 	bool bBoosting = false, bAloft = false;
 	/** The ship in the water (R142): share of the hull under it, and what it stirs up. */
 	void Bubble(float Dt);
+	/** The swell under the hull. */
+	PlanetWaves::FRide Ride;
 	double Wet = 0.0, WetBefore = 0.0, SplashFor = 0.0, SplashHard = 0.0;
 	bool bLitBelow = false;
 	UPROPERTY(Transient)

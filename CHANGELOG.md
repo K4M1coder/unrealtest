@@ -5,6 +5,8 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Ajouté
+- Au large, la mer est bien plus grosse, surtout en tempête ; près des fosses et des courants contraires, des vagues géantes se lèvent et déferlent.
+- Bateau, sous-marin et nageur montent et descendent avec les vagues.
 - Le bateau et le sous-marin laissent un vrai sillage : écume qui se troue, eau laiteuse, vagues en V.
 - On grimpe prise après prise : chaque main et chaque pied va chercher la roche.
 - Franchir murets, blocs et rochers en sautant devant : main sur l’arête, corps hissé ou jeté par-dessus, sans perdre l’élan en course.

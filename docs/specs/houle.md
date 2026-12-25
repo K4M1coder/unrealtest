@@ -11,9 +11,10 @@ La mer est calme dans les lacs et les rivières, agitée au large, et la plus fo
 - Les moutons suivent l'exposition, de près comme de loin : aucun sur un lac abrité.
 - La hauteur des vagues croît avec l'exposition, sans jamais décroître quand on s'éloigne ou que le fond descend ; elle
   est maximale sur les abysses et les sillons, et reste sous `0,78 × profondeur`.
-- Proposition à régler : lac ≤ 10 cm crête à creux, côte 30 à 80 cm, large 1,5 m, abysses 3 m par vent établi.
+- Hauteur significative obtenue (T315) : 0,95 m à la côte, 3,8 m au large par temps ordinaire, 11 m au plus fort d'une tempête. Un lac garde son clapot.
+- Exposition : la moitié est atteinte à 400 m de la côte (houles courtes entières), l'autre entre 400 m et 6 km, plus vite sur un fond profond (houles longues).
 - Les **longueurs d'onde sont fixes** ; seules les amplitudes varient d'un lieu à l'autre (sinon la phase se déchire).
-  Le large ajoute des ondes longues (100 à 200 m), absentes près des côtes.
+  Le large ajoute trois ondes longues (97, 150 et 230 m), absentes près des côtes : voir `mer-du-large`.
 - `PlanetWaves` et le matériau gardent la même table ; `MaxHeight` suit (jupes de mer, caméra sous l'eau).
 
 ## Critères d'acceptation
@@ -37,5 +38,6 @@ spec `planete-100km`. La règle et ses tests peuvent s'écrire avant ; les valeu
 ## Hors périmètre
 Tempêtes propres à un lieu, réfraction autour des îles.
 
-## Question au titulaire
-Quelle hauteur au plus fort (la proposition de 3 m gêne la nage et les petits bateaux) ?
+## Question résolue
+Hauteur au plus fort : le titulaire veut des vagues « beaucoup plus grandes » au large (R154). Ce qui flotte est porté par la montée de l'eau
+(`PlanetWaves::FRide`), sans quoi un nageur restait des mètres sous la crête.

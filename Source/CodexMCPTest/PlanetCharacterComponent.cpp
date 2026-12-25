@@ -12,6 +12,7 @@
 #include "PlanetFalling.h"
 #include "PlanetSitesView.h"
 #include "PlanetCurl.h"
+#include "PlanetGiants.h"
 #include "PlanetDash.h"
 #include "PlanetDashView.h"
 #include "PlanetDrift.h"
@@ -515,7 +516,9 @@ void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlaye
 	const FVector Location = Character->GetActorLocation();
 	const double HalfHeight = Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 	// Heights are relative to the moving sea surface, so the swimmer rides the swell.
-	const double Feet = Planet->AltitudeAt(Location) - HalfHeight - Planet->SeaHeightAt(Location);
+	const double Sea = Planet->SeaHeightAt(Location);
+	const double Feet = Planet->AltitudeAt(Location) - HalfHeight - Sea;
+	const double Rise = Ride.Step(Sea, Dt);
 	// Both counted from the local water, sea or mountain lake.
 	const double Ground = Planet->GroundAt(Location) - Planet->WaterLevelAt(Location);
 	constexpr double Draft = PlanetMoves::SwimDraft;
@@ -524,6 +527,9 @@ void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlaye
 	{
 		Breath = PlanetMoves::Breathe(Breath, false, Dt);
 		bUnderwater = false;
+		LastCarried = FVector::ZeroVector;
+		// Whoever falls in comes back up.
+		bWentDown = false;
 		if (Action == EPlanetAction::Ragdoll || Ground > -Draft - 20.0 || Feet > -Draft) return;
 		if (Action == EPlanetAction::Slide) EndSlide();
 		StopAction();
@@ -554,7 +560,10 @@ void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlaye
 	// The sea carries the swimmer along.
 	Character->AddActorWorldOffset(Planet->CurrentAt(Location) * Dt, true);
 	// Just below the surface the body floats back up; only a real dive stays under.
-	const bool bDiving = Feet < -Draft - 150.0 || In.Lift < 0.0 || (In.Move.X > 0.0 && FVector::DotProduct(Look, Up) < -0.5);
+	// Only who asked for it is diving: a body a wave went over comes back up by itself.
+	if (In.Lift < 0.0 || (In.Move.X > 0.0 && FVector::DotProduct(Look, Up) < -0.5)) bWentDown = true;
+	else if (!bHeadUnder) bWentDown = false;
+	const bool bDiving = bWentDown && (Feet < -Draft - 150.0 || In.Lift < 0.0 || In.Move.X > 0.0);
 	Breath = PlanetMoves::Breathe(Breath, bHeadUnder, Dt);
 	bUnderwater = bHeadUnder;
 
@@ -576,18 +585,21 @@ void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlaye
 		Wish = (Forward * In.Move.X + Right * In.Move.Y).GetClampedToMaxSize(1.0) * Speed
 			+ Up * FMath::Clamp((-Float + Bob - Feet) * 4.0, -250.0, 300.0);
 	}
+	// The water carries the body up and down; a few metres below, much less.
+	const FVector Carried = Up * (Rise * FMath::Clamp(1.0 + (Feet + Draft) / 1200.0, 0.0, 1.0));
 
 	Character->ConsumeMovementInputVector();
 	Move->SetMovementMode(MOVE_Flying);
-	Move->MaxFlySpeed = 600.f;
+	Move->MaxFlySpeed = 600.f + float(FMath::Abs(Rise));
 	Move->BrakingDecelerationFlying = 0.f;
-	Move->Velocity = FMath::VInterpTo(Move->Velocity, Wish, Dt, 3.f);
+	Move->Velocity = FMath::VInterpTo(Move->Velocity - LastCarried, Wish, Dt, 3.f) + Carried;
+	LastCarried = Carried;
 
 	// What the body should do, from its speed through the water, its turn and the swell under it.
 	const FVector Heading = Character->GetActorForwardVector();
 	const FVector Across = Character->GetActorRightVector();
 	PlanetSwim::FInput Water;
-	Water.Velocity = Move->Velocity;
+	Water.Velocity = Move->Velocity - Carried;
 	Water.Up = Up;
 	Water.bHeadUnder = bHeadUnder;
 	Water.LookYaw = FMath::FindDeltaAngleDegrees(0.0, FMath::RadiansToDegrees(FMath::Atan2(
@@ -620,7 +632,7 @@ void UPlanetCharacterComponent::UpdateSwim(const FPlanetIntent& In, const APlaye
 	if (bStroking && Anim && ActionMontage && Planet->SwimAnimation)
 	{
 		Anim->Montage_SetPlayRate(ActionMontage,
-			float(PlanetSwim::PlayRate(Move->Velocity.Size(), Planet->SwimAnimation->GetPlayLength())));
+			float(PlanetSwim::PlayRate(Water.Velocity.Size(), Planet->SwimAnimation->GetPlayLength())));
 	}
 }
 
@@ -1982,6 +1994,12 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 	FVector Shore, Out;
 	const bool bShore = Drift->GetShore(Shore, Out);
 	Curl->Show(*Planet, Shore, Out, bShore);
+	if (!Giants)
+	{
+		Giants = NewObject<UPlanetGiants>(GetOwner());
+		Giants->RegisterComponent();
+	}
+	Giants->Show(*Planet, Eye);
 	{
 		// The band the sea keeps wet on what stands at its edge (build_wetness.py): height of the sea in the world under the eye, how fast the
 		// round of the planet drops away from there, and as high as the crests reach.

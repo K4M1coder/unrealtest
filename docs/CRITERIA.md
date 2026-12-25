@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**120 / 133 critères acquis.**
+**121 / 133 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -173,7 +173,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G26 | Biomes déclinés par type de monde (lunes, autres planètes du système, autres systèmes et galaxies) : relief, sol, ciel, nuages, faune et flore propres à chacun, au-delà du modèle terrestre | 0 |  |
 | G27 | Groupes d’animaux vivants : chaque espèce a sa conduite (paître, se reposer, voyager, guetter, fuir, chasser), de l’individu seul à plusieurs centaines, à coût borné | 2 | docs/preuves/T300.md |
 | G28 | Vent en rafales, orages et tempêtes : éclairs, tonnerre, foudre qui frappe le sol, pluie et neige visibles aussi en se déplaçant, feuilles arrachées par le vent | 2 | docs/preuves/T302.md, T303.md, T305.md |
-| G29 | Mer du large : grandes vagues, rouleaux géants, vagues scélérates selon courants et fonds, tsunamis et raz de marée rares qui peuvent inonder la côte | 0 |  |
+| G29 | Mer du large : grandes vagues, rouleaux géants, vagues scélérates selon courants et fonds, tsunamis et raz de marée rares qui peuvent inonder la côte | 2 | docs/preuves/T315.md |
 
 ## Historique
 
@@ -189,4 +189,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-21 | 108 | 121 |
 | 2026-12-22 | 108 | 121 |
 | 2026-12-24 | 109 | 121 |
-| 2026-12-25 | 120 | 133 |
+| 2026-12-25 | 121 | 133 |

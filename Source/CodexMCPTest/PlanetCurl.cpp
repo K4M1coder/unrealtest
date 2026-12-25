@@ -55,6 +55,13 @@ double PlanetCurl::Handed(double Skin)
 	return FMath::SmoothStep(0.5, 1.0, Skin);
 }
 
+FVector PlanetCurl::Facing(const FVector& Over, const FVector& Down, const FVector& Up)
+{
+	// Along is Up x Sea and the section runs to the shore: this way it points out of the water.
+	const FVector N = FVector::CrossProduct(Over, Down).GetSafeNormal(1.0e-6, Up);
+	return (N + Up * FMath::Max(0.0, 0.15 - (N | Up))).GetSafeNormal(1.0e-6, Up);
+}
+
 int32 PlanetCurl::Slot(double Number, int32 Slots)
 {
 	const int32 Rest = int32(FMath::Fmod(Number, double(Slots)));
@@ -505,8 +512,7 @@ void UPlanetCurl::Build(AProceduralPlanet& Planet, double Time)
 			{
 				const FVector Down = Places[r * Points + FMath::Min(i + 1, Points - 1)] - Places[r * Points + FMath::Max(i - 1, 0)];
 				const FVector Over = Places[FMath::Min(r + 1, Rows - 1) * Points + i] - Places[FMath::Max(r - 1, 0) * Points + i];
-				// Along is Dir x Sea and the section runs to the shore: this way it points out of the water.
-				Normals[r * Points + i] = FVector::CrossProduct(Over, Down).GetSafeNormal(1.0e-6, Now.Dir);
+				Normals[r * Points + i] = Facing(Over, Down, Now.Dir);
 			}
 		}
 		if (!Mesh->GetProcMeshSection(Slot) || Mesh->GetProcMeshSection(Slot)->ProcVertexBuffer.Num() == 0)
