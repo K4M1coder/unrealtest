@@ -74,13 +74,11 @@ def scenario():
         ahead, side = pawn.get_actor_forward_vector(), pawn.get_actor_right_vector()
         eye = pawn.get_actor_location() + side * 250.0 + unreal.Vector(0.0, 0.0, 60.0)
         rot = unreal.MathLibrary.make_rot_from_x((side * -1.0 + unreal.Vector(0.0, 0.0, 0.1)).normal())
-        sheets = [c for c in planet.get_components_by_class(unreal.PlanetHighClouds)]
-        high = lambda order: [c.set_visibility(order[-1] == '1', True) for c in sheets]
         for off, on in (('', ''), ('r.Fog 0', 'r.Fog 1'), ('r.Lumen.Reflections.Allow 0', 'r.Lumen.Reflections.Allow 1'),
-                        ('HIGH 0', 'HIGH 1'), ('r.VolumetricCloud 0', 'r.VolumetricCloud 1'),
-                        ('r.VolumetricCloud.ApplyFogLate.CloudOnTranslucent 0', 'r.VolumetricCloud.ApplyFogLate.CloudOnTranslucent 1'), ('HIGH 0|r.VolumetricCloud 0', 'HIGH 1|r.VolumetricCloud 1')):
+                        ('r.VolumetricCloud 0', 'r.VolumetricCloud 1'),
+                        ('r.VolumetricCloud.ApplyFogLate.CloudOnTranslucent 0', 'r.VolumetricCloud.ApplyFogLate.CloudOnTranslucent 1')):
             for order in filter(None, off.split('|')):
-                high(order) if order[:4] == 'HIGH' else run(order)
+                run(order)
             for step in range(40):
                 cam.set_actor_location_and_rotation(eye, rot, False, True)
                 arm.set_world_rotation(rot, False, True)
@@ -88,7 +86,7 @@ def scenario():
             run('HighResShot 1')
             yield 0.7
             for order in filter(None, on.split('|')):
-                high(order) if order[:4] == 'HIGH' else run(order)
+                run(order)
     if os.environ.get('ORDER'):
         run('r.HairStrands.ComposeAfterTranslucency 2')
         yield 1.0

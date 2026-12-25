@@ -1039,7 +1039,9 @@ void AProceduralPlanet::SinkAtmosphereGround()
 				Layer->SetLayerHeight(float(Storeys.LowTop - Storeys.LowBase));
 				// Seen from a plane the far clouds must still be there.
 				Layer->SetTracingMaxDistance(60.f);
-				Layer->SetTracingStartMaxDistance(400.f);
+				// Each cloud has the light of its own place: white at noon, red at the edge of the night, seen from the ground or from orbit.
+				Layer->SetbUsePerSampleAtmosphericLightTransmittance(true);
+				Layer->SetTracingStartMaxDistance(20000.f); // from afar too: nothing flat stands in for them (R156)
 			}
 		}
 	}

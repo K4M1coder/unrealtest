@@ -218,3 +218,5 @@ cela demande une relecture (T139).
 | D202 | 145 | ajout | Des feuilles qui tombent, « etc. » : ce que le vent emporte | R151 | G28, B8, T305 |
 | D203 | 146 | ajout | Un parachute que l’on déploie et range à volonté, même en pleine chute | R152 | C19, T306 |
 | D204 | 147 | méthode | Chercher sur internet comment se gèrent les groupes, nuées, troupeaux, hordes et bancs d’animaux, et s’en servir | R148 | G27, T300, `docs/specs/faune.md` |
+| D205 | 148 | ajout | Mer : rouleaux de plage toujours vers la rive, l’eau qui redescend n’en forme pas ; vagues du large beaucoup plus grandes, rouleaux géants possibles ; vagues scélérates selon courants, relief du fond et fosses abyssales ; plus rares, raz de marée et tsunamis, certains atteignant la côte et pénétrant dans les terres | R153, R154, R155 | G29, G7, A5, T314, T315, T316 |
+| D206 | 149 | correction, règle | Toutes les couches de nuages sont volumétriques ; les nuages plats sont interdits, ils cassent le réalisme en vol et en entrée atmosphérique | R156 | A4, T313 |

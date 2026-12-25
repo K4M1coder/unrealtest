@@ -3,7 +3,7 @@
 # No -AgentMode here: it adds -RenderOffScreen and the frame times triple (walk 21 ms to 75 ms, measured 2026-12-19).
 set -eu
 export MSYS_NO_PATHCONV=1
-export DAYLIGHT=${DAYLIGHT:-}
+export DAYLIGHT=${DAYLIGHT:-} DIVE=${DIVE:-}
 export SITE=${SITE:-water:warmsea}
 export PERF_RADIUS=${1:-10000000}
 

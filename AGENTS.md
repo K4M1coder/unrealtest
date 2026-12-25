@@ -48,6 +48,7 @@ GTA 6, Star Citizen « Genesis » ; déplacements type Apex plus escalade, nage 
 **La cible : des planètes et des lunes crédibles par leur taille et leur environnement, avec un rendu photoréaliste** (R107).
 Aucune planète d'essai plus petite : le code, les essais et les mesures portent sur les tailles réelles du jeu (100 km de
 rayon et plus pour les planètes, 17,4 km pour la Lune).
+**Aucun nuage plat** (R156) : toute couche de nuages est un volume, vue du sol, en vol ou depuis l'espace ; ni nappe ni panneau, même au loin.
 
 Planète procédurale réaliste, état de l'art (Nanite, Lumen, Niagara, PCG, MetaHuman) et performante.
 Exploration à pied et en véhicules terrestre, marin, volant et hybride. Personnage : marcher, courir,

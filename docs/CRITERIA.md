@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**120 / 132 critères acquis.**
+**120 / 133 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -14,7 +14,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | A1 | Matériaux PBR sans répétition visible à 2 m comme à 200 m (triplanaire multi-échelle, normales) | 2 | Avis du titulaire du 25/12/2026 (D169) : textures pas photorealistes ; T266 et T267 |
 | A2 | Lumen (GI et reflets) et ombres virtuelles actifs, aucune zone noire ou brûlée | 3 | docs/preuves/T046.md : huit milieux, deux soleils, deux directions ; noir au plus 3 % (contre-jour), brûlé au plus 0,1 % ; Lumen et ombres virtuelles actifs |
 | A3 | Exposition et étalonnage « caméra réelle » (contraste local, flou de mouvement, vignettage discret) | 2 | 9eea633, camera_look.sh sortie 0 sur rayon 100 km. Sol, ciel, retour et rotation 55 deg/s. Volume actif EV -2 à 2,5, vignette 0,3, flou 0,2 qualité 3, contraste local 0,8/0,65. docs/preuves/T220_camera.jpg et .json |
-| A4 | Ciel physique, nuages volumétriques, perspective atmosphérique cohérents du sol à l'orbite | 3 | docs/preuves/T242.md, T247.md : trois etages de nuages selon la meteo, ombre au sol (0,06 ms), montee sans cassure de 3 m a 40 km, neuf types de mondes verifies |
+| A4 | Ciel physique, nuages volumétriques, perspective atmosphérique cohérents du sol à l'orbite | 3 | docs/preuves/T313.md : plus aucun nuage plat, volumes de 3 m a 297 km, 0,3 a 0,5 ms ; T242, T247, T287 |
 | A5 | Eau crédible vue de dessus (vagues, profondeur, écume) | 2 | T241 (docs/preuves/T241.md) : ocean sans tache ni ligne droite ; T246 (docs/preuves/T246.md) : marais et chenaux vus d'avion ; reste : dents au bord des chenaux, autre planete |
 | A6 | Rendu sous-marin (teinte, atténuation, lumière, particules) | 3 | docs/preuves/T154.md et T254.md : absorption, caustiques, rayons, fenêtre de Snell, débris, filmés sans saut ; nuages absents du disque de ciel |
 | A7 | Aucun défaut flagrant : fissures de LOD, apparition brutale, flottement d'objets, scintillement | 2 | L4_monde.md (vu en jeu le 2026-12-20) |
@@ -53,7 +53,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | C6 | Franchissement et rétablissement automatiques (mantle, vault) | 3 | docs/preuves/T309.md : filme a pas fixe sur la planete de 100 km, vitesses relevees ; reste l'avis du titulaire en main |
 | C7 | Escalade de parois avec animation dédiée | 3 | docs/preuves/T310.md : filme sur mur lisse et dalle de falaise, angles releves ; reste l'avis du titulaire en main |
 | C8 | Nage en surface avec animation | 3 | docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main |
-| C9 | Nage sous-marine : plonger, remonter, direction 3D, animation, souffle | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : plongee a -7,2 m, souffle 0,92, remontee ; rendu sous l'eau defectueux (A6) |
+| C9 | Nage sous-marine : plonger, remonter, direction 3D, animation, souffle | 3 | docs/preuves/T311.md : brasse, crawl et plongee filmes, souffle, remontee ; T151, T288 |
 | C10 | EVA en orbite : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage | 2 | L4_espace.md : rejoue ce jour en jeu autonome (e113d2f) |
 | C11 | Ragdoll et relevé | 2 | L4_C11_chute.md : a plat, en pente et pendant un voyage (e113d2f) |
 | C12 | Transitions sans à-coups entre tous les états | 2 | docs/preuves/T286.md : pires sauts de vue mesurés passage par passage ; à confirmer en main par le titulaire |
@@ -70,7 +70,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
 | D1 | Véhicule terrestre pilotable (Chaos) | 3 | docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main |
-| D2 | Véhicule marin | 2 | rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : bateau 2568 cm/s cap au large (modele provisoire) |
+| D2 | Véhicule marin | 3 | docs/preuves/T311.md et T312.md : banc reussi, sillage dans l'eau, 0,6 ms ; reste l'avis du titulaire en main |
 | D3 | Véhicule volant | 3 | docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main |
 | D4 | Véhicule hybride (sustentation et vol) | 3 | docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main |
 | D5 | Monter et descendre de chaque véhicule sans blocage | 3 | docs/preuves/T311.md : banc du 25/12, dix engins sur dix, nage filmee ; reste l'avis du titulaire en main |
@@ -146,7 +146,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | ID | Critère vérifiable | Note | Preuve ou état |
 |---|---|---|---|
 | G1 | Océan à vagues et écume, reflets et lumière changeante | 2 | PIE 2026-12-12 : houle géométrique, écume, reflets (captures sea_*) ; lumière du jour fixe |
-| G2 | Eau réactive au personnage, aux objets et au vent | 2 | docs/preuves/T292.md : gerbes et écume autour des rochers, bande mouillée ; coût non mesurable |
+| G2 | Eau réactive au personnage, aux objets et au vent | 3 | docs/preuves/T292.md et T312.md : anneaux, gerbes, ecume autour des solides, sillages ; pas de sillage en riviere filme |
 | G3 | Traces persistantes dans la neige (personnage et véhicules) | 2 | PIE 2026-12-12 : empreintes posées par les pieds animés et ornières du buggy visibles sur neige (captures) ; 192 marques, les plus anciennes s'effacent |
 | G4 | Végétation qui s’écarte au passage du joueur et des véhicules | 2 | docs/preuves/T064.md : sillage souple pour le marcheur et la voiture, herbe et buissons ; reste les branches basses |
 | G5 | Plantes fauchées par les véhicules, arbres abîmés ou abattus | 2 | Jeu autonome 100 km de rayon, AIM=tree DRIVE_S=4 DAYLIGHT=1 sh Scripts/agent/damage_look.sh, sortie 0, 1026 plantes couchées et un arbre abattu. docs/preuves/T218_arbre.json et T218_1536.jpg, T218_1537.jpg |
@@ -173,6 +173,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | G26 | Biomes déclinés par type de monde (lunes, autres planètes du système, autres systèmes et galaxies) : relief, sol, ciel, nuages, faune et flore propres à chacun, au-delà du modèle terrestre | 0 |  |
 | G27 | Groupes d’animaux vivants : chaque espèce a sa conduite (paître, se reposer, voyager, guetter, fuir, chasser), de l’individu seul à plusieurs centaines, à coût borné | 2 | docs/preuves/T300.md |
 | G28 | Vent en rafales, orages et tempêtes : éclairs, tonnerre, foudre qui frappe le sol, pluie et neige visibles aussi en se déplaçant, feuilles arrachées par le vent | 2 | docs/preuves/T302.md, T303.md, T305.md |
+| G29 | Mer du large : grandes vagues, rouleaux géants, vagues scélérates selon courants et fonds, tsunamis et raz de marée rares qui peuvent inonder la côte | 0 |  |
 
 ## Historique
 
@@ -188,4 +189,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-21 | 108 | 121 |
 | 2026-12-22 | 108 | 121 |
 | 2026-12-24 | 109 | 121 |
-| 2026-12-25 | 120 | 132 |
+| 2026-12-25 | 120 | 133 |

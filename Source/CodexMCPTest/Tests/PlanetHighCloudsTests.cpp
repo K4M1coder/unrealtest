@@ -38,6 +38,13 @@ bool FPlanetCloudStoreysTest::RunTest(const FString&)
 		if (i && !TestTrue(TEXT("without a jump"), Next >= Last && Next - Last < 0.03f)) return false;
 		Last = Next;
 	}
+	// No cloud is a sheet: wherever the eye is, the maps of the volume hold every cloud it can see, even once it has drifted from their middle.
+	for (const double EyeKm : { 0.0, 1.5, 10.0, 40.0, 400.0, 20000.0 })
+	{
+		TestTrue(FString::Printf(TEXT("%.1f km up: the whole face is drawn"), EyeKm), SeenAngle(EyeKm, 100.0, Home) + MapDrift + 0.05 < GlobeAngle);
+	}
+	TestTrue(TEXT("fine where they are near, thrifty on the ground"), SamplesAt(0.0, Home) == 32 && SamplesAt(Home.LowBase, Home) == 96 && SamplesAt(400.0, Home) == 96);
+	TestTrue(TEXT("the higher, the more of it"), SeenAngle(40.0, 100.0, Home) > 2.0 * SeenAngle(0.0, 100.0, Home));
 	TestEqual(TEXT("the weather of the place, seen from the ground"), LocalShare(0.0, Home), 1.0);
 	TestEqual(TEXT("and from the top of the clouds"), LocalShare(Home.High, Home), 1.0);
 	TestEqual(TEXT("not from space"), LocalShare(20.0, Home), 0.0);

@@ -47,12 +47,12 @@ def scenario():
             yield view(up_m, pitch, 40.0); yield shot()
         run('planet.CloudsMiddle -1')
     if wanted('shade'):
-        # The shadow of the middle storey on the ground: by the sheets, by the volumes, by both, by none.
+        # The shadow of the middle storey on the ground: without, with.
         run('planet.CloudsMiddle 0.6'); run('planet.CloudsHigh 0')
-        for volume, shadow in ((0, 0), (0, 1), (1, 0), (1, 1)):
-            run('planet.CloudsVolume %d' % volume); run('planet.CloudsShadow %d' % shadow)
+        for shadow in (0, 1):
+            run('planet.CloudsShadow %d' % shadow)
             yield view(1200.0, -40.0, 40.0, 7.0); yield shot()
-        run('planet.CloudsVolume 1'); run('planet.CloudsMiddle -1'); run('planet.CloudsHigh -1')
+        run('planet.CloudsMiddle -1'); run('planet.CloudsHigh -1')
     if wanted('air'):
         for up_m, pitch in ((1420.0, 5.0), (1500.0, 0.0), (1650.0, -12.0), (1900.0, -15.0)):
             yield view(up_m, pitch, 0.0); yield shot()
@@ -72,6 +72,24 @@ def scenario():
             C.save()
         run('planet.Weather 0')
         yield 25.0
+    if 'try' in only:
+        # The same views under several settings: TRY="cmd,cmd|cmd", AT="metres:pitch,...". Milliseconds an image, a picture each.
+        run('planet.CloudsMiddle 0.6')
+        for at in os.environ.get('AT', '1380:12,1720:-14,60000:-70').split(','):
+            up_m, pitch = (float(v) for v in at.split(':'))
+            yield view(up_m, pitch, 40.0, 7.0)
+            for extra in [v for v in os.environ.get('TRY', '').split('|') if v]:
+                for text in extra.split(','):
+                    run(text)
+                yield 2.5
+                dts, left = [], 2.5
+                while left > 0.0:
+                    dt = unreal.GameplayStatics.get_world_delta_seconds(w); dts.append(dt * 1000.0); left -= dt
+                    yield 0.0
+                C.results['%s %s' % (at, extra)] = round(sorted(dts)[len(dts) // 2], 2)
+                C.save()
+                yield shot()
+        run('planet.CloudsMiddle -1')
     if wanted('dusk'):
         # Where the sun is 3 degrees up, then where it has been down for 5: on land.
         sun = next(v for v in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.DirectionalLight)
@@ -92,14 +110,16 @@ def scenario():
     if wanted('space'):
         yield view(9000.0, -45.0, 0.0, 8.0); yield shot()
         yield view(60000.0, -70.0, 0.0, 10.0); yield shot()
+        yield view(400000.0, -88.0, 0.0, 8.0); yield shot()
     if wanted('cost'):
-        yield view(3.0, 28.0, 0.0, 8.0)
+        yield view(float(os.environ.get('COST_AT', '3')), float(os.environ.get('COST_PITCH', '28')), 0.0, 8.0)
         # In turn, so that nothing else drifts between them; read in the profiler's own table.
         folder = os.path.join(unreal.Paths.project_saved_dir(), 'Profiling', 'CSV', '*.csv')
-        states = {'flat': ('planet.CloudsVolume 0', 'planet.CloudsMiddle 0.6', 'planet.CloudsHigh 0.6', 'r.VolumetricCloud.SampleMinCount 32'),
-                  'all': ('planet.CloudsVolume 1', 'planet.CloudsMiddle 0.6', 'planet.CloudsHigh 0.6', 'r.VolumetricCloud.SampleMinCount 32'),
-                  'no_sheets': ('planet.CloudsMiddle 0', 'planet.CloudsHigh 0', 'r.VolumetricCloud.SampleMinCount 32'),
+        states = {'all': ('planet.CloudsMiddle 0.6', 'planet.CloudsHigh 0.6', 'r.VolumetricCloud.SampleMinCount 32'),
+                  'no_upper': ('planet.CloudsMiddle 0', 'planet.CloudsHigh 0', 'r.VolumetricCloud.SampleMinCount 32'),
                   'few_samples': ('planet.CloudsMiddle 0.6', 'planet.CloudsHigh 0.6', 'r.VolumetricCloud.SampleMinCount 2')}
+        if os.environ.get('TRY') and only:
+            states = {text: text.split(',') for text in os.environ['TRY'].split('|')}
         before = set(glob.glob(folder))
         run('csvprofile start')
         base, spans = len(C.frames), []
@@ -122,7 +142,7 @@ def scenario():
             size = now
         with open(next(iter(made)), encoding='utf-8-sig', errors='replace') as stream:
             rows = [row for row in csv.DictReader(stream) if (row.get('FrameTime') or '').replace('.', '', 1).isdigit()]
-        for key in ['FrameTime', 'GameThreadTime', 'GPUTime'] + [k for k in rows[0] if k and k.startswith('GPU/') and ('loud' in k or 'ransluc' in k)]:
+        for key in ['FrameTime', 'GPUTime'] + [k for k in rows[0] if k and k.startswith('GPU/') and ('loud' in k or 'ransluc' in k)]:
             C.results[key] = {name: round(statistics.median(statistics.median(float(r[key] or 0) for r in rows[a + 8:b - 8]) for n, a, b in spans if n == name), 3)
                               for name in states}
         C.save()

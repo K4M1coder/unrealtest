@@ -10,6 +10,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 - Franchir murets, blocs et rochers en sautant devant : main sur l’arête, corps hissé ou jeté par-dessus, sans perdre l’élan en course.
 
 ### Corrigé
+- Plus aucun nuage plat : altocumulus et cirrus ont du volume à toute distance, en vol, à l’entrée dans l’air et vus de l’espace.
 - L’écume du large ne disparaît plus dans les creux de la houle.
 - Après un appui sur un mur, le personnage se retourne vraiment.
 - En haut d’un mur, le personnage se rétablit au lieu de retomber.

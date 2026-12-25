@@ -109,19 +109,22 @@ join(make(unreal.MaterialExpressionDoubleVectorParameter, -5200, -2130, paramete
 here = Path(__file__)
 CODE = here.with_name('sheet_noise.hlsl').read_text(encoding='utf-8') + here.with_name('cloud_volume.hlsl').read_text(encoding='utf-8') + '''
 FUpper U;
-U.Map = Map; U.MapSampler = MapSampler;
+U.Map = Map; U.MapSampler = MapSampler; U.Globe = Globe; U.GlobeSampler = GlobeSampler;
 U.P = float3(dot(FromCentre, AxisX), dot(FromCentre, AxisY), dot(FromCentre, AxisZ));
-U.Viewer = Viewer; U.Anchor = Anchor; U.East = East; U.North = North;
-U.HalfAngle = HalfAngle; U.Age = Time - BakeTime; U.Reach = Reach; U.Volume = Volume;
+U.Anchor = Anchor; U.East = East; U.North = North; U.GlobeAnchor = GlobeAnchor; U.GlobeEast = GlobeEast; U.GlobeNorth = GlobeNorth;
+U.HalfAngle = HalfAngle; U.Age = Time - BakeTime; U.GlobeAge = Time - GlobeTime; U.GlobeSpan = GlobeSpan;
 '''
 SHARED = {
     'Map': make(unreal.MaterialExpressionTextureObjectParameter, -5200, -1900, parameter_name='Map', texture=unreal.load_asset(FOLDER + 'RT_PlanetCloudMap'),
                 sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR),
+    'Globe': make(unreal.MaterialExpressionTextureObjectParameter, -5200, -2000, parameter_name='Globe', texture=unreal.load_asset(FOLDER + 'RT_PlanetCloudGlobe'),
+                  sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR),
     'FromCentre': place, 'Time': make(unreal.MaterialExpressionTime, -5200, -1750), 'H': height,
     'AxisX': vector('AxisX', (1, 0, 0), -1600), 'AxisY': vector('AxisY', (0, 1, 0), -1400), 'AxisZ': vector('AxisZ', (0, 0, 1), -1200),
-    'Viewer': vector('Viewer', (0, 0, 1), -1000), 'Anchor': vector('Anchor', (0, 0, 1), -800), 'East': vector('East', (1, 0, 0), -600),
+    'GlobeAnchor': vector('GlobeAnchor', (0, 0, 1), -1000), 'GlobeEast': vector('GlobeEast', (1, 0, 0), 800), 'GlobeNorth': vector('GlobeNorth', (0, 1, 0), 1000),
+    'Anchor': vector('Anchor', (0, 0, 1), -800), 'East': vector('East', (1, 0, 0), -600),
     'North': vector('North', (0, 1, 0), -400), 'HalfAngle': scalar('HalfAngle', 0.2, -200), 'BakeTime': scalar('BakeTime', 0.0, -100),
-    'Reach': scalar('Reach', 1.5e6, 0), 'Volume': scalar('Volume', 0.0, 100), 'RadiusMiddle': scalar('RadiusMiddle', 1.015e7, 200),
+    'GlobeTime': scalar('GlobeTime', 0.0, 0), 'GlobeSpan': scalar('GlobeSpan', 1.774, 100), 'Eye': vector('Eye', (0, 0, 1.0e7), 1200), 'RadiusMiddle': scalar('RadiusMiddle', 1.015e7, 200),
     'RadiusHigh': scalar('RadiusHigh', 1.018e7, 300), 'Middle': vector('Middle', (0.65, 0.15, 200.0), 400), 'High': vector('High', (0.9, 0.09, 120.0), 600),
 }
 
@@ -143,7 +146,7 @@ extinction = shader(CODE + '''
 int k = H > High.x - 0.5 * (High.x - Middle.x - Middle.y) ? 1 : 0;
 float3 band = k ? High : Middle;
 float h = (H - band.x) / band.y;
-if (Volume <= 0.0 || h <= 0.0 || h >= 1.0) return 0.0;
+if (h <= 0.0 || h >= 1.0) return 0.0;
 float body = U.Body(k, k ? RadiusHigh : RadiusMiddle);
 if (body <= 0.002) return 0.0;
 FSheetNoise Noise;
@@ -152,18 +155,23 @@ float3 q = Noise.Carried(U.P, k, U.Age);
 const float3 D = normalize(float3(0.62, 0.35, 0.70));
 if (k) q -= D * dot(q, D) * 0.93;   // cirrus: the same fibres as the sheet, combed along D
 q = float3(dot(q, float3(0.48, 0.60, 0.64)), dot(q, float3(-0.80, 0.60, 0.0)), dot(q, float3(-0.384, -0.512, 0.768)));
-#define GRAIN(cell) Texture3DSampleLevel(Grain, GrainSampler, q / (cell), 0).r
+// What a pixel covers here: from high up the grain finer than that is averaged, or it would crawl.
+uint3 texels; uint mips;
+Grain.GetDimensions(0, texels.x, texels.y, texels.z, mips);
+float wide = length(U.P - Eye) * 0.0011;
+#define GRAIN(cell) Texture3DSampleLevel(Grain, GrainSampler, q / (cell), log2(max(wide * texels.x / (cell), 1.0))).r
 if (k)
 {
     float fibre = saturate(0.5 * GRAIN(5.3e4) + 0.3 * GRAIN(1.7e4) + 0.2 * GRAIN(6.1e3));
     return body * 9.0 * fibre * fibre * fibre / band.z * smoothstep(0.0, 0.35, h) * smoothstep(1.0, 0.5, h);
 }
-float n = 0.5 * GRAIN(6.7e4) + 0.3 * GRAIN(2.3e4) + 0.2 * GRAIN(8.3e3);
+float n = 0.44 * GRAIN(6.7e4) + 0.28 * GRAIN(2.3e4) + 0.18 * GRAIN(8.3e3) + 0.10 * GRAIN(2.9e3);
+n = saturate(0.5 + (n - 0.5) * 1.6);
 // Altocumulus: a flat foot, a head as high as the cell is thick, gnawed at the edges.
 float thick = saturate(body / 1.7);
 float head = lerp(0.35, 1.0, thick);
 float shape = smoothstep(0.0, 0.14, h) * (1.0 - smoothstep(0.5 * head, head, h + (n - 0.5) * 0.5));
-return saturate(2.2 * thick * shape - 1.25 * (1.0 - n)) * 4.0 / band.z;
+return saturate(1.7 * (2.2 * thick * shape - 1.25 * (1.0 - n))) * 6.0 / band.z;
 ''', dict(SHARED, Grain=next(v for v in nodes if is_a(v, 'TextureObjectParameter') and str(v.get_editor_property('parameter_name')) == 'Noise_Texture3D')),
     -4300, -2300, unreal.CustomMaterialOutputType.CMOT_FLOAT1)
 
@@ -175,7 +183,7 @@ int k = H > High.x - 0.5 * (High.x - Middle.x - Middle.y) ? 1 : 0;
 float3 band = k ? High : Middle;
 float4 low = Own;
 low.x = HLow < 1.0 ? max(low.x, 0.0) : 0.0;
-if (Volume > 0.0 && H > band.x && H < band.x + band.y && U.Body(k, k ? RadiusHigh : RadiusMiddle) > 0.002) low.x += 1000.0;
+if (H > band.x && H < band.x + band.y && U.Body(k, k ? RadiusHigh : RadiusMiddle) > 0.002) low.x += 1000.0;
 return low;
 ''', dict(SHARED, HLow=low, Own=own), -4300, -1700, unreal.CustomMaterialOutputType.CMOT_FLOAT4)
 join(flagged, '', gate, 'ConservativeDensity')

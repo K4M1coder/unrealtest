@@ -73,13 +73,14 @@ def scenario():
             C.results[key] = {'on' if on else 'off': [round(statistics.median(float(r[key] or 0) for r in rows[a + 8:b - 8]), 2) for n, a, b in spans if n == on] for on in (1, 0)}
         C.save()
     if 'climb' in parts:
-        # From the eyes of a man to 40 km, each second a constant share higher; the view goes down with the horizon.
+        # From the eyes of a man to TOP metres (40 km, 400 with TOP=400000), each second a constant share higher; the view goes down with the horizon.
         shots, C.results['climb_m'] = int(os.environ.get('SHOTS', '20')), []
+        top = float(os.environ.get('TOP', '40000'))
         view(2.0, 6.0, 0.0); yield 8.0
         for k in range(shots):
             for part in range(60):
                 t = (k + part / 60.0) / shots
-                up_m = 2.0 * 20000.0 ** t
+                up_m = 2.0 * (top / 2.0) ** t
                 dip = math.degrees(math.acos(1.0 / (1.0 + up_m * 100.0 / C.RADIUS)))
                 view(up_m, 6.0 - dip, 0.0)
                 yield 0.04

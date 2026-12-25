@@ -1,4 +1,4 @@
-// Where the middle and high clouds are: read by the sheets (build_high_clouds.py) and by their shadow (build_cloud_shadow.py).
+// Where the middle and high clouds are: drawn into maps (build_cloud_shadow.py) that the volume and its shadow read.
 struct FSheetNoise
 {
     uint3 Hash(uint3 v)

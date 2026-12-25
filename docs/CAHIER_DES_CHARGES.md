@@ -145,6 +145,10 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R150 | Le vent a des rafales ; des orages et des tempêtes passent, avec éclairs, tonnerre retardé par la distance et foudre qui frappe le sol ; trois éclairs par seconde au plus | G28 |
 | R151 | Des feuilles tombent des arbres et le vent les emporte, plus nombreuses en rafale | G28, B8 |
 | R152 | Un parachute se déploie et se range à tout moment, même en pleine chute : freinage progressif, pilotage, effet du vent, atterrissage debout ; il ne sert à rien sans air | C19 |
+| R153 | Au bord de l’eau, les rouleaux vont toujours vers la rive ; l’eau qui redescend la plage est une nappe mince, sans rouleau | G7, A5 |
+| R154 | Les vagues du large sont beaucoup plus grandes que celles des côtes et peuvent déferler en rouleaux géants ; des vagues scélérates naissent là où les courants, le relief du fond et les fosses abyssales s’y prêtent | G29, A5 |
+| R155 | Rarement, des conditions précises déclenchent un raz de marée ou un tsunami ; certains atteignent la côte et inondent une partie des terres | G29 |
+| R156 | Toute couche de nuages est un volume, à toute distance et de toute altitude, vol et entrée atmosphérique compris ; aucune nappe plate | A4 |
 | R129 | Le vivant est présent et varié dans tous les biomes, sur terre, dans l'eau et dans l'air : chaque espèce vit selon sa nature (troupeau, banc, nuée, couple ou solitaire) et se déplace comme telle ; des insectes partout où le climat le permet | G12, G13, G14 |
 | R128 | Le bois ne frémit jamais comme une feuille : troncs, écorces et souches gardent leur forme sous le vent et la pluie ; un arbre debout se balance d'un bloc, un tronc couché ne bouge pas | A7, B4 |
 | R127 | Les flocons tombent lentement et suivent le vent sans filer ni laisser de traînée, quelle que soit la durée de la partie | A7, G10 |

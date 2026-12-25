@@ -4,13 +4,13 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**241 / 312 tâches vérifiées.**
+**242 / 316 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 32 / 40 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
-| M2 | Déplacements (Apex, escalade, plongée) | 27 / 43 |
+| M2 | Déplacements (Apex, escalade, plongée) | 28 / 47 |
 | M3 | Véhicules, orbite et EVA | 13 / 15 |
 | M4 | Richesse des environnements | 77 / 83 |
 | M5 | Rendu photoréaliste | 13 / 18 |
@@ -121,7 +121,11 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T309 · Franchissement animé de tout obstacle, rétablissement au sommet, traces de la couleur du sol — C2, C3, C4, C6, C7
 - [x] T310 · Grimper prise après prise, et se retourner après l'appui sur un mur — C5, C7
 - [x] T311 · Véhicules et nage revus sur la version courante — C8, C16, D1, D3, D4, D5, D8, D10, D14
-- [~] T312 · Sillage dessiné par l'eau elle-même : écume dentelée et vagues en V — D2, G2 **[claude]**
+- [x] T312 · Sillage dessiné par l'eau elle-même : écume dentelée et vagues en V — D2, G2
+- [~] T313 · Nuages : plus aucune nappe plate, tous les étages en volume du sol à l’orbite — A4 **[claude]**
+- [ ] T314 · Rouleaux de plage toujours vers la rive, retrait de l’eau en nappe mince sans rouleau — G7, A5
+- [ ] T315 · Grandes vagues du large, rouleaux géants, vagues scélérates selon courants, relief et fosses — G29, A5
+- [ ] T316 · Tsunamis et raz de marée rares, inondation d’une partie des terres — G29 (après T315)
 
 ## M3 — Véhicules, orbite et EVA
 

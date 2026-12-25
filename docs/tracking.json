@@ -4962,13 +4962,74 @@
    "id": "T312",
    "milestone": "M2",
    "title": "Sillage dessiné par l'eau elle-même : écume dentelée et vagues en V",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "D2",
     "G2"
    ],
    "depends": [],
+   "proof": "docs/preuves/T312.md",
+   "note": "",
+   "updated": "2026-12-25",
+   "rev": "90549b5a4fa4a62e9a82a893846b0b3b6400a4e5"
+  },
+  {
+   "id": "T313",
+   "milestone": "M2",
+   "title": "Nuages : plus aucune nappe plate, tous les étages en volume du sol à l’orbite",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "A4"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T314",
+   "milestone": "M2",
+   "title": "Rouleaux de plage toujours vers la rive, retrait de l’eau en nappe mince sans rouleau",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G7",
+    "A5"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T315",
+   "milestone": "M2",
+   "title": "Grandes vagues du large, rouleaux géants, vagues scélérates selon courants, relief et fosses",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G29",
+    "A5"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T316",
+   "milestone": "M2",
+   "title": "Tsunamis et raz de marée rares, inondation d’une partie des terres",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G29"
+   ],
+   "depends": [
+    "T315"
+   ],
    "proof": "",
    "note": "",
    "updated": "2026-12-25"
@@ -4997,7 +5058,7 @@
    "id": "A4",
    "text": "Ciel physique, nuages volumétriques, perspective atmosphérique cohérents du sol à l'orbite",
    "score": 3,
-   "proof": "docs/preuves/T242.md, T247.md : trois etages de nuages selon la meteo, ombre au sol (0,06 ms), montee sans cassure de 3 m a 40 km, neuf types de mondes verifies"
+   "proof": "docs/preuves/T313.md : plus aucun nuage plat, volumes de 3 m a 297 km, 0,3 a 0,5 ms ; T242, T247, T287"
   },
   {
    "id": "A5",
@@ -5170,8 +5231,8 @@
   {
    "id": "C9",
    "text": "Nage sous-marine : plonger, remonter, direction 3D, animation, souffle",
-   "score": 2,
-   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : plongee a -7,2 m, souffle 0,92, remontee ; rendu sous l'eau defectueux (A6)"
+   "score": 3,
+   "proof": "docs/preuves/T311.md : brasse, crawl et plongee filmes, souffle, remontee ; T151, T288"
   },
   {
    "id": "C10",
@@ -5242,8 +5303,8 @@
   {
    "id": "D2",
    "text": "Véhicule marin",
-   "score": 2,
-   "proof": "rejeu du 13/12 (docs/preuves/rejeu-20261213.md) : bateau 2568 cm/s cap au large (modele provisoire)"
+   "score": 3,
+   "proof": "docs/preuves/T311.md et T312.md : banc reussi, sillage dans l'eau, 0,6 ms ; reste l'avis du titulaire en main"
   },
   {
    "id": "D3",
@@ -5428,8 +5489,8 @@
   {
    "id": "G2",
    "text": "Eau réactive au personnage, aux objets et au vent",
-   "score": 2,
-   "proof": "docs/preuves/T292.md : gerbes et écume autour des rochers, bande mouillée ; coût non mesurable"
+   "score": 3,
+   "proof": "docs/preuves/T292.md et T312.md : anneaux, gerbes, ecume autour des solides, sillages ; pas de sillage en riviere filme"
   },
   {
    "id": "G3",
@@ -5642,6 +5703,12 @@
    "proof": "docs/preuves/T302.md, T303.md, T305.md"
   },
   {
+   "id": "G29",
+   "text": "Mer du large : grandes vagues, rouleaux géants, vagues scélérates selon courants et fonds, tsunamis et raz de marée rares qui peuvent inonder la côte",
+   "score": 0,
+   "proof": ""
+  },
+  {
    "id": "F13",
    "text": "Une preuve vaut pour une révision précise : clôture refusée si le code a changé (testé)",
    "score": 2,
@@ -5822,7 +5889,7 @@
   {
    "date": "2026-12-25",
    "got": 120,
-   "total": 132
+   "total": 133
   }
  ]
 }

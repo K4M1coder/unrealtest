@@ -59,6 +59,21 @@ def scenario():
             unreal.PlanetInput.simulate(unreal.Vector2D(0.0, 1.0), False, False, boost, False, False)
             shoot(label)
             yield float(os.environ.get('EVERY', '0.3'))
+    if os.environ.get('DIVE'):
+        # Down, along the bottom, along at speed, up again to the air; depth and breath at each picture (C9).
+        depth = lambda: round((planet.sea_height_at(pawn.get_actor_location()) - planet.altitude_at(pawn.get_actor_location())) / 100.0, 1)
+        os.environ['UNDER'] = '1'
+        for label, seconds, args in (('down', 5.0, (0.6, False, True, False)), ('along', 3.0, (1.0, False, False, False)), ('sprint', 3.0, (1.0, False, False, True)),
+                                     ('still', 2.0, (0.0, False, False, False)), ('up', 9.0, (0.0, True, False, False))):
+            unreal.PlanetInput.simulate(unreal.Vector2D(args[0], 0.0), args[1], args[2], args[3], False, False)
+            spent = 0.0
+            while spent < seconds:
+                shoot(label)
+                samples[-1].update(depth_m=depth(), breath=round(comp.get_breath(), 2), rise_cms=round(pawn.get_velocity().z))
+                yield 0.4
+                spent += 0.4
+                if label == 'up' and not comp.is_underwater() and spent > 1.5:
+                    break
     unreal.PlanetInput.clear_simulation()
     C.results['samples'] = samples
     C.save()

@@ -8,7 +8,7 @@
 /** The three storeys of clouds (docs/specs/nuages.md): heights and amounts. Pure. */
 namespace PlanetClouds
 {
-	/** Heights above the sea, km. The low clouds have a thickness, the two sheets above have none to speak of. */
+	/** Heights above the sea, km. The two storeys above the low clouds are given by their middle. */
 	struct FStoreys
 	{
 		double LowBase = 0.6, LowTop = 1.3, Middle = 1.5, High = 1.8;
@@ -25,26 +25,31 @@ namespace PlanetClouds
 		FVector2D Middle = FVector2D::ZeroVector, High = FVector2D::ZeroVector;
 	};
 	CODEXMCPTEST_API FLayer LayerFor(const FStoreys& Storeys);
-	/** Around the viewer the clouds above have a body, farther on they are sheets; from high up, sheets alone. cm, and share. */
-	constexpr double VolumeReach = 1.5e6;
-	CODEXMCPTEST_API double VolumeShare(double EyeKm, const FStoreys& Storeys);
+	/** The map of the whole face covers this angle from its middle, radians, and is drawn anew when the viewer has gone MapDrift from there. */
+	constexpr double GlobeAngle = 2.18, MapDrift = 0.1;
+	/** How far from the point under the viewer a cloud can still be seen over the edge of the planet, radians. */
+	CODEXMCPTEST_API double SeenAngle(double EyeKm, double RadiusKm, const FStoreys& Storeys);
 
-	/** Share of the sky each sheet covers, 0 to 1. */
+	/** Samples along a ray of the cloud layer, at least: near them and over them the grain would show; on the ground, among the trees, it does not. */
+	CODEXMCPTEST_API int32 SamplesAt(double EyeKm, const FStoreys& Storeys);
+
+	/** Share of the sky each of the two covers, 0 to 1. */
 	struct FSheets
 	{
 		float Middle = 0.45f, High = 0.5f;
 	};
-	/** A clear sky keeps some cirrus; the middle sheet thickens ahead of the rain. */
+	/** A clear sky keeps some cirrus; the middle storey thickens ahead of the rain. */
 	CODEXMCPTEST_API FSheets SheetsFor(const PlanetWeather::FState& Weather);
-	/** How much of their shadow the sheets lay on the ground: the sky already dims the sun when it closes, from orbit none is left. */
+	/** How much of their shadow they lay on the ground: the sky already dims the sun when it closes, from orbit none is left. */
 	CODEXMCPTEST_API float ShadowShare(float Cloud, double EyeKm);
 	/** How much of the local weather shows, from the height of the eye: from space the planet wears its everyday clouds. */
 	CODEXMCPTEST_API double LocalShare(double EyeKm, const FStoreys& Storeys);
 }
 
 /**
- * The middle and high clouds: two spheres around the planet drawn by M_PlanetHighClouds. They turn with the planet, so nothing
- * has to be done when the world is brought back around the player.
+ * The middle and high clouds: volumes in the engine's cloud layer, at every distance and from every height (R156: no flat cloud).
+ * This draws the maps that say where they are, and their shadow. All in the frame of the planet: nothing has to be done when the
+ * world is brought back around the player.
  */
 UCLASS()
 class CODEXMCPTEST_API UPlanetHighClouds : public USceneComponent
@@ -58,34 +63,29 @@ public:
 	void Follow(const PlanetWeather::FState& Weather, const FVector& Eye, float Dt);
 
 private:
-	void Lay();
-	/** Lays the shadow of the sheets on the sun, or takes it away. */
+	/** Lays their shadow on the sun, or takes it away. */
 	void Shade(float Share);
-	/** Draws the sheets as seen from the ground around Zenith, when what was drawn no longer serves. */
-	void Chart(const FVector& Zenith, const PlanetClouds::FSheets& Cover);
+	/** Draws where they are around Zenith and over the whole face of the planet, when what was drawn no longer serves. */
+	void Chart(const FVector& Zenith, const PlanetClouds::FSheets& Cover, const PlanetClouds::FSheets& Usual);
 
-	/** Tells the engine's cloud layer where the clouds above are. */
-	void Fill(const FVector& Zenith, double EyeKm);
+	/** Tells the engine's cloud layer where they stand in it. */
+	void Fill(const FVector& Eye);
 
 	PlanetClouds::FStoreys Storeys;
 	PlanetClouds::FSheets Now;
 	double SeaRadius = 1.0e7;
-	int32 Above = -1;   // whether the eye is over the middle sheet, -1: not known yet
 	bool bSettled = false;
 	bool bCast = false;
 
-	/** 0 the middle sheet, 1 the high one. */
-	UPROPERTY(Transient) TArray<TObjectPtr<class UProceduralMeshComponent>> Sheets;
-	UPROPERTY(Transient) TArray<TObjectPtr<class UMaterialInstanceDynamic>> Looks;
 	UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> Shadow;
 	UPROPERTY(Transient) TObjectPtr<class UMaterialInstanceDynamic> Map;
-	UPROPERTY(Transient) TObjectPtr<class UTextureRenderTarget2D> Drawn;
-	FVector Anchor = FVector::ZeroVector;
-	PlanetClouds::FSheets Charted;
-	double ChartedAt = -1.0e9;
+	/** 0 around the viewer, 1 the whole face. */
+	UPROPERTY(Transient) TObjectPtr<class UTextureRenderTarget2D> Drawn[2];
+	FVector Anchor[2] = { FVector::ZeroVector, FVector::ZeroVector };
+	PlanetClouds::FSheets Charted[2];
+	double ChartedAt[2] = { -1.0e9, -1.0e9 };
 	TWeakObjectPtr<class UDirectionalLightComponent> Sun;
 	TWeakObjectPtr<class UVolumetricCloudComponent> Layer;
 	/** Height last asked of the layer, km. */
 	double LayerKm = 0.0;
-	float Volume = 0.f;
 };
