@@ -27,6 +27,10 @@ Des planètes et des lunes crédibles par leur taille et leur environnement, tou
 - Point de départ : terre ferme, prairie, à 3 km au moins de la mer, sol dégagé sur 60 m, **de 10 à 25 °C**. Si
   rien ne convient, on renonce d'abord au sol dégagé (la forêt est alors admise), puis au climat, puis à la distance.
 
+- **Sols des mondes sans vie** (T267) : `GroundMaterial()` choisit la variante de `M_PlanetTerrain` selon la nature de l'astre : `MI_Terrain_Volcano`
+  (scories, lave), `MI_Terrain_Dry` (désert, glace, air dense : sable et roche nue), `MI_Terrain_Moon` (régolithe) pour le reste. Aucune mousse, aucun
+  lichen, et de la lave seulement sur un monde volcanique.
+
 ## Critères d'acceptation
 - Étant donné la même graine, quand on interroge la même direction, alors la hauteur est identique.
 - Étant donné deux graines différentes, alors les reliefs diffèrent.

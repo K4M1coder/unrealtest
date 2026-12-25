@@ -1,5 +1,6 @@
-"""Imports the ground pictures of pack_ground.py into /Game/ProceduralPlanet/Explorer/Ground. Run in the editor, then build_terrain.py."""
-import glob
+"""Imports the ground pictures of pack_ground.py into /Game/ProceduralPlanet/Explorer/Ground. Run in the editor, then build_terrain.py.
+A picture older than its asset is left alone."""
+import glob, os
 import unreal
 
 SOURCE = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_intermediate_dir()) + 'ground/'
@@ -8,6 +9,9 @@ FOLDER = '/Game/ProceduralPlanet/Explorer/Ground'
 for path in sorted(glob.glob(SOURCE + '*.png')):
     path = path.replace('\\', '/')
     name = path.rsplit('/', 1)[1][:-4]
+    asset = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()) + FOLDER[len('/Game/'):] + '/%s.uasset' % name
+    if os.path.exists(asset) and os.path.getmtime(asset) > os.path.getmtime(path):
+        continue
     task = unreal.AssetImportTask()
     task.filename, task.destination_path = path, FOLDER
     task.automated, task.replace_existing, task.save = True, True, False

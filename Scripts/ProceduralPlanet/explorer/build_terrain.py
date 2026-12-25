@@ -287,7 +287,9 @@ float away = saturate((dist - 700.0) / 3500.0) * 0.8;
 
 // Which layers this place needs: the others are not read.
 float steep = saturate((1.0 - dot(n, normalize(P))) * 5.0 - 0.45);
-float volcano = 1.0 - smoothstep(0.30, 0.45, TintRG.x);   // dark tint: bare rock and cinder
+// On a living world a dark tint is a volcano: bare rock and cinder. A dead one says itself whether it burns: the plains of a moon
+// are as dark, and lava ran there (T267).
+float volcano = Barren > 0.5 ? Fire : 1.0 - smoothstep(0.30, 0.45, TintRG.x);
 float sandAmount = saturate(Weights.b * 1.3);
 float rockAmount = saturate(max(Weights.r * 1.2, steep));
 bool sandy = sandAmount > 0.0 && rockAmount < 1.0, stony2 = rockAmount > 0.0 || volcano > 0.0;
@@ -379,10 +381,12 @@ float3 weathered = float3(1.02, 0.94, 0.85);
     weathered = lerp(float3(1.08, 0.94, 0.78), float3(0.92, 0.95, 0.96), smoothstep(0.3, 0.7, Read.Value(askew / 47000.0))) * lerp(0.74, 1.22, stain);
     // Water runs down the steep faces and leaves dark streaks: noise drawn out along the fall line.
     float run = Read.Value(zenith * (PlanetRadius + altitude * 0.06) / 75.0) * 0.65 + Read.Value(zenith * (PlanetRadius + altitude * 0.1) / 28.0) * 0.35;
-    weathered *= 1.0 - 0.42 * smoothstep(0.5, 0.75, run) * smoothstep(0.35, 0.65, stain) * smoothstep(0.75, 0.45, dot(n, zenith)) * (1.0 - smoothstep(12.0, 40.0, pixel));
+    // Neither rain nor lichen where there is no life, and hardly a bed.
+    strata = lerp(strata, 1.0, 0.6 * Barren);
+    weathered *= 1.0 - 0.42 * (1.0 - Barren) * smoothstep(0.5, 0.75, run) * smoothstep(0.35, 0.65, stain) * smoothstep(0.75, 0.45, dot(n, zenith)) * (1.0 - smoothstep(12.0, 40.0, pixel));
     // Lichen on what lies open to the sky, never on sand countries' bare stone (light tint).
     float lichen = smoothstep(0.56, 0.7, Read.Slope(PT / 22.0, 900).w * 0.5 + Read.Value(P / 170.0) * 0.5);
-    lichen *= smoothstep(0.35, 0.8, dot(n, zenith)) * (1.0 - sandAmount) * (1.0 - volcano) * (1.0 - smoothstep(5.0, 16.0, pixel));
+    lichen *= smoothstep(0.35, 0.8, dot(n, zenith)) * (1.0 - sandAmount) * (1.0 - volcano) * (1.0 - Barren) * (1.0 - smoothstep(5.0, 16.0, pixel));
     weathered = lerp(weathered, weathered * float3(0.78, 0.84, 0.55), lichen * 0.7);
 }
 rockAmount = SETTLE(rockAmount, crag, standsAt);
@@ -399,7 +403,7 @@ snow = lerp(float3(0.74, 0.76, 0.80), snow, 0.05);
 ground = lerp(ground, snow * 1.15, snowAmount);
 
 // A volcano is bare rock and cinder: no blade of grass shows through.
-ground = lerp(ground, lerp(0.35, dot(rock, float3(0.3, 0.59, 0.11)), 0.8) * float3(1.0, 0.95, 0.93) * (0.55 + 0.9 * macro), volcano);
+ground = lerp(ground, lerp(0.35, dot(lerp(rock, sand, Barren * sandAmount), float3(0.3, 0.59, 0.11)), 0.8) * float3(1.0, 0.95, 0.93) * (0.55 + 0.9 * macro), volcano);
 
 // Colour proper to the biome: straw savanna, black scoria, blue ice.
 ground *= float3(TintRG, TintB.x);
@@ -528,9 +532,13 @@ if (volcano > 0.01)
 return ground;
 '''
 
-for layer, size in SIZES.items():
+# The worlds without life (T267): instances of the same material with their own pictures of dust and of rock, and their sizes.
+WORLDS = {'MI_Terrain_Moon': ('Regolith', 330.0, 'Bare', 275.0, 0.0), 'MI_Terrain_Volcano': ('Cinder', 165.0, 'Bare', 275.0, 1.0),
+          'MI_Terrain_Dry': ('Sand', 165.0, 'Bare', 275.0, 0.0)}
+for layer, size in list(SIZES.items()) + [(w[0], w[1]) for w in WORLDS.values()] + [(w[2], w[3]) for w in WORLDS.values()]:
     assert 19800.0 % size == 0.0, layer
-    TERRAIN = TERRAIN.replace('@' + layer, repr(size))
+for layer, size in SIZES.items():
+    TERRAIN = TERRAIN.replace('@' + layer, layer + 'Size' if layer in ('Rock', 'Sand') else repr(size))
 assert '@' not in TERRAIN
 
 terrain = new_material('M_PlanetTerrain')
@@ -552,7 +560,7 @@ MEL.connect_material_expressions(local_texture, '', texture_position, 'A')
 MEL.connect_material_expressions(texture_offset, '', texture_position, 'B')
 
 names = ['P', 'PT', 'N', 'Weights', 'Snow', 'Camera', 'PlanetRadius', 'TintRG', 'TintB', 'Soak', 'SnowCover', 'Forced', 'Relief',
-         'Time', 'SurfHs', 'SurfPeriod'] + list(TEXTURES)
+         'Time', 'SurfHs', 'SurfPeriod', 'RockSize', 'SandSize', 'Barren', 'Fire'] + list(TEXTURES)
 shader = custom(terrain, TERRAIN, names,
                 [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                  ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
@@ -584,8 +592,12 @@ for index, pin in ((1, 'TintRG'), (2, 'TintB')):
     assert MEL.connect_material_expressions(coordinate, '', shader, pin), pin
 for i, (pin, path) in enumerate(TEXTURES.items()):
     texture = unreal.load_asset(path)
-    obj = node(terrain, unreal.MaterialExpressionTextureObject, -1000, 650 + i * 90, texture=texture)
+    obj = node(terrain, unreal.MaterialExpressionTextureObjectParameter, -1000, 650 + i * 90, texture=texture, parameter_name=pin,
+               sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL if pin.endswith('N') else unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
     assert MEL.connect_material_expressions(obj, '', shader, pin), pin
+for i, (pin, value) in enumerate((('RockSize', SIZES['Rock']), ('SandSize', SIZES['Sand']), ('Barren', 0.0), ('Fire', 0.0))):
+    scalar = node(terrain, unreal.MaterialExpressionScalarParameter, -1500, 1000 + i * 90, parameter_name=pin, default_value=value)
+    assert MEL.connect_material_expressions(scalar, '', shader, pin), pin
 # Connecting a material output triggers compilation. Wire all inputs first.
 assert MEL.connect_material_property(shader, 'Glow', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
 assert MEL.connect_material_property(shader, '', unreal.MaterialProperty.MP_BASE_COLOR)
@@ -596,3 +608,17 @@ MEL.recompile_material(terrain)
 
 if __name__ == '__main__':
     assert unreal.EditorAssetLibrary.save_loaded_asset(terrain, False)
+    for name, (dust, dust_size, stone, stone_size, fire) in WORLDS.items():
+        path = FOLDER + '/' + name
+        if unreal.EditorAssetLibrary.does_asset_exist(path):
+            instance = unreal.load_asset(path)
+        else:
+            instance = unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, FOLDER, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        MEL.set_material_instance_parent(instance, terrain)
+        for layer, picture in (('Sand', dust), ('Rock', stone)):
+            for kind in 'CN':
+                assert MEL.set_material_instance_texture_parameter_value(instance, layer + kind, unreal.load_asset('%s%s_%s' % (GROUND, picture, kind))), picture
+        for pin, value in (('RockSize', stone_size), ('SandSize', dust_size), ('Barren', 1.0), ('Fire', fire)):
+            assert MEL.set_material_instance_scalar_parameter_value(instance, pin, value), pin
+        MEL.update_material_instance(instance)
+        assert unreal.EditorAssetLibrary.save_loaded_asset(instance, False), name

@@ -25,6 +25,7 @@ def scenario():
     yield 15.0
     comp.teleport_to_direction(planet.find_biome(BIOME).normal())
     run('planet.Sun 0')
+    run('planet.Weather %s' % os.environ.get('WEATHER', '0'))   # left free, a shower in the middle passes for the cost of a setting
     for sun in unreal.GameplayStatics.get_all_actors_of_class(w, unreal.DirectionalLight):
         sun.set_actor_rotation(unreal.Rotator(roll=0.0, pitch=-55.0, yaw=40.0), False)
     yield 25.0
