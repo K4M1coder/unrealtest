@@ -437,6 +437,7 @@ namespace
 		const bool bFar = FarShare > 0.0 && Key.Level == TierLevel[FarTreeTier] + Shift;
 		Data->bFar = bFar;
 		Data->bDeep = !bFar && PlanetDetail::IsDeepInWoods(Shape, Middle, KeySize(Key, Shape.Radius) * 0.5 + 2000.0);
+		Data->bEdge = !bFar && !Data->bDeep && PlanetDetail::IsDeepInWoods(Shape, Middle, 0.0);
 		const bool bBarren = Shape.IsDry();
 		auto Here = [&Key, Shift, bFar, bBarren](const FPlanetSpecies& S)
 		{
@@ -2210,20 +2211,26 @@ void AProceduralPlanet::DressWoods(const FVector& View)
 {
 	bUnderCrowns = PlanetQuality::IsUnderCrowns(bUnderCrowns, AltitudeAt(View) - FMath::Max(GroundAt(View), WaterLevelAt(View)));
 	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(View);
+	if (const double Now = GetWorld()->GetTimeSeconds(); Now - AmongTreesAt > 0.5)
+	{
+		// In at 25 m from the edge, out at 5 m: walking along it swaps nothing.
+		AmongTreesAt = Now;
+		bAmongTrees = bUnderCrowns && PlanetDetail::IsDeepInWoods(Shape, Local.GetSafeNormal(), bAmongTrees ? 500.0 : 2500.0);
+	}
 	// The nearest square first; each plant whose look changes is sent to the card again, so one square a frame.
 	FCell* Next = nullptr;
 	double Nearest = UE_BIG_NUMBER;
 	for (TPair<FPlanetKey, FCell>& Pair : Cells)
 	{
 		FCell& Cell = Pair.Value;
-		if (!Cell.bBuilt || !Cell.bDeep || Cell.bWhole == bUnderCrowns) continue;
+		if (!Cell.bBuilt || Cell.bWhole == IsDrawnWhole(Cell.bDeep, Cell.bEdge)) continue;
 		const double Far = FVector::DistSquared(Cell.Center, Local);
 		if (Far >= Nearest) continue;
 		Nearest = Far;
 		Next = &Cell;
 	}
 	if (!Next) return;
-	Next->bWhole = bUnderCrowns;
+	Next->bWhole = !Next->bWhole;
 	for (const TWeakObjectPtr<UHierarchicalInstancedStaticMeshComponent>& Part : Next->Components)
 	{
 		UHierarchicalInstancedStaticMeshComponent* C = Part.Get();
@@ -2242,7 +2249,8 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 	Cell.Center = Data.Center;
 	Cell.bFar = Data.bFar;
 	Cell.bDeep = Data.bDeep;
-	Cell.bWhole = Data.bDeep && bUnderCrowns;
+	Cell.bEdge = Data.bEdge;
+	Cell.bWhole = IsDrawnWhole(Cell.bDeep, Cell.bEdge);
 	for (int32 k = 0; k < Data.Instances.Num() && k < Species.Num(); ++k)
 	{
 		if (Data.Instances[k].Num() == 0) continue;

@@ -3,7 +3,7 @@
 ## Reprendre ici
 
 État au 2026-12-25 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
-L0 à L4 atteints (L4 : 108 sur 108 le 25 au soir). **Lot en cours : L5** (finition, 109 critères à 3), puis L6 (mondes déclinés). T307 (forêts plus fluides) faite. Suite : E2 (encore 0,3 à 2,8 ms à gagner), critères F, version 0.3.0.
+L0 à L4 atteints (L4 : 108 sur 108 le 25 au soir). **Lot en cours : L5** (finition, 109 critères à 3), puis L6 (mondes déclinés). T307 (forêts plus fluides) faite. Suite : E2 (encore 0,3 à 0,9 ms à gagner), déplacements à pied rejoués en film (C2 à C7), critères F.
 
 ### Relais du 24 décembre
 
@@ -87,7 +87,9 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 
 ### 2026-12-25 (soir) — L5 commence : forêts plus fluides (T307)
 
-- Forêt tropicale 19,7 → 17,0 ms, montagne 17,6 → 17,1 ms, image inchangée vue d'en haut (`docs/preuves/T307.md`). 60 images par seconde pas encore tenues en forêt.
+- Forêt tropicale 19,7 → 17,0 ms, montagne 17,6 → 17,1 ms, image inchangée vue d'en haut (`docs/preuves/T307.md`). Lisières comprises (T308) : tempérée 20,0 → 17,6,
+  montagne 16,5 ms. 60 images par seconde pas encore tenues en forêt tempérée et tropicale.
+- Version 0.3.0 (lot L4 atteint).
 - README remis à jour (état, touches et manette).
 
 ### 2026-12-25 — Animaux en groupe, orages, parachute (T300 à T306, T281)

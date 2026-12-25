@@ -4883,6 +4883,21 @@
    "note": "",
    "updated": "2026-12-25",
    "rev": "8dd79c017c1af53082e89ee27ce565062ed8c363"
+  },
+  {
+   "id": "T308",
+   "milestone": "M6",
+   "title": "Feuilles pleines aussi près des lisières quand le joueur est dans le bois",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "E2",
+    "B3"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
   }
  ],
  "criteria": [

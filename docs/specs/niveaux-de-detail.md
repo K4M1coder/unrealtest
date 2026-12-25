@@ -85,6 +85,7 @@ absente d'un endroit n'est pas lue.
 **Feuilles pleines au cœur des bois** (T307) : au-delà de 30 m, une feuille ne se découpe plus au pixel si la forêt l'entoure de tous côtés et si l'œil est
 sous les cimes (moins de 7 m du sol pour y entrer, 12 m pour en sortir). Jamais pour un arbre isolé, une lisière ou une vue d'avion : la carte entière pend
 comme un chiffon sur le ciel. La bascule se fait un carré par image, le plus proche d'abord. Rien de cela en qualité Meilleur.
+Les carrés de lisière suivent la même règle seulement quand le joueur est dans le bois (entrée à 25 m du bord, sortie à 5 m, T308).
 
 ## Critères d'acceptation
 - Étant donné un joueur au sol, quand on compte les tuiles au-delà de l'horizon, alors aucune n'est affichée.

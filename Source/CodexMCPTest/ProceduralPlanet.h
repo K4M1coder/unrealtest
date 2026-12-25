@@ -126,6 +126,8 @@ struct FPlanetScatterData
 	bool bFar = false;
 	/** Woods all around: see PlanetQuality::WholeLeaves. */
 	bool bDeep = false;
+	/** Woods at its middle, but an edge is near. */
+	bool bEdge = false;
 };
 
 /**
@@ -587,7 +589,7 @@ private:
 		/** Far trees: counted apart from the plant budget. */
 		bool bFar = false;
 		/** Woods all around, and how its leaves are drawn now (PlanetQuality::WholeLeaves). */
-		bool bDeep = false, bWhole = false;
+		bool bDeep = false, bEdge = false, bWhole = false;
 		/** Per component: 0 plants a vehicle crushes, 1 trees (PlanetWood), 2 dead wood (it bursts; in a far cell, what is left alone), 3 rocks it may break. */
 		TArray<uint8> Kinds;
 	};
@@ -768,6 +770,10 @@ private:
 	/** Leaves whole in the depths of the woods while the eye is under the crowns, cut out again as it rises: a few plants a frame. */
 	void DressWoods(const FVector& View);
 	bool bUnderCrowns = true;
+	/** The eye is among the trees: from there the edge of the woods is seen through the trunks, not on the sky. */
+	bool bAmongTrees = false;
+	double AmongTreesAt = 0.0;
+	bool IsDrawnWhole(bool bDeep, bool bEdge) const { return bUnderCrowns && (bDeep || (bEdge && bAmongTrees)); }
 	void UploadCell(FCell& Cell, const FPlanetScatterData& Data);
 	UPROPERTY(Transient)
 	TObjectPtr<class UMaterialInstanceDynamic> BareRock;

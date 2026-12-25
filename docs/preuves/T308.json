@@ -1,0 +1,52 @@
+{
+ "radius_cm": 10000000.0,
+ "still_sun": true,
+ "rows": [
+  {
+   "biome": "Forest",
+   "whole": 0,
+   "ms": 19.97,
+   "p99": 24.3,
+   "plants": 54435,
+   "rise_worst": [
+    57,
+    43,
+    28,
+    27
+   ]
+  },
+  {
+   "biome": "Forest",
+   "whole": 1,
+   "ms": 17.56,
+   "p99": 19.8,
+   "plants": 54435,
+   "rise_worst": [
+    39,
+    35,
+    26,
+    25
+   ]
+  },
+  {
+   "biome": "MountainForest",
+   "whole": 0,
+   "ms": 17.69,
+   "p99": 21.4,
+   "plants": 49563,
+   "rise_worst": [
+    40,
+    38,
+    37,
+    28
+   ]
+  },
+  {
+   "biome": "MountainForest",
+   "whole": 1,
+   "ms": 16.54,
+   "p99": 19.2,
+   "plants": 51490
+  }
+ ]
+}
