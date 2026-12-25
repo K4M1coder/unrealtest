@@ -29,7 +29,8 @@ et montée à bord (T060) faites ; eau contre les solides (T292) faite. **Relais
 vaisseau dans l'eau (T291), cabines (T290), nuages en volume (T287), rouleaux en relief (T293) ; 195 essais réussis, pas encore dans un paquet.
 **Demandes du 25 à 14 h** (D199 à D203) : pluie et neige qui disparaissent en se déplaçant (T302, d'abord : `Scripts/agent/rain_look.sh`), animaux simulés par Mass (T300, T301),
 rafales, orages et foudre (T303, T304, T281), feuilles (T305), parachute (T306). **Suite** aussi : forêt en « Équilibré » (18,5 à 19,4 ms ; « Fluide » tient
-16,5 ms). Les ombres par champ de distance n'y sont pour rien : 19,3 ms en demi-définition, 19,4 ms sans, 19,4 ms avec. Puis un paquet Windows.
+16,5 ms). Six réglages d'image essayés, aucun gain net : ombres par champ de distance coupées 19,4 ms (19,4 avec), en demi-définition 19,3 puis 21,0 ms, image à 60 %
+23,0 ms. La mesure répétée varie donc de 1,6 ms et la définition ne paie pas : chercher du côté du processeur avant de toucher à l'image. Puis un paquet Windows.
 Cargo : l'import marche éditeur ouvert ; collision à ajouter, kits hors du dépôt (`docs/preuves/T283.md`). A1 redescendu à 2.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin. Une DEMANDE d'un autre agent passe avant
 notre créneau suivant (R119) : prendre les créneaux avec `Scripts/agent/slot.py`.

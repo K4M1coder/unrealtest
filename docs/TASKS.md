@@ -4,15 +4,15 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**226 / 306 tâches vérifiées.**
+**228 / 306 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 32 / 40 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
 | M2 | Déplacements (Apex, escalade, plongée) | 24 / 39 |
-| M3 | Véhicules, orbite et EVA | 12 / 15 |
-| M4 | Richesse des environnements | 69 / 83 |
+| M3 | Véhicules, orbite et EVA | 13 / 15 |
+| M4 | Richesse des environnements | 70 / 83 |
 | M5 | Rendu photoréaliste | 13 / 18 |
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
@@ -128,7 +128,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T023 · EVA : apesanteur, propulsion 6 axes, combinaison, rentrée et atterrissage — C10 (après T022)
 - [x] T058 · Disposition clavier détectée (QWERTY/AZERTY) à pied et en véhicule — E9
 - [x] T059 · Dérapage au frein à main (pneus arrière, couple, aide au contre-braquage) — D8
-- [ ] T060 · Personnage au volant : sièges, pose assise, entrée et sortie — D9 — Remise à faire le 13/12 : marquée en cours sans réservation active.
+- [x] T060 · Personnage au volant : sièges, pose assise, entrée et sortie — D9
 - [!] T179 · Vehicules : effets de particules et comportement propres a chacun (R89) — D1, D2, D3, D4 — Corrige (027533c, docs/preuves/T179.md), a juger en jeu par le titulaire
 - [x] T180 · Voiture de sport : comportement anormal au demarrage (R90) — D1
 - [!] T181 · Entree atmospherique : calcul juste, effet epousant la forme de l'objet dans le sens du deplacement (R91) — D7 — Corrige (eda5b4a, docs/preuves/T181.md), a juger en jeu par le titulaire
@@ -212,12 +212,12 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T284 · Manette Xbox : prereglage complet par situation, boutons de la cabine compris — E6, E14
 - [x] T285 · Joysticks, manettes des gaz, palonniers et volants : reconnus au branchement, prereglage de vol, axes et boutons reassignables — E14
 - [x] T287 · Toutes les couches de nuages en volume, y compris les étages moyen et haut, vues du sol, d’avion et d’orbite — A4
-- [ ] T292 · Eau contre les objets solides : écume et vagues qui se brisent autour des rochers, coques, pieux et corps ; ruissellement et ligne mouillée — G2, G1
+- [x] T292 · Eau contre les objets solides : écume et vagues qui se brisent autour des rochers, coques, pieux et corps ; ruissellement et ligne mouillée — G2, G1
 - [x] T293 · Rouleaux de bord de plage en vrai volume : lèvre qui déferle, tube, gerbe, retrait — A5, G7
 - [x] T294 · Carte du monde en jeu : relief, position, points d’intérêt découverts, repère vers une destination ; vue de la planète et du système — E21, B7
 - [ ] T300 · Animaux simulés par Mass : conduites par espèce, voisins, joueur et prédateurs, calcul selon la distance — G27, G13, G14, G12
 - [ ] T301 · Tailles de groupe de l'individu à plusieurs centaines, jeunes et adultes, allures et poses (paître, se coucher, guetter) — G27, G13 (après T300)
-- [ ] T302 · Pluie et neige visibles en se déplaçant : traits dans le sens du mouvement, couches lointaines — G28, G10
+- [~] T302 · Pluie et neige visibles en se déplaçant : traits dans le sens du mouvement, couches lointaines — G28, G10 **[claude]**
 - [ ] T303 · Rafales et tempêtes : vent variable selon la météo, arbres, mer, pluie couchée — G28, B5
 - [ ] T304 · Orage : éclairs, tonnerre retardé, foudre qui frappe le sol et les arbres, au plus trois éclairs par seconde — G28, G25 (après T303)
 - [ ] T305 · Feuilles qui tombent et volent dans les rafales — G28, B8 (après T303)

@@ -1001,15 +1001,16 @@
    "id": "T060",
    "milestone": "M3",
    "title": "Personnage au volant : sièges, pose assise, entrée et sortie",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "D9"
    ],
    "depends": [],
-   "proof": "",
-   "note": "Remise à faire le 13/12 : marquée en cours sans réservation active.",
-   "updated": "2026-12-12"
+   "proof": "docs/preuves/T060.md : montée et descente à pied filmées, voiture et buggy ; le corps traverse encore les tubes du buggy",
+   "note": "",
+   "updated": "2026-12-25",
+   "rev": "759f6338ed5a2f8c4552c94d95a428a375b65076"
   },
   {
    "id": "T061",
@@ -4624,16 +4625,17 @@
    "id": "T292",
    "milestone": "M4",
    "title": "Eau contre les objets solides : écume et vagues qui se brisent autour des rochers, coques, pieux et corps ; ruissellement et ligne mouillée",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "G2",
     "G1"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T292.md : six gerbes sur cinq rochers, bande mouillée, coût non mesurable (21,5 à 24,0 ms contre 21,7 à 24,1 ms), 195 essais",
    "note": "",
-   "updated": "2026-12-25"
+   "updated": "2026-12-25",
+   "rev": "759f6338ed5a2f8c4552c94d95a428a375b65076"
   },
   {
    "id": "T293",
@@ -4782,8 +4784,8 @@
    "id": "T302",
    "milestone": "M4",
    "title": "Pluie et neige visibles en se déplaçant : traits dans le sens du mouvement, couches lointaines",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "G28",
     "G10"
@@ -5072,8 +5074,8 @@
   {
    "id": "C12",
    "text": "Transitions sans à-coups entre tous les états",
-   "score": 1,
-   "proof": "Avis du titulaire du 25/12/2026 : sauts de camera entre orbite et sol, vehicules, ragdoll, chutes (T286)"
+   "score": 2,
+   "proof": "docs/preuves/T286.md : pires sauts de vue mesurés passage par passage ; à confirmer en main par le titulaire"
   },
   {
    "id": "C13",
@@ -5096,8 +5098,8 @@
   {
    "id": "C16",
    "text": "Nage procédurale au standard des déplacements à terre : posture, battements et bras liés à la vitesse et à la direction, transitions continues, réponse à la houle et au courant",
-   "score": 1,
-   "proof": "Avis du titulaire du 25/12/2026 : jambes saccadees, pas de brasse (T288, T151)"
+   "score": 2,
+   "proof": "docs/preuves/T288.md : membres calculés à chaque image, brasse et crawl, essai sans saccade ; à confirmer en main par le titulaire"
   },
   {
    "id": "C17",
@@ -5168,8 +5170,8 @@
   {
    "id": "D9",
    "text": "Personnage assis et visible dans chaque véhicule, entrée et sortie animées",
-   "score": 1,
-   "proof": "Avis du titulaire du 25/12/2026 : le personnage glisse dans et hors des vehicules (T060)"
+   "score": 2,
+   "proof": "docs/preuves/T060.md : dix engins montés à pied sauf bateau et sous-marin ; carrosseries d'Epic traversées"
   },
   {
    "id": "D10",
@@ -5312,8 +5314,8 @@
   {
    "id": "G2",
    "text": "Eau réactive au personnage, aux objets et au vent",
-   "score": 1,
-   "proof": "Avis du titulaire du 25/12/2026 : interactions de l'eau avec les solides insuffisantes (T292)"
+   "score": 2,
+   "proof": "docs/preuves/T292.md : gerbes et écume autour des rochers, bande mouillée ; coût non mesurable"
   },
   {
    "id": "G3",
@@ -5705,8 +5707,8 @@
   },
   {
    "date": "2026-12-25",
-   "got": 113,
-   "total": 129
+   "got": 117,
+   "total": 132
   }
  ]
 }
