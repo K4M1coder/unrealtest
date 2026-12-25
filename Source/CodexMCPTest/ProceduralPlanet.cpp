@@ -1202,7 +1202,7 @@ void AProceduralPlanet::RecenterOnPlayer()
 {
 	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
-	if (!Pawn) return;
+	if (!Pawn || bHoldStill) return;
 	const FVector Location = Pawn->GetActorLocation();
 	const double Cos = FVector::DotProduct(UpAt(Location), FVector::UpVector);
 	// Each move of the world costs the shadows and the light their memory: in fast flight, where nothing stands on the ground, they wait.
@@ -1561,11 +1561,13 @@ bool AProceduralPlanet::LeaveMark(int32 Source, const FVector& World, const FVec
 	{
 		Decal = NewObject<UDecalComponent>(this);
 		Decal->SetupAttachment(GetRootComponent());   // turns with the planet
-		Decal->SetDecalMaterial(MarkMaterial);
+		UMaterialInstanceDynamic* Look = UMaterialInstanceDynamic::Create(MarkMaterial, Decal);
+		Decal->SetDecalMaterial(Look);
 		Decal->SetFadeScreenSize(0.002f);
 		Decal->RegisterComponent();
 		MarkDecals[Slot] = Decal;
 	}
+	if (UMaterialInstanceDynamic* Look = Cast<UMaterialInstanceDynamic>(Decal->GetDecalMaterial())) Look->SetScalarParameterValue(TEXT("Snow"), Ground.A > Ground.B ? 1.f : 0.f);
 	Decal->DecalSize = FVector(26.0, Size * 0.62, Size * 1.15);   // depth, half width, half length
 	// A decal projects along its X axis: straight down.
 	Decal->SetWorldLocationAndRotation(World, FRotationMatrix::MakeFromXZ(-UpAt(World), Heading).ToQuat());

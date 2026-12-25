@@ -459,6 +459,8 @@ public:
 	void BuildNow(const FVector& Dir);
 
 	const FPlanetShape& GetShape() const { return Shape; }
+	/** The world does not move under a body whose hands are on an edge. */
+	bool bHoldStill = false;
 
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	FVector GetSpawnLocation(float AboveGround = 120.f) const;

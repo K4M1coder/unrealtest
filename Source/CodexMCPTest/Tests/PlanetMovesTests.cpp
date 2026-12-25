@@ -1,6 +1,7 @@
 // Acceptance tests of docs/specs/deplacements.md
 #include "Misc/AutomationTest.h"
 #include "PlanetMoves.h"
+#include "PlanetPass.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -23,6 +24,22 @@ bool FPlanetSlideTest::RunTest(const FString&)
 	FVector Fast(2150.0, 0.0, 0.0);
 	for (int32 i = 0; i < 100; ++i) Fast = PlanetMoves::SlideStep(Fast, Downhill, FVector::ZeroVector, 0.1);
 	TestTrue(TEXT("speed is capped"), Fast.Size() <= PlanetMoves::SlideMaxSpeed + 1.0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetPassTest, "CodexMCPTest.Moves.Pass", MoveTestFlags)
+bool FPlanetPassTest::RunTest(const FString&)
+{
+	using EKind = FPlanetPass::EKind;
+	TestTrue(TEXT("a kerb is stepped on"), FPlanetPass::Choose(35.0, false, false, true) == EKind::None);
+	TestTrue(TEXT("a low wall is hurdled"), FPlanetPass::Choose(100.0, true, true, false) == EKind::Hurdle);
+	TestTrue(TEXT("with a drop behind, vaulted"), FPlanetPass::Choose(100.0, true, false, false) == EKind::Vault);
+	TestTrue(TEXT("a high thin wall is not"), FPlanetPass::Choose(200.0, true, true, false) == EKind::None);
+	TestTrue(TEXT("a block is mounted"), FPlanetPass::Choose(100.0, false, false, true) == EKind::Mantle);
+	TestTrue(TEXT("a tall one asks for the arms"), FPlanetPass::Choose(220.0, false, false, true) == EKind::PullUp);
+	TestTrue(TEXT("nowhere to stand"), FPlanetPass::Choose(100.0, false, false, false) == EKind::None);
+	TestTrue(TEXT("a cliff is climbed"), FPlanetPass::Choose(400.0, false, false, true) == EKind::None);
+	TestTrue(TEXT("a runner sees it from further"), FPlanetPass::Reach(700.0) > FPlanetPass::Reach(0.0) + 200.0);
 	return true;
 }
 

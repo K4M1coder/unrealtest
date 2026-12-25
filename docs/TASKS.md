@@ -4,13 +4,13 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**237 / 308 tâches vérifiées.**
+**237 / 309 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 32 / 40 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
-| M2 | Déplacements (Apex, escalade, plongée) | 24 / 39 |
+| M2 | Déplacements (Apex, escalade, plongée) | 24 / 40 |
 | M3 | Véhicules, orbite et EVA | 13 / 15 |
 | M4 | Richesse des environnements | 77 / 83 |
 | M5 | Rendu photoréaliste | 13 / 18 |
@@ -118,6 +118,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T297 · Canne à pêche : lancer, attendre, ferrer, ramener le poisson du lieu — C17, G13
 - [x] T298 · Feu de camp : bois ramassé, allumage, flammes, fumée, lumière, chaleur, pluie qui éteint — C18
 - [x] T299 · Lampe torche à la main, touche et manette, utile de nuit et en grotte — C18
+- [~] T309 · Franchissement animé de tout obstacle, rétablissement au sommet, traces de la couleur du sol — C2, C3, C4, C6, C7 **[claude]**
 
 ## M3 — Véhicules, orbite et EVA
 

@@ -812,15 +812,18 @@ float2 d = UV * 2.0 - 1.0;
 // A ragged edge: a sole never leaves a perfect oval.
 float r2 = dot(d, d) * (1.0 + 0.22 * sin(d.x * 9.0 + d.y * 4.0) * sin(d.y * 11.0));
 float hollow = saturate(1.0 - r2);
-Opacity = smoothstep(0.0, 0.5, hollow) * 0.72;
+// Snow keeps the blue light of its depth; sand is only a little darker, the shade of the hollow.
+Opacity = smoothstep(0.0, 0.5, hollow) * lerp(0.3, 0.72, Snow);
 // The rim of the hollow leans toward its centre.
-NormalOut = normalize(float3(-d * smoothstep(0.1, 0.9, r2) * hollow * 4.0, 1.0));
-return float3(0.33, 0.39, 0.52);
+NormalOut = normalize(float3(-d * smoothstep(0.1, 0.9, r2) * hollow * lerp(9.0, 4.0, Snow), 1.0));
+return lerp(float3(0.075, 0.05, 0.03), float3(0.33, 0.39, 0.52), Snow);
 '''
 uv = node(mark, unreal.MaterialExpressionTextureCoordinate, -800, 0)
-shape = custom(mark, MARK, ['UV'], [('Opacity', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
+deep = node(mark, unreal.MaterialExpressionScalarParameter, -800, 150, parameter_name='Snow', default_value=1.0)
+shape = custom(mark, MARK, ['UV', 'Snow'], [('Opacity', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
                                    ('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3)], -500, 0)
 MEL.connect_material_expressions(uv, '', shape, 'UV')
+MEL.connect_material_expressions(deep, '', shape, 'Snow')
 MEL.connect_material_property(shape, '', unreal.MaterialProperty.MP_BASE_COLOR)
 MEL.connect_material_property(shape, 'Opacity', unreal.MaterialProperty.MP_OPACITY)
 MEL.connect_material_property(shape, 'NormalOut', unreal.MaterialProperty.MP_NORMAL)

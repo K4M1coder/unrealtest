@@ -84,6 +84,7 @@ void UPlanetCharacterComponent::BeginPlay()
 	Super::BeginPlay();
 	// Footprint decals are meant for the ground, not for the walker.
 	if (ACharacter* Owner = GetCharacter()) Owner->GetMesh()->SetReceivesDecals(false);
+	Pass.Load();
 	FootInput = LoadObject<UInputMappingContext>(nullptr, TEXT("/Game/Input/IMC_Sandbox.IMC_Sandbox"));
 	ACharacter* Character = GetCharacter();
 	if (!Character || !Planet) return;
@@ -455,6 +456,8 @@ bool UPlanetCharacterComponent::StartSlide()
 
 	Action = EPlanetAction::Slide;
 	ActionTime = 0.0;
+	// The trail is painted on the ground, not on the trousers that lie in it.
+	Character->ForEachComponent<UPrimitiveComponent>(true, [](UPrimitiveComponent* Part) { Part->SetReceivesDecals(false); });
 	Move->GroundFriction = 0.15f;
 	Move->BrakingDecelerationWalking = 220.f;
 	Move->Velocity += Move->Velocity.GetSafeNormal2D() * 180.0;
@@ -1015,6 +1018,26 @@ bool UPlanetCharacterComponent::TryWallBounce(const FPlanetIntent& In)
 	return true;
 }
 
+bool UPlanetCharacterComponent::TryPass(const FPlanetIntent& In)
+{
+	ACharacter* Character = GetCharacter();
+	UCharacterMovementComponent* Move = Character->GetCharacterMovement();
+	if (Action != EPlanetAction::None && Action != EPlanetAction::Slide) return false;
+	// The press that asks for the jump may already have thrown the body up when this runs.
+	const bool bFromGround = In.bJumpPressed && (Move->IsMovingOnGround() || Move->Velocity.Z > 300.0);
+	const bool bCaught = !bFromGround && In.bJump && Move->IsFalling() && In.Move.X > 0.3;
+	if (!bFromGround && !bCaught) return false;
+	const FRotationMatrix View(FRotator(0.0, Character->GetControlRotation().Yaw, 0.0));
+	const FVector Wish = View.GetUnitAxis(EAxis::X) * In.Move.X + View.GetUnitAxis(EAxis::Y) * In.Move.Y;
+	const FVector Ahead = Wish.Size2D() > 0.3 ? Wish : Move->Velocity.Size2D() > 100.0 ? FVector(Move->Velocity) : Character->GetActorForwardVector();
+	FPlanetPass::FObstacle Over;
+	if (!FPlanetPass::Find(*Character, Ahead, bCaught ? 85.0 : FPlanetPass::Reach(Move->Velocity.Size2D()), Over)) return false;
+	if (bFromGround && Action == EPlanetAction::Slide) EndSlide();
+	if (!(bCaught ? Pass.BeginHanging(*Character, Over) : Pass.Begin(*Character, Over))) return false;
+	Action = EPlanetAction::Pass;
+	return true;
+}
+
 bool UPlanetCharacterComponent::FindWall(FHitResult& Hit, double HeightOffset) const
 {
 	const ACharacter* Character = GetCharacter();
@@ -1074,7 +1097,17 @@ void UPlanetCharacterComponent::UpdateClimb(const FPlanetIntent& In, float Dt)
 	const double X = In.Move.X, Y = In.Move.Y;
 	if (!bChest || (!bHead && X > 0.0))
 	{
-		// Over the edge: hop up and forward onto the top.
+		// Over the edge: the arms pull the body up, or a hop where there is no room for that.
+		FPlanetPass::FObstacle Over;
+		if (FPlanetPass::Find(*Character, -WallNormal, 130.0, Over))
+		{
+			StopAction(0.2f);
+			if (Pass.BeginHanging(*Character, Over))
+			{
+				Action = EPlanetAction::Pass;
+				return;
+			}
+		}
 		Leave(Up * 620.0 - FVector::VectorPlaneProject(WallNormal, Up).GetSafeNormal() * 260.0);
 		return;
 	}
@@ -1631,6 +1664,9 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	if (Outfit && PlanetActions::Pressed(PC, PlanetActions::EAct::Outfit, bShip)) Outfit->Next();
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Info)) CVarInfo->Set(CVarInfo.GetValueOnGameThread() ? 0 : 1, ECVF_SetByConsole);
 
+	if (Pass.IsOn() && Action != EPlanetAction::Pass) Pass.End(*Character);   // sent elsewhere, limp or aboard
+	Planet->bHoldStill = Action == EPlanetAction::Pass;
+
 	if (Action == EPlanetAction::Driving)
 	{
 		if (!Vehicle || bInteract || bAskedOut) ExitVehicle();
@@ -1650,7 +1686,12 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		if (PlanetActions::Pressed(PC, PlanetActions::EAct::Ragdoll)) ToggleRagdoll();
 
 		UCharacterMovementComponent* Move = Character->GetCharacterMovement();
-		if (Action != EPlanetAction::Driving && Action != EPlanetAction::Ragdoll && Action != EPlanetAction::Parachute)
+		if (Action == EPlanetAction::Pass)
+		{
+			FallSpeed = 0.0;
+			if (!Pass.Update(*Character, In.Move.Size() > 0.3, DeltaTime)) Action = EPlanetAction::None;
+		}
+		else if (Action != EPlanetAction::Driving && Action != EPlanetAction::Ragdoll && Action != EPlanetAction::Parachute)
 		{
 			// A hard landing knocks the character down.
 			const double Falling = Move->IsFalling() ? -Move->Velocity.Z : 0.0;
@@ -1663,7 +1704,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 				if (Action == EPlanetAction::None && In.bCrouchPressed) StartSlide();
 				if (Action == EPlanetAction::Slide) UpdateSlide(In, DeltaTime);
 				UpdateSwim(In, PC, DeltaTime);
-				if (!TryWallBounce(In) && (Action == EPlanetAction::None || Action == EPlanetAction::Climb)) UpdateClimb(In, DeltaTime);
+				if (!TryPass(In) && !TryWallBounce(In) && (Action == EPlanetAction::None || Action == EPlanetAction::Climb)) UpdateClimb(In, DeltaTime);
 			}
 		}
 		else if (Action == EPlanetAction::Ragdoll)

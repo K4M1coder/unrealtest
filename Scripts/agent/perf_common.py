@@ -43,6 +43,8 @@ def start(scenario):
     last = [None]
 
     def tick(dt):
+        if os.environ.get('FIXED_FPS'):   # the game steps by this much a frame, whatever the clock says
+            dt = 1.0 / float(os.environ['FIXED_FPS'])
         now = time.perf_counter()
         if last[0] is not None:
             frames.append((now, now - last[0]))

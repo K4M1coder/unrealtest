@@ -12,6 +12,7 @@
 #include "PlanetRipples.h"
 #include "PlanetParting.h"
 #include "PlanetParachute.h"
+#include "PlanetPass.h"
 #include "PlanetSwim.h"
 #include "PlanetCharacterComponent.generated.h"
 
@@ -38,7 +39,9 @@ enum class EPlanetAction : uint8
 	/** Weightless or falling from space in the suit. */
 	Space,
 	/** Under the wing, open or opening (R152). */
-	Parachute
+	Parachute,
+	/** Getting over an obstacle (FPlanetPass). */
+	Pass
 };
 
 /**
@@ -294,6 +297,9 @@ private:
 	bool bTilted = false;
 	double LastBounce = -10.0;
 	double JumpHeld = 0.0;
+	FPlanetPass Pass;
+	/** Starts getting over what is ahead, if it is of a size to be. */
+	bool TryPass(const FPlanetIntent& In);
 	float DefaultGravity = 1.f;
 
 	ACharacter* GetCharacter() const;
