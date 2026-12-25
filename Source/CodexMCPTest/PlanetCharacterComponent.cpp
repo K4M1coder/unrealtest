@@ -1651,6 +1651,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	UpdateHair();
 	UpdateWind(DeltaTime);
 	UpdateRipples();
+	UpdateWake();
 	UpdateParting();
 	ClearView(PC);
 	if (Outfit)
@@ -2322,6 +2323,67 @@ void UPlanetCharacterComponent::UpdateRipples()
 		const FVector World = Home.TransformPositionNoScale(Ring.Local);
 		UKismetMaterialLibrary::SetVectorParameterValue(this, WindParameters, Names[i], FLinearColor(float(World.X), float(World.Y), float(World.Z), W));
 	}
+}
+
+void UPlanetCharacterComponent::UpdateWake()
+{
+	if (!WindParameters || !Planet) return;
+	const double Time = GetWorld()->GetTimeSeconds();
+	const FTransform& Home = Planet->GetActorTransform();
+	const APlanetCraft* Craft = Action == EPlanetAction::Driving ? Cast<APlanetCraft>(Vehicle) : nullptr;
+	if (Craft && Craft != WakeOf.Get())
+	{
+		WakeOf = Vehicle;
+		// The hull alone: the whole actor counts its camera and what hangs from it.
+		const UStaticMeshComponent* Hull = Craft->FindComponentByClass<UStaticMeshComponent>();
+		const FVector Half = Hull && Hull->GetStaticMesh() ? Hull->GetStaticMesh()->GetBounds().BoxExtent * Hull->GetComponentScale() : FVector(200.0, 90.0, 60.0);
+		Wake.HalfLength = FMath::Clamp(Half.X, 50.0, 1500.0);
+		Wake.HalfBeam = FMath::Clamp(Half.Y * 0.8, 30.0, 500.0);
+		Wake.Leave();
+	}
+	bool bAfloat = false;
+	if (Craft)
+	{
+		const FVector At = Craft->GetActorLocation();
+		const FVector Up = Planet->UpAt(At);
+		const double Over = Planet->AltitudeAt(At) - Planet->WaterLevelAt(At);
+		// Cheap first: most of the time there is no water anywhere near.
+		if (FMath::Abs(Over) < 500.0 && Planet->WaterLevelAt(At) > Planet->GroundAt(At) && FMath::Abs(Planet->AltitudeAt(At) - Planet->SeaHeightAt(At)) < 130.0)
+		{
+			const FVector Along = FVector::VectorPlaneProject(Craft->GetActorForwardVector(), Up).GetSafeNormal();
+			const FVector Stern = At - Along * Wake.HalfLength;
+			Wake.Step(Home.InverseTransformPositionNoScale(Stern), FVector::VectorPlaneProject(Craft->GetVelocity(), Up).Size(), Time);
+			bAfloat = true;
+		}
+	}
+	if (!bAfloat) Wake.Leave();
+	const bool bWasDrawn = Wake.Points.Num() > 0;
+	Wake.Age(Time);
+	if (!bWasDrawn) return;
+
+	static const TArray<FName> Names = []()
+	{
+		TArray<FName> Out;
+		for (int32 i = 0; i < FPlanetWake::Count; ++i) Out.Add(*FString::Printf(TEXT("Wake%d"), i));
+		return Out;
+	}();
+	FBox Around(ForceInit);
+	for (int32 i = 0; i < FPlanetWake::Count; ++i)
+	{
+		FLinearColor Told(0.f, 0.f, 0.f, 0.f);
+		if (Wake.Points.IsValidIndex(i))
+		{
+			const FVector World = Home.TransformPositionNoScale(Wake.Points[i].Local);
+			Around += World;
+			Told = FLinearColor(float(World.X), float(World.Y), float(World.Z), FPlanetWake::Pack(Wake.Points[i], Time));
+		}
+		UKismetMaterialLibrary::SetVectorParameterValue(this, WindParameters, Names[i], Told);
+	}
+	const FVector Middle = Around.IsValid ? Around.GetCenter() : FVector::ZeroVector;
+	const double Reach = Around.IsValid ? Around.GetExtent().Size() * (1.0 + Wake.Opening()) + 2.0 * Wake.HalfLength + 1500.0 : 0.0;
+	UKismetMaterialLibrary::SetVectorParameterValue(this, WindParameters, TEXT("WakeBound"), FLinearColor(float(Middle.X), float(Middle.Y), float(Middle.Z), float(Reach)));
+	UKismetMaterialLibrary::SetVectorParameterValue(this, WindParameters, TEXT("WakeHull"),
+		FLinearColor(float(Wake.HalfBeam), float(Wake.HalfLength), float(Wake.Opening()), float(FPlanetWake::Life)));
 }
 
 static TAutoConsoleVariable<int32> CVarParting(TEXT("planet.Parting"), 1,

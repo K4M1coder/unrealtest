@@ -236,6 +236,10 @@ private:
 	double RiderWeight = 0.0, RiderGrip = 0.0;
 	PlanetRider::FPose RiderPose;
 	FPlanetRipples Ripples;
+	FPlanetWake Wake;
+	TWeakObjectPtr<AActor> WakeOf;
+	/** The line left on the water by the craft at the controls. */
+	void UpdateWake();
 	FPlanetParting Parting;
 	UPROPERTY()
 	TObjectPtr<class UMaterialParameterCollection> WindParameters;

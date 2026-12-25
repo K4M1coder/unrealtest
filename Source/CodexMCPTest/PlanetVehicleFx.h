@@ -38,7 +38,6 @@ namespace PlanetVehicleFx
 		float Mud = 0.f;
 		float Powder = 0.f;   // snow
 		float Splash = 0.f;   // water thrown up
-		float Wake = 0.f;     // foam left on the water
 		float Spray = 0.f;    // bow spray
 		float Mist = 0.f;     // blown off the water
 		float Exhaust = 0.f;
@@ -82,7 +81,7 @@ public:
 	/** What was given off at the last tick (same use). */
 	PlanetVehicleFx::FEmission Last;
 
-	/** The same as text, "dust=0.4 wake=0.0 ...". */
+	/** The same as text, "dust=0.4 mist=0.0 ...". */
 	UFUNCTION(BlueprintPure, Category = "Planet|Test")
 	FString Describe() const;
 
@@ -98,8 +97,6 @@ private:
 		float Drag = 0.f;                      // 1/s
 		float Stretch = 0.f;                   // seconds of travel drawn as a streak
 		FLinearColor Colour = FLinearColor::White;
-		bool bFlat = false;                    // lies on the water
-		FVector Axis = FVector::ForwardVector; // planet space, the long side of what lies flat
 	};
 
 	/** Where one source of effects is, and what is under it. */

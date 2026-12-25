@@ -401,7 +401,13 @@ namespace
 					const FVector2f Look = Shape.WaterLook(Dir);
 					// The alpha carries how open the sea is here: the swell grows with it (spec houle).
 					C = FLinearColor(float(Depth), Look.X, Look.Y, float(Shape.Exposure(Dir, Ground)));
-					if (!Rollers) return;
+					const double Bed = FMath::Clamp(Ground, -2000.0, 2000.0);
+					if (!Rollers)
+					{
+						// Away from the coast too: with no bed told, the material took the sea for a film of water and wiped the foam off (T312).
+						Data->Water.Crest.Emplace(0.0, Bed);
+						return;
+					}
 					const PlanetRollers::FSea Sea = Rollers->At(double(i) / WaterQuads, double(j) / WaterQuads, Dir);
 					Data->Water.Surf.Emplace(Sea.Hs, Sea.Slope);
 					Data->SurfHs = FMath::Max(Data->SurfHs, Sea.Hs);
@@ -414,7 +420,7 @@ namespace
 							FMath::Max(FMath::Abs(Of(I + N) - Of(I)), FMath::Abs(Of(I) - Of(I - N)))).Size() / Cell;
 					};
 					const double Steepest = Most([&](int32 K) { return Heights[K]; }), Turn = Most(Slope);
-					Data->Water.Crest.Emplace(PlanetRollers::Apart(-Ground, Slope(I), Steepest, Turn), FMath::Clamp(Ground, -2000.0, 2000.0));
+					Data->Water.Crest.Emplace(PlanetRollers::Apart(-Ground, Slope(I), Steepest, Turn), Bed);
 				});
 			Data->WaterSkirt = PlanetSea::TakeSkirt(Data->Water, WaterQuads);
 		}

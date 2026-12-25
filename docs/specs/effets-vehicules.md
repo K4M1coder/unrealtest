@@ -18,7 +18,7 @@ de sport attend son conducteur là où on l’a posée. Une rentrée se voit sur
 | Véhicule | Sol dur sec (roche, herbe) | Sable, terre sèche | Terre ou herbe mouillée | Neige | Eau peu profonde | Eau profonde | En l’air | Propulsion |
 |---|---|---|---|---|---|---|---|---|
 | Voitures (tout-terrain, sport) | poussière légère seulement si les roues patinent | panache aux roues arrière, avec la vitesse et le patinage | boue sombre projetée bas, aucune poussière | poudre blanche | gerbes aux roues | hors usage | rien | échappement discret, plus visible au froid |
-| Bateau | rien (échoué) | rien | rien | rien | sillage et embruns | sillage d’écume sur l’eau dès 1 m/s, embruns d’étrave dès 8 m/s | rien | hors-bord : l’écume du sillage |
+| Bateau | rien (échoué) | rien | rien | rien | sillage et embruns | sillage dessiné par l’eau dès 1 m/s (`eau-relief.md`), embruns d’étrave dès 8 m/s | rien | hors-bord : l’écume du sillage |
 | Avion à hélice | souffle : rien | souffle de l’hélice : nuage derrière, même lent | souffle : gouttes et boue | souffle : poudre | souffle : embruns | idem | rien | hélice sans trace ; échappement discret au sol |
 | Hybride (sustentation) | rien | souffle sous la machine, près du sol | souffle : boue légère | souffle : poudre | souffle : bruine en couronne | idem | rien au-dessus de 6 m | jets de plasma (T245), traînée au-delà de 43 km/h en poussée |
 

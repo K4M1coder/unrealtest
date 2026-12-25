@@ -52,33 +52,107 @@ Foam = saturate(Foam);
 return tilt * saturate(1.0 - away / 9000.0);
 '''.replace('@COUNT@', str(RING_COUNT)).replace('@LIST@', ', '.join('Ring%d' % i for i in range(RING_COUNT)))
 
+# The line a hull leaves behind it (FPlanetWake in PlanetRipples.h): newest point first; W is the power and the age, negative where the
+# line is broken. The foam of the propeller tears as it ages; two waves open from the bow, crested while they are steep.
+WAKE_COUNT = 40
+WAKE = r'''
+Wake = 0;
+if (WakeBound.w <= 0.0) return 0;
+float3 middle = World - WakeBound.xyz;
+if (dot(middle, middle) > WakeBound.w * WakeBound.w) return 0;
+float4 track[@COUNT@] = { @LIST@ };
+float beam = WakeHull.x, hull = 2.0 * WakeHull.y, opening = WakeHull.z, life = WakeHull.w;
+float best = 1.0e9, gone = 0, age = 0, power = 0, behind = 0;
+float3 aside = 0, back = 0;
+for (int i = 0; i < @COUNT@ - 1; ++i)
+{
+    if (track[i].w == 0.0 || track[i + 1].w == 0.0) break;
+    float3 leg = track[i + 1].xyz - track[i].xyz;
+    float size = length(leg);
+    if (track[i].w > 0.0 && size > 1.0)
+    {
+        float3 from = World - track[i].xyz;
+        // The waves leave the bow, ahead of the stern where the line begins.
+        float share = clamp(dot(from, leg) / (size * size), i == 0 ? -hull / size : 0.0, 1.0);
+        float3 off = from - leg * share;
+        off -= Up * dot(off, Up);
+        float d = length(off);
+        if (d < best)
+        {
+            float2 a = float2(track[i].w, abs(track[i + 1].w));
+            float2 p = floor(a / 100.0);
+            float s = saturate(share);
+            best = d;
+            age = lerp(a.x - p.x * 100.0, a.y - p.y * 100.0, s);
+            power = lerp(p.x, p.y, s) * 0.01;
+            behind = gone + share * size;
+            aside = off / max(d, 1.0);
+            back = leg / size;
+        }
+    }
+    gone += size;
+}
+if (best > 1.0e8) return 0;
+float end = saturate((life - age) * 0.3);
+// Turbulence frays every edge, more and more.
+float fray = sin(dot(P, float3(0.021, 0.013, -0.017))) + sin(dot(P, float3(-0.034, 0.041, 0.023)) + 1.7) + 0.7 * sin(dot(P, float3(0.071, -0.058, 0.083)) + 4.1);
+// The churned track: white behind the stern, then two seams with the calmer water of the propeller between them.
+float wide = beam + 1.6 * sqrt(max(behind, 0.0));
+float u = best / wide + fray * 0.07 * saturate(0.3 + age * 0.4);
+float fresh = exp(-age * 0.33);
+float track_foam = (1.0 - smoothstep(0.6, 1.25, u)) * smoothstep(-60.0, 40.0, behind)
+                 * lerp(0.72 + 0.28 * smoothstep(0.35, 0.85, u), 1.0, exp(-age * 1.2)) * (0.42 + 0.42 * fresh);
+// The two waves.
+float along = max(behind + hull, 0.0);
+float width = 16.0 + 0.9 * sqrt(along);
+float x = (best - beam * 0.7 - along * opening) / width + fray * 0.25;
+float bell = exp(-x * x);
+float high = power * 15.0 * saturate(along / 120.0) / (1.0 + along / 3500.0) * end;
+float k = 6.2831853 / (90.0 + 60.0 * power);
+float crest = (best * 0.8 + behind * 0.6) * k;
+float3 tilt = aside * (high * bell * (-2.0 * x / width * (0.7 + 0.3 * cos(crest)) - 0.3 * 0.8 * k * sin(crest)))
+            - back * (high * bell * 0.3 * 0.6 * k * sin(crest));
+float breaking = 0.75 * bell * bell * saturate(1.15 * power - along / 2600.0) * saturate(0.75 + 0.3 * fray);
+Wake = saturate(max(track_foam * (0.35 + 0.65 * power), breaking) * end);
+return tilt * saturate(1.0 - length(World - Eye) / 30000.0);
+'''.replace('@COUNT@', str(WAKE_COUNT)).replace('@LIST@', ', '.join('Wake%d' % i for i in range(WAKE_COUNT)))
 
-def rings(material, world, eye, up):
-    """The ring shader of one water material: the slope in the space of the mesh, and the node whose Foam output to read."""
+
+def rings(material, world, eye, up, planet):
+    """The rings and the wake on one water material: their slope in the space of the mesh, and the nodes whose Foam and Wake outputs to read."""
     mpc = unreal.load_asset(FOLDER + '/MPC_PlanetWind')
     vectors = list(mpc.get_editor_property('vector_parameters'))
     known = [str(p.get_editor_property('parameter_name')) for p in vectors]
-    for i in range(RING_COUNT):
-        if 'Ring%d' % i not in known:
+    names = ['Ring%d' % i for i in range(RING_COUNT)]
+    track = ['WakeBound', 'WakeHull'] + ['Wake%d' % i for i in range(WAKE_COUNT)]
+    for name in names + track:
+        if name not in known:
             p = unreal.CollectionVectorParameter()
-            p.set_editor_property('parameter_name', 'Ring%d' % i)
+            p.set_editor_property('parameter_name', name)
             p.set_editor_property('default_value', unreal.LinearColor(0, 0, 0, 0))
             vectors.append(p)
     if len(vectors) > len(known):
         mpc.set_editor_property('vector_parameters', vectors)
         assert unreal.EditorAssetLibrary.save_loaded_asset(mpc, False), 'collection not saved'
-    names = ['Ring%d' % i for i in range(RING_COUNT)]
     shader = custom(material, RINGS, ['World', 'Eye', 'Up'] + names, [('Foam', unreal.CustomMaterialOutputType.CMOT_FLOAT1)], -1000, 1400)
     for pin, source in (('World', world), ('Eye', eye), ('Up', up)):
         assert MEL.connect_material_expressions(source, '', shader, pin), pin
     for i, name in enumerate(names):
         ring = node(material, unreal.MaterialExpressionCollectionParameter, -1250, 1400 + 60 * i, collection=mpc, parameter_name=name)
         assert MEL.connect_material_expressions(ring, '', shader, name), name
+    wake = custom(material, WAKE, ['World', 'Eye', 'Up', 'P'] + track, [('Wake', unreal.CustomMaterialOutputType.CMOT_FLOAT1)], -1000, 3000)
+    for pin, source in (('World', world), ('Eye', eye), ('Up', up), ('P', planet)):
+        assert MEL.connect_material_expressions(source, '', wake, pin), pin
+    for i, name in enumerate(track):
+        point = node(material, unreal.MaterialExpressionCollectionParameter, -1250, 3000 + 60 * i, collection=mpc, parameter_name=name)
+        assert MEL.connect_material_expressions(point, '', wake, name), name
+    both = node(material, unreal.MaterialExpressionAdd, -880, 1400)
+    assert MEL.connect_material_expressions(shader, '', both, 'A') and MEL.connect_material_expressions(wake, '', both, 'B')
     local = node(material, unreal.MaterialExpressionTransform, -800, 1400,
                  transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD,
                  transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_LOCAL)
-    assert MEL.connect_material_expressions(shader, '', local, '')
-    return local, shader
+    assert MEL.connect_material_expressions(both, '', local, '')
+    return local, shader, wake
 
 
 OCEAN = r'''
@@ -309,7 +383,12 @@ float caps = lerp(saturate((swell - 42.0) / 22.0), farCaps, saturate((dist - 400
 // Seen from the water a crest is froth, a web with holes, not a white roll; from afar the web is finer than a pixel.
 float froth = lerp(LACE(caps * saturate(0.7 + breakup * 0.8)) * saturate(caps * 2.0), caps * saturate(breakup * 1.6), saturate((dist - 2500.0) / 5000.0));
 foam = max(foam, LACE(SolidFoam * 0.9) * saturate(SolidFoam * 3.0));
+// The wake of a hull; from afar its web is finer than a pixel.
 #undef LACE
+// Half way through the cross-fade the two copies of the web flatten each other and the foam went out: the contrast is given back.
+float torn = 0.5 + (web - 0.5) / sqrt(blend * blend + (1.0 - blend) * (1.0 - blend));
+float churned = smoothstep(1.0 - WakeFoam, 1.35 - WakeFoam, torn) * saturate(WakeFoam * 3.0) * 0.92;
+foam = max(foam, lerp(churned, WakeFoam * WakeFoam * 0.8, saturate((dist - 4000.0) / 9000.0)));
 foam = max(foam, froth * saturate(1.0 - dist / 40000.0));
 foam = max(foam, RingFoam * saturate(0.55 + breakup));
 // Streaks of foam where the current runs fast.
@@ -330,6 +409,8 @@ Scattering = lerp(float3(0.00006, 0.00016, 0.00020), float3(0.0042, 0.0050, 0.00
 // The body of water itself: green in lakes and bogs, brown in rivers (same table as FPlanetShape::WaterVisibility).
 Absorption = lerp(Absorption, lerp(float3(0.009, 0.0045, 0.012), float3(0.006, 0.009, 0.016), Mud), Turbid);
 Scattering = lerp(Scattering, lerp(float3(0.002, 0.006, 0.002), float3(0.006, 0.0045, 0.002), Mud), Turbid);
+// The bubbles under the wake make the water milky.
+Scattering += float3(0.0022, 0.0040, 0.0038) * pow(WakeFoam, 3.0);
 // A shadow on water darkens less than on the ground: light entering the lit water around it scatters into the
 // shaded column. The engine takes all the scattered sunlight away, so a share of it (Spread) is moved out of the
 // water body and given back as emissive light, which no shadow touches. Lit water keeps the same brightness.
@@ -553,7 +634,7 @@ def sea(name, skin):
     spread = node(ocean, unreal.MaterialExpressionScalarParameter, -1000, 1020, parameter_name='ShadowSpread',
                   default_value=SHADOW_SPREAD)
     shader = custom(ocean, SKIN if skin else OCEAN, (['N', 'White'] if skin else []) + ['P', 'Depth', 'Camera', 'Time', 'World', 'Walker', 'Turbid', 'Mud', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart', 'Bed', 'PlanetRadius',
-                                   'SunLight', 'SunDir', 'SkyLight', 'Side', 'WorldUp', 'Spread', 'Rings', 'RingFoam', 'Solids', 'SolidFoam', 'Strip', 'Curl', 'CurlSea', 'SeaState'],
+                                   'SunLight', 'SunDir', 'SkyLight', 'Side', 'WorldUp', 'Spread', 'Rings', 'RingFoam', 'WakeFoam', 'Solids', 'SolidFoam', 'Strip', 'Curl', 'CurlSea', 'SeaState'],
                     [('NormalOut', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
                      ('Roughness', unreal.CustomMaterialOutputType.CMOT_FLOAT1),
                      ('Scattering', unreal.CustomMaterialOutputType.CMOT_FLOAT3),
@@ -562,7 +643,8 @@ def sea(name, skin):
                      ('Glow', unreal.CustomMaterialOutputType.CMOT_FLOAT3)], -600, 0)
     for pin, source in (('SunLight', sunlight), ('SunDir', sun_dir), ('SkyLight', skylight), ('Side', side), ('WorldUp', world_up), ('Spread', spread)):
         assert MEL.connect_material_expressions(source, '', shader, pin), pin
-    ring_slope, ring_shader = rings(ocean, world, eye, world_up)
+    ring_slope, ring_shader, wake_shader = rings(ocean, world, eye, world_up, position)
+    assert MEL.connect_material_expressions(wake_shader, 'Wake', shader, 'WakeFoam')
     assert MEL.connect_material_expressions(ring_slope, '', shader, 'Rings')
     assert MEL.connect_material_expressions(ring_shader, 'Foam', shader, 'RingFoam')
     # How much the water moves there: the swell let in, the rollers of the coast.
@@ -730,6 +812,7 @@ NormalOut = normalize(face - slope);
 // Still water wears no foam; white water is almost covered.
 float foam = saturate(White * 1.15 - 0.35 + froth * 1.3 * White) * saturate(White * 3.0);
 foam = max(foam, RingFoam * saturate(0.6 + froth));
+foam = max(foam, saturate(WakeFoam * 1.6 - 0.55 + froth * 0.9) * saturate(WakeFoam * 3.0));
 foam = max(foam, SolidFoam * saturate(0.4 + froth) * saturate(0.25 + speed / 80.0));
 // A few flecks of froth ride the calm reaches and tell which way they run.
 foam = max(foam, 0.22 * saturate((froth - 0.46) * 2.5) * saturate(speed / 60.0));
@@ -771,7 +854,8 @@ sources = {
     'Side': (node(river, unreal.MaterialExpressionTwoSidedSign, -1000, 900), ''),
     'WorldUp': (node(river, unreal.MaterialExpressionVertexNormalWS, -1000, 960), ''),
 }
-ring_slope, ring_shader = rings(river, world, eye, sources['WorldUp'][0])
+ring_slope, ring_shader, wake_shader = rings(river, world, eye, sources['WorldUp'][0], position)
+sources['WakeFoam'] = (wake_shader, 'Wake')
 sources['Rings'] = (ring_slope, '')
 sources['RingFoam'] = (ring_shader, 'Foam')
 busy = custom(river, 'return saturate(0.15 + White);', ['White'], [], -1250, 2560)

@@ -60,7 +60,6 @@ namespace PlanetVehicleFx
 		case EVehicle::Boat:
 			if (Drive.bTouching && bWater && Drive.Speed > 100.0)
 			{
-				E.Wake = 0.15f + 0.85f * Ramp(Drive.Speed, 100.0, 1500.0);
 				E.Spray = Ramp(Drive.Speed, 800.0, 2200.0);
 			}
 			break;
@@ -112,7 +111,7 @@ namespace
 	constexpr double VehicleFxGravity = 980.0;
 
 	/** Specks per second at full strength, for one source. */
-	enum EEmitter { Dust, Mud, Powder, Splash, Wake, Bow, Mist, Exhaust, Trail, Smoke };
+	enum EEmitter { Dust, Mud, Powder, Splash, Bow, Mist, Exhaust, Trail, Smoke };
 }
 
 UPlanetVehicleFx::UPlanetVehicleFx()
@@ -138,8 +137,8 @@ int32 UPlanetVehicleFx::GetAlive() const
 
 FString UPlanetVehicleFx::Describe() const
 {
-	return FString::Printf(TEXT("dust=%.2f mud=%.2f powder=%.2f splash=%.2f wake=%.2f spray=%.2f mist=%.2f exhaust=%.2f trail=%.2f smoke=%.2f"),
-		Last.Dust, Last.Mud, Last.Powder, Last.Splash, Last.Wake, Last.Spray, Last.Mist, Last.Exhaust, Last.Trail, Last.Smoke);
+	return FString::Printf(TEXT("dust=%.2f mud=%.2f powder=%.2f splash=%.2f spray=%.2f mist=%.2f exhaust=%.2f trail=%.2f smoke=%.2f"),
+		Last.Dust, Last.Mud, Last.Powder, Last.Splash, Last.Spray, Last.Mist, Last.Exhaust, Last.Trail, Last.Smoke);
 }
 
 void UPlanetVehicleFx::Shed(const FVector& Place, const FVector& Velocity, double Spread, int32 Count)
@@ -248,7 +247,6 @@ void UPlanetVehicleFx::Gather(TArray<FSource>& Sources)
 			{
 				FSource Bows;
 				Bows.Emission.Spray = E.Spray;
-				Bows.Emission.Wake = E.Wake * 0.5f;
 				Bows.bBow = true;
 				Bows.Place = Down(FVector(High.X * 0.45, Side * Bounds.BoxExtent.Y, 0.0)) + Body->GetRightVector() * Side * 30.0;
 				Sources.Add(Bows);
@@ -404,34 +402,12 @@ void UPlanetVehicleFx::Throw(const FSource& Source, const FVector& Velocity, flo
 		const double Out = FVector::DotProduct(Source.Place - GetOwner()->GetActorLocation(), Right) > 0.0 ? 1.0 : -1.0;
 		if (Random.FRand() < 0.2f)
 		{
-			Cloud(S, P, K, FLinearColor(0.8f, 0.85f, 0.88f), 0.18f, 0.8f, 30.f, 140.f);
+			Cloud(S, P, K, FLinearColor(0.95f, 0.98f, 1.f), 0.09f, 0.6f, 25.f, 110.f);
 			K = Velocity * 0.5 + Right * Out * 180.0 + Up * 130.0;
 			return;
 		}
 		Drops(S, P, K, FLinearColor(0.75f, 0.82f, 0.85f), 0.6f, 7.f, 260.0);
 		K += Right * Out * (150.0 + 250.0 * Random.FRand());
-	});
-	Emit(Wake, E.Wake, Source.bBow ? 34.f : 60.f, [&](FSpeck& S, FVector& P, FVector& K)
-	{
-		// Foam stays where the hull left it and spreads; the two edges of the V move apart.
-		P += Right * ((Random.FRand() - 0.5) * 120.0);
-		if (Source.bBow)
-		{
-			const double Out = FVector::DotProduct(Source.Place - GetOwner()->GetActorLocation(), Right) > 0.0 ? 1.0 : -1.0;
-			K = Right * Out * (90.0 + Speed * 0.12);
-		}
-		else
-		{
-			K = Jitter(40.0);
-		}
-		S.Colour = FLinearColor(0.82f, 0.86f, 0.88f);
-		S.Alpha = 0.95f * FMath::Sqrt(E.Wake);
-		S.Life = 2.5f + 2.f * Random.FRand();
-		S.Start = Source.bBow ? 45.f : 90.f;
-		S.End = Source.bBow ? 170.f : 380.f;
-		S.Drag = 0.6f;
-		S.bFlat = true;
-		S.Axis = World.InverseTransformVectorNoScale(Forward);
 	});
 	Emit(Mist, E.Mist, 30.f, [&](FSpeck& S, FVector& P, FVector& K)
 	{
@@ -511,25 +487,14 @@ void UPlanetVehicleFx::Draw(float Dt)
 		S.Place += S.Speed * Dt;
 		const float T = S.Age / S.Life;
 		const double Size = FMath::Lerp(S.Start, S.End, FMath::Sqrt(T)) / 100.0;
-		FVector Place = World.TransformPositionNoScale(S.Place);
+		const FVector Place = World.TransformPositionNoScale(S.Place);
 		const FVector Up = World.TransformVectorNoScale(Dir);
-		FQuat Turn;
 		FVector Scale(Size, Size, 1.0);
-		if (S.bFlat)
-		{
-			// Lies on the swell, which moves under it.
-			Place = World.TransformPositionNoScale(Dir * (Planet->GetShape().Radius + Planet->SeaHeightAt(Place) + 22.0));
-			Turn = FRotationMatrix::MakeFromZX(Up, World.TransformVectorNoScale(S.Axis)).ToQuat();
-			Scale.X *= 2.0;   // drawn out along the track
-		}
-		else
-		{
-			const FVector ToEye = (Eye - Place).GetSafeNormal();
-			const FVector Flight = World.TransformVectorNoScale(S.Speed);
-			const FVector Along = S.Stretch > 0.f ? FVector::VectorPlaneProject(Flight, ToEye) : Up;
-			Turn = FRotationMatrix::MakeFromZX(ToEye, Along.IsNearlyZero() ? Up : Along).ToQuat();
-			if (S.Stretch > 0.f) Scale.X += S.Stretch * Along.Size() / 100.0;
-		}
+		const FVector ToEye = (Eye - Place).GetSafeNormal();
+		const FVector Flight = World.TransformVectorNoScale(S.Speed);
+		const FVector Along = S.Stretch > 0.f ? FVector::VectorPlaneProject(Flight, ToEye) : Up;
+		const FQuat Turn = FRotationMatrix::MakeFromZX(ToEye, Along.IsNearlyZero() ? Up : Along).ToQuat();
+		if (S.Stretch > 0.f) Scale.X += S.Stretch * Along.Size() / 100.0;
 		// Nothing fills the eye.
 		if (FVector::DistSquared(Place, Eye) < FMath::Square(120.0)) continue;
 		Transforms[i] = FTransform(Turn, Place, Scale);

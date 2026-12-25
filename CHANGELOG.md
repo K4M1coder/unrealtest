@@ -5,10 +5,12 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Ajouté
+- Le bateau et le sous-marin laissent un vrai sillage : écume qui se troue, eau laiteuse, vagues en V.
 - On grimpe prise après prise : chaque main et chaque pied va chercher la roche.
 - Franchir murets, blocs et rochers en sautant devant : main sur l’arête, corps hissé ou jeté par-dessus, sans perdre l’élan en course.
 
 ### Corrigé
+- L’écume du large ne disparaît plus dans les creux de la houle.
 - Après un appui sur un mur, le personnage se retourne vraiment.
 - En haut d’un mur, le personnage se rétablit au lieu de retomber.
 - Les traces dans le sable ne brillent plus en bleu, et la traînée de glissade ne se peint plus sur le pantalon.

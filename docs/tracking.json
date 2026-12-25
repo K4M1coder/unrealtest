@@ -4957,6 +4957,21 @@
    "note": "",
    "updated": "2026-12-25",
    "rev": "380ce0cd9205b42ddb20adbc90cb86bdb3cd83b8"
+  },
+  {
+   "id": "T312",
+   "milestone": "M2",
+   "title": "Sillage dessiné par l'eau elle-même : écume dentelée et vagues en V",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "D2",
+    "G2"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
   }
  ],
  "criteria": [

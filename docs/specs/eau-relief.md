@@ -195,3 +195,7 @@ la position devra être découpée avant que les deux plus fines octaves restent
 - Ligne mouillée : `SeaLine` (hauteur de la mer dans le monde, courbure, portée) assombrit et lustre roches, bois et plantes du bord.
 - Coût du champ de distance dans l'eau : non mesurable (moins de 0,3 ms).
 - Limite : un objet absent du champ de distance (végétation, personnage) n'a pas de liseré ; le sillage et les ondes s'en chargent (`PlanetRipples`).
+- **Sillage** (T312) : `FPlanetWake` garde la route de l'engin conduit, 40 points, 11 s ; `WAKE` (`build_materials.py`) la dessine dans l'eau. Écume de
+  l'hélice trouée avec l'âge, eau laiteuse, deux vagues à 19,5° au plus. Étant donné un virage serré, alors le sillage suit la route sans angle visible ;
+  étant donné l'arrêt, alors il a disparu en 11 s.
+- Tout carré de mer transmet la profondeur de son fond (`Crest.Y`), rouleaux ou non : le matériau efface l'écume là où l'eau est mince.

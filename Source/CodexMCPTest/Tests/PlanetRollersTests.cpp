@@ -45,6 +45,16 @@ bool FPlanetRollersEdgeTest::RunTest(const FString&)
 	}
 	AddInfo(FString::Printf(TEXT("%d edges, worst difference %.5f, rollers up to %.0f cm, %.2f ms per square"), Pairs, Worst, Tallest, Seconds * 1000.0 / FMath::Max(1, Pairs)));
 	TestTrue(TEXT("enough coasts were found"), Pairs >= 6);
+	// The open sea, without rollers, tells its bed as well, or the foam goes out in every trough (T312).
+	for (int32 Try = 0; Try < 2000; ++Try)
+	{
+		const FPlanetKey Key{ uint8(Rng.RandRange(0, 5)), uint8(Level), Rng.RandRange(0, (1 << Level) - 1), Rng.RandRange(0, (1 << Level) - 1) };
+		if (Shape.Height(PlanetKeyDirection(Key, 0.5, 0.5)) > -5000.0) continue;
+		const TSharedPtr<FPlanetChunkData> Open = BuildPlanetChunk(Shape, Key);
+		TestEqual(TEXT("open sea: a bed for every point"), Open->Water.Crest.Num(), Open->Water.Vertices.Num());
+		TestTrue(TEXT("open sea: far down"), Open->Water.Crest.Num() > 0 && Open->Water.Crest[0].Y < -1000.0);
+		break;
+	}
 	TestTrue(TEXT("no step at the edge"), Worst < 1.0e-3);
 	// The slope of the bed is read along a grid that bends a little at the edge.
 	TestTrue(FString::Printf(TEXT("the foam goes on across it (%.4f)"), Foam), Foam < 0.05);

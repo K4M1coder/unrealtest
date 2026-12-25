@@ -33,3 +33,42 @@ float FPlanetRipples::Pack(const FRing& Ring, double Time)
 	if (Age < 0.0 || Age >= Life || Ring.Strength <= 0.f) return 0.f;
 	return float(FMath::RoundToDouble(Ring.Strength * 2.0) * 10.0 + Age);
 }
+
+void FPlanetWake::Step(const FVector& Stern, double InSpeed, double Time)
+{
+	if (InSpeed < 100.0)
+	{
+		Leave();
+		return;
+	}
+	Speed = InSpeed;
+	const FPoint Now{ Stern, Time, float(0.15 + 0.85 * FMath::Clamp((InSpeed - 100.0) / 1100.0, 0.0, 1.0)), bOn };
+	// The first point follows the stern; it stays behind once far enough from the one before.
+	const double Spacing = FMath::Max(120.0, InSpeed * Life / (Count - 2));
+	if (!bOn || Points.Num() < 2 || !Points[0].bJoined || FVector::Dist(Points[0].Local, Points[1].Local) > Spacing)
+	{
+		if (Points.Num() == Count) Points.Pop(EAllowShrinking::No);
+		Points.Insert(Now, 0);
+	}
+	else Points[0] = Now;
+	bOn = true;
+}
+
+void FPlanetWake::Age(double Time)
+{
+	while (Points.Num() && Time - Points.Last().Born > Life) Points.Pop(EAllowShrinking::No);
+	if (Points.Num()) Points.Last().bJoined = false;
+	if (Points.IsEmpty()) bOn = false;
+}
+
+float FPlanetWake::Pack(const FPoint& Point, double Time)
+{
+	const float W = float(FMath::Max(1.0, FMath::RoundToDouble(Point.Power * 100.0)) * 100.0 + FMath::Clamp(Time - Point.Born, 0.0, 99.0));
+	return Point.bJoined ? W : -W;
+}
+
+double FPlanetWake::Opening() const
+{
+	const double Froude = Speed / FMath::Sqrt(980.0 * 2.0 * FMath::Max(HalfLength, 50.0));
+	return 0.354 * FMath::Clamp(0.9 / FMath::Max(Froude, 0.01), 0.45, 1.0);
+}

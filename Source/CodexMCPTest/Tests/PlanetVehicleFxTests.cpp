@@ -23,7 +23,7 @@ namespace
 	}
 
 	/** Everything that comes off the ground or the water. */
-	float Lifted(const FEmission& E) { return E.Dust + E.Mud + E.Powder + E.Splash + E.Wake + E.Spray + E.Mist; }
+	float Lifted(const FEmission& E) { return E.Dust + E.Mud + E.Powder + E.Splash + E.Spray + E.Mist; }
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetVehicleGroundTest, "CodexMCPTest.VehicleFx.OneGroundAtATime",
@@ -58,13 +58,8 @@ bool FPlanetVehicleEmissionTest::RunTest(const FString&)
 			const FEmission Off = Emission(Parked);
 			TestEqual(TEXT("parked, nothing at all"), Lifted(Off) + Off.Exhaust + Off.Trail, 0.f);
 		}
-		if (Vehicle != EVehicle::Boat)
-		{
-			TestEqual(TEXT("only the boat leaves a wake"), Emission(Driving(Vehicle, EGround::Deep, 2000.0)).Wake, 0.f);
-		}
 	}
 
-	TestTrue(TEXT("boat under way: wake"), Emission(Driving(EVehicle::Boat, EGround::Deep, 600.0)).Wake > 0.1f);
 	TestTrue(TEXT("boat fast: bow spray"), Emission(Driving(EVehicle::Boat, EGround::Deep, 2400.0)).Spray > 0.5f);
 	TestEqual(TEXT("boat slow: no spray"), Emission(Driving(EVehicle::Boat, EGround::Deep, 400.0)).Spray, 0.f);
 	TestEqual(TEXT("boat stopped"), Lifted(Emission(Driving(EVehicle::Boat, EGround::Deep, 0.0))), 0.f);
@@ -94,7 +89,7 @@ bool FPlanetVehicleEmissionTest::RunTest(const FString&)
 	FDrive Hover = Driving(EVehicle::Hybrid, EGround::Deep, 500.0, false);
 	Hover.ClearanceCm = 90.0;
 	const FEmission Over = Emission(Hover);
-	TestTrue(TEXT("hovering over water: mist, not a wake"), Over.Mist > 0.3f && Over.Wake == 0.f);
+	TestTrue(TEXT("hovering over water: mist"), Over.Mist > 0.3f);
 	Hover.Ground = EGround::Snow;
 	TestTrue(TEXT("hovering over snow: powder"), Emission(Hover).Powder > 0.3f);
 	FDrive Fast = Driving(EVehicle::Hybrid, EGround::Hard, 5000.0, false);

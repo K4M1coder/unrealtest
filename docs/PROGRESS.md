@@ -3,7 +3,7 @@
 ## Reprendre ici
 
 État au 2026-12-25 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
-L0 à L4 atteints (L4 : 108 sur 108 le 25 au soir). **Lot en cours : L5** (finition, 109 critères à 3), puis L6 (mondes déclinés). T307 (forêts plus fluides) faite. Suite : E2 (encore 0,3 à 0,9 ms à gagner), déplacements à pied faits (T309 ; escalade par prises T310), véhicules et nage revus (T311). Suite : sillages (D2), plongée (C9), critères F.
+L0 à L4 atteints (L4 : 108 sur 108 le 25 au soir). **Lot en cours : L5** (finition, 109 critères à 3), puis L6 (mondes déclinés). T307 (forêts plus fluides) faite. Suite : E2 (encore 0,3 à 0,9 ms à gagner), déplacements à pied faits (T309 ; escalade par prises T310), véhicules et nage revus (T311). Sillages faits (T312). Suite : plongée (C9), critères F.
 
 ### Relais du 24 décembre
 
@@ -92,6 +92,7 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - Version 0.3.0 (lot L4 atteint).
 - Déplacements à pied refilmés (T309) : franchissement animé de tout obstacle, rétablissement au sommet d'un mur, traces de la couleur du sable.
 - Escalade prise après prise et demi-tour après un appui sur un mur (T310) ; banc des dix engins et nage revus (T311).
+- Sillage dessiné dans l'eau (T312) ; écume du large rétablie (profondeur du fond non transmise loin des côtes).
 - README remis à jour (état, touches et manette).
 
 ### 2026-12-25 — Animaux en groupe, orages, parachute (T300 à T306, T281)
