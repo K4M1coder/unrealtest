@@ -20,3 +20,9 @@ __pycache__/
 
 # Scripts Git LFS ecrits par erreur (hooksPath=/dev/null resolu dans le depot)
 /dev/null/
+
+# Étude des grandes échelles : dépôt privé à part (R133)
+/docs/Echelle_cosmique_UE5_v23/
+
+# Kits KitBash3D importés par Cargo : licence sans redistribution des fichiers (T283)
+/Content/Cargo/

@@ -50,7 +50,9 @@ namespace PlanetMotes
 
 	/**
 	 * Where mote Index is at Time: no state, the box wraps around the eye, so motes stay put in the
-	 * world while the viewer walks past. Wind in cm/s, Z up.
+	 * world while the viewer walks past. Carried: the way the wind has carried them since the start, cm, added up frame
+	 * after frame by the caller. Never the wind of now times Time: each gust would redo the whole way at once, and the
+	 * flakes would shoot sideways, faster and faster as the hours pass (T272).
 	 */
-	CODEXMCPTEST_API FVector Position(EKind Kind, int32 Index, double Time, const FVector& Eye, const FVector& Wind);
+	CODEXMCPTEST_API FVector Position(EKind Kind, int32 Index, double Time, const FVector& Eye, const FVector& Carried);
 }

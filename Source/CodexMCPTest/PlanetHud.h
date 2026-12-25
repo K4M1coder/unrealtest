@@ -30,6 +30,8 @@ public:
 	void SetInfo(const FString& Info);
 	/** Frames per second, at the top; empty hides them. */
 	void SetRate(const FString& Rate);
+	/** The ring around what one looks at in the sky, At in shares of the picture, and what it is beside it. Empty texts keep the last ones. */
+	void SetMark(const FVector2D& At, const PlanetHudModel::FMark& Mark, const FString& Name, const FString& Detail);
 	void ToggleHelp() { Help.Toggle(); }
 	/** The help of the place the player is in, with the buttons of the device in hand. */
 	void ShowHelp(PlanetActions::EPlace Place, float Dt);
@@ -46,7 +48,8 @@ private:
 
 	PlanetHudModel::FHelp Help;
 	TOptional<uint64> Shown;
-	TSharedPtr<SWidget> Root, KeyCap;
-	TSharedPtr<STextBlock> NumberText, UnitText, DetailText, LeadText, KeyText, PromptText, HelpText, InfoText, RateText;
+	TSharedPtr<SWidget> Root, KeyCap, MarkRoot;
+	TSharedPtr<SBox> MarkRing;
+	TSharedPtr<STextBlock> MarkName, MarkDetail, NumberText, UnitText, DetailText, LeadText, KeyText, PromptText, HelpText, InfoText, RateText;
 	FBar AirBar, ThrustBar;
 };

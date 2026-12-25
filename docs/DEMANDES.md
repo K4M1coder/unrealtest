@@ -192,3 +192,7 @@ cela demande une relecture (T139).
 | D176 | 130 | correction | Sous la pluie, un tronc posé dans la plaine ondule et se déforme comme s'il était sous l'eau | R128 | A7, B4, T273 |
 | D177 | 131 | ajout | Plus de variété dans la faune : troupeaux terrestres, bancs marins, nuées aériennes selon les espèces, insectes ; le vivant existe dans tous les biomes | R129 | G12, G13, G14, T274 |
 | D178 | 132 | méthode | Toute demande va dans la liste des choses à faire ; documentation à jour avec le code ; registre des décisions et des changements ; tout impact d'un système sur un autre est mesuré et corrigé sans nuire à la cohérence de la génération | R130 | F2, T275, DECISIONS.md |
+| D179 | 133 | ajout | Étude « Échelle cosmique » ajoutée au projet : partie théorique pour gérer les grandes échelles ; avis demandé | R131 | G21, G25, T276 |
+| D180 | 134 | méthode | Lire et évaluer chaque partie de l'étude ; garder tout ce qui sert sous Unreal 5.9 ; tester, valider ou réfuter ses théories ; optimiser les calculs pour qu'ils soient plus rapides, plus fiables et plus crédibles | R132 | G21, G25, T276, T277 |
+| D181 | 135, 136 | méthode | L'étude « Échelle cosmique » a son propre dépôt sur le compte GitHub du titulaire. D'abord demandé public, puis : le laisser privé, y brancher le dossier local et récupérer ce qui y manquait | R133 | T276, K13 |
+| D182 | 137, 138 | outils | Brancher Cargo by KitBash (serveur MCP `cargo`, extension dans Unreal 5.9 installée par le titulaire) | R134 | T283, K17 |

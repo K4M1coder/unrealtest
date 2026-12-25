@@ -114,6 +114,13 @@ public:
 	/** Opens for someone who gets in or out, closes by itself. */
 	void OpenDoor() { DoorTime = 1.1; }
 	bool IsInside() const { return bInside; }
+	/** Buttons and hologram of the ship, there once it has been seen from inside; null for the others. */
+	UFUNCTION(BlueprintPure, Category = "Planet")
+	class UPlanetCockpitView* GetCockpit() const { return Cockpit; }
+	/** As the key that changes the way it flies. */
+	void AskMode() { bModeAsked = true; }
+	/** Turn about the vertical, rad/s, positive to the right. */
+	double GetYawRate() const;
 
 	/** Distance from the pivot down to the lowest point of the mesh, cm. */
 	double GetKeel() const { return Keel; }
@@ -200,7 +207,11 @@ private:
 	double Tank = 0.0, DoorTime = 0.0, FootDown = 0.0, Slide = 0.0, Nose = 0.0;
 	bool bPedals = false;
 	double Yawing = 0.0, Steering = 0.0, Engine = 0.0;
-	bool bInside = false;
+	bool bInside = false, bModeAsked = false;
+	/** Where the head is turned, in the frame of the cabin: nothing in it slides when the machine turns. */
+	FRotator Head = FRotator(-16.0, 0.0, 0.0);
+	UPROPERTY(Transient)
+	TObjectPtr<class UPlanetCockpitView> Cockpit;
 	float Arm = 600.f;
 	/** How far the camera would trail if the picture had no edges. */
 	FVector Lag = FVector::ZeroVector;

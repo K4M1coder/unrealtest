@@ -28,6 +28,10 @@ namespace PlanetSystem
 	CODEXMCPTEST_API const TCHAR* KindName(EKind Kind);
 	/** What can be told of a star from its seed alone, without drawing its system: suns, colour, name. */
 	CODEXMCPTEST_API double StarMass(int32 Seed);
+	/** The mass below which a share Rank (0 to 1) of the living stars lie, suns. */
+	CODEXMCPTEST_API double MassAt(double Rank);
+	/** The light a star of this mass gives, suns. */
+	CODEXMCPTEST_API double StarLight(double Mass);
 	CODEXMCPTEST_API FLinearColor StarColour(double Mass);
 	CODEXMCPTEST_API FString StarName(int32 Seed);
 	/** False for the star and the giants, where one only flies. */

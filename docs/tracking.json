@@ -4362,6 +4362,121 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-25"
+  },
+  {
+   "id": "T276",
+   "milestone": "M9",
+   "title": "Étude Échelle cosmique : confronter au jeu, décider des tailles et des distances, reprendre les lois utiles",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G21",
+    "G25"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T277",
+   "milestone": "M9",
+   "title": "Étude Échelle cosmique : essais qui valident ou réfutent ses lois, et calculs plus rapides ou plus précis, sous Unreal 5.9",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G21",
+    "G25"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T278",
+   "milestone": "M9",
+   "title": "Étoiles : masses de Kroupa et éclat par morceaux",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "G21"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T279",
+   "milestone": "M9",
+   "title": "Exposition selon la distance à l'étoile de chaque monde",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G21"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T280",
+   "milestone": "M9",
+   "title": "Empreinte du générateur : essai qui signale tout changement du relief ou du ciel",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "G25"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T281",
+   "milestone": "M9",
+   "title": "Limiteur d'éclairs : foudre, explosions, plasma",
+   "status": "blocked",
+   "agent": "",
+   "criteria": [
+    "G25"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "Aucun éclair ni flash dans le jeu : la règle (3 par seconde au plus) s'appliquera à l'orage quand il existera",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T282",
+   "milestone": "M9",
+   "title": "Relief et cratères mesurés contre les lois publiées",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "G21"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
+  },
+  {
+   "id": "T283",
+   "milestone": "M9",
+   "title": "Cargo by KitBash : lire la licence, choisir les modèles utiles (cockpit, épaves, abris), essayer un import dans Unreal 5.9 et mesurer son coût",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "G21",
+    "D16"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-25"
   }
  ],
  "criteria": [

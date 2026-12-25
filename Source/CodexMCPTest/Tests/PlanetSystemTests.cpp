@@ -71,6 +71,38 @@ bool FPlanetSystemBodiesTest::RunTest(const FString&)
 	return true;
 }
 
+// Three stars in four are red dwarfs, one in twenty-five outshines the sun: the shares counted around us.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSystemStarsTest, "CodexMCPTest.System.Stars", PlanetSystemTests::Flags)
+bool FPlanetSystemStarsTest::RunTest(const FString&)
+{
+	using namespace PlanetSystem;
+	constexpr int32 Many = 20000;
+	int32 Red = 0, Orange = 0, Big = 0, Wrong = 0;
+	double Sum = 0.0, Before = 0.0;
+	for (int32 i = 0; i < Many; ++i)
+	{
+		const double M = MassAt((i + 0.5) / Many);
+		Wrong += M < Before || M < 0.1 || M > 8.0;
+		Before = M;
+		Sum += M;
+		Red += M < 0.45;
+		Orange += M >= 0.45 && M < 0.8;
+		Big += M > 1.0;
+	}
+	TestEqual(TEXT("masses grow with the rank, within bounds"), Wrong, 0);
+	TestTrue(FString::Printf(TEXT("%.1f %% of red dwarfs"), 100.0 * Red / Many), FMath::IsNearlyEqual(double(Red) / Many, 0.745, 0.01));
+	TestTrue(FString::Printf(TEXT("%.1f %% of orange dwarfs"), 100.0 * Orange / Many), FMath::IsNearlyEqual(double(Orange) / Many, 0.174, 0.01));
+	TestTrue(FString::Printf(TEXT("%.1f %% above the sun"), 100.0 * Big / Many), FMath::IsNearlyEqual(double(Big) / Many, 0.041, 0.005));
+	TestTrue(FString::Printf(TEXT("mean mass %.3f"), Sum / Many), FMath::IsNearlyEqual(Sum / Many, 0.357, 0.01));
+	int32 RedDrawn = 0;
+	for (int32 Seed = 1; Seed <= 4000; ++Seed) RedDrawn += StarMass(int32(HashCombineFast(uint32(Seed), 0x9e3779b9u) & 0x7fffffffu)) < 0.45;
+	TestTrue(FString::Printf(TEXT("%.1f %% of red dwarfs among drawn stars"), RedDrawn / 40.0), FMath::IsNearlyEqual(RedDrawn / 4000.0, 0.745, 0.04));
+	TestEqual(TEXT("the sun gives the light of the sun"), StarLight(1.0), 1.0);
+	TestTrue(TEXT("no jump where the laws meet"), FMath::IsNearlyEqual(StarLight(0.4299) / StarLight(0.4301), 1.0, 0.06) && FMath::IsNearlyEqual(StarLight(1.999) / StarLight(2.001), 1.0, 0.03));
+	TestTrue(TEXT("a small star is a thousandth of the sun, not three ten-thousandths"), StarLight(0.1) > 1.0e-3 && StarLight(0.1) < 1.3e-3);
+	return true;
+}
+
 // Orbits and spins follow time alone: closed, obeying Kepler, never crossing.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetSystemOrbitsTest, "CodexMCPTest.System.Orbits", PlanetSystemTests::Flags)
 bool FPlanetSystemOrbitsTest::RunTest(const FString&)

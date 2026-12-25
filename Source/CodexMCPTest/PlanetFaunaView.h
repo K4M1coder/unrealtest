@@ -19,8 +19,9 @@ class CODEXMCPTEST_API UPlanetFaunaComponent : public USceneComponent
 
 public:
 	/** LocalView: the viewer in planet space. Call once per frame. */
-	/** LocalPawn: where the player is, for the big animals to go round them and the camera behind. */
-	void Update(const FPlanetShape& Shape, const FVector& LocalView, const FVector& LocalPawn, double TimeSeconds);
+	/** LocalPawn: where the player is, for the big animals to go round them and the camera behind.
+	 *  SunHeight: sine of the sun's height over the viewer; insects of the day and of the night take turns. */
+	void Update(const FPlanetShape& Shape, const FVector& LocalView, const FVector& LocalPawn, double TimeSeconds, double SunHeight = 1.0);
 
 	UFUNCTION(BlueprintPure, Category = "Planet|Fauna")
 	int32 GetAnimalCount() const { return AnimalCount; }
@@ -44,8 +45,9 @@ public:
 	/** Groups are drawn within this distance of the viewer, cm. */
 	double Range = 80000.0;
 
-	int32 MaxPerGroup = 40;
-	int32 MaxGroups = 40;
+	/** Animals of one group, at most; each way of travelling has its own limit below this one (BandLimit). */
+	int32 MaxPerGroup = 300;
+	int32 MaxGroups = 60;
 
 private:
 	struct FGroup

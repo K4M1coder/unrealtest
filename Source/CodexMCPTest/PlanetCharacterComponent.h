@@ -68,6 +68,10 @@ public:
 	/** Goes to a named place (AProceduralPlanet::FindBiome), facing the waterfall when it is one. */
 	void Visit(const FString& Place);
 
+	/** A button of the cockpit (PlanetCockpit::EButton); true: it asks to get out. */
+	UFUNCTION(BlueprintCallable, Category = "Planet|Test")
+	bool PushButton(int32 Button);
+
 	UFUNCTION(BlueprintCallable, Category = "Planet")
 	bool EnterVehicle(APawn* Vehicle);
 
@@ -131,6 +135,10 @@ private:
 	void UpdateAmbience(const FVector& Eye, bool bEyeUnder, const APlayerController* PC);
 	UPROPERTY()
 	TObjectPtr<class UPlanetAmbience> Ambience;
+	/** Rings the star, planet or moon one looks at, with its name beside it (R125). */
+	void MarkSky(APlayerController* PC, const APlanetCraft* Ship, float Dt);
+	PlanetHudModel::FMark Mark;
+	FVector2D MarkAt = FVector2D::ZeroVector;
 	void UpdateMotes(const FVector& Eye, uint8 Biome, bool bInAir, float HeightAboveGround, float Rain, float Snow, float Depth);
 	UPROPERTY()
 	TObjectPtr<class UPlanetSky> Sky;
@@ -141,6 +149,9 @@ private:
 	UPROPERTY()
 	TObjectPtr<class UMaterialInstanceDynamic> MoteMaterial;
 	PlanetMotes::FSkyline Skyline;
+	/** How far the wind has carried them so far, cm, and where each was last seen. */
+	FVector MotesCarried = FVector::ZeroVector;
+	TArray<FVector> MotesWere;
 	TWeakObjectPtr<class UGroomComponent> Hair;
 	UPROPERTY()
 	TObjectPtr<class UPlanetOutfitComponent> Outfit;
@@ -239,7 +250,10 @@ private:
 	void UpdateClimb(const FPlanetIntent& In, float Dt);
 	void UpdateOrbit(APlayerController* PC, float Dt);
 	/** Sets the ship on the world in front of the view, or takes the controls back. */
-	void TakeCourse(APlayerController* PC);
+	/** To what the eyes are on, or to what the nose of the ship points at. */
+	void TakeCourse(APlayerController* PC, bool bAlongNose = false);
+	/** Buttons of the ship, seen from inside; true: the pilot asked to get out. */
+	bool UseCockpit(APlayerController* PC, const FPlanetIntent& In);
 	void UpdateHud(APlayerController* PC);
 	PlanetReadout::FRate FrameRate;
 	void OpenMenu(APlayerController* PC);

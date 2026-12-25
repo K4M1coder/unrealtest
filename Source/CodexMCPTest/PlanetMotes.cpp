@@ -1,4 +1,5 @@
 #include "PlanetMotes.h"
+#include "PlanetRandom.h"
 
 namespace PlanetMotes
 {
@@ -49,9 +50,9 @@ namespace PlanetMotes
 		for (; Left > 0 && Left <= PerFrame; Next = (Next + 1) % (Side * Side)) Take(Next, false);
 	}
 
-	FVector Position(EKind Kind, int32 Index, double Time, const FVector& Eye, const FVector& Wind)
+	FVector Position(EKind Kind, int32 Index, double Time, const FVector& Eye, const FVector& Carried)
 	{
-		FRandomStream Rng(Index * 7919 + 13);
+		FRandomStream Rng(PlanetRandom::Numbered(Index, 13));
 		// Water hides what is small beyond a few metres: the debris of the sea keeps close to the eye.
 		const FVector Box = FVector(HalfWidth * 2.0, HalfWidth * 2.0, HalfHeight * 2.0) * (Kind == EKind::Marine ? MarineReach : 1.0);
 		const FVector Start(Rng.FRand() * Box.X, Rng.FRand() * Box.Y, Rng.FRand() * Box.Z);
@@ -61,7 +62,7 @@ namespace PlanetMotes
 		// How fast each kind falls and how much it flutters, cm/s and cm.
 		const double Fall = FallSpeed(Kind);
 		const double Flutter = Kind == EKind::Rain ? 0.0 : Kind == EKind::Snow ? 14.0 : Kind == EKind::Leaves ? 35.0 : Kind == EKind::Marine ? 9.0 : 22.0;
-		const FVector Drift = (Wind * WindDrag - FVector(0.0, 0.0, Fall)) * (Own * Time);
+		const FVector Drift = (Carried - FVector(0.0, 0.0, Fall * Time)) * Own;
 		const FVector Sway(FMath::Sin(Time * Own * 1.3 + Turn), FMath::Cos(Time * Own * 0.9 + Turn), 0.4 * FMath::Sin(Time * 2.1 * Own + Turn));
 
 		FVector Local = Start + Drift + Sway * Flutter - Eye;

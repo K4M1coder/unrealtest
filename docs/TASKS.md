@@ -4,7 +4,7 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**192 / 275 tâches vérifiées.**
+**192 / 283 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
@@ -17,7 +17,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 | M6 | Performance et finition | 12 / 18 |
 | M7 | Monde vivant : eau, traces, végétation réactive, destruction | 50 / 58 |
 | M8 | Assets et parc de véhicules (sélection, qualité, intérieurs) | 1 / 6 |
-| M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 9 |
+| M9 | Mondes déclinés : biomes des lunes, des autres planètes, systèmes et galaxies (après maturité des composants) | 0 / 17 |
 
 ## M0 — Socle technique et suivi
 
@@ -323,3 +323,11 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T208 · Faune et flore xenotypes : formes, couleurs, comportements et chaines alimentaires selon le monde ; aucune vie la ou elle n'est pas credible — G26 (après T203)
 - [ ] T209 · Joueur, vehicules et interactions dans les mondes declines : gravite, air, tenue, conduite, nage dans d'autres liquides, destruction, sons — G26 (après T203)
 - [ ] T210 · Verification des mondes declines : chaque type vu en jeu a pied, en vehicule et depuis l'orbite, images par seconde mesurees, variete entre graines — G26 (après T204, T205, T206, T207, T208, T209)
+- [ ] T276 · Étude Échelle cosmique : confronter au jeu, décider des tailles et des distances, reprendre les lois utiles — G21, G25
+- [ ] T277 · Étude Échelle cosmique : essais qui valident ou réfutent ses lois, et calculs plus rapides ou plus précis, sous Unreal 5.9 — G21, G25
+- [~] T278 · Étoiles : masses de Kroupa et éclat par morceaux — G21 **[claude]**
+- [ ] T279 · Exposition selon la distance à l'étoile de chaque monde — G21
+- [~] T280 · Empreinte du générateur : essai qui signale tout changement du relief ou du ciel — G25 **[claude]**
+- [!] T281 · Limiteur d'éclairs : foudre, explosions, plasma — G25 — Aucun éclair ni flash dans le jeu : la règle (3 par seconde au plus) s'appliquera à l'orage quand il existera
+- [~] T282 · Relief et cratères mesurés contre les lois publiées — G21 **[claude]**
+- [ ] T283 · Cargo by KitBash : lire la licence, choisir les modèles utiles (cockpit, épaves, abris), essayer un import dans Unreal 5.9 et mesurer son coût — G21, D16

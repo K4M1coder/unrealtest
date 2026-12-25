@@ -176,13 +176,12 @@ bool FPlanetFaunaGroupMovementTest::RunTest(const FString&)
 	for (int32 i = 0; i < NumSpecies(); ++i)
 	{
 		const FSpecies& S = GetSpecies(i);
-		// 1.1x covers the extra bob fliers and swimmers add on top of their orbit radius.
-		const double MaxRadius = S.SizeCm * 4.0 * FMath::Sqrt(double(FMath::Max(1, S.GroupSize))) * 1.1;
+		const double MaxRadius = GroupReach(S);
 
 		const FVector A0 = MemberOffset(S, 42, 0, 0.0);
 		const FVector A1 = MemberOffset(S, 42, 0, 0.0);
 		if (!TestTrue(FString::Printf(TEXT("%s offset is deterministic"), S.Name), A0.Equals(A1, KINDA_SMALL_NUMBER))) return false;
-		if (!TestTrue(FString::Printf(TEXT("%s stays within its group's radius"), S.Name), A0.Size() <= MaxRadius)) return false;
+		if (!TestTrue(FString::Printf(TEXT("%s stays within its group's radius"), S.Name), FVector2D(A0).Size() <= MaxRadius)) return false;
 
 		const FVector Later = MemberOffset(S, 42, 0, 5.0);
 		if (!TestFalse(FString::Printf(TEXT("%s moves over time"), S.Name), Later.Equals(A0, 1.0))) return false;
@@ -290,7 +289,8 @@ bool FPlanetFaunaModelTest::RunTest(const FString&)
 		TestEqual(Name + TEXT(": bad vertices"), Wrong, 0);
 		TestTrue(Name + TEXT(" moves"), Moving > M.Vertices.Num() / 50);
 		const EBodyPlan Plan = BodyPlanOf(GetSpecies(s));
-		const double Long = Plan == EBodyPlan::Flier ? Box.GetSize().Y : Box.GetSize().X;
+		// Penguins and jellyfish stand: their size is their height.
+		const double Long = Plan == EBodyPlan::Flier ? Box.GetSize().Y : FMath::Max(Box.GetSize().X, Box.GetSize().Z > 0.95f && Box.GetSize().X < 0.75f ? Box.GetSize().Z : 0.f);
 		TestTrue(FString::Printf(TEXT("%s: length %.2f"), *Name, Long), Long > 0.6 && Long < 1.35);
 		if (Plan == EBodyPlan::Quadruped || Plan == EBodyPlan::Crawler)
 		{
@@ -307,6 +307,93 @@ bool FPlanetFaunaModelTest::RunTest(const FString&)
 		for (const TPair<uint64, int32>& E : Edges) Open += E.Value != 0 ? 1 : 0;
 		TestEqual(Name + TEXT(": open edges"), Open, 0);
 	}
+	return true;
+}
+
+// Life everywhere: on every land at least two that walk and two birds, insects wherever it is not frozen all year, a school at every depth.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetFaunaCoverageTest, "CodexMCPTest.Fauna.LifeInEveryBiome", FaunaTestFlags)
+bool FPlanetFaunaCoverageTest::RunTest(const FString&)
+{
+	for (int32 B = 0; B < int32(EPlanetBiome::Count); ++B)
+	{
+		if (!IsEmergedBiome(EPlanetBiome(B))) continue;
+		int32 Walkers = 0, Birds = 0, Insects = 0;
+		for (int32 i = 0; i < NumSpecies(); ++i)
+		{
+			const FSpecies& S = GetSpecies(i);
+			if ((S.BiomeMask & BiomeBit(EPlanetBiome(B))) == 0) continue;
+			const bool bInsect = S.SizeCm < 9.0 && S.Band == EBand::Swarm;
+			Insects += bInsect ? 1 : 0;
+			Walkers += !bInsect && S.Medium == EHabitat::Land ? 1 : 0;
+			Birds += !bInsect && S.Medium == EHabitat::Air ? 1 : 0;
+		}
+		TestTrue(FString::Printf(TEXT("biome %d: %d on the ground"), B, Walkers), Walkers >= 2);
+		TestTrue(FString::Printf(TEXT("biome %d: %d in the air"), B, Birds), Birds >= 2);
+		if (EPlanetBiome(B) != EPlanetBiome::Glacier) TestTrue(FString::Printf(TEXT("biome %d: %d insects"), B, Insects), Insects >= 1);
+	}
+	for (EDepth D : { EDepth::Surface, EDepth::Seabed, EDepth::Trench })
+	{
+		int32 Schools = 0;
+		for (int32 i = 0; i < NumSpecies(); ++i) Schools += GetSpecies(i).Band == EBand::School && (GetSpecies(i).DepthMask & DepthBit(D)) ? 1 : 0;
+		TestTrue(FString::Printf(TEXT("depth %d: %d schools"), int32(D), Schools), Schools >= 1);
+	}
+	return true;
+}
+
+// Herds, schools, flocks and files of geese look the same way and stay together; nobody jumps, stops dead or outruns its flight.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetFaunaBandTest, "CodexMCPTest.Fauna.GroupsTravelTogether", FaunaTestFlags)
+bool FPlanetFaunaBandTest::RunTest(const FString&)
+{
+	for (int32 i = 0; i < NumSpecies(); ++i)
+	{
+		const FSpecies& S = GetSpecies(i);
+		const int32 Count = ShownCount(S, BandLimit(S.Band));
+		const bool bTogether = S.Band == EBand::Herd || TravelsAsOne(S.Band);
+		double Fastest = 0.0, Slowest = 1.0e9, Farthest = 0.0, Turn = 0.0, Aligned = 1.0, Closest = 1.0e9;
+		for (const double T : { 3.0, 71.0, 640.0, 5000.0 })
+		{
+			TArray<FVector> At;
+			FVector2D Mean = FVector2D::ZeroVector;
+			TArray<FVector2D> Ways;
+			for (int32 m = 0; m < Count; ++m)
+			{
+				const FVector A = MemberOffset(S, 4242, m, T), B = MemberOffset(S, 4242, m, T + 0.1), C = MemberOffset(S, 4242, m, T + 0.2);
+				const double Speed = FVector::Dist(A, B) / 0.1;
+				Fastest = FMath::Max(Fastest, Speed);
+				Slowest = FMath::Min(Slowest, Speed);
+				Farthest = FMath::Max(Farthest, FVector2D(A).Size());
+				const FVector2D V1 = FVector2D(B - A).GetSafeNormal(), V2 = FVector2D(C - B).GetSafeNormal();
+				Turn = FMath::Max(Turn, FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector2D::DotProduct(V1, V2), -1.0, 1.0))));
+				Mean += V1;
+				Ways.Add(V1);
+				At.Add(A);
+			}
+			if (bTogether && Count > 1)
+			{
+				// Neighbours, not head and tail: the way bends.
+				for (int32 m = 0; m < Count; ++m)
+				{
+					double Near = 1.0e18;
+					int32 Who = m;
+					for (int32 n = 0; n < Count; ++n) if (n != m && FVector::DistSquared(At[m], At[n]) < Near) { Near = FVector::DistSquared(At[m], At[n]); Who = n; }
+					Closest = FMath::Min(Closest, FMath::Sqrt(Near));
+					Aligned = FMath::Min(Aligned, FVector2D::DotProduct(Ways[m], Ways[Who]));
+				}
+				Mean /= Count;
+				TestTrue(FString::Printf(TEXT("%s go the same way: %.2f"), S.Name, Mean.Size()), Mean.Size() > 0.8);
+			}
+		}
+		TestTrue(FString::Printf(TEXT("%s: %.0f cm/s at most, flees at %.0f"), S.Name, Fastest, S.FleeSpeedCms), Fastest <= S.FleeSpeedCms * 1.05);
+		TestTrue(FString::Printf(TEXT("%s within reach: %.0f of %.0f"), S.Name, Farthest, GroupReach(S)), Farthest <= GroupReach(S));
+		if (S.Band == EBand::Swarm) continue;
+		TestTrue(FString::Printf(TEXT("%s: %.0f cm/s at least, cruises at %.0f"), S.Name, Slowest, S.CruiseSpeedCms), Slowest >= S.CruiseSpeedCms * 0.3);
+		TestTrue(FString::Printf(TEXT("%s turns %.1f degrees in a tenth of a second"), S.Name, Turn), Turn < 9.0);
+		if (!bTogether || Count < 2) continue;
+		TestTrue(FString::Printf(TEXT("%s: neighbours aligned, %.2f"), S.Name, Aligned), Aligned > 0.7);
+		TestTrue(FString::Printf(TEXT("%s: neighbours %.0f cm apart, %.0f long"), S.Name, Closest, S.SizeCm), Closest > S.SizeCm * 0.3);
+	}
+	TestTrue(TEXT("fireflies at night only"), IsAwake(Named(TEXT("Firefly")), -0.3) && !IsAwake(Named(TEXT("Firefly")), 0.4));
+	TestTrue(TEXT("bees by day only"), IsAwake(Named(TEXT("Honey Bee")), 0.4) && !IsAwake(Named(TEXT("Honey Bee")), -0.3));
 	return true;
 }
 

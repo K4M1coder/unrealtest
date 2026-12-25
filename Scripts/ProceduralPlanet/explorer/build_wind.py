@@ -23,8 +23,10 @@ SWITCH_MASTERS = [
     '/Game/NordicForest/Materials/Master/M_NF_Bark',
 ]
 LAYER_MASTERS = [MW + 'MTL_MW_Foliage_Winter_MASTER', MW + 'MTL_MW_General_Winter_MASTER']
+# Masters of trunks, bark and dead wood.
+WOOD = ['M_Bark', 'M_NF_Bark', 'MTL_MW_General_Winter_MASTER']
 # Rigid things that share a plant master.
-RIGID = ['MI_Deadwood', 'MI_Log_End', 'MI_Wood_End', 'MI_Wood_Split', 'MTL_BF_RockLarge_A', 'MTL_BF_DebrisStump_A', 'MTL_BF_DebrisStump_B',
+RIGID = ['MI_Deadwood', 'MI_Trunks', 'MI_Log_End', 'MI_Wood_End', 'MI_Wood_Split', 'MTL_BF_RockLarge_A', 'MTL_BF_DebrisStump_A', 'MTL_BF_DebrisStump_B',
          'MTL_BF_DebrisFallenTree_A', 'MTL_BF_DebrisOldBark', 'MTL_BF_DebrisTrunk_A']
 
 CODE = """
@@ -48,7 +50,7 @@ float2 xy = dir * reach * Strength * gust * sway;
 float3 p = (Rel + Away + Walker) * 0.06;
 float leaf = saturate((k - 0.25) * 2.0);
 float3 flutter = float3(sin(Time * 9.0 + p.x + p.z), sin(Time * 11.0 + p.y + p.z), sin(Time * 13.0 + p.x + p.y))
-    * 1.4 * Strength * gust * leaf;
+    * 1.4 * Strength * gust * leaf * Flutter;   // wood never does: it would look as if seen through water (T273)
 // Plants give way to the walker and the vehicles, and swing back behind them (FPlanetParting, docs/specs/vegetation-ecartee.md).
 // Low ones lean from the foot; of bushes and trees only what is beside the stem and at the height of the body moves.
 float4 parts[@COUNT@] = { @LIST@ };
@@ -137,7 +139,7 @@ def node(material, cls, x, y, **props):
 def wind_node(material, mpc):
     """The custom node with every input wired, except Original."""
     x, y = 400, 1200
-    names = ['Original', 'Rel', 'Away', 'Walker', 'Direction', 'Top', 'Time', 'Travel', 'Strength', 'Enabled', 'Sway'] + PARTS
+    names = ['Original', 'Rel', 'Away', 'Walker', 'Direction', 'Top', 'Time', 'Travel', 'Strength', 'Enabled', 'Sway', 'Flutter'] + PARTS
     custom = node(material, unreal.MaterialExpressionCustom, x + 900, y, code=CODE, desc=TAG,
                   output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3)
     pins = []
@@ -170,10 +172,13 @@ def wind_node(material, mpc):
     bounds = node(material, unreal.MaterialExpressionPreSkinnedLocalBounds, x, y - 120)
     sway = node(material, unreal.MaterialExpressionScalarParameter, x, y + 700,
                 parameter_name='PlanetSway', default_value=1.0)
+    wood = material.get_name() in WOOD
+    flutter = node(material, unreal.MaterialExpressionScalarParameter, x, y + 620,
+                   parameter_name='PlanetFlutter', default_value=0.0 if wood else 1.0)
     sources = {'Rel': (rel, ''), 'Away': (away, ''), 'Walker': (walker_xyz, ''), 'Direction': (param('Direction', 1), ''),
                'Top': (bounds, 'Max'), 'Time': (node(material, unreal.MaterialExpressionTime, x, y + 800), ''),
                'Travel': (param('Travel', 2), ''), 'Strength': (param('Strength', 3), ''),
-               'Enabled': (param('Enabled', 5), ''), 'Sway': (sway, '')}
+               'Enabled': (param('Enabled', 5), ''), 'Sway': (sway, ''), 'Flutter': (flutter, '')}
     sources.update({name: (param(name, 12 + i), '') for i, name in enumerate(PARTS)})
     for name, (source, output) in sources.items():
         assert MEL.connect_material_expressions(source, output, custom, name), (material.get_name(), name)
@@ -188,7 +193,7 @@ def existing(material, source):
 def plug(material, mpc, source, output, connect):
     """Puts the wind between source and its consumer; connect(node) wires the consumer."""
     if existing(material, source):
-        if set(PARTS) <= {str(n) for n in MEL.get_material_expression_input_names(source)}:
+        if set(PARTS + ['Flutter']) <= {str(n) for n in MEL.get_material_expression_input_names(source)}:
             source.set_editor_property('code', CODE)
             return
         # An older node, with fewer inputs: a new one takes its place, on what it was plugged on. The old one stays there

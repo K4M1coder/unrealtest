@@ -6,6 +6,7 @@
 #include "PlanetSeaFlora.h"
 #include "PlanetWetness.h"
 #include "PlanetQuality.h"
+#include "PlanetRandom.h"
 #include "PlanetExposure.h"
 #include "PlanetReentry.h"
 #include "PlanetVehicleFx.h"
@@ -1359,7 +1360,8 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 		TRACE_CPUPROFILER_EVENT_SCOPE(Planet.Fauna);
 		const APlayerController* Eyes = GetWorld()->GetFirstPlayerController();
 		const APawn* Body = Eyes ? Eyes->GetPawn() : nullptr;
-		Fauna->Update(Shape, Local, Body ? GetActorTransform().InverseTransformPositionNoScale(Body->GetActorLocation()) : Local, GetWorld()->GetTimeSeconds());
+		Fauna->Update(Shape, Local, Body ? GetActorTransform().InverseTransformPositionNoScale(Body->GetActorLocation()) : Local, GetWorld()->GetTimeSeconds(),
+			Systems ? FVector::DotProduct(Systems->GetSunDirection(), UpAt(View)) : 1.0);
 	}
 	if (Sites)
 	{
@@ -2289,7 +2291,7 @@ void AProceduralPlanet::BreakRock(UHierarchicalInstancedStaticMeshComponent& C, 
 	const double Size = Bounds.SphereRadius * World.GetScale3D().GetMax();
 	const int32 Count = PlanetDetail::FragmentCount(2.0 * Size);
 	const FVector PieceScale = World.GetScale3D() * 0.4;
-	FRandomStream Rng(Index * 7919 + int32(Size));
+	FRandomStream Rng(PlanetRandom::Numbered(Index, int32(Size)));
 	for (int32 k = 0; k < Count; ++k)
 	{
 		AActor* Shard = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity);

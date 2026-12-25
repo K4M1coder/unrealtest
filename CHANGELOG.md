@@ -5,6 +5,11 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Ajouté
+- Vue du pilote dans le vaisseau : tableau de bord, manche, manette des gaz, palonnier et six boutons qui bougent vraiment et que la main va presser.
+- Dans la cabine, un hologramme en volume montre le relief autour du vaisseau, sa hauteur et sa route, puis les mondes voisins une fois dans l'espace.
+- Vingt-six espèces de plus : troupeaux, bancs, nuées, vols en V et essaims d'insectes, dans tous les biomes.
+- Un anneau et un nom entourent l'astre visé.
+- Le ciel a des étoiles de masses réalistes : surtout de petites étoiles rouges, quelques géantes bleues.
 - Les grottes ne se ressemblent plus : une grande salle, un chapelet de petites ou deux salles, avec leurs propres virages et leur pente.
 - Certaines grottes abritent une cascade et un ruisseau où l'on marche ; on les entend avant de les voir.
 - Les grottes ont leur propre milieu : roche plus ou moins luisante selon le terrain au-dessus et la pluie des dernières minutes, gouttes isolées
@@ -23,6 +28,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   virages ; les jambes ne pendent plus à la verticale sous le corps.
 
 ### Changé
+- Prairie, forêt, sable, roche et neige ont des matières tirées de photographies.
 - L'aide des touches s'efface d'elle-même, revient dans chaque situation nouvelle et attend la fermeture du menu ; H la garde ou la retire.
 - Les animaux terrestres s'inclinent avec la pente.
 - Les animaux avancent tête devant : ils gardaient une orientation fixe et marchaient en crabe ou à reculons.
@@ -46,6 +52,9 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
   les jetons GitLab sont reconnus ; `finish` ne lance la vérification qu’une fois.
 
 ### Corrigé
+- Les flocons ne laissent plus de traînée.
+- Un tronc couché ne tremble plus sous la pluie comme s'il était sous l'eau.
+- La nuit sous l'averse, l'herbe mouillée ne paraît plus givrée.
 - La nuit est sombre et bleutée, avec des ombres de lune ; le sous-bois reste lisible, les cheveux ne blanchissent plus et les pentes ne rougissent plus.
 - Les forêts sans neige ne sont plus assombries à midi.
 - Les grands animaux contournent le joueur et la caméra au lieu de les traverser.

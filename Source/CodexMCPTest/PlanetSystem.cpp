@@ -147,16 +147,38 @@ namespace PlanetSystem
 
 double PlanetSystem::StarMass(int32 Seed)
 {
-	// Most stars are small and red.
 	FRandomStream Rng(Seed);
-	const bool bSmall = Rng.FRand() < 0.5f;
-	return bSmall ? Rng.FRandRange(0.15f, 0.6f) : Rng.FRandRange(0.6f, 1.9f);
+	return MassAt(Rng.FRand());
+}
+
+double PlanetSystem::MassAt(double Rank)
+{
+	// Stars are born after Kroupa's law; above one sun they die before ten billion years, all the sooner as they are big.
+	// So each stretch follows a power of the mass, and the shares are cut where the stretches meet.
+	struct FStretch { double From, To, Power, Scale; };
+	static const FStretch Stretches[] = { { 0.1, 0.5, 1.3, 1.0 }, { 0.5, 1.0, 2.3, 0.5 }, { 1.0, 8.0, 4.8, 0.5 } };
+	auto Share = [](const FStretch& S) { return S.Scale * (FMath::Pow(S.From, 1.0 - S.Power) - FMath::Pow(S.To, 1.0 - S.Power)) / (S.Power - 1.0); };
+	double All = 0.0;
+	for (const FStretch& S : Stretches) All += Share(S);
+	double Left = FMath::Clamp(Rank, 0.0, 1.0) * All;
+	for (const FStretch& S : Stretches)
+	{
+		const double Here = Share(S);
+		if (Left <= Here) return FMath::Pow(FMath::Pow(S.From, 1.0 - S.Power) - Left * (S.Power - 1.0) / S.Scale, 1.0 / (1.0 - S.Power));
+		Left -= Here;
+	}
+	return Stretches[UE_ARRAY_COUNT(Stretches) - 1].To;
+}
+
+double PlanetSystem::StarLight(double Mass)
+{
+	return Mass < 0.43 ? 0.23 * FMath::Pow(FMath::Max(Mass, 1.0e-3), 2.3) : Mass < 2.0 ? FMath::Pow(Mass, 4.0) : 1.4 * FMath::Pow(Mass, 3.5);
 }
 
 FLinearColor PlanetSystem::StarColour(double Mass)
 {
 	// Red when small, white when big.
-	return FLinearColor::MakeFromColorTemperature(float(FMath::Clamp(5778.0 * FMath::Pow(Mass, 0.55), 2600.0, 9500.0)));
+	return FLinearColor::MakeFromColorTemperature(float(FMath::Clamp(5778.0 * FMath::Pow(Mass, 0.55), 2600.0, 15000.0)));
 }
 
 FString PlanetSystem::StarName(int32 Seed)
@@ -182,7 +204,7 @@ FVector2D PlanetSystem::RealRadiusKm(EKind Kind)
 {
 	switch (Kind)
 	{
-	case EKind::Star: return FVector2D(90000.0, 1500000.0);
+	case EKind::Star: return FVector2D(80000.0, 4600000.0);
 	case EKind::Rocky: return FVector2D(2000.0, 4500.0);
 	case EKind::Desert: return FVector2D(3000.0, 6500.0);
 	case EKind::Temperate: return FVector2D(5500.0, 10000.0);
@@ -203,7 +225,7 @@ PlanetSystem::FSystem PlanetSystem::FSystem::Make(int32 Seed)
 	// Most stars are small and red.
 	const double Mass = StarMass(Seed);
 	for (int32 i = 0; i < 2; ++i) Rng.FRand();   // the two draws of the mass
-	const double Light = FMath::Pow(Mass, 3.5), Reach = FMath::Sqrt(Light);
+	const double Light = StarLight(Mass), Reach = FMath::Sqrt(Light);
 	FSystem S;
 	S.Bodies.Add(MakeStar(Seed, FMath::Pow(Mass, 0.9), Mass));
 	const int32 Planets = Rng.RandRange(4, 9);

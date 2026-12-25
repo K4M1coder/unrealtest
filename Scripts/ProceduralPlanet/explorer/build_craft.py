@@ -5,6 +5,9 @@ import math
 import os
 import sys
 import unreal
+# Meshes are deleted and made again: an open map would lose its boat, plane and ship, and be saved without them (2026-12-25).
+_level = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+assert not any(isinstance(a, unreal.ProceduralPlanet) for a in (_level.get_all_level_actors() if _level else [])), 'run it as a commandlet, without the map'
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/ProceduralPlanet/explorer')
 from craft_kit import *
 
@@ -264,14 +267,17 @@ def form(x, open_=False):
 
 b.loft(HULL, [form(x) for x in (-292, -270, -240, -200, -160, -120, -80, -62)] + [form(x, True) for x in (-60, -40, 0, 40, 80, 104)]
        + [form(x) for x in (106, 130, 160, 190, 220, 250, 275, 292, 304, 312)])
-# Cockpit: seat, two side sticks, screens, pedals.
+# Cockpit: seat, armrests, dashboard, the desk of the buttons, the emitter of the hologram (PlanetCockpit). The rest moves: build_cockpit.py.
 b.box(SEAT, (0, 0, 56), (48, 48, 12), bevel=5)
 b.box(SEAT, (-30, 0, 88), (13, 48, 62), bevel=5, pitch=14.0)
 b.box(SEAT, (-41, 0, 124), (10, 26, 16), bevel=4, pitch=14.0)
 both(lambda s: b.box(DARK, (14, 30 * s, 76), (58, 11, 10), bevel=3))
 b.box(DARK, (86, 0, 92), (26, 74, 22), bevel=5, pitch=-14.0)
-both(lambda s: b.box(LAMP, (72.6, 17 * s, 98), (0.8, 25, 12), bevel=0.2, pitch=-14.0))
-both(lambda s: b.box(METAL, (84, 12 * s, 58), (3, 10, 14), bevel=1, pitch=-30.0))
+b.box(DARK, (64, 0, 97.2), (13, 62, 4), bevel=1.2, pitch=25.0)
+both(lambda s: b.box(DARK, (67, 29 * s, 90), (6, 3, 14), bevel=0.8))
+b.tube(METAL, (82, 0, 101), (82, 0, 104.6), 9.0, end=7.5, sides=40)
+b.ring(LAMP, (82, 0, 104.6), 6.4, 0.35)
+b.box(METAL, (34, -27, 81.4), (13, 5, 1.2), bevel=0.4)      # slot of the throttle
 # Canopy: glass over the well, two hoops, a dark sill.
 glaze = Builder()
 canopy = [(-70, 16, 30), (-52, 34, 50), (-20, 42, 60), (20, 43, 60), (60, 40, 48), (95, 33, 30), (122, 18, 12)]

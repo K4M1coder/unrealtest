@@ -23,6 +23,18 @@ namespace
 			.ShadowOffset(FVector2D(1.0, 1.0)).ShadowColorAndOpacity(FLinearColor(0.f, 0.f, 0.f, 0.9f));
 	}
 
+	/** Room kept around the ring and its label, so that both slots start at its middle. */
+	const FSlateBrush* RingBrush()
+	{
+		static const FSlateRoundedBoxBrush Brush = []()
+		{
+			FSlateRoundedBoxBrush Ring(FLinearColor(0.f, 0.f, 0.f, 0.f), FLinearColor(0.55f, 0.88f, 1.f, 0.95f), 1.6f);
+			Ring.OutlineSettings.RoundingType = ESlateBrushRoundingType::HalfHeightRadius;
+			return Ring;
+		}();
+		return &Brush;
+	}
+
 	const FSlateBrush* KeyBrush()
 	{
 		static const FSlateRoundedBoxBrush Brush(FLinearColor(0.f, 0.f, 0.f, 0.45f), 5.f, FLinearColor(1.f, 1.f, 1.f, 0.75f), 1.f);
@@ -85,7 +97,18 @@ void FPlanetHud::Create(UWorld* World)
 	KeyCap = SNew(SBorder).BorderImage(KeyBrush()).Padding(FMargin(9.f, 3.f)).HAlign(HAlign_Center)[KeyText.ToSharedRef()];
 	KeyCap->SetVisibility(EVisibility::Collapsed);
 
+	MarkName = HudLine("Bold", 13);
+	MarkDetail = HudLine("Regular", 11, 0.85f);
+	MarkRoot = SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SAssignNew(MarkRing, SBox)[SNew(SBorder).BorderImage(RingBrush())]]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)
+		[
+			SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight()[MarkName.ToSharedRef()] + SVerticalBox::Slot().AutoHeight()[MarkDetail.ToSharedRef()]
+		];
+	MarkRoot->SetVisibility(EVisibility::Collapsed);
+
 	Root = SNew(SOverlay)
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top)[MarkRoot.ToSharedRef()]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(32.f)[InfoText.ToSharedRef()]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(12.f)[RateText.ToSharedRef()]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(36.f, 0.f, 0.f, 30.f)
@@ -121,9 +144,34 @@ void FPlanetHud::Destroy(UWorld* World)
 	}
 	Root.Reset();
 	KeyCap.Reset();
+	MarkRoot.Reset();
+	MarkRing.Reset();
+	MarkName.Reset();
+	MarkDetail.Reset();
 	for (TSharedPtr<STextBlock>* Text : { &NumberText, &UnitText, &DetailText, &LeadText, &KeyText, &PromptText, &HelpText, &InfoText, &RateText }) Text->Reset();
 	AirBar = FBar();
 	ThrustBar = FBar();
+}
+
+void FPlanetHud::SetMark(const FVector2D& At, const PlanetHudModel::FMark& Mark, const FString& Name, const FString& Detail)
+{
+	if (!MarkRoot.IsValid()) return;
+	const FVector2D Whole(Root->GetCachedGeometry().GetLocalSize());
+	const bool bShown = Mark.Opacity > 0.f && Whole.Y > 1.0;
+	MarkRoot->SetVisibility(bShown ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
+	if (!bShown) return;
+	if (!Name.IsEmpty())
+	{
+		MarkName->SetText(FText::FromString(Name));
+		MarkDetail->SetText(FText::FromString(Detail));
+	}
+	const double Radius = Mark.Radius * Whole.Y;
+	MarkRing->SetWidthOverride(float(Radius * 2.0));
+	MarkRing->SetHeightOverride(float(Radius * 2.0));
+	MarkRoot->SetRenderOpacity(Mark.Opacity);
+	// The label is less high than the smallest ring's row may be: the row is centred on the ring by its own height.
+	const double Row = FMath::Max(Radius * 2.0, MarkRoot->GetDesiredSize().Y);
+	MarkRoot->SetRenderTransform(FSlateRenderTransform(FVector2D(At.X * Whole.X - Radius, At.Y * Whole.Y - Row * 0.5)));
 }
 
 void FPlanetHud::SetInfo(const FString& Info)

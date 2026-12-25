@@ -140,7 +140,7 @@ void UPlanetFaunaComponent::Refresh(const FPlanetShape& Shape, const FVector& Lo
 			G.Home = (F.Dir + (T * Rng.FRandRange(-1.0, 1.0) + B * Rng.FRandRange(-1.0, 1.0)) * Aside).GetSafeNormal();
 			G.Home.FindBestAxisVectors(G.Along, G.Across);
 			G.Water = Shape.WaterLevel(G.Home);
-			const int32 Count = ShownCount(GetSpecies(Species), MaxPerGroup);
+			const int32 Count = ShownCount(GetSpecies(Species), FMath::Min(MaxPerGroup, BandLimit(GetSpecies(Species).Band)));
 			G.Ground.Init(Shape.Height(G.Home), Count);
 			G.Rise.Init(0.f, Count);
 			G.Side.Init(0, Count);
@@ -159,7 +159,7 @@ void UPlanetFaunaComponent::Refresh(const FPlanetShape& Shape, const FVector& Lo
 	Groups = MoveTemp(Next);
 }
 
-void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& LocalView, const FVector& LocalPawn, double TimeSeconds)
+void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& LocalView, const FVector& LocalPawn, double TimeSeconds, double SunHeight)
 {
 	// Who the big ones go round: the player and the camera together. A camera left far away counts alone.
 	const double Apart = FVector::Dist(LocalView, LocalPawn);
@@ -195,24 +195,24 @@ void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& Loc
 		const FSpecies& S = GetSpecies(G.Species);
 		FBody& Body = BodyFor(G.Species);
 		const bool bWalks = S.Medium == EHabitat::Land;
-		// The group drifts slowly around its home.
-		const double Drift = 4000.0;
-		const double DriftAngle = TimeSeconds * S.CruiseSpeedCms * 0.3 / Drift + (G.Seed & 1023) * 0.006;
-		const FVector Centre = FVector(FMath::Cos(DriftAngle), FMath::Sin(DriftAngle), 0.0) * Drift;
-		for (int32 m = 0; m < G.Ground.Num(); ++m)
+		if (S.Band == EBand::Swarm && S.Medium == EHabitat::Air && !IsAwake(S, SunHeight)) continue;
+		const bool bAsOne = TravelsAsOne(S.Band);
+		// Too far to be seen: one animal keeps the group's place, the others wait.
+		const double Seen = FMath::Clamp(S.SizeCm * 400.0, 3000.0, Range) + GroupReach(S) + 6000.0;
+		const int32 Shown = FVector::Dist(G.Home * LocalView.Size(), LocalView) > Seen ? 1 : G.Ground.Num();
+		for (int32 m = 0; m < Shown; ++m)
 		{
-			auto Place = [&](double T)
-			{
-				const FVector Off = Centre + MemberOffset(S, G.Seed, m, T);
-				return (G.Home + (G.Along * Off.X + G.Across * Off.Y) / Shape.Radius).GetSafeNormal();
-			};
-			FVector Dir = Place(TimeSeconds);
-			FVector Ahead = Place(TimeSeconds + 0.2);
+			const FVector Off = MemberOffset(S, G.Seed, m, TimeSeconds), Next = MemberOffset(S, G.Seed, m, TimeSeconds + 0.2);
+			auto Place = [&](const FVector& O) { return (G.Home + (G.Along * O.X + G.Across * O.Y) / Shape.Radius).GetSafeNormal(); };
+			FVector Dir = Place(Off);
+			FVector Ahead = Place(Next);
+			// A school, a flock, a file of geese: carried as one, over the ground under its leader.
+			const int32 Lead = bAsOne ? 0 : m;
 			if (S.SizeCm >= 80.0)
 			{
 				const FVector Forward = (Ahead - Dir).GetSafeNormal(FPlanetHydrology::Tiny), Right = FVector::CrossProduct(Dir, Forward);
 				// Passing well above or below, there is nobody to go round.
-				const double Level = CarryHeight(S, G.Ground[m], G.Water, G.Spread[m]) + Shape.Radius;
+				const double Level = CarryHeight(S, G.Ground[Lead], G.Water, G.Spread[Lead]) + Shape.Radius;
 				const double Room = (Reach + S.SizeCm * 0.6) * (1.0 - FMath::SmoothStep(500.0 + S.SizeCm, 1500.0 + S.SizeCm, FMath::Abs(Someone.Size() - Level)));
 				auto Round = [&](const FVector& At, int8& Side)
 				{
@@ -224,10 +224,11 @@ void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& Loc
 				int8 Later = G.Side[m];
 				Ahead = Round(Ahead, Later);
 			}
-			if (Budget > 0 && (m + GroundCursor) % 7 == 0)
+			if (Budget > 0 && m == Lead && (m + GroundCursor) % 7 == 0)
 			{
 				--Budget;
-				if (!bWalks) G.Ground[m] = Shape.Height(Dir);
+				// What flies or swims takes the relief in its stride.
+				if (!bWalks) G.Ground[m] = FMath::Lerp(G.Ground[m], Shape.Height(Dir), 0.2);
 				else
 				{
 					// From the front feet to the hind ones. Steeper than one in one the body would stand on its tail.
@@ -238,15 +239,22 @@ void UPlanetFaunaComponent::Update(const FPlanetShape& Shape, const FVector& Loc
 					--Budget;
 				}
 			}
-			const double Bob = bWalks ? 0.0 : MemberOffset(S, G.Seed, m, TimeSeconds).Z;
-			double Height = CarryHeight(S, G.Ground[m], G.Water, G.Spread[m]) + Bob;
-			if (S.Medium == EHabitat::Sea) Height = FMath::Clamp(Height, G.Ground[m], G.Water - FMath::Min(50.0, S.SizeCm));
-			if (S.Medium == EHabitat::Air) Height = FMath::Max(Height, G.Ground[m] + 40.0);
+			const double Ground = G.Ground[Lead];
+			double Height = CarryHeight(S, Ground, G.Water, G.Spread[Lead]);
+			// The whole school in the water, not cut flat by the surface or by the sand.
+			const double Half = GroupHalfHeight(S);
+			if (Half > 0.0) Height = G.Water - Ground > 2.0 * Half + 80.0 ? FMath::Clamp(Height, Ground + Half + 30.0, G.Water - Half - 50.0) : 0.5 * (Ground + G.Water);
+			if (!bWalks) Height += Off.Z;
+			if (S.Medium == EHabitat::Sea) Height = FMath::Clamp(Height, Ground, FMath::Max(Ground, G.Water - FMath::Min(50.0, S.SizeCm)));
+			if (S.Medium == EHabitat::Air) Height = FMath::Max(Height, Ground + 40.0);
 			// Land animals never stand in the sea, sea animals never leave it.
 			if (bWalks && G.Ground[m] < G.Water) continue;
-			if (S.Medium == EHabitat::Sea && G.Ground[m] > G.Water - LeastDepth(S)) continue;
+			if (S.Medium == EHabitat::Sea && Ground > G.Water - LeastDepth(S)) continue;
 			const FVector Position = Dir * (Shape.Radius + Height) - Origin;
-			const FQuat Facing = FacingAlong(Dir, Ahead, G.Along, G.Rise[m]);
+			// Wings and fins point where they climb; insects hover level.
+			const double Climb = bWalks ? G.Rise[m] : S.Band == EBand::Swarm ? 0.0
+				: FMath::Clamp((Next.Z - Off.Z) / FMath::Max(1.0, FVector::Dist2D(Next, Off)), -0.6, 0.6);
+			const FQuat Facing = FacingAlong(Dir, Ahead, G.Along, Climb);
 			Body.Pending.Add(FTransform(Facing, Position, FVector(S.SizeCm / 100.0)));
 			Body.Beats.Add(G.Spread[m]);
 			++AnimalCount;

@@ -1,7 +1,7 @@
 """L2 wildlife survey (G12 sea, G13 land, G14 air): in each biome, the species drawn near the player, then a picture
 from a few metres of the nearest animal of each medium. Run: sh Scripts/agent/fauna_look.sh; pictures in
 Saved/Screenshots, list in Saved/fauna_<r>.json. FILM=4 takes that many pictures from a still camera beside the animal, one a
-second: it must go nose first. DAYLIGHT=1 puts the sun over the site (pictures only)."""
+second: it must go nose first. AWAY=12 stands back that many metres, to see the whole group. DAYLIGHT=1 puts the sun over the site (pictures only)."""
 import os, sys
 import unreal
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/agent')
@@ -76,7 +76,7 @@ def scenario():
                 up = (a - planet.get_actor_location()).normal()
                 # Three quarters ahead of it, a little above its back.
                 side = (heading.cross(up).normal() * 0.85 + heading * 0.55).normal()
-                back = max(size * 1.9, 26.0)
+                back = max(size * 1.9, 26.0, float(os.environ.get('AWAY') or 0) * 100.0)
                 middle = a + up * (size * (0.4 if planet.altitude_at(a) - planet.ground_at(a) < size * 0.2 else 0.0))
                 eye = middle + side * back + up * (size * 0.45)
                 if planet.ground_at(a) < -30.0 and planet.altitude_at(a) < 0.0:

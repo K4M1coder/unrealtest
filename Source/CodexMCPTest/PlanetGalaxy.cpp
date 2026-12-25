@@ -110,5 +110,5 @@ double PlanetGalaxy::Distance(const FStar& A, const FStar& B)
 
 const TCHAR* PlanetGalaxy::Sort(double Mass)
 {
-	return Mass < 0.5 ? TEXT("naine rouge") : Mass < 0.8 ? TEXT("naine orange") : Mass < 1.1 ? TEXT("naine jaune") : Mass < 1.5 ? TEXT("étoile blanche") : TEXT("étoile bleutée");
+	return Mass < 0.45 ? TEXT("naine rouge") : Mass < 0.8 ? TEXT("naine orange") : Mass < 1.1 ? TEXT("naine jaune") : Mass < 2.1 ? TEXT("étoile blanche") : TEXT("étoile bleutée");
 }

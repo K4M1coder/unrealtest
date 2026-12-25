@@ -174,8 +174,315 @@ namespace PlanetFaunaModel
 			}
 		}
 
+		/** Patches: how near P is to the border between two of them, 0 on it (cells of the noise, two nearest seeds). */
+		float Patches(const V3& P, float* Which = nullptr)
+		{
+			const int32 X = FMath::FloorToInt32(P.X), Y = FMath::FloorToInt32(P.Y), Z = FMath::FloorToInt32(P.Z);
+			float First = 9.f, Second = 9.f;
+			for (int32 i = -1; i <= 1; ++i)
+			for (int32 j = -1; j <= 1; ++j)
+			for (int32 k = -1; k <= 1; ++k)
+			{
+				const int32 A = X + i, B = Y + j, C = Z + k;
+				const V3 Seed(A + Hash3(A, B, C), B + Hash3(A + 57, B, C), C + Hash3(A, B + 91, C));
+				const float D = (Seed - P).Size();
+				if (D < First) { Second = First; First = D; if (Which) *Which = Hash3(A, B, C + 33); }
+				else if (D < Second) Second = D;
+			}
+			return Second - First;
+		}
+
+		/** Paints over what a body already has. */
+		void Over(FBody& M, TFunction<void(const V3&, const V3&, Rgb&)> More)
+		{
+			const TFunction<void(const V3&, const V3&, Rgb&)> Base = M.Paint;
+			M.Paint = [Base, More](const V3& P, const V3& N, Rgb& C)
+			{
+				if (Base) Base(P, N, C);
+				if (C.A < 0.9f) More(P, N, C);   // eyes stay as they are
+			};
+		}
+
+		void Fur(FBody& M, float Depth, float From)
+		{
+			M.Hair = [Depth, From](const V3& P) { return Depth * Smooth01((P.Z - From) / 0.12f) * (Grain(V3(P.X * 34.f, P.Y * 85.f, (P.Z + P.X * 0.35f) * 85.f)) - 0.45f); };
+		}
+
+		bool NewLandBody(FBody& M, const FString& Name)
+		{
+			FBeast B;
+			if (Name == TEXT("Zebra"))
+			{
+				B.Withers = 0.59f; B.Rump = 0.59f; B.ChestX = 0.12f; B.RumpX = -0.27f; B.Chest = 0.122f; B.Waist = 0.120f; B.Hips = 0.120f; B.Flat = 0.76f;
+				B.Poll = V2(0.325f, 0.78f); B.Nose = V2(0.455f, 0.60f); B.NeckR = 0.092f; B.NeckTop = 0.052f; B.Skull = 0.050f; B.Muzzle = 0.029f;
+				B.Leg = 0.0215f; B.Thigh = 0.082f; B.EarLength = 0.065f; B.EarWidth = 0.016f; B.TailEnd = V2(-0.42f, 0.24f); B.TailR = 0.014f;
+				const Rgb W(0.62f, 0.60f, 0.55f, 0.15f), D(0.022f, 0.018f, 0.016f, 0.15f);
+				B.Coat = B.Under = B.Points = W; B.Hoof = D;
+				Beast(M, B);
+				M.Cone(V3(0.315f, 0, 0.845f), V3(0.20f, 0, 0.725f), 0.013f, 0.020f, W, 0.010f, NoLimb, 0.55f);
+				M.Cone(V3(0.20f, 0, 0.725f), V3(0.10f, 0, 0.625f), 0.020f, 0.012f, W, 0.010f, NoLimb, 0.55f);
+				Over(M, [D](const V3& P, const V3& N, Rgb& C)
+				{
+					// Upright on the flanks, lying on the legs and the croup, across the neck and the face.
+					const float Wild = 0.9f * (Grain(P * 9.f) - 0.5f);
+					const float Neck = Smooth01((P.X - 0.15f) / 0.06f) * Smooth01((P.Z - 0.55f) / 0.06f);
+					const float Legs = Smooth01((0.36f - P.Z) / 0.05f), Croup = Smooth01((-0.17f - P.X) / 0.08f);
+					const float Flank = P.X * 95.f + Wild * 2.f;
+					const float Lying = P.Z * 105.f + P.X * 28.f + Wild;
+					const float Cross = (P.X * 0.72f + P.Z * 0.70f) * 120.f + Wild;
+					float Wave = FMath::Lerp(FMath::Sin(Flank), FMath::Sin(Cross), Neck);
+					Wave = FMath::Lerp(Wave, FMath::Sin(P.Z * 78.f - P.X * 46.f + Wild), Croup * (1.f - Neck));
+					Wave = FMath::Lerp(Wave, FMath::Sin(Lying), Legs);
+					const float Belly = Smooth01((0.40f - P.Z) / 0.04f) * Smooth01(-N.Z * 2.f) * (1.f - Legs);
+					float Dark = Smooth01(0.5f + Wave * 2.2f) * (1.f - Belly);
+					Dark = FMath::Max(Dark, Smooth01((P.X - 0.425f) / 0.02f) * (P.Z > 0.5f ? 1.f : 0.f));
+					C = FMath::Lerp(C, D, Dark);
+				});
+				return true;
+			}
+			if (Name == TEXT("Giraffe"))
+			{
+				B.Withers = 1.02f; B.Rump = 0.86f; B.ChestX = 0.12f; B.RumpX = -0.25f; B.Chest = 0.155f; B.Waist = 0.130f; B.Hips = 0.118f; B.Flat = 0.68f;
+				B.Poll = V2(0.40f, 1.545f); B.Nose = V2(0.545f, 1.455f); B.NeckR = 0.105f; B.NeckTop = 0.043f; B.Skull = 0.044f; B.Muzzle = 0.026f;
+				B.Leg = 0.0265f; B.Thigh = 0.080f; B.EarLength = 0.062f; B.EarWidth = 0.014f; B.TailEnd = V2(-0.37f, 0.42f); B.TailR = 0.010f;
+				const Rgb Cream(0.52f, 0.40f, 0.25f, 0.1f);
+				B.Coat = B.Points = Cream; B.Under = Rgb(0.60f, 0.52f, 0.40f, 0.1f);
+				Beast(M, B);
+				for (float S : Sides)
+				{
+					M.Cone(V3(0.395f, S * 0.020f, 1.575f), V3(0.378f, S * 0.026f, 1.640f), 0.0095f, 0.0085f, Cream * 0.7f, 0.010f);
+					M.Ball(V3(0.377f, S * 0.026f, 1.645f), V3(0.0125f), Black, 0.006f);
+				}
+				M.Cone(V3(0.365f, 0, 1.555f), V3(0.13f, 0, 1.04f), 0.013f, 0.016f, Rgb(0.13f, 0.055f, 0.022f, 0.1f), 0.012f, NoLimb, 0.6f);
+				Over(M, [](const V3& P, const V3& N, Rgb& C)
+				{
+					if (P.X > 0.41f && P.Z > 1.3f) { C *= 0.9f; return; }
+					float Which = 0.f;
+					const float Up = Smooth01((P.Z - 1.05f) / 0.2f);
+					const float Edge = Patches(P * V3(11.5f, 11.5f, 10.f) * (1.f + 0.35f * Up) + V3(0.3f * Grain(P * 30.f)), &Which);
+					const float Legs = Smooth01((P.Z - 0.34f) / 0.16f);
+					const Rgb Spot = FMath::Lerp(Rgb(0.165f, 0.062f, 0.020f, 0.1f), Rgb(0.26f, 0.105f, 0.034f, 0.1f), Which);
+					C = FMath::Lerp(C, Spot, Smooth01((Edge - 0.10f) / 0.07f) * Legs * Smooth01(N.Z + 1.25f));
+				});
+				return true;
+			}
+			if (Name == TEXT("Gazelle"))
+			{
+				B.Withers = 0.60f; B.Rump = 0.62f; B.ChestX = 0.13f; B.RumpX = -0.25f; B.Chest = 0.098f; B.Waist = 0.084f; B.Hips = 0.096f; B.Flat = 0.70f;
+				B.Poll = V2(0.30f, 0.86f); B.Nose = V2(0.435f, 0.785f); B.NeckR = 0.060f; B.NeckTop = 0.035f; B.Skull = 0.040f; B.Muzzle = 0.018f;
+				B.Leg = 0.0138f; B.Thigh = 0.070f; B.EarLength = 0.095f; B.EarWidth = 0.018f; B.TailEnd = V2(-0.375f, 0.45f); B.TailR = 0.010f;
+				B.Coat = Rgb(0.33f, 0.165f, 0.062f, 0.15f); B.Under = Rgb(0.66f, 0.62f, 0.55f, 0.1f); B.Points = Rgb(0.36f, 0.20f, 0.09f, 0.1f);
+				Beast(M, B);
+				const V3 H[] = { V3(0.310f, 0.018f, 0.895f), V3(0.285f, 0.034f, 0.965f), V3(0.245f, 0.058f, 1.03f), V3(0.225f, 0.066f, 1.09f), V3(0.240f, 0.050f, 1.14f) };
+				CurvedHorn(M, H, 0.0125f, Horn * 0.5f);
+				M.Ridges = [](const V3& P) { return P.Z > 0.915f && P.Z < 1.09f && P.X < 0.33f ? 0.0022f * FMath::Sin((P.Z - P.X * 0.4f) * 330.f) : 0.f; };
+				Over(M, [](const V3& P, const V3& N, Rgb& C)
+				{
+					// A dark band between the fawn flank and the white belly, a white rump, a striped face.
+					if (P.X < 0.20f && P.X > -0.24f && P.Z > 0.38f)
+					{
+						const float Z = P.Z - 0.455f - 0.05f * P.X;
+						C = FMath::Lerp(C, Rgb(0.055f, 0.026f, 0.014f, 0.1f), Smooth01((0.021f - FMath::Abs(Z)) / 0.010f) * Smooth01((FMath::Abs(N.Y) - 0.2f) / 0.3f));
+						if (Z < -0.015f) C = FMath::Lerp(C, Rgb(0.68f, 0.65f, 0.60f, 0.1f), Smooth01((-0.015f - Z) / 0.012f));
+					}
+					if (P.X < -0.30f && P.Z > 0.42f) C = FMath::Lerp(C, Rgb(0.68f, 0.65f, 0.60f, 0.1f), Smooth01((-0.30f - P.X) / 0.02f));
+					if (P.X > 0.315f && P.Z > 0.76f && P.Z < 0.89f)
+					{
+						const float Down = P.Z - (0.845f - (P.X - 0.33f) * 0.6f);
+						C = FMath::Lerp(C, Rgb(0.05f, 0.024f, 0.013f, 0.1f), 0.8f * Smooth01((0.007f - FMath::Abs(Down + 0.012f)) / 0.005f));
+						C = FMath::Lerp(C, Rgb(0.64f, 0.60f, 0.54f, 0.1f), 0.8f * Smooth01((0.006f - FMath::Abs(Down - 0.004f)) / 0.005f));
+					}
+				});
+				return true;
+			}
+			if (Name == TEXT("Reindeer"))
+			{
+				B.Withers = 0.56f; B.Rump = 0.55f; B.ChestX = 0.14f; B.RumpX = -0.28f; B.Chest = 0.130f; B.Waist = 0.115f; B.Hips = 0.112f; B.Flat = 0.74f;
+				B.Poll = V2(0.345f, 0.655f); B.Nose = V2(0.495f, 0.555f); B.NeckR = 0.098f; B.NeckTop = 0.056f; B.Skull = 0.046f; B.Muzzle = 0.030f;
+				B.Leg = 0.0205f; B.Thigh = 0.078f; B.Foot = 1.55f; B.EarLength = 0.050f; B.EarWidth = 0.016f; B.TailEnd = V2(-0.415f, 0.44f); B.TailR = 0.018f;
+				B.Coat = Rgb(0.125f, 0.092f, 0.066f, 0.08f); B.Under = Rgb(0.34f, 0.30f, 0.25f, 0.08f); B.Points = Rgb(0.080f, 0.056f, 0.040f, 0.08f);
+				Beast(M, B);
+				const Rgb A(0.21f, 0.155f, 0.10f, 0.2f);
+				const V3 Beam[] = { V3(0.335f, 0.024f, 0.705f), V3(0.265f, 0.095f, 0.785f), V3(0.215f, 0.155f, 0.895f), V3(0.245f, 0.175f, 1.01f), V3(0.325f, 0.150f, 1.09f) };
+				CurvedHorn(M, Beam, 0.0135f, A);
+				const V3 Brow[] = { V3(0.330f, 0.026f, 0.715f), V3(0.405f, 0.030f, 0.755f), V3(0.455f, 0.018f, 0.735f) };
+				CurvedHorn(M, Brow, 0.0095f, A);
+				const V3 Bez[] = { V3(0.290f, 0.070f, 0.755f), V3(0.350f, 0.105f, 0.825f), V3(0.405f, 0.105f, 0.855f) };
+				CurvedHorn(M, Bez, 0.009f, A);
+				const V3 Top[] = { V3(0.225f, 0.170f, 0.965f), V3(0.185f, 0.200f, 1.03f), V3(0.195f, 0.205f, 1.08f) };
+				CurvedHorn(M, Top, 0.009f, A);
+				// The pale mane hangs under the neck.
+				M.Cone(V3(0.32f, 0, 0.565f), V3(0.215f, 0, 0.405f), 0.045f, 0.060f, Rgb(0.44f, 0.41f, 0.36f, 0.05f), 0.035f, NoLimb, 0.7f);
+				Fur(M, 0.012f, 0.24f);
+				Over(M, [](const V3& P, const V3& N, Rgb& C) { if (P.Z < 0.80f) C = FMath::Lerp(C, Rgb(0.46f, 0.43f, 0.38f, 0.05f), 0.8f * Smooth01((P.X - 0.17f) / 0.05f) * Smooth01((0.33f - P.X) / 0.04f) * Smooth01((P.Z - 0.34f) / 0.05f)); });
+				return true;
+			}
+			if (Name == TEXT("Bison"))
+			{
+				B.Withers = 0.60f; B.Rump = 0.48f; B.ChestX = 0.11f; B.RumpX = -0.29f; B.Chest = 0.175f; B.Waist = 0.130f; B.Hips = 0.118f; B.Flat = 0.68f;
+				B.Poll = V2(0.345f, 0.44f); B.Nose = V2(0.450f, 0.265f); B.NeckR = 0.135f; B.NeckTop = 0.090f; B.Skull = 0.075f; B.Muzzle = 0.044f;
+				B.Leg = 0.0265f; B.Thigh = 0.080f; B.EarLength = 0.045f; B.EarWidth = 0.014f; B.TailEnd = V2(-0.435f, 0.20f); B.TailR = 0.011f;
+				B.Coat = Rgb(0.092f, 0.050f, 0.026f, 0.06f); B.Under = Rgb(0.070f, 0.038f, 0.020f, 0.06f); B.Points = Rgb(0.026f, 0.016f, 0.011f, 0.06f);
+				Beast(M, B);
+				M.Ball(V3(0.10f, 0, 0.565f), V3(0.135f, 0.075f, 0.100f), B.Coat, 0.07f);
+				M.Cone(V3(0.37f, 0, 0.335f), V3(0.36f, 0, 0.185f), 0.045f, 0.012f, B.Points, 0.030f, NoLimb, 0.7f);
+				const V3 H[] = { V3(0.335f, 0.060f, 0.480f), V3(0.330f, 0.115f, 0.490f), V3(0.335f, 0.138f, 0.535f), V3(0.340f, 0.125f, 0.575f) };
+				CurvedHorn(M, H, 0.0185f, Rgb(0.040f, 0.032f, 0.026f, 0.4f));
+				// Woolly in front, short-haired behind.
+				M.Hair = [](const V3& P)
+				{
+					const float Front = Smooth01((P.X + 0.04f) / 0.10f) * Smooth01((P.Z - 0.16f) / 0.08f);
+					const float Lock = 0.6f * Grain(V3(P.X * 40.f, P.Y * 40.f, P.Z * 20.f)) + 0.5f * Grain(V3(P.X * 85.f, P.Y * 85.f, P.Z * 30.f));
+					return 0.026f * Front * (Lock - 0.25f) + 0.003f * (Grain(P * 80.f) - 0.5f);
+				};
+				Over(M, [](const V3& P, const V3& N, Rgb& C) { C = FMath::Lerp(C, Rgb(0.030f, 0.017f, 0.011f, 0.05f), 0.75f * Smooth01((P.X - 0.16f) / 0.10f)); });
+				return true;
+			}
+			if (Name == TEXT("Water Buffalo"))
+			{
+				B.Withers = 0.52f; B.Rump = 0.50f; B.ChestX = 0.13f; B.RumpX = -0.28f; B.Chest = 0.150f; B.Waist = 0.155f; B.Hips = 0.132f; B.Flat = 0.80f;
+				B.Poll = V2(0.355f, 0.545f); B.Nose = V2(0.500f, 0.430f); B.NeckR = 0.105f; B.NeckTop = 0.072f; B.Skull = 0.060f; B.Muzzle = 0.042f;
+				B.Leg = 0.0285f; B.Thigh = 0.082f; B.EarLength = 0.070f; B.EarWidth = 0.020f; B.TailEnd = V2(-0.425f, 0.19f); B.TailR = 0.010f;
+				B.Coat = Rgb(0.040f, 0.037f, 0.036f, 0.35f); B.Under = Rgb(0.055f, 0.048f, 0.044f, 0.3f); B.Points = Rgb(0.030f, 0.027f, 0.026f, 0.3f);
+				Beast(M, B);
+				const V3 H[] = { V3(0.335f, 0.045f, 0.600f), V3(0.300f, 0.140f, 0.610f), V3(0.225f, 0.215f, 0.625f), V3(0.130f, 0.225f, 0.660f), V3(0.075f, 0.180f, 0.695f) };
+				CurvedHorn(M, H, 0.0235f, Rgb(0.065f, 0.056f, 0.048f, 0.4f));
+				M.Ridges = [](const V3& P) { return P.Z > 0.58f && FMath::Abs(P.Y) > 0.075f ? 0.0028f * FMath::Sin((FMath::Abs(P.Y) - P.X * 0.8f) * 210.f) : 0.f; };
+				return true;
+			}
+			const bool bWolf = Name == TEXT("Grey Wolf"), bFox = Name == TEXT("Red Fox");
+			if (bWolf || bFox)
+			{
+				B.Withers = bWolf ? 0.56f : 0.47f; B.Rump = bWolf ? 0.545f : 0.465f; B.ChestX = 0.12f; B.RumpX = -0.24f;
+				B.Chest = bWolf ? 0.108f : 0.092f; B.Waist = bWolf ? 0.084f : 0.078f; B.Hips = bWolf ? 0.092f : 0.082f; B.Flat = 0.68f;
+				B.Poll = bWolf ? V2(0.300f, 0.640f) : V2(0.285f, 0.560f); B.Nose = bWolf ? V2(0.465f, 0.575f) : V2(0.450f, 0.495f);
+				B.NeckR = bWolf ? 0.088f : 0.068f; B.NeckTop = bWolf ? 0.066f : 0.052f; B.Skull = bWolf ? 0.060f : 0.056f; B.Muzzle = bWolf ? 0.022f : 0.014f;
+				B.Leg = bWolf ? 0.0185f : 0.0150f; B.Thigh = bWolf ? 0.070f : 0.060f; B.Foot = 1.5f; B.EarLength = bWolf ? 0.066f : 0.085f; B.EarWidth = bWolf ? 0.026f : 0.030f;
+				B.TailEnd = bWolf ? V2(-0.440f, 0.250f) : V2(-0.560f, 0.215f); B.TailR = bWolf ? 0.036f : 0.056f;
+				B.Coat = bWolf ? Rgb(0.185f, 0.160f, 0.130f, 0.06f) : Rgb(0.42f, 0.135f, 0.032f, 0.08f);
+				B.Under = bWolf ? Rgb(0.44f, 0.40f, 0.34f, 0.06f) : Rgb(0.66f, 0.62f, 0.56f, 0.06f);
+				B.Points = bWolf ? Rgb(0.24f, 0.19f, 0.14f, 0.06f) : Rgb(0.022f, 0.015f, 0.012f, 0.08f);
+				B.Hoof = bWolf ? B.Points * 0.7f : B.Points;
+				Beast(M, B);
+				M.Ball(V3(B.Nose.X + B.Muzzle * 0.7f, 0, B.Nose.Y + B.Muzzle * 0.25f), V3(B.Muzzle * 0.5f), Black, 0.004f);
+				if (bFox) M.Ball(V3(-0.565f, 0, 0.205f), V3(0.038f, 0.030f, 0.030f), Rgb(0.72f, 0.70f, 0.66f, 0.05f), 0.02f);
+				// The ruff.
+				M.Cone(V3(0.265f, 0, B.Poll.Y - 0.055f), V3(0.185f, 0, B.Withers - 0.13f), B.NeckTop * 1.05f, B.NeckR * 0.9f, B.Under, 0.03f, NoLimb, 0.85f);
+				Fur(M, bWolf ? 0.013f : 0.011f, 0.16f);
+				Over(M, [bWolf](const V3& P, const V3& N, Rgb& C)
+				{
+					if (bWolf)
+					{
+						const float Saddle = Smooth01((N.Z + 0.1f) / 0.7f) * Smooth01((P.Z - 0.42f) / 0.06f) * Smooth01((0.34f - P.X) / 0.06f);
+						C = FMath::Lerp(C, Rgb(0.050f, 0.044f, 0.040f, 0.06f), 0.75f * Saddle * (0.5f + 0.7f * Grain(V3(P.X * 26.f, P.Y * 60.f, P.Z * 60.f))));
+						C = FMath::Lerp(C, Rgb(0.040f, 0.034f, 0.030f, 0.06f), 0.8f * Smooth01((-0.42f - P.X) / 0.04f));
+					}
+					else if (P.X < -0.50f && P.Z > 0.12f) C = FMath::Lerp(C, Rgb(0.72f, 0.70f, 0.66f, 0.05f), Smooth01((-0.50f - P.X) / 0.03f));
+				});
+				return true;
+			}
+			const bool bTiger = Name == TEXT("Tiger"), bLion = Name == TEXT("Lioness");
+			if (bTiger || bLion)
+			{
+				B.Withers = 0.48f; B.Rump = 0.47f; B.ChestX = 0.14f; B.RumpX = -0.26f; B.Chest = 0.110f; B.Waist = 0.098f; B.Hips = 0.100f; B.Flat = 0.72f;
+				B.Poll = V2(0.315f, 0.515f); B.Nose = V2(0.440f, 0.460f); B.NeckR = 0.088f; B.NeckTop = 0.074f; B.Skull = 0.072f; B.Muzzle = 0.040f;
+				B.Leg = 0.0285f; B.Thigh = 0.082f; B.Foot = 1.42f; B.EarLength = 0.034f; B.EarWidth = 0.026f; B.TailEnd = V2(-0.540f, 0.135f); B.TailR = 0.0155f;
+				B.Coat = bTiger ? Rgb(0.46f, 0.175f, 0.036f, 0.12f) : Rgb(0.36f, 0.225f, 0.105f, 0.10f);
+				B.Under = bTiger ? Rgb(0.70f, 0.64f, 0.54f, 0.1f) : Rgb(0.52f, 0.41f, 0.27f, 0.1f);
+				B.Points = bTiger ? Rgb(0.42f, 0.18f, 0.05f, 0.1f) : Rgb(0.34f, 0.215f, 0.105f, 0.1f); B.Hoof = B.Points;
+				Beast(M, B);
+				M.Ball(V3(0.470f, 0, 0.478f), V3(0.016f, 0.017f, 0.012f), Rgb(0.16f, 0.055f, 0.045f, 0.3f), 0.006f);
+				for (float S : Sides) M.Ball(V3(0.445f, S * 0.020f, 0.442f), V3(0.030f, 0.024f, 0.022f), B.Under, 0.012f);
+				if (bLion) M.Ball(V3(-0.545f, 0, 0.130f), V3(0.030f, 0.020f, 0.026f), Rgb(0.045f, 0.028f, 0.018f, 0.1f), 0.012f);
+				Fur(M, 0.004f, 0.10f);
+				if (bTiger) Over(M, [](const V3& P, const V3& N, Rgb& C)
+				{
+					const float Wild = Grain(V3(P.X * 11.f, P.Y * 6.f + 3.f, P.Z * 7.f)) - 0.5f;
+					const float Head = Smooth01((P.X - 0.29f) / 0.04f), Tail = Smooth01((-0.37f - P.X) / 0.03f);
+					const float Legs = Smooth01((0.27f - P.Z) / 0.05f) * (1.f - Tail);
+					float Wave = FMath::Sin(P.X * 88.f + Wild * 9.f + P.Z * 7.f);
+					Wave = FMath::Lerp(Wave, FMath::Sin(P.Z * 120.f + Wild * 5.f), Legs);
+					Wave = FMath::Lerp(Wave, FMath::Sin((P.X * 0.55f + P.Z) * 150.f + Wild * 6.f), Head);
+					// Stripes thin out and break towards the belly.
+					const float Broken = 0.25f + 0.75f * Smooth01(0.4f - N.Z * 0.2f + 1.6f * Grain(P * 15.f) - 0.65f);
+					const float Dark = Smooth01((Wave - 0.42f) * 3.4f) * Broken * (Head > 0.5f && P.X > 0.40f ? 0.f : 1.f);
+					C = FMath::Lerp(C, Rgb(0.020f, 0.013f, 0.010f, 0.1f), Dark);
+				});
+				return true;
+			}
+			if (Name == TEXT("Harbour Seal"))
+			{
+				M.bStands = true;
+				const Rgb C(0.145f, 0.135f, 0.120f, 0.55f), U(0.34f, 0.31f, 0.27f, 0.5f);
+				M.bTrunkMoves = true; M.Trunk.Motion = EMotion::Heave; M.Trunk.Strength = 0.022f; M.Trunk.Wave = 1.1f; M.WaveFrom = 0.25f; M.WaveTo = -0.5f;
+				M.Cone(V3(0.19f, 0, 0.150f), V3(0.00f, 0, 0.132f), 0.108f, 0.142f, C, 0.05f, NoLimb, 1.12f);
+				M.Cone(V3(0.00f, 0, 0.132f), V3(-0.24f, 0, 0.098f), 0.142f, 0.094f, C, 0.05f, NoLimb, 1.12f);
+				M.Cone(V3(-0.24f, 0, 0.098f), V3(-0.41f, 0, 0.050f), 0.092f, 0.038f, C, 0.05f, NoLimb, 1.1f);
+				M.Cone(V3(0.19f, 0, 0.170f), V3(0.345f, 0, 0.255f), 0.100f, 0.072f, C, 0.05f);
+				M.Ball(V3(0.375f, 0, 0.275f), V3(0.078f, 0.068f, 0.066f), C, 0.03f);
+				M.Ball(V3(0.435f, 0, 0.258f), V3(0.042f, 0.040f, 0.034f), U, 0.022f);
+				M.Ball(V3(0.474f, 0, 0.272f), V3(0.011f, 0.014f, 0.009f), Black, 0.004f);
+				M.Eyes(V3(0.415f, 0.05f, 0.298f), 0.0155f);
+				for (float S : Sides)
+				{
+					M.Sheet(V3(0.150f, S * 0.095f, 0.070f), S, -0.42f, { V2(0.035f, 0.0f), V2(0.015f, 0.075f), V2(-0.045f, 0.125f), V2(-0.075f, 0.110f), V2(-0.055f, 0.04f), V2(-0.045f, 0.0f) }, C * 0.8f, 0.014f);
+					M.Sheet(V3(-0.400f, S * 0.012f, 0.045f), S, -0.1f, { V2(0.03f, 0.0f), V2(-0.035f, 0.055f), V2(-0.100f, 0.085f), V2(-0.115f, 0.050f), V2(-0.095f, 0.0f) }, C * 0.8f, 0.016f);
+				}
+				M.Paint = [U](const V3& P, const V3& N, Rgb& K)
+				{
+					if (K.A > 0.9f) return;
+					K = FMath::Lerp(K, U, Smooth01((0.11f - P.Z) / 0.09f));
+					K = FMath::Lerp(K, Rgb(0.032f, 0.030f, 0.028f, 0.55f), 0.85f * Smooth01(Grain(P * 30.f) * 4.f - 2.3f) * Smooth01(N.Z + 0.8f));
+					K = FMath::Lerp(K, Rgb(0.42f, 0.40f, 0.36f, 0.5f), 0.55f * Smooth01(Grain(P * 21.f + V3(9.f)) * 4.f - 2.7f));
+				};
+				return true;
+			}
+			if (Name == TEXT("Emperor Penguin"))
+			{
+				M.bStands = true;
+				const Rgb Back(0.045f, 0.050f, 0.060f, 0.3f), White(0.74f, 0.73f, 0.70f, 0.2f), Night(0.010f, 0.010f, 0.012f, 0.25f);
+				M.Cone(V3(-0.020f, 0, 0.165f), V3(0.000f, 0, 0.430f), 0.128f, 0.150f, Back, 0.05f);
+				M.Cone(V3(0.000f, 0, 0.430f), V3(-0.010f, 0, 0.690f), 0.150f, 0.098f, Back, 0.05f);
+				M.Cone(V3(-0.010f, 0, 0.690f), V3(0.005f, 0, 0.850f), 0.088f, 0.056f, Night, 0.04f);
+				M.Ball(V3(0.020f, 0, 0.895f), V3(0.066f, 0.054f, 0.056f), Night, 0.025f);
+				M.Cone(V3(0.075f, 0, 0.900f), V3(0.150f, 0, 0.880f), 0.016f, 0.005f, Night, 0.010f, NoLimb, 0.7f);
+				M.Eyes(V3(0.050f, 0.045f, 0.912f), 0.0070f);
+				M.Cone(V3(-0.110f, 0, 0.115f), V3(-0.185f, 0, 0.030f), 0.045f, 0.012f, Back * 0.7f, 0.03f);
+				for (float S : Sides)
+				{
+					// Flippers held along the body, webbed feet waddling under it.
+					const int32 W = M.Swing(V2(0.0f, 0.66f), 0.35f, 0.012f, 0.f);
+					M.Cone(V3(-0.005f, S * 0.122f, 0.645f), V3(-0.030f, S * 0.178f, 0.470f), 0.030f, 0.036f, Back, 0.022f, W, 0.42f);
+					M.Cone(V3(-0.030f, S * 0.178f, 0.470f), V3(-0.045f, S * 0.172f, 0.335f), 0.036f, 0.012f, Back, 0.012f, W, 0.40f);
+					const int32 F = M.Leg(0.0f, 0.13f, 0.01f, 0.06f, S > 0 ? 0.f : 0.5f, 0.08f);
+					M.Cone(V3(0.000f, S * 0.062f, 0.090f), V3(0.012f, S * 0.066f, 0.030f), 0.045f, 0.026f, Back * 0.6f, 0.03f, F);
+					for (int32 i = -1; i <= 1; ++i) M.Cone(V3(0.010f, S * 0.066f, 0.022f), V3(0.108f, S * 0.066f + i * 0.030f, 0.012f), 0.022f, 0.012f, Night, 0.012f, F);
+				}
+				M.Paint = [White, Night](const V3& P, const V3& N, Rgb& K)
+				{
+					if (K.A > 0.9f) return;
+					const float Side = FMath::Abs(P.Y);
+					if (Side < 0.150f && P.Z > 0.075f && P.Z < 0.80f)
+					{
+						// White shirt, gold at the collar, a black line between it and the back.
+						const float Front = P.X - (0.020f + 0.25f * FMath::Max(0.f, P.Z - 0.62f));
+						K = FMath::Lerp(K, Night, Smooth01((0.022f - FMath::Abs(Front + 0.012f)) / 0.012f));
+						K = FMath::Lerp(K, White, Smooth01(Front / 0.012f));
+						K = FMath::Lerp(K, Rgb(0.72f, 0.40f, 0.045f, 0.2f), 0.75f * Smooth01(Front / 0.012f) * Smooth01((P.Z - 0.64f) / 0.10f));
+					}
+					// The ear patch, and the rose line on the bill.
+					const float Ear = FVector2f(P.X + 0.012f, (P.Z - 0.860f) * 0.65f).Size();
+					if (Side > 0.026f) K = FMath::Lerp(K, Rgb(0.78f, 0.42f, 0.030f, 0.2f), Smooth01((0.036f - Ear) / 0.012f));
+					if (P.X > 0.095f && P.Z < 0.888f && P.Z > 0.85f && Side > 0.004f) K = FMath::Lerp(K, Rgb(0.55f, 0.20f, 0.14f, 0.3f), 0.8f);
+				};
+				return true;
+			}
+			return false;
+		}
+
 		bool LandBody(FBody& M, const FString& Name)
 		{
+			if (NewLandBody(M, Name)) return true;
 			if (Name == TEXT("Elephant")) { Elephantine(M, false); return true; }
 			if (Name == TEXT("Woolly Mammoth")) { Elephantine(M, true); return true; }
 			FBeast B;
@@ -618,8 +925,52 @@ namespace PlanetFaunaModel
 			};
 		}
 
+		/** Bees, midges and fireflies: a few millimetres of legs, eyes and veiled wings. */
+		void SmallFly(FBody& M, const FString& Name)
+		{
+			const bool bBee = Name == TEXT("Honey Bee"), bFire = Name == TEXT("Firefly");
+			M.Thin = 0.004f;
+			const Rgb C = bBee ? Rgb(0.22f, 0.105f, 0.022f, 0.15f) : bFire ? Rgb(0.055f, 0.030f, 0.018f, 0.5f) : Rgb(0.050f, 0.042f, 0.036f, 0.2f);
+			const Rgb D(0.018f, 0.013f, 0.010f, 0.4f), W(0.30f, 0.30f, 0.29f, 0.85f);
+			const float Fat = bBee ? 1.f : bFire ? 0.80f : 0.42f;
+			M.Ball(V3(0.115f, 0, 0), V3(0.095f, 0.085f * Fat, 0.082f * Fat), C, 0.02f);
+			M.Ball(V3(0.235f, 0, -0.012f), V3(0.048f, 0.066f * Fat, 0.058f * Fat), D, 0.010f);
+			M.Cone(V3(0.010f, 0, -0.005f), V3(-0.140f, 0, -0.022f), 0.066f * Fat, 0.072f * Fat, C, 0.012f);
+			// A firefly's last rings are its lamp: fully glossy and bright, which the material lights.
+			M.Cone(V3(-0.140f, 0, -0.022f), V3(-0.275f, 0, -0.045f), 0.070f * Fat, 0.024f * Fat, bFire ? Rgb(0.62f, 1.0f, 0.22f, 1.f) : C, bFire ? 0.004f : 0.012f);
+			for (float S : Sides)
+			{
+				M.Ball(V3(0.248f, S * 0.044f * Fat, 0.004f), V3(0.030f, 0.026f * Fat, 0.038f * Fat), Rgb(0.010f, 0.008f, 0.007f, 0.95f), 0.003f);
+				M.Cone(V3(0.270f, S * 0.018f, 0.018f), V3(0.350f, S * 0.055f, 0.040f), 0.0055f, 0.0045f, D, 0.004f);
+				for (int32 i = 0; i < 3; ++i)
+				{
+					const float X = 0.155f - 0.050f * i;
+					M.Cone(V3(X, S * 0.045f * Fat, -0.045f * Fat), V3(X - 0.030f, S * 0.110f, -0.095f), 0.0085f, 0.0065f, D, 0.006f);
+					M.Cone(V3(X - 0.030f, S * 0.110f, -0.095f), V3(X - 0.090f, S * 0.100f, -0.165f), 0.0065f, 0.0045f, D, 0.004f);
+				}
+				for (int32 i = 0; i < 2; ++i)
+				{
+					const int32 L = M.Wing(0.035f, 0.04f, 0.9f, 0.05f);
+					const float X = i ? 0.070f : 0.125f, Q = i ? 0.68f : 1.f;
+					M.Sheet(V3(X, S * 0.020f, 0.055f * Fat), S, 0.10f, { V2(0.020f, 0.0f), V2(0.040f * Q, 0.24f * Q), V2(0.010f * Q, 0.455f * Q), V2(-0.050f * Q, 0.475f * Q), V2(-0.115f * Q, 0.34f * Q), V2(-0.095f * Q, 0.13f * Q), V2(-0.020f, 0.0f) }, W, 0.004f, L);
+				}
+			}
+			if (bBee) M.Hair = [](const V3& P) { return FMath::Abs(P.Y) < 0.10f && P.X > 0.01f && P.X < 0.20f && P.Z > -0.05f ? 0.012f * (Grain(P * 95.f) - 0.3f) : 0.f; };
+			M.Paint = [bBee](const V3& P, const V3& N, Rgb& K)
+			{
+				const float Y = FMath::Abs(P.Y);
+				if (Y > 0.10f && P.Z > 0.0f)
+				{
+					const float Vein = FMath::Min(FMath::Abs(FMath::Frac(Y * 11.f) - 0.5f), FMath::Abs(FMath::Frac(P.X * 24.f) - 0.5f));
+					K = FMath::Lerp(Rgb(0.07f, 0.05f, 0.035f, 0.8f), K, Smooth01(Vein * 8.f));
+				}
+				else if (bBee && P.X < 0.0f && K.A < 0.9f) K = FMath::Lerp(K * 1.6f, Rgb(0.016f, 0.011f, 0.008f, 0.4f), Smooth01(FMath::Sin(P.X * 125.f) * 2.f + 0.5f));
+			};
+		}
+
 		bool AirBody(FBody& M, const FString& Name)
 		{
+			if (Name == TEXT("Honey Bee") || Name == TEXT("Midge") || Name == TEXT("Firefly")) { SmallFly(M, Name); return true; }
 			if (Name == TEXT("Forest Butterfly")) { Insect(M, false); return true; }
 			if (Name == TEXT("Marsh Dragonfly")) { Insect(M, true); return true; }
 			FBird B;
@@ -667,6 +1018,31 @@ namespace PlanetFaunaModel
 			{
 				B.Length = 0.55f; B.Girth = 0.042f; B.Chord = 0.185f; B.Sweep = 0.0f; B.Point = 0.62f; B.bFingers = false; B.Neck = 0.085f; B.NeckR = 0.016f; B.Head = 0.021f; B.Bill = 0.085f; B.BillR = 0.0085f; B.Tail = 0.06f; B.TailWidth = 0.035f; B.Legs = 0.13f;
 				B.Back = Rgb(0.20f, 0.23f, 0.27f, 0.1f); B.Belly = Rgb(0.46f, 0.47f, 0.48f, 0.1f); B.Tip = Rgb(0.025f, 0.028f, 0.035f, 0.1f); B.HeadColor = Rgb(0.62f, 0.62f, 0.61f, 0.1f); B.TailColor = B.Back; B.BillColor = Rgb(0.52f, 0.33f, 0.06f, 0.4f);
+			}
+			else if (Name == TEXT("Starling"))
+			{
+				B.Length = 0.56f; B.Girth = 0.066f; B.Chord = 0.185f; B.Sweep = 0.060f; B.Point = 0.24f; B.Neck = 0.010f; B.NeckR = 0.042f; B.Head = 0.042f; B.Bill = 0.055f; B.BillR = 0.0095f; B.Tail = 0.135f; B.TailWidth = 0.040f;
+				B.Back = Rgb(0.022f, 0.026f, 0.030f, 0.6f); B.Belly = Rgb(0.030f, 0.026f, 0.036f, 0.6f); B.Tip = Rgb(0.040f, 0.030f, 0.024f, 0.3f); B.HeadColor = Rgb(0.024f, 0.030f, 0.034f, 0.6f); B.TailColor = B.Tip; B.BillColor = Rgb(0.42f, 0.30f, 0.06f, 0.4f);
+			}
+			else if (Name == TEXT("Weaver Finch"))
+			{
+				B.Length = 0.62f; B.Girth = 0.076f; B.Chord = 0.20f; B.Sweep = 0.030f; B.Point = 0.36f; B.Neck = 0.0f; B.NeckR = 0.05f; B.Head = 0.054f; B.Bill = 0.044f; B.BillR = 0.0205f; B.Tail = 0.17f; B.TailWidth = 0.042f; B.Fork = 0.02f;
+				B.Back = Rgb(0.20f, 0.135f, 0.070f, 0.05f); B.Belly = Rgb(0.52f, 0.43f, 0.31f, 0.05f); B.Tip = Rgb(0.055f, 0.038f, 0.024f, 0.05f); B.HeadColor = Rgb(0.38f, 0.22f, 0.10f, 0.05f); B.TailColor = B.Tip; B.BillColor = Rgb(0.52f, 0.055f, 0.030f, 0.5f); B.Bars = 0.35f;
+			}
+			else if (Name == TEXT("Alpine Chough"))
+			{
+				B.Length = 0.49f; B.Girth = 0.052f; B.Chord = 0.185f; B.Sweep = 0.01f; B.Point = 0.62f; B.bFingers = true; B.Neck = 0.015f; B.NeckR = 0.034f; B.Head = 0.035f; B.Bill = 0.032f; B.BillR = 0.0085f; B.Tail = 0.165f; B.TailWidth = 0.045f;
+				B.Back = Rgb(0.013f, 0.013f, 0.015f, 0.45f); B.Belly = Rgb(0.015f, 0.015f, 0.016f, 0.35f); B.Tip = Rgb(0.010f, 0.010f, 0.011f, 0.35f); B.HeadColor = B.TailColor = B.Back; B.BillColor = Rgb(0.66f, 0.42f, 0.03f, 0.5f);
+			}
+			else if (Name == TEXT("Wild Goose"))
+			{
+				B.Length = 0.55f; B.Girth = 0.060f; B.Chord = 0.150f; B.Sweep = 0.035f; B.Point = 0.42f; B.Neck = 0.125f; B.NeckR = 0.021f; B.Head = 0.026f; B.Bill = 0.036f; B.BillR = 0.0125f; B.Tail = 0.070f; B.TailWidth = 0.050f;
+				B.Back = Rgb(0.185f, 0.150f, 0.115f, 0.1f); B.Belly = Rgb(0.46f, 0.42f, 0.36f, 0.1f); B.Tip = Rgb(0.045f, 0.038f, 0.034f, 0.1f); B.HeadColor = Rgb(0.165f, 0.125f, 0.090f, 0.1f); B.TailColor = Rgb(0.62f, 0.60f, 0.56f, 0.1f); B.BillColor = Rgb(0.64f, 0.26f, 0.05f, 0.4f); B.Bars = 0.25f;
+			}
+			else if (Name == TEXT("Flamingo"))
+			{
+				B.Length = 0.62f; B.Girth = 0.044f; B.Chord = 0.150f; B.Sweep = 0.01f; B.Point = 0.48f; B.Neck = 0.250f; B.NeckR = 0.0125f; B.Head = 0.018f; B.Bill = 0.042f; B.BillR = 0.0125f; B.bHooked = true; B.Tail = 0.045f; B.TailWidth = 0.030f; B.Legs = 0.250f;
+				B.Back = Rgb(0.70f, 0.29f, 0.25f, 0.1f); B.Belly = Rgb(0.74f, 0.34f, 0.29f, 0.1f); B.Tip = Rgb(0.014f, 0.011f, 0.011f, 0.1f); B.HeadColor = Rgb(0.74f, 0.40f, 0.35f, 0.1f); B.TailColor = B.Back; B.BillColor = Rgb(0.58f, 0.22f, 0.20f, 0.3f);
 			}
 			else if (Name == TEXT("Macaw"))
 			{
@@ -824,6 +1200,165 @@ namespace PlanetFaunaModel
 			if (Name == TEXT("Sea Turtle")) { Turtle(M); return true; }
 			if (Name == TEXT("Deep Sea Crab")) { Crab(M, Rgb(0.34f, 0.055f, 0.022f, 0.5f), Rgb(0.30f, 0.07f, 0.035f, 0.45f), 1.5f); return true; }
 			if (Name == TEXT("Giant Isopod")) { Isopod(M); return true; }
+			if (Name == TEXT("Bluefin Tuna") || Name == TEXT("Atlantic Cod") || Name == TEXT("Reef Fish") || Name == TEXT("Lanternfish"))
+			{
+				FFish F;
+				if (Name == TEXT("Bluefin Tuna"))
+				{
+					F.Deep = 0.128f; F.Flat = 0.74f; F.Thick = 0.13f; F.Snout = 0.016f; F.Stem = 0.0125f; F.StemX = -0.40f; F.Tail = 0.170f; F.TailLow = 0.170f;
+					F.Dorsal = V2(0.150f, 0.070f); F.DorsalLength = 0.150f; F.Pectoral = V2(0.210f, 0.120f); F.Sway = 0.045f;
+					F.Back = Rgb(0.022f, 0.042f, 0.075f, 0.9f); F.Belly = Rgb(0.56f, 0.59f, 0.61f, 0.92f); F.Line = 0.030f; F.Soft = 0.045f;
+					Fish(M, F);
+					M.Upright(V3(-0.040f, 0, 0.085f), 1.f, 0.f, { V2(0.02f, 0), V2(-0.060f, 0.075f), V2(-0.085f, 0.115f), V2(-0.080f, 0.050f), V2(-0.070f, -0.01f) }, F.Back, 0.012f);
+					M.Upright(V3(-0.060f, 0, -0.085f), 1.f, 0.f, { V2(0.02f, 0), V2(-0.060f, -0.075f), V2(-0.085f, -0.115f), V2(-0.080f, -0.050f), V2(-0.070f, 0.01f) }, F.Back, 0.012f);
+					for (int32 i = 0; i < 7; ++i)
+					for (float S : Sides)
+					{
+						const float X = -0.165f - 0.032f * i, Z = 0.079f - 0.0095f * i;
+						M.Upright(V3(X, 0, S * Z), 1.f, 0.f, { V2(0.010f, -S * 0.012f), V2(-0.012f, S * 0.016f), V2(-0.016f, S * 0.010f), V2(-0.010f, -S * 0.012f) }, Rgb(0.60f, 0.46f, 0.05f, 0.6f), 0.004f);
+					}
+					M.Eyes(V3(0.395f, 0.040f, 0.010f), 0.0125f);
+					return true;
+				}
+				if (Name == TEXT("Atlantic Cod"))
+				{
+					F.Deep = 0.108f; F.Flat = 0.78f; F.Thick = 0.17f; F.Snout = 0.026f; F.Stem = 0.018f; F.StemX = -0.385f; F.Tail = 0.082f; F.TailLow = 0.082f;
+					F.Dorsal = V2(0.170f, 0.085f); F.DorsalLength = 0.120f; F.Pectoral = V2(0.200f, 0.095f); F.Sway = 0.070f;
+					F.Back = Rgb(0.140f, 0.112f, 0.062f, 0.5f); F.Belly = Rgb(0.54f, 0.52f, 0.45f, 0.5f); F.Line = -0.035f; F.Soft = 0.060f;
+					Fish(M, F);
+					for (int32 i = 0; i < 2; ++i) M.Upright(V3(0.010f - 0.170f * i, 0, 0.068f - 0.022f * i), 1.f, 0.f, { V2(0.03f, -0.01f), V2(-0.025f, 0.062f), V2(-0.120f, 0.022f), V2(-0.135f, -0.015f) }, F.Back * 0.9f, 0.014f);
+					for (int32 i = 0; i < 2; ++i) M.Upright(V3(-0.040f - 0.150f * i, 0, -0.066f + 0.020f * i), 1.f, 0.f, { V2(0.03f, 0.01f), V2(-0.020f, -0.052f), V2(-0.105f, -0.018f), V2(-0.120f, 0.015f) }, F.Back, 0.014f);
+					M.Cone(V3(0.420f, 0, -0.050f), V3(0.405f, 0, -0.100f), 0.0065f, 0.0025f, F.Belly, 0.006f);
+					M.Eyes(V3(0.395f, 0.040f, 0.030f), 0.0165f);
+					Over(M, [](const V3& P, const V3& N, Rgb& C)
+					{
+						if (P.Z > -0.04f) C = FMath::Lerp(C, Rgb(0.055f, 0.042f, 0.022f, 0.5f), 0.7f * Smooth01(Grain(P * 42.f) * 4.f - 2.1f));
+						// The pale line along the flank, arched over the fin.
+						const float Line = P.Z - (0.012f + 0.045f * Smooth01((P.X - 0.02f) / 0.15f));
+						if (FMath::Abs(P.Y) > 0.02f && P.X < 0.27f) C = FMath::Lerp(C, Rgb(0.60f, 0.57f, 0.48f, 0.5f), Smooth01((0.0055f - FMath::Abs(Line)) / 0.003f));
+					});
+					return true;
+				}
+				if (Name == TEXT("Reef Fish"))
+				{
+					// A blue tang's outline: a deep disc, a long back fin, a yellow tail.
+					F.Deep = 0.215f; F.Flat = 0.34f; F.Thick = 0.08f; F.Snout = 0.018f; F.Stem = 0.026f; F.StemX = -0.345f; F.Tail = 0.150f; F.TailLow = 0.150f;
+					F.Dorsal = V2(0.0f, 0.0f); F.Pectoral = V2(0.190f, 0.130f); F.Sway = 0.060f;
+					F.Back = Rgb(0.012f, 0.095f, 0.52f, 0.55f); F.Belly = Rgb(0.020f, 0.150f, 0.58f, 0.55f); F.Line = -0.06f; F.Soft = 0.09f;
+					Fish(M, F);
+					M.Upright(V3(0, 0, 0), 1.f, 0.f, { V2(0.235f, 0.150f), V2(0.140f, 0.250f), V2(-0.080f, 0.262f), V2(-0.285f, 0.165f), V2(-0.290f, 0.070f), V2(-0.050f, 0.150f) }, F.Back, 0.012f);
+					M.Upright(V3(0, 0, 0), 1.f, 0.f, { V2(0.100f, -0.190f), V2(0.020f, -0.250f), V2(-0.140f, -0.235f), V2(-0.285f, -0.160f), V2(-0.290f, -0.070f), V2(-0.050f, -0.150f) }, F.Back, 0.012f);
+					M.Eyes(V3(0.355f, 0.030f, 0.055f), 0.0225f);
+					Over(M, [](const V3& P, const V3& N, Rgb& C)
+					{
+						const Rgb Ink(0.008f, 0.009f, 0.020f, 0.5f), Sun(0.80f, 0.52f, 0.02f, 0.5f);
+						const float Fork = FMath::Abs(P.Z) * 0.75f;
+						if (P.X < -0.345f - 0.03f) C = FMath::Lerp(Ink, Sun, Smooth01((0.120f + 0.10f * (P.X + 0.35f) - Fork) / 0.03f));
+						else
+						{
+							// The palette on the flank: a dark loop open around blue.
+							const float Oval = FVector2f((P.X + 0.035f) / 0.255f, (P.Z - 0.075f) / 0.115f).Size();
+							C = FMath::Lerp(C, Ink, Smooth01((0.24f - FMath::Abs(Oval - 1.f)) / 0.08f) * Smooth01((P.Z + 0.030f) / 0.02f));
+						}
+					});
+					return true;
+				}
+				F.Deep = 0.115f; F.Flat = 0.52f; F.Thick = 0.20f; F.Snout = 0.045f; F.Stem = 0.020f; F.StemX = -0.355f; F.Tail = 0.105f; F.TailLow = 0.105f;
+				F.Dorsal = V2(0.060f, 0.080f); F.DorsalLength = 0.110f; F.Pectoral = V2(0.200f, 0.130f); F.Sway = 0.080f;
+				F.Back = Rgb(0.026f, 0.032f, 0.044f, 0.85f); F.Belly = Rgb(0.24f, 0.27f, 0.31f, 0.9f); F.Line = 0.030f; F.Soft = 0.040f;
+				Fish(M, F);
+				// Two rows of lights along the belly, a lamp in front of the eye.
+				for (float S : Sides)
+				{
+					for (int32 i = 0; i < 9; ++i)
+					{
+						const float X = 0.300f - 0.068f * i, Z = -0.070f + 0.0052f * i;
+						float Y = 0.f;
+						while (Y < 0.2f && M.Skin(V3(X, Y, Z)) < 0.f) Y += 0.001f;
+						M.Ball(V3(X, S * Y, Z), V3(0.0105f), Rgb(0.32f, 0.80f, 1.0f, 1.f), 0.002f);
+					}
+					M.Ball(V3(0.445f, S * 0.026f, -0.004f), V3(0.012f), Rgb(0.32f, 0.80f, 1.0f, 1.f), 0.002f);
+				}
+				M.Eyes(V3(0.385f, 0.040f, 0.020f), 0.0330f);
+				return true;
+			}
+			if (Name == TEXT("Manta Ray"))
+			{
+				const Rgb C(0.020f, 0.022f, 0.027f, 0.55f), U(0.66f, 0.66f, 0.64f, 0.5f);
+				M.Thin = 0.006f;
+				M.Ball(V3(0.110f, 0, 0), V3(0.215f, 0.150f, 0.052f), C, 0.05f);
+				M.Cone(V3(-0.060f, 0, 0), V3(-0.210f, 0, 0.004f), 0.040f, 0.014f, C, 0.05f);
+				const int32 T = M.Swing(V2(-0.19f, 0.004f), 0.3f, 0.030f, 0.6f);
+				M.Cone(V3(-0.200f, 0, 0.004f), V3(-0.600f, 0, 0.010f), 0.0095f, 0.003f, C, 0.012f, T);
+				for (float S : Sides)
+				{
+					const int32 W = M.Wing(0.100f, 0.0f, 0.330f, 0.16f);
+					M.Sheet(V3(0.080f, S * 0.030f, 0.0f), S, 0.02f, { V2(0.200f, 0.0f), V2(0.155f, 0.150f), V2(0.060f, 0.330f), V2(-0.060f, 0.500f), V2(-0.110f, 0.560f), V2(-0.095f, 0.440f), V2(-0.115f, 0.300f), V2(-0.170f, 0.150f), V2(-0.230f, 0.040f), V2(-0.230f, 0.0f) }, C, 0.05f, W);
+					M.Cone(V3(0.190f, S * 0.060f, 0.0f), V3(0.090f, S * 0.330f, 0.0f), 0.030f, 0.010f, C, 0.05f, W);
+					// The horns in front of the mouth.
+					M.Upright(V3(0.290f, S * 0.112f, -0.012f), S, 0.10f, { V2(-0.03f, 0.022f), V2(0.060f, 0.018f), V2(0.125f, -0.005f), V2(0.115f, -0.028f), V2(0.050f, -0.030f), V2(-0.03f, -0.022f) }, C, 0.012f);
+					M.Ball(V3(0.245f, S * 0.140f, 0.006f), V3(0.0125f), Rgb(0.006f, 0.006f, 0.006f, 1.f), 0.004f);
+				}
+				M.Hair = [](const V3& P)
+				{
+					// The wide mouth, and the gills under the body.
+					const float Mouth = P.X > 0.27f && FMath::Abs(P.Y) < 0.088f ? -0.030f * Smooth01((0.016f - FMath::Abs(P.Z + 0.004f)) / 0.008f) : 0.f;
+					const bool bGills = P.Z < -0.012f && P.X > 0.0f && P.X < 0.20f && FMath::Abs(P.Y) > 0.045f && FMath::Abs(P.Y) < 0.105f;
+					return Mouth - (bGills ? 0.006f * Smooth01(1.f - FMath::Abs(FMath::Frac(P.X * 26.f) - 0.5f) * 6.f) : 0.f);
+				};
+				M.Paint = [U](const V3& P, const V3& N, Rgb& K)
+				{
+					if (K.A > 0.9f) return;
+					K = FMath::Lerp(K, U, Smooth01(-N.Z * 2.2f) * Smooth01((0.44f - FMath::Abs(P.Y)) / 0.10f));
+					// Pale shoulders, dark spots under the belly.
+					const float Shoulder = FVector2f((P.X - 0.170f) / 0.060f, (FMath::Abs(P.Y) - 0.150f) / 0.080f).Size();
+					if (N.Z > 0.2f) K = FMath::Lerp(K, U * 0.8f, 0.8f * Smooth01((1.f - Shoulder) * 2.f));
+					if (N.Z < -0.2f && P.X < 0.05f) K = FMath::Lerp(K, Rgb(0.030f, 0.030f, 0.033f, 0.5f), Smooth01(Grain(P * 28.f) * 6.f - 4.2f));
+				};
+				return true;
+			}
+			if (Name == TEXT("Moon Jellyfish"))
+			{
+				// Upright: one body length from the crown of the bell to the end of the arms.
+				const Rgb C(0.50f, 0.56f, 0.64f, 0.9f), L(0.60f, 0.46f, 0.58f, 0.85f);
+				M.Thin = 0.004f;
+				M.Ball(V3(0, 0, 0.300f), V3(0.330f, 0.330f, 0.170f), C, 0.02f);
+				for (int32 i = 0; i < 4; ++i)
+				{
+					const float A = (i + 0.5f) * PI * 0.5f;
+					const V3 O(FMath::Cos(A), FMath::Sin(A), 0);
+					const int32 T = M.Swing(V2(0.0f, 0.24f), 0.5f, 0.045f, 0.4f, i % 2 ? EMotion::Sway : EMotion::Heave);
+					M.Cone(V3(0, 0, 0.220f) + O * 0.060f, V3(0, 0, 0.000f) + O * 0.110f, 0.034f, 0.026f, L, 0.02f, T, 0.7f);
+					M.Cone(V3(0, 0, 0.000f) + O * 0.110f, V3(0, 0, -0.320f) + O * 0.080f, 0.026f, 0.007f, L, 0.012f, T, 0.7f);
+				}
+				for (int32 i = 0; i < 24; ++i)
+				{
+					const float A = i * 2.f * PI / 24.f, Long = 0.10f + 0.10f * Hash3(i, 3, 7);
+					const V3 O(FMath::Cos(A), FMath::Sin(A), 0);
+					const int32 T = M.Swing(V2(0.0f, 0.24f), 0.6f, 0.060f, 0.7f, i % 2 ? EMotion::Sway : EMotion::Heave);
+					M.Cone(V3(0, 0, 0.225f) + O * 0.300f, V3(0, 0, 0.225f - Long) + O * 0.310f, 0.0065f, 0.0035f, C, 0.006f, T);
+				}
+				// Hollow below, scalloped at the rim.
+				M.Hair = [](const V3& P)
+				{
+					const float Q = FVector2f(P.X, P.Y).Size();
+					const float Under = P.Z < 0.262f && P.Z > 0.10f ? 0.115f * Smooth01((0.285f - Q) / 0.10f) * Smooth01((0.262f - P.Z) / 0.03f) * (Q > 0.13f ? 1.f : 0.3f) : 0.f;
+					return -Under + (Q > 0.24f && P.Z > 0.2f ? 0.007f * FMath::Sin(FMath::Atan2(P.Y, P.X) * 16.f) : 0.f);
+				};
+				M.Paint = [L](const V3& P, const V3& N, Rgb& K)
+				{
+					const float Q = FVector2f(P.X, P.Y).Size(), A = FMath::Atan2(P.Y, P.X);
+					if (P.Z > 0.27f)
+					{
+						// The four horseshoes seen through the bell.
+						const V3 In(FMath::Abs(P.X), FMath::Abs(P.Y), 0);
+						const float Ring = FMath::Abs((In - V3(0.082f, 0.082f, 0)).Size() - 0.052f);
+						K = FMath::Lerp(K, Rgb(0.52f, 0.24f, 0.46f, 0.85f), 0.85f * Smooth01((0.018f - Ring) / 0.010f));
+						K = FMath::Lerp(K, Rgb(0.74f, 0.78f, 0.84f, 0.9f), 0.35f * Smooth01(FMath::Abs(FMath::Sin(A * 16.f)) * 3.f - 2.f) * Smooth01((Q - 0.15f) / 0.05f));
+					}
+				};
+				return true;
+			}
 			FFish F;
 			if (Name == TEXT("Blue Whale"))
 			{

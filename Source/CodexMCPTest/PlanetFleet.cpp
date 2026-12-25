@@ -208,11 +208,14 @@ const PlanetFleet::FMachine* PlanetFleet::Fit(EPlanetCraftKind Kind)
 			Hinge(PART("SM_Nacelle"), FVector(-30.0, 206.0, 84.0), AcrossY, EMove::Tilt, -90.0),
 			Blades(PART("SM_Fan"), FVector(-8.0, -206.0, 84.0), FVector::ForwardVector, 11.0, 0),
 			Blades(PART("SM_Fan"), FVector(-8.0, 206.0, 84.0), FVector::ForwardVector, -11.0, 1),
-			Hinge(PART("SM_Stick"), FVector(44.0, -28.0, 60.0), AcrossY, EMove::Stick, 18.0),
+			// Throttle under the left hand, stick under the right one.
+			Hinge(PART("SM_Throttle"), FVector(34.0, -27.0, 68.0), AcrossY, EMove::Throttle, 20.0),
 			Hinge(PART("SM_Stick"), FVector(44.0, 28.0, 60.0), AcrossY, EMove::Stick, 18.0),
 			Hinge(PART("SM_HybridCanopy"), FVector(-68.0, 0.0, 112.0), AcrossY, EMove::Door, -52.0),
 			Hinge(PART("SM_HybridLeg"), FVector(130.0, -56.0, 48.0), AcrossY, EMove::Legs, 96.0), Hinge(PART("SM_HybridLeg"), FVector(130.0, 56.0, 48.0), AcrossY, EMove::Legs, 96.0),
-			Hinge(PART("SM_HybridLeg"), FVector(-150.0, -56.0, 48.0), AcrossY, EMove::Legs, 96.0), Hinge(PART("SM_HybridLeg"), FVector(-150.0, 56.0, 48.0), AcrossY, EMove::Legs, 96.0) };
+			Hinge(PART("SM_HybridLeg"), FVector(-150.0, -56.0, 48.0), AcrossY, EMove::Legs, 96.0), Hinge(PART("SM_HybridLeg"), FVector(-150.0, 56.0, 48.0), AcrossY, EMove::Legs, 96.0),
+			// The right one goes away from the pilot to turn right.
+			Hinge(PART("SM_Pedal"), FVector(84.0, -12.0, 68.0), AcrossY, EMove::Pedals, 14.0), Hinge(PART("SM_Pedal"), FVector(84.0, 12.0, 68.0), AcrossY, EMove::Pedals, -14.0) };
 		Hybrid.Grip[0] = 4;
 		Hybrid.Grip[1] = 5;
 		Hybrid.Lamp = FVector(300.0, 0.0, 58.0);
@@ -297,6 +300,7 @@ FQuat PlanetFleet::Turn(const FTurning& Part, const PlanetHandling::FControls& C
 	case EMove::Tilt: Share = C.Tilt; break;
 	case EMove::Stand: Share = 1.0 - C.Stand; break;
 	case EMove::Door: Share = C.Door; break;
+	case EMove::Pedals: Share = C.Yaw; break;
 	}
 	return FQuat(Part.Axis, Share * Swing);
 }

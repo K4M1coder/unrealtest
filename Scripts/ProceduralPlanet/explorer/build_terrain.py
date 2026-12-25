@@ -96,16 +96,13 @@ def to_world_normal(material, source, output, x, y):
 
 
 # ---------------------------------------------------------------- terrain
-TEXTURES = {
-    'GrassC': MEADOW + 'T_ground_meadow_grass_01_BC_H', 'GrassN': MEADOW + 'T_ground_meadow_grass_01_N',
-    'ForestC': MEADOW + 'T_forest_ground_leaves_01_BC_H', 'ForestN': MEADOW + 'T_forest_ground_leaves_01_N',
-    'RockH': FOLDER + '/T_PlanetCliffHeight',   # import_cliff_height.py
-    'RockC': BRUSH + 'Cliffs/T_CliffSurface_D', 'RockN': BRUSH + 'Cliffs/T_CliffSurface_N',
-    'SandC': MEADOW + 'T_Ground_Sand_01_BC_H', 'SandN': MEADOW + 'T_Ground_Sand_01_N',
-    'SnowC': BRUSH + 'Snow/T_Snow_D', 'SnowN': BRUSH + 'Snow/T_Snow_N',
-}
+# Photographs of real matter at their real size (T266, docs/ASSETS.md): pack_ground.py, then import_ground.py.
+GROUND = FOLDER + '/Ground/T_Ground_'
+TEXTURES = {'%s%s' % (layer, kind): '%s%s_%s' % (GROUND, layer, kind) for layer in ('Grass', 'Forest', 'Rock', 'Sand', 'Snow') for kind in 'CN'}
+# Side of each picture, cm: that of the matter photographed. All divide 19800 (PlanetDetail::TexturePeriod).
+SIZES = {'Grass': 200.0, 'Forest': 300.0, 'Rock': 825.0, 'Sand': 165.0, 'Snow': 200.0}
 
-SNOW = Path(__file__).with_name('snow.hlsl').read_text(encoding='utf-8')
+SNOW = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), 'Scripts/ProceduralPlanet/explorer/snow.hlsl').read_text(encoding='utf-8')
 
 TERRAIN = SNOW + r'''
 // How the ground reads its textures (T252). A picture laid side by side shows its period as rows and lanes. Here the place
@@ -244,7 +241,7 @@ Read.Vast = smoothstep(50000.0, 180000.0, dist); Read.P = P; Read.W = w; Read.Dx
     bool rockLayer = stony > 0.5;
     bool sandLayer = !rockLayer && Weights.b > 0.38;
     bool forestLayer = !rockLayer && Weights.g > 0.75;
-    float period = rockLayer ? 900.0 : (sandLayer || forestLayer) ? 220.0 : 150.0;
+    float period = rockLayer ? @Rock : sandLayer ? @Sand : forestLayer ? @Forest : @Grass;
     float thickness = rockLayer ? 14.0 : sandLayer ? 2.0 : 1.4;
     int layers = rockLayer ? 20 : 8;
     float stride = 1.0 / layers;
@@ -266,7 +263,7 @@ Read.Vast = smoothstep(50000.0, 180000.0, dist); Read.P = P; Read.W = w; Read.Dx
         float t = layer * stride;
         float2 uv = beginUV + spanUV * t;
         float h;
-        [branch] if (rockLayer) h = Read.One(RockH, RockHSampler, uv, gx, gy, shift, mixed).r;
+        [branch] if (rockLayer) h = Read.One(RockC, RockCSampler, uv, gx, gy, shift, mixed).a;
         else if (sandLayer) h = Read.One(SandC, SandCSampler, uv, gx, gy, shift, mixed).a;
         else if (forestLayer) h = Read.One(ForestC, ForestCSampler, uv, gx, gy, shift, mixed).a;
         else h = Read.One(GrassC, GrassCSampler, uv, gx, gy, shift, mixed).a;
@@ -281,10 +278,9 @@ Read.Vast = smoothstep(50000.0, 180000.0, dist); Read.P = P; Read.W = w; Read.Dx
     reliefPT += travel * (depth - 0.5);
 }
 
-// PT is the position wrapped by the period of the textures (a whole number of 150, 220, 600 and 900 cm): far from
+// PT is the position wrapped by the period of the textures (a whole number of times the side of each picture): far from
 // the planet centre P has coarse 32-bit digits, PT keeps the fine ones and lines up from one square to the next.
 // The larger copies, the noises and the macro colour are too coarse to care and use P.
-#define TRI(T, S) (Texture2DSample(T, T##Sampler, P.yz / (S)) * w.x + Texture2DSample(T, T##Sampler, P.xz / (S)) * w.y + Texture2DSample(T, T##Sampler, P.xy / (S)) * w.z)
 // Up close only the true-size copy: a much larger one underfoot reads as stretched blades.
 float away = saturate((dist - 700.0) / 3500.0) * 0.8;
 #define BLEND(T, S) Read.Both(T, T##Sampler, reliefPT, S, away)
@@ -300,10 +296,10 @@ bool grown = sandAmount < 1.0 && rockAmount < 1.0, snowy = Snow > 0.17 || SnowCo
 float4 grass4 = 0, forest4 = 0, sand4 = 0;
 float3 rock = 0, snow = 0;
 float crag = 0;
-[branch] if (grown) { grass4 = BLEND(GrassC, 150.0); forest4 = BLEND(ForestC, 220.0); }
-[branch] if (sandy) sand4 = BLEND(SandC, 220.0);
-[branch] if (stony2) { rock = BLEND(RockC, 900.0).rgb; crag = BLEND(RockH, 900.0).r; }
-[branch] if (snowy) snow = BLEND(SnowC, 600.0).rgb;
+[branch] if (grown) { grass4 = BLEND(GrassC, @Grass); forest4 = BLEND(ForestC, @Forest); }
+[branch] if (sandy) sand4 = BLEND(SandC, @Sand);
+[branch] if (stony2) { float4 rock4 = BLEND(RockC, @Rock); rock = rock4.rgb; crag = rock4.a; }
+[branch] if (snowy) snow = BLEND(SnowC, @Snow).rgb;
 float3 grass = grass4.rgb, forest = forest4.rgb, sand = sand4.rgb;
 
 // Two layers never fade into each other like glass: where they meet, whatever stands higher shows and the other fills
@@ -325,8 +321,10 @@ float ragged = 0.0;
 #define SETTLE(A, TOP, UNDER) lerp(A, smoothstep(0.36, 0.64, (A) + ((TOP) - (UNDER) + ragged) * min(1.0, 4.0 * (A) * (1.0 - (A)))), standing)
 
 // Very large colour drift: patches of dry and fresh ground.
-float macro = TRI(RockC, 23000.0).g;
-float macro2 = TRI(GrassC, 7300.0).g;
+// Noise, not a picture stretched over it: the fissures of the rock, 230 m wide, drew cracked mud over the meadows (T266).
+float drift = 0.65 * Read.Value(P / 23000.0) + 0.35 * Read.Value(P / 6100.0), drift2 = 0.6 * Read.Value(P / 7300.0) + 0.4 * Read.Value(P / 1700.0);
+float macro = 0.22 * (0.45 + 1.1 * drift);
+float macro2 = 0.25 * (0.45 + 1.1 * drift2);
 float lush = saturate(Weights.g + (macro2 - 0.25) * 0.8);
 
 // Living grass sends back a quarter less red than green, dry grass a little more. The picture has as much of each and
@@ -335,14 +333,18 @@ float fresh = saturate(lush + (Read.Value(P / 19000.0) * 0.6 + Read.Value(P / 41
 grass = lerp(dot(grass, float3(0.3, 0.59, 0.11)), grass, 0.2);
 float3 meadow = grass * lerp(float3(1.26, 1.08, 0.70), float3(0.50, 0.72, 0.34), fresh);
 float leaves = smoothstep(0.55, 0.95, lush);
+// Under trees what shows between the leaves is dark humus and thin moss, not the blades of a meadow.
+meadow = lerp(meadow, dot(meadow, float3(0.3, 0.59, 0.11)) * float3(0.62, 0.55, 0.38), 0.75 * leaves);
 leaves = SETTLE(leaves, forest4.a, grass4.a);
+// Last year's leaves have lost most of their colour.
+forest = lerp(dot(forest, float3(0.3, 0.59, 0.11)) * float3(1.12, 0.98, 0.74), forest, 0.45);
 float standsAt = lerp(grass4.a, forest4.a, leaves);   // height of what lies there
 float3 ground = lerp(meadow, forest * float3(0.62, 0.80, 0.45), leaves);
 ground *= 0.75 + macro * 1.1;
 // Past the dense trees (700 m) one in sixteen is left: between them a wood is its crowns, not the dead leaves under
 // them. Savanna (light tint) and marsh (dark tint) keep their open ground.
 float wood = smoothstep(0.42, 0.62, Weights.g) * smoothstep(0.58, 0.68, TintRG.x) * (1.0 - smoothstep(1.05, 1.20, TintRG.x));
-float crowns = TRI(GrassC, 2900.0).g;
+float crowns = 0.25 * (0.4 + 1.2 * Read.Value(P / 1100.0));
 float3 canopy = float3(0.028, 0.050, 0.017) * (0.7 + macro * 1.1) * (0.45 + 2.2 * crowns);
 // Damp or not, hardly a tree grows where the snow stays (the snow biome starts at 0.5).
 wood *= smoothstep(45000.0, 90000.0, dist) * (1.0 - smoothstep(0.42, 0.55, Snow));
@@ -465,18 +467,18 @@ float smoothing = saturate(snowDepth / 18.0) * cover;
 
 // Detail normals, same projections and same shifts (whiteout blend). From afar the cliffs keep the relief of the larger copy.
 float3 gN = 0, rN = 0, sN = 0, nN = 0, fN = 0;
-[branch] if (grown) { gN = Read.Bump(GrassN, GrassNSampler, reliefPT, 150.0); fN = Read.Bump(ForestN, ForestNSampler, reliefPT, 220.0); }
-[branch] if (sandy) sN = Read.Bump(SandN, SandNSampler, reliefPT, 220.0);
+[branch] if (grown) { gN = Read.Bump(GrassN, GrassNSampler, reliefPT, @Grass); fN = Read.Bump(ForestN, ForestNSampler, reliefPT, @Forest); }
+[branch] if (sandy) sN = Read.Bump(SandN, SandNSampler, reliefPT, @Sand);
 [branch] if (stony2)
 {
-    rN = Read.Bump(RockN, RockNSampler, reliefPT, 900.0);
+    rN = Read.Bump(RockN, RockNSampler, reliefPT, @Rock);
     [branch] if (away > 0.0) 
     {
-        [branch] if (Read.Vast < 1.0) rN += Read.Bump(RockN, RockNSampler, P, 6570.0) * away * 0.8 * (1.0 - Read.Vast);
-        [branch] if (Read.Vast > 0.0) rN += Read.Bump(RockN, RockNSampler, P, 42300.0) * away * 0.8 * Read.Vast;
+        [branch] if (Read.Vast < 1.0) rN += Read.Bump(RockN, RockNSampler, P, 7.3 * @Rock) * away * 0.8 * (1.0 - Read.Vast);
+        [branch] if (Read.Vast > 0.0) rN += Read.Bump(RockN, RockNSampler, P, 47.0 * @Rock) * away * 0.8 * Read.Vast;
     }
 }
-[branch] if (snowy) nN = Read.Bump(SnowN, SnowNSampler, reliefPT, 600.0);
+[branch] if (snowy) nN = Read.Bump(SnowN, SnowNSampler, reliefPT, @Snow);
 float3 detail = lerp(gN, fN, leaves);
 detail = lerp(detail, sN, sandAmount);
 detail = lerp(detail, rN * 1.4, rockAmount);
@@ -525,6 +527,11 @@ if (volcano > 0.01)
 }
 return ground;
 '''
+
+for layer, size in SIZES.items():
+    assert 19800.0 % size == 0.0, layer
+    TERRAIN = TERRAIN.replace('@' + layer, repr(size))
+assert '@' not in TERRAIN
 
 terrain = new_material('M_PlanetTerrain')
 position, normal = planet_space(terrain)

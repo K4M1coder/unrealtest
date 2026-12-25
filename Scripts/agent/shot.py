@@ -9,14 +9,14 @@ r=post({'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion'
 post({'jsonrpc':'2.0','method':'notifications/initialized'})
 out=sys.argv[1]
 if len(sys.argv)>2 and sys.argv[2]=='editor':
-    tool='CaptureEditorImage'; args={}
+    kit='EditorToolset.EditorAppToolset'; tool='CaptureEditorImage'; args={}
 else:
-    tool='CaptureViewport'
-    args={'annotations':{'gridSpacing':0,'gridExtent':0,'gridHeight':0,'maxLabelDistance':0,'classFilter':{'refPath':'/Script/Engine.Actor'},'maxLabels':0}}
+    # CaptureViewport left EditorAppToolset in 5.9.
+    kit='SceneCaptureToolset.SceneCaptureToolset'; tool='CaptureEditorViewport'; args={}
     if len(sys.argv)>2:
         x,y,z,p,w=map(float,sys.argv[2:7])
-        args['captureTransform']={'location':{'x':x,'y':y,'z':z},'rotation':{'pitch':p,'yaw':w,'roll':0},'scale':{'x':1,'y':1,'z':1}}
-r=post({'jsonrpc':'2.0','id':2,'method':'tools/call','params':{'name':'call_tool','arguments':{'toolset_name':'EditorToolset.EditorAppToolset','tool_name':tool,'arguments':args}}})
+        args['captureTransform']={'translation':{'x':x,'y':y,'z':z},'rotation':{'pitch':p,'yaw':w,'roll':0},'scale3D':{'x':1,'y':1,'z':1}}
+r=post({'jsonrpc':'2.0','id':2,'method':'tools/call','params':{'name':'call_tool','arguments':{'toolset_name':kit,'tool_name':tool,'arguments':args}}})
 r.encoding='utf-8'
 def find(o):
     if isinstance(o,dict):

@@ -1,11 +1,11 @@
 # Faune : espèces et vie en groupe
 
 Demandes R129 (vivant varié dans tous les biomes), D177. Critères G12 (mer), G13 (terre), G14 (air). Tâche T274.
-État : spécification écrite le 2026-12-25, code à faire. Corps et matière : `PlanetFaunaModel`, `M_Fauna`. Table et mouvements : `PlanetFauna`.
+État : codé et vu en jeu le 2026-12-25 (`docs/preuves/T274.md`) ; coût trop élevé dans la savane, à corriger. Corps et matière : `PlanetFaunaModel`, `M_Fauna`. Table et mouvements : `PlanetFauna`.
 
 ## Constat
 
-Les 40 espèces existent dans tous les biomes, mais chaque animal tourne en rond autour du centre de son groupe
+Avant T274, les 40 espèces existaient dans tous les biomes, mais chaque animal tourne en rond autour du centre de son groupe
 (`MemberOffset`), chacun dans son sens. Rien ne ressemble à un troupeau, à un banc ou à une nuée. Un groupe montre au plus 40 animaux.
 
 ## Règles

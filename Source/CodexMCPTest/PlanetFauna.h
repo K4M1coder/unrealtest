@@ -19,6 +19,13 @@ namespace PlanetFauna
 	/** When a species is out and about; a temperature band narrows this further. */
 	enum class EActivity : uint8 { AllDay, Day, Night, Dawn };
 
+	/**
+	 * How the animals of a group travel. Solitary: each on its own winding way. Herd: all along the same way, looking the same way.
+	 * School: a tight volume that twists, its turns running from head to tail. Flock: the same, wider and always changing.
+	 * Vee: two files behind a leader. Orbit: wide circles, slowly up and down. Swarm: a cloud that stays, nervous within.
+	 */
+	enum class EBand : uint8 { Solitary, Herd, School, Flock, Vee, Orbit, Swarm };
+
 	constexpr uint32 BiomeBit(EPlanetBiome Biome) { return 1u << uint8(Biome); }
 	constexpr uint8 DepthBit(EDepth Depth) { return uint8(1u << uint8(Depth)); }
 
@@ -42,6 +49,7 @@ namespace PlanetFauna
 		double MinTemperatureC = -60.0;
 		double MaxTemperatureC = 60.0;
 		float Abundance = 0.3f;        // 0..1, how often it turns up where it can live
+		EBand Band = EBand::Solitary;
 	};
 
 	CODEXMCPTEST_API int32 NumSpecies();
@@ -61,11 +69,26 @@ namespace PlanetFauna
 	CODEXMCPTEST_API void SpeciesInCell(int32 Seed, int64 CellId, EPlanetBiome Biome, double TemperatureC, EDepth Depth, TArray<int32>& OutSpeciesIndices);
 
 	/**
-	 * Position of group member Member (of GroupSize, 0-based) relative to its group's centre at TimeSeconds.
-	 * No state kept between calls: GroupSeed (e.g. derived from the cell) picks the group, Member its own
-	 * orbit, so an individual's place in the world is a pure function of (GroupSeed, Member, Time).
+	 * Position of group member Member (0-based) relative to its group's home at TimeSeconds, Z up and down from the height
+	 * the group is carried at. No state kept between calls: GroupSeed (e.g. derived from the cell) picks the group's way,
+	 * a closed curve around its home; whoever travels further back passes the same place later.
 	 */
 	CODEXMCPTEST_API FVector MemberOffset(const FSpecies& Species, int32 GroupSeed, int32 Member, double TimeSeconds);
+
+	/** No member ever goes further than this from its group's home (cm, along the ground). */
+	CODEXMCPTEST_API double GroupReach(const FSpecies& Species);
+
+	/** Half the height of the group itself, cm: a school keeps that much water above and below. */
+	CODEXMCPTEST_API double GroupHalfHeight(const FSpecies& Species);
+
+	/** Whether the group is carried as one body, over the ground under its leader. */
+	CODEXMCPTEST_API bool TravelsAsOne(EBand Band);
+
+	/** Most animals drawn for one group. */
+	CODEXMCPTEST_API int32 BandLimit(EBand Band);
+
+	/** Whether the species is out, the sun standing SunHeight (sine of its height) over the place. */
+	CODEXMCPTEST_API bool IsAwake(const FSpecies& Species, double SunHeight);
 
 	/** How far to the side an animal walks to go round someone in its way: X and Y are where it would be, along and across its way,
 	 *  seen from them; the result replaces Y. It never comes nearer than Room, starts to turn three times as far, and those who

@@ -21,6 +21,7 @@
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Materials/MaterialParameterCollection.h"
 #include "ProceduralPlanet.h"
+#include "PlanetCockpitView.h"
 #include "PlanetCraft.h"
 #include "PlanetKeys.h"
 #include "PlanetActions.h"
@@ -625,7 +626,18 @@ void UPlanetCharacterComponent::PoseRider(float Dt)
 	const APlanetCraft* Craft = Cast<APlanetCraft>(Vehicle);
 	PlanetRider::FHold Hold = Craft ? PlanetRider::Hold(Craft->Kind, Seat, Craft->GetPartAngle(2), Craft->GetFootDown()) : PlanetRider::InCar(Seat);
 	// The hands go where the handlebar, the wheel or the stick takes them.
-	for (int32 i = 0; Craft && i < 2; ++i) Hold.Hands[i] = Craft->Held(i, Hold.Hands[i]);
+	for (int32 i = 0; Craft && i < 2; ++i)
+	{
+		Hold.Hands[i] = Craft->Held(i, Hold.Hands[i]);
+		FVector Button;
+		double Share = 0.0;
+		if (Craft->GetCockpit() && Craft->GetCockpit()->Reaching(i, Button, Share))
+		{
+			// Over the edge of the desk, the back leaning after the arm.
+			Hold.Hands[i] = FMath::Lerp(Hold.Hands[i], Button, Share) + FVector(0.0, 0.0, 10.0 * FMath::Sin(UE_DOUBLE_PI * Share));
+			Hold.Lean += 24.0 * Share;
+		}
+	}
 	const FTransform ToMesh = Vehicle->GetActorTransform().GetRelativeTransform(Mesh->GetComponentTransform());
 	RiderPose = PlanetRider::Pose(Hold, Seat, ToMesh, FMath::SmoothStep(0.0, 1.0, RiderWeight));
 }
@@ -1196,6 +1208,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Menu)) OpenMenu(PC);
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Orbit)) SetOrbitView(!bOrbit);
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Course)) TakeCourse(PC);
+	const bool bAskedOut = UseCockpit(PC, In);
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::View))
 	{
 		if (APlanetCraft* Craft = Cast<APlanetCraft>(Vehicle)) Craft->SetInside(!Craft->IsInside());
@@ -1208,7 +1221,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 
 	if (Action == EPlanetAction::Driving)
 	{
-		if (!Vehicle || bInteract) ExitVehicle();
+		if (!Vehicle || bInteract || bAskedOut) ExitVehicle();
 		else UpdateDrift(In.bJump, DeltaTime);
 	}
 	else if (bOrbit)
@@ -1441,6 +1454,53 @@ void UPlanetCharacterComponent::UpdateAmbience(const FVector& Eye, bool bEyeUnde
 		bEyeUnder ? float(Planet->SeaHeightAt(Eye) - Planet->AltitudeAt(Eye)) : 0.f);
 }
 
+void UPlanetCharacterComponent::MarkSky(APlayerController* PC, const APlanetCraft* Ship, float Dt)
+{
+	const UPlanetSystemComponent* Space = Planet->Systems;
+	const bool bShip = Action == EPlanetAction::Driving && Ship && Ship->Kind == EPlanetCraftKind::Hybrid;
+	FString Name, Detail;
+	FVector Way = FVector::ZeroVector;
+	double Angle = 0.0;
+	int32 What = INDEX_NONE;
+	if (Space && !Space->IsLeaping() && (bShip || Action == EPlanetAction::Space))
+	{
+		FVector Eye;
+		FRotator Look;
+		PC->GetPlayerViewPoint(Eye, Look);
+		const int32 Body = bShip && Ship->GetCourse() != INDEX_NONE ? Ship->GetCourse() : Space->Aimed(Eye, Look.Vector(), 8.0);
+		const int32 Star = Body == INDEX_NONE && (!bShip || Ship->IsCosmic()) ? Space->AimedStar(Look.Vector(), 6.0) : INDEX_NONE;
+		if (Body != INDEX_NONE)
+		{
+			const FVector To = Space->GetBodyCentre(Body) - Eye;
+			const double Away = To.Size();
+			What = Body;
+			Way = To / FMath::Max(1.0, Away);
+			Angle = FMath::Asin(FMath::Min(1.0, Space->GetBodyRadius(Body) / FMath::Max(1.0, Away)));
+			Name = Space->GetBodyName(Body);
+			Detail = Space->GetBodyKind(Body) + TEXT("  ") + PlanetHudModel::Number(FMath::Max(0.0, Away - Space->GetBodyRadius(Body)) / 1.0e5) + TEXT("\u00a0km");
+		}
+		else if (Star != INDEX_NONE)
+		{
+			What = 1000 + Star;
+			Way = Space->GetStarDirection(Star);
+			Name = Space->GetStarName(Star);
+			Detail = FString(PlanetGalaxy::Sort(Space->GetStar(Star).Mass)) + TEXT("  ") + PlanetHudModel::Number(Space->GetStarDistance(Star)) + TEXT("\u00a0millions de km");
+		}
+	}
+	FVector2D At = FVector2D::ZeroVector;
+	int32 Wide = 0, High = 0;
+	PC->GetViewportSize(Wide, High);
+	FVector Eye;
+	FRotator Look;
+	PC->GetPlayerViewPoint(Eye, Look);
+	const bool bSeen = What != INDEX_NONE && Wide > 0 && High > 0 && FVector::DotProduct(Way, Look.Vector()) > 0.1 && PC->ProjectWorldLocationToScreen(Eye + Way * 1.0e5, At);
+	const float View = PC->PlayerCameraManager ? PC->PlayerCameraManager->GetFOVAngle() : 90.f;
+	const double Share = bSeen ? PlanetHudModel::RingShare(Angle, View, double(Wide) / High) : 0.0;
+	Mark.Step(What, bSeen && Share > 0.0, float(Share), Dt);
+	if (bSeen) MarkAt = At / FVector2D(Wide, High);
+	Hud.SetMark(MarkAt, Mark, Name, Detail);
+}
+
 void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, bool bInAir, float HeightAboveGround, float Rain, float Snow, float Depth)
 {
 	using namespace PlanetMotes;
@@ -1474,7 +1534,7 @@ void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, boo
 	if (Kind == EKind::None) return;
 
 	// Size of the unit plane (1 m) and colour of each kind.
-	const float Size = Kind == EKind::Leaves ? 0.045f : Kind == EKind::Snow ? 0.032f : Kind == EKind::Rain ? 0.008f : Kind == EKind::Marine ? 0.013f : 0.014f;
+	const float Size = Kind == EKind::Leaves ? 0.045f : Kind == EKind::Snow ? 0.015f : Kind == EKind::Rain ? 0.008f : Kind == EKind::Marine ? 0.013f : 0.014f;
 	const FLinearColor Colour = Kind == EKind::Leaves ? FLinearColor(0.09f, 0.07f, 0.015f)
 		: Kind == EKind::Snow ? FLinearColor(0.85f, 0.87f, 0.9f)
 		: Kind == EKind::Rain ? FLinearColor(0.45f, 0.5f, 0.56f) : Kind == EKind::Marine ? FLinearColor(0.8f, 0.8f, 0.7f) : FLinearColor(0.75f, 0.65f, 0.25f);
@@ -1482,7 +1542,8 @@ void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, boo
 
 	const double Time = GetWorld()->GetTimeSeconds();
 	// The sea carries its specks far slower than the wind does.
-	const FVector Wind = PlanetWaves::Wind(Time) * (Kind == EKind::Marine ? 0.03 : 1.0);
+	MotesCarried += PlanetWaves::Wind(Time) * (WindDrag * (Kind == EKind::Marine ? 0.03 : 1.0) * GetWorld()->GetDeltaSeconds());
+	MotesWere.SetNumZeroed(Count);
 	const double Clear = Kind == EKind::Marine ? 60.0 : Clearance;
 	TArray<FTransform> Transforms;
 	Transforms.Reserve(Count);
@@ -1503,8 +1564,11 @@ void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, boo
 	const bool bFalling = Kind == EKind::Rain || Kind == EKind::Snow || Kind == EKind::Marine;
 	for (int32 i = 0; i < Count; ++i)
 	{
-		const FVector Place = Position(Kind, i, Time, Eye, Wind);
-		if ((!bFalling && i >= Count / 2) || FVector::DistSquared(Place, Eye) < FMath::Square(Clear)
+		const FVector Place = Position(Kind, i, Time, Eye, MotesCarried);
+		// One that leaves by a side of the box comes back by the other: hidden for that frame, or it draws a streak across the picture.
+		const bool bCameRound = FVector::DistSquared(Place, MotesWere[i]) > FMath::Square(200.0);
+		MotesWere[i] = Place;
+		if (bCameRound || (!bFalling && i >= Count / 2) || FVector::DistSquared(Place, Eye) < FMath::Square(Clear)
 			|| (Kind == EKind::Marine ? Place.Z - Eye.Z > Depth - 20.0 : Place.Z < Skyline.Over(Place)))
 		{
 			Transforms.Emplace(FQuat::Identity, Place, FVector::ZeroVector);
@@ -1514,7 +1578,9 @@ void UPlanetCharacterComponent::UpdateMotes(const FVector& Eye, uint8 Biome, boo
 		// Leaves are narrower than long; rain draws upright streaks, the others tumble.
 		const bool bStreak = Kind == EKind::Rain;
 		// Under water, many fine grains and a few flakes.
-		const float Own = Kind == EKind::Marine ? Size * (0.35f + 0.9f * FMath::Pow(float(i % 97) / 96.f, 4.f)) : Size;
+		const float Own = Kind == EKind::Marine ? Size * (0.35f + 0.9f * FMath::Pow(float(i % 97) / 96.f, 4.f))
+			: Kind == EKind::Snow ? Size * (0.5f + 0.9f * FMath::Square(float(i % 97) / 96.f)) * (0.8f + float(FVector::Dist(Place, Eye)) / 350.f)   // far ones stand for several
+			: Size;
 		const FVector Scale(bStreak ? 0.45f : Own, Kind == EKind::Leaves ? Size * 0.55f : Own, Own);
 		const FRotator Turn = bStreak ? FRotator(90.f, i * 53.f, 0.f) : FRotator(Spin, i * 53.f, Spin * 0.6f);
 		Transforms.Emplace(Turn, Place, Scale);
@@ -1700,7 +1766,7 @@ void UPlanetCharacterComponent::LiftTo(float Altitude)
 	Character->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
 }
 
-void UPlanetCharacterComponent::TakeCourse(APlayerController* PC)
+void UPlanetCharacterComponent::TakeCourse(APlayerController* PC, bool bAlongNose)
 {
 	APlanetCraft* Ship = Cast<APlanetCraft>(Vehicle);
 	if (!Ship || !Planet->Systems) return;
@@ -1712,9 +1778,42 @@ void UPlanetCharacterComponent::TakeCourse(APlayerController* PC)
 	FVector Eye;
 	FRotator Look;
 	PC->GetPlayerViewPoint(Eye, Look);
+	if (bAlongNose) Look = Ship->GetActorRotation();   // the eyes are on the button
 	const int32 World = Planet->Systems->Aimed(Eye, Look.Vector(), 8.0);
 	if (World != INDEX_NONE) Ship->SetCourse(World);
 	else if (Ship->IsCosmic()) Planet->Systems->Leap(Planet->Systems->AimedStar(Look.Vector(), 6.0));
+}
+
+bool UPlanetCharacterComponent::UseCockpit(APlayerController* PC, const FPlanetIntent& In)
+{
+	using PlanetCockpit::EButton;
+	APlanetCraft* Ship = Action == EPlanetAction::Driving ? Cast<APlanetCraft>(Vehicle) : nullptr;
+	UPlanetCockpitView* Cockpit = Ship && Ship->IsInside() ? Ship->GetCockpit() : nullptr;
+	if (!Cockpit) return false;
+	// A key does what its button does: the button shows it.
+	if (In.bModePressed) Cockpit->Press(int32(EButton::Flight));
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Course)) Cockpit->Press(int32(EButton::Course));
+	const int32 Aim = Cockpit->GetAimed();
+	if (Aim == INDEX_NONE || Menu.IsOpen() || !PC->WasInputKeyJustPressed(EKeys::LeftMouseButton)) return false;
+	return PushButton(Aim);
+}
+
+bool UPlanetCharacterComponent::PushButton(int32 Button)
+{
+	using PlanetCockpit::EButton;
+	APlanetCraft* Ship = Cast<APlanetCraft>(Vehicle);
+	UPlanetCockpitView* Cockpit = Ship ? Ship->GetCockpit() : nullptr;
+	if (!Cockpit || Button < 0 || Button >= PlanetCockpit::Buttons) return false;
+	Cockpit->Press(Button);
+	switch (EButton(Button))
+	{
+	case EButton::Flight: Ship->AskMode(); break;
+	case EButton::Course: TakeCourse(GetPlayer(), true); break;
+	case EButton::Lights: Ship->SetLights(!Ship->HasLights()); break;
+	case EButton::Exit: return true;
+	default: Cockpit->Obey(EButton(Button)); break;
+	}
+	return false;
 }
 
 void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
@@ -1798,7 +1897,48 @@ void UPlanetCharacterComponent::UpdateHud(APlayerController* PC)
 		if (Altitude * 100.0 - Planet->SpaceBase() > PlanetMoves::ZeroGAltitude) Hint = { TEXT("apesanteur") };
 		else Hint = { TEXT("rentrée"), EAct::Jump, TEXT("freiner") };
 	}
+	if (UPlanetCockpitView* Cockpit = Ship && Ship->IsInside() ? Ship->GetCockpit() : nullptr)
+	{
+		const UPlanetSystemComponent* Space = Planet->Systems;
+		UPlanetCockpitView::FReading Now;
+		FRotator Look;
+		PC->GetPlayerViewPoint(Now.Eye, Look);
+		Now.Look = Look.Vector();
+		Now.Speed = Figure;
+		Now.SpeedUnit = Unit;
+		Now.Mode = Ship->IsSixAxis() ? TEXT("six axes") : TEXT("VTOL");
+		Now.bSpace = bCosmic;
+		Now.bSixAxis = Ship->IsSixAxis();
+		Now.bLights = Ship->HasLights();
+		Now.bCourse = Ship->GetCourse() != INDEX_NONE;
+		Now.Velocity = Going;
+		Now.YawRate = Ship->GetYawRate();
+		const TArray<float> Controls = Ship->GetControls();
+		Now.Power = FMath::Max(FMath::Abs(Controls[4]), FMath::Abs(Controls[5]));
+		if (bCosmic && Space) Now.Height = Space->GetBodyName(Space->GetReference());
+		else Now.Height = PlanetCockpit::Distance(Altitude - FMath::Max(Planet->GroundAt(Here), Planet->WaterLevelAt(Here)) / 100.0);
+		Now.Climb = bCosmic ? PlanetCockpit::Distance(Altitude) : PlanetHudModel::Climb(FVector::DotProduct(Going, Planet->UpAt(Here)));
+		if (Space)
+		{
+			Now.Aim = Now.bCourse ? Ship->GetCourse() : Space->Aimed(Now.Eye, Now.Look, 8.0);
+			if (Now.Aim != INDEX_NONE)
+			{
+				Now.Target = Space->GetBodyName(Now.Aim);
+				Now.TargetAway = PlanetCockpit::Distance((FVector::Dist(Now.Eye, Space->GetBodyCentre(Now.Aim)) - Space->GetBodyRadius(Now.Aim)) / 100.0);
+			}
+		}
+		Cockpit->Step(*Planet, Now, Dt);
+		// Told by the hologram: not twice.
+		if (Cockpit->HasHologram())
+		{
+			Figure.Reset();
+			Unit.Reset();
+			Status = StripText;
+		}
+		if (const int32 Aim = Cockpit->GetAimed(); Aim != INDEX_NONE) Hint = { TEXT("clic gauche : ") + FString(PlanetCockpit::Button(Aim).Label) };
+	}
 	Hud.Update(Figure, Unit, Status, Hint);
+	MarkSky(PC, Ship, Dt);
 
 	// The help waits for the menu to be closed: behind it nobody reads it.
 	using PlanetActions::EPlace;

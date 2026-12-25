@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "PlanetSystem.h"
 
 /**
  * The stars (G25): a spiral galaxy drawn from a seed, cell by cell, a thousand cells across. Any cell can be asked for alone and
@@ -22,7 +23,7 @@ namespace PlanetGalaxy
 		int32 Seed = 0;
 		double Mass = 1.0;                         // suns
 		FLinearColor Colour = FLinearColor::White;
-		double Light() const { return FMath::Pow(Mass, 3.5); }
+		double Light() const { return PlanetSystem::StarLight(Mass); }
 		FVector Place() const { return FVector(Cell) + Offset; }
 	};
 

@@ -26,6 +26,23 @@ namespace PlanetHudModel
 		float Left = 0.f;
 	};
 
+	/** Radius of the ring around something Angle (radians) wide from its middle to its edge, share of the height of the picture. A little
+	 *  room is left around it; never too small to see. 0: it fills the view, a ring would say nothing. ViewDegrees: across the width. */
+	CODEXMCPTEST_API double RingShare(double Angle, double ViewDegrees, double Aspect);
+
+	/** The ring around what one looks at in the sky: it closes on it when it changes, and fades away with it. */
+	struct CODEXMCPTEST_API FMark
+	{
+		float Opacity = 0.f;
+		/** Radius now, share of the height of the picture. */
+		float Radius = 0.f;
+		void Step(int32 What, bool bSeen, float Wanted, float Dt);
+	private:
+		int32 Held = INDEX_NONE;
+		float Loose = 0.f;
+		float Base = 0.f;
+	};
+
 	/** The help: shown by itself for a while whenever the player gets somewhere new, or as the player asked. */
 	struct FHelp
 	{

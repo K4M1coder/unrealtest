@@ -4,6 +4,7 @@
 #include "PlanetCraft.h"
 #include "PlanetDetail.h"
 #include "PlanetHydrology.h"
+#include "PlanetRandom.h"
 #include "PlanetVehicleFx.h"
 
 #include "Components/CapsuleComponent.h"
@@ -154,7 +155,7 @@ void AProceduralPlanet::BurstWood(UHierarchicalInstancedStaticMeshComponent& C, 
 	const double Long = FMath::Clamp(Size[Axis] / Count * 0.85, 40.0, 180.0), Wide = Thickness * 100.0;
 	FVector PieceScale(Wide / FMath::Max(1.0, FMath::Min3(Cut.X, Cut.Y, Cut.Z)));
 	PieceScale[Grain] = Long / FMath::Max(1.0, Cut[Grain]);
-	FRandomStream Rng(Index * 7919 + int32(Size[Axis]));
+	FRandomStream Rng(PlanetRandom::Numbered(Index, int32(Size[Axis])));
 	const FVector Middle = World.TransformPosition(Box.GetCenter());
 	for (int32 k = 0; k < Count; ++k)
 	{

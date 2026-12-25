@@ -68,4 +68,24 @@ bool FPlanetHudFadeTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetHudMarkTest, "CodexMCPTest.Hud.RingAroundWhatIsAimed", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FPlanetHudMarkTest::RunTest(const FString&)
+{
+	using namespace PlanetHudModel;
+	TestTrue(TEXT("a star is a point: the ring is still seen"), RingShare(0.0, 90.0, 16.0 / 9.0) >= 0.018);
+	// 90 degrees across at 16:9: something 10 degrees from middle to edge covers 0.1567 of the height.
+	TestTrue(TEXT("the ring goes round a moon"), RingShare(FMath::DegreesToRadians(10.0), 90.0, 16.0 / 9.0) > 0.1567);
+	TestEqual(TEXT("a planet that fills the view has no ring"), RingShare(FMath::DegreesToRadians(40.0), 90.0, 16.0 / 9.0), 0.0);
+	FMark Mark;
+	Mark.Step(3, true, 0.02f, 0.016f);
+	const float Wide = Mark.Radius;
+	for (int32 i = 0; i < 60; ++i) Mark.Step(3, true, 0.02f, 0.016f);
+	TestTrue(TEXT("it closes on what it holds"), Wide > 0.05f && Mark.Radius < 0.021f && Mark.Opacity == 1.f);
+	Mark.Step(4, true, 0.02f, 0.016f);
+	TestTrue(TEXT("and opens again for another"), Mark.Radius > 0.05f);
+	for (int32 i = 0; i < 60; ++i) Mark.Step(INDEX_NONE, false, 0.f, 0.016f);
+	TestEqual(TEXT("nothing aimed, no ring"), Mark.Opacity, 0.f);
+	return true;
+}
+
 #endif

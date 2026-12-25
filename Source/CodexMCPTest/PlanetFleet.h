@@ -19,7 +19,8 @@ namespace PlanetFleet
 		Legs,       // folds as the gear comes in
 		Tilt,
 		Stand,      // folds when one rides off
-		Door
+		Door,
+		Pedals      // under the feet, with the yaw
 	};
 
 	/** A part that moves: a wheel, a propeller, a rudder, a door. */

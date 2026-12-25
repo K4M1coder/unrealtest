@@ -15,6 +15,7 @@ Un asset entre dans le projet seulement si :
 | Voitures Offroad et Sports (`Content/Vehicles`, `VehicleTemplate`) | Modèle Véhicule d'Epic | Gardées ; intérieur sommaire, à remplacer ou compléter |
 | Bateau, avion, hybride (`SM_Boat`, `SM_Plane`, `SM_Hybrid`) | Générés par script | **Provisoires, sous le standard** : à remplacer (T056, T057) |
 | Rochers génériques à facettes visibles en jeu | Déjà dans le projet | À vérifier et remplacer (T054) |
+| Sol (`ProceduralPlanet/Explorer/Ground`, 5 couleurs avec le relief et 5 normales, 4096 px) : herbe `forrest_ground_01` (2 m), feuilles `forest_leaves_02` (3 m), roche `marble_cliff_06` (8,1 m) ; sable `Ground055S`, neige `Snow010A` (taille réelle non donnée, réglée à l'œil) | [Poly Haven](https://polyhaven.com) ; [ambientCG](https://ambientcg.com), téléchargés le 2026-12-25 ; **CC0**, diffusion libre | Préparés par `pack_ground.py` (lumière ramenée à celle des anciennes images), importés par `import_ground.py` (T266) |
 | MetaHuman Kellan, GASP | Epic | Gardés |
 | Y Bot et 4 clips d'eau (`ProceduralPlanet/ThirdParty/Mixamo` : surplace, brasse sous l'eau, arrivée au bord, pagaie) | mixamo.com, téléchargés le 2026-12-13 avec le compte du titulaire ; licence Adobe : usage libre dans un produit, **pas de diffusion des fichiers seuls** | **Importés mais non joués** : essai refusé par le titulaire (2026-12-14). Contrôle : `docs/preuves/T158.md`. **À retirer, historique compris, avant toute publication du dépôt** |
 
@@ -24,7 +25,7 @@ Inventaire historique sous 5.8 : disponibilité, activation et compatibilité av
 
 | Source | Contenu | Remarque |
 |---|---|---|
-| Cargo by KitBash3D | Application installée, **aucun kit téléchargé** | Le téléchargement se fait dans Cargo, avec le compte de l'abonné |
+| Cargo by KitBash3D | Application 3.6.1, extension Unreal 4.1.1, serveur MCP `cargo` (éditeur ouvert obligatoire). Essai d'import réussi : `docs/preuves/T283.md`. Fichiers dans `Content/Cargo`, hors du dépôt | [Licence KitBash](https://kitbash3d.com/pages/license-text) du 2026-04-06 : permis dans un jeu qui contient beaucoup d'autre contenu, et livrés avec lui (3.2.2, 3.2.4) ; jamais redistribués seuls ni sous une forme modifiable ; jamais pour entraîner une IA (3.2.7) ; après l'abonnement, seuls restent permis les modèles déjà intégrés (3.2.3). Licence individuelle : une seule personne (3.2.5) |
 | Projet : MWBroadleafForest, Meadow, NordicForest, Brushify | Forêt, prairie, roches, falaises, neige | Déjà utilisables |
 | `H:\ue5.8\GameAnimationSample` | MetaHumans, quelques vêtements | UE 5.8 |
 | `G:\unreal\u56` | Tenues, casques, vestes, Megascans (5,5 Go) | UE 5.6, à migrer ; meilleure source locale de vêtements et rochers |

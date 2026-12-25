@@ -43,6 +43,27 @@ void PlanetHudModel::FGauge::Step(float InShare, bool bWanted, float LowUnder, f
 	Opacity = FMath::FInterpConstantTo(Opacity, Left > 0.f ? 1.f : 0.f, Dt, Left > 0.f ? 5.f : 2.f);
 }
 
+double PlanetHudModel::RingShare(double Angle, double ViewDegrees, double Aspect)
+{
+	const double Half = FMath::Tan(FMath::DegreesToRadians(FMath::Clamp(ViewDegrees, 5.0, 170.0)) * 0.5) / FMath::Max(0.1, Aspect);
+	const double Radius = Angle < 1.4 ? FMath::Tan(Angle) / Half * 0.5 : 10.0;
+	return Radius > 0.45 ? 0.0 : FMath::Max(0.018, Radius * 1.12 + 0.006);
+}
+
+void PlanetHudModel::FMark::Step(int32 What, bool bSeen, float Wanted, float Dt)
+{
+	if (bSeen)
+	{
+		if (What != Held) Loose = 1.f;
+		Held = What;
+		Base = Wanted;
+	}
+	else if (Opacity <= 0.f) Held = INDEX_NONE;
+	Loose = FMath::FInterpTo(Loose, 0.f, Dt, 9.f);
+	Opacity = FMath::FInterpConstantTo(Opacity, bSeen ? 1.f : 0.f, Dt, bSeen ? 6.f : 3.f);
+	Radius = Base + 0.05f * Loose;
+}
+
 void PlanetHudModel::FHelp::Step(uint64 Where, float Dt)
 {
 	if (Where != Last)

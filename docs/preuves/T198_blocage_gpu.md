@@ -42,3 +42,12 @@
 - 36 démarrages sur 36 (`series-20261224-003535.json`).
 - Cumul au scénario court : **72 / 72 avec le réglage, 47 / 48 sans**. À ce rythme d'échec, 72 réussites par chance restent
   plausibles (environ une fois sur cinq) : le remède est probable, pas prouvé. T198 reste en observation.
+
+## Le remède ne suffit pas, 2026-12-25
+
+- À 2 h 06, jeu lancé par l'éditeur, relevé des flocons : `DXGI_ERROR_DEVICE_HUNG` une demi-seconde après une téléportation vers la neige (308 carrés
+  de terrain construits d'un coup, quatre corps d'animaux chargés). Mémoire vidéo 5,8 Go sur 20,5.
+- La défragmentation était coupée par `DefaultEngine.ini`. Elle n'est donc pas la cause, ou pas la seule.
+- `TexturePoolCopyOps` est la première étape de chaque image (`D3D12Allocation.cpp`) : la voir active veut seulement dire que la carte s'est arrêtée
+  entre deux images. Ce n'est plus un indice contre elle.
+- Piste suivante : ce que la téléportation envoie d'un coup à la carte. À vérifier par des téléportations répétées.

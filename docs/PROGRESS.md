@@ -20,8 +20,9 @@ T259 (cheveux opaques sous la pluie, `docs/preuves/T259.md`) et T260 (brume de p
 T261 (couleur de l'herbe, `docs/preuves/T261.md`), T262 (sous-bois enneigé, ciel de jour) et T263 (cheveux devant poussière, neige
 soufflée, fumée) : dans le paquet du 24 à 23 h 19 (168 essais, deux scénarios réussis, 0 erreur). **Suite** : les autres critères de L5. A2 à 3.
 T264 (nuit) et T265 (animaux qui contournent le joueur) faites le 25, pas encore dans un paquet : celui de 23 h 19 a des forêts trop sombres à midi.
-**Demandes du 25 (D169 à D176), à faire dans cet ordre** : T272 (flocons, cause trouvée : vent multiplié par le temps total), T273 (tronc qui ondule), T268 (repère de l'astre
-visé), T266 (textures CC0 de Poly Haven et ambientCG), T269 à T271 (cockpit, hologramme, commandes physiques), T267 (seconde vague). A1 redescendu à 2.
+**Relais du 25 à 3 h 40** : T266, T268 à T273, T278, T280 et T283 vus en jeu (`docs/preuves/`). **En cours : T274**, les animaux coûtent 7 à 11 ms par image dans la savane
+(`sh Scripts/agent/fauna_cost.sh`). Ensuite : nouveau paquet Windows, puis T267 (seconde vague de textures), puis le reste de L5. Le code du 25 n'est dans aucun paquet.
+Cargo : l'import marche éditeur ouvert ; collision à ajouter, kits hors du dépôt (`docs/preuves/T283.md`). A1 redescendu à 2.
 PC partagé : créneaux annoncés dans `C:/Users/compte-local/agents-forum/FORUM.md`, Unreal fermé et LIBRE à la fin. Une DEMANDE d'un autre agent passe avant
 notre créneau suivant (R119) : prendre les créneaux avec `Scripts/agent/slot.py`.
 
@@ -73,6 +74,15 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - (Réglé le 19/12 : voiture de sport validée par le titulaire, T180 close ; TerrainDesigner déclaré 5.9.)
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
+
+### 2026-12-25 — Cabine du vaisseau, faune en groupe, matières, Cargo (T266, T268 à T274, T278, T280, T282, T283)
+
+- Cabine : vue du pilote, hologramme, six boutons, manche, gaz et palonnier. Le halo bleu au milieu de la vue était le reflet des tuyères sur la verrière.
+- Faune : 26 espèces de plus et sept manières de vivre en groupe. Régression mesurée dans la savane : 7 à 11 ms par image, à corriger avant de clore T274.
+- Matières du sol tirées de photographies ; flocons sans traînée ; tronc immobile ; nuit d'averse assombrie (`planet.NightCloud`).
+- Étoiles selon la loi de Kroupa ; empreinte du monde vérifiée à chaque essai ; relief comparé aux lois publiées, trop lisse entre 1 et 10 km.
+- Cargo : `cargo_rules.sh` rend l'extension compilable ; deux modèles importés, sans collision. `shot.py` réparé (outil renommé en 5.9).
+- 178 essais réussis, aucun plantage graphique pendant ces passes. Non remesurés : paquet Windows, vol, grottes et sous-bois par nuit de pluie.
 
 ### 2026-12-24 — Cheveux, suite, et exposition sous la neige (T263, T262)
 

@@ -15,6 +15,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "InputCoreTypes.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "PlanetCockpitView.h"
 #include "PlanetKeys.h"
 
 APlanetCraft::APlanetCraft()
@@ -214,7 +215,34 @@ void APlanetCraft::SetInside(bool bNewInside)
 	if (bInside) Boom->TargetOffset = Lag = FVector::ZeroVector;
 	Camera->SetFieldOfView(90.f);
 	// Ahead and a little down, over the controls, wherever one was looking from outside.
-	if (bInside) Boom->SetWorldRotation(GetActorQuat() * FRotator(-13.0, 0.0, 0.0).Quaternion());
+	Head = FRotator(-16.0, 0.0, 0.0);
+	Boom->SetUsingAbsoluteRotation(!bInside);
+	if (bInside) Boom->SetRelativeRotation(Head);
+	else Boom->SetWorldRotation(FRotator(-10.0, GetActorRotation().Yaw, 0.0));
+	if (bInside && !Cockpit && Kind == EPlanetCraftKind::Hybrid)
+	{
+		Cockpit = NewObject<UPlanetCockpitView>(this);
+		Cockpit->SetupAttachment(Body);
+		Cockpit->RegisterComponent();
+	}
+	if (Cockpit) Cockpit->Show(bInside);
+	// The canopy mirrored the engines behind the seat: a blue halo in the middle of the view, at night and in space.
+	for (UPointLightComponent* Light : JetLights) Light->SetSpecularScale(bInside ? 0.f : 1.f);
+	// From the seat the canopy is all but invisible: seen through both its faces it tinted the whole sky.
+	if (const PlanetFleet::FMachine* Machine = PlanetFleet::Fit(Kind); Machine && Kind == EPlanetCraftKind::Hybrid)
+	{
+		UMaterialInterface* Clear = bInside ? LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ProceduralPlanet/Explorer/M_CockpitGlass.M_CockpitGlass")) : nullptr;
+		for (int32 i = 0; i < Parts.Num() && i < Machine->Turning.Num(); ++i)
+		{
+			const UStaticMesh* Mesh = Parts[i] ? Parts[i]->GetStaticMesh() : nullptr;
+			if (Machine->Turning[i].By != PlanetFleet::EMove::Door || !Mesh) continue;
+			for (int32 Slot = 0; Slot < Mesh->GetStaticMaterials().Num(); ++Slot)
+			{
+				const UMaterialInterface* Own = Mesh->GetMaterial(Slot);
+				if (Own && Own->GetFName() == TEXT("M_FleetGlass")) Parts[i]->SetMaterial(Slot, Clear);
+			}
+		}
+	}
 }
 
 void APlanetCraft::SetLights(bool bOn)
@@ -231,6 +259,11 @@ FVector APlanetCraft::Held(int32 Hand, const FVector& Place) const
 	const PlanetFleet::FTurning& P = Machine->Turning[Part];
 	// Past a quarter of a turn the hands slide along the wheel.
 	return P.Place + PlanetFleet::Turn(P, Controls, 0.0, 45.0).RotateVector(Place - P.Place);
+}
+
+double APlanetCraft::GetYawRate() const
+{
+	return Planet && Body->IsSimulatingPhysics() ? FVector::DotProduct(Body->GetPhysicsAngularVelocityInRadians(), Planet->UpAt(GetActorLocation())) : 0.0;
 }
 
 TArray<float> APlanetCraft::GetControls() const
@@ -304,6 +337,12 @@ void APlanetCraft::TurnParts(float Dt)
 		Parts[i]->SetRelativeLocationAndRotation(Place, PlanetFleet::Turn(Part, Controls, PartAngles[i]));
 	}
 	TickJets(Dt);
+	if (bLights && Lamp && Planet)
+	{
+		// By day a headlight adds nothing one can see: the light of this world is a thousand times weaker than the real one, its lamps are not.
+		const double Sun = Planet->Systems ? FVector::DotProduct(Planet->Systems->GetSunDirection(), Planet->UpAt(GetActorLocation())) : 0.0;
+		Lamp->SetIntensity(float((Kind == EPlanetCraftKind::Bicycle ? 1500.0 : 12000.0) * FMath::Lerp(1.0, 0.02, FMath::SmoothStep(-0.12, 0.15, Sun))));
+	}
 }
 
 void APlanetCraft::Park()
@@ -491,6 +530,8 @@ void APlanetCraft::Tick(float DeltaSeconds)
 	}
 
 	FPlanetIntent In = UPlanetInput::Read(PC);
+	In.bModePressed |= bModeAsked;
+	bModeAsked = false;
 	if (In.bModePressed && Kind != EPlanetCraftKind::Hybrid) SetLights(!bLights);
 	// What the hands do; each way of moving says below what the rest does.
 	auto Ease = [Dt](double& Value, double To, float Rate) { Value = FMath::FInterpTo(Value, To, Dt, Rate); };
@@ -942,6 +983,27 @@ void APlanetCraft::TickCamera(APlayerController* PC, const FVector& Heading, flo
 	float MouseX = 0.f, MouseY = 0.f;
 	PC->GetInputMouseDelta(MouseX, MouseY);
 	float PadX = PC->GetInputAnalogKeyState(EKeys::Gamepad_RightX), PadY = PC->GetInputAnalogKeyState(EKeys::Gamepad_RightY);
+	if (bInside)
+	{
+		// The eyes are in the cabin and turn with it; only the head moves in it.
+		const bool bFree = !bHeld || PC->IsInputKeyDown(EKeys::RightMouseButton);
+		if (!bFree) MouseX = PadX = PadY = 0.f;
+		if (!bFree && bChase) MouseY = 0.f;   // on six axes the mouse flies the nose
+		const bool bMoved = !FMath::IsNearlyZero(MouseX) || !FMath::IsNearlyZero(MouseY) || FMath::Abs(PadX) > 0.15f || FMath::Abs(PadY) > 0.15f;
+		FreeLook = bMoved || (bHeld && bFree) ? 0.0 : FreeLook + Dt;
+		Head.Yaw = FMath::Clamp(Head.Yaw + MouseX * 2.5 + PadX * 120.0 * Dt, -150.0, 150.0);
+		Head.Pitch = FMath::Clamp(Head.Pitch + MouseY * 2.5 + PadY * 80.0 * Dt, -70.0, 60.0);
+		// Back to the way ahead, once the eyes are let go.
+		const double Back = bHeld ? 0.25 : 1.5;
+		if (FreeLook > Back && FMath::Abs(Speed) > 200.0)
+		{
+			Head.Yaw = FMath::FInterpTo(Head.Yaw, 0.0, Dt, 4.f);
+			if (bChase) Head.Pitch = FMath::FInterpTo(Head.Pitch, -16.0, Dt, 4.f);
+		}
+		Boom->SetRelativeRotation(Head);
+		PC->SetControlRotation(Boom->GetComponentRotation());
+		return;
+	}
 	if (bHeld && PC->IsInputKeyDown(EKeys::RightMouseButton)) bChase = false, FreeLook = 0.0;
 	else if (bHeld)
 	{

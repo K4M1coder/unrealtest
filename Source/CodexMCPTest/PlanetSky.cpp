@@ -22,6 +22,7 @@ namespace
 	TAutoConsoleVariable<float> CVarSnowMeter(TEXT("planet.SnowMeter"), 0.9f, TEXT("Brightest the meter goes by over a snowy country (the map: 2.5)."));
 	TAutoConsoleVariable<float> CVarShadeMeter(TEXT("planet.ShadeMeter"), -3.5f, TEXT("Darkest the meter goes by near the ground by day (the map, for space: -2)."));
 	TAutoConsoleVariable<float> CVarNightMeter(TEXT("planet.NightMeter"), -3.5f, TEXT("Darkest the meter goes by near the ground at night: the eye gets used to the dark under the trees."));
+	TAutoConsoleVariable<float> CVarNightCloud(TEXT("planet.NightCloud"), 1.2f, TEXT("How much less far the eye opens at night under a closed sky, in stops: wet grass turned white under the rain."));
 	TAutoConsoleVariable<float> CVarNightSky(TEXT("planet.NightSky"), 0.22f, TEXT("Light the sky keeps in the dead of night, under the moon (1: a blue sky with stars in it)."));
 	TAutoConsoleVariable<float> CVarSnowShade(TEXT("planet.SnowShade"), -1.f, TEXT("Darkest the meter goes by near the ground by day where snow lies: it lights the undergrowth from below."));
 	TAutoConsoleVariable<float> CVarSnowCover(TEXT("planet.SnowCover"), -1.f, TEXT("Settled snow, 0 to 1; -1 follows the weather."));
@@ -175,7 +176,7 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, const
 	const float Day = Close * (Sun ? 1.f - FMath::SmoothStep(0.0f, 0.18f, float(Sun->GetForwardVector().Z)) : 1.f);
 	Meter->BlendWeight = Close > 0.01f ? 1.f : 0.f;
 	// The undergrowth lies below the limit that keeps the night dark: by day, let the eye open further.
-	Meter->Settings.AutoExposureMinBrightness = FMath::Lerp(FMath::Lerp(-2.f, CVarNightMeter.GetValueOnGameThread(), Close), DarkestMeter(CVarShadeMeter.GetValueOnGameThread(),
+	Meter->Settings.AutoExposureMinBrightness = FMath::Lerp(FMath::Lerp(-2.f, CVarNightMeter.GetValueOnGameThread() + CVarNightCloud.GetValueOnGameThread() * Closed, Close), DarkestMeter(CVarShadeMeter.GetValueOnGameThread(),
 		CVarSnowShade.GetValueOnGameThread(), SnowSeen), Day);
 	Meter->Settings.AutoExposureBias = Grade->BlendWeight * Grade->Settings.AutoExposureBias + CVarSnowExposure.GetValueOnGameThread() * White * Day;
 	// Snow that fills the picture would close the meter down: there is a limit to what it goes by.
@@ -223,7 +224,8 @@ void UPlanetSky::Apply(const PlanetWeather::FState& Target, double FloorZ, const
 		{
 			const float Up = -float(Moon->GetForwardVector().Z);
 			// Its intensity belongs to the caves and to the worlds without air (PlanetSitesView, PlanetSystemView).
-			if (const float Part = MoonShare(Up); !FMath::IsNearlyEqual(Part, Moon->DiffuseScale, 0.01f))
+			// The clouds that dim the sun dim it as well: a full moon frosted the wet grass under the rain.
+			if (const float Part = MoonShare(Up) * (1.f - 0.92f * Closed); !FMath::IsNearlyEqual(Part, Moon->DiffuseScale, 0.01f))
 			{
 				Moon->SetDiffuseScale(Part);
 				Moon->SetSpecularScale(Part);

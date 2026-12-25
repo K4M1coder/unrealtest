@@ -39,7 +39,7 @@ double PlanetNav::Shown(double Distance)
 
 double PlanetNav::Sunlight(double StarMass, double Distance)
 {
-	const double Light = FMath::Pow(FMath::Max(StarMass, 1.0e-3), 3.5);
+	const double Light = PlanetSystem::StarLight(StarMass);
 	const double Real = Light * FMath::Square(PlanetSystem::Astronomical / FMath::Max(Distance, 1.0));
 	// The eye gets used to most of the difference: kept whole, half the worlds would be burnt or black.
 	return FMath::Clamp(FMath::Pow(Real, 0.6), 0.12, 2.2);
