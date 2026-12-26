@@ -5198,16 +5198,17 @@
    "id": "T326",
    "milestone": "M2",
    "title": "Menus dans un cadre commun : bandeau d'onglets, aide, tous les reglages, redemarrage annonce et relance du jeu si accepte",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "E23",
     "E22"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T326.md",
    "note": "",
-   "updated": "2026-12-26"
+   "updated": "2026-12-26",
+   "rev": "5afb604c7173aabdaf55ae349b92531c77530a1d"
   },
   {
    "id": "T327",
@@ -5277,15 +5278,16 @@
    "id": "T331",
    "milestone": "M2",
    "title": "README refait : images recentes, contenu, etat, lancement, commandes",
-   "status": "todo",
+   "status": "done",
    "agent": "",
    "criteria": [
     "F4"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "README.md",
    "note": "",
-   "updated": "2026-12-26"
+   "updated": "2026-12-26",
+   "rev": "5afb604c7173aabdaf55ae349b92531c77530a1d"
   }
  ],
  "criteria": [

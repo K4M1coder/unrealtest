@@ -4,13 +4,13 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**252 / 331 tâches vérifiées.**
+**254 / 331 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 32 / 40 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
-| M2 | Déplacements (Apex, escalade, plongée) | 38 / 62 |
+| M2 | Déplacements (Apex, escalade, plongée) | 40 / 62 |
 | M3 | Véhicules, orbite et EVA | 13 / 15 |
 | M4 | Richesse des environnements | 77 / 83 |
 | M5 | Rendu photoréaliste | 13 / 18 |
@@ -135,12 +135,12 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [x] T323 · Menus : principal, pause et options, avec des pages séparées pour les commandes, le monde et les graphismes (message 154) — E22, E11, E14
 - [x] T324 · Le projet et son module s'appellent UnrealMCPTest, avec redirection des ressources enregistrees sous l'ancien nom — F4
 - [x] T325 · Mise a jour de la branche publique par la copie filtree, script et procedure — F5, F7 (après T324)
-- [~] T326 · Menus dans un cadre commun : bandeau d'onglets, aide, tous les reglages, redemarrage annonce et relance du jeu si accepte — E23, E22 **[claude]**
+- [x] T326 · Menus dans un cadre commun : bandeau d'onglets, aide, tous les reglages, redemarrage annonce et relance du jeu si accepte — E23, E22
 - [ ] T327 · XeSS dans Unreal 5.9 : agrandissement, generation d'images, latence reduite, mesures et image comparees a TSR (telechargement a accorder) — E24 (après T326)
 - [ ] T328 · Choix de la carte graphique au redemarrage et suivi dans le jeu : temps carte et processeur, memoire video — E24 (après T326)
 - [ ] T329 · DLSS et FSR quand leurs extensions couvrent Unreal 5.9 ; proposes seulement sur les cartes capables — E24 (après T327)
 - [ ] T330 · Image etendue sur plusieurs ecrans : fenetre sans bord sur le bureau, champ de vision, menus et HUD au centre — E25 (après T326)
-- [ ] T331 · README refait : images recentes, contenu, etat, lancement, commandes — F4
+- [x] T331 · README refait : images recentes, contenu, etat, lancement, commandes — F4
 
 ## M3 — Véhicules, orbite et EVA
 
