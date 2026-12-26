@@ -26,6 +26,26 @@ bool FPlanetMenuTest::RunTest(const FString&)
 	return true;
 }
 
+// R160: going back leads where one came from, and never out of the first page.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetMenuWayTest, "CodexMCPTest.Menu.GoesBackThroughItsPages",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+bool FPlanetMenuWayTest::RunTest(const FString&)
+{
+	FPlanetMenuWay Way;
+	Way.Begin(EPlanetPage::Pause);
+	TestFalse(TEXT("nothing behind the pause"), Way.Back());
+	Way.Go(EPlanetPage::Options);
+	Way.Go(EPlanetPage::World);
+	Way.Go(EPlanetPage::World);
+	TestTrue(TEXT("from the world"), Way.Back() && Way.Now() == EPlanetPage::Options);
+	TestTrue(TEXT("from the options"), Way.Back() && Way.Now() == EPlanetPage::Pause);
+	Way.Begin(EPlanetPage::Main);
+	Way.Go(EPlanetPage::World);
+	TestTrue(TEXT("a new world is left for the main menu"), Way.Back() && Way.Now() == EPlanetPage::Main && Way.Home() == EPlanetPage::Main);
+	TestTrue(TEXT("a page is found by its name"), FPlanetMenu::PageNamed(TEXT("Picture")) == EPlanetPage::Picture && FPlanetMenu::PageNamed(TEXT("x")) == EPlanetPage::Count);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetForcedLayoutTest, "CodexMCPTest.Menu.ForcesTheKeyboardLayout",
 	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
 bool FPlanetForcedLayoutTest::RunTest(const FString&)

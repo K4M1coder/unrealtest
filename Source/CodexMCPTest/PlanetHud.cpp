@@ -136,6 +136,11 @@ void FPlanetHud::Create(UWorld* World)
 	World->GetGameViewport()->AddViewportWidgetContent(Root.ToSharedRef(), 10);
 }
 
+void FPlanetHud::HideWhile(TFunction<bool()> Holds)
+{
+	if (Root) Root->SetVisibility(TAttribute<EVisibility>::CreateLambda([Holds = MoveTemp(Holds)]() { return Holds() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; }));
+}
+
 void FPlanetHud::Destroy(UWorld* World)
 {
 	if (Root.IsValid() && World && World->GetGameViewport())

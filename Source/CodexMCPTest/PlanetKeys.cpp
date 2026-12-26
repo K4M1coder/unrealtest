@@ -21,6 +21,8 @@ namespace
 	uint64 Revision = 0;
 }
 
+int32 PlanetKeys::ForcedLayout() { return Forced; }
+
 void PlanetKeys::Force(int32 Layout)
 {
 	Forced = Layout == 1 || Layout == 2 ? Layout : 0;

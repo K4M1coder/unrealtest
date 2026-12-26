@@ -5141,6 +5141,22 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-26"
+  },
+  {
+   "id": "T323",
+   "milestone": "M2",
+   "title": "Menus : principal, pause et options, avec des pages séparées pour les commandes, le monde et les graphismes (message 154)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E22",
+    "E11",
+    "E14"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-26"
   }
  ],
  "criteria": [
@@ -5941,6 +5957,12 @@
    "text": "Carte du monde consultable en jeu, avec la position du joueur et les points d’intérêt",
    "score": 2,
    "proof": "docs/preuves/T294.md ; souris et manette pas essayées à la main"
+  },
+  {
+   "id": "E22",
+   "text": "Menu principal, menu de pause et menu des options séparés ; dans les options, une page pour les commandes, une pour le monde, une pour les graphismes ; à la souris, au clavier et à la manette",
+   "score": 0,
+   "proof": ""
   }
  ],
  "history": [

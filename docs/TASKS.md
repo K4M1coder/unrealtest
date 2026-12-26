@@ -4,13 +4,13 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**247 / 322 tâches vérifiées.**
+**247 / 323 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 32 / 40 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
-| M2 | Déplacements (Apex, escalade, plongée) | 33 / 53 |
+| M2 | Déplacements (Apex, escalade, plongée) | 33 / 54 |
 | M3 | Véhicules, orbite et EVA | 13 / 15 |
 | M4 | Richesse des environnements | 77 / 83 |
 | M5 | Rendu photoréaliste | 13 / 18 |
@@ -132,6 +132,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T320 · Transitions : plantes, forêts lointaines et biomes en fondu tramé, bandes larges et seuils d'aller et de retour écartés — B10, B9, A7 (après T318)
 - [ ] T321 · Transitions : préparer d'avance selon la vitesse et la direction, détail allégé en mouvement rapide, chargements jamais visibles — B10, E4, E3 (après T318)
 - [ ] T322 · Constructions : étudier maisons, villages, villes et mégapoles tirés de la graine, sur le système de transitions sans couture — B7, B10 (après T319, T320, T321)
+- [ ] T323 · Menus : principal, pause et options, avec des pages séparées pour les commandes, le monde et les graphismes (message 154) — E22, E11, E14
 
 ## M3 — Véhicules, orbite et EVA
 

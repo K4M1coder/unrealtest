@@ -1,4 +1,5 @@
 #include "PlanetCharacterComponent.h"
+#include "Framework/Application/SlateApplication.h"
 #include "PlanetSystemView.h"
 #include "GroomAsset.h"
 #include "GroomBindingAsset.h"
@@ -144,6 +145,7 @@ void UPlanetCharacterComponent::BeginPlay()
 	Gear->RegisterComponent();
 
 	Hud.Create(GetWorld());
+	Hud.HideWhile([this]() { return Menu.IsOpen(); });
 }
 
 void UPlanetCharacterComponent::EndPlay(const EEndPlayReason::Type Reason)
@@ -162,6 +164,26 @@ static FAutoConsoleCommandWithWorldAndArgs PlanetMenuPlay(TEXT("planet.MenuPlay"
 		const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
 		UPlanetCharacterComponent* Character = Pawn ? Pawn->FindComponentByClass<UPlanetCharacterComponent>() : nullptr;
 		if (Character) Character->SubmitMenu(Args.Num() ? Args[0] : FString());
+	}));
+
+static FAutoConsoleCommandWithWorldAndArgs PlanetMenuPage(TEXT("planet.MenuPage"),
+	TEXT("Shows a page of the menu: main, pause, options, controls, world, picture."),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		const APlayerController* PC = World ? World->GetFirstPlayerController() : nullptr;
+		const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+		UPlanetCharacterComponent* Character = Pawn ? Pawn->FindComponentByClass<UPlanetCharacterComponent>() : nullptr;
+		if (Character) Character->ShowMenu(FPlanetMenu::PageNamed(Args.Num() ? Args[0] : TEXT("pause")));
+	}));
+
+static FAutoConsoleCommand PlanetPressKey(TEXT("planet.PressKey"), TEXT("Presses a key on the page of the menu, as a player would: Down, Enter, Gamepad_DPad_Down..."),
+	FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
+	{
+		const FKey Key(*(Args.Num() ? Args[0] : FString()));
+		if (!Key.IsValid() || !FSlateApplication::IsInitialized()) return;
+		const FKeyEvent Event(Key, FModifierKeysState(), 0, false, 0, 0);
+		FSlateApplication::Get().ProcessKeyDownEvent(Event);
+		FSlateApplication::Get().ProcessKeyUpEvent(Event);
 	}));
 
 static FAutoConsoleCommandWithWorldAndArgs PlanetVisit(TEXT("planet.Visit"),
@@ -206,9 +228,16 @@ void UPlanetCharacterComponent::NewPlanet(int32 Seed, int32 RadiusKm)
 	Planet->Regenerate();
 }
 
-void UPlanetCharacterComponent::OpenMenu(APlayerController* PC)
+void UPlanetCharacterComponent::ShowMenu(EPlanetPage Page)
 {
-	Menu.Open(PC, Planet->GetHomeSeed(), FMath::RoundToInt32(Planet->GetHomeRadius() / 100000.f), [Weak = TWeakObjectPtr<UPlanetCharacterComponent>(this)](int32 Seed, int32 Km)
+	OpenMenu(GetPlayer(), Page == EPlanetPage::Main ? EPlanetPage::Main : EPlanetPage::Pause);
+	Menu.Show(Page);
+}
+
+void UPlanetCharacterComponent::OpenMenu(APlayerController* PC, EPlanetPage Home)
+{
+	if (!Planet) return;
+	Menu.Open(PC, Home, Planet->GetHomeSeed(), FMath::RoundToInt32(Planet->GetHomeRadius() / 100000.f), [Weak = TWeakObjectPtr<UPlanetCharacterComponent>(this)](int32 Seed, int32 Km)
 	{
 		UPlanetCharacterComponent* Self = Weak.Get();
 		if (Self && Self->Planet && (Seed != Self->Planet->GetHomeSeed() || Km != FMath::RoundToInt32(Self->Planet->GetHomeRadius() / 100000.f))) Self->NewPlanet(Seed, Km);
@@ -1654,7 +1683,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		PlanetQuality::Apply(PlanetQuality::Clamped(Quality));
 		if (FPlanetMenu::ShouldShow(FCommandLine::Get(), GetWorld()->URL.GetOption(TEXT("Seed="), nullptr), FApp::IsUnattended()))
 		{
-			OpenMenu(PC);
+			OpenMenu(PC, EPlanetPage::Main);
 		}
 	}
 	AdaptInputToKeyboard(PC);
@@ -1696,7 +1725,7 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	{
 		NewPlanet(FMath::RandRange(1, 999999));
 	}
-	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Menu)) OpenMenu(PC);
+	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Menu) || (!Map.IsOpen() && PC->WasInputKeyJustPressed(EKeys::Escape))) OpenMenu(PC, EPlanetPage::Pause);
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Orbit, bShip)) SetOrbitView(!bOrbit);
 	if (PlanetActions::Pressed(PC, PlanetActions::EAct::Course, bShip)) TakeCourse(PC);
 	// Aboard the shoulder is full power: the pad opens it on foot only.

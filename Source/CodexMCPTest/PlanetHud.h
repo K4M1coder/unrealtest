@@ -23,6 +23,8 @@ public:
 
 	void Create(UWorld* World);
 	void Destroy(UWorld* World);
+	/** Nothing shows while this holds: the menu is read alone. */
+	void HideWhile(TFunction<bool()> Holds);
 	/** Number and unit in large; Detail under them. */
 	void Update(const FString& Number, const FString& Unit, const FString& Detail, const FHint& Hint);
 	void SetGauges(const PlanetHudModel::FGauge& Air, const PlanetHudModel::FGauge& Thrust);

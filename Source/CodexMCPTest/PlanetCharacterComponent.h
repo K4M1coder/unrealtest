@@ -302,6 +302,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Planet|Test")
 	void MarkPlace(FVector Direction, const FString& Name);
 	void SubmitMenu(const FString& Seed) { Menu.Submit(Seed); }
+	/** Opens the menu if need be, on a page (console: planet.MenuPage options). */
+	void ShowMenu(EPlanetPage Page);
 
 private:
 	bool bUnderwater = false;
@@ -359,7 +361,7 @@ private:
 	void SteerCar(APlayerController* PC);
 	void UpdateHud(APlayerController* PC);
 	PlanetReadout::FRate FrameRate;
-	void OpenMenu(APlayerController* PC);
+	void OpenMenu(APlayerController* PC, EPlanetPage Home);
 	/** Rebuilds the planet from Seed and puts the player back at the start. */
 	void NewPlanet(int32 Seed, int32 RadiusKm = 0);
 };

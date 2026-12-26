@@ -14,6 +14,7 @@ namespace PlanetKeys
 
 	/** The player's own choice over the system's: 0 the system, 1 AZERTY, 2 QWERTY. */
 	CODEXMCPTEST_API void Force(int32 Layout);
+	CODEXMCPTEST_API int32 ForcedLayout();
 
 	/** Changes when the player switches layout, rebinds a key or changes a look sensitivity. */
 	CODEXMCPTEST_API uint64 LayoutId();
