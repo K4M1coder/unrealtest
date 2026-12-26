@@ -31,7 +31,7 @@ def main(argv):
     known = systems()
     git = lambda *a: subprocess.run(['git', *a], cwd=ROOT, capture_output=True, text=True, encoding='utf-8').stdout.splitlines()
     if '--orphans' in argv:
-        files = [f for f in git('ls-files', '-co', '--exclude-standard', 'Source/CodexMCPTest', 'Scripts/ProceduralPlanet/explorer') if '/Tests/' not in f]
+        files = [f for f in git('ls-files', '-co', '--exclude-standard', 'Source/UnrealMCPTest', 'Scripts/ProceduralPlanet/explorer') if '/Tests/' not in f]
         lost = [f for f in files if not owners(f, known)]
         print('\n'.join(lost) or 'chaque fichier a son système')
         return 1 if lost else 0

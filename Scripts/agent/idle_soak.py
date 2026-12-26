@@ -2,7 +2,7 @@
 Looks every second for an invalid pose or place. Run: sh Scripts/agent/idle_soak.sh"""
 import math, os, sys, time
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

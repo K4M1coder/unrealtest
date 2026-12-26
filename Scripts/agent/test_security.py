@@ -16,7 +16,7 @@ def text(name):
 
 class DevelopmentToolsStayLocal(unittest.TestCase):
     def test_remote_control_plugins_never_ship(self):
-        plugins = json.loads(text('CodexMCPTest.uproject'))['Plugins']
+        plugins = json.loads(text('UnrealMCPTest.uproject'))['Plugins']
         open_ = sorted(p['Name'] for p in plugins if p['Name'] in REMOTE_CONTROL and p.get('Enabled')
                        and p.get('TargetAllowList') != ['Editor'])
         self.assertEqual(open_, [])

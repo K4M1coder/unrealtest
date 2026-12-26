@@ -2,7 +2,7 @@
 seat of the player and from above. Run: sh Scripts/agent/wake_look.sh [KIND=BOAT] [FILM=12: that many more in the turn] -> Saved/wake_10000000.json, pictures in Saved/Screenshots."""
 import math, os, statistics, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 V2, V3 = unreal.Vector2D, unreal.Vector

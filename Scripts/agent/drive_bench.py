@@ -3,7 +3,7 @@ what it does, checks every figure against its range and that its parts move, pho
 Run: sh Scripts/agent/drive_bench.sh [ONLY=BOAT,PLANE]; figures in Saved/drive_<r>.json, lines "BENCH" in the log."""
 import math, os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 V2, V3 = unreal.Vector2D, unreal.Vector

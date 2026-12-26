@@ -110,7 +110,7 @@ def main(name, *extra):
     subprocess.run([sys.executable, str(Path(__file__).with_name('coord.py')), 'guard', 'editor'], check=True)
     env = dict(os.environ, PERF_NAME=name, MSYS_NO_PATHCONV='1')
     start = time.time_ns()
-    run = subprocess.Popen([str(EDITOR), str(ROOT / 'CodexMCPTest.uproject'),
+    run = subprocess.Popen([str(EDITOR), str(ROOT / 'UnrealMCPTest.uproject'),
         '/Game/ProceduralPlanet/PlanetExplorer', '-game', '-AgentMode', '-DisablePlugins=ExternalGPUStatistics', '-ModelContextProtocolPort=8010',
         '-ExitTimeout=240', '-NoProgressTimeout=120', '-windowed', '-ResX=1920', '-ResY=1080',
         '-unattended', *extra, f'-ExecCmds=t.MaxFPS 0,r.VSync 0,py {ROOT.as_posix()}/Scripts/agent/{name}_look.py'],

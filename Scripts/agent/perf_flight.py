@@ -3,7 +3,7 @@
 local vertical, arc flown. Run: sh Scripts/agent/perf_flight.sh [radius_cm] [seconds]"""
 import math, os, sys
 import unreal
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 SECONDS = float(os.environ.get('PERF_SECONDS', '330'))

@@ -2,7 +2,7 @@
 two materials of the hologram. Places as in PlanetFleet::Fit and PlanetCockpit. Run with UnrealEditor-Cmd -run=pythonscript."""
 import sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/ProceduralPlanet/explorer')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/ProceduralPlanet/explorer')
 from craft_kit import *
 
 part = Builder()

@@ -51,7 +51,7 @@ propre peau (`PlanetCurl`) :
 - Étant donné le personnage dans le déferlement, alors la surface vue et la surface qui le porte coïncident à 20 cm près.
 
 ## Tests
-`CodexMCPTest.Waves.CurlSection` et `CurlPlace` ; images et coût : `sh Scripts/agent/curl_look.sh`. Automatiques, d'abord : hauteur et période selon le fetch, type de déferlement selon `ξ`, limite par la profondeur
+`UnrealMCPTest.Waves.CurlSection` et `CurlPlace` ; images et coût : `sh Scripts/agent/curl_look.sh`. Automatiques, d'abord : hauteur et période selon le fetch, type de déferlement selon `ξ`, limite par la profondeur
 (fonctions pures dans `PlanetWaves`). En jeu : plage plate, côte raide, lac, rivière, vus de la rive et de 30 m.
 
 ## Ce qu'il faut ajouter

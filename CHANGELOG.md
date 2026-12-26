@@ -15,6 +15,10 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 - On grimpe prise après prise : chaque main et chaque pied va chercher la roche.
 - Franchir murets, blocs et rochers en sautant devant : main sur l’arête, corps hissé ou jeté par-dessus, sans perdre l’élan en course.
 
+### Changé
+- Le projet s’appelle `UnrealMCPTest` au lieu de `CodexMCPTest` : fichier de projet, module, exécutable. Les ressources déjà enregistrées s’ouvrent toujours.
+- L’édition publique se fabrique par un script (`Scripts/agent/publish.py`) et suit une procédure écrite.
+
 ### Corrigé
 - En avion, en descente et à pied, le sol et la mer ne changent plus d’aspect par plaques : relief, lumière et couleurs passent d’une finesse à l’autre en fondu.
 - La neige posée sur le personnage, les engins, les arbres et les rochers ne glisse plus et ne clignote plus quand ils bougent ; chapeau, sac et cape en portent aussi. Les roues jettent la leur en roulant.

@@ -3,7 +3,7 @@ gets out and walks, then flies back home. Records distances, frame times, passag
 the picture at that moment. Run: sh Scripts/agent/space_look.sh; pictures in Saved/Screenshots, figures in Saved/space_<r>.json."""
 import math, os, sys, time
 import unreal
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 V = unreal.Vector2D

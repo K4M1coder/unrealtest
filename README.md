@@ -11,7 +11,7 @@ dans les [critères](docs/CRITERIA.md).
 1. Unreal Engine 5.9, Visual Studio 2022, Git LFS (`git lfs pull`).
    Pour les mesures de présentation Windows (E18), [PresentMon 2.6.1 x64](docs/PERF.md#presentmon) est requis. Vérification locale avec `python Scripts/agent/presentmon.py`.
 2. `sh Scripts/agent/build.sh`
-3. Ouvrir `CodexMCPTest.uproject` (carte par défaut : `/Game/ProceduralPlanet/PlanetExplorer`), puis Play.
+3. Ouvrir `UnrealMCPTest.uproject` (carte par défaut : `/Game/ProceduralPlanet/PlanetExplorer`), puis Play.
 
 Le moteur installé est `C:\Program Files\Epic Games\UE_5.9`. Les assets enregistrés en 5.9 ne se rouvrent pas en 5.8. La planète cible a un rayon réglable, de 100 km par défaut. L'ancien prototype `Planet_3km` est supprimé.
 

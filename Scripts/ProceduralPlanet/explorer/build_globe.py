@@ -1,6 +1,6 @@
 """Matière des astres vus de loin (G21, G22) : M_PlanetGlobe. Sans éclairage du moteur : chaque globe est éclairé depuis la
 direction de son propre soleil (phases), avec un liseré d'atmosphère. Couleur par sommet (PlanetSystemView.cpp).
-UnrealEditor-Cmd CodexMCPTest.uproject -run=pythonscript -script=<ce fichier> -AgentMode"""
+UnrealEditor-Cmd UnrealMCPTest.uproject -run=pythonscript -script=<ce fichier> -AgentMode"""
 import unreal
 
 FOLDER = '/Game/ProceduralPlanet/Explorer'

@@ -9,7 +9,7 @@ import math
 from array import array
 from pathlib import Path
 
-ROOT = Path('H:/ue5.8/CodexMCPTest/Intermediate')
+ROOT = Path(__file__).resolve().parents[2] / 'Intermediate'
 HEIGHT = ROOT / 'NewTerrainDesignerGraphAsset_Height.r16'
 OUT = ROOT / 'planet_terrain_designer_cap_seamfixed.obj'
 SIZE = 2017

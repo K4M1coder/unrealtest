@@ -1,6 +1,6 @@
 # Guide pour les agents
 
-Projet Unreal Engine 5.9 : planète procédurale réaliste et explorable (`CodexMCPTest.uproject`).
+Projet Unreal Engine 5.9 : planète procédurale réaliste et explorable (`UnrealMCPTest.uproject`).
 
 ## Reprendre le travail (dans cet ordre)
 
@@ -86,7 +86,7 @@ Sous-agents : modèle Sonnet (5.6 si possible) pour les sous-tâches ; les gros 
 
 | Élément | Rôle |
 |---|---|
-| `Source/CodexMCPTest/PlanetShape` | Relief, océan, biomes : fonctions déterministes de la graine |
+| `Source/UnrealMCPTest/PlanetShape` | Relief, océan, biomes : fonctions déterministes de la graine |
 | `ProceduralPlanet` | Maillage quadtree cube-sphère, collision, végétation, véhicules |
 | `PlanetCharacterComponent` | Glissade, nage, escalade, ragdoll, véhicules, orbite, HUD |
 | `PlanetCraft` | Bateau, avion, hybride (pilotage arcade) |

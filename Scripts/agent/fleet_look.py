@@ -2,7 +2,7 @@
 Saved/fleet_<r>.json, pictures in Saved/Screenshots (NO_SHOTS=1: none). ONLY=BICYCLE keeps one. Run: sh Scripts/agent/fleet_look.sh"""
 import math, os, sys, time
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 V = unreal.Vector2D

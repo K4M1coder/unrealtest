@@ -3,7 +3,7 @@ factor, standing then walking. Run in a real window (not -AgentMode, which rende
 sh Scripts/agent/gov_look.sh [-PlanetQuality=N] -> Saved/gov_10000000.json"""
 import sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

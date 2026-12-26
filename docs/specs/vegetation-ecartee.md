@@ -24,7 +24,7 @@ L'herbe et les buissons s'ouvrent devant le joueur et les véhicules, restent co
 - Étant donné une voiture garée, quand le joueur s'éloigne dans les 60 m, alors l'herbe reste couchée sous elle.
 
 ## Tests
-`CodexMCPTest.Parting.*` : ressort, sillage à 1,5 et 6 m/s, affluence, codage lu par le matériau.
+`UnrealMCPTest.Parting.*` : ressort, sillage à 1,5 et 6 m/s, affluence, codage lu par le matériau.
 En jeu : `python Scripts/agent/survey.py parting` (film). Coût : `COST_CVAR=planet.Parting:2 python Scripts/agent/survey.py terrain_cost`.
 
 ## Hors périmètre

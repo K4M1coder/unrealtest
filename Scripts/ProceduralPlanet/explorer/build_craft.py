@@ -8,7 +8,7 @@ import unreal
 # Meshes are deleted and made again: an open map would lose its boat, plane and ship, and be saved without them (2026-12-25).
 _level = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 assert not any(isinstance(a, unreal.ProceduralPlanet) for a in (_level.get_all_level_actors() if _level else [])), 'run it as a commandlet, without the map'
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/ProceduralPlanet/explorer')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else unreal.SystemLibrary.get_project_directory() + 'Scripts/ProceduralPlanet/explorer')
 from craft_kit import *
 
 

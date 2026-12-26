@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**120 / 134 critères acquis.**
+**120 / 137 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -114,6 +114,9 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E20 | Interface du cockpit projetée en hologramme 3D dans la cabine, lisible de jour comme de nuit | 2 | docs/preuves/T269.md |
 | E21 | Carte du monde consultable en jeu, avec la position du joueur et les points d’intérêt | 2 | docs/preuves/T294.md ; souris et manette pas essayées à la main |
 | E22 | Menu principal, menu de pause et menu des options séparés ; dans les options, une page pour les commandes, une pour le monde, une pour les graphismes ; à la souris, au clavier et à la manette | 2 | docs/preuves/T323.md ; clic, plein écran et manette réelle à essayer |
+| E23 | Tous les menus partagent un cadre, un bandeau d’onglets et une ligne d’aide ; chaque réglage du jeu y figure et s’applique ; ceux qui demandent un redémarrage le disent et relancent le jeu si le joueur accepte | 0 |  |
+| E24 | Agrandissement par IA, génération d’images et latence réduite selon la carte (XeSS, puis DLSS et FSR), choix de la carte graphique et suivi de sa charge dans le jeu ; seul ce que la machine sait faire est proposé | 0 |  |
+| E25 | Plusieurs écrans : choix de l’écran du jeu, image étendue sur plusieurs écrans avec un champ de vision juste, menus et informations gardés sur l’écran central | 0 |  |
 
 ## F. Ingénierie
 

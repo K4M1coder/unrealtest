@@ -22,7 +22,8 @@ python Scripts/agent/coord.py release editor
   `PCG_RadialShell_Runtime_Test`, `T_GlobalBiomeColor_Unflipped`. Ils appartiennent au titulaire : ne pas les
   committer ni les annuler. Toujours `git add` fichier par fichier.
 - Machine : Windows avec Git Bash, moteur dans `C:\Program Files\Epic Games\UE_5.9`, chemins en dur dans
-  `build.sh`, `start_editor.sh` et `ue_python.py`. Le dépôt distant est public : ne pas y pousser.
+  `build.sh`, `start_editor.sh` et `ue_python.py`. Le dépôt distant est public : n’y rien pousser, sauf la copie filtrée
+  quand le titulaire la demande ([publication](procedures/publication.md), R162).
 - Ce qui manque à un agent sans éditeur (autre machine) : tout ce qui est en jeu ; il peut écrire du C++, des
   tests et de la documentation, qu’un autre compilera.
 
@@ -41,7 +42,7 @@ python Scripts/agent/coord.py release editor
 
 | Niveau | Quoi | Comment |
 |---|---|---|
-| Unitaire | règles pures (relief, biomes, calculs de mouvement) | tests d'automatisation C++ dans `Source/CodexMCPTest/Tests` |
+| Unitaire | règles pures (relief, biomes, calculs de mouvement) | tests d'automatisation C++ dans `Source/UnrealMCPTest/Tests` |
 | Intégration | planète, personnage, véhicules dans un monde | tests d'automatisation ou script PIE |
 | Visuel et ressenti | rendu, animations, maniabilité | PIE, capture, note dans `CRITERIA.md` |
 

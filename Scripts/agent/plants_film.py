@@ -3,7 +3,7 @@ walks: whatever changes in the film is a plant that appears. One film for each t
 Run: sh Scripts/agent/plants_film.sh, then python Scripts/agent/seams_read.py. PLACE=Forest, RUNS=trees,far."""
 import math, os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 # name, tier (PlanetDetail: 0 small plants, 1 bushes, 2 trees, 3 grass, 4 far grass, 5 far trees), its distance (m), height of the eye (m), speed (m/s)

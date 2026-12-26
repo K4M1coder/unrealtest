@@ -1,5 +1,5 @@
 """T290: the face of the instruments, M_Dash. Paint under glass by day, lit from behind at night; the picture comes from PlanetDashView.
-Run: UnrealEditor-Cmd CodexMCPTest.uproject -run=pythonscript -script=.../build_dash.py -AllowCommandletRendering"""
+Run: UnrealEditor-Cmd UnrealMCPTest.uproject -run=pythonscript -script=.../build_dash.py -AllowCommandletRendering"""
 import unreal
 
 FOLDER = '/Game/ProceduralPlanet/Explorer'

@@ -1,11 +1,11 @@
 """Meshes of the fleet (D10): bicycle, motorbike, town car, helicopter and submarine with a simple interior, their wheels and
 propellers. Sizes in cm, X forward, pivot on the ground between the axles (the submarine: in its middle). The places of the seats,
-wheels and propellers are those of Source/CodexMCPTest/PlanetFleet.cpp. Run with UnrealEditor-Cmd -run=pythonscript."""
+wheels and propellers are those of Source/UnrealMCPTest/PlanetFleet.cpp. Run with UnrealEditor-Cmd -run=pythonscript."""
 import math
 import os
 import sys
 import unreal
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/ProceduralPlanet/explorer')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else unreal.SystemLibrary.get_project_directory() + 'Scripts/ProceduralPlanet/explorer')
 from craft_kit import *
 
 # ---------------------------------------------------------------- wheels: the axle is Y

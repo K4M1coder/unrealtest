@@ -4,7 +4,7 @@ Run: sh Scripts/agent/giants_look.sh -> pictures in Saved/Screenshots, Saved/gia
 VIEWS (side,front,body, or a craft: BOAT,SUBMARINE,HYBRID; CREW=0 leaves it empty)."""
 import math, os, statistics, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

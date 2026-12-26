@@ -9,7 +9,7 @@ for module in KitBash3dUsdTools KitBash3dUsdImporter; do
   [ -f "$rules" ] && continue
   mkdir -p "$plugin/Source/$module" || exit 1
   cat > "$rules" <<EOF || exit 1
-// Added by CodexMCPTest (Scripts/agent/cargo_rules.sh): the module comes compiled, its sources are not given.
+// Added by UnrealMCPTest (Scripts/agent/cargo_rules.sh): the module comes compiled, its sources are not given.
 using UnrealBuildTool;
 
 public class $module : ModuleRules

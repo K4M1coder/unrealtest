@@ -4,7 +4,7 @@ Saved/Logs/*.result.json, ue_log_digest.py on the log. Run: sh Scripts/agent/per
 import os, random
 import unreal
 import sys
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 TOTAL = float(os.environ.get('PERF_SECONDS', '900'))

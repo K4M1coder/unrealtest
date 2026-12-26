@@ -3,7 +3,7 @@ and what it does is written down. The joystick's buttons go the whole way, as ke
 -> Saved/controls_*.json, pictures of the help and of the menu in Saved/Screenshots."""
 import sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 V = unreal.Vector2D

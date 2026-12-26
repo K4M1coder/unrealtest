@@ -65,7 +65,7 @@ surface frontale et sa tenue : la perte de vitesse brutale qu'il supporte.
 - Étant donné un arbre qui tient, quand on le heurte plusieurs fois, alors il tombe.
 
 ## Tests
-Règles pures : `CodexMCPTest.Wood.*`. En jeu : `python Scripts/agent/survey.py wood`, `sh Scripts/agent/deadwood_look.sh` (bois mort, chocs
+Règles pures : `UnrealMCPTest.Wood.*`. En jeu : `python Scripts/agent/survey.py wood`, `sh Scripts/agent/deadwood_look.sh` (bois mort, chocs
 répétés), `sh Scripts/agent/tree_wind.sh` (vent).
 
 ## Hors périmètre

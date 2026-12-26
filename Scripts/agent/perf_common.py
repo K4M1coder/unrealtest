@@ -3,7 +3,7 @@ import json, math, os, time
 import unreal
 
 RADIUS = float(os.environ.get('PERF_RADIUS', '10000000'))
-OUT = 'H:/ue5.8/CodexMCPTest/Saved/%s_%d.json' % (os.environ.get('PERF_NAME', 'run'), RADIUS)
+OUT = unreal.SystemLibrary.get_project_directory() + 'Saved/%s_%d.json' % (os.environ.get('PERF_NAME', 'run'), RADIUS)
 results = {'radius_cm': RADIUS}
 walking = [None]
 hooks = []          # called every frame with dt (autopilot, sampling)

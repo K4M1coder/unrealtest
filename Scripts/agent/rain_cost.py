@@ -2,7 +2,7 @@
 Run: sh Scripts/agent/rain_cost.sh   -> Saved/raincost_10000000.json; threads and card from Saved/Profiling/CSV (one file per state and round)."""
 import sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 # name, weather, falling things drawn

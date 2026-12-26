@@ -2,7 +2,7 @@
 then what the hologram costs, on and off in turn. Run: sh Scripts/agent/cockpit_look.sh -> pictures in Saved/Screenshots, Saved/cockpit_*.json."""
 import sys, time
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 V = unreal.Vector2D

@@ -32,7 +32,7 @@ La luminosité suit l'exposition de l'image, pour rester lisible de jour comme d
 Bouton droit de la souris pour regarder librement, bouton gauche pour presser ce que l'on vise. La touche équivalente enfonce aussi le bouton : la main y va.
 
 ## Domaine et coût
-- `PlanetCockpit` : règles pures (places, visée, enfoncement, échelles, chemin), essais `CodexMCPTest.Craft.Cockpit*`.
+- `PlanetCockpit` : règles pures (places, visée, enfoncement, échelles, chemin), essais `UnrealMCPTest.Craft.Cockpit*`.
 - `UPlanetCockpitView` : pièces et hologramme ; ne travaille que dans la vue du pilote.
 - Relief lu hors du fil principal, 65 × 65 points, relu avant que son bord ne se voie ; grossi 2 ou 5 fois en plaine, et c'est écrit ; budget 0,3 ms de carte graphique, 0,2 ms de processeur. À mesurer.
 

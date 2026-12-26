@@ -3,7 +3,7 @@ overhead (Snell's window).
 SITES=water:warmsea picks the waters. Run: sh Scripts/agent/under_look.sh -> Saved/Screenshots, list in Saved/under_<r>.json."""
 import os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 SITES = (os.environ.get('SITES') or 'water:warmsea,water:shore,water:coldsea').split(',')

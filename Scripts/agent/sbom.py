@@ -40,8 +40,8 @@ def plugins():
     """Project plugins, then every plugin the project file enables, described by its own manifest."""
     engine = {p.stem: p for p in (ENGINE / 'Engine' / 'Plugins').rglob('*.uplugin')}
     local = {p.stem: p for p in (ROOT / 'Plugins').rglob('*.uplugin')}
-    enabled = {p['Name']: p.get('Enabled', False) for p in json.loads(read(ROOT / 'CodexMCPTest.uproject'))['Plugins']}
-    sources = read(ROOT / 'Source/CodexMCPTest/CodexMCPTest.Build.cs')
+    enabled = {p['Name']: p.get('Enabled', False) for p in json.loads(read(ROOT / 'UnrealMCPTest.uproject'))['Plugins']}
+    sources = read(ROOT / 'Source/UnrealMCPTest/UnrealMCPTest.Build.cs')
     scripts = ''.join(read(p) for p in (ROOT / 'Scripts').rglob('*.py'))
     out = []
     for name in sorted(set(enabled) | set(local)):
@@ -62,7 +62,7 @@ def plugins():
 
 
 def modules():
-    text = read(ROOT / 'Source/CodexMCPTest/CodexMCPTest.Build.cs')
+    text = read(ROOT / 'Source/UnrealMCPTest/UnrealMCPTest.Build.cs')
     names = []
     for block in re.findall(r'(?:Public|Private)DependencyModuleNames\.AddRange\(new string\[\] \{(.*?)\}', text, re.S):
         names += re.findall(r'"(\w+)"', block)
@@ -116,9 +116,9 @@ def main():
     groups = [('Moteur, outils et services', tools()), ('Modules liés au module de jeu', modules()),
               ('Plugins', plugins()), ('Contenus', content())]
     components = [c for _, rows in groups for c in rows]
-    root = 'app:CodexMCPTest'
+    root = 'app:UnrealMCPTest'
     bom = {'bomFormat': 'CycloneDX', 'specVersion': '1.5', 'serialNumber': 'urn:uuid:%s' % uuid.uuid5(uuid.NAMESPACE_URL, root),
-           'version': 1, 'metadata': {'component': {'type': 'application', 'bom-ref': root, 'name': 'CodexMCPTest'}},
+           'version': 1, 'metadata': {'component': {'type': 'application', 'bom-ref': root, 'name': 'UnrealMCPTest'}},
            'components': components,
            'dependencies': [{'ref': root, 'dependsOn': [c['bom-ref'] for c in components if c['scope'] == 'required']}]}
     OUT.mkdir(parents=True, exist_ok=True)

@@ -2,7 +2,7 @@
 Filmed from a fixed place at 30 images per second of game time. PARTING_SITES=Grassland:walk,Grassland:car,Forest:walk."""
 import math, os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 SITES = [v.split(':') for v in os.environ.get('PARTING_SITES', 'Grassland:walk,Grassland:car,Forest:walk').split(',')]

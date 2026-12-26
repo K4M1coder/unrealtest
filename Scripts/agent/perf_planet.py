@@ -6,7 +6,7 @@ import unreal
 
 RADIUS = float(os.environ.get('PERF_RADIUS', '10000000'))
 WARMUP, MEASURE = 12.0, 20.0
-OUT = 'H:/ue5.8/CodexMCPTest/Saved/perf_planet_%d.json' % RADIUS
+OUT = unreal.SystemLibrary.get_project_directory() + 'Saved/perf_planet_%d.json' % RADIUS
 results = {'radius_cm': RADIUS}
 samples = []        # (wall seconds, dt) of the window being measured
 last = [None]

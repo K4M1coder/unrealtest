@@ -3,7 +3,7 @@ figures of what the groups do by themselves and of what they cost. BIOMES=Savann
 Run: sh Scripts/agent/herd_look.sh; pictures in Saved/Screenshots, figures in Saved/herd_<r>.json."""
 import math, os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 V3 = unreal.Vector

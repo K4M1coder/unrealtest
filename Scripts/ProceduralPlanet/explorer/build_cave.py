@@ -1,6 +1,6 @@
 """Matériaux des grottes (B12, T197) : M_PlanetCave (roche, mousse, coulures, sable, lichen luisant) et M_CaveMushroom
 (champignons bioluminescents, couleur par instance). Lancer sans éditeur ouvert :
-UnrealEditor-Cmd CodexMCPTest.uproject -run=pythonscript -script=<ce fichier> -AgentMode"""
+UnrealEditor-Cmd UnrealMCPTest.uproject -run=pythonscript -script=<ce fichier> -AgentMode"""
 import unreal
 
 FOLDER = '/Game/ProceduralPlanet/Explorer'

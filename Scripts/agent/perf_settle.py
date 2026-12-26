@@ -2,7 +2,7 @@
 at the start and at the end. Run: sh Scripts/agent/perf_settle.sh [biome] [options] -> Saved/settle_<biome>_<r>.json"""
 import os, statistics, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 BIOME = os.environ.get('BIOME', 'Forest')

@@ -11,6 +11,6 @@ case "$scenario" in
   /*|?:/*) ;;
   *) scenario="$root/$scenario" ;;
 esac
-"/c/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe" "$root/CodexMCPTest.uproject" \
+"/c/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe" "$root/UnrealMCPTest.uproject" \
   /Game/ProceduralPlanet/PlanetExplorer -game -AgentMode -ExitTimeout=900 -NoProgressTimeout=240 -benchmark -fps=60 -unattended -windowed \
   "-PlanetScenario=$scenario" "$@"

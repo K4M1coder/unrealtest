@@ -5,7 +5,7 @@ keeps old shadows for good). STEEP=1: instead of the three heights, a steep
 place in the sun near the site, seen from 2.5, 6 and 20 m. Run: sh Scripts/agent/ground_look.sh -> Saved/Screenshots, list in Saved/ground_<r>.json."""
 import math, os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 SITES = (os.environ.get('SITES') or 'Grassland,Forest,Desert,Rock,Glacier').split(',')

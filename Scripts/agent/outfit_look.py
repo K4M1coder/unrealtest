@@ -3,7 +3,7 @@ cape and notes how far the cloth streams out standing, in the wind and running. 
 pictures in Saved/Screenshots, figures in Saved/outfit_<r>.json. DAYLIGHT=1 puts the sun over the place (pictures only)."""
 import math, os, sys
 import unreal
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

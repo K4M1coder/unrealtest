@@ -3,7 +3,7 @@ at eye level and walks 5 s. Figures in Saved/worlds_<r>.json. ONLY=anique,sertiq
 kinds alone. Run: sh Scripts/agent/worlds_look.sh"""
 import os, sys, time
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

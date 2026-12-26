@@ -91,7 +91,7 @@ Jeu seul (sans l’éditeur), depuis Git Bash à la racine du projet :
 
 ```sh
 export MSYS_NO_PATHCONV=1   # sinon Git Bash réécrit le chemin de la carte
-timeout 600 "/c/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe" "$(pwd -W)/CodexMCPTest.uproject" \
+timeout 600 "/c/Program Files/Epic Games/UE_5.9/Engine/Binaries/Win64/UnrealEditor.exe" "$(pwd -W)/UnrealMCPTest.uproject" \
   /Game/ProceduralPlanet/PlanetExplorer -game -ModelContextProtocolPort=8010 -windowed -ResX=1920 -ResY=1080 -unattended \
   -csvCaptureFrames=2400 -ExecCmds="t.MaxFPS 0,r.VSync 0,r.GPUCsvStatsEnabled 1" -ExitAfterCsvProfiling
 python Scripts/agent/perf.py

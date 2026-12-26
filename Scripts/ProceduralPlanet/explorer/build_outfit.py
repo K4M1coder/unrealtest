@@ -1,6 +1,6 @@
 """Matières des tenues (C13, T070) : M_PlanetGarment (vêtements du personnage reteints) et M_PlanetCloth (accessoires et
 tissus simulés, couleur par sommet). Lancer sans éditeur ouvert :
-UnrealEditor-Cmd CodexMCPTest.uproject -run=pythonscript -script=<ce fichier> -AgentMode
+UnrealEditor-Cmd UnrealMCPTest.uproject -run=pythonscript -script=<ce fichier> -AgentMode
 Effacer d'abord les deux fichiers .uasset : le code les garde charges, et Unreal s'arrete si on vide un materiau garde charge."""
 import unreal
 
@@ -83,7 +83,7 @@ assert unreal.EditorAssetLibrary.save_asset(FOLDER + '/M_PlanetGarment', only_if
 # ---------------------------------------------------------------- accessoires
 # UV0 in cm on the cloth.
 # Water and snow (UPlanetExposure, primitive data 9 and 10; 12 to 15: the vertical of the wearer in the axes of the part). The speckle follows the cloth.
-SNOW = open('h:/ue5.8/CodexMCPTest/Scripts/ProceduralPlanet/explorer/snow.hlsl', encoding='utf-8').read()
+SNOW = open(unreal.SystemLibrary.get_project_directory() + 'Scripts/ProceduralPlanet/explorer/snow.hlsl', encoding='utf-8').read()
 WEAVE = SNOW + r'''
 float2 p = UV * 7.0;
 float thread = 0.5 + 0.5 * sin(p.x * 6.283) * sin(p.y * 6.283);

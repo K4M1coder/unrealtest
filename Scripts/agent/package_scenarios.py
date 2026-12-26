@@ -7,7 +7,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'Saved/Package'
-GAME = OUT / 'Windows/CodexMCPTest'
+GAME = OUT / 'Windows/UnrealMCPTest'
 
 
 def run(name, summary):
@@ -15,7 +15,7 @@ def run(name, summary):
     log = OUT / (name + '.log')
     started = time.time_ns()
     with log.open('wb') as stream:
-        process = subprocess.Popen([str(GAME / 'Binaries/Win64/CodexMCPTest.exe'),
+        process = subprocess.Popen([str(GAME / 'Binaries/Win64/UnrealMCPTest.exe'),
             '-AgentMode', '-benchmark', '-fps=60', '-windowed', '-ExitTimeout=600',
             '-NoProgressTimeout=180', '-DisablePlugins=ExternalGPUStatistics',
             '-PlanetScenario=' + scenario.as_posix()],
@@ -26,7 +26,7 @@ def run(name, summary):
             process.kill()
             process.wait()
             raise
-    proof = GAME / 'Saved/Logs' / f'CodexMCPTest-{process.pid}.result.json'
+    proof = GAME / 'Saved/Logs' / f'UnrealMCPTest-{process.pid}.result.json'
     print(f'== {name} exit {code} PID {process.pid}', file=summary, flush=True)
     if not proof.exists() or proof.stat().st_mtime_ns < started:
         print('Missing fresh result', file=summary)

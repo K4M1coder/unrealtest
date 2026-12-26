@@ -2,7 +2,7 @@
 at the radius of PERF_RADIUS, with the CSV profiler. Run: sh Scripts/agent/perf_unit.sh [radius_cm] -> Saved/unit_<radius>.json"""
 import csv, glob, os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

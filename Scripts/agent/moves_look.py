@@ -4,7 +4,7 @@ heading of the capsule and of the hips at each.
 Run: sh Scripts/agent/moves_look.sh   -> Saved/moves_10000000.json, pictures in Saved/Screenshots."""
 import math, os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 V3, V2 = unreal.Vector, unreal.Vector2D

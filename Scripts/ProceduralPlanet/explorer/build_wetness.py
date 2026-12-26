@@ -12,7 +12,7 @@ MEL = unreal.MaterialEditingLibrary
 TAG = 'PlanetWetness'
 PLACE_SLOT = 8
 
-SNOW = open('h:/ue5.8/CodexMCPTest/Scripts/ProceduralPlanet/explorer/snow.hlsl', encoding='utf-8').read()
+SNOW = open(unreal.SystemLibrary.get_project_directory() + 'Scripts/ProceduralPlanet/explorer/snow.hlsl', encoding='utf-8').read()
 WATER = SNOW + 'float water = Forced >= 0.0 ? saturate(Forced) : saturate(Place + Soak);\n' + '''
 // What the sea wets at its edge (T292): SeaLine holds its height in the world, half the curve of the planet, the reach of the crests, on or off.
 float3 seaAt = LWCToFloat(GetWorldPosition(Parameters));

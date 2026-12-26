@@ -52,4 +52,4 @@ T159, commit `bd2c8c2`) rendaient les animations et les transitions moins bonnes
 sans son accord, jugé en mouvement et non sur images fixes.
 
 ## Critères d’acceptation
-Essais `CodexMCPTest.Swim.*`, un par ligne du tableau, et `ViewDoesNotTurnBody` (la vue ne tourne pas le corps).
+Essais `UnrealMCPTest.Swim.*`, un par ligne du tableau, et `ViewDoesNotTurnBody` (la vue ne tourne pas le corps).

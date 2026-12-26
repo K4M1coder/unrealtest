@@ -2,7 +2,7 @@
 Run: sh Scripts/agent/clouds_look.sh -> pictures in Saved/Screenshots, Saved/clouds_10000000.json."""
 import csv, glob, math, os, statistics, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

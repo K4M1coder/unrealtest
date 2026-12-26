@@ -4,7 +4,7 @@ For each part: metres covered and mean speed, median, p99, worst frames with the
 Run: sh Scripts/agent/perf_tour.sh [-PlanetQuality=0..2]   -> Saved/tour_10000000.json"""
 import os, sys, time
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 V = unreal.Vector2D

@@ -55,7 +55,7 @@ Réglages d'essai : `planet.CloudsMiddle`, `planet.CloudsHigh` (0 à 1, -1 suit 
 - Étant donné des nuages moyens épars, quand on regarde le sol, alors leur ombre s'y voit et avance avec eux, pour moins de 0,3 ms.
 
 ## Essais
-`CodexMCPTest.Sky.CloudStoreys` (étages, couche, carte de toute la face visible) ; images et coût : `sh Scripts/agent/clouds_look.sh` ; montée et ombre : `sh Scripts/agent/sky_climb.sh` (`TOP=300000` jusqu'à l'espace).
+`UnrealMCPTest.Sky.CloudStoreys` (étages, couche, carte de toute la face visible) ; images et coût : `sh Scripts/agent/clouds_look.sh` ; montée et ombre : `sh Scripts/agent/sky_climb.sh` (`TOP=300000` jusqu'à l'espace).
 
 ## Hors périmètre
 Précipitations sous l'étage moyen (les orages sont dans `meteo.md`). Les autres planètes vues comme des globes lointains : nuages peints sur le disque.

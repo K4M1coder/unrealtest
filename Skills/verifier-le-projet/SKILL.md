@@ -1,6 +1,6 @@
 ---
 name: verifier-le-projet
-description: Compiler, tester et verifier le projet CodexMCPTest avec les scripts du depot (build.sh, test.sh, scenario.sh, verify.sh), juger par le code de sortie et le fichier result.json, lire un echec par le digest de journal.
+description: Compiler, tester et verifier le projet UnrealMCPTest avec les scripts du depot (build.sh, test.sh, scenario.sh, verify.sh), juger par le code de sortie et le fichier result.json, lire un echec par le digest de journal.
 ---
 
 # Verifier le projet

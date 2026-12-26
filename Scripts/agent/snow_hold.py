@@ -3,7 +3,7 @@ stay where it is on the bodywork; then the walker strides, eight pictures in a r
 trees and rocks before and after the world is laid again under the player, an animal. PARTS picks some. Run: sh Scripts/agent/snow_hold.sh; pictures in Saved/Screenshots, list in Saved/hold_10000000.json."""
 import math, os, statistics, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

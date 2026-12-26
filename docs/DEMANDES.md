@@ -225,3 +225,8 @@ cela demande une relecture (T139).
 | D209 | 152 | ajout, pour plus tard | Ce système de transitions servira aussi de base aux structures artificielles : maisons, villages, villes, mégapoles | R159 | B7, B10, T322 |
 | D210 | 154 | ajout | Un menu principal, un menu de pause et un menu des options ; les pages des commandes, du monde et des graphismes sont séparées | R160 | E22, T323 |
 | D211 | 153 | question | Ces demandes sont-elles bien dans la liste des tâches ? Réponse : oui, D208 et D209, tâches T318 à T322 | R39 | T318, T322 |
+| D212 | 155 | changement | Le projet s’appelle UnrealMCPTest, plus CodexMCPTest | R161 | F4, T324 |
+| D213 | 155 | demande | Mettre à jour la branche publique comme la dernière fois | R162 | F5, F7, T325 |
+| D214 | 156 | question, ajout | Technologies d’image récentes de NVIDIA, Intel et AMD (agrandissement par IA, génération d’images) ; menu pour choisir la carte graphique, la suivre et régler ces options | R163 | E24, T327, T328, T329 |
+| D215 | 157 | ajout | Menus et pages d’options cohérents, avec un cadre et un bandeau qui rendent la navigation claire ; tous les réglages présents et pris en compte ; redémarrage annoncé, proposé et fait si accepté | R164 | E23, T326 |
+| D216 | 158 | ajout | Gérer aussi plusieurs écrans | R165 | E25, T326, T330 |

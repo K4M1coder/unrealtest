@@ -3,7 +3,7 @@ then falls back to the ground braking with the thrusters and walks. Run: DAYLIGH
 pictures in Saved/Screenshots, figures in Saved/eva_<r>.json."""
 import math, os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 V = unreal.Vector2D

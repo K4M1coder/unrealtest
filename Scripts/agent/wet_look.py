@@ -3,7 +3,7 @@ walker coming out of a lake, with the line of the water. Run: DAYLIGHT=1 sh Scri
 figures in Saved/wet_<r>.json."""
 import math, os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

@@ -11,9 +11,9 @@ engine="/c/Program Files/Epic Games/UE_5.9/Engine/Build/BatchFiles"
 log="$root/Intermediate/agent_package.log"
 if [ "${1:-}" != "--test-only" ]; then
   # The packaged build groups source files: name clashes only show up there.
-  "$engine/Build.bat" CodexMCPTestEditor Win64 Development -Project="$root/CodexMCPTest.uproject" \
+  "$engine/Build.bat" UnrealMCPTestEditor Win64 Development -Project="$root/UnrealMCPTest.uproject" \
     -WaitMutex -DisableAdaptiveUnity > "$log" 2>&1 || { grep -E "error" "$log" | head -20; exit 1; }
-  "$engine/RunUAT.bat" BuildCookRun -project="$root/CodexMCPTest.uproject" -noP4 -platform=Win64 \
+  "$engine/RunUAT.bat" BuildCookRun -project="$root/UnrealMCPTest.uproject" -noP4 -platform=Win64 \
     -clientconfig=Development -build -cook -stage -pak -archive -archivedirectory="$root/Saved/Package" \
     -unattended -utf8output >> "$log" 2>&1
   code=$?

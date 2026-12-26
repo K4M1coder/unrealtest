@@ -3,7 +3,7 @@ of drops asked for and the streak each draws. The sun is held still. ONLY=stand,
 Run: sh Scripts/agent/rain_look.sh; pictures in Saved/Screenshots, figures in Saved/rain_<r>.json."""
 import os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 V2, V3 = unreal.Vector2D, unreal.Vector

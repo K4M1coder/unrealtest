@@ -3,7 +3,7 @@ floating over or buried in the ground (their base against the ground of the plan
 pictures. Run: sh Scripts/agent/defects.sh; result Saved/defects_<radius>.json, pictures in Saved/Screenshots."""
 import os, sys
 import unreal
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 PER_COMPONENT = 25

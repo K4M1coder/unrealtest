@@ -3,7 +3,7 @@ drops the player onto it to check that it carries them. Run: sh Scripts/agent/si
 Saved/Screenshots, figures in Saved/sites_<r>.json. DAYLIGHT=1 puts the sun over the site (pictures only)."""
 import os, sys
 import unreal
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 # Camera (x along the site, y across, height) and what it looks at, cm; where the player stands, cm.

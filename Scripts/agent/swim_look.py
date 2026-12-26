@@ -2,7 +2,7 @@
 movement mode. FILM=12 EVERY=0.09: a whole stroke. UNDER=1: seen from below the surface. Run: sh Scripts/agent/swim_look.sh; pictures in Saved/Screenshots, numbers in Saved/swim_<r>.json."""
 import os, sys
 import unreal
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 SITE = os.environ.get('SITE', 'water:warmsea')

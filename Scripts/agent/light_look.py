@@ -3,7 +3,7 @@ sun and against it. SITES=Forest,Snow picks the places, VARIANT='command;command
 Run: sh Scripts/agent/light_look.sh -> pictures, shares of black and burnt pixels in Saved/light_shares.json."""
 import os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 SITES = (os.environ.get('SITES') or 'Grassland,Forest,TropicalForest,MountainForest,Desert,Rock,Snow,Beach').split(',')

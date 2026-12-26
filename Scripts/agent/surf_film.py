@@ -2,7 +2,7 @@
 WORLD=anique films the ocean world instead of home, VIEWS=1 the second height alone. Run: sh Scripts/agent/surf_film.sh -> Saved/Screenshots."""
 import math, os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

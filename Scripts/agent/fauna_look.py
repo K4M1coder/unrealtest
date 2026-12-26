@@ -4,7 +4,7 @@ Saved/Screenshots, list in Saved/fauna_<r>.json. FILM=4 takes that many pictures
 second: it must go nose first. AWAY=12 stands back that many metres, to see the whole group. DAYLIGHT=1 puts the sun over the site (pictures only)."""
 import os, sys
 import unreal
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 BIOMES = os.environ.get('BIOMES', 'Grassland,Savanna,Forest,Beach,Desert,Marsh,water:warmsea').split(',')

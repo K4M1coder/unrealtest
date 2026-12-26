@@ -2,7 +2,7 @@
 Run: sh Scripts/agent/perf_tune.sh [biome]   Settings: TUNE='name=value;name=value|...' (groups apart by |)."""
 import os, statistics, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 BIOME = os.environ.get('BIOME', 'Forest')

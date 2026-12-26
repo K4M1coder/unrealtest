@@ -2,7 +2,7 @@
 sh Scripts/agent/damage_look.sh; pictures in Saved/Screenshots, counts in Saved/damage_<r>.json."""
 import os, sys
 import unreal
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 # 'spawn': the landing site, where the cars are parked (they only exist near it).

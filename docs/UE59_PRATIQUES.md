@@ -15,10 +15,10 @@ les fils dans le journal). Pour finir exprès : `-Seconds=<N>` ou `-ExecCmds="..
 
 | But | Commande |
 |---|---|
-| Essais automatiques | `UnrealEditor-Cmd.exe <P> -AgentMode -nullrhi -NoProgressTimeout=600 -ExecCmds="Automation RunTests CodexMCPTest; Quit" -TestExit="Automation Test Queue Empty" -ExitTimeout=1800` |
+| Essais automatiques | `UnrealEditor-Cmd.exe <P> -AgentMode -nullrhi -NoProgressTimeout=600 -ExecCmds="Automation RunTests UnrealMCPTest; Quit" -TestExit="Automation Test Queue Empty" -ExitTimeout=1800` |
 | Jeu (scénario, mesure) | `UnrealEditor.exe <P> /Game/ProceduralPlanet/PlanetExplorer -game -AgentMode -ResX=1920 -ResY=1080 -ExitTimeout=600 -NoProgressTimeout=120` |
 | Script Python sans éditeur ouvert | `UnrealEditor-Cmd.exe <P> -AgentMode -ExitTimeout=480 -NoProgressTimeout=180 -run=pythonscript -script=<f.py>` |
-| Version empaquetée | `<Archive>\Windows\CodexMCPTest.exe -AgentMode -ExitTimeout=600 -NoProgressTimeout=180` (Development) |
+| Version empaquetée | `<Archive>\Windows\UnrealMCPTest.exe -AgentMode -ExitTimeout=600 -NoProgressTimeout=180` (Development) |
 
 ### Fenêtre réelle et résultats de scénario
 
@@ -38,7 +38,7 @@ une séquence incomplète. Les images et la cohérence physique restent à exami
 1. Le **code de sortie** fait foi : 0 ok, 1 erreur, 3 plantage, 124 délai, 125 sans progrès, 126 blocage, 130 tué.
 2. `Saved/Logs/<exe>-<pid>.result.json` : `reason`, comptes d'erreurs par catégorie, premières erreurs distinctes,
    `suppressed_dialogs`, `fatal_message`.
-3. `python <E>/Engine/Extras/AgentTools/ue_log_digest.py Saved/Logs/CodexMCPTest.log --baseline <journal d'un bon lancement>` :
+3. `python <E>/Engine/Extras/AgentTools/ue_log_digest.py Saved/Logs/UnrealMCPTest.log --baseline <journal d'un bon lancement>` :
    seulement ce qui a changé, en quelques lignes. **Ne plus faire de `grep` dans des journaux de 100 000 lignes.**
 4. Plantage : `python <E>/Engine/Extras/AgentTools/ue_crash_triage.py <dossier du projet>` (regroupe par signature).
 5. Trace Insights : `ue_trace_top.py` (portées CPU les plus coûteuses, en texte).
@@ -71,8 +71,8 @@ Un succès = sortie 0 **et** `reason: ok` **et** aucune erreur absente du journa
 | Changement | Vérification la plus courte |
 |---|---|
 | un `.cpp` seul, éditeur ouvert | Live Coding (MCP) |
-| un `.cpp`, éditeur fermé | `RunUBT.bat CodexMCPTestEditor Win64 Development -Project=<P> -SingleFile=<cpp>` |
-| un module | `... -Module=CodexMCPTest -NoLink` |
+| un `.cpp`, éditeur fermé | `RunUBT.bat UnrealMCPTestEditor Win64 Development -Project=<P> -SingleFile=<cpp>` |
+| un module | `... -Module=UnrealMCPTest -NoLink` |
 | en-tête réfléchi, `.Build.cs`, `.uproject` | compilation complète (`build.sh`), éditeur fermé |
 
 Avant de dire « corrigé » pour un changement de plugin ou de module : compiler aussi la cible jeu.

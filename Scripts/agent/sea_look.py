@@ -3,7 +3,7 @@ PLACES=Beach,Marsh HEIGHTS=30,150 (m) SUN=-30: other places and heights, a stead
 Run: sh Scripts/agent/sea_look.sh -> pictures in Saved/Screenshots, median frame of each view in Saved/sea_<radius>.json."""
 import os, statistics, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

@@ -3,7 +3,7 @@ the eye told from the body it follows, in cm and as a share of its distance, and
 Run: sh Scripts/agent/view_look.sh -> Saved/view_<r>.json"""
 import math, os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 V = unreal.Vector2D

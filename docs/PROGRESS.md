@@ -2,7 +2,7 @@
 
 ## Reprendre ici
 
-État au 2026-12-26 : Unreal **5.9**, branche `agent/claude/T183-ue59`, rien n'est poussé (le dépôt distant est public : ne pas pousser).
+État au 2026-12-26 : Unreal **5.9**, branche `agent/claude/T183-ue59`, la branche de travail n'est jamais poussée. Le projet s'appelle `UnrealMCPTest` (T324) ; le dossier du disque garde son ancien nom. La branche publique reçoit une copie filtrée, sur demande du titulaire seulement (`docs/procedures/publication.md`).
 L0 à L4 atteints (L4 : 108 sur 108 le 25 au soir). **Lot en cours : L5** (finition, 109 critères à 3), puis L6 (mondes déclinés). T307 (forêts plus fluides) faite. Priorités du titulaire faites : nuages (T313), bord de plage (T314), mer du large et vagues géantes (T315), tsunamis et raz de marée (T316), voir `docs/specs/mer-du-large.md`. Engins vides et voitures portés par l'eau, emportés par la crue (`docs/preuves/T316.md`) ; reste à juger à l'oreille le grondement. Suite : E2 (encore 0,3 à 0,9 ms à gagner), déplacements à pied faits (T309 ; escalade par prises T310), véhicules et nage revus (T311). Sillages faits (T312). T317 (neige stable partout, roues comprises) faite. Transitions sans couture : mesure (T318), sol et mer en fondu continu (T319, un peu plus rapide qu’avant) faites ; menus principal, pause et options (T323) faits. Suite : plantes (T320, film `plants_film.sh`), préparation d’avance (T321), puis C9 et critères F.
 
 ### Relais du 24 décembre
@@ -84,6 +84,12 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 - (Réglé le 19/12 : voiture de sport validée par le titulaire, T180 close ; TerrainDesigner déclaré 5.9.)
 - L'approbation de l'assistant du panneau n'est plus nécessaire au protocole courant (R96).
 - Les tâches « à juger » de détail (eau, neige, nage, véhicules) sont différées jusqu'au passage de lot.
+
+### 2026-12-26 — Le projet s'appelle UnrealMCPTest (T324)
+
+- Fichier, module, exécutable et scripts renommés ; redirection dans `DefaultEngine.ini` à garder (`docs/preuves/T324.md`). Compilation complète, 219 essais, menus vus en jeu, paquet Windows et ses deux scénarios réussis.
+- Publication outillée (T325) : `Scripts/agent/publish.py` rejoue les commits sans les contenus sous licence et n'envoie rien ; `docs/procedures/publication.md`.
+- Demandes inscrites : menus cohérents avec redémarrage proposé (T326), XeSS puis DLSS et FSR (T327, T329), choix et suivi de la carte graphique (T328), plusieurs écrans (T330). **Ordre : T325, T326, puis T320.** L'extension XeSS attend l'accord du titulaire pour être téléchargée.
 
 ### 2026-12-26 — Neige : contrôle partout (T317)
 

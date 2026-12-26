@@ -2,7 +2,7 @@
 Run: UnrealEditor-Cmd.exe <project> -run=pythonscript -script=<this> -unattended -nosplash -nullrhi -> Saved/tree_audit.json"""
 import json, os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/ProceduralPlanet/explorer')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/ProceduralPlanet/explorer')
 
 unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level('/Game/ProceduralPlanet/PlanetExplorer')
 planet = [a for a in unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors() if isinstance(a, unreal.ProceduralPlanet)][0]

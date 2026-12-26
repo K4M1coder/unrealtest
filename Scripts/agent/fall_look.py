@@ -2,7 +2,7 @@
 camera behind it. Run: DAYLIGHT=1 sh Scripts/agent/fall_look.sh; pictures in Saved/Screenshots, figures in Saved/fall_<r>.json."""
 import os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

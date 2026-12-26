@@ -27,7 +27,7 @@ Le joueur lit d'un coup d'œil ce qui compte à cet instant, et rien d'autre. L'
 - Étant donné un joueur au clavier, quand il appuie sur un bouton de la manette, alors l'aide et l'action montrent les boutons.
 
 ## Tests
-Automatiques : `CodexMCPTest.Hud.Figures`, `CodexMCPTest.Hud.Fade` et les essais d'actions. En jeu : `sh Scripts/agent/ui_look.sh` (menu, à
+Automatiques : `UnrealMCPTest.Hud.Figures`, `UnrealMCPTest.Hud.Fade` et les essais d'actions. En jeu : `sh Scripts/agent/ui_look.sh` (menu, à
 pied, course, hélicoptère, voiture, nage, plongée, orbite, rentrée) et `sh Scripts/agent/ui_pad.sh` (manette, puis clavier).
 
 ## Hors périmètre

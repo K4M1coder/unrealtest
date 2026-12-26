@@ -3,7 +3,7 @@ BIOMES=Savanna,Beach.
 Ways: all; still (drawn, not computed); unseen (computed, not drawn); flat (no shadows); none."""
 import os, sys, time
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

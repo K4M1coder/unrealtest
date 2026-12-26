@@ -14,6 +14,6 @@
     "espace": {"files": ["PlanetSystem", "PlanetGalaxy", "PlanetUniverse", "build_globe"], "feeds": ["ciel", "interface", "vehicules"], "checks": ["space_look.sh", "worlds_look.sh"]},
     "interface": {"files": ["PlanetHud", "PlanetReadout", "PlanetMenu", "PlanetQuality", "PlanetScript", "PlanetMap"], "feeds": [], "checks": ["ui_look.sh", "menu_look.sh"]},
     "lumiere": {"files": ["Config/DefaultEngine.ini", "PlanetSky"], "feeds": [], "checks": ["light_look.sh", "night_look.sh", "cave_look.sh"]},
-    "carte": {"files": ["build_map", "build_assets", "PlanetExplorer", "CodexMCPTest.", "Config/", "import_mixamo", "import_cliff_height", "height_from_normals", "sheet_noise"], "feeds": ["maillage"], "checks": ["perf_tour.sh"]}
+    "carte": {"files": ["build_map", "build_assets", "PlanetExplorer", "UnrealMCPTest.", "Config/", "import_mixamo", "import_cliff_height", "height_from_normals", "sheet_noise"], "feeds": ["maillage"], "checks": ["perf_tour.sh"]}
   }
 }

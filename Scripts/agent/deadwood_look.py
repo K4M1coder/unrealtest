@@ -2,7 +2,7 @@
 Run: sh Scripts/agent/deadwood_look.sh -> Saved/deadwood_10000000.json, a picture before and after each in Saved/Screenshots."""
 import os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

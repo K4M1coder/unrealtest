@@ -2,7 +2,7 @@
 Run: sh Scripts/agent/cabins_look.sh; pictures in Saved/Screenshots, in the order of Saved/cabins_<r>.json."""
 import os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 V2 = unreal.Vector2D

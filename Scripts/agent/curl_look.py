@@ -2,7 +2,7 @@
 Run: sh Scripts/agent/curl_look.sh -> Saved/Screenshots and Saved/curl_<radius>.json. VIEWS picks among edge, wade, high, close, cost."""
 import math, os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

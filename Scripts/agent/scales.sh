@@ -4,7 +4,7 @@ set -eu
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 for n in 1 2; do
-  sh Scripts/agent/test.sh CodexMCPTest.Scales | tail -1
+  sh Scripts/agent/test.sh UnrealMCPTest.Scales | tail -1
   cp Saved/scales.json "Saved/scales_$n.json"
 done
 python - <<'PY'

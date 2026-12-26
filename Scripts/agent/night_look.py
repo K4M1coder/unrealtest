@@ -3,7 +3,7 @@ SITE=Savanna ELEVATIONS=20,5,0,-4,-8,-14,-30 (degrees) SWEEP="command,command": 
 Run: sh Scripts/agent/night_look.sh -> pictures in Saved/Screenshots: towards the sun, then away from it."""
 import os, statistics, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 YAW = 40.0

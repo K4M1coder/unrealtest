@@ -2,7 +2,7 @@
 Results in Saved/wood_<r>.json, one picture after each contact. WOOD_ONLY=plane_skim,car keeps some runs."""
 import os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 ONLY = [v for v in os.environ.get('WOOD_ONLY', '').split(',') if v]

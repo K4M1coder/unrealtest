@@ -3,7 +3,7 @@ Run: sh Scripts/agent/teleport_cost.sh   -> Saved/teleport_10000000.json, and th
 import sys
 import time
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

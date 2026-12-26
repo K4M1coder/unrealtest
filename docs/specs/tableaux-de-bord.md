@@ -36,7 +36,7 @@ Depuis la place du conducteur de chaque engin (touche V), on voit l'intérieur, 
 - Étant donné un engin arrêté, alors les aiguilles sont à zéro ou au ralenti.
 
 ## Essais
-`CodexMCPTest.Craft.DashPlaces`, `CodexMCPTest.Craft.DashNeedles`, `CodexMCPTest.Rider.*` ; images : `sh Scripts/agent/cabins_look.sh`.
+`UnrealMCPTest.Craft.DashPlaces`, `UnrealMCPTest.Craft.DashNeedles`, `UnrealMCPTest.Rider.*` ; images : `sh Scripts/agent/cabins_look.sh`.
 
 ## Hors périmètre
 Boutons à presser hors du vaisseau ; pannes ; radio.

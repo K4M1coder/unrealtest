@@ -3,7 +3,7 @@ the camera and of the plane in the planet's own frame: a smooth path there is a 
 Run: sh Scripts/agent/flight_film.sh, then python Scripts/agent/flight_film_read.py"""
 import os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 FRAMES = int(os.environ.get('FILM', '900'))

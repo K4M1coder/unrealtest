@@ -3,7 +3,7 @@ eye, the flow of the simulation pointing to the top of the picture. river_look.s
 Run: sh Scripts/agent/river_look.sh -> Saved/river_10000000.json, pictures in Saved/Screenshots."""
 import math, os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 FRAMES = 12

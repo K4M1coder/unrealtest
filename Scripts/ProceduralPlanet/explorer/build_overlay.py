@@ -5,7 +5,7 @@ import unreal
 FOLDER = '/Game/ProceduralPlanet/Explorer'
 MEL = unreal.MaterialEditingLibrary
 
-SNOW = open('h:/ue5.8/CodexMCPTest/Scripts/ProceduralPlanet/explorer/snow.hlsl', encoding='utf-8').read()
+SNOW = open(unreal.SystemLibrary.get_project_directory() + 'Scripts/ProceduralPlanet/explorer/snow.hlsl', encoding='utf-8').read()
 
 CODE = SNOW + """
 // Everything is read on the body at rest, in the frame of its owner: the snow moves with an arm, a door or a hull that heels, it never slides

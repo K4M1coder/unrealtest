@@ -3,7 +3,7 @@ Frame of a held thing: X along it towards the thumb, Z away from the wrist, the 
 Run: UnrealEditor-Cmd -run=pythonscript -script=.../build_gear.py -AllowCommandletRendering"""
 import math, random, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/ProceduralPlanet/explorer')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/ProceduralPlanet/explorer')
 import craft_kit as K
 from craft_kit import Builder, DARK, METAL, SEAT, GLASS, RED, WHITE, ORANGE
 

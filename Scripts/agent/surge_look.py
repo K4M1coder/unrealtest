@@ -4,7 +4,7 @@ Run: sh Scripts/agent/surge_look.sh -> pictures in Saved/Screenshots, Saved/surg
 FLEET=1 (the cars and an empty boat stand on the beach, the camera stays on them)."""
 import math, os, statistics, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

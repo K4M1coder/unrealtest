@@ -4,7 +4,7 @@ import ctypes
 import os
 import sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 STATES = ['r.VSync 0', 'r.VSync 1', 'r.VSync 0', 'r.GTSyncType 0', 'r.GTSyncType 1', 'r.ScreenPercentage 30', 'r.SetRes 1920x1080wf', 'r.SetRes 1920x1080f', 'r.SetRes 1280x720w', 'r.VSync 1', 'r.VSync 0']

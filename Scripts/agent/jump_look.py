@@ -2,7 +2,7 @@
 after a jump to the desert and back, then the river of another planet. Run: sh Scripts/agent/jump_look.sh"""
 import sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

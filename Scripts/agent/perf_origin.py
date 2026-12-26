@@ -3,7 +3,7 @@ the player stands 20 s, then walks 60 s: the position (world and over the ground
 planet (count, longest in ms). Run: sh Scripts/agent/perf_origin.sh [radius_cm]"""
 import math, os, sys
 import unreal
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

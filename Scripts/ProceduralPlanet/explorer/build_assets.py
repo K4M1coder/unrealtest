@@ -228,7 +228,7 @@ def swim_pose_blueprint():
     if EAL.does_asset_exist(path):
         return
     blueprint = EAL.duplicate_asset('/Game/Characters/UEFN_Mannequin/Rigs/ABP_UEFN_Mannequin_PostProcess', path)
-    unreal.BlueprintEditorLibrary.reparent_blueprint(blueprint, unreal.load_class(None, '/Script/CodexMCPTest.PlanetSwimPose'))
+    unreal.BlueprintEditorLibrary.reparent_blueprint(blueprint, unreal.load_class(None, '/Script/UnrealMCPTest.PlanetSwimPose'))
     unreal.BlueprintEditorLibrary.compile_blueprint(blueprint)
     EAL.save_loaded_asset(blueprint)
     print('ABP_PlanetSwimPose ready')

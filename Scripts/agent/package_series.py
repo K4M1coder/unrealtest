@@ -25,7 +25,7 @@ def main(count, *extra):
         arm = list(extra) if index % 2 else []
         log = OUT / f'series-{start}.log'
         with log.open('wb') as stream:
-            process = subprocess.Popen([str(GAME / 'Binaries/Win64/CodexMCPTest.exe'), '-AgentMode', '-benchmark',
+            process = subprocess.Popen([str(GAME / 'Binaries/Win64/UnrealMCPTest.exe'), '-AgentMode', '-benchmark',
                 '-fps=60', '-windowed', '-ExitTimeout=120', '-NoProgressTimeout=60',
                 '-DisablePlugins=ExternalGPUStatistics',
                 '-PlanetScenario=' + (ROOT / 'Scripts/scenarios/gait.json').as_posix(), *arm],
@@ -35,7 +35,7 @@ def main(count, *extra):
             except subprocess.TimeoutExpired:
                 process.kill()
                 code = process.wait()
-        proof = GAME / 'Saved/Logs' / f'CodexMCPTest-{process.pid}.result.json'
+        proof = GAME / 'Saved/Logs' / f'UnrealMCPTest-{process.pid}.result.json'
         result = json.loads(proof.read_bytes()) if proof.exists() else {}
         text = log.read_text(encoding='utf-8', errors='replace')
         hung = 'DEVICE_HUNG' in text or 'DEVICE_REMOVED' in text

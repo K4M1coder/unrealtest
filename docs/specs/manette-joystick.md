@@ -67,7 +67,7 @@ Boutons du premier appareil, qui est toujours le stick principal : 1 pleine puis
 
 ## Vérification
 
-- Lois sans appareil : essais `CodexMCPTest.Keys.PadPresets`, `Keys.Sticks` et `Keys.Help`.
+- Lois sans appareil : essais `UnrealMCPTest.Keys.PadPresets`, `Keys.Sticks` et `Keys.Help`.
 - En jeu : `sh Scripts/agent/controls_look.sh` fait bouger une manette et un joystick simulés, relève la réaction des engins et photographie l'aide et le menu.
 - À la main : la sensation avec une vraie manette ou un vrai joystick ne peut être jugée que par le titulaire.
 

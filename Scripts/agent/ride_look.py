@@ -3,7 +3,7 @@ looks from the seat, gets out (a picture half way). The sun is put over the plac
 Run: sh Scripts/agent/ride_look.sh; pictures in Saved/Screenshots, figures in Saved/ride_<r>.json."""
 import math, os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 KINDS = ['BOAT', 'PLANE', 'HYBRID', 'BICYCLE', 'MOTORBIKE', 'CAR', 'HELICOPTER', 'SUBMARINE', 'ROADSTER', 'OFFROAD']

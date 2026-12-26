@@ -2,7 +2,7 @@
 B6 sea floors). Run: sh Scripts/agent/biome_look.sh; pictures in Saved/Screenshots, list in Saved/biomes_<r>.json."""
 import os, sys
 import unreal
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 BIOMES = os.environ.get('BIOMES', 'Desert,Rock,Forest,MountainForest,TropicalForest,Savanna,Glacier,Volcanic,Underwater').split(',')

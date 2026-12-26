@@ -5160,6 +5160,116 @@
    "note": "",
    "updated": "2026-12-26",
    "rev": "e55a740bbed4c1c02421e3e3f7c28ef91988eb9c"
+  },
+  {
+   "id": "T324",
+   "milestone": "M2",
+   "title": "Le projet et son module s'appellent UnrealMCPTest, avec redirection des ressources enregistrees sous l'ancien nom",
+   "status": "doing",
+   "agent": "claude",
+   "criteria": [
+    "F4"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "T325",
+   "milestone": "M2",
+   "title": "Mise a jour de la branche publique par la copie filtree, script et procedure",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F5",
+    "F7"
+   ],
+   "depends": [
+    "T324"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "T326",
+   "milestone": "M2",
+   "title": "Menus dans un cadre commun : bandeau d'onglets, aide, tous les reglages, redemarrage annonce et relance du jeu si accepte",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E23",
+    "E22"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "T327",
+   "milestone": "M2",
+   "title": "XeSS dans Unreal 5.9 : agrandissement, generation d'images, latence reduite, mesures et image comparees a TSR (telechargement a accorder)",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E24"
+   ],
+   "depends": [
+    "T326"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "T328",
+   "milestone": "M2",
+   "title": "Choix de la carte graphique au redemarrage et suivi dans le jeu : temps carte et processeur, memoire video",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E24"
+   ],
+   "depends": [
+    "T326"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "T329",
+   "milestone": "M2",
+   "title": "DLSS et FSR quand leurs extensions couvrent Unreal 5.9 ; proposes seulement sur les cartes capables",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E24"
+   ],
+   "depends": [
+    "T327"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-26"
+  },
+  {
+   "id": "T330",
+   "milestone": "M2",
+   "title": "Image etendue sur plusieurs ecrans : fenetre sans bord sur le bureau, champ de vision, menus et HUD au centre",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "E25"
+   ],
+   "depends": [
+    "T326"
+   ],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-26"
   }
  ],
  "criteria": [
@@ -5966,6 +6076,24 @@
    "text": "Menu principal, menu de pause et menu des options séparés ; dans les options, une page pour les commandes, une pour le monde, une pour les graphismes ; à la souris, au clavier et à la manette",
    "score": 2,
    "proof": "docs/preuves/T323.md ; clic, plein écran et manette réelle à essayer"
+  },
+  {
+   "id": "E23",
+   "text": "Tous les menus partagent un cadre, un bandeau d’onglets et une ligne d’aide ; chaque réglage du jeu y figure et s’applique ; ceux qui demandent un redémarrage le disent et relancent le jeu si le joueur accepte",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "E24",
+   "text": "Agrandissement par IA, génération d’images et latence réduite selon la carte (XeSS, puis DLSS et FSR), choix de la carte graphique et suivi de sa charge dans le jeu ; seul ce que la machine sait faire est proposé",
+   "score": 0,
+   "proof": ""
+  },
+  {
+   "id": "E25",
+   "text": "Plusieurs écrans : choix de l’écran du jeu, image étendue sur plusieurs écrans avec un champ de vision juste, menus et informations gardés sur l’écran central",
+   "score": 0,
+   "proof": ""
   }
  ],
  "history": [

@@ -2,7 +2,7 @@
 trees, the count of far trees and the frame times. Run: sh Scripts/agent/far_look.sh; pictures in Saved/Screenshots."""
 import os, sys
 import unreal
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 VIEWS = [(200.0, -2.0), (30000.0, -10.0), (100000.0, -18.0), (170000.0, -25.0)]   # cm above the ground, pitch

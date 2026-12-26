@@ -2,7 +2,7 @@
 Saved/Screenshots, list and frame times in Saved/paint_<r>.json. Run: sh Scripts/agent/paint_look.sh"""
 import sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 

@@ -54,7 +54,7 @@ Lois pures : `PlanetHandling::Vtol`, `Thrust`, `Spin`, `MouseStick` ; essais `Ha
 - **Limite** : 300 m, écrite à l'écran ; au-delà il remonte.
 - Gerbe au passage selon la vitesse, bulles aux tuyères, flammes raccourcies, phares allumés d'eux-mêmes sous l'eau et éteints dehors s'ils ne l'étaient pas.
 - Quitté sous l'eau, il y reste, comme le sous-marin ; quitté en surface, il flotte.
-- Essai `CodexMCPTest.Handling.Water` ; film et mesures : `sh Scripts/agent/ship_sea_look.sh`.
+- Essai `UnrealMCPTest.Handling.Water` ; film et mesures : `sh Scripts/agent/ship_sea_look.sh`.
 
 ## Monter et descendre (R145, T060)
 

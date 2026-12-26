@@ -3,7 +3,7 @@ the film is then a jump between two finenesses, none is movement. Three flights:
 Run: sh Scripts/agent/seams_film.sh, then python Scripts/agent/seams_read.py"""
 import json, math, os, sys
 import unreal
-sys.path.insert(0, 'H:/ue5.8/CodexMCPTest/Scripts/agent')
+sys.path.insert(0, unreal.SystemLibrary.get_project_directory() + 'Scripts/agent')
 import perf_common as C
 
 # name, height of the camera (m), how far back the eye starts (m, along the ground and up), speed (m/s), frames
