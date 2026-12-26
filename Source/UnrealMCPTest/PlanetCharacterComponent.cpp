@@ -10,6 +10,7 @@
 #include "PlanetView.h"
 #include "PlanetAmbience.h"
 #include "PlanetMotes.h"
+#include "PlanetSettings.h"
 #include "PlanetFalling.h"
 #include "PlanetSitesView.h"
 #include "PlanetCurl.h"
@@ -167,13 +168,23 @@ static FAutoConsoleCommandWithWorldAndArgs PlanetMenuPlay(TEXT("planet.MenuPlay"
 	}));
 
 static FAutoConsoleCommandWithWorldAndArgs PlanetMenuPage(TEXT("planet.MenuPage"),
-	TEXT("Shows a page of the menu: main, pause, options, controls, world, picture."),
+	TEXT("Shows a page of the menu: main, pause, world, picture (or options), display, sound, controls, keys."),
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 	{
 		const APlayerController* PC = World ? World->GetFirstPlayerController() : nullptr;
 		const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
 		UPlanetCharacterComponent* Character = Pawn ? Pawn->FindComponentByClass<UPlanetCharacterComponent>() : nullptr;
 		if (Character) Character->ShowMenu(FPlanetMenu::PageNamed(Args.Num() ? Args[0] : TEXT("pause")));
+	}));
+
+static FAutoConsoleCommand PlanetSetting(TEXT("planet.Setting"), TEXT("Chooses a setting of the menu by its key and its value, and says what it is now: planet.Setting Volume 50"),
+	FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
+	{
+		const PlanetSettings::FSetting* Found = Args.Num() ? PlanetSettings::Find(*Args[0]) : nullptr;
+		if (!Found) return;
+		// The value may hold spaces: the name of a card.
+		if (Args.Num() > 1) PlanetSettings::Choose(*Found, FString::Join(TArrayView<const FString>(Args).RightChop(1), TEXT(" ")));
+		UE_LOG(LogTemp, Display, TEXT("Planet setting %s = %s"), Found->Key, *Found->Get());
 	}));
 
 static FAutoConsoleCommand PlanetPressKey(TEXT("planet.PressKey"), TEXT("Presses a key on the page of the menu, as a player would: Down, Enter, Gamepad_DPad_Down..."),
@@ -1490,10 +1501,13 @@ void UPlanetCharacterComponent::AdaptInputToKeyboard(APlayerController* PC)
 				const bool bMouse = Mapping.Key == EKeys::Mouse2D || Mapping.Key == EKeys::MouseX || Mapping.Key == EKeys::MouseY;
 				const bool bPad = Mapping.Key == EKeys::Gamepad_Right2D || Mapping.Key == EKeys::Gamepad_RightX || Mapping.Key == EKeys::Gamepad_RightY;
 				const float Scale = PlanetKeys::LookScale(bPad);
-				if ((bMouse || bPad) && Scale != 1.f)
+				const bool bTurned = PlanetKeys::LookInverted(bPad);
+				if ((bMouse || bPad) && (Scale != 1.f || bTurned))
 				{
 					UInputModifierScalar* Scalar = NewObject<UInputModifierScalar>(Local);
-					Scalar->Scalar = FVector(Scale);
+					// Up and down are the second number of a pair, and the only one of a single axis.
+					const bool bUp = Mapping.Key == EKeys::MouseY || Mapping.Key == EKeys::Gamepad_RightY;
+					Scalar->Scalar = FVector(bUp && bTurned ? -Scale : Scale, bTurned ? -Scale : Scale, Scale);
 					Mapping.Modifiers.Add(Scalar);
 				}
 			}
@@ -1673,14 +1687,11 @@ void UPlanetCharacterComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	{
 		bMenuConsidered = true;
 		PlanetSticks::Start();
-		int32 Layout = 0;
-		GConfig->GetInt(TEXT("Planet"), TEXT("Keyboard"), Layout, GGameUserSettingsIni);
-		PlanetKeys::Force(FApp::IsUnattended() ? 0 : Layout);
+		PlanetKeys::Force(0);
 		// The player's keys and look sensitivities; scripted runs keep the defaults they were written for.
 		if (!FApp::IsUnattended()) FPlanetMenu::LoadSettings();
 		int32 Quality = int32(PlanetQuality::Current());
-		FParse::Value(FCommandLine::Get(), TEXT("PlanetQuality="), Quality);
-		PlanetQuality::Apply(PlanetQuality::Clamped(Quality));
+		if (FParse::Value(FCommandLine::Get(), TEXT("PlanetQuality="), Quality) || FApp::IsUnattended()) PlanetQuality::Apply(PlanetQuality::Clamped(Quality));
 		if (FPlanetMenu::ShouldShow(FCommandLine::Get(), GetWorld()->URL.GetOption(TEXT("Seed="), nullptr), FApp::IsUnattended()))
 		{
 			OpenMenu(PC, EPlanetPage::Main);

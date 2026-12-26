@@ -48,6 +48,7 @@ GTA 6, Star Citizen « Genesis » ; déplacements type Apex plus escalade, nage 
 **La cible : des planètes et des lunes crédibles par leur taille et leur environnement, avec un rendu photoréaliste** (R107).
 Aucune planète d'essai plus petite : le code, les essais et les mesures portent sur les tailles réelles du jeu (100 km de
 rayon et plus pour les planètes, 17,4 km pour la Lune).
+**Tout réglage du joueur est dans `PlanetSettings::All()`** (R164), avec son explication ; s’il demande un redémarrage, il le dit et le jeu propose de se relancer.
 **Aucun nuage plat** (R156) : toute couche de nuages est un volume, vue du sol, en vol ou depuis l'espace ; ni nappe ni panneau, même au loin.
 
 Planète procédurale réaliste, état de l'art (Nanite, Lumen, Niagara, PCG, MetaHuman) et performante.
@@ -87,6 +88,7 @@ Sous-agents : modèle Sonnet (5.6 si possible) pour les sous-tâches ; les gros 
 | Élément | Rôle |
 |---|---|
 | `Source/UnrealMCPTest/PlanetShape` | Relief, océan, biomes : fonctions déterministes de la graine |
+| `UnrealMCPTestBoot` | Module chargé avant le rendu : carte graphique choisie, relance du jeu |
 | `ProceduralPlanet` | Maillage quadtree cube-sphère, collision, végétation, véhicules |
 | `PlanetCharacterComponent` | Glissade, nage, escalade, ragdoll, véhicules, orbite, HUD |
 | `PlanetCraft` | Bateau, avion, hybride (pilotage arcade) |

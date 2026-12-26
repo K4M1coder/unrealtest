@@ -230,3 +230,5 @@ cela demande une relecture (T139).
 | D214 | 156 | question, ajout | Technologies d’image récentes de NVIDIA, Intel et AMD (agrandissement par IA, génération d’images) ; menu pour choisir la carte graphique, la suivre et régler ces options | R163 | E24, T327, T328, T329 |
 | D215 | 157 | ajout | Menus et pages d’options cohérents, avec un cadre et un bandeau qui rendent la navigation claire ; tous les réglages présents et pris en compte ; redémarrage annoncé, proposé et fait si accepté | R164 | E23, T326 |
 | D216 | 158 | ajout | Gérer aussi plusieurs écrans | R165 | E25, T326, T330 |
+| D217 | 159 | correction | Le README mérite une mise à jour | R166 | F4, T331 |
+| D218 | 160 | question | Que répondre à la fenêtre « CodexMCPTestEditor.target does not exist » ? Réponse : non ; un fichier de cache gardait l’ancien nom, il est supprimé | R161 | F4, T324 |

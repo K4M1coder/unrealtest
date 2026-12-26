@@ -15,6 +15,7 @@
 #include <windows.h>
 #include <mmsystem.h>
 #include "Windows/HideWindowsPlatformTypes.h"
+#undef PlaySound   // files compiled with this one use the word
 #endif
 
 DEFINE_LOG_CATEGORY_STATIC(LogPlanetSticks, Log, All);

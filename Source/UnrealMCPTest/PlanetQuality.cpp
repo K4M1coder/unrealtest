@@ -5,6 +5,10 @@
 namespace
 {
 	PlanetQuality::ELevel Chosen = PlanetQuality::ELevel::Balanced;
+	PlanetQuality::ELevel Dressed = PlanetQuality::ELevel::Balanced;   // leaves and hair
+	PlanetQuality::ELevel Picks[16] = {};
+	double Percent = 66.7;
+	double Shared = 1.0;   // the governor's
 }
 
 TConstArrayView<PlanetQuality::FSetting> PlanetQuality::Settings()
@@ -33,36 +37,58 @@ const TCHAR* PlanetQuality::Name(ELevel Level)
 
 void PlanetQuality::Apply(ELevel Level)
 {
-	Chosen = Level;
-	for (const FSetting& Setting : Settings())
-	{
-		if (IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(Setting.Name))
-		{
-			Var->Set(Setting.Values[int32(Level)], ECVF_SetByCode);
-		}
-	}
+	Chosen = Dressed = Level;
+	Percent = FCString::Atod(Settings()[0].Values[int32(Level)]);
+	for (int32 Row = 0; Row < Settings().Num(); ++Row) Pick(Row, Level);
 	UE_LOG(LogTemp, Display, TEXT("Planet quality: %d"), int32(Level));
 }
 
 PlanetQuality::ELevel PlanetQuality::Current() { return Chosen; }
 
+void PlanetQuality::Pick(int32 Row, ELevel Level)
+{
+	if (Row == Leaves) Dressed = Level;
+	if (!Settings().IsValidIndex(Row)) return;
+	Picks[Row] = Level;
+	if (IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(Settings()[Row].Name)) Var->Set(Settings()[Row].Values[int32(Level)], ECVF_SetByCode);
+}
+
+PlanetQuality::ELevel PlanetQuality::Picked(int32 Row) { return Row == Leaves ? Dressed : Settings().IsValidIndex(Row) ? Picks[Row] : Chosen; }
+
+int32 PlanetQuality::Same(int32 Row, ELevel Level)
+{
+	if (!Settings().IsValidIndex(Row)) return int32(Level);
+	int32 Least = 0;
+	while (FCString::Strcmp(Settings()[Row].Values[Least], Settings()[Row].Values[int32(Level)]) != 0) ++Least;
+	return Least;
+}
+
+bool PlanetQuality::IsMixed()
+{
+	if (Dressed != Chosen || !FMath::IsNearlyEqual(Percent, FCString::Atod(Settings()[0].Values[int32(Chosen)]), 0.05)) return true;
+	for (int32 Row = 1; Row < Settings().Num(); ++Row) if (Same(Row, Picks[Row]) != Same(Row, Chosen)) return true;
+	return false;
+}
+
+void PlanetQuality::SetResolution(double InPercent)
+{
+	Percent = FMath::Clamp(InPercent, 25.0, 100.0);
+	if (IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"))) Var->Set(float(Percent * Shared), ECVF_SetByCode);
+}
+
+double PlanetQuality::Resolution() { return Percent; }
+
 void PlanetQuality::SetVSync(bool bOn)
 {
 	IConsoleManager& Console = IConsoleManager::Get();
 	if (IConsoleVariable* Var = Console.FindConsoleVariable(TEXT("r.VSync"))) Var->Set(bOn ? 1 : 0, ECVF_SetByConsole);
-	if (IConsoleVariable* Var = Console.FindConsoleVariable(TEXT("t.MaxFPS"))) Var->Set(0.f, ECVF_SetByConsole);
 }
 
 void PlanetQuality::ScaleResolution(double Share)
 {
-	static double Applied = 1.0;
-	static ELevel AppliedLevel = ELevel::Count;
-	if (FMath::IsNearlyEqual(Share, Applied, 1.e-3) && AppliedLevel == Chosen) return;
-	if (Share >= 1.0 - 1.e-3 && AppliedLevel == ELevel::Count) return;   // never scaled: Apply's value stands
-	Applied = Share;
-	AppliedLevel = Chosen;
-	const double Base = FCString::Atod(Settings()[0].Values[int32(Chosen)]);
-	if (IConsoleVariable* Var = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"))) Var->Set(float(Base * Share), ECVF_SetByCode);
+	if (FMath::IsNearlyEqual(Share, Shared, 1.e-3)) return;
+	Shared = Share;
+	SetResolution(Percent);
 }
 
 bool PlanetQuality::HasVSync()
@@ -71,13 +97,13 @@ bool PlanetQuality::HasVSync()
 	return Var && Var->GetInt() != 0;
 }
 
-bool PlanetQuality::HairCards() { return Chosen == ELevel::Fluid; }
+bool PlanetQuality::HairCards() { return Dressed == ELevel::Fluid; }
 static TAutoConsoleVariable<int32> CVarWholeLeaves(TEXT("planet.WholeLeaves"), 1, TEXT("0: every leaf keeps its outline however far. Read when a square of plants is laid."));
 
 float PlanetQuality::WholeLeaves(bool bDeepInWoods, bool bNeedles)
 {
-	if (CVarWholeLeaves.GetValueOnGameThread() == 0 || Chosen == ELevel::Best) return 0.f;
-	return bDeepInWoods ? 3000.f : bNeedles && Chosen == ELevel::Fluid ? 4000.f : 0.f;
+	if (CVarWholeLeaves.GetValueOnGameThread() == 0 || Dressed == ELevel::Best) return 0.f;
+	return bDeepInWoods ? 3000.f : bNeedles && Dressed == ELevel::Fluid ? 4000.f : 0.f;
 }
 // 35 cm of sway at 150 m is two or three pixels: further trees may stand still unseen (T240).
 static TAutoConsoleVariable<float> TreeWind(TEXT("planet.TreeWind"), 15000.f, TEXT("How far the trees sway, cm. Read when a square of plants is laid."));
@@ -86,5 +112,5 @@ bool PlanetQuality::IsUnderCrowns(bool bWas, double Height) { return Height < (b
 
 float PlanetQuality::WindReach(bool bTree)
 {
-	return (bTree ? TreeWind.GetValueOnGameThread() : 2500.f) * (Chosen == ELevel::Fluid ? 0.6f : 1.f);
+	return (bTree ? TreeWind.GetValueOnGameThread() : 2500.f) * (Dressed == ELevel::Fluid ? 0.6f : 1.f);
 }

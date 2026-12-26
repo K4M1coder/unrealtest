@@ -158,6 +158,7 @@ Ce document dit **quoi** construire. Le **suivi** est dans [TASKS.md](TASKS.md) 
 | R163 | Le joueur choisit l’agrandissement d’image, la génération d’images et la latence réduite parmi ce que sa carte sait faire, choisit la carte graphique et peut suivre sa charge ; les objectifs de temps par image se mesurent sans génération d’images | E24, E11 |
 | R164 | Menu principal, pause et options ont un même cadre, un bandeau d’onglets et une aide ; aucun réglage du jeu n’en est absent ; un réglage qui demande un redémarrage le dit et relance le jeu si le joueur accepte | E23, E22 |
 | R165 | Le jeu gère plusieurs écrans : choix de l’écran, image étendue sur plusieurs, menus et informations sur l’écran central | E25 |
+| R166 | Le README présente le jeu tel qu’il est : images récentes, contenu, état, lancement, commandes ; il change avec ce qu’il décrit | F4 |
 | R129 | Le vivant est présent et varié dans tous les biomes, sur terre, dans l'eau et dans l'air : chaque espèce vit selon sa nature (troupeau, banc, nuée, couple ou solitaire) et se déplace comme telle ; des insectes partout où le climat le permet | G12, G13, G14 |
 | R128 | Le bois ne frémit jamais comme une feuille : troncs, écorces et souches gardent leur forme sous le vent et la pluie ; un arbre debout se balance d'un bloc, un tronc couché ne bouge pas | A7, B4 |
 | R127 | Les flocons tombent lentement et suivent le vent sans filer ni laisser de traînée, quelle que soit la durée de la partie | A7, G10 |

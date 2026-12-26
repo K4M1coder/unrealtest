@@ -17,6 +17,7 @@ namespace
 	/** The player's keys: default (QWERTY place) to chosen. */
 	TMap<FName, FName> PlayerBindings;
 	float LookScales[2] = { 1.f, 1.f };
+	bool LookTurned[2] = { false, false };
 	/** Bumped by every change of the above, so the input copies are made again. */
 	uint64 Revision = 0;
 }
@@ -109,6 +110,17 @@ void PlanetKeys::SetLookScale(bool bPad, float Scale)
 float PlanetKeys::LookScale(bool bPad)
 {
 	return LookScales[bPad ? 1 : 0];
+}
+
+void PlanetKeys::InvertLook(bool bPad, bool bOn)
+{
+	LookTurned[bPad ? 1 : 0] = bOn;
+	++Revision;
+}
+
+bool PlanetKeys::LookInverted(bool bPad)
+{
+	return LookTurned[bPad ? 1 : 0];
 }
 
 uint64 PlanetKeys::LayoutId()

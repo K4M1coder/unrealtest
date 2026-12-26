@@ -4,18 +4,25 @@
 
 class APlayerController;
 class SBorder;
+class SBox;
 class SEditableTextBox;
 class SWidget;
 
-/** Main and Pause are where the menu opens; the options hold one page for the keys, one for the world, one for the picture (R160). */
-enum class EPlanetPage : uint8 { Main, Pause, Options, Controls, World, Picture, Count };
+namespace PlanetSettings { enum class ETab : uint8; struct FSetting; }
+
+/** Main and Pause are where the menu opens; the others are the tabs of the options, in the order of their band (R160, R164). */
+enum class EPlanetPage : uint8 { Main, Pause, World, Picture, Display, Sound, Controls, Keys, Count };
 
 /** The pages gone through, so that going back leads where one came from. */
 class UNREALMCPTEST_API FPlanetMenuWay
 {
 public:
 	void Begin(EPlanetPage Home) { Pages = { Home }; }
-	void Go(EPlanetPage Page) { if (Pages.Num() > 0 && Pages.Last() != Page) Pages.Add(Page); }
+	/** From one tab to another there is nothing to come back to: the first is left behind. */
+	void Go(EPlanetPage Page);
+	static bool IsTab(EPlanetPage Page) { return Page >= EPlanetPage::World && Page < EPlanetPage::Count; }
+	/** The tab By places further along the band, which comes round. */
+	static EPlanetPage Beside(EPlanetPage Page, int32 By);
 	/** False on the page the menu opened with: there is nothing behind it. */
 	bool Back();
 	EPlanetPage Now() const { return Pages.Num() > 0 ? Pages.Last() : EPlanetPage::Main; }
@@ -51,28 +58,41 @@ public:
 	void Open(APlayerController* PC, EPlanetPage Home, int32 Seed, int32 RadiusKm, TFunction<void(int32, int32)> OnPlay);
 	void Close();
 	bool IsOpen() const { return Root.IsValid(); }
-	/** Shows a page by its name: main, pause, options, controls, world, picture (console: planet.MenuPage). */
+	/** Shows a page by its name: main, pause, world, picture (or options), display, sound, controls, keys (console: planet.MenuPage). */
 	void Show(EPlanetPage Page);
 	static EPlanetPage PageNamed(const FString& Name);
-	/** Back a page; from the pause, back to the game. */
+	/** Back a page; from the pause, back to the game. Leaving the options with a setting that waits for a new start asks about it first. */
 	void Back();
+	/** To the tab beside, from a tab only. */
+	void Beside(int32 By);
 	/** Plays with Seed, for runs without a mouse (console: planet.MenuPlay 42). */
 	void Submit(const FString& Seed);
 
 private:
 	void Play(int32 Seed, int32 Km);
 	void Fill();
-	TSharedRef<SWidget> MainPage(bool bPause);
-	TSharedRef<SWidget> OptionsPage();
-	TSharedRef<SWidget> ControlsPage();
-	TSharedRef<SWidget> WorldPage();
-	TSharedRef<SWidget> PicturePage();
+	TSharedRef<SWidget> HomePage(bool bPause);
+	/** The rows of a tab on the left, what the one in hand does on the right. */
+	TSharedRef<SWidget> SettingsPage(EPlanetPage Page);
+	TSharedRef<SWidget> KeysPage();
+	TSharedRef<SWidget> NewWorld();
+	TSharedRef<SWidget> Header();
+	TSharedRef<SWidget> Footer();
+	/** Asks whether to start the game again now, and does it. */
+	void AskRestart();
+	void Restart();
+	/** What waits for a new start, as one line; empty when nothing does. */
+	static FString Awaited();
+	FString Postponed;
+	bool bLeaving = false;
 	/** Told of the first thing the cross and the arrows should start from. */
 	TSharedRef<SWidget> First(TSharedRef<SWidget> Widget) { if (!Focus) Focus = Widget; return Widget; }
 
 	TWeakObjectPtr<APlayerController> Player;
 	TSharedPtr<SWidget> Root;
-	TSharedPtr<SBorder> Body;
+	TSharedPtr<SBox> Body;
+	TSharedPtr<SBox> Asking;
+	const PlanetSettings::FSetting* InHand = nullptr;
 	TSharedPtr<SWidget> Focus;
 	FPlanetMenuWay Way;
 	bool bPaused = false;

@@ -31,4 +31,7 @@ namespace PlanetKeys
 	constexpr float MaxLookScale = 5.f;
 	UNREALMCPTEST_API void SetLookScale(bool bPad, float Scale);
 	UNREALMCPTEST_API float LookScale(bool bPad);
+	/** Up and down the other way round, on foot and around the cars. */
+	UNREALMCPTEST_API void InvertLook(bool bPad, bool bOn);
+	UNREALMCPTEST_API bool LookInverted(bool bPad);
 }

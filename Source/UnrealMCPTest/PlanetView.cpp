@@ -1,4 +1,5 @@
 #include "PlanetView.h"
+#include "PlanetSettings.h"
 
 #include "Camera/PlayerCameraManager.h"
 #include "GameFramework/PlayerController.h"
@@ -102,10 +103,14 @@ bool UPlanetSmoothView::ModifyCamera(float Dt, FMinimalViewInfo& View)
 	LastMiddle = Middle;
 	Wanted = Shown = Wish;
 	bKnown = true;
-	if (Time >= Length) return false;
+	if (Time >= Length)
+	{
+		View.FOV = PlanetSettings::WidenView(View.FOV);
+		return false;
+	}
 	Shown = PlanetView::Between(Start, Wish, PlanetView::Share(Time, Length));
 	View.Location = Middle + Shown.From;
 	View.Rotation = Shown.Turn.Rotator();
-	View.FOV = Shown.Fov;
+	View.FOV = PlanetSettings::WidenView(Shown.Fov);
 	return false;
 }

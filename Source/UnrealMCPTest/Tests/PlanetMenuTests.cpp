@@ -34,15 +34,19 @@ bool FPlanetMenuWayTest::RunTest(const FString&)
 	FPlanetMenuWay Way;
 	Way.Begin(EPlanetPage::Pause);
 	TestFalse(TEXT("nothing behind the pause"), Way.Back());
-	Way.Go(EPlanetPage::Options);
+	Way.Go(EPlanetPage::Picture);
 	Way.Go(EPlanetPage::World);
 	Way.Go(EPlanetPage::World);
-	TestTrue(TEXT("from the world"), Way.Back() && Way.Now() == EPlanetPage::Options);
-	TestTrue(TEXT("from the options"), Way.Back() && Way.Now() == EPlanetPage::Pause);
+	TestTrue(TEXT("from any tab, out of the options"), Way.Back() && Way.Now() == EPlanetPage::Pause);
+	Way.Go(EPlanetPage::Main);
+	Way.Go(EPlanetPage::Sound);
+	TestTrue(TEXT("to the page the options were opened from"), Way.Back() && Way.Now() == EPlanetPage::Main);
+	TestTrue(TEXT("the band of tabs comes round"), FPlanetMenuWay::Beside(EPlanetPage::Keys, 1) == EPlanetPage::World && FPlanetMenuWay::Beside(EPlanetPage::World, -1) == EPlanetPage::Keys);
+	TestTrue(TEXT("the pause has no tab beside"), FPlanetMenuWay::Beside(EPlanetPage::Pause, 1) == EPlanetPage::Pause);
 	Way.Begin(EPlanetPage::Main);
 	Way.Go(EPlanetPage::World);
 	TestTrue(TEXT("a new world is left for the main menu"), Way.Back() && Way.Now() == EPlanetPage::Main && Way.Home() == EPlanetPage::Main);
-	TestTrue(TEXT("a page is found by its name"), FPlanetMenu::PageNamed(TEXT("Picture")) == EPlanetPage::Picture && FPlanetMenu::PageNamed(TEXT("x")) == EPlanetPage::Count);
+	TestTrue(TEXT("a page is found by its name"), FPlanetMenu::PageNamed(TEXT("Keys")) == EPlanetPage::Keys && FPlanetMenu::PageNamed(TEXT("options")) == EPlanetPage::Picture && FPlanetMenu::PageNamed(TEXT("x")) == EPlanetPage::Count);
 	return true;
 }
 

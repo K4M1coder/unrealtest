@@ -17,6 +17,18 @@ namespace PlanetQuality
 	UNREALMCPTEST_API void Apply(ELevel Level);
 	UNREALMCPTEST_API ELevel Current();
 
+	/** Each line of Settings() may be picked apart from the others; Leaves is the line of what is decided plant by plant and hair by hair. */
+	constexpr int32 Leaves = 100;
+	UNREALMCPTEST_API void Pick(int32 Row, ELevel Level);
+	UNREALMCPTEST_API ELevel Picked(int32 Row);
+	/** The lowest level that asks the same of the engine on that line. */
+	UNREALMCPTEST_API int32 Same(int32 Row, ELevel Level);
+	/** Whether some line was picked away from the level. */
+	UNREALMCPTEST_API bool IsMixed();
+	/** Percent of the screen that is drawn, before the governor's share. */
+	UNREALMCPTEST_API void SetResolution(double Percent);
+	UNREALMCPTEST_API double Resolution();
+
 	/** Waits for the screen before each picture (no tearing, never more frames than it shows), or draws as many as the machine can. */
 	UNREALMCPTEST_API void SetVSync(bool bOn);
 	/** The chosen level's screen percentage times Share (the governor's), applied when it changes. */

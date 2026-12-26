@@ -1,26 +1,48 @@
-# Menus : principal, pause, options (R160, R53, E22, E11)
+# Menus : principal, pause, options (R160, R164, R53, E22, E23, E11)
 
-Une seule fenêtre, des pages empilées : `FPlanetMenu` (affichage) et `FPlanetMenuWay` (d'où l'on vient). Un retour mène toujours à la page précédente.
+Une seule fenêtre, un seul cadre : `FPlanetMenu` dessine, `FPlanetMenuWay` retient d'où l'on vient, `PlanetSettings` tient la liste des réglages.
+
+## Le cadre
+Le même sur toutes les pages, du haut vers le bas :
+1. **Bandeau** : le chemin (« Pause › Options »), le titre, puis les onglets dans les options. L'onglet ouvert est souligné.
+2. **Contenu** : les lignes à gauche ; à droite, ce que fait la ligne tenue et ce qu'elle coûte.
+3. **Pied** : les touches utiles, écrites pour l'appareil utilisé en dernier, puis les boutons « Valeurs par défaut » et « Retour ».
 
 | Page | Ouverte par | Contenu |
 |---|---|---|
 | Menu principal | Le lancement, ou « Menu principal » dans la pause | Jouer (ou Continuer), Nouveau monde, Options, Quitter |
 | Pause | Échap, F10, bouton Menu de la manette | Reprendre, Options, Menu principal, Quitter. **Le jeu est arrêté** |
-| Options | L'une ou l'autre | Trois pages séparées : Commandes, Monde, Graphismes |
-| Commandes | Options | Disposition du clavier, sensibilités, chaque action au clavier, à la manette et au joystick (`manette-joystick.md`) |
-| Monde | Options, ou « Nouveau monde » | Graine et rayon, « Créer ce monde » ; météo et durée du jour du monde en cours, le temps de la partie |
-| Graphismes | Options | Qualité, plein écran ou fenêtre, synchro verticale, images par seconde, éclairs des orages |
+| Monde | Onglet, ou « Nouveau monde » | Graine et rayon, « Créer ce monde » ; météo et durée du jour, le temps de la partie |
+| Graphismes | Onglet, ou « Options » | Qualité d'ensemble, puis chaque ligne à part |
+| Affichage | Onglet | Écran, plein écran, taille, synchro, limite et compteur d'images, luminosité, champ de vision, carte graphique |
+| Son | Onglet | Volume général, son en arrière-plan |
+| Commandes | Onglet | Disposition du clavier, sensibilités, inversion verticale |
+| Touches | Onglet | Chaque action au clavier, à la manette et au joystick (`manette-joystick.md`) |
 
 ## Règles
-- Au lancement, le menu principal s'affiche si le joueur n'a pas déjà choisi de graine (`?Seed=` ou `-PlanetSeed=`) et si le jeu n'est pas automatisé
-  (`-unattended` : scénarios et essais). `-PlanetMenu` le force. Le monde se construit derrière : le jeu n'y est pas arrêté.
-- Tout se parcourt aux flèches ou à la croix, Entrée ou A pour choisir, Échap ou B pour revenir. L'entrée atteinte est claire, le choix en vigueur est bleu.
+- **Un réglage a une seule description**, dans `PlanetSettings::All()` : nom, explication, choix, lecture, écriture, valeur par défaut. Le menu, le fichier et les
+  essais en sortent. Tout nouveau réglage destiné au joueur s'y ajoute, sinon il n'existe pas pour lui (R164).
+- Haut et bas vont d'une ligne à l'autre ; gauche et droite changent la valeur ; Entrée ou A prend la suivante et revient au début. Page préc. et Page suiv., ou LB et
+  RB, changent d'onglet. Échap ou B quitte les options d'un coup, vers la page d'où elles ont été ouvertes.
+- Une ligne sans effet dans l'état présent est grisée : taille de la fenêtre en plein écran, choix de l'écran quand il n'y en a qu'un.
+- **Qualité** règle toutes ses lignes d'un coup. En changer une donne « Personnalisée ». Le régulateur de définition agit par-dessus, sans toucher au choix.
+- **Redémarrage** : une ligne qui n'agit qu'au démarrage porte « au redémarrage ». En quittant les options, le jeu demande : redémarrer maintenant, plus tard, ou annuler
+  le changement. Il ne redemande pas pour le même choix ; un bouton reste au pied de la page. Au redémarrage, le nouveau jeu attend la fin de l'ancien
+  (deux ne tiennent pas en mémoire) et reprend sur la même graine et le même rayon, au point d'arrivée. La position n'est pas gardée : aucune sauvegarde de partie n'existe.
+- **Carte graphique** : gardée par son nom, jamais par son numéro. Une carte retirée rend la main au choix automatique. Le module `UnrealMCPTestBoot`, chargé avant le
+  rendu, donne le numéro au moteur (`-graphicsadapter`).
+- Au lancement, le menu principal s'affiche si aucune graine n'est donnée (`?Seed=` ou `-PlanetSeed=`) et si le jeu n'est pas automatisé (`-unattended`).
+  `-PlanetMenu` le force. Le monde se construit derrière : le jeu n'y est pas arrêté.
 - Une saisie de graine ou de rayon non numérique ou vide garde l'ancienne ; le rayon reste entre 100 et 10 000 km.
-- Commandes et graphismes sont conservés d'une partie à l'autre (`GameUserSettings.ini`, section `Planet`). Météo et durée du jour ne le sont pas :
-  un monde qui pleut toujours sans qu'on sache pourquoi serait pris pour un défaut.
-- L'affichage de jeu (vitesse, aide, compteurs) disparaît tant qu'un menu est ouvert.
-- Dimensions données pour un écran de 1080 points de haut ; une page trop haute est réduite d'un bloc, jamais coupée.
+- Les réglages sont gardés (`GameUserSettings.ini`, section `Planet`), sauf météo et durée du jour : un monde où il pleut toujours passerait pour un défaut.
+  Une valeur qui n'est plus un choix (écran débranché) reprend celle par défaut. `-ResX` ou `-windowed` l'emportent sur la taille gardée.
+- L'affichage de jeu disparaît tant qu'un menu est ouvert. Dimensions données pour 1080 points de haut ; une page trop haute est réduite d'un bloc, jamais coupée.
+
+## À venir
+Agrandissement par IA et génération d'images (T327, T329), suivi de la carte (T328), image étendue sur plusieurs écrans (T330) : des lignes de plus dans
+la même liste, proposées seulement si la machine en est capable (R163).
 
 ## Essais
-`planet.MenuPage main|pause|options|controls|world|picture`, `planet.PressKey Down`, `planet.MenuPlay [graine]` ; `sh Scripts/agent/menu_look.sh` parcourt
-les pages, au clavier puis aux boutons de la manette, et vérifie l'arrêt du jeu.
+`planet.MenuPage main|pause|world|picture|display|sound|controls|keys`, `planet.PressKey Down`, `planet.Setting <clé> [valeur]`, `planet.Window`,
+`planet.MenuPlay [graine]`. `sh Scripts/agent/menu_look.sh` parcourt tout au clavier puis à la manette ; variables `MENU_SCREENS`, `MENU_CARD`, `MENU_RESTART`.
+Automatiques : `UnrealMCPTest.Menu.*`.

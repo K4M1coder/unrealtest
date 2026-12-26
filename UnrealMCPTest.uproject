@@ -5,6 +5,11 @@
 	"Description": "",
 	"Modules": [
 		{
+			"Name": "UnrealMCPTestBoot",
+			"Type": "Runtime",
+			"LoadingPhase": "PostConfigInit"
+		},
+		{
 			"Name": "UnrealMCPTest",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"

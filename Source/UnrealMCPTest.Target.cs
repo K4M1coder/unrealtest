@@ -7,6 +7,6 @@ public class UnrealMCPTestTarget : TargetRules
 		Type = TargetType.Game;
 		DefaultBuildSettings = BuildSettingsVersion.Latest;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
-		ExtraModuleNames.Add("UnrealMCPTest");
+		ExtraModuleNames.AddRange(new string[] { "UnrealMCPTest", "UnrealMCPTestBoot" });
 	}
 }

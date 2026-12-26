@@ -4,13 +4,13 @@
 
 Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 
-**252 / 330 tâches vérifiées.**
+**252 / 331 tâches vérifiées.**
 
 | Jalon | Objectif | Fait |
 |---|---|---|
 | M0 | Socle technique et suivi | 32 / 40 |
 | M1 | Premier jouable : la planète se voit et se parcourt | 12 / 12 |
-| M2 | Déplacements (Apex, escalade, plongée) | 38 / 61 |
+| M2 | Déplacements (Apex, escalade, plongée) | 38 / 62 |
 | M3 | Véhicules, orbite et EVA | 13 / 15 |
 | M4 | Richesse des environnements | 77 / 83 |
 | M5 | Rendu photoréaliste | 13 / 18 |
@@ -140,6 +140,7 @@ Statuts : `[ ]` à faire · `[~]` en cours · `[x]` vérifié · `[!]` bloqué
 - [ ] T328 · Choix de la carte graphique au redemarrage et suivi dans le jeu : temps carte et processeur, memoire video — E24 (après T326)
 - [ ] T329 · DLSS et FSR quand leurs extensions couvrent Unreal 5.9 ; proposes seulement sur les cartes capables — E24 (après T327)
 - [ ] T330 · Image etendue sur plusieurs ecrans : fenetre sans bord sur le bureau, champ de vision, menus et HUD au centre — E25 (après T326)
+- [ ] T331 · README refait : images recentes, contenu, etat, lancement, commandes — F4
 
 ## M3 — Véhicules, orbite et EVA
 

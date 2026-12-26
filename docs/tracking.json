@@ -5272,6 +5272,20 @@
    "proof": "",
    "note": "",
    "updated": "2026-12-26"
+  },
+  {
+   "id": "T331",
+   "milestone": "M2",
+   "title": "README refait : images recentes, contenu, etat, lancement, commandes",
+   "status": "todo",
+   "agent": "",
+   "criteria": [
+    "F4"
+   ],
+   "depends": [],
+   "proof": "",
+   "note": "",
+   "updated": "2026-12-26"
   }
  ],
  "criteria": [
@@ -6082,8 +6096,8 @@
   {
    "id": "E23",
    "text": "Tous les menus partagent un cadre, un bandeau d’onglets et une ligne d’aide ; chaque réglage du jeu y figure et s’applique ; ceux qui demandent un redémarrage le disent et relancent le jeu si le joueur accepte",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "docs/preuves/T326.md"
   },
   {
    "id": "E24",
@@ -6156,8 +6170,8 @@
   },
   {
    "date": "2026-12-26",
-   "got": 120,
-   "total": 134
+   "got": 121,
+   "total": 137
   }
  ]
 }

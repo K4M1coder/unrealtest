@@ -4,6 +4,8 @@
 #include "PlanetActions.h"
 #include "PlanetSticks.h"
 #include "PlanetQuality.h"
+#include "PlanetSettings.h"
+#include "PlanetBoot.h"
 
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
@@ -14,14 +16,17 @@
 #include "HAL/IConsoleManager.h"
 #include "Misc/App.h"
 #include "Misc/ConfigCacheIni.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Engine/UserInterfaceSettings.h"
 #include "Widgets/Layout/SDPIScaler.h"
 #include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Widgets/SCompoundWidget.h"
 
@@ -182,15 +187,113 @@ namespace
 		return Entry(FLabel([Label]() { return Label; }), MoveTemp(Clicked), Size, MoveTemp(Chosen));
 	}
 
-	/** What a setting is called, then its choices side by side: the one in force is blue. */
-	struct FChoice { FString Label; FClick Pick; TFunction<bool()> Chosen; };
-	TSharedRef<SWidget> Choices(const FString& Label, const TArray<FChoice>& All)
+	const FLinearColor Accent(0.16f, 0.42f, 0.85f, 1.f);
+	const FLinearColor Amber(1.f, 0.62f, 0.18f, 1.f);
+
+	/** A panel with soft corners and a thin edge: every page and every question is laid on this one. */
+	const FSlateBrush* Panel()
 	{
-		TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
-		Row->AddSlot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(260.f)[Words(Label, 14)]];
-		for (const FChoice& One : All) Row->AddSlot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)[Entry(One.Label, One.Pick, 14, One.Chosen)];
-		return Row;
+		static const FSlateRoundedBoxBrush Brush(FLinearColor(0.012f, 0.016f, 0.022f, 0.9f), 8.f, FLinearColor(1.f, 1.f, 1.f, 0.10f), 1.f);
+		return &Brush;
 	}
+
+	/** One setting: its name, its value between two arrows. Left and right change it, whatever moves through the menu. */
+	class SPlanetRow : public SCompoundWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SPlanetRow) {}
+			SLATE_ARGUMENT(const PlanetSettings::FSetting*, Setting)
+			SLATE_ARGUMENT(TFunction<void()>, Reached)
+		SLATE_END_ARGS()
+
+		void Construct(const FArguments& Args)
+		{
+			Setting = Args._Setting;
+			Reached = Args._Reached;
+			auto Arrow = [this](const TCHAR* Sign, int32 By)
+			{
+				return SNew(SButton).ButtonStyle(FCoreStyle::Get(), "NoBorder").IsFocusable(false).ContentPadding(FMargin(14.f, 6.f))
+					.OnClicked_Lambda([this, By]() { FSlateApplication::Get().SetAllUserFocus(AsShared(), EFocusCause::Mouse); Turn(By, true); return FReply::Handled(); })
+					[
+						SNew(STextBlock).Text(FText::FromString(Sign)).Font(FCoreStyle::GetDefaultFontStyle("Bold", 15)).ColorAndOpacity_Lambda([this]() { return FSlateColor(Ink(IsLit() ? 1.f : 0.35f)); })
+					];
+			};
+			ChildSlot
+			[
+				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).Padding(FMargin(16.f, 1.f, 4.f, 1.f))
+					.BorderBackgroundColor_Lambda([this]() { return IsLit() ? FLinearColor(0.16f, 0.42f, 0.85f, 0.38f) : FLinearColor(1.f, 1.f, 1.f, 0.035f); })
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+					[
+						SNew(STextBlock).Text(FText::FromString(Setting->Label)).Font(FCoreStyle::GetDefaultFontStyle("Regular", 15)).ColorAndOpacity_Lambda([this]() { return FSlateColor(Ink(1.f)); })
+					]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 12.f, 0.f)
+					[
+						SNew(STextBlock).Text(FText::FromString(TEXT("au redémarrage"))).Font(FCoreStyle::GetDefaultFontStyle("Italic", 12)).ColorAndOpacity(FSlateColor(Amber))
+							.Visibility_Lambda([this]() { return Setting->bRestart ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+					]
+					+ SHorizontalBox::Slot().AutoWidth()[Arrow(TEXT("<"), -1)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+					[
+						SNew(SBox).WidthOverride(270.f)
+						[
+							SNew(STextBlock).Justification(ETextJustify::Center).Font(FCoreStyle::GetDefaultFontStyle("Regular", 15)).ColorAndOpacity_Lambda([this]() { return FSlateColor(Ink(1.f)); })
+								.Text_Lambda([this]() { return FText::FromString(Shown()); })
+						]
+					]
+					+ SHorizontalBox::Slot().AutoWidth()[Arrow(TEXT(">"), 1)]
+				]
+			];
+		}
+
+		virtual bool SupportsKeyboardFocus() const override { return true; }
+		virtual FReply OnFocusReceived(const FGeometry& Geometry, const FFocusEvent& Event) override
+		{
+			if (Reached) Reached();
+			return FReply::Handled();
+		}
+		virtual void OnMouseEnter(const FGeometry& Geometry, const FPointerEvent& Event) override
+		{
+			SCompoundWidget::OnMouseEnter(Geometry, Event);
+			if (Reached) Reached();
+		}
+		virtual FReply OnMouseButtonDown(const FGeometry&, const FPointerEvent&) override { return FReply::Handled().SetUserFocus(SharedThis(this), EFocusCause::Mouse); }
+		virtual FReply OnKeyDown(const FGeometry&, const FKeyEvent& Event) override
+		{
+			if (Event.GetKey() != EKeys::Enter && Event.GetKey() != EKeys::SpaceBar && Event.GetKey() != EKeys::Gamepad_FaceButton_Bottom) return FReply::Unhandled();
+			if (!Event.IsRepeat()) Turn(1, true);
+			return FReply::Handled();
+		}
+		virtual FNavigationReply OnNavigation(const FGeometry& Geometry, const FNavigationEvent& Event) override
+		{
+			const EUINavigation Way = Event.GetNavigationType();
+			if (Way != EUINavigation::Left && Way != EUINavigation::Right) return SCompoundWidget::OnNavigation(Geometry, Event);
+			Turn(Way == EUINavigation::Right ? 1 : -1, false);
+			return FNavigationReply::Stop();
+		}
+
+	private:
+		bool IsLit() const { return IsHovered() || HasKeyboardFocus(); }
+		bool IsLive() const { return !Setting->Live || Setting->Live(); }
+		FLinearColor Ink(float Share) const { return FLinearColor(1.f, 1.f, 1.f, IsLive() ? Share : 0.3f * Share); }
+		FString Shown() const
+		{
+			const TArray<PlanetSettings::FChoice> Choices = Setting->Choices();
+			const int32 Now = PlanetSettings::IndexOf(Choices, Setting->Get());
+			return Choices.IsValidIndex(Now) ? Choices[Now].Label : FString(TEXT("—"));
+		}
+		void Turn(int32 By, bool bRound)
+		{
+			if (!IsLive()) return;
+			const TArray<PlanetSettings::FChoice> Choices = Setting->Choices();
+			const int32 Now = PlanetSettings::IndexOf(Choices, Setting->Get()), Next = PlanetSettings::Step(Now, By, Choices.Num(), bRound);
+			if (Choices.IsValidIndex(Next) && Next != Now) PlanetSettings::Choose(*Setting, Choices[Next].Value);
+		}
+
+		const PlanetSettings::FSetting* Setting = nullptr;
+		TFunction<void()> Reached;
+	};
 
 	/** Goes back on Escape, B or the key of the menu, whatever has the focus inside. */
 	class SPlanetMenuRoot : public SCompoundWidget
@@ -200,12 +303,29 @@ namespace
 			SLATE_DEFAULT_SLOT(FArguments, Content)
 		SLATE_END_ARGS()
 
-		void Construct(const FArguments& Args, FClick InBack) { OnBack = MoveTemp(InBack); ChildSlot[Args._Content.Widget]; }
+		void Construct(const FArguments& Args, FClick InBack, TFunction<void(int32)> InBeside)
+		{
+			OnBack = MoveTemp(InBack);
+			OnBeside = MoveTemp(InBeside);
+			ChildSlot[Args._Content.Widget];
+		}
+		/** Which hand holds the menu decides the names of the keys at the bottom. */
+		virtual FReply OnPreviewKeyDown(const FGeometry&, const FKeyEvent& Event) override
+		{
+			PlanetActions::UsePad(Event.GetKey().IsGamepadKey());
+			return FReply::Unhandled();
+		}
 		virtual bool SupportsKeyboardFocus() const override { return true; }
 		virtual FReply OnKeyDown(const FGeometry&, const FKeyEvent& Event) override
 		{
 			using namespace PlanetActions;
 			const FKey K = Event.GetKey();
+			const int32 By = K == EKeys::PageDown || K == EKeys::Gamepad_RightShoulder ? 1 : K == EKeys::PageUp || K == EKeys::Gamepad_LeftShoulder ? -1 : 0;
+			if (By != 0)
+			{
+				if (!Event.IsRepeat() && OnBeside) OnBeside(By);
+				return FReply::Handled();
+			}
 			if (K != EKeys::Escape && K != EKeys::Gamepad_FaceButton_Right && K != Key(EAct::Menu, false) && K != Key(EAct::Menu, true)) return FReply::Unhandled();
 			// The menu lets go of this widget: nothing may follow.
 			const FClick Then = OnBack;
@@ -215,28 +335,8 @@ namespace
 
 	private:
 		FClick OnBack;
+		TFunction<void(int32)> OnBeside;
 	};
-
-	/** The window as the player left it: fills the screen without a change of mode, or stands in a frame. */
-	bool bWholeScreen = false;
-	void FillScreen(UWorld* World, bool bWhole)
-	{
-		bWholeScreen = bWhole;
-		FDisplayMetrics Screen;
-		FSlateApplication::Get().GetDisplayMetrics(Screen);
-		const FString Line = bWhole ? FString::Printf(TEXT("r.SetRes %dx%dwf"), Screen.PrimaryDisplayWidth, Screen.PrimaryDisplayHeight) : FString(TEXT("r.SetRes 1600x900w"));
-		if (GEngine) GEngine->Exec(World, *Line);
-	}
-
-	void SetConsole(const TCHAR* Name, float Value)
-	{
-		if (IConsoleVariable* Found = IConsoleManager::Get().FindConsoleVariable(Name)) Found->Set(Value, ECVF_SetByConsole);
-	}
-	float GetConsole(const TCHAR* Name)
-	{
-		const IConsoleVariable* Found = IConsoleManager::Get().FindConsoleVariable(Name);
-		return Found ? Found->GetFloat() : 0.f;
-	}
 
 	EVisibility WithSticks() { return PlanetSticks::Plugged().IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible; }
 }
@@ -259,43 +359,19 @@ void FPlanetMenu::ToggleVSync()
 
 void FPlanetMenu::LoadSettings()
 {
-	int32 Rate = 1;
-	if (GConfig->GetInt(TEXT("Planet"), TEXT("Fps"), Rate, GGameUserSettingsIni)) CVarFps->Set(Rate, ECVF_SetByConsole);
-	int32 Sync = 1;
-	GConfig->GetInt(TEXT("Planet"), TEXT("VSync"), Sync, GGameUserSettingsIni);
-	PlanetQuality::SetVSync(Sync != 0);
-	FString Bindings;
+	PlanetSettings::Load();
+	FString Bindings, Sticks;
 	GConfig->GetString(TEXT("Planet"), TEXT("Bindings"), Bindings, GGameUserSettingsIni);
 	PlanetKeys::LoadBindings(Bindings);
-	FString Sticks;
 	GConfig->GetString(TEXT("Planet"), TEXT("Sticks"), Sticks, GGameUserSettingsIni);
 	PlanetSticks::LoadBinds(Sticks);
-	float Mouse = 1.f, Pad = 1.f;
-	GConfig->GetFloat(TEXT("Planet"), TEXT("MouseLook"), Mouse, GGameUserSettingsIni);
-	GConfig->GetFloat(TEXT("Planet"), TEXT("PadLook"), Pad, GGameUserSettingsIni);
-	PlanetKeys::SetLookScale(false, Mouse);
-	PlanetKeys::SetLookScale(true, Pad);
-	int32 Quality = int32(PlanetQuality::ELevel::Balanced);
-	GConfig->GetInt(TEXT("Planet"), TEXT("Quality"), Quality, GGameUserSettingsIni);
-	PlanetQuality::Apply(PlanetQuality::Clamped(Quality));
-	bool bWhole = false;
-	if (GConfig->GetBool(TEXT("Planet"), TEXT("WholeScreen"), bWhole, GGameUserSettingsIni) && bWhole && !GIsEditor) FillScreen(nullptr, true);
-	int32 Flashes = 3;
-	if (GConfig->GetInt(TEXT("Planet"), TEXT("Flashes"), Flashes, GGameUserSettingsIni)) SetConsole(TEXT("planet.Flashes"), float(Flashes));
 }
 
 void FPlanetMenu::SaveSettings()
 {
 	GConfig->SetString(TEXT("Planet"), TEXT("Bindings"), *PlanetKeys::SaveBindings(), GGameUserSettingsIni);
 	GConfig->SetString(TEXT("Planet"), TEXT("Sticks"), *PlanetSticks::SaveBinds(), GGameUserSettingsIni);
-	GConfig->SetFloat(TEXT("Planet"), TEXT("MouseLook"), PlanetKeys::LookScale(false), GGameUserSettingsIni);
-	GConfig->SetFloat(TEXT("Planet"), TEXT("PadLook"), PlanetKeys::LookScale(true), GGameUserSettingsIni);
-	GConfig->SetInt(TEXT("Planet"), TEXT("Quality"), int32(PlanetQuality::Current()), GGameUserSettingsIni);
-	GConfig->SetInt(TEXT("Planet"), TEXT("VSync"), PlanetQuality::HasVSync() ? 1 : 0, GGameUserSettingsIni);
-	GConfig->SetInt(TEXT("Planet"), TEXT("Fps"), ShowsRate() ? 1 : 0, GGameUserSettingsIni);
-	GConfig->SetBool(TEXT("Planet"), TEXT("WholeScreen"), bWholeScreen, GGameUserSettingsIni);
-	GConfig->SetInt(TEXT("Planet"), TEXT("Flashes"), FMath::RoundToInt32(GetConsole(TEXT("planet.Flashes"))), GGameUserSettingsIni);
-	GConfig->Flush(false, GGameUserSettingsIni);
+	PlanetSettings::Save();
 }
 
 bool FPlanetMenu::ShouldShow(const TCHAR* CommandLine, const TCHAR* LevelSeed, bool bUnattended)
@@ -328,6 +404,20 @@ int32 FPlanetMenu::ReadRadiusKm(const FString& Text, int32 Fallback)
 	return FMath::Clamp(FCString::Atoi(*Typed), int32(FPlanetShape::MinRadiusKm), int32(FPlanetShape::MaxRadiusKm));
 }
 
+void FPlanetMenuWay::Go(EPlanetPage Page)
+{
+	if (Pages.IsEmpty() || Pages.Last() == Page) return;
+	if (Pages.Num() > 1 && IsTab(Page) && IsTab(Pages.Last())) Pages.Pop();
+	Pages.Add(Page);
+}
+
+EPlanetPage FPlanetMenuWay::Beside(EPlanetPage Page, int32 By)
+{
+	if (!IsTab(Page)) return Page;
+	const int32 First = int32(EPlanetPage::World), Count = int32(EPlanetPage::Count) - First;
+	return EPlanetPage(First + ((int32(Page) - First + By) % Count + Count) % Count);
+}
+
 bool FPlanetMenuWay::Back()
 {
 	if (Pages.Num() < 2) return false;
@@ -337,7 +427,8 @@ bool FPlanetMenuWay::Back()
 
 EPlanetPage FPlanetMenu::PageNamed(const FString& Name)
 {
-	const TCHAR* const Names[] = { TEXT("main"), TEXT("pause"), TEXT("options"), TEXT("controls"), TEXT("world"), TEXT("picture") };
+	if (Name.Equals(TEXT("options"), ESearchCase::IgnoreCase)) return EPlanetPage::Picture;
+	const TCHAR* const Names[] = { TEXT("main"), TEXT("pause"), TEXT("world"), TEXT("picture"), TEXT("display"), TEXT("sound"), TEXT("controls"), TEXT("keys") };
 	static_assert(UE_ARRAY_COUNT(Names) == int32(EPlanetPage::Count), "one name for each page");
 	for (int32 i = 0; i < int32(EPlanetPage::Count); ++i)
 	{
@@ -358,18 +449,28 @@ void FPlanetMenu::Open(APlayerController* PC, EPlanetPage Home, int32 Seed, int3
 	bPaused = Home == EPlanetPage::Pause && UGameplayStatics::SetGamePaused(PC, true);
 
 	// Laid out for a screen 1080 points high, and shrunk again where a page is taller: every entry stays in sight.
-	Root = SNew(SPlanetMenuRoot, [this]() { Back(); })
+	Root = SNew(SPlanetMenuRoot, [this]() { Back(); }, [this](int32 By) { Beside(By); })
 	[
 		SNew(SDPIScaler).DPIScale_Lambda([Weak = TWeakObjectPtr<APlayerController>(PC)]()
 		{
 			int32 Wide = 0, High = 0;
 			if (const APlayerController* Of = Weak.Get()) Of->GetViewportSize(Wide, High);
-			return High > 0 ? FMath::Clamp(High / 1080.f, 0.5f, 3.f) : 1.f;
+			if (High <= 0) return 1.f;
+			// The layer of the viewport has already grown with the screen: that part is taken out, or a 4K screen counts twice.
+			const float Layer = GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(Wide, High));
+			return FMath::Clamp(FMath::Min(High / 1080.f, Wide / 1560.f), 0.35f, 4.f) / FMath::Max(Layer, 0.1f);
 		})
 		[
-			SAssignNew(Body, SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).Padding(FMargin(96.f, 48.f)).VAlign(VAlign_Center)
-				// The world shows behind the first page and the pause; a page of settings is read, not looked through.
-				.BorderBackgroundColor_Lambda([this]() { return FLinearColor(0.f, 0.f, 0.f, Way.Now() <= EPlanetPage::Pause ? 0.45f : 0.82f); })
+			SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.f)
+				.BorderBackgroundColor_Lambda([this]() { return FLinearColor(0.f, 0.f, 0.f, FPlanetMenuWay::IsTab(Way.Now()) ? 0.6f : 0.3f); })
+			[
+				SNew(SBox).WidthOverride(1480.f).HeightOverride(960.f)
+				[
+					SNew(SOverlay)
+					+ SOverlay::Slot()[SNew(SBorder).BorderImage(Panel()).Padding(0.f)[SAssignNew(Body, SBox)]]
+					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[SAssignNew(Asking, SBox)]
+				]
+			]
 		]
 	];
 	Viewport->AddViewportWidgetContent(Root.ToSharedRef(), 100);
@@ -386,10 +487,39 @@ void FPlanetMenu::Show(EPlanetPage Page)
 	Fill();
 }
 
+void FPlanetMenu::Beside(int32 By)
+{
+	if (IsOpen() && !Asking->GetVisibility().IsVisible()) Show(FPlanetMenuWay::Beside(Way.Now(), By));
+}
+
 void FPlanetMenu::Back()
 {
+	if (!IsOpen()) return;
+	if (Asking->GetVisibility().IsVisible())
+	{
+		// Escape before the question is "later": it is not asked again for the same choice.
+		Postponed = Awaited();
+		if (!bLeaving)
+		{
+			Fill();
+			return;
+		}
+	}
+	else if (FPlanetMenuWay::IsTab(Way.Now()) && !Awaited().IsEmpty() && Awaited() != Postponed)
+	{
+		AskRestart();
+		bLeaving = true;
+		return;
+	}
 	if (Way.Back()) Fill();
 	else if (Way.Home() == EPlanetPage::Pause) Close();
+}
+
+FString FPlanetMenu::Awaited()
+{
+	FString Out;
+	for (const PlanetSettings::FSetting* One : PlanetSettings::Waiting()) Out += FString(One->Key) + TEXT("=") + One->Get() + TEXT(";");
+	return Out;
 }
 
 void FPlanetMenu::Fill()
@@ -397,148 +527,239 @@ void FPlanetMenu::Fill()
 	SeedBox.Reset();
 	RadiusBox.Reset();
 	Focus.Reset();
-	TSharedRef<SWidget> Page = SNullWidget::NullWidget;
-	switch (Way.Now())
-	{
-	case EPlanetPage::Main: Page = MainPage(false); break;
-	case EPlanetPage::Pause: Page = MainPage(true); break;
-	case EPlanetPage::Options: Page = OptionsPage(); break;
-	case EPlanetPage::Controls: Page = ControlsPage(); break;
-	case EPlanetPage::World: Page = WorldPage(); break;
-	default: Page = PicturePage(); break;
-	}
-	Body->SetHAlign(HAlign_Left);
-	Body->SetContent(SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Left)[Page]);
+	InHand = nullptr;
+	Asking->SetVisibility(EVisibility::Collapsed);
+	Body->SetEnabled(true);
+	const EPlanetPage Now = Way.Now();
+	const TSharedRef<SWidget> Page = !FPlanetMenuWay::IsTab(Now) ? HomePage(Now == EPlanetPage::Pause) : Now == EPlanetPage::Keys ? KeysPage() : SettingsPage(Now);
+	Body->SetContent(SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[Header()]
+		+ SVerticalBox::Slot().FillHeight(1.f).Padding(40.f, 26.f)[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Left).VAlign(VAlign_Top)[Page]]
+		+ SVerticalBox::Slot().AutoHeight()[Footer()]);
 	// The arrows, the cross and Enter work at once, without the mouse.
 	if (Focus) FSlateApplication::Get().SetAllUserFocus(Focus, EFocusCause::Navigation);
 }
 
 namespace
 {
-	/** A title, then the lines of the page one under the other. */
-	TSharedRef<SVerticalBox> Sheet(const TCHAR* Title, const TArray<TSharedRef<SWidget>>& Lines, float Gap = 6.f)
+	const TCHAR* TitleOf(EPlanetPage Page)
 	{
-		TSharedRef<SVerticalBox> Box = SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 28.f)[Words(Title, 40, "Light")];
-		for (const TSharedRef<SWidget>& Line : Lines) Box->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, Gap)[Line];
-		return Box;
+		static const TCHAR* const Titles[] = { TEXT("Menu principal"), TEXT("Pause"), TEXT("Monde"), TEXT("Graphismes"), TEXT("Affichage"), TEXT("Son"), TEXT("Commandes"), TEXT("Touches") };
+		static_assert(UE_ARRAY_COUNT(Titles) == int32(EPlanetPage::Count), "one title for each page");
+		return Titles[int32(Page)];
+	}
+
+	TSharedRef<SWidget> Band(TSharedRef<SWidget> Inside)
+	{
+		return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(1.f, 1.f, 1.f, 0.045f)).Padding(FMargin(40.f, 0.f))[Inside];
 	}
 }
 
-TSharedRef<SWidget> FPlanetMenu::MainPage(bool bPause)
+TSharedRef<SWidget> FPlanetMenu::Header()
 {
-	TArray<TSharedRef<SWidget>> Lines;
-	auto Add = [&](const TCHAR* Label, FClick Clicked) { Lines.Add(SNew(SBox).WidthOverride(360.f)[First(Entry(Label, MoveTemp(Clicked), 20))]); };
+	const EPlanetPage Now = Way.Now();
+	const bool bTab = FPlanetMenuWay::IsTab(Now);
+	// Where one is and where Back leads, read from left to right.
+	const FString Path = !bTab ? FString(TEXT("Planète")) : FString::Printf(TEXT("%s  ›  Options"), TitleOf(Way.Home()));
+	TSharedRef<SVerticalBox> Box = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 20.f, 0.f, 0.f)[Words(Path, 13, "Regular", 0.6f)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, bTab ? 8.f : 18.f)[Words(TitleOf(Now), 32, "Light")];
+	if (!bTab) return Band(Box);
+	TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
+	auto Hint = [&](const TCHAR* Pad, const TCHAR* Keyboard)
+	{
+		Tabs->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 16.f, 4.f)
+			[SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 12)).ColorAndOpacity(FSlateColor(FLinearColor(1.f, 1.f, 1.f, 0.55f))).Text_Lambda([Pad, Keyboard]() { return FText::FromString(PlanetActions::UsesPad() ? Pad : Keyboard); })];
+	};
+	Hint(TEXT("LB"), TEXT("Page préc."));
+	for (int32 i = int32(EPlanetPage::World); i < int32(EPlanetPage::Count); ++i)
+	{
+		const EPlanetPage Page = EPlanetPage(i);
+		const bool bHere = Page == Now;
+		// Not for the arrows: they stay in the page, the band has its own keys.
+		TSharedRef<SButton> Tab = SNew(SButton).ButtonStyle(FCoreStyle::Get(), "NoBorder").IsFocusable(false).ContentPadding(0.f).OnClicked_Lambda([this, Page]() { Show(Page); return FReply::Handled(); });
+		const TWeakPtr<SButton> Weak = Tab;
+		Tab->SetContent(SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(16.f, 8.f, 16.f, 8.f)
+			[
+				SNew(STextBlock).Text(FText::FromString(TitleOf(Page))).Font(FCoreStyle::GetDefaultFontStyle(bHere ? "Bold" : "Regular", 16))
+					.ColorAndOpacity_Lambda([bHere, Weak]() { const TSharedPtr<SButton> B = Weak.Pin(); return FSlateColor(FLinearColor(1.f, 1.f, 1.f, bHere || (B && B->IsHovered()) ? 1.f : 0.6f)); })
+			]
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SNew(SBox).HeightOverride(4.f)[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(bHere ? Accent : FLinearColor::Transparent)]
+			]);
+		Tabs->AddSlot().AutoWidth().Padding(0.f, 0.f, 6.f, 0.f)[Tab];
+	}
+	Hint(TEXT("RB"), TEXT("Page suiv."));
+	Box->AddSlot().AutoHeight()[Tabs];
+	return Band(Box);
+}
+
+TSharedRef<SWidget> FPlanetMenu::Footer()
+{
+	const EPlanetPage Now = Way.Now();
+	const bool bTab = FPlanetMenuWay::IsTab(Now), bRows = bTab && Now != EPlanetPage::Keys;
+	const bool bMayLeave = bTab || Now == EPlanetPage::Pause || Way.Home() != Now;
+	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+		[
+			SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular", 13)).ColorAndOpacity(FSlateColor(FLinearColor(1.f, 1.f, 1.f, 0.65f))).Text_Lambda([bTab, bRows, bMayLeave]()
+			{
+				const bool bPad = PlanetActions::UsesPad();
+				FString Line = bPad ? TEXT("Croix ou stick : se déplacer") : TEXT("Haut, bas : se déplacer");
+				if (bRows) Line += bPad ? TEXT("     Gauche, droite : changer") : TEXT("     Gauche, droite : changer");
+				Line += bPad ? TEXT("     A : choisir") : TEXT("     Entrée : choisir");
+				if (bMayLeave) Line += bPad ? TEXT("     B : retour") : TEXT("     Échap : retour");
+				return FText::FromString(Line);
+			})
+		];
+	if (bTab)
+	{
+		Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f)
+		[
+			SNew(SBox).Visibility_Lambda([]() { return PlanetSettings::Waiting().IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible; })
+				[Entry(TEXT("Redémarrer pour appliquer"), [this]() { AskRestart(); }, 14, []() { return true; })]
+		];
+		Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f)[Entry(Now == EPlanetPage::Keys ? TEXT("Touches par défaut") : TEXT("Valeurs par défaut"), [Now]()
+		{
+			if (Now != EPlanetPage::Keys) PlanetSettings::Reset(PlanetSettings::ETab(int32(Now) - int32(EPlanetPage::World)));
+			else { PlanetKeys::ClearBindings(); PlanetSticks::ClearBinds(); SaveSettings(); }
+		})];
+	}
+	if (bMayLeave) Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f, 0.f, 0.f)[Entry(TEXT("Retour"), [this]() { Back(); })];
+	return Band(SNew(SBox).HeightOverride(64.f).VAlign(VAlign_Center)[Row]);
+}
+
+void FPlanetMenu::AskRestart()
+{
+	bLeaving = false;
+	const TArray<const PlanetSettings::FSetting*> Waiting = PlanetSettings::Waiting();
+	if (Waiting.IsEmpty()) return;
+	FString Names;
+	for (const PlanetSettings::FSetting* One : Waiting)
+	{
+		const TArray<PlanetSettings::FChoice> Choices = One->Choices();
+		const int32 Now = PlanetSettings::IndexOf(Choices, One->Get());
+		Names += FString::Printf(TEXT("%s%s : %s"), Names.IsEmpty() ? TEXT("") : TEXT("\n"), One->Label, Choices.IsValidIndex(Now) ? *Choices[Now].Label : TEXT("—"));
+	}
+	TSharedRef<SButton> Now = Entry(TEXT("Redémarrer maintenant"), [this]() { Restart(); }, 16);
+	Asking->SetContent(SNew(SBorder).BorderImage(Panel()).Padding(FMargin(44.f, 34.f))
+	[
+		SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[Words(TEXT("Redémarrer le jeu ?"), 26, "Light")]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[Words(Names, 16)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 26.f)
+			[Words(TEXT("Ce réglage ne s’applique qu’au démarrage. Le jeu se ferme, se relance et reprend\nsur la même planète, au point d’arrivée : votre position n’est pas gardée."), 14, "Regular", 0.75f)]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth()[Now]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(12.f, 0.f)[Entry(TEXT("Plus tard"), [this]() { Back(); }, 16)]
+			+ SHorizontalBox::Slot().AutoWidth()[Entry(TEXT("Annuler le changement"), [this]() { PlanetSettings::Forget(); Fill(); }, 16)]
+		]
+	]);
+	Body->SetEnabled(false);
+	Asking->SetVisibility(EVisibility::Visible);
+	FSlateApplication::Get().SetAllUserFocus(Now, EFocusCause::Navigation);
+}
+
+void FPlanetMenu::Restart()
+{
+	APlayerController* PC = Player.Get();
+	if (PC && PlanetBoot::Relaunch(Current, CurrentKm)) UKismetSystemLibrary::QuitGame(PC, PC, EQuitPreference::Quit, false);
+}
+
+TSharedRef<SWidget> FPlanetMenu::HomePage(bool bPause)
+{
+	TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
+	auto Add = [&](const TCHAR* Label, FClick Clicked) { List->AddSlot().AutoHeight().Padding(0.f, 5.f)[SNew(SBox).WidthOverride(460.f)[First(Entry(Label, MoveTemp(Clicked), 20))]]; };
 	const bool bFromPause = Way.Home() == EPlanetPage::Pause;
-	if (bPause) Add(TEXT("Reprendre"), [this]() { Close(); });
-	else Add(bFromPause ? TEXT("Continuer") : TEXT("Jouer"), [this]() { Close(); });
+	Add(bPause ? TEXT("Reprendre") : bFromPause ? TEXT("Continuer") : TEXT("Jouer"), [this]() { Close(); });
 	if (!bPause) Add(TEXT("Nouveau monde"), [this]() { Show(EPlanetPage::World); });
-	Add(TEXT("Options"), [this]() { Show(EPlanetPage::Options); });
+	Add(TEXT("Options"), [this]() { Show(EPlanetPage::Picture); });
 	if (bPause) Add(TEXT("Menu principal"), [this]() { Show(EPlanetPage::Main); });
 	Add(TEXT("Quitter le jeu"), [this]()
 	{
 		if (APlayerController* PC = Player.Get()) UKismetSystemLibrary::QuitGame(PC, PC, EQuitPreference::Quit, false);
 	});
-	Lines.Add(Words(FString::Printf(TEXT("Graine %d, rayon %d km"), Current, CurrentKm), 12, "Regular", 0.7f));
-	return Sheet(bPause ? TEXT("Pause") : TEXT("Planète"), Lines);
+	const TSharedRef<SWidget> About = Words(FString::Printf(TEXT("Graine %d\nRayon %d km\n\n%s"), Current, CurrentKm, bPause ? TEXT("Le jeu est arrêté.") : TEXT("La même graine et le même rayon donnent\ntoujours la même planète.")), 16, "Regular", 0.8f);
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth()[List]
+		+ SHorizontalBox::Slot().AutoWidth().Padding(64.f, 10.f, 0.f, 0.f)
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[Words(TEXT("Monde en cours"), 20, "Light")]
+			+ SVerticalBox::Slot().AutoHeight()[About]
+		];
 }
 
-TSharedRef<SWidget> FPlanetMenu::OptionsPage()
+TSharedRef<SWidget> FPlanetMenu::NewWorld()
 {
-	TArray<TSharedRef<SWidget>> Lines;
-	auto Add = [&](const TCHAR* Label, FClick Clicked) { Lines.Add(SNew(SBox).WidthOverride(360.f)[First(Entry(Label, MoveTemp(Clicked), 20))]); };
-	Add(TEXT("Commandes"), [this]() { Show(EPlanetPage::Controls); });
-	Add(TEXT("Monde"), [this]() { Show(EPlanetPage::World); });
-	Add(TEXT("Graphismes"), [this]() { Show(EPlanetPage::Picture); });
-	Add(TEXT("Retour"), [this]() { Back(); });
-	return Sheet(TEXT("Options"), Lines);
-}
-
-TSharedRef<SWidget> FPlanetMenu::WorldPage()
-{
-	SeedBox = SNew(SEditableTextBox).Text(FText::AsCultureInvariant(FString::FromInt(Current))).MinDesiredWidth(200.f).Font(FCoreStyle::GetDefaultFontStyle("Regular", 14));
-	RadiusBox = SNew(SEditableTextBox).Text(FText::AsCultureInvariant(FString::FromInt(CurrentKm))).MinDesiredWidth(200.f).Font(FCoreStyle::GetDefaultFontStyle("Regular", 14));
+	SeedBox = SNew(SEditableTextBox).Text(FText::AsCultureInvariant(FString::FromInt(Current))).MinDesiredWidth(200.f).Font(FCoreStyle::GetDefaultFontStyle("Regular", 15));
+	RadiusBox = SNew(SEditableTextBox).Text(FText::AsCultureInvariant(FString::FromInt(CurrentKm))).MinDesiredWidth(200.f).Font(FCoreStyle::GetDefaultFontStyle("Regular", 15));
 	auto Named = [](const TCHAR* Label, TSharedRef<SWidget> Box, TSharedRef<SWidget> After)
 	{
 		return SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(260.f)[Words(Label, 14)]]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16.f, 0.f, 0.f, 0.f)[SNew(SBox).WidthOverride(260.f)[Words(Label, 15)]]
 			+ SHorizontalBox::Slot().AutoWidth()[Box]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f)[After];
 	};
-	const TCHAR* const Weather = TEXT("planet.Weather");
-	TArray<FChoice> Skies;
-	const TCHAR* const Names[] = { TEXT("Naturelle"), TEXT("Clair"), TEXT("Pluie"), TEXT("Neige"), TEXT("Brouillard"), TEXT("Orage"), TEXT("Blizzard") };
-	for (int32 i = 0; i < UE_ARRAY_COUNT(Names); ++i)
-	{
-		const float Value = float(i - 1);
-		Skies.Add({ Names[i], [Weather, Value]() { SetConsole(Weather, Value); }, [Weather, Value]() { return GetConsole(Weather) == Value; } });
-	}
-	const TCHAR* const Speed = TEXT("planet.TimeScale");
-	TArray<FChoice> Days;
-	for (const TPair<const TCHAR*, float>& One : { TPair<const TCHAR*, float>(TEXT("Arrêté"), 0.f), TPair<const TCHAR*, float>(TEXT("24 h"), 1.f / 30.f),
-		TPair<const TCHAR*, float>(TEXT("48 min"), 1.f), TPair<const TCHAR*, float>(TEXT("12 min"), 4.f) })
-	{
-		const float Value = One.Value;
-		Days.Add({ One.Key, [Speed, Value]() { SetConsole(Speed, Value); }, [Speed, Value]() { return FMath::IsNearlyEqual(GetConsole(Speed), Value, 1.0e-3f); } });
-	}
 	const TSharedRef<SWidget> Make = Entry(TEXT("Créer ce monde"), [this]()
 	{
 		Play(ReadSeed(SeedBox ? SeedBox->GetText().ToString() : FString(), Current), ReadRadiusKm(RadiusBox ? RadiusBox->GetText().ToString() : FString(), CurrentKm));
-	}, 20);
+	}, 18);
 	First(Make);
-	return Sheet(TEXT("Monde"), {
-		Words(TEXT("Nouveau monde : la même graine et le même rayon donnent toujours la même planète"), 12, "Regular", 0.7f),
-		Named(TEXT("Graine"), SeedBox.ToSharedRef(), Entry(TEXT("Au hasard"), [this]()
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)[Words(TEXT("Nouveau monde"), 20, "Light")]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 5.f)[Named(TEXT("Graine"), SeedBox.ToSharedRef(), Entry(TEXT("Au hasard"), [this]()
 		{
 			if (SeedBox) SeedBox->SetText(FText::AsCultureInvariant(FString::FromInt(FMath::RandRange(1, 999999))));
-		})),
-		Named(TEXT("Rayon en km"), RadiusBox.ToSharedRef(), Words(TEXT("de 100 à 10 000"), 12, "Regular", 0.7f)),
-		Make,
-		Words(TEXT("Monde en cours : réglages valables jusqu’à la fin de la partie"), 12, "Regular", 0.7f),
-		Choices(TEXT("Météo"), Skies),
-		Choices(TEXT("Durée du jour"), Days),
-		Entry(TEXT("Retour"), [this]() { Back(); }, 20) }, 9.f);
+		}))]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 5.f)[Named(TEXT("Rayon en km"), RadiusBox.ToSharedRef(), Words(TEXT("de 100 à 10 000"), 13, "Regular", 0.7f))]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, 10.f, 0.f, 34.f)[Make]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)[Words(TEXT("Monde en cours, jusqu’à la fin de la partie"), 20, "Light")];
 }
 
-TSharedRef<SWidget> FPlanetMenu::PicturePage()
+TSharedRef<SWidget> FPlanetMenu::SettingsPage(EPlanetPage Page)
 {
-	TArray<FChoice> Levels;
-	for (int32 i = 0; i < int32(PlanetQuality::ELevel::Count); ++i)
+	const PlanetSettings::ETab Tab = PlanetSettings::ETab(int32(Page) - int32(EPlanetPage::World));
+	TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
+	if (Page == EPlanetPage::World) Rows->AddSlot().AutoHeight()[NewWorld()];
+	for (const PlanetSettings::FSetting& One : PlanetSettings::All())
 	{
-		const PlanetQuality::ELevel Level = PlanetQuality::ELevel(i);
-		Levels.Add({ PlanetQuality::Name(Level), [Level]() { PlanetQuality::Apply(Level); SaveSettings(); }, [Level]() { return PlanetQuality::Current() == Level; } });
+		if (One.Tab != Tab) continue;
+		if (!InHand) InHand = &One;
+		Rows->AddSlot().AutoHeight().Padding(0.f, 3.f)[First(SNew(SPlanetRow).Setting(&One).Reached([this, Which = &One]() { InHand = Which; }))];
 	}
-	auto OnOff = [](const TCHAR* Label, const TCHAR* On, const TCHAR* Off, TFunction<bool()> Is, TFunction<void(bool)> Set)
-	{
-		return Choices(Label, { { On, [Set]() { Set(true); }, Is }, { Off, [Set]() { Set(false); }, [Is]() { return !Is(); } } });
-	};
-	const TCHAR* const Flashes = TEXT("planet.Flashes");
-	const TSharedRef<SWidget> Leave = Entry(TEXT("Retour"), [this]() { Back(); }, 20);
-	First(Leave);
-	return Sheet(TEXT("Graphismes"), {
-		Choices(TEXT("Qualité de l’image"), Levels),
-		OnOff(TEXT("Affichage"), TEXT("Plein écran"), TEXT("Fenêtre"), []() { return bWholeScreen; }, [this](bool bOn)
-		{
-			FillScreen(Player.IsValid() ? Player->GetWorld() : nullptr, bOn);
-			SaveSettings();
-		}),
-		OnOff(TEXT("Synchro verticale"), TEXT("Oui"), TEXT("Non, images sans limite"), []() { return PlanetQuality::HasVSync(); }, [](bool bOn) { if (bOn != PlanetQuality::HasVSync()) ToggleVSync(); }),
-		OnOff(TEXT("Images par seconde"), TEXT("Affichées"), TEXT("Masquées"), []() { return ShowsRate(); }, [](bool bOn) { ShowRate(bOn); }),
-		OnOff(TEXT("Éclairs des orages"), TEXT("Oui"), TEXT("Non, tonnerre seul"), [Flashes]() { return GetConsole(Flashes) > 0.f; }, [Flashes](bool bOn) { SetConsole(Flashes, bOn ? 3.f : 0.f); SaveSettings(); }),
-		Leave }, 9.f);
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(890.f)[Rows]]
+		+ SHorizontalBox::Slot().AutoWidth().Padding(44.f, 4.f, 0.f, 0.f)
+		[
+			SNew(SBox).WidthOverride(440.f)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)
+				[
+					SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Light", 20)).ColorAndOpacity(FSlateColor(FLinearColor::White)).Text_Lambda([this]() { return FText::FromString(InHand ? InHand->Label : TEXT("")); })
+				]
+				+ SVerticalBox::Slot().AutoHeight()
+				[
+					SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular", 14)).ColorAndOpacity(FSlateColor(FLinearColor(1.f, 1.f, 1.f, 0.8f))).WrapTextAt(430.f)
+						.Text_Lambda([this]() { return FText::FromString(InHand ? InHand->Help : TEXT("")); })
+				]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f)
+				[
+					SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular", 14)).ColorAndOpacity(FSlateColor(Amber)).WrapTextAt(430.f)
+						.Text(FText::FromString(TEXT("Demande de redémarrer le jeu. En quittant les options, il propose de le faire pour vous.")))
+						.Visibility_Lambda([this]() { return InHand && InHand->bRestart ? EVisibility::Visible : EVisibility::Collapsed; })
+				]
+			]
+		];
 }
 
-TSharedRef<SWidget> FPlanetMenu::ControlsPage()
+TSharedRef<SWidget> FPlanetMenu::KeysPage()
 {
-	auto Layout = [](const TCHAR* Label, int32 Choice)
-	{
-		return FChoice{ Label, [Choice]()
-		{
-			PlanetKeys::Force(Choice);
-			GConfig->SetInt(TEXT("Planet"), TEXT("Keyboard"), Choice, GGameUserSettingsIni);
-			GConfig->Flush(false, GGameUserSettingsIni);
-		}, [Choice]() { return PlanetKeys::ForcedLayout() == Choice; } };
-	};
-
 	// The keys the player may move, by their default (QWERTY) place.
 	using PlanetActions::EAct;
 	struct FAction { const TCHAR* Label; FKey Default; FKey Pad = EKeys::Invalid; EAct Act = EAct::Count; };
@@ -568,7 +789,7 @@ TSharedRef<SWidget> FPlanetMenu::ControlsPage()
 		[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Words(Action.Label, 12)]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(12.f, 0.f, 0.f, 0.f)[SNew(SBox).WidthOverride(150.f)[SNew(SPlanetKeyField).Default(Action.Default)]]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(12.f, 0.f, 0.f, 0.f)[SNew(SBox).WidthOverride(150.f)[First(SNew(SPlanetKeyField).Default(Action.Default))]]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(6.f, 0.f, 0.f, 0.f)
 			[
 				SNew(SBox).WidthOverride(150.f)
@@ -585,24 +806,6 @@ TSharedRef<SWidget> FPlanetMenu::ControlsPage()
 			]
 		];
 	}
-	auto Sensitivity = [](const FString& Label, bool bPad)
-	{
-		auto Step = [bPad](float By)
-		{
-			PlanetKeys::SetLookScale(bPad, FMath::RoundToFloat((PlanetKeys::LookScale(bPad) + By) * 10.f) / 10.f);
-			SaveSettings();
-		};
-		return SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Words(Label, 12)]
-			+ SHorizontalBox::Slot().AutoWidth()[Entry(TEXT("−"), [Step]() { Step(-0.1f); })]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f)
-			[
-				SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular", 12)).ColorAndOpacity(FSlateColor(FLinearColor::White))
-					.Text_Lambda([bPad]() { return FText::AsNumber(PlanetKeys::LookScale(bPad)); })
-			]
-			+ SHorizontalBox::Slot().AutoWidth()[Entry(TEXT("+"), [Step]() { Step(0.1f); })];
-	};
-
 	// Joysticks: what is plugged in, and which axis does what. Seen as soon as one is there, even with the menu open.
 	TSharedRef<SVerticalBox> Sticks = SNew(SVerticalBox);
 	Sticks->AddSlot().AutoHeight().Padding(8.f)[Words(TEXT("Joystick"), 20, "Light")];
@@ -642,21 +845,18 @@ TSharedRef<SWidget> FPlanetMenu::ControlsPage()
 			]
 		];
 	}
-	const TSharedRef<SWidget> Leave = Entry(TEXT("Retour"), [this]() { Back(); }, 20);
-	First(Leave);
 	return SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 64.f, 0.f)
+		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(890.f)[Keys]]
+		+ SHorizontalBox::Slot().AutoWidth().Padding(44.f, 4.f, 0.f, 0.f)
 		[
-			Sheet(TEXT("Commandes"), {
-				Choices(TEXT("Disposition du clavier"), { Layout(TEXT("Système"), 0), Layout(TEXT("AZERTY"), 1), Layout(TEXT("QWERTY"), 2) }),
-				SNew(SBox).WidthOverride(560.f)[Sensitivity(TEXT("Sensibilité de la souris"), false)],
-				SNew(SBox).WidthOverride(560.f)[Sensitivity(TEXT("Sensibilité de la manette"), true)],
-				Words(TEXT("Pour changer une touche : ouvrir sa case (clic, Entrée ou A),\npuis appuyer sur la touche ou le bouton voulu. Échap annule."), 12, "Regular", 0.7f),
-				Entry(TEXT("Remettre les touches par défaut"), []() { PlanetKeys::ClearBindings(); PlanetSticks::ClearBinds(); SaveSettings(); }),
-				SNew(SBox).Visibility_Static(&WithSticks)[Sticks],
-				Leave }, 9.f)
-		]
-		+ SHorizontalBox::Slot().AutoWidth()[Keys];
+			SNew(SBox).WidthOverride(440.f)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)[Words(TEXT("Changer une touche"), 20, "Light")]
+				+ SVerticalBox::Slot().AutoHeight()[Words(TEXT("Ouvrir sa case (clic, Entrée ou A), puis appuyer sur\nla touche ou le bouton voulu. Échap annule."), 14, "Regular", 0.8f)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 26.f, 0.f, 0.f)[SNew(SBox).Visibility_Static(&WithSticks)[Sticks]]
+			]
+		];
 }
 
 void FPlanetMenu::Close()
@@ -675,6 +875,8 @@ void FPlanetMenu::Close()
 	bPaused = false;
 	Root.Reset();
 	Body.Reset();
+	Asking.Reset();
+	InHand = nullptr;
 	Focus.Reset();
 	SeedBox.Reset();
 	RadiusBox.Reset();

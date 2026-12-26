@@ -5,6 +5,8 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/), versions [SemVer](htt
 ## [Non publié]
 
 ### Ajouté
+- Tous les menus ont le même cadre : onglets en haut, explication du réglage à droite, touches utiles en bas. Nouveaux réglages : écran, taille de la fenêtre, limite d’images, luminosité, champ de vision, carte graphique, volume, inversion verticale, et chaque ligne de la qualité.
+- Un réglage qui demande un redémarrage le dit et propose de relancer le jeu sur la même planète.
 - Un menu principal, un menu de pause (Échap, F10, bouton Menu) qui arrête le jeu, et des options en trois pages : commandes, monde, graphismes. Tout se parcourt à la souris, au clavier et à la manette.
 - Au large, la mer est bien plus grosse, surtout en tempête ; près des fosses et des courants contraires, des vagues géantes se lèvent et déferlent.
 - Très rarement, un tsunami : la mer se retire, revient en mur, inonde les terres basses, puis repart. Les tempêtes font monter l'eau le long des côtes.
