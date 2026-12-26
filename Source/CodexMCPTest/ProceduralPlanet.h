@@ -547,6 +547,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Planet|Detail")
 	void SetDetailEye(FVector World, bool bOn);
 
+	/** For measurements: the plants of a tier stop at that share of their distance (T320). Below 0, every tier. */
+	UFUNCTION(BlueprintCallable, Category = "Planet|Detail")
+	void SetPlantReach(int32 Tier, float Share);
+
 	/** Updates since the start: the frame numbers of planet.Journal. */
 	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
 	int32 GetUpdateCount() const { return int32(Frame); }
@@ -596,6 +600,11 @@ private:
 		bool bLow = false;
 		uint64 LastUsed = 0;
 	};
+	/** How far the plants of a tier are drawn, cm, and the same told to one lot of them. */
+	double PlantEnd(int32 Tier) const;
+	void SetPlantDistance(UHierarchicalInstancedStaticMeshComponent& C, int32 Tier) const;
+	TArray<float> PlantReach;
+
 	struct FCell
 	{
 		TFuture<TSharedPtr<FPlanetScatterData>> Pending;
@@ -612,6 +621,8 @@ private:
 		bool bDeep = false, bEdge = false, bWhole = false;
 		/** Per component: 0 plants a vehicle crushes, 1 trees (PlanetWood), 2 dead wood (it bursts; in a far cell, what is left alone), 3 rocks it may break. */
 		TArray<uint8> Kinds;
+		/** Per component: the tier of its plants, which says how far they are drawn. */
+		TArray<uint8> Tiers;
 	};
 
 	/** A tree a vehicle brought down (PlanetWood), planet space. Remembered for the whole game: it stays down when its

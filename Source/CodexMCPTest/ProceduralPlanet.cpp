@@ -1410,6 +1410,32 @@ void AProceduralPlanet::SetDetailEye(FVector World, bool bOn)
 	else DetailEye.Reset();
 }
 
+double AProceduralPlanet::PlantEnd(int32 Tier) const
+{
+	const double End = Tier == FarTreeTier ? FarTreeRadius : TierRadius.IsValidIndex(Tier) ? TierRadius[Tier] : 10000.f;
+	return End * (PlantReach.IsValidIndex(Tier) ? PlantReach[Tier] : 1.f);
+}
+
+void AProceduralPlanet::SetPlantReach(int32 Tier, float Share)
+{
+	if (PlantReach.Num() < TierCount) PlantReach.Init(1.f, TierCount);
+	for (int32 i = 0; i < TierCount; ++i) if (Tier < 0 || i == Tier) PlantReach[i] = FMath::Clamp(Share, 0.01f, 1.f);
+	for (auto& Pair : Cells)
+	{
+		for (int32 i = 0; i < Pair.Value.Components.Num() && i < Pair.Value.Tiers.Num(); ++i)
+		{
+			UHierarchicalInstancedStaticMeshComponent* C = Pair.Value.Components[i].Get();
+			if (C && (Tier < 0 || Pair.Value.Tiers[i] == Tier)) SetPlantDistance(*C, Pair.Value.Tiers[i]);
+		}
+	}
+}
+
+void AProceduralPlanet::SetPlantDistance(UHierarchicalInstancedStaticMeshComponent& C, int32 Tier) const
+{
+	const double End = PlantEnd(Tier);
+	C.SetCullDistances(int32(End * 0.75), int32(End));
+}
+
 bool AProceduralPlanet::GetViewLocation(FVector& Out) const
 {
 	const UWorld* World = GetWorld();
@@ -2541,8 +2567,7 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		C->SetWorldPositionOffsetDisableDistance(int32(PlanetQuality::WindReach(Sp.Tier == TreeTier)));
 		// The sway must not redraw the cached shadow maps every frame: the shadows of the foliage hold still.
 		C->ShadowCacheInvalidationBehavior = EShadowCacheInvalidationBehavior::Rigid;
-		const float End = Tier == FarTreeTier ? FarTreeRadius : TierRadius.IsValidIndex(Tier) ? TierRadius[Tier] : 10000.f;
-		C->SetCullDistances(int32(End * 0.75f), int32(End));
+		SetPlantDistance(*C, Tier);
 		// Above 1.5, all of it lies under the sea: no snow settles there.
 		const bool bSunk = !Data.bFar && !Data.Instances[k].ContainsByPredicate([&](const FTransform& T) { return (Data.Center + T.GetLocation()).SizeSquared() > FMath::Square(Shape.Radius - 60.0); });
 		C->SetDefaultCustomPrimitiveDataFloat(8, bSunk ? 2.f : Data.Water); // read by build_wetness.py
@@ -2560,6 +2585,7 @@ void AProceduralPlanet::UploadCell(FCell& Cell, const FPlanetScatterData& Data)
 		const bool bDead = PlanetWood::IsDeadWood(Sp.Mesh->GetName());
 		const bool bTree = Sp.Tier == TreeTier && !bRock && !Sp.bMineral && !bDead;
 		// A stump is no grass: it used to be flattened with the plants.
+		Cell.Tiers.Add(uint8(Tier));
 		Cell.Kinds.Add(bTree ? 1 : Data.bFar || bDead || Sp.Tier == TreeTier && !bRock ? 2 : bRock ? 3 : 0);
 	}
 }

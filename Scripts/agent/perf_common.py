@@ -100,3 +100,12 @@ def autopilot_on(plane, planet):
 def autopilot_off(hook):
     if hook in hooks:
         hooks.remove(hook)
+
+
+def keep_film(folder):
+    """The pictures of r.DumpingMovie, once written, go to Saved/<folder>: one film never runs into the next."""
+    import glob, shutil
+    here = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir())
+    os.makedirs(os.path.join(here, folder), exist_ok=True)
+    for path in glob.glob(os.path.join(here, 'Screenshots', '*', 'MovieFrame*.png')):
+        shutil.move(path, os.path.join(here, folder, os.path.basename(path)))

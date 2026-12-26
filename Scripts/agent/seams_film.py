@@ -70,7 +70,8 @@ def scenario():
             yield 0.0
         out.append({'name': name, 'first': number, 'frames': frames, 'still': STILL, 'left_m': shown, 'updates': planet.get_update_count() - before})
         number += frames
-        C.save(); yield 2.0
+        C.save(); yield 4.0
+        C.keep_film('seams/' + name)
     C.results['done'] = True
     C.save()
     run('quit')
