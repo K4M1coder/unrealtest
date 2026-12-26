@@ -5165,22 +5165,23 @@
    "id": "T324",
    "milestone": "M2",
    "title": "Le projet et son module s'appellent UnrealMCPTest, avec redirection des ressources enregistrees sous l'ancien nom",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "F4"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T324.md : compilation complete, 219 essais, menus vus en jeu, paquet Windows et deux scenarios reussis",
    "note": "",
-   "updated": "2026-12-26"
+   "updated": "2026-12-26",
+   "rev": "55265ed8044f29599117a7b260bc4203ddd53835"
   },
   {
    "id": "T325",
    "milestone": "M2",
    "title": "Mise a jour de la branche publique par la copie filtree, script et procedure",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "F5",
     "F7"
@@ -5188,16 +5189,17 @@
    "depends": [
     "T324"
    ],
-   "proof": "",
+   "proof": "K4M1coder/unrealtest main c377c4d..0f38b47 pousse sans forcer ; clone anonyme, fsck et 4 essais de securite reussis ; clone non compile",
    "note": "",
-   "updated": "2026-12-26"
+   "updated": "2026-12-26",
+   "rev": "55265ed8044f29599117a7b260bc4203ddd53835"
   },
   {
    "id": "T326",
    "milestone": "M2",
    "title": "Menus dans un cadre commun : bandeau d'onglets, aide, tous les reglages, redemarrage annonce et relance du jeu si accepte",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "E23",
     "E22"

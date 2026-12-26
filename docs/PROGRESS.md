@@ -88,8 +88,8 @@ Défauts connus : T200 (plantage rare du bassin, NaN), une seule coupe de vêtem
 ### 2026-12-26 — Le projet s'appelle UnrealMCPTest (T324)
 
 - Fichier, module, exécutable et scripts renommés ; redirection dans `DefaultEngine.ini` à garder (`docs/preuves/T324.md`). Compilation complète, 219 essais, menus vus en jeu, paquet Windows et ses deux scénarios réussis.
-- Publication outillée (T325) : `Scripts/agent/publish.py` rejoue les commits sans les contenus sous licence et n'envoie rien ; `docs/procedures/publication.md`.
-- Demandes inscrites : menus cohérents avec redémarrage proposé (T326), XeSS puis DLSS et FSR (T327, T329), choix et suivi de la carte graphique (T328), plusieurs écrans (T330). **Ordre : T325, T326, puis T320.** L'extension XeSS attend l'accord du titulaire pour être téléchargée.
+- Publication outillée (T325) : `Scripts/agent/publish.py` rejoue les commits sans les contenus sous licence et n'envoie rien ; `docs/procedures/publication.md`. **Publié** sur K4M1coder/unrealtest, `main`, de c377c4d à 0f38b47 (349 commits, 502 au total, 55265ed en local), sans réécriture. Clone anonyme, `git fsck` et 4 essais de sécurité réussis ; le clone n'a été ni compilé ni joué. Reste en ligne une branche ancienne non filtrée, `agent/claude/T088-climat-biomes` : fiches LFS de packs sous licence et nom du titulaire ; à supprimer si le titulaire l'accepte.
+- Demandes inscrites : menus cohérents avec redémarrage proposé (T326), XeSS puis DLSS et FSR (T327, T329), choix et suivi de la carte graphique (T328), plusieurs écrans (T330). **Ordre : T326, puis T320.** L'extension XeSS attend l'accord du titulaire pour être téléchargée.
 
 ### 2026-12-26 — Neige : contrôle partout (T317)
 
