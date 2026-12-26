@@ -5,7 +5,7 @@
 **Note** : 0 absent · 1 écrit ou créé, non testé · 2 vérifié en jeu · 3 atteint la référence visée.
 Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai en jeu).
 
-**119 / 134 critères acquis.**
+**120 / 134 critères acquis.**
 
 ## A. Rendu (référence : Unrecord)
 
@@ -113,7 +113,7 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | E19 | L’astre visé (étoile, planète, lune, galaxie) est entouré d’un repère qui le suit, avec son nom | 2 | docs/preuves/T268.md |
 | E20 | Interface du cockpit projetée en hologramme 3D dans la cabine, lisible de jour comme de nuit | 2 | docs/preuves/T269.md |
 | E21 | Carte du monde consultable en jeu, avec la position du joueur et les points d’intérêt | 2 | docs/preuves/T294.md ; souris et manette pas essayées à la main |
-| E22 | Menu principal, menu de pause et menu des options séparés ; dans les options, une page pour les commandes, une pour le monde, une pour les graphismes ; à la souris, au clavier et à la manette | 0 |  |
+| E22 | Menu principal, menu de pause et menu des options séparés ; dans les options, une page pour les commandes, une pour le monde, une pour les graphismes ; à la souris, au clavier et à la manette | 2 | docs/preuves/T323.md ; clic, plein écran et manette réelle à essayer |
 
 ## F. Ingénierie
 
@@ -191,4 +191,4 @@ Un critère est acquis à partir de 2, avec une preuve (capture, mesure, essai e
 | 2026-12-22 | 108 | 121 |
 | 2026-12-24 | 109 | 121 |
 | 2026-12-25 | 121 | 133 |
-| 2026-12-26 | 119 | 133 |
+| 2026-12-26 | 120 | 134 |

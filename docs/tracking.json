@@ -5058,23 +5058,24 @@
    "id": "T318",
    "milestone": "M2",
    "title": "Transitions : filmer et chiffrer ce qui apparaît d'un coup (sol, plantes, forêts lointaines, couleurs de biome, eau) à pied, en vol et en descente d'orbite",
-   "status": "doing",
+   "status": "done",
    "agent": "claude",
    "criteria": [
     "B10",
     "A7"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T318.md : films à caméra fixe, avant : 288 et 576 blocs sautent à la pire image ; causes listées ; plantes et retards à mesurer dans T320 et T321",
    "note": "",
-   "updated": "2026-12-26"
+   "updated": "2026-12-26",
+   "rev": "e55a740bbed4c1c02421e3e3f7c28ef91988eb9c"
   },
   {
    "id": "T319",
    "milestone": "M2",
    "title": "Transitions : finesse du sol en fondu continu selon la distance, sans palier de temps ni couture",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "B10",
     "A7",
@@ -5083,16 +5084,17 @@
    "depends": [
     "T318"
    ],
-   "proof": "",
+   "proof": "docs/preuves/T319.md : pire image 118 et 47 blocs, plus fort écart 22 et 15 niveaux (73 et 130 avant) ; médianes 0,1 à 1,3 ms plus basses ; 219 essais ; huit mondes, plage et grotte vus",
    "note": "",
-   "updated": "2026-12-26"
+   "updated": "2026-12-26",
+   "rev": "e55a740bbed4c1c02421e3e3f7c28ef91988eb9c"
   },
   {
    "id": "T320",
    "milestone": "M2",
    "title": "Transitions : plantes, forêts lointaines et biomes en fondu tramé, bandes larges et seuils d'aller et de retour écartés",
-   "status": "todo",
-   "agent": "",
+   "status": "doing",
+   "agent": "claude",
    "criteria": [
     "B10",
     "B9",
@@ -5146,17 +5148,18 @@
    "id": "T323",
    "milestone": "M2",
    "title": "Menus : principal, pause et options, avec des pages séparées pour les commandes, le monde et les graphismes (message 154)",
-   "status": "todo",
-   "agent": "",
+   "status": "done",
+   "agent": "claude",
    "criteria": [
     "E22",
     "E11",
     "E14"
    ],
    "depends": [],
-   "proof": "",
+   "proof": "docs/preuves/T323.md : pages vues en jeu, parcours aux touches et à la croix, jeu arrêté en pause ; clic, plein écran et manette en main pas essayés",
    "note": "",
-   "updated": "2026-12-26"
+   "updated": "2026-12-26",
+   "rev": "e55a740bbed4c1c02421e3e3f7c28ef91988eb9c"
   }
  ],
  "criteria": [
@@ -5961,8 +5964,8 @@
   {
    "id": "E22",
    "text": "Menu principal, menu de pause et menu des options séparés ; dans les options, une page pour les commandes, une pour le monde, une pour les graphismes ; à la souris, au clavier et à la manette",
-   "score": 0,
-   "proof": ""
+   "score": 2,
+   "proof": "docs/preuves/T323.md ; clic, plein écran et manette réelle à essayer"
   }
  ],
  "history": [
@@ -6023,8 +6026,8 @@
   },
   {
    "date": "2026-12-26",
-   "got": 119,
-   "total": 133
+   "got": 120,
+   "total": 134
   }
  ]
 }
