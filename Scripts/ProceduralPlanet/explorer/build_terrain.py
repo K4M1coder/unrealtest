@@ -553,7 +553,48 @@ assert '@' not in TERRAIN
 
 terrain = new_material('M_PlanetTerrain')
 position, normal = planet_space(terrain)
-vertex = node(terrain, unreal.MaterialExpressionVertexColor, -1250, 200)
+# Both looks of the ground, its own and that of the coarser square, travel with each vertex (UPlanetGroundMesh); Blend says how much of the second.
+# Blended before the triangles are drawn: a square that takes over from another is its very picture, light and colours too (T319).
+vertex = node(terrain, unreal.MaterialExpressionVertexColor, -2300, 200)
+blend = node(terrain, unreal.MaterialExpressionScalarParameter, -2300, 60, parameter_name='Blend', default_value=0.0,
+             use_custom_primitive_data=True, primitive_data_index=9)
+uvs = {i: node(terrain, unreal.MaterialExpressionTextureCoordinate, -2300, 350 + i * 80, coordinate_index=i) for i in range(8)}
+own = node(terrain, unreal.MaterialExpressionLocalPosition, -2300, -200)
+own.set_editor_property('included_offsets', unreal.PositionIncludedOffsets.EXCLUDE_OFFSETS)
+centre = node(terrain, unreal.MaterialExpressionVectorParameter, -2300, -100, parameter_name='ChunkCenter', use_custom_primitive_data=True, primitive_data_index=0)
+
+
+def blended(kind, code, sources, x, y):
+    expression = custom(terrain, code, list(sources), [], x, y)
+    expression.set_editor_property('output_type', kind)
+    for pin, (source, output) in sources.items():
+        assert MEL.connect_material_expressions(source, output, expression, pin), pin
+    return expression
+
+
+def to_pixels(source, x, y):
+    carried = node(terrain, unreal.MaterialExpressionVertexInterpolator, x, y)
+    assert MEL.connect_material_expressions(source, '', carried, '')
+    return carried
+
+
+FLOAT3, FLOAT4 = unreal.CustomMaterialOutputType.CMOT_FLOAT3, unreal.CustomMaterialOutputType.CMOT_FLOAT4
+look = {'Normal': (FLOAT3, 'return lerp(N, float3(A.y, B.xy), Blend);', {'N': (normal, ''), 'A': (uvs[0], ''), 'B': (uvs[3], ''), 'Blend': (blend, '')}),
+        'Weights': (FLOAT4, 'return lerp(float4(Rgb, Snow), float4(A.xy, B.xy), Blend);', {'Rgb': (vertex, ''), 'Snow': (vertex, 'A'), 'A': (uvs[4], ''), 'B': (uvs[5], ''), 'Blend': (blend, '')}),
+        'Tint': (FLOAT4, 'return lerp(float4(Rg.xy, Ba.xy), float4(A.xy, B.xy), Blend);', {'Rg': (uvs[1], ''), 'Ba': (uvs[2], ''), 'A': (uvs[6], ''), 'B': (uvs[7], ''), 'Blend': (blend, '')})}
+look = {name: to_pixels(blended(kind, code, sources, -2000, 200 * i), -1700, 200 * i) for i, (name, (kind, code, sources)) in enumerate(look.items())}
+rise = node(terrain, unreal.MaterialExpressionTransform, -1700, -500, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL,
+            transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
+assert MEL.connect_material_expressions(blended(FLOAT3, 'return normalize(Place + Centre) * (A.x * Blend);',
+                                                {'Place': (own, ''), 'Centre': (centre, ''), 'A': (uvs[0], ''), 'Blend': (blend, '')}, -2000, -500), '', rise, '')
+
+
+def part(source, channels, x, y):
+    mask = node(terrain, unreal.MaterialExpressionComponentMask, x, y, **{c: c in channels for c in 'rgba'})
+    assert MEL.connect_material_expressions(source, '', mask, '')
+    return mask
+
+
 camera = node(terrain, unreal.MaterialExpressionSubtract, -1000, 350)
 world = node(terrain, unreal.MaterialExpressionWorldPosition, -1250, 400)
 eye = node(terrain, unreal.MaterialExpressionCameraPositionWS, -1250, 520)
@@ -578,9 +619,9 @@ shader = custom(terrain, TERRAIN, names,
                  ('Glow', unreal.CustomMaterialOutputType.CMOT_FLOAT3)], -600, 0)
 assert MEL.connect_material_expressions(position, '', shader, 'P')
 assert MEL.connect_material_expressions(texture_position, '', shader, 'PT')
-assert MEL.connect_material_expressions(normal, '', shader, 'N')
-assert MEL.connect_material_expressions(vertex, '', shader, 'Weights')
-assert MEL.connect_material_expressions(vertex, 'A', shader, 'Snow')
+assert MEL.connect_material_expressions(look['Normal'], '', shader, 'N')
+assert MEL.connect_material_expressions(part(look['Weights'], 'rgb', -1250, 200), '', shader, 'Weights')
+assert MEL.connect_material_expressions(part(look['Weights'], 'a', -1250, 280), '', shader, 'Snow')
 local_ray = node(terrain, unreal.MaterialExpressionTransform, -800, 350,
                  transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_WORLD,
                  transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_LOCAL)
@@ -597,9 +638,8 @@ for index, (pin, parameter) in enumerate((('Soak', 'GroundSoak'), ('SnowCover', 
     value = node(terrain, unreal.MaterialExpressionCollectionParameter, -1250, 1000 + index * 90,
                  collection=weathering(), parameter_name=parameter)
     assert MEL.connect_material_expressions(value, '', shader, pin), pin
-for index, pin in ((1, 'TintRG'), (2, 'TintB')):
-    coordinate = node(terrain, unreal.MaterialExpressionTextureCoordinate, -1250, 750 + index * 80, coordinate_index=index)
-    assert MEL.connect_material_expressions(coordinate, '', shader, pin), pin
+for index, (pin, channels) in enumerate((('TintRG', 'rg'), ('TintB', 'ba'))):
+    assert MEL.connect_material_expressions(part(look['Tint'], channels, -1250, 830 + index * 80), '', shader, pin), pin
 for i, (pin, path) in enumerate(TEXTURES.items()):
     texture = unreal.load_asset(path)
     obj = node(terrain, unreal.MaterialExpressionTextureObjectParameter, -1000, 650 + i * 90, texture=texture, parameter_name=pin,
@@ -609,6 +649,7 @@ for i, (pin, value) in enumerate((('RockSize', SIZES['Rock']), ('SandSize', SIZE
     scalar = node(terrain, unreal.MaterialExpressionScalarParameter, -1500, 1000 + i * 90, parameter_name=pin, default_value=value)
     assert MEL.connect_material_expressions(scalar, '', shader, pin), pin
 # Connecting a material output triggers compilation. Wire all inputs first.
+assert MEL.connect_material_property(rise, '', unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET)
 assert MEL.connect_material_property(shader, 'Glow', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
 assert MEL.connect_material_property(shader, '', unreal.MaterialProperty.MP_BASE_COLOR)
 assert MEL.connect_material_property(shader, 'Roughness', unreal.MaterialProperty.MP_ROUGHNESS)

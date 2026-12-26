@@ -77,4 +77,77 @@ bool FPlanetCoverTest::RunTest(const FString&)
 	return true;
 }
 
+/** The same flight, with squares late to come: a square is only swapped for others while both look alike (T319). */
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FPlanetBlendTest, "CodexMCPTest.Cover.SquaresAreSwappedOnlyWhenAlike",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::EngineFilter)
+bool FPlanetBlendTest::RunTest(const FString&)
+{
+	constexpr int32 Finest = 6;
+	TMap<FPlanetKey, int32> ReadyAt;
+	TArray<FPlanetKey> Shown;
+	FPlanetBlend Blend;
+	int32 Splits = 0, Merges = 0, Unlike = 0, Blended = 0;
+	double Fastest = 0.0;
+	TMap<FPlanetKey, double> Last;
+	for (int32 Frame = 0; Frame < 3000; ++Frame)
+	{
+		// There and back, slowly then fast.
+		const double Turn = Frame < 2000 ? Frame / 2000.0 : (Frame - 2000) / 250.0;
+		const FVector2D View(0.5 + 0.4 * FMath::Sin(Turn * 2.0 * PI), 0.5 + 0.2 * FMath::Cos(Turn * 4.0 * PI));
+		auto Away = [&View](const FPlanetKey& Key)
+		{
+			const double Size = 1.0 / (1 << Key.Level);
+			const FVector2D Low(Key.X * Size, Key.Y * Size), High = Low + FVector2D(Size, Size);
+			return FVector2D(FMath::Max3(Low.X - View.X, 0.0, View.X - High.X), FMath::Max3(Low.Y - View.Y, 0.0, View.Y - High.Y)).Size() / (1.4 * Size);
+		};
+		auto Want = [&](const FPlanetKey& Key, FPlanetCover::ENow Now)
+		{
+			using EWant = FPlanetCover::EWant;
+			if (Key.Level >= Finest) return EWant::Whole;
+			const bool bNear = Away(Key) < 1.0;
+			if (Now == FPlanetCover::ENow::Finer) return bNear || !Blend.MayMerge(Key) ? EWant::Split : EWant::Whole;
+			return bNear && (Now == FPlanetCover::ENow::Absent || Blend.MaySplit(Key)) ? EWant::Split : EWant::Whole;
+		};
+		auto Ready = [&](const FPlanetKey& Key) { return ReadyAt.FindOrAdd(Key, Frame + 4 + int32(GetTypeHash(Key) % 13)) <= Frame; };
+		FPlanetCover Cover(Want, Ready, Shown);
+		TArray<FPlanetKey> Visible;
+		Cover.Resolve(FPlanetKey{}, Visible);
+		const FPlanetBlend Was = Blend;
+		Blend.Update(Shown, Visible, Away, 1.0 / 60.0);
+		const TSet<FPlanetKey> Before(Shown), Now(Visible);
+		for (const FPlanetKey& Key : Visible)
+		{
+			const double Share = Blend.Of(Key);
+			Blended += Share > 0.0 && Share < 1.0;
+			if (Before.Contains(Key))
+			{
+				Fastest = FMath::Max(Fastest, FMath::Abs(Share - Was.Of(Key)));
+				continue;
+			}
+			if (Key.Level > 0 && Before.Contains(Key.Parent()))
+			{
+				++Splits;
+				Unlike += Share != 1.0 || Was.Of(Key.Parent()) != 0.0;
+			}
+			else if (Before.Contains(Key.Child(0)))
+			{
+				++Merges;
+				Unlike += Was.Of(Key.Child(0)) != 1.0 || Share > FPlanetBlend::MostPerSecond / 60.0 + 1.0e-9;
+			}
+			else for (FPlanetKey Up = Key; Up.Level > 0;)
+			{
+				// Two levels at once.
+				Up = Up.Parent();
+				Unlike += Before.Contains(Up);
+			}
+		}
+		Shown = Visible;
+	}
+	TestTrue(FString::Printf(TEXT("squares split (%d) and merge (%d)"), Splits, Merges), Splits > 200 && Merges > 50);
+	TestEqual(TEXT("squares swapped for others that look different"), Unlike, 0);
+	TestTrue(TEXT("some are on the way"), Blended > 1000);
+	TestTrue(FString::Printf(TEXT("none faster than a second for the whole way (%.4f a frame)"), Fastest), Fastest <= FPlanetBlend::MostPerSecond / 60.0 + 1.0e-9);
+	return true;
+}
+
 #endif

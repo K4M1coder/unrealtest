@@ -1,6 +1,7 @@
 """Build the planet terrain, ocean, river and mark materials."""
 from pathlib import Path
 import os
+import re
 import runpy
 import unreal
 
@@ -751,12 +752,52 @@ for old, new in (('NormalOut = normalize(up - slope);', 'NormalOut = normalize(N
     SKIN = SKIN.replace(old, new)
 
 
+FLOAT4 = unreal.CustomMaterialOutputType.CMOT_FLOAT4
+SEA_LOOKS = {
+    # What each vertex of the sea says, and the same in the coarser square, packed by UPlanetGroundMesh. Blend: how much of the second (T319).
+    'Water': 'return lerp(Own, float4(saturate(-A.x / 1500.0), floor(A.y) / 1023.0, frac(A.y) / 0.99, floor(C.y) / 1023.0), Blend);',
+    'Bed4': 'return float4(lerp(float3(Uv0.xy, Uv1.x), float3(B.xy, C.x), Blend), Uv1.y);',
+    'Surf4': 'return lerp(float4(Uv2.xy, Uv3.xy), float4(D.xy, frac(C.y) / 0.99, A.x), Blend);',
+}
+
+
+def sea_attributes(material, vertex, blended):
+    """Name of an attribute -> node, as read by the vertices ('vertex') and by the pixels ('pixel'). Blended before the triangles are drawn."""
+    colour = node(material, unreal.MaterialExpressionAppendVector, -2700, 200)
+    assert MEL.connect_material_expressions(vertex, '', colour, 'A') and MEL.connect_material_expressions(vertex, 'A', colour, 'B')
+    uvs = [node(material, unreal.MaterialExpressionTextureCoordinate, -2900, 300 + 80 * i, coordinate_index=i) for i in range(8 if blended else 4)]
+    sources = {'Own': colour, **{'Uv%d' % i: uvs[i] for i in range(4)}}
+    if blended:
+        sources.update({pin: uvs[4 + i] for i, pin in enumerate('ABCD')})
+        sources['Blend'] = node(material, unreal.MaterialExpressionScalarParameter, -2900, 1000, parameter_name='Blend', default_value=0.0,
+                                use_custom_primitive_data=True, primitive_data_index=9)
+    out = {'vertex': {}, 'pixel': {}}
+    for k, (look, code) in enumerate(SEA_LOOKS.items()):
+        if not blended:
+            code = {'Water': 'return Own;', 'Bed4': 'return float4(Uv0.xy, Uv1.xy);', 'Surf4': 'return float4(Uv2.xy, Uv3.xy);'}[look]
+        used = [pin for pin in sources if re.search(r'\b%s\b' % pin, code)]
+        told = custom(material, code, used, [], -2400, 300 * k)
+        told.set_editor_property('output_type', FLOAT4)
+        for pin in used:
+            assert MEL.connect_material_expressions(sources[pin], '', told, pin), pin
+        carried = node(material, unreal.MaterialExpressionVertexInterpolator, -2150, 300 * k)
+        assert MEL.connect_material_expressions(told, '', carried, '')
+        for stage, source in (('vertex', told), ('pixel', carried)):
+            for pin, channels in {'Water': {'Depth': 'r', 'Turbid': 'g', 'Mud': 'b', 'Exposure': 'a'}, 'Bed4': {'UV0': 'rg', 'UV1': 'ba'},
+                                  'Surf4': {'SurfHs': 'r', 'SurfSlope': 'g', 'Apart': 'b', 'Bed': 'a'}}[look].items():
+                mask = node(material, unreal.MaterialExpressionComponentMask, -1900, 300 * k, **{c: c in channels for c in 'rgba'})
+                assert MEL.connect_material_expressions(source, '', mask, ''), pin
+                out[stage][pin] = mask
+    return out
+
+
 def sea(name, skin):
     ocean = new_material(name)
     ocean.set_editor_property('two_sided', True)   # the surface is also seen from below
     position, normal = planet_space(ocean)
     vertex = node(ocean, unreal.MaterialExpressionVertexColor, -1250, 200)
     camera = node(ocean, unreal.MaterialExpressionSubtract, -1000, 350)
+    told = sea_attributes(ocean, vertex, not skin)
     world = node(ocean, unreal.MaterialExpressionWorldPosition, -1250, 400)
     eye = node(ocean, unreal.MaterialExpressionCameraPositionWS, -1250, 520)
     MEL.connect_material_expressions(world, '', camera, 'A')
@@ -800,34 +841,14 @@ def sea(name, skin):
     assert MEL.connect_material_expressions(shader, 'Scattering', water, 'ScatteringCoefficients')
     assert MEL.connect_material_expressions(shader, 'Absorption', water, 'AbsorptionCoefficients')
     MEL.connect_material_expressions(position, '', shader, 'P')
-    MEL.connect_material_expressions(vertex, 'R', shader, 'Depth')
-    MEL.connect_material_expressions(vertex, 'G', shader, 'Turbid')
-    MEL.connect_material_expressions(vertex, 'B', shader, 'Mud')
-    MEL.connect_material_expressions(vertex, 'A', shader, 'Exposure')
-    uv0 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1250, 700, coordinate_index=0)
-    uv1 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1250, 800, coordinate_index=1)
     # Height of the rollers and mean slope of the bed ride with the vertices, or the foam breaks at the edge of a square (T248).
-    uv2 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1450, 900, coordinate_index=2)
-    surf_hs = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 900, r=True, g=False, b=False, a=False)
-    surf_slope = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 1100, r=False, g=True, b=False, a=False)
-    for mask in (surf_hs, surf_slope):
-        assert MEL.connect_material_expressions(uv2, '', mask, '')
+    for pin, source in told['pixel'].items():
+        assert MEL.connect_material_expressions(source, '', shader, pin), pin
     surf_period = node(ocean, unreal.MaterialExpressionScalarParameter, -1250, 1000, parameter_name='SurfPeriod', default_value=5.0,
                        use_custom_primitive_data=True, primitive_data_index=8)
-    apart = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 1200, r=True, g=False, b=False, a=False)
-    bed = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 1300, r=False, g=True, b=False, a=False)
-    uv3 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1450, 1200, coordinate_index=3)
-    for mask in (apart, bed):
-        assert MEL.connect_material_expressions(uv3, '', mask, '')
-    assert MEL.connect_material_expressions(bed, '', shader, 'Bed')
-    assert MEL.connect_material_expressions(vertex, 'A', busy, 'Exposure') and MEL.connect_material_expressions(surf_hs, '', busy, 'SurfHs')
-    assert MEL.connect_material_expressions(apart, '', shader, 'Apart')
-    for target in (shader,):
-        MEL.connect_material_expressions(uv0, '', target, 'UV0')
-        MEL.connect_material_expressions(uv1, '', target, 'UV1')
-        MEL.connect_material_expressions(surf_hs, '', target, 'SurfHs')
-        MEL.connect_material_expressions(surf_period, '', target, 'SurfPeriod')
-        MEL.connect_material_expressions(surf_slope, '', target, 'SurfSlope')
+    for pin in ('Exposure', 'SurfHs'):
+        assert MEL.connect_material_expressions(told['pixel'][pin], '', busy, pin), pin
+    assert MEL.connect_material_expressions(surf_period, '', shader, 'SurfPeriod')
     MEL.connect_material_expressions(camera, '', shader, 'Camera')
     MEL.connect_material_expressions(time, '', shader, 'Time')
     MEL.connect_material_property(shader, '', unreal.MaterialProperty.MP_BASE_COLOR)
@@ -837,17 +858,11 @@ def sea(name, skin):
     if not skin:
         swell = custom(ocean, SWELL, ['P', 'Depth', 'Time', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfPeriod', 'SurfSlope', 'Apart', 'Strip', 'Curl', 'CurlSea', 'SeaState', 'GiantAt', 'GiantWay', 'GiantLook', 'SurgeAt', 'SurgeWhen', 'Bed', 'Camera'], [], -600, 500)
         near_strip(ocean, swell, 620)
-        assert MEL.connect_material_expressions(bed, '', swell, 'Bed')
+        for pin in ('Depth', 'Exposure', 'UV0', 'UV1', 'SurfHs', 'SurfSlope', 'Apart', 'Bed'):
+            assert MEL.connect_material_expressions(told['vertex'][pin], '', swell, pin), pin
         assert MEL.connect_material_expressions(camera, '', swell, 'Camera')
-        assert MEL.connect_material_expressions(apart, '', swell, 'Apart')
         MEL.connect_material_expressions(position, '', swell, 'P')
-        MEL.connect_material_expressions(vertex, 'R', swell, 'Depth')
-        MEL.connect_material_expressions(vertex, 'A', swell, 'Exposure')
-        MEL.connect_material_expressions(uv0, '', swell, 'UV0')
-        MEL.connect_material_expressions(uv1, '', swell, 'UV1')
-        MEL.connect_material_expressions(surf_hs, '', swell, 'SurfHs')
         MEL.connect_material_expressions(surf_period, '', swell, 'SurfPeriod')
-        MEL.connect_material_expressions(surf_slope, '', swell, 'SurfSlope')
         MEL.connect_material_expressions(time, '', swell, 'Time')
         offset = node(ocean, unreal.MaterialExpressionTransform, -200, 500,
                       transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_LOCAL,
@@ -861,6 +876,7 @@ def sea(name, skin):
     if not skin:
         MEL.connect_material_property(offset, '', unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET)
     if skin:
+        uv1 = node(ocean, unreal.MaterialExpressionTextureCoordinate, -1450, 860, coordinate_index=1)
         white = node(ocean, unreal.MaterialExpressionComponentMask, -1250, 860, r=False, g=True, b=False, a=False)
         assert MEL.connect_material_expressions(uv1, '', white, '') and MEL.connect_material_expressions(white, '', shader, 'White')
         assert MEL.connect_material_expressions(normal, '', shader, 'N')

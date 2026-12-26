@@ -10,6 +10,7 @@
 #include "PlanetTrails.h"
 #include "PlanetDetail.h"
 #include "PlanetCover.h"
+#include "PlanetGroundMesh.h"
 #include "PlanetWood.h"
 #include "ProceduralPlanet.generated.h"
 
@@ -85,6 +86,8 @@ struct FPlanetSection
 	/** X: 1 where the crests stand apart enough to carry foam, 0 where an uneven bed crowds them (PlanetRollers::Apart).
 	 *  Y: height of the ground, cm: the foam dies where the water thins out on it. */
 	TArray<FVector2D> Crest;
+	/** The sea: what each vertex is in the square this one was cut from (T319). Empty on the widest squares. */
+	TArray<FPlanetSeaBefore> SeaBefore;
 };
 
 struct FPlanetChunkData
@@ -99,8 +102,8 @@ struct FPlanetChunkData
 	float SurfPeriod = 5.f;
 	/** Low land above the sea: the water only shows in a flood. */
 	bool bLow = false;
-	/** Where the land vertices stood in the parent square (PlanetDetail::ParentShape): the start of the morph. */
-	TArray<FVector> LandFrom;
+	/** What each vertex of the land is in the square it was cut from: where the blend starts. */
+	TArray<FPlanetGroundBefore> Before;
 };
 
 /** Planet-space direction of a point of a square, S and T from 0 to 1. */
@@ -539,6 +542,11 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
 	int32 GetVisibleTileCount() const;
 
+	/** For measurements: the ground is made as if the eye stood there (world space), the picture staying where it is. A change in it is then a jump
+	 *  between two finenesses and nothing else (T318). bOn false: back to the eye. */
+	UFUNCTION(BlueprintCallable, Category = "Planet|Detail")
+	void SetDetailEye(FVector World, bool bOn);
+
 	/** Updates since the start: the frame numbers of planet.Journal. */
 	UFUNCTION(BlueprintPure, Category = "Planet|Detail")
 	int32 GetUpdateCount() const { return int32(Frame); }
@@ -575,10 +583,11 @@ private:
 	double ShoreLift(const FVector& Dir, double Time, double Level) const;
 	/** The vertices of the sea around a place: three of them and their shares. */
 	bool SeaCorners(const FVector& Dir, const struct FProcMeshVertex* (&Corner)[3], double (&Share)[3], float& Period) const;
+	TOptional<FVector> DetailEye;   // planet space
 	struct FChunk
 	{
 		TFuture<TSharedPtr<FPlanetChunkData>> Pending;
-		TWeakObjectPtr<UProceduralMeshComponent> Mesh;
+		TWeakObjectPtr<class UPlanetGroundMesh> Mesh;
 		bool bBuilt = false;
 		bool bVisible = false;
 		float RollerHs = 0.f;
@@ -586,10 +595,6 @@ private:
 		/** Low land: its sheet of sea only shows in a flood. */
 		bool bLow = false;
 		uint64 LastUsed = 0;
-		/** Kept for squares without collision: they morph from their parent's shape each time they appear. */
-		TSharedPtr<FPlanetChunkData> Data;
-		/** Game time the morph began, or < 0 when the square shows its own shape. */
-		double MorphStart = -1.0;
 	};
 	struct FCell
 	{
@@ -777,7 +782,11 @@ private:
 	/** Speed of the viewer in planet space, smoothed: the squares ahead must not change with every uneven frame. */
 	FVector Pace = FVector::ZeroVector;
 	/** Moves the vertices of the squares that are morphing from their parent's shape. */
-	void MorphSquares();
+	/** Distance to a square, as a share of that at which it splits. */
+	double AwayFrom(const FPlanetKey& Key, const FVector& LocalView);
+	FPlanetBlend Blend;
+	/** The ground is made at once, the game waiting (BuildNow): nothing to blend. */
+	bool bStandsStill = false;
 	/** Where the viewer will be in a moment, planet space: the squares on the way are made before he gets there. */
 	FVector AheadView = FVector::ZeroVector;
 	FVector LastView = FVector::ZeroVector;

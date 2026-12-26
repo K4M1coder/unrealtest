@@ -224,3 +224,4 @@ cela demande une relecture (T139).
 | D208 | 151 | correction, pour plus tard | Génération des planètes et des biomes sans couture : ni changement de niveau de détail, ni imposteur, ni chargement visible ; s’appuyer sur l’étude des échelles (vitesse et niveaux de détail), aussi pour gagner en performances et en crédibilité | R158 | B10, A7, T318 à T321 |
 | D209 | 152 | ajout, pour plus tard | Ce système de transitions servira aussi de base aux structures artificielles : maisons, villages, villes, mégapoles | R159 | B7, B10, T322 |
 | D210 | 154 | ajout | Un menu principal, un menu de pause et un menu des options ; les pages des commandes, du monde et des graphismes sont séparées | R160 | E22, T323 |
+| D211 | 153 | question | Ces demandes sont-elles bien dans la liste des tâches ? Réponse : oui, D208 et D209, tâches T318 à T322 | R39 | T318, T322 |

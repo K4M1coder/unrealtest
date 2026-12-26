@@ -10,10 +10,29 @@ et se débarrasser du reste avant que la mémoire ou les images par seconde n'en
 Inspiration demandée : un plugin de scènes de système solaire. Il n'est pas dans le projet et n'a pas été
 identifié (le plus proche trouvé : WorldScape) ; cette spec suit les techniques courantes de terrain planétaire.
 
-## Transitions sans couture (R158, T318 à T321, à faire)
+## Transitions sans couture (R158, T318 à T321)
 
-Constat du titulaire (D208) : transitions trop nettes, chargements visibles. État du code : un carré de sol change de finesse en 0,45 s à partir d'un instant,
-pas selon la distance ; les plantes s'arrêtent à une distance de coupe ; les tuiles attendent leur tour sans tenir compte du temps qui reste avant de les voir.
+### Le sol et la mer : faits (T319)
+
+Chaque sommet porte deux aspects : le sien et celui du carré plus grossier dont il est issu (hauteur, lumière, matières, teinte ; pour la mer : fond, pente,
+rouleaux, trouble, ouverture au large). Un seul nombre par carré, le **fondu**, passe de l'un à l'autre sur la carte graphique, sommet par sommet (`UPlanetGroundMesh`,
+donnée 9 de la primitive, lue par `build_terrain.py` et `build_materials.py`).
+
+- **La distance commande, pas le temps** (`FPlanetBlend`) : à 97 % de la distance de découpe et au-delà, le carré est l'image exacte du grossier ; à 70 %, il est lui-même.
+  Rien ne change quand on ne bouge pas.
+- **Un échange n'a lieu qu'entre deux images identiques** : un carré se découpe quand ses enfants partent du fondu à 1, et se referme quand ils y sont revenus. Une seule finesse à la fois.
+- Un carré arrivé en retard rattrape sa distance en une seconde au plus (`MostPerSecond`).
+- Là où le carré grossier était sous l'eau, le carré fin garde une nappe d'eau, même si son propre sol est sec.
+- La collision reste celle du sol fin : le fondu ne touche que l'image, à plus de 150 m.
+- Le sol est dessiné par commandes gardées d'une image à l'autre ; la mer, qui va et vient, ne l'est pas.
+
+Mesure : `sh Scripts/agent/seams_film.sh` puis `python Scripts/agent/seams_read.py`. La caméra ne bouge pas, on dit à la planète que le regard s'approche
+(`SetDetailEye`) : tout ce qui change à l'image est alors un saut entre deux finesses. Chiffres : `docs/preuves/T318.md` et `T319.md`.
+
+### Le reste : à faire
+
+Plantes, forêts lointaines et biomes (T320) : les plantes s'arrêtent encore à une distance de coupe. Préparation d'avance (T321) : les carrés attendent leur
+tour sans tenir compte du temps qui reste avant de les voir.
 
 Pistes de l'étude « Échelle cosmique » (document technique), à mesurer avant d'adopter :
 

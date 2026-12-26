@@ -43,6 +43,7 @@
 #include "PlanetFaunaView.h"
 #include "PlanetHighClouds.h"
 #include "PlanetCaves.h"
+#include "PlanetGroundMesh.h"
 #include "PlanetRollers.h"
 #include "PlanetSites.h"
 #include "PlanetSitesView.h"
@@ -184,8 +185,8 @@ namespace
 
 	/** Opens a fine square of ground over the mouths of the caves: the quads that reach into the hollow go, and the
 	 *  walls of the skirt that would hang into it (PlanetCaves::FMesh::Patch fills in around the hole). */
-	/** From: where each vertex stands at the coarser level, kept in step with the vertices. */
-	void OpenCaves(FPlanetSection& Land, TArray<FVector>& From, const FPlanetShape& Shape, const FPlanetKey& Key, const FVector& Center, double SkirtDepth, PlanetSites::FAtlas& Atlas)
+	/** Before: what each vertex is at the coarser level, kept in step with the vertices. */
+	void OpenCaves(FPlanetSection& Land, TArray<FPlanetGroundBefore>& Before, const FPlanetShape& Shape, const FPlanetKey& Key, const FVector& Center, double SkirtDepth, PlanetSites::FAtlas& Atlas)
 	{
 		const double Size = KeySize(Key, Shape.Radius);
 		if (Size / LandQuads > PlanetCaves::LargestQuad) return;
@@ -229,14 +230,14 @@ namespace
 		auto Lower = [&](int32 V)
 		{
 			if (const int32* Known = Below.Find(V)) return *Known;
-			const FVector P = Land.Vertices[V], N = Land.Normals[V], F = From[V], Down = -Hem * (P + Center).GetSafeNormal();
+			const FVector P = Land.Vertices[V], N = Land.Normals[V], Down = -Hem * (P + Center).GetSafeNormal();
 			const FLinearColor C = Land.Colors[V];
 			const FVector2D RG = Land.TintRG[V], B = Land.TintB[V];
 			Land.Normals.Add(N);
 			Land.Colors.Add(C);
 			Land.TintRG.Add(RG);
 			Land.TintB.Add(B);
-			From.Add(F + Down);
+			if (Before.Num() > 0) Before.Add(FPlanetGroundBefore(Before[V]));
 			return Below.Add(V, Land.Vertices.Add(P + Down));
 		};
 		for (const FIntPoint& E : Cut)
@@ -248,43 +249,47 @@ namespace
 		Land.Triangles = MoveTemp(Kept);
 	}
 
-	TSharedPtr<FPlanetChunkData> BuildChunk(const FPlanetShape& Shape, const FPlanetKey Key, PlanetSites::FAtlas* Atlas)
+	/** The ground at the points of a square, or of a part of one: where it stands and what it looks like at the fineness of that square. */
+	struct FGroundGrid
 	{
-		TSharedPtr<FPlanetChunkData> Data = MakeShared<FPlanetChunkData>();
-		Data->Center = KeyDir(Key, 0.5, 0.5) * Shape.Radius;
-		const double Size = KeySize(Key, Shape.Radius);
+		const FPlanetShape& Shape;
+		const FPlanetKey Key;
+		const FIntPoint First;
+		const int32 N;   // one extra ring so normals agree across neighbouring squares
+		const double Size;
+		const bool bCoarse, bThinShore;
+		TArray<FVector> Dirs, Pos, Around;
+		TArray<double> Heights, Bare, AroundHeights;
 
-		// One extra ring so normals agree across neighbouring squares.
-		const int32 N = LandQuads + 3;
-		TArray<FVector> Dirs, Pos;
-		TArray<double> Heights;
-		Dirs.SetNumUninitialized(N * N);
-		Pos.SetNumUninitialized(N * N);
-		Heights.SetNumUninitialized(N * N);
-		double MinHeight = TNumericLimits<double>::Max();
-		for (int32 j = 0; j < N; ++j)
+		/** Known: the height at a point when it has already been worked out. */
+		FGroundGrid(const FPlanetShape& InShape, const FPlanetKey& InKey, FIntPoint InFirst, int32 Quads, TFunctionRef<TOptional<double>(int32, int32)> Known)
+			: Shape(InShape), Key(InKey), First(InFirst), N(Quads + 3), Size(KeySize(InKey, InShape.Radius))
+			, bCoarse(Size / LandQuads > CoarseSpacing), bThinShore(Size / LandQuads > ThinShoreSpacing)
 		{
-			for (int32 i = 0; i < N; ++i)
+			Dirs.SetNumUninitialized(N * N);
+			Pos.SetNumUninitialized(N * N);
+			Heights.SetNumUninitialized(N * N);
+			for (int32 j = 0; j < N; ++j)
 			{
-				const int32 I = j * N + i;
-				Dirs[I] = KeyDir(Key, double(i - 1) / LandQuads, double(j - 1) / LandQuads);
-				Heights[I] = Shape.Height(Dirs[I]);
-				Pos[I] = Dirs[I] * (Shape.Radius + Heights[I]);
+				for (int32 i = 0; i < N; ++i)
+				{
+					const int32 I = j * N + i;
+					Dirs[I] = KeyDir(Key, double(First.X + i - 1) / LandQuads, double(First.Y + j - 1) / LandQuads);
+					const TOptional<double> Told = Known(i - 1, j - 1);
+					Heights[I] = Told ? *Told : Shape.Height(Dirs[I]);
+					Pos[I] = Dirs[I] * (Shape.Radius + Heights[I]);
+				}
 			}
-		}
+			Bare = Heights;
+			if (!bCoarse) return;
 
-		// Seen from far away a square holds many ponds, crags and groves: one height per vertex would draw each pond it
-		// meets as a hexagon of sand. Four more places around it tell what most of its ground is.
-		const bool bCoarse = Size / LandQuads > CoarseSpacing;
-		TArray<FVector> Around;
-		TArray<double> AroundHeights;
-		if (bCoarse)
-		{
+			// Seen from far away a square holds many ponds, crags and groves: one height per vertex would draw each pond it
+			// meets as a hexagon of sand. Four more places around it tell what most of its ground is.
 			Around.SetNumUninitialized(4 * N * N);
 			AroundHeights.SetNumUninitialized(4 * N * N);
 			for (int32 I = 0; I < N * N; ++I)
 			{
-				const int32 i = I % N, j = I / N;
+				const int32 i = First.X + I % N, j = First.Y + I / N;
 				int32 Wet = Heights[I] < 0.0;
 				double Sum[2] = { 0.0, 0.0 };
 				for (int32 k = 0; k < 4; ++k)
@@ -305,90 +310,217 @@ namespace
 				}
 			}
 		}
-		for (const double H : Heights) MinHeight = FMath::Min(MinHeight, H);
-
-		// Slope of the bed at a grid point, cm per cm, pointing uphill (towards the shore).
-		auto Gradient = [&](int32 I) -> FVector
-		{
-			const FVector Across = Pos[I + 1] - Pos[I - 1], Along = Pos[I + N] - Pos[I - N];
-			const double Ls = FMath::Max(Across.Size(), 1.0), Ln = FMath::Max(Along.Size(), 1.0);
-			return Across / Ls * ((Heights[I + 1] - Heights[I - 1]) / Ls) + Along / Ln * ((Heights[I + N] - Heights[I - N]) / Ln);
-		};
 
 		// Inland, the sand along the water is a metre or two wide: a mesh coarser than that would spread it over a whole
 		// quad, a pale halo around each pond. The ground is then looked at a little above the water.
-		const bool bThinShore = Size / LandQuads > ThinShoreSpacing;
-		auto Dry = [&](const FVector& Dir, double H)
+		double Dry(const FVector& Dir, double H) const
 		{
 			if (!bThinShore) return H;
 			const double Water = Shape.WaterLevel(Dir);
 			if (H > Water + 300.0) return H;
 			return FMath::Lerp(H, Water + 300.0, FMath::SmoothStep(15000.0, 50000.0, Shape.Continent(Dir) * Shape.Radius / 2.2));
-		};
-		BuildGrid(Data->Land, LandQuads, Size * 0.04 + 200.0, 0.0, Data->Center,
-			[&](int32 i, int32 j, FVector& P, FVector& Nm, FLinearColor& C, FLinearColor& Tint)
+		}
+
+		void Look(int32 i, int32 j, FVector& P, FVector& Nm, FLinearColor& C, FLinearColor& Tint) const
+		{
+			const int32 I = (j + 1) * N + i + 1;
+			P = Pos[I];
+			Nm = FVector::CrossProduct(Pos[I + 1] - Pos[I - 1], Pos[I + N] - Pos[I - N]).GetSafeNormal();
+			if (FVector::DotProduct(Nm, Dirs[I]) < 0.0) Nm = -Nm;
+			const double Slope = FVector::DotProduct(Nm, Dirs[I]);
+			const double Seen = Dry(Dirs[I], Heights[I]);
+			C = Shape.Weights(Dirs[I], Seen, Slope);
+			Tint = Shape.GroundLook(Dirs[I], Seen, C, Slope);
+			// The damp of the bank goes by the true height, not by the one looked at.
+			const float Damp = Seen == Heights[I] ? Tint.A : Shape.GroundLook(Dirs[I], Heights[I], C, Slope).A;
+			if (bCoarse)
 			{
-				const int32 I = (j + 1) * N + i + 1;
-				P = Pos[I];
-				Nm = FVector::CrossProduct(Pos[I + 1] - Pos[I - 1], Pos[I + N] - Pos[I - N]).GetSafeNormal();
-				if (FVector::DotProduct(Nm, Dirs[I]) < 0.0) Nm = -Nm;
-				const double Slope = FVector::DotProduct(Nm, Dirs[I]);
-				const double Seen = Dry(Dirs[I], Heights[I]);
-				C = Shape.Weights(Dirs[I], Seen, Slope);
-				Tint = Shape.GroundLook(Dirs[I], Seen, C, Slope);
-				// The damp of the bank goes by the true height, not by the one looked at.
-				const float Damp = Seen == Heights[I] ? Tint.A : Shape.GroundLook(Dirs[I], Heights[I], C, Slope).A;
-				if (bCoarse)
+				// The mean look of the ground around, leaving out the water of a dry place and the other way round.
+				const bool bWet = Heights[I] < 0.0;
+				int32 Count = 1;
+				for (int32 k = 4 * I; k < 4 * I + 4; ++k)
 				{
-					// The mean look of the ground around, leaving out the water of a dry place and the other way round.
-					const bool bWet = Heights[I] < 0.0;
-					int32 Count = 1;
-					for (int32 k = 4 * I; k < 4 * I + 4; ++k)
-					{
-						const double H = AroundHeights[k];
-						if ((H < Shape.WaterLevel(Around[k]) + 20.0) != bWet) continue;
-						const double Look = Dry(Around[k], H);
-						const FLinearColor W = Shape.Weights(Around[k], Look, Slope);
-						C += W;
-						Tint += Shape.GroundLook(Around[k], Look, W, Slope);
-						++Count;
-					}
-					C *= 1.f / Count;
-					Tint *= 1.f / Count;
+					const double H = AroundHeights[k];
+					if ((H < Shape.WaterLevel(Around[k]) + 20.0) != bWet) continue;
+					const double Seen4 = Dry(Around[k], H);
+					const FLinearColor W = Shape.Weights(Around[k], Seen4, Slope);
+					C += W;
+					Tint += Shape.GroundLook(Around[k], Seen4, W, Slope);
+					++Count;
 				}
-				Tint.A = Damp;
-			});
-		Data->LandFrom = PlanetDetail::ParentShape(Data->Land.Vertices, LandQuads);
-		if (Atlas) OpenCaves(Data->Land, Data->LandFrom, Shape, Key, Data->Center, Size * 0.04 + 200.0, *Atlas);
+				C *= 1.f / Count;
+				Tint *= 1.f / Count;
+			}
+			Tint.A = Damp;
+		}
+	};
+
+	/** What each vertex of a square is in the square it was cut from: that one has half the points, and draws straight lines between them. */
+	FGroundGrid CoarserGrid(const FPlanetShape& Shape, const FPlanetKey& Key, const FGroundGrid& Own)
+	{
+		constexpr int32 Half = LandQuads / 2;
+		return FGroundGrid(Shape, Key.Parent(), FIntPoint((Key.X & 1) * Half, (Key.Y & 1) * Half), Half, [&Own](int32 i, int32 j) -> TOptional<double>
+		{
+			if (i < 0 || j < 0 || i > Half || j > Half) return {};
+			return Own.Bare[(2 * j + 1) * Own.N + 2 * i + 1];
+		});
+	}
+
+	/** Spreads what is known at the points of the coarser square over a finer one. An odd point lies in the middle of an edge, or of the diagonal
+	 *  its quad was cut along: from (1,0) to (0,1). The skirts hang under their edges, in the order of BuildGrid. */
+	template <typename T>
+	TArray<T> SpreadBefore(TFunctionRef<T(int32 A, int32 B, int32 I)> Between)
+	{
+		constexpr int32 N = LandQuads + 1, Half = LandQuads / 2;
+		TArray<T> Out;
+		Out.Reserve(N * N + 4 * N);
+		for (int32 j = 0; j < N; ++j)
+		{
+			for (int32 i = 0; i < N; ++i) Out.Add(Between((j / 2) * (Half + 1) + (i + 1) / 2, ((j + 1) / 2) * (Half + 1) + i / 2, j * N + i));
+		}
+		for (int32 Edge = 0; Edge < 4; ++Edge)
+		{
+			for (int32 k = 0; k < N; ++k) Out.Add(T(Out[Edge == 0 ? k : Edge == 1 ? LandQuads * N + k : Edge == 2 ? k * N : k * N + LandQuads]));
+		}
+		return Out;
+	}
+
+	TArray<FPlanetGroundBefore> LookBefore(const FGroundGrid& Grid, const FPlanetSection& Land, const FVector& Center)
+	{
+		constexpr int32 Half = LandQuads / 2;
+		struct FPoint { FVector P, Nm; FLinearColor C, Tint; };
+		TArray<FPoint> Points;
+		Points.SetNum((Half + 1) * (Half + 1));
+		for (int32 j = 0; j <= Half; ++j)
+		{
+			for (int32 i = 0; i <= Half; ++i)
+			{
+				FPoint& At = Points[j * (Half + 1) + i];
+				Grid.Look(i, j, At.P, At.Nm, At.C, At.Tint);
+			}
+		}
+		return SpreadBefore<FPlanetGroundBefore>([&](int32 IA, int32 IB, int32 I)
+		{
+			const FPoint& A = Points[IA];
+			const FPoint& B = Points[IB];
+			FPlanetGroundBefore To;
+			const FVector Place = Land.Vertices[I] + Center;
+			To.Rise = float(((A.P + B.P) * 0.5 - Place) | Place.GetSafeNormal());
+			To.Normal = FVector3f((A.Nm + B.Nm) * 0.5);
+			To.Weights = (A.C + B.C) * 0.5f;
+			To.Tint = (A.Tint + B.Tint) * 0.5f;
+			return To;
+		});
+	}
+
+	/** What the sea is at the points of a square of the ground: the bed under it, the rollers, the water. */
+	struct FSeaGrid
+	{
+		const FGroundGrid& Grid;
+		const double Cell;
+		/** The waves of the shores, the same on both sides of an edge between two squares. */
+		TOptional<PlanetRollers::FField> Rollers;
+		/** Slope of the bed at the points of the square and one beyond, so that both sides of an edge see the same crests. */
+		TArray<double> BedSlopes;
+
+		explicit FSeaGrid(const FGroundGrid& In) : Grid(In), Cell(In.Size / WaterQuads)
+		{
+			if (!Grid.Heights.ContainsByPredicate([](double H) { return H > -SurfDepth && H < 150.0; })) return;
+			Rollers.Emplace(Grid.Shape, Grid.Key);
+			const int32 N = Grid.N;
+			auto HeightOf = [&](int32 i, int32 j)
+			{
+				return i >= -1 && j >= -1 && i <= N - 2 && j <= N - 2 ? Grid.Heights[(j + 1) * N + i + 1]
+					: Grid.Shape.Height(KeyDir(Grid.Key, double(Grid.First.X + i) / WaterQuads, double(Grid.First.Y + j) / WaterQuads));
+			};
+			BedSlopes.Reserve(N * N);
+			for (int32 j = -1; j <= N - 2; ++j)
+			{
+				for (int32 i = -1; i <= N - 2; ++i)
+					BedSlopes.Add(FVector2D(HeightOf(i + 1, j) - HeightOf(i - 1, j), HeightOf(i, j + 1) - HeightOf(i, j - 1)).Size() / (2.0 * Cell));
+			}
+		}
+
+		FPlanetSeaBefore At(int32 i, int32 j) const
+		{
+			const int32 N = Grid.N, I = (j + 1) * N + i + 1;
+			const TArray<double>& Heights = Grid.Heights;
+			const FVector& Dir = Grid.Dirs[I];
+			const double Ground = Heights[I];
+			FPlanetSeaBefore Out;
+			// The slope of the bed (uphill, planet space) carries the rollers: their crests run along the isobaths.
+			// Everywhere: the slope is interpolated across the shoreline and must stay smooth there.
+			const FVector Across = Grid.Pos[I + 1] - Grid.Pos[I - 1], Along = Grid.Pos[I + N] - Grid.Pos[I - N];
+			const double Ls = FMath::Max(Across.Size(), 1.0), Ln = FMath::Max(Along.Size(), 1.0);
+			Out.Uphill = FVector3f(Across / Ls * ((Heights[I + 1] - Heights[I - 1]) / Ls) + Along / Ln * ((Heights[I + N] - Heights[I - N]) / Ln));
+			// Away from the coast too: with no bed told, the material took the sea for a film of water and wiped the foam off (T312).
+			Out.Bed = float(FMath::Clamp(Ground, -2000.0, 2000.0));
+			const FVector2f Look = Grid.Shape.WaterLook(Dir);
+			Out.Turbid = Look.X;
+			Out.Mud = Look.Y;
+			Out.Open = float(Grid.Shape.Exposure(Dir, Ground));
+			if (!Rollers) return Out;
+			const PlanetRollers::FSea Sea = Rollers->At(double(Grid.First.X + i) / WaterQuads, double(Grid.First.Y + j) / WaterQuads, Dir);
+			Out.Hs = Sea.Hs;
+			Out.Slope = Sea.Slope;
+			auto Slope = [&](int32 K) { return FMath::Max(FMath::Clamp(BedSlopes[K], 0.4 * Sea.Slope, 2.5 * Sea.Slope), 0.001); };
+			// The steepest side of the point, not the mean of both: a bank may be a single quad wide.
+			auto Most = [&](TFunctionRef<double(int32)> Of)
+			{
+				return FVector2D(FMath::Max(FMath::Abs(Of(I + 1) - Of(I)), FMath::Abs(Of(I) - Of(I - 1))),
+					FMath::Max(FMath::Abs(Of(I + N) - Of(I)), FMath::Abs(Of(I) - Of(I - N)))).Size() / Cell;
+			};
+			const double Steepest = Most([&](int32 K) { return Heights[K]; }), Turn = Most(Slope);
+			Out.Apart = float(PlanetRollers::Apart(-Ground, Slope(I), Steepest, Turn));
+			return Out;
+		}
+	};
+
+	TArray<FPlanetSeaBefore> SeaLookBefore(const FSeaGrid& Sea)
+	{
+		constexpr int32 Half = WaterQuads / 2;
+		static_assert(WaterQuads == LandQuads, "the sea has the points of the land");
+		TArray<FPlanetSeaBefore> Points;
+		Points.Reserve((Half + 1) * (Half + 1));
+		for (int32 j = 0; j <= Half; ++j)
+		{
+			for (int32 i = 0; i <= Half; ++i) Points.Add(Sea.At(i, j));
+		}
+		return SpreadBefore<FPlanetSeaBefore>([&](int32 IA, int32 IB, int32)
+		{
+			const FPlanetSeaBefore& A = Points[IA];
+			const FPlanetSeaBefore& B = Points[IB];
+			auto Mean = [&](float FPlanetSeaBefore::* Of) { return 0.5f * (A.*Of + B.*Of); };
+			FPlanetSeaBefore To;
+			To.Uphill = (A.Uphill + B.Uphill) * 0.5f;
+			for (float FPlanetSeaBefore::* Of : { &FPlanetSeaBefore::Bed, &FPlanetSeaBefore::Turbid, &FPlanetSeaBefore::Mud, &FPlanetSeaBefore::Open,
+				&FPlanetSeaBefore::Apart, &FPlanetSeaBefore::Hs, &FPlanetSeaBefore::Slope }) To.*Of = Mean(Of);
+			return To;
+		});
+	}
+
+	TSharedPtr<FPlanetChunkData> BuildChunk(const FPlanetShape& Shape, const FPlanetKey Key, PlanetSites::FAtlas* Atlas)
+	{
+		TSharedPtr<FPlanetChunkData> Data = MakeShared<FPlanetChunkData>();
+		Data->Center = KeyDir(Key, 0.5, 0.5) * Shape.Radius;
+		const FGroundGrid Grid(Shape, Key, FIntPoint(0, 0), LandQuads, [](int32, int32) -> TOptional<double> { return {}; });
+		const double Size = Grid.Size;
+		TOptional<FGroundGrid> Coarser;
+		if (Key.Level > 0) Coarser.Emplace(CoarserGrid(Shape, Key, Grid));
+		// The square starts as the coarser one: where that one was under water, this one needs the sheet too.
+		double MinHeight = FMath::Min(Grid.Heights);
+		if (Coarser) MinHeight = FMath::Min(MinHeight, FMath::Min(Coarser->Heights));
+
+		BuildGrid(Data->Land, LandQuads, Size * 0.04 + 200.0, 0.0, Data->Center,
+			[&Grid](int32 i, int32 j, FVector& P, FVector& Nm, FLinearColor& C, FLinearColor& Tint) { Grid.Look(i, j, P, Nm, C, Tint); });
+		if (Coarser) Data->Before = LookBefore(*Coarser, Data->Land, Data->Center);
+		if (Atlas) OpenCaves(Data->Land, Data->Before, Shape, Key, Data->Center, Size * 0.04 + 200.0, *Atlas);
 
 		// Low land by the sea keeps a sheet of water too, shown when a flood comes (PlanetSurge).
 		Data->bLow = MinHeight >= 60.0;
 		if (MinHeight < 60.0 || (MinHeight < PlanetSurge::Highest && Size / WaterQuads < 3000.0 && !Shape.IsDry() && PlanetSurge::Sill(Shape, KeyDir(Key, 0.5, 0.5)) < PlanetSurge::Highest))
 		{
-			// The waves of the shores, the same on both sides of an edge between two squares.
-			TOptional<PlanetRollers::FField> Rollers;
-			if (Heights.ContainsByPredicate([](double H) { return H > -SurfDepth && H < 150.0; }))
-			{
-				Rollers.Emplace(Shape, Key);
-				Data->SurfPeriod = float(PlanetRollers::Period(Shape));
-			}
-			// Slope of the bed at the points of the square and one beyond, so that both sides of an edge see the same crests.
-			const double Cell = Size / WaterQuads;
-			TArray<double> BedSlopes;
-			if (Rollers)
-			{
-				auto HeightOf = [&](int32 i, int32 j)
-				{
-					return i >= -1 && j >= -1 && i <= WaterQuads + 1 && j <= WaterQuads + 1 ? Heights[(j + 1) * N + i + 1]
-						: Shape.Height(KeyDir(Key, double(i) / WaterQuads, double(j) / WaterQuads));
-				};
-				BedSlopes.Reserve(N * N);
-				for (int32 j = -1; j <= WaterQuads + 1; ++j)
-				{
-					for (int32 i = -1; i <= WaterQuads + 1; ++i)
-						BedSlopes.Add(FVector2D(HeightOf(i + 1, j) - HeightOf(i - 1, j), HeightOf(i, j + 1) - HeightOf(i, j - 1)).Size() / (2.0 * Cell));
-				}
-			}
+			const FSeaGrid Sea(Grid);
 			// The sea is see-through: its skirts only cover the gap between two levels of detail (the sag of
 			// one quad) plus the swell, or they show as walls from below.
 			BuildGrid(Data->Water, WaterQuads, FMath::Square(Size / WaterQuads) / (8.0 * Shape.Radius) + PlanetWaves::Gap(2.0 * Size / WaterQuads), Size / WaterQuads, Data->Center,
@@ -397,36 +529,21 @@ namespace
 					const FVector Dir = KeyDir(Key, double(i) / WaterQuads, double(j) / WaterQuads);
 					P = Dir * Shape.Radius;
 					Nm = Dir;
-					const double Ground = Heights[(j + 1) * N + i + 1];
-					// The slope of the bed (uphill, planet space) carries the rollers: their crests run along the isobaths.
-					// Everywhere: the slope is interpolated across the shoreline and must stay smooth there.
-					const FVector G = Gradient((j + 1) * N + i + 1);
-					Tint = FLinearColor(float(G.X), float(G.Y), float(G.Z), Ground > 0.0 ? float(PlanetSurge::Sill(Shape, Dir)) : 0.f);
-					const double Depth = FMath::Clamp(-Ground / 1500.0, 0.0, 1.0);
-					const FVector2f Look = Shape.WaterLook(Dir);
+					const FPlanetSeaBefore At = Sea.At(i, j);
+					Tint = FLinearColor(At.Uphill.X, At.Uphill.Y, At.Uphill.Z, Grid.Heights[(j + 1) * Grid.N + i + 1] > 0.0 ? float(PlanetSurge::Sill(Shape, Dir)) : 0.f);
 					// The alpha carries how open the sea is here: the swell grows with it (spec houle).
-					C = FLinearColor(float(Depth), Look.X, Look.Y, float(Shape.Exposure(Dir, Ground)));
-					const double Bed = FMath::Clamp(Ground, -2000.0, 2000.0);
-					if (!Rollers)
-					{
-						// Away from the coast too: with no bed told, the material took the sea for a film of water and wiped the foam off (T312).
-						Data->Water.Crest.Emplace(0.0, Bed);
-						return;
-					}
-					const PlanetRollers::FSea Sea = Rollers->At(double(i) / WaterQuads, double(j) / WaterQuads, Dir);
-					Data->Water.Surf.Emplace(Sea.Hs, Sea.Slope);
-					Data->SurfHs = FMath::Max(Data->SurfHs, Sea.Hs);
-					auto Slope = [&](int32 I) { return FMath::Max(FMath::Clamp(BedSlopes[I], 0.4 * Sea.Slope, 2.5 * Sea.Slope), 0.001); };
-					const int32 I = (j + 1) * N + i + 1;
-					// The steepest side of the point, not the mean of both: a bank may be a single quad wide.
-					auto Most = [&](TFunctionRef<double(int32)> Of)
-					{
-						return FVector2D(FMath::Max(FMath::Abs(Of(I + 1) - Of(I)), FMath::Abs(Of(I) - Of(I - 1))),
-							FMath::Max(FMath::Abs(Of(I + N) - Of(I)), FMath::Abs(Of(I) - Of(I - N)))).Size() / Cell;
-					};
-					const double Steepest = Most([&](int32 K) { return Heights[K]; }), Turn = Most(Slope);
-					Data->Water.Crest.Emplace(PlanetRollers::Apart(-Ground, Slope(I), Steepest, Turn), Bed);
+					C = FLinearColor(FMath::Clamp(-At.Bed / 1500.f, 0.f, 1.f), At.Turbid, At.Mud, At.Open);
+					Data->Water.Surf.Emplace(At.Hs, At.Slope);
+					Data->Water.Crest.Emplace(At.Apart, At.Bed);
+					Data->SurfHs = FMath::Max(Data->SurfHs, At.Hs);
 				});
+			if (Coarser)
+			{
+				const FSeaGrid SeaBefore(*Coarser);
+				Data->Water.SeaBefore = SeaLookBefore(SeaBefore);
+				if (SeaBefore.Rollers) Data->SurfPeriod = float(PlanetRollers::Period(Shape));
+			}
+			if (Sea.Rollers) Data->SurfPeriod = float(PlanetRollers::Period(Shape));
 			Data->WaterSkirt = PlanetSea::TakeSkirt(Data->Water, WaterQuads);
 		}
 		return Data;
@@ -586,6 +703,7 @@ FPlanetSection PlanetSea::TakeSkirt(FPlanetSection& Sea, int32 Quads)
 			if (Sea.TintB.IsValidIndex(From)) Skirt.TintB.Add(Sea.TintB[From]);
 			if (Sea.Surf.IsValidIndex(From)) Skirt.Surf.Add(Sea.Surf[From]);
 			if (Sea.Crest.IsValidIndex(From)) Skirt.Crest.Add(Sea.Crest[From]);
+			if (Sea.SeaBefore.IsValidIndex(From)) Skirt.SeaBefore.Add(Sea.SeaBefore[From]);
 		}
 		Skirt.Triangles.Add(*To);
 	}
@@ -598,6 +716,7 @@ FPlanetSection PlanetSea::TakeSkirt(FPlanetSection& Sea, int32 Quads)
 	Sea.TintB.SetNum(FMath::Min(Sea.TintB.Num(), GridVertices));
 	Sea.Surf.SetNum(FMath::Min(Sea.Surf.Num(), GridVertices));
 	Sea.Crest.SetNum(FMath::Min(Sea.Crest.Num(), GridVertices));
+	Sea.SeaBefore.SetNum(FMath::Min(Sea.SeaBefore.Num(), GridVertices));
 	return Skirt;
 }
 
@@ -751,7 +870,7 @@ void AProceduralPlanet::Unload()
 	for (auto& Pair : Chunks)
 	{
 		if (Pair.Value.Pending.IsValid()) Pair.Value.Pending.Wait();
-		if (UProceduralMeshComponent* M = Pair.Value.Mesh.Get()) M->DestroyComponent();
+		if (UPlanetGroundMesh* M = Pair.Value.Mesh.Get()) M->DestroyComponent();
 	}
 	for (auto& Pair : Cells)
 	{
@@ -1285,6 +1404,12 @@ int32 AProceduralPlanet::GetInstanceCount() const
 	return Total;
 }
 
+void AProceduralPlanet::SetDetailEye(FVector World, bool bOn)
+{
+	if (bOn) DetailEye = GetActorTransform().InverseTransformPositionNoScale(World);
+	else DetailEye.Reset();
+}
+
 bool AProceduralPlanet::GetViewLocation(FVector& Out) const
 {
 	const UWorld* World = GetWorld();
@@ -1343,7 +1468,7 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 
 	FVector View;
 	if (!GetViewLocation(View)) return;
-	const FVector Local = GetActorTransform().InverseTransformPositionNoScale(View);
+	FVector Local = GetActorTransform().InverseTransformPositionNoScale(View);
 	if (GetWorld()->IsGameWorld()) DressWoods(View);
 	if (GetWorld()->IsGameWorld()) UpdateSurge(Local);
 	const bool bUnder = IsUnderSea(View);
@@ -1352,10 +1477,11 @@ void AProceduralPlanet::Tick(float DeltaSeconds)
 		bEyeUnderSea = bUnder;
 		for (auto& Pair : Chunks)
 		{
-			UProceduralMeshComponent* Mesh = Pair.Value.Mesh.Get();
+			UPlanetGroundMesh* Mesh = Pair.Value.Mesh.Get();
 			if (Mesh && Mesh->GetNumSections() > 2) Mesh->SetMeshSectionVisible(2, !bUnder && (bFlood || !Pair.Value.bLow));
 		}
 	}
+	if (DetailEye) Local = *DetailEye;
 	// Where the viewer will be in two seconds; fast, more squares are built at once.
 	const double Dt = FMath::Max(double(DeltaSeconds), 1.0e-3);
 	const FVector Velocity = bHasLastView ? (Local - LastView) / Dt : FVector::ZeroVector;
@@ -1455,7 +1581,7 @@ bool AProceduralPlanet::SeaCorners(const FVector& Dir, const FProcMeshVertex* (&
 		const int32 Y = FMath::Clamp(FMath::FloorToInt(V * Count), 0, Count - 1);
 		const FChunk* Chunk = Chunks.Find(FPlanetKey{ Face, uint8(Level), X, Y });
 		if (!Chunk || !Chunk->bVisible) continue;
-		UProceduralMeshComponent* Mesh = Chunk->Mesh.Get();
+		UPlanetGroundMesh* Mesh = Chunk->Mesh.Get();
 		if (!Mesh || Chunk->RollerHs <= 0.f) return false;
 		const FProcMeshSection* Section = Mesh->GetProcMeshSection(1);
 		constexpr int32 N = WaterQuads + 1;
@@ -1600,7 +1726,7 @@ void AProceduralPlanet::UpdateSurge(const FVector& Local)
 		bFlood = bWet;
 		for (auto& Pair : Chunks)
 		{
-			UProceduralMeshComponent* Mesh = Pair.Value.Mesh.Get();
+			UPlanetGroundMesh* Mesh = Pair.Value.Mesh.Get();
 			if (!Mesh || !Pair.Value.bLow || Mesh->GetNumSections() < 3) continue;
 			Mesh->SetMeshSectionVisible(1, bFlood);
 			Mesh->SetMeshSectionVisible(2, bFlood && !bEyeUnderSea);
@@ -1940,16 +2066,22 @@ FPlanetCover::EWant AProceduralPlanet::Want(const FPlanetKey& Key, const FVector
 	}
 
 	// At the true height of the square: standing on a summit, the ground under the feet is at hand.
-	const FVector2D Ground = GroundOf(Key);
-	double Distance = PlanetDetail::TileDistance(LocalView, KeyDir(Key, 0.5, 0.5), Shape.Radius, Ground.X, Ground.Y, Size);
-	// The ground the viewer is heading for is refined before he gets there.
-	if (!AheadView.IsZero())
-	{
-		Distance = FMath::Min(Distance, PlanetDetail::TileDistance(AheadView, KeyDir(Key, 0.5, 0.5), Shape.Radius, Ground.X, Ground.Y, Size));
-	}
+	if (Key.Level >= FinestLevel) return FPlanetCover::EWant::Whole;
+	// A square gives way to finer ones, or takes their place, only when both look alike (FPlanetBlend).
+	const bool bNear = AwayFrom(Key, LocalView) < 1.0;
+	if (Now == FPlanetCover::ENow::Finer) return bNear || !Blend.MayMerge(Key) ? FPlanetCover::EWant::Split : FPlanetCover::EWant::Whole;
+	return bNear && (Now == FPlanetCover::ENow::Absent || Blend.MaySplit(Key)) ? FPlanetCover::EWant::Split : FPlanetCover::EWant::Whole;
+}
 
-	const double Hold = Now == FPlanetCover::ENow::Finer ? 1.2 : 1.0;
-	return Key.Level < FinestLevel && Distance < Size * SplitDistance * Governor.Factor * Hold ? FPlanetCover::EWant::Split : FPlanetCover::EWant::Whole;
+double AProceduralPlanet::AwayFrom(const FPlanetKey& Key, const FVector& LocalView)
+{
+	const double Size = KeySize(Key, Shape.Radius);
+	const FVector2D Ground = GroundOf(Key);
+	const FVector Middle = KeyDir(Key, 0.5, 0.5);
+	double Distance = PlanetDetail::TileDistance(LocalView, Middle, Shape.Radius, Ground.X, Ground.Y, Size);
+	// The ground the viewer is heading for is refined before he gets there.
+	if (!AheadView.IsZero()) Distance = FMath::Min(Distance, PlanetDetail::TileDistance(AheadView, Middle, Shape.Radius, Ground.X, Ground.Y, Size));
+	return Distance / (Size * SplitDistance * Governor.Factor);
 }
 
 
@@ -2018,22 +2150,18 @@ void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
 	// Once the ground is there, a square still to come on the horizon does not call the far globe back for a frame.
 	bCovered = bAll || (bCovered && Visible.Num() > 0);
 
+	Blend.Update(Drawn, Visible, [this, &LocalView](const FPlanetKey& Key) { return AwayFrom(Key, LocalView); }, bStandsStill || !GetWorld() ? 1.0e3 : GetWorld()->GetDeltaSeconds());
 	const TSet<FPlanetKey> Shown(Visible);
 	TArray<FPlanetKey> Dead;
 	for (auto& Pair : Chunks)
 	{
 		FChunk& Chunk = Pair.Value;
 		const bool bShow = Shown.Contains(Pair.Key);
-		UProceduralMeshComponent* Mesh = Chunk.Mesh.Get();
+		UPlanetGroundMesh* Mesh = Chunk.Mesh.Get();
+		if (Mesh && bShow && Chunk.bVisible) Mesh->SetBlend(float(Blend.Of(Pair.Key)));
 		if (Mesh && bShow != Chunk.bVisible)
 		{
-			if (bShow && Chunk.Data.IsValid() && Chunk.Data->LandFrom.Num() == Chunk.Data->Land.Vertices.Num())
-			{
-				// A finer square takes over from its parent: it starts in the parent's shape.
-				Mesh->UpdateMeshSection_LinearColor(0, Chunk.Data->LandFrom, TArray<FVector>(), TArray<FVector2D>(), TArray<FVector2D>(),
-					TArray<FVector2D>(), TArray<FVector2D>(), TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
-				Chunk.MorphStart = GetWorld()->GetTimeSeconds();
-			}
+			if (bShow) Mesh->SetBlend(float(Blend.Of(Pair.Key)));
 			Mesh->SetVisibility(bShow);
 			Mesh->SetCollisionEnabled(bShow && Pair.Key.Level >= FinestLevel - 1 ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
 			Chunk.bVisible = bShow;
@@ -2047,43 +2175,8 @@ void AProceduralPlanet::UpdateTerrain(const FVector& LocalView)
 	}
 	for (const FPlanetKey& Key : Dead)
 	{
-		if (UProceduralMeshComponent* M = Chunks[Key].Mesh.Get()) M->DestroyComponent();
+		if (UPlanetGroundMesh* M = Chunks[Key].Mesh.Get()) M->DestroyComponent();
 		Chunks.Remove(Key);
-	}
-	MorphSquares();
-}
-
-void AProceduralPlanet::MorphSquares()
-{
-	TRACE_CPUPROFILER_EVENT_SCOPE(Planet.Morph);
-	constexpr double MorphSeconds = 0.45;
-	const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
-	for (auto& Pair : Chunks)
-	{
-		FChunk& Chunk = Pair.Value;
-		if (Chunk.MorphStart < 0.0) continue;
-		UProceduralMeshComponent* Mesh = Chunk.Mesh.Get();
-		if (!Mesh || !Chunk.Data.IsValid())
-		{
-			Chunk.MorphStart = -1.0;
-			continue;
-		}
-		const double T = FMath::Clamp((Now - Chunk.MorphStart) / MorphSeconds, 0.0, 1.0);
-		const TArray<FVector>& To = Chunk.Data->Land.Vertices;
-		if (T >= 1.0 || !Chunk.bVisible)
-		{
-			Mesh->UpdateMeshSection_LinearColor(0, To, TArray<FVector>(), TArray<FVector2D>(), TArray<FVector2D>(),
-				TArray<FVector2D>(), TArray<FVector2D>(), TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
-			Chunk.MorphStart = -1.0;
-			continue;
-		}
-		const double A = FMath::SmoothStep(0.0, 1.0, T);
-		const TArray<FVector>& From = Chunk.Data->LandFrom;
-		TArray<FVector> Blend;
-		Blend.SetNumUninitialized(To.Num());
-		for (int32 i = 0; i < To.Num(); ++i) Blend[i] = From[i] + (To[i] - From[i]) * A;
-		Mesh->UpdateMeshSection_LinearColor(0, Blend, TArray<FVector>(), TArray<FVector2D>(), TArray<FVector2D>(),
-			TArray<FVector2D>(), TArray<FVector2D>(), TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
 	}
 }
 
@@ -2093,9 +2186,16 @@ void AProceduralPlanet::Upload(const FPlanetKey& Key, FChunk& Chunk, const TShar
 	FScopedDurationTimer Timer(UploadSeconds);
 	const FPlanetChunkData& Data = *Shared;
 	const bool bCollide = Key.Level >= FinestLevel - 1;
-	// Squares with collision never morph: moving their vertices would cook their collision again every frame.
-	if (!bCollide && Key.Level > RootLevel) Chunk.Data = Shared;
-	UProceduralMeshComponent* Mesh = NewObject<UProceduralMeshComponent>(this, NAME_None, RF_Transient);
+	UPlanetGroundMesh* Mesh = NewObject<UPlanetGroundMesh>(this, NAME_None, RF_Transient);
+	// Where the ground is solid, only its picture goes from one fineness to the next, 150 m away at least.
+	if (Key.Level > RootLevel)
+	{
+		Mesh->Before = Data.Before;
+		Mesh->SeaBefore[0] = Data.Water.SeaBefore;
+		Mesh->SeaBefore[1] = Data.WaterSkirt.SeaBefore;
+	}
+	// The blend moves the picture by a few pixels: drawing the cached shadows again for it would cost more than it shows.
+	Mesh->ShadowCacheInvalidationBehavior = EShadowCacheInvalidationBehavior::Rigid;
 	Mesh->SetMobility(EComponentMobility::Movable);
 	Mesh->bUseAsyncCooking = true;
 	Mesh->SetupAttachment(GetRootComponent());
@@ -2153,6 +2253,7 @@ void AProceduralPlanet::BuildNow(const FVector& Dir)
 	UploadSeconds = 0.0;
 	// The game stands still meanwhile: every core at work, nothing spread over frames.
 	TGuardValue<int32> Slots(BuildSlots, 512), Room(UploadSlots, 512);
+	TGuardValue<bool> Still(bStandsStill, true);
 	const FVector View = Dir * (Shape.Radius + Shape.Height(Dir) + 200.0);
 	for (int32 Pass = 0; Pass < 256; ++Pass)
 	{

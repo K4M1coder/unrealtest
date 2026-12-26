@@ -317,7 +317,7 @@ bool FPlanetCavesGroundTest::RunTest(const FString&)
 		int32 Bare = 0;
 		for (const FIntPoint& E : Old) Bare += Old.Contains(FIntPoint(E.Y, E.X)) && New.Contains(E) && !New.Contains(FIntPoint(E.Y, E.X));
 		TestEqual(TEXT("sides of the cut left bare"), Bare, 0);
-		TestEqual(TEXT("each vertex has its place at the coarser level"), After->LandFrom.Num(), After->Land.Vertices.Num());
+		TestEqual(TEXT("each vertex has its place at the coarser level"), After->Before.Num(), After->Land.Vertices.Num());
 		if (Level >= Finest - 1) TestTrue(FString::Printf(TEXT("level %d opens over the mouth (%d of %d)"), Level, Opened / 3, Whole / 3), Opened < Whole && Opened > Whole / 2);
 		else TestEqual(FString::Printf(TEXT("level %d stays whole"), Level), Opened, Whole);
 	}

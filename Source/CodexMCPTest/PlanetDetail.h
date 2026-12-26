@@ -53,14 +53,6 @@ namespace PlanetDetail
 	int32 ScatterShift(double Radius);
 
 	/**
-	 * Where each vertex of a square stood in its parent, which has half its resolution (Vertices: the (Quads+1)^2
-	 * grid, row by row, then the four skirts of BuildGrid). Even vertices are the parent's own; the others lie on the
-	 * middle of a parent edge or of the diagonal the parent cut its quad along; a skirt point keeps under its vertex.
-	 * A new square is morphed from this shape to its own so the change of detail does not show.
-	 */
-	TArray<FVector> ParentShape(const TArray<FVector>& Vertices, int32 Quads);
-
-	/**
 	 * Trees are split between near cells (to the tree radius) and big far cells (to the far radius, seen from a plane).
 	 * The far cells draw each tree species at Share of its density; the near cells leave a candidate to them when its
 	 * Thin draw (0 to 1) falls under Share, so where both overlap the forest keeps its density.
